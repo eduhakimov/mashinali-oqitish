@@ -1,0 +1,716 @@
+<!--meta
+{
+  "lead": "Model faqat sonlarni tushunadi, jadvalda esa «Andijon», «Payme», «oltin» kabi so‘zlar turibdi. Bugun ularni songa aylantirishni — <b>encoding</b>ni o‘rganasiz: qachon oddiy raqam qo‘yish (Label/Ordinal), qachon har kategoriyaga alohida ustun ochish (One-Hot) kerakligini, qo‘lda, pandas va scikit-learn bilan. Yakunda Uzum buyurtmalari bo‘yicha «mijoz mahsulotni qaytaradimi?» modelini to‘liq encoding bilan qurasiz.",
+  "goals": [
+    "kategoriyali belgilarni nominal, ordinal va binar turlarga ajratib, har biriga mos encoding usulini tanlay olasiz",
+    "Label Encoding va Ordinal Encoding ni qo‘lda va LabelEncoder, OrdinalEncoder bilan bajara olasiz",
+    "One-Hot Encoding ni qo‘lda, pd.get_dummies va OneHotEncoder bilan bajara olasiz",
+    "dummy variable trap, yangi (noma’lum) kategoriya va yuqori kardinallik muammolarini hal qila olasiz",
+    "ColumnTransformer yordamida turli ustunlarga turli encoding qo‘llab, to‘liq model qura olasiz"
+  ],
+  "z": "So‘zni songa aylantir",
+  "pyto": "Bugungi oltin qoida: <b>tartibi bor</b> kategoriyalarga (bronza &lt; kumush &lt; oltin) — Ordinal, <b>tartibi yo‘q</b> kategoriyalarga (Andijon, Toshkent, Namangan) — One-Hot. Label Encoding esa asosan target (y) uchun."
+}
+-->
+<div class="hook"><b class="q">Toshkent = 3, Andijon = 0. Demak, Toshkent Andijondan «3 barobar kattami»?</b><p>Talaba shaharlarni alifbo tartibida raqamladi: Andijon — 0, Farg‘ona — 1, Namangan — 2, Toshkent — 3. Model esa bu sonlarni jiddiy qabul qildi: unga ko‘ra «Namangan» Andijon va Toshkentning <b>o‘rtasi</b>, Toshkent esa Andijondan eng «uzoq». Bunday tartib hayotda yo‘q — u faqat alifbodan paydo bo‘ldi. Natijada model ma’nosiz qonuniyatni o‘rgandi. Bugun kategoriyalarni modelni aldamasdan songa aylantirishni o‘rganamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Kategoriyali belgi","d":"Qiymatlari son emas, toifa bo‘lgan ustun: shahar, to‘lov usuli, rang, ta’lim darajasi."},
+   {"t":"Nominal","d":"Tartibi yo‘q kategoriyalar: Andijon, Toshkent, Namangan; Payme, Click, Naqd."},
+   {"t":"Ordinal","d":"Tabiiy tartibi bor kategoriyalar: bronza &lt; kumush &lt; oltin; S &lt; M &lt; L &lt; XL; bakalavr &lt; magistr."},
+   {"t":"Encoding","d":"Kategoriyalarni model tushunadigan sonlarga aylantirish."},
+   {"t":"Label Encoding","d":"Har kategoriyaga bitta butun son: Click → 0, Naqd → 1, Payme → 2 (alifbo tartibida). Asosan target uchun."},
+   {"t":"One-Hot Encoding","d":"Har kategoriya uchun alohida 0/1 ustun: shahar_Andijon, shahar_Toshkent, … Har qatorda aynan bitta 1."},
+   {"t":"Dummy variable trap","d":"One-hot ustunlar yig‘indisi doim 1 — ular bir-biridan chiziqli kelib chiqadi. Chiziqli modellarda bitta ustun tashlanadi (drop_first)."},
+   {"t":"Kardinallik","d":"Ustundagi turli kategoriyalar soni. Yuqori kardinallik (masalan, 5000 ta mahalla) one-hot’ni juda «keng» qiladi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">Kategoriyali ma’lumotlarning turlarini ajratish va ularni Label, Ordinal hamda One-Hot Encoding usullari bilan sonli ko‘rinishga keltirish; encoding tanlovining model sifatiga ta’sirini tajribada ko‘rish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter yoki smartfon, shu sahifadagi brauzer Python’i (Pyodide: pandas, scikit-learn). Ixtiyoriy: kompyuterda Python 3.10+, Jupyter Notebook yoki VS Code, <code>pip install pandas scikit-learn</code>.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmani o‘qing va «Encoding stoli» simulyatorida uch usulni solishtiring (10 daqiqa).</li>
+    <li>4.1 va 4.2 bo‘limlaridagi namunaviy topshiriqlarni qadamma-qadam bajaring, sinov ishlarida natijani oldindan ayting.</li>
+    <li>Mustaqil topshiriqlarni (7 ta) yozing va har birini <b>Tekshirish</b> tugmasi bilan testdan o‘tkazing.</li>
+    <li>Boss level — Uzum buyurtmalari modelini yakunlang.</li>
+    <li>Hisobotni quyidagi shaklda tayyorlab, Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: F.I.Sh., guruh, laboratoriya ishi nomi va sanasi</li>
+    <li data-pts="1">Datasetdagi har bir kategoriyali ustun turi (nominal/ordinal/binar) jadvali</li>
+    <li data-pts="2">Mustaqil topshiriqlar: kod va testlar natijasi (ekran rasmi)</li>
+    <li data-pts="2">Boss level: ColumnTransformer kodi, accuracy va yangi buyurtma uchun ehtimol</li>
+    <li data-pts="1">Xulosa: Label va One-Hot encoding qaysi holatda nima berdi</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>Ko‘pchilik ML algoritmlari (chiziqli va logistik regressiya, k-NN, SVM, neyron tarmoqlar) <b>faqat sonlar</b> bilan ishlaydi: ular ko‘paytiradi, qo‘shadi, masofa o‘lchaydi. Shuning uchun matnli kategoriyalar oldindan songa aylantiriladi. Qaysi usul to‘g‘ri — kategoriya turiga bog‘liq.</p>
+  <div class="table-wrap"><div class="cap">4.1-jadval. Kategoriya turlari va mos encoding</div>
+  <table><thead><tr><th>Turi</th><th>Misol</th><th>Tartib bormi?</th><th>Tavsiya etiladigan usul</th></tr></thead><tbody>
+    <tr><td><b>Binar</b></td><td>jins (E/A), «ha/yo‘q», yotoqxonada yashaydimi</td><td>—</td><td>0/1 (bitta ustun)</td></tr>
+    <tr><td><b>Nominal</b></td><td>shahar, to‘lov usuli, telefon brendi, rang</td><td>Yo‘q</td><td><b>One-Hot</b> (kardinallik kichik bo‘lsa)</td></tr>
+    <tr><td><b>Ordinal</b></td><td>loyalty darajasi (bronza/kumush/oltin), kiyim o‘lchami, baho (qoniqarli/yaxshi/a’lo)</td><td>Bor</td><td><b>Ordinal</b> (tartibni o‘zingiz berasiz)</td></tr>
+    <tr><td><b>Target (y)</b></td><td>sinf nomlari: setosa, versicolor, virginica</td><td>—</td><td><b>LabelEncoder</b></td></tr>
+    <tr><td>Yuqori kardinallik</td><td>mahalla (minglab), mahsulot ID</td><td>Yo‘q</td><td>Frequency / target encoding, guruhlash, hashing</td></tr>
+  </tbody></table></div>
+  <div class="callout info"><span class="ct">:ik-info: Daraxtlar istisno</span><p>Decision Tree va Random Forest (11–12-laboratoriyalar) sonlarni ko‘paytirmaydi, faqat «x &lt; c?» deb bo‘ladi. Shuning uchun ular Label/Ordinal kodlangan nominal belgilar bilan ham ko‘pincha yaxshi ishlaydi. Chiziqli modellar va masofaga asoslangan modellar uchun esa nominal belgiga One-Hot shart.</p></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"Kiyim o‘lchami (S, M, L, XL) — ordinal belgi.","a":true,"e":"S &lt; M &lt; L &lt; XL — tabiiy tartib bor."},
+   {"s":"To‘lov usuli (Payme, Click, Naqd) uchun 0, 1, 2 kodlari chiziqli modelga mos.","a":false,"e":"Nominal belgi: 0, 1, 2 soxta tartib va masofa yaratadi. One-Hot kerak."},
+   {"s":"One-Hot Encoding’da har qatorda aynan bitta 1 bo‘ladi.","a":true,"e":"Obyekt faqat bitta kategoriyaga tegishli (noma’lum kategoriya bundan mustasno — hamma ustun 0)."},
+   {"s":"4 ta shahar one-hot qilinsa (drop_first bilan), 4 ta ustun hosil bo‘ladi.","a":false,"e":"drop_first bitta ustunni tashlaydi: 3 ta qoladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Encoding turlari" data-sub="4.1-mavzu">
+  <h2>Categorical ma’lumotlarni encoding qilish</h2>
+  <p class="lead-p">Bu bo‘limda kategoriyali ustunlarni topamiz, ularning turini aniqlaymiz va encoding’ning g‘oyasini qo‘lda his qilamiz. Ma’lumot — Uzum Market’ning 40 ta sun’iy buyurtmasi: shahar, to‘lov usuli, mijozning loyalty darajasi, mahsulot kategoriyasi, summa va mijoz mahsulotni <b>qaytardimi</b> (1/0).</p>
+
+  <h3>Namunaviy topshiriq 1. Kategoriyali ustunlarni topish va tahlil qilish</h3>
+  <ol class="steps">
+    <li><div class="st-title">Turlarni ko‘ring</div><p><code>df.dtypes</code> — matnli ustunlar <code>object</code> turida bo‘ladi. Ular — nomzodlar.</p></li>
+    <li><div class="st-title">Kardinallikni o‘lchang</div><p><code>df.nunique()</code> — har ustunda nechta turli qiymat. 2 ta — binar, 3–15 — one-hot uchun qulay, yuzlab — boshqa usul kerak.</p></li>
+    <li><div class="st-title">Qiymatlar taqsimotini ko‘ring</div><p><code>value_counts()</code> — juda kam uchraydigan kategoriyalar bormi? Ular keyinchalik «boshqa» guruhiga birlashtirilishi mumkin.</p></li>
+    <li><div class="st-title">Tartibni aniqlang</div><p>Har bir ustun uchun savol: «qiymatlar orasida <b>katta-kichik</b> munosabati bormi?» Bor — ordinal, yo‘q — nominal.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 1: kategoriyali ustunlar tahlili" data-desc="pandas yuklanadi (bir necha soniya). select_dtypes(include=\"object\") faqat matnli ustunlarni tanlaydi.">
+  <script type="text/plain" class="kod">
+import io
+import pandas as pd
+
+csv = """shahar,tolov,daraja,kategoriya,summa,qaytardi
+Fargona,Payme,bronza,kiyim,312000,1
+Toshkent,Payme,oltin,kitob,97000,0
+Andijon,Naqd,kumush,elektronika,674000,0
+Toshkent,Click,kumush,kiyim,733000,1
+Namangan,Click,bronza,kiyim,756000,1
+Andijon,Naqd,oltin,kitob,1189000,0
+Namangan,Naqd,kumush,kitob,1461000,1
+Toshkent,Payme,oltin,elektronika,198000,0"""
+df = pd.read_csv(io.StringIO(csv))
+print(df.dtypes, "\n")
+kat = df.select_dtypes(include="object").columns
+print("Kategoriyali ustunlar:", list(kat))
+print("Kardinallik:", df[kat].nunique().to_dict())
+print("\nTo'lov usullari:\n", df["tolov"].value_counts())
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2. Encoding stoli: uch usulni yonma-yon ko‘rish</h3>
+  <p>Simulyatorda 6 ta buyurtma bor. Usulni tanlang va jadval qanday o‘zgarishini kuzating. Keyin <b>ikki qatorni bosing</b> — simulyator ular orasidagi Evklid masofasini hisoblaydi (k-NN va K-Means aynan shu masofaga qaraydi). Label encoding’da «Andijon–Toshkent» va «Andijon–Farg‘ona» masofalari teng bo‘ladimi?</p>
+  <div class="card" id="a04-enc">
+    <style>
+      #a04-enc .a04-bt{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+      #a04-enc .a04-bt button.on{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--bg);border-color:transparent}
+      #a04-enc .a04-tw{overflow-x:auto}
+      #a04-enc table{border-collapse:collapse;width:100%;font:500 .86rem var(--f-mono)}
+      #a04-enc th,#a04-enc td{border:1px solid var(--line);padding:5px 8px;text-align:center;white-space:nowrap}
+      #a04-enc th{background:var(--surface-2);color:var(--text-2);font-weight:700}
+      #a04-enc td.one{background:rgba(var(--accent-rgb),.25);color:var(--text);font-weight:700}
+      #a04-enc tr.sel td{outline:2px solid var(--accent-2);outline-offset:-2px}
+      #a04-enc tbody tr{cursor:pointer}
+      #a04-enc .a04-info{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--surface-2);font-size:.93rem}
+    </style>
+    <h4 style="margin-top:0">:ik-royxat: Encoding stoli</h4>
+    <div class="a04-bt">
+      <button class="btn sm on" data-m="xom" type="button">Xom jadval</button>
+      <button class="btn sm" data-m="label" type="button">Label (alifbo)</button>
+      <button class="btn sm" data-m="ord" type="button">Ordinal + Label</button>
+      <button class="btn sm" data-m="oh" type="button">One-Hot</button>
+      <button class="btn sm" data-m="ohd" type="button">One-Hot (drop_first)</button>
+    </div>
+    <div class="a04-tw"><table><thead></thead><tbody></tbody></table></div>
+    <div class="a04-info"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a04-enc'); if(!w) return;
+    var R=[["Andijon","Payme","oltin"],["Toshkent","Click","bronza"],["Farg‘ona","Naqd","kumush"],["Namangan","Payme","bronza"],["Toshkent","Naqd","oltin"],["Andijon","Click","kumush"]];
+    var COL=["shahar","tolov","daraja"], ORD={bronza:0,kumush:1,oltin:2}, mode="xom", sel=[];
+    function cats(j){ var s={}; R.forEach(function(r){ s[r[j]]=1; }); return Object.keys(s).sort(function(a,b){ return a.localeCompare(b,'uz'); }); }
+    function enc(){
+      var H=[], M=R.map(function(){ return []; });
+      COL.forEach(function(c,j){
+        var cs=cats(j);
+        if(mode==="xom"){ H.push(c); R.forEach(function(r,i){ M[i].push(r[j]); }); }
+        else if(mode==="label" || (mode==="ord" && j<2)){ H.push(c); R.forEach(function(r,i){ M[i].push(cs.indexOf(r[j])); }); }
+        else if(mode==="ord"){ H.push(c); R.forEach(function(r,i){ M[i].push(ORD[r[j]]); }); }
+        else { var use=mode==="ohd"?cs.slice(1):cs; use.forEach(function(k){ H.push(c+"_"+k); }); R.forEach(function(r,i){ use.forEach(function(k){ M[i].push(r[j]===k?1:0); }); }); }
+      });
+      return {H:H,M:M};
+    }
+    function draw(){
+      var e=enc(), th=w.querySelector('thead'), tb=w.querySelector('tbody');
+      th.innerHTML='<tr><th>#</th>'+e.H.map(function(h){ return '<th>'+h+'</th>'; }).join('')+'</tr>';
+      tb.innerHTML=e.M.map(function(r,i){ return '<tr data-i="'+i+'" class="'+(sel.indexOf(i)>=0?'sel':'')+'"><td>'+(i+1)+'</td>'+r.map(function(v){ return '<td class="'+((mode==="oh"||mode==="ohd")&&v===1?'one':'')+'">'+v+'</td>'; }).join('')+'</tr>'; }).join('');
+      var inf=w.querySelector('.a04-info'), txt='Ustunlar soni: <b>'+e.H.length+'</b>. ';
+      if(mode==="xom") txt+='Matnli jadval — modelga bevosita berib bo‘lmaydi. Usul tanlang.';
+      else if(mode==="label") txt+='Har kategoriya alifbo bo‘yicha raqam oldi: Andijon=0, Farg‘ona=1, Namangan=2, Toshkent=3. Diqqat: «daraja» da ham bronza=0, kumush=1, oltin=2 chiqdi — bu tasodifan to‘g‘ri tartib!';
+      else if(mode==="ord") txt+='daraja — ordinal: tartibni o‘zimiz berdik (bronza=0 &lt; kumush=1 &lt; oltin=2). shahar va tolov hali ham Label — soxta tartib saqlanmoqda.';
+      else if(mode==="oh") txt+='Har kategoriya — alohida ustun. Har bir asl ustun bo‘yicha qatorda aynan bitta 1. Ustunlar ko‘paydi, lekin soxta tartib yo‘qoldi.';
+      else txt+='Har guruhdan birinchi ustun tashlandi (Andijon, Click, bronza — «bazaviy» kategoriya). Barcha nollar = bazaviy kategoriya. Chiziqli modellarda dummy trap’dan qutqaradi.';
+      if(sel.length===2 && mode!=="xom"){
+        var a=e.M[sel[0]], b=e.M[sel[1]], d=0; for(var k=0;k<a.length;k++){ d+=(a[k]-b[k])*(a[k]-b[k]); }
+        txt+='<br>:ik-kompas: '+(sel[0]+1)+' va '+(sel[1]+1)+'-qatorlar orasidagi masofa: <b>'+Math.sqrt(d).toFixed(3)+'</b>';
+        if(mode==="label"||mode==="ord"){ var sa=R[sel[0]][0], sb=R[sel[1]][0]; if(sa!==sb) txt+=' (shaharlar «'+sa+'» va «'+sb+'» orasidagi soxta farq: '+Math.abs(cats(0).indexOf(sa)-cats(0).indexOf(sb))+')'; }
+        else txt+=' — one-hot’da har qanday ikki xil shahar bir xil masofada (√2 hissa): hech biri boshqasidan «yaqinroq» emas.';
+      } else if(mode!=="xom") txt+='<br>Masofani ko‘rish uchun ikki qatorni bosing.';
+      inf.innerHTML=txt;
+    }
+    w.querySelector('.a04-bt').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; mode=b.dataset.m; w.querySelectorAll('.a04-bt button').forEach(function(x){ x.classList.toggle('on',x===b); }); draw(); });
+    w.querySelector('tbody').addEventListener('click',function(e){ var tr=e.target.closest('tr'); if(!tr) return; var i=+tr.dataset.i, k=sel.indexOf(i); if(k>=0) sel.splice(k,1); else { sel.push(i); if(sel.length>2) sel.shift(); } draw(); });
+    draw();
+  })();
+  </script>
+
+  <h3>Namunaviy topshiriq 3. Ordinal encoding: tartibni o‘zimiz beramiz</h3>
+  <p><b>Shart:</b> loyalty darajasi <code>bronza &lt; kumush &lt; oltin</code> va kiyim o‘lchami <code>S &lt; M &lt; L &lt; XL</code>. Ularni tartibni saqlagan holda kodlang.</p>
+  <ol class="steps">
+    <li><div class="st-title">Avtomatik tartibga ishonmang</div><p>LabelEncoder alifbo bo‘yicha saralaydi: «L, M, S, XL» → L=0, M=1, S=2, XL=3. Bu <b>noto‘g‘ri</b>: S eng kichik bo‘lishi kerak.</p></li>
+    <li><div class="st-title">Lug‘at bilan (pandas)</div><p><code>df["olcham"].map({"S": 0, "M": 1, "L": 2, "XL": 3})</code> — eng sodda va aniq yo‘l.</p></li>
+    <li><div class="st-title">OrdinalEncoder bilan (sklearn)</div><p><code>OrdinalEncoder(categories=[["bronza","kumush","oltin"]])</code> — tartib ro‘yxat ko‘rinishida beriladi. Pipeline ichida ishlatish uchun qulay.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 3: map va OrdinalEncoder" data-desc="LabelEncoder natijasi bilan solishtiring: o‘lchamlar tartibi buzilganini ko‘ring.">
+  <script type="text/plain" class="kod">
+import numpy as np
+import pandas as pd
+from sklearn.preprocessing import OrdinalEncoder, LabelEncoder
+
+df = pd.DataFrame({"daraja": ["kumush", "oltin", "bronza", "oltin", "kumush"],
+                   "olcham": ["M", "XL", "S", "L", "M"]})
+
+df["olcham_map"] = df["olcham"].map({"S": 0, "M": 1, "L": 2, "XL": 3})
+enc = OrdinalEncoder(categories=[["bronza", "kumush", "oltin"], ["S", "M", "L", "XL"]])
+df[["daraja_ord", "olcham_ord"]] = enc.fit_transform(df[["daraja", "olcham"]]).astype(int)
+df["olcham_LABEL"] = LabelEncoder().fit_transform(df["olcham"])   # alifbo: L, M, S, XL !
+print(df.to_string(index=False))
+  </script></div>
+
+  <div class="w-trials" data-title="Sinov ishlari: avval bashorat qiling"><script type="application/json">
+  [{"t":"LabelEncoder tartibi","task":"<pre class=\"code\">from sklearn.preprocessing import LabelEncoder\nle = LabelEncoder().fit([\"Payme\", \"Naqd\", \"Click\", \"Payme\"])\nprint(le.transform([\"Payme\"]))</pre>","predict":{"q":"Nima chiqadi?","o":["[0]","[1]","[2]","[3]"],"a":2},"result":"<code>[2]</code>","why":"LabelEncoder kategoriyalarni alifbo bo‘yicha saralaydi: Click=0, Naqd=1, Payme=2. Birinchi uchrash tartibi emas!","more":"<code>le.classes_</code> — kodlar tartibini ko‘rsatadi."},
+   {"t":"Noma’lum kategoriya","task":"<p>OrdinalEncoder Andijon, Namangan, Toshkent bilan o‘qitildi. Keyin <code>transform([[\"Xiva\"]])</code> chaqirildi (sukut sozlamalar).</p>","predict":{"q":"Nima bo‘ladi?","o":["ValueError: noma’lum kategoriya","Xiva = 3 deb kodlanadi","Xiva = 0","Xiva = -1"],"a":0},"result":"<b>ValueError</b>: Found unknown categories ['Xiva']","why":"Sukut bo‘yicha <code>handle_unknown=\"error\"</code>. Real tizimda yangi shahar har doim paydo bo‘lishi mumkin!","more":"<code>OrdinalEncoder(handle_unknown=\"use_encoded_value\", unknown_value=-1)</code> yoki OneHotEncoder’da <code>handle_unknown=\"ignore\"</code>."},
+   {"t":"map va yo‘q kalit","task":"<pre class=\"code\">s = pd.Series([\"S\", \"M\", \"XXL\"])\nprint(s.map({\"S\": 0, \"M\": 1, \"L\": 2}).tolist())</pre>","predict":{"q":"Natija?","o":["[0, 1, 2]","[0, 1, nan]","KeyError","[0, 1, -1]"],"a":1},"result":"<code>[0.0, 1.0, nan]</code>","why":"Lug‘atda yo‘q qiymat <code>NaN</code> ga aylanadi — xato chiqmaydi, lekin keyin model NaN dan «yiqiladi».","more":"map’dan keyin <code>isna().sum()</code> bilan tekshirish odat bo‘lsin."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Label va One-Hot" data-sub="4.2-mavzu">
+  <h2>Label Encoding va One-Hot Encoding</h2>
+  <p class="lead-p">Endi ikki asosiy usulni kutubxonalar bilan to‘liq bajaramiz va ularni bitta modelda solishtiramiz.</p>
+
+  <h3>Namunaviy topshiriq 4. LabelEncoder: target va inverse_transform</h3>
+  <p><code>LabelEncoder</code> scikit-learn’da <b>target (y)</b> uchun mo‘ljallangan: u bitta ustunni oladi va 0 … K−1 kodlarini beradi. <code>inverse_transform</code> esa model bashoratini yana nomga qaytaradi — foydalanuvchiga «2» emas, «virginica» ko‘rsatish uchun.</p>
+  <div class="w-py" data-title="Namuna 4: LabelEncoder" data-desc="classes_ massividagi indeks — kod. inverse_transform kodlarni qaytadan nomga aylantiradi.">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.preprocessing import LabelEncoder
+
+y = ["spam", "oddiy", "oddiy", "reklama", "spam", "oddiy"]
+le = LabelEncoder()
+kod = le.fit_transform(y)
+print("classes_:", le.classes_)
+print("kodlar:  ", kod)
+print("qaytarish:", le.inverse_transform([2, 0, 1]))
+print("Har sinf soni:", dict(zip(le.classes_, np.bincount(kod))))
+  </script></div>
+
+  <h3>Namunaviy topshiriq 5. One-Hot: pd.get_dummies va OneHotEncoder</h3>
+  <ol class="steps">
+    <li><div class="st-title">Tezkor tahlil — pd.get_dummies</div><p><code>pd.get_dummies(df, columns=["shahar"], drop_first=True, dtype=int)</code>. Qulay, lekin u test to‘plamidagi kategoriyalarni «eslab qolmaydi»: train va test’da ustunlar soni har xil chiqishi mumkin.</p></li>
+    <li><div class="st-title">Model uchun — OneHotEncoder</div><p>Train’da <code>fit</code>, test va yangi ma’lumotda <code>transform</code>. <code>handle_unknown="ignore"</code> — noma’lum kategoriya uchun barcha ustunlar 0. <code>sparse_output=False</code> — oddiy massiv qaytaradi.</p></li>
+    <li><div class="st-title">Nomlar</div><p><code>get_feature_names_out()</code> — yangi ustunlar nomlari (<code>shahar_Andijon</code>, …).</p></li>
+    <li><div class="st-title">drop</div><p><code>OneHotEncoder(drop="first")</code> — dummy trap uchun (chiziqli regressiyada). Daraxtlar va regularizatsiyali modellarda odatda shart emas.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 5: get_dummies va OneHotEncoder" data-desc="Diqqat: test ma’lumotida «Xiva» paydo bo‘ldi. get_dummies yangi ustun ochib yubordi, OneHotEncoder esa ustunlar sonini saqlab qoldi.">
+  <script type="text/plain" class="kod">
+import numpy as np
+import pandas as pd
+from sklearn.preprocessing import OneHotEncoder
+
+train = pd.DataFrame({"shahar": ["Andijon", "Toshkent", "Namangan", "Toshkent", "Fargona"]})
+test = pd.DataFrame({"shahar": ["Namangan", "Xiva"]})
+
+print("get_dummies train:", list(pd.get_dummies(train, dtype=int).columns))
+print("get_dummies test: ", list(pd.get_dummies(test, dtype=int).columns), " <- mos kelmaydi!\n")
+
+ohe = OneHotEncoder(handle_unknown="ignore", sparse_output=False).fit(train)
+print("OneHotEncoder ustunlari:", ohe.get_feature_names_out())
+print(ohe.transform(test))
+print("\ndrop='first' bilan:", OneHotEncoder(drop="first").fit(train).get_feature_names_out())
+  </script></div>
+
+  <h3>Namunaviy topshiriq 6. ColumnTransformer: har ustunga o‘z usuli</h3>
+  <p>Real jadvalda har xil ustun bor: nominal (one-hot), ordinal (tartib bilan) va sonli (masshtablash). <code>ColumnTransformer</code> ularni bitta obyektga birlashtiradi, <code>Pipeline</code> esa encoding va modelni bitta «quvur»ga ulaydi — <code>fit</code> faqat train’da, <code>predict</code> esa xom ma’lumot bilan ishlaydi.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 720 200" role="img" aria-label="ColumnTransformer sxemasi">
+      <defs><marker id="a04ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#BDB6E2"/></marker></defs>
+      <g font-family="Inter, sans-serif" font-size="12" text-anchor="middle">
+        <rect x="10" y="70" width="120" height="60" rx="12" fill="rgba(255,255,255,.05)" stroke="#8580B0"/><text x="70" y="96" fill="#F1EEFF" font-weight="700">Xom X</text><text x="70" y="114" fill="#BDB6E2" font-size="11">matn + son</text>
+        <rect x="190" y="15" width="190" height="44" rx="10" fill="rgba(232,121,249,.12)" stroke="#E879F9"/><text x="285" y="34" fill="#F1EEFF">OneHotEncoder</text><text x="285" y="50" fill="#BDB6E2" font-size="11">shahar, tolov, kategoriya</text>
+        <rect x="190" y="78" width="190" height="44" rx="10" fill="rgba(167,139,250,.12)" stroke="#A78BFA"/><text x="285" y="97" fill="#F1EEFF">OrdinalEncoder</text><text x="285" y="113" fill="#BDB6E2" font-size="11">daraja: bronza &lt; kumush &lt; oltin</text>
+        <rect x="190" y="141" width="190" height="44" rx="10" fill="rgba(56,189,248,.12)" stroke="#38BDF8"/><text x="285" y="160" fill="#F1EEFF">StandardScaler</text><text x="285" y="176" fill="#BDB6E2" font-size="11">summa</text>
+        <rect x="440" y="70" width="120" height="60" rx="12" fill="rgba(255,255,255,.05)" stroke="#8580B0"/><text x="500" y="96" fill="#F1EEFF" font-weight="700">12 ta son</text><text x="500" y="114" fill="#BDB6E2" font-size="11">ustun</text>
+        <rect x="610" y="70" width="100" height="60" rx="12" fill="rgba(52,211,153,.12)" stroke="#34D399"/><text x="660" y="96" fill="#F1EEFF" font-weight="700">Logistic</text><text x="660" y="114" fill="#BDB6E2" font-size="11">Regression</text>
+        <path d="M132 95 L186 40" stroke="#BDB6E2" stroke-width="1.6" marker-end="url(#a04ar)" fill="none"/><path d="M132 100 H186" stroke="#BDB6E2" stroke-width="1.6" marker-end="url(#a04ar)"/><path d="M132 105 L186 160" stroke="#BDB6E2" stroke-width="1.6" marker-end="url(#a04ar)" fill="none"/>
+        <path d="M382 37 L436 92" stroke="#BDB6E2" stroke-width="1.6" marker-end="url(#a04ar)" fill="none"/><path d="M382 100 H436" stroke="#BDB6E2" stroke-width="1.6" marker-end="url(#a04ar)"/><path d="M382 163 L436 108" stroke="#BDB6E2" stroke-width="1.6" marker-end="url(#a04ar)" fill="none"/>
+        <path d="M562 100 H606" stroke="#BDB6E2" stroke-width="1.6" marker-end="url(#a04ar)"/>
+      </g>
+    </svg>
+    <figcaption><b>4.1-rasm.</b> ColumnTransformer: har ustun guruhi o‘z o‘zgartiruvchisidan o‘tadi, natijalar yonma-yon birlashtiriladi</figcaption>
+  </figure>
+  <div class="w-py" data-tez data-title="Namuna 6: ColumnTransformer + Pipeline" data-desc="40 ta buyurtma. Avval to‘g‘ri encoding bilan, keyin hamma narsani LabelEncoder bilan kodlab, 5-fold cross-validation natijalarini solishtiring.">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import pandas as pd
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder, StandardScaler, LabelEncoder
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import cross_val_score
+
+csv = """shahar,tolov,daraja,kategoriya,summa,qaytardi
+Fargona,Payme,bronza,kiyim,312000,1
+Fargona,Payme,bronza,kiyim,678000,0
+Toshkent,Payme,oltin,kitob,97000,0
+Andijon,Naqd,kumush,elektronika,674000,0
+Andijon,Naqd,oltin,kitob,1189000,0
+Toshkent,Click,oltin,kitob,474000,0
+Andijon,Naqd,oltin,kiyim,251000,0
+Toshkent,Click,kumush,kiyim,733000,1
+Toshkent,Payme,bronza,kitob,803000,0
+Toshkent,Click,kumush,elektronika,1400000,0
+Namangan,Click,bronza,kiyim,756000,1
+Namangan,Click,bronza,elektronika,1253000,1
+Andijon,Naqd,bronza,kitob,1374000,0
+Toshkent,Payme,oltin,elektronika,198000,0
+Namangan,Click,oltin,elektronika,609000,0
+Andijon,Naqd,bronza,elektronika,1313000,1
+Namangan,Click,kumush,elektronika,236000,0
+Namangan,Naqd,bronza,kiyim,1132000,1
+Toshkent,Click,oltin,kitob,740000,0
+Andijon,Click,bronza,kitob,1448000,0
+Namangan,Naqd,kumush,kitob,1461000,1
+Andijon,Payme,bronza,kiyim,330000,1
+Namangan,Naqd,kumush,kiyim,146000,0
+Toshkent,Payme,oltin,elektronika,1449000,0
+Andijon,Payme,oltin,elektronika,1418000,0
+Namangan,Payme,oltin,elektronika,584000,0
+Andijon,Naqd,oltin,kitob,142000,0
+Namangan,Naqd,bronza,kiyim,768000,1
+Fargona,Click,oltin,elektronika,1106000,0
+Fargona,Naqd,bronza,elektronika,815000,1
+Andijon,Naqd,oltin,elektronika,1436000,1
+Toshkent,Payme,kumush,kiyim,555000,1
+Toshkent,Click,bronza,kiyim,484000,1
+Namangan,Naqd,kumush,kitob,1128000,0
+Andijon,Naqd,oltin,kitob,243000,0
+Fargona,Naqd,bronza,elektronika,748000,1
+Toshkent,Payme,kumush,elektronika,717000,1
+Toshkent,Payme,kumush,kitob,201000,0
+Fargona,Click,bronza,kitob,1310000,0
+Andijon,Click,kumush,elektronika,636000,0"""
+df = pd.read_csv(io.StringIO(csv))
+X, y = df.drop(columns="qaytardi"), df["qaytardi"]
+
+ct = ColumnTransformer([
+    ("oh", OneHotEncoder(handle_unknown="ignore"), ["shahar", "tolov", "kategoriya"]),
+    ("ord", OrdinalEncoder(categories=[["bronza", "kumush", "oltin"]]), ["daraja"]),
+    ("num", StandardScaler(), ["summa"]),
+])
+togri = Pipeline([("ct", ct), ("model", LogisticRegression())])
+print("To'g'ri encoding, CV accuracy:", round(cross_val_score(togri, X, y, cv=5).mean(), 3))
+
+XL = X.copy()
+for c in ["shahar", "tolov", "kategoriya", "daraja"]:
+    XL[c] = LabelEncoder().fit_transform(XL[c])
+yomon = Pipeline([("sc", StandardScaler()), ("model", LogisticRegression())])
+print("Hammasi Label,   CV accuracy:", round(cross_val_score(yomon, XL, y, cv=5).mean(), 3))
+print("Yangi ustunlar:", ct.fit(X).get_feature_names_out())
+  </script></div>
+  <div class="callout tip"><span class="ct">:ik-miya: Yuqori kardinallik bilan nima qilish kerak?</span><p>Toshkentdagi 500+ mahalla yoki 10 000 ta mahsulot ID’si one-hot qilinsa, jadval minglab ustunga «portlaydi». Variantlar: (1) kam uchraydiganlarini «boshqa» ga birlashtirish (<code>OneHotEncoder(min_frequency=10)</code>); (2) <b>frequency encoding</b> — kategoriya o‘rniga uning uchrash ulushi; (3) <b>target encoding</b> — kategoriya bo‘yicha target o‘rtachasi (faqat train’da va cross-validation ichida, aks holda leakage!); (4) mantiqiy guruhlash: mahalla → tuman.</p></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Oson → qiyin tartibida 7 ta topshiriq. 1–4 — kutubxonasiz Python (encoding’ning «ichki mexanizmi»), 5–7 — pandas va scikit-learn. <code>input()</code> taklif matnisiz. Kategoriyalar bir qatorda bo‘sh joy bilan kiritiladi.</p>
+
+  <div class="w-py" data-title="1. Label Encoding qo‘lda" data-desc="Bir qatorda kategoriyalar. LabelEncoder kabi: turli qiymatlarni alifbo (Python sorted) tartibida 0 dan raqamlang. 1-qatorda lug‘atni «kat=kod» juftliklari ko‘rinishida bo‘sh joy bilan, 2-qatorda kodlangan ketma-ketlikni chiqaring." data-stdin="Payme Naqd Click Payme Click">
+  <script type="text/plain" class="kod">
+k = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Payme Naqd Click Payme Click","out":"Click=0 Naqd=1 Payme=2\n2 1 0 2 0"},{"in":"Toshkent Andijon Namangan Andijon","out":"Andijon=0 Namangan=1 Toshkent=2\n2 0 1 0"},{"in":"ha ha ha","out":"ha=0\n0 0 0","nom":"bitta kategoriya"},{"in":"M S XL L M","out":"L=0 M=1 S=2 XL=3\n1 2 3 0 1","nom":"alifbo tartibi o‘lchamni buzadi"}]</script>
+  <script type="text/plain" class="yechim">
+k = input().split()
+kat = sorted(set(k))
+kod = {c: i for i, c in enumerate(kat)}
+print(" ".join(f"{c}={kod[c]}" for c in kat))
+print(" ".join(str(kod[c]) for c in k))
+  </script></div>
+
+  <div class="w-py" data-title="2. One-Hot qo‘lda" data-desc="Bir qatorda kategoriyalar (ustun nomi — «shahar»). 1-qatorda ustun nomlari «shahar_X» (X — alifbo tartibida) bo‘sh joy bilan, keyin har bir yozuv uchun alohida qatorda 0/1 qiymatlar bo‘sh joy bilan." data-stdin="Andijon Toshkent Andijon Namangan">
+  <script type="text/plain" class="kod">
+k = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Andijon Toshkent Andijon Namangan","out":"shahar_Andijon shahar_Namangan shahar_Toshkent\n1 0 0\n0 0 1\n1 0 0\n0 1 0"},{"in":"Xiva Buxoro","out":"shahar_Buxoro shahar_Xiva\n0 1\n1 0"},{"in":"Andijon","out":"shahar_Andijon\n1"}]</script>
+  <script type="text/plain" class="yechim">
+k = input().split()
+kat = sorted(set(k))
+print(" ".join("shahar_" + c for c in kat))
+for v in k:
+    print(" ".join("1" if v == c else "0" for c in kat))
+  </script></div>
+
+  <div class="w-py" data-title="3. Ordinal encoding va noma’lum qiymat" data-desc="1-qatorda tartib (kichikdan kattaga), 2-qatorda qiymatlar. Har qiymat o‘rniga tartibdagi indeksini, tartibda bo‘lmasa -1 ni chiqaring (bitta qatorda, bo‘sh joy bilan). 2-qatorda «Noma’lum: n»." data-stdin="S M L XL\nM XL S XXL L">
+  <script type="text/plain" class="kod">
+tartib = input().split()
+qiymat = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"S M L XL\nM XL S XXL L","out":"1 3 0 -1 2\nNoma’lum: 1"},{"in":"bronza kumush oltin\noltin oltin bronza","out":"2 2 0\nNoma’lum: 0"},{"in":"qoniqarli yaxshi a’lo\na’lo zo‘r yomon","out":"2 -1 -1\nNoma’lum: 2"}]</script>
+  <script type="text/plain" class="yechim">
+tartib = input().split()
+qiymat = input().split()
+kod = [tartib.index(v) if v in tartib else -1 for v in qiymat]
+print(" ".join(map(str, kod)))
+print("Noma’lum:", kod.count(-1))
+  </script></div>
+
+  <div class="w-py" data-title="4. Frequency encoding" data-desc="Bir qatorda kategoriyalar. Har biri o‘rniga uning butun ro‘yxatdagi uchrash ulushini (round(..., 2)) bitta qatorda bo‘sh joy bilan chiqaring. 2-qatorda eng ko‘p uchragan kategoriya (teng bo‘lsa — alifbo bo‘yicha birinchisi): «Eng ko‘p: X»." data-stdin="Payme Click Payme Naqd Payme">
+  <script type="text/plain" class="kod">
+k = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Payme Click Payme Naqd Payme","out":"0.6 0.2 0.6 0.2 0.6\nEng ko‘p: Payme"},{"in":"a b","out":"0.5 0.5\nEng ko‘p: a","nom":"teng ulush"},{"in":"Toshkent Toshkent Andijon Andijon Namangan Xiva","out":"0.33 0.33 0.33 0.33 0.17 0.17\nEng ko‘p: Andijon"}]</script>
+  <script type="text/plain" class="yechim">
+k = input().split()
+n = len(k)
+soni = {}
+for c in k:
+    soni[c] = soni.get(c, 0) + 1
+print(" ".join(str(round(soni[c] / n, 2)) for c in k))
+eng = sorted(soni, key=lambda c: (-soni[c], c))[0]
+print("Eng ko‘p:", eng)
+  </script></div>
+
+  <div class="w-py" data-tez data-title="5. get_dummies: nechta ustun?" data-desc="Kichik jadvalni pd.get_dummies(..., drop_first=True, dtype=int) bilan kodlang (barcha matnli ustunlar). Ikki qatorda chiqaring: «Ustunlar: N» va ustun nomlarini vergul va bo‘sh joy bilan (pandas bergan tartibda).">
+  <script type="text/plain" class="kod">
+import numpy as np
+import pandas as pd
+
+df = pd.DataFrame({"summa": [312, 97, 674, 733, 756],
+                   "shahar": ["Fargona", "Toshkent", "Andijon", "Toshkent", "Namangan"],
+                   "tolov": ["Payme", "Payme", "Naqd", "Click", "Click"]})
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"Ustunlar: 6\nsumma, shahar_Fargona, shahar_Namangan, shahar_Toshkent, tolov_Naqd, tolov_Payme"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+import pandas as pd
+
+df = pd.DataFrame({"summa": [312, 97, 674, 733, 756],
+                   "shahar": ["Fargona", "Toshkent", "Andijon", "Toshkent", "Namangan"],
+                   "tolov": ["Payme", "Payme", "Naqd", "Click", "Click"]})
+d = pd.get_dummies(df, drop_first=True, dtype=int)
+print("Ustunlar:", d.shape[1])
+print(", ".join(d.columns))
+  </script></div>
+
+  <div class="w-py" data-tez data-title="6. OneHotEncoder va yangi shahar" data-desc="OneHotEncoder(handle_unknown=\"ignore\", sparse_output=False) ni train shaharlarida o‘qiting va test shaharlarini kodlang. Har bir test shahri uchun alohida qatorda «shahar: 0 0 1 0» ko‘rinishida chiqaring (butun sonlar, bo‘sh joy bilan).">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.preprocessing import OneHotEncoder
+
+train = np.array([["Andijon"], ["Toshkent"], ["Namangan"], ["Fargona"], ["Toshkent"]])
+test = np.array([["Namangan"], ["Xiva"], ["Andijon"]])
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"Namangan: 0 0 1 0\nXiva: 0 0 0 0\nAndijon: 1 0 0 0"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.preprocessing import OneHotEncoder
+
+train = np.array([["Andijon"], ["Toshkent"], ["Namangan"], ["Fargona"], ["Toshkent"]])
+test = np.array([["Namangan"], ["Xiva"], ["Andijon"]])
+ohe = OneHotEncoder(handle_unknown="ignore", sparse_output=False).fit(train)
+for nom, qator in zip(test[:, 0], ohe.transform(test).astype(int)):
+    print(nom + ":", " ".join(map(str, qator)))
+  </script></div>
+
+  <div class="w-py" data-tez data-title="7. ColumnTransformer: nechta belgi?" data-desc="Jadval uchun ColumnTransformer tuzing: shahar va tolov — OneHotEncoder(drop=\"first\"), daraja — OrdinalEncoder (bronza &lt; kumush &lt; oltin), summa — o‘zgarishsiz (\"passthrough\"). fit_transform natijasining shaklini «Shakl: (q, u)» va 1-qator qiymatlarini (butun sonlar, bo‘sh joy bilan) chiqaring.">
+  <script type="text/plain" class="kod">
+import numpy as np
+import pandas as pd
+from sklearn.compose import ColumnTransformer
+from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder
+
+df = pd.DataFrame({"shahar": ["Andijon", "Toshkent", "Namangan", "Andijon"],
+                   "tolov": ["Payme", "Click", "Naqd", "Click"],
+                   "daraja": ["oltin", "bronza", "kumush", "kumush"],
+                   "summa": [450, 120, 980, 300]})
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"Shakl: (4, 6)\n0 0 0 1 2 450"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+import pandas as pd
+from sklearn.compose import ColumnTransformer
+from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder
+
+df = pd.DataFrame({"shahar": ["Andijon", "Toshkent", "Namangan", "Andijon"],
+                   "tolov": ["Payme", "Click", "Naqd", "Click"],
+                   "daraja": ["oltin", "bronza", "kumush", "kumush"],
+                   "summa": [450, 120, 980, 300]})
+ct = ColumnTransformer([
+    ("oh", OneHotEncoder(drop="first", sparse_output=False), ["shahar", "tolov"]),
+    ("ord", OrdinalEncoder(categories=[["bronza", "kumush", "oltin"]]), ["daraja"]),
+    ("son", "passthrough", ["summa"]),
+])
+Z = ct.fit_transform(df)
+print("Shakl:", Z.shape)
+print(" ".join(str(int(v)) for v in Z[0]))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Nominal belgiga LabelEncoder (chiziqli model / k-NN uchun)</td><td>Soxta tartib va masofa: «Toshkent &gt; Namangan &gt; Andijon»</td><td>One-Hot</td></tr>
+    <tr><td>Ordinal belgiga alifbo tartibi (L, M, S, XL)</td><td>O‘lchamlar tartibi buziladi</td><td><code>OrdinalEncoder(categories=[[…]])</code> yoki <code>map</code></td></tr>
+    <tr><td>Train va test’ni alohida <code>get_dummies</code> qilish</td><td>Ustunlar soni/tartibi mos kelmaydi</td><td><code>OneHotEncoder</code>: fit train’da, transform test’da</td></tr>
+    <tr><td>Encoder’ni butun datasetda <code>fit</code> qilish</td><td>Test kategoriyalari «oldindan ma’lum» (leakage)</td><td>Pipeline ichida, faqat train’da fit</td></tr>
+    <tr><td><code>handle_unknown</code> ni unutish</td><td>Ishlab chiqarishda yangi kategoriya kelganda dastur yiqiladi</td><td><code>handle_unknown="ignore"</code></td></tr>
+    <tr><td>Chiziqli regressiyada barcha dummy ustunlar + intercept</td><td>Multikollinearlik (dummy trap), koeffitsientlar beqaror</td><td><code>drop="first"</code> yoki regularization</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-tez data-title="Bug hunt: encoding xatolari" data-desc="Dastur o‘lchamlarni to‘g‘ri tartibda (S=0, M=1, L=2, XL=3) kodlashi, shaharlarni one-hot qilishi va uch qatorda chiqarishi kerak: «Shakl: (5, 4)», ustun nomlari ro‘yxati va olcham ustuni qiymatlari ro‘yxati. 2 ta xato bor (biri dasturni yiqitadi, ikkinchisi — jimgina noto‘g‘ri natija beradi).">
+  <script type="text/plain" class="kod">
+import numpy as np
+import pandas as pd
+from sklearn.preprocessing import LabelEncoder
+
+df = pd.DataFrame({"olcham": ["M", "XL", "S", "L", "M"],
+                   "shahar": ["Andijon", "Toshkent", "Andijon", "Namangan", "Toshkent"]})
+df["olcham"] = LabelEncoder().fit_transform(df["olcham"])
+df = pd.get_dummies(df, columns="shahar", dtype=int)
+print("Shakl:", df.shape)
+print(list(df.columns))
+print(df["olcham"].tolist())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"Shakl: (5, 4)\n['olcham', 'shahar_Andijon', 'shahar_Namangan', 'shahar_Toshkent']\n[1, 3, 0, 2, 1]","nom":"shakl, ustunlar va o‘lcham kodlari"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+import pandas as pd
+
+df = pd.DataFrame({"olcham": ["M", "XL", "S", "L", "M"],
+                   "shahar": ["Andijon", "Toshkent", "Andijon", "Namangan", "Toshkent"]})
+df["olcham"] = df["olcham"].map({"S": 0, "M": 1, "L": 2, "XL": 3})
+df = pd.get_dummies(df, columns=["shahar"], dtype=int)
+print("Shakl:", df.shape)
+print(list(df.columns))
+print(df["olcham"].tolist())
+  </script></div>
+  <p style="font-size:.92rem;color:var(--muted)">Maslahat: <code>columns</code> parametri ro‘yxat kutadi; LabelEncoder esa o‘lchamlarni alifbo bo‘yicha (L, M, S, XL) kodlaydi.</p>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: «Mijoz mahsulotni qaytaradimi?» modeli</h3>
+    <p>Uzum’ning 40 ta buyurtmasi berilgan. To‘liq modelni quring: <code>ColumnTransformer</code> (shahar, tolov, kategoriya — <code>OneHotEncoder(handle_unknown="ignore")</code>; daraja — <code>OrdinalEncoder</code> bronza &lt; kumush &lt; oltin; summa — <code>StandardScaler</code>) va <code>LogisticRegression()</code> ni <code>Pipeline</code> ga ulang. Ma’lumotni <code>train_test_split(X, y, test_size=0.25, random_state=0, stratify=y)</code> bilan bo‘ling. Uch qatorda chiqaring: <code>Test accuracy: …</code> (round 3), yangi buyurtma <b>(Namangan, Naqd, bronza, kiyim, 900000)</b> uchun <code>P(qaytaradi) = …</code> (round 3) va <b>(Xiva, Naqd, oltin, kitob, 200000)</b> uchun ham xuddi shunday — Xiva train’da yo‘q! <span class="xp">+50 XP</span></p>
+    <div class="w-py" data-tez data-title="Qaytarish modeli" data-rows="22">
+    <script type="text/plain" class="kod">
+import io
+import numpy as np
+import pandas as pd
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder, StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split
+
+csv = """shahar,tolov,daraja,kategoriya,summa,qaytardi
+Fargona,Payme,bronza,kiyim,312000,1
+Fargona,Payme,bronza,kiyim,678000,0
+Toshkent,Payme,oltin,kitob,97000,0
+Andijon,Naqd,kumush,elektronika,674000,0
+Andijon,Naqd,oltin,kitob,1189000,0
+Toshkent,Click,oltin,kitob,474000,0
+Andijon,Naqd,oltin,kiyim,251000,0
+Toshkent,Click,kumush,kiyim,733000,1
+Toshkent,Payme,bronza,kitob,803000,0
+Toshkent,Click,kumush,elektronika,1400000,0
+Namangan,Click,bronza,kiyim,756000,1
+Namangan,Click,bronza,elektronika,1253000,1
+Andijon,Naqd,bronza,kitob,1374000,0
+Toshkent,Payme,oltin,elektronika,198000,0
+Namangan,Click,oltin,elektronika,609000,0
+Andijon,Naqd,bronza,elektronika,1313000,1
+Namangan,Click,kumush,elektronika,236000,0
+Namangan,Naqd,bronza,kiyim,1132000,1
+Toshkent,Click,oltin,kitob,740000,0
+Andijon,Click,bronza,kitob,1448000,0
+Namangan,Naqd,kumush,kitob,1461000,1
+Andijon,Payme,bronza,kiyim,330000,1
+Namangan,Naqd,kumush,kiyim,146000,0
+Toshkent,Payme,oltin,elektronika,1449000,0
+Andijon,Payme,oltin,elektronika,1418000,0
+Namangan,Payme,oltin,elektronika,584000,0
+Andijon,Naqd,oltin,kitob,142000,0
+Namangan,Naqd,bronza,kiyim,768000,1
+Fargona,Click,oltin,elektronika,1106000,0
+Fargona,Naqd,bronza,elektronika,815000,1
+Andijon,Naqd,oltin,elektronika,1436000,1
+Toshkent,Payme,kumush,kiyim,555000,1
+Toshkent,Click,bronza,kiyim,484000,1
+Namangan,Naqd,kumush,kitob,1128000,0
+Andijon,Naqd,oltin,kitob,243000,0
+Fargona,Naqd,bronza,elektronika,748000,1
+Toshkent,Payme,kumush,elektronika,717000,1
+Toshkent,Payme,kumush,kitob,201000,0
+Fargona,Click,bronza,kitob,1310000,0
+Andijon,Click,kumush,elektronika,636000,0"""
+df = pd.read_csv(io.StringIO(csv))
+X, y = df.drop(columns="qaytardi"), df["qaytardi"]
+# 1) ColumnTransformer  2) Pipeline  3) bo'lish, o'qitish, chiqarish
+    </script>
+    <script type="application/json" class="testlar">[{"in":"","out":"Test accuracy: 0.9\nP(qaytaradi) = 0.871\nP(qaytaradi) = 0.054","nom":"accuracy va ikki yangi buyurtma"}]</script>
+    <script type="text/plain" class="yechim">
+import io
+import numpy as np
+import pandas as pd
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder, StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split
+
+csv = """shahar,tolov,daraja,kategoriya,summa,qaytardi
+Fargona,Payme,bronza,kiyim,312000,1
+Fargona,Payme,bronza,kiyim,678000,0
+Toshkent,Payme,oltin,kitob,97000,0
+Andijon,Naqd,kumush,elektronika,674000,0
+Andijon,Naqd,oltin,kitob,1189000,0
+Toshkent,Click,oltin,kitob,474000,0
+Andijon,Naqd,oltin,kiyim,251000,0
+Toshkent,Click,kumush,kiyim,733000,1
+Toshkent,Payme,bronza,kitob,803000,0
+Toshkent,Click,kumush,elektronika,1400000,0
+Namangan,Click,bronza,kiyim,756000,1
+Namangan,Click,bronza,elektronika,1253000,1
+Andijon,Naqd,bronza,kitob,1374000,0
+Toshkent,Payme,oltin,elektronika,198000,0
+Namangan,Click,oltin,elektronika,609000,0
+Andijon,Naqd,bronza,elektronika,1313000,1
+Namangan,Click,kumush,elektronika,236000,0
+Namangan,Naqd,bronza,kiyim,1132000,1
+Toshkent,Click,oltin,kitob,740000,0
+Andijon,Click,bronza,kitob,1448000,0
+Namangan,Naqd,kumush,kitob,1461000,1
+Andijon,Payme,bronza,kiyim,330000,1
+Namangan,Naqd,kumush,kiyim,146000,0
+Toshkent,Payme,oltin,elektronika,1449000,0
+Andijon,Payme,oltin,elektronika,1418000,0
+Namangan,Payme,oltin,elektronika,584000,0
+Andijon,Naqd,oltin,kitob,142000,0
+Namangan,Naqd,bronza,kiyim,768000,1
+Fargona,Click,oltin,elektronika,1106000,0
+Fargona,Naqd,bronza,elektronika,815000,1
+Andijon,Naqd,oltin,elektronika,1436000,1
+Toshkent,Payme,kumush,kiyim,555000,1
+Toshkent,Click,bronza,kiyim,484000,1
+Namangan,Naqd,kumush,kitob,1128000,0
+Andijon,Naqd,oltin,kitob,243000,0
+Fargona,Naqd,bronza,elektronika,748000,1
+Toshkent,Payme,kumush,elektronika,717000,1
+Toshkent,Payme,kumush,kitob,201000,0
+Fargona,Click,bronza,kitob,1310000,0
+Andijon,Click,kumush,elektronika,636000,0"""
+df = pd.read_csv(io.StringIO(csv))
+X, y = df.drop(columns="qaytardi"), df["qaytardi"]
+ct = ColumnTransformer([
+    ("oh", OneHotEncoder(handle_unknown="ignore"), ["shahar", "tolov", "kategoriya"]),
+    ("ord", OrdinalEncoder(categories=[["bronza", "kumush", "oltin"]]), ["daraja"]),
+    ("num", StandardScaler(), ["summa"]),
+])
+pipe = Pipeline([("ct", ct), ("model", LogisticRegression())])
+Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.25, random_state=0, stratify=y)
+pipe.fit(Xtr, ytr)
+print("Test accuracy:", round(pipe.score(Xte, yte), 3))
+yangi = pd.DataFrame([["Namangan", "Naqd", "bronza", "kiyim", 900000],
+                      ["Xiva", "Naqd", "oltin", "kitob", 200000]], columns=X.columns)
+for p in pipe.predict_proba(yangi)[:, 1]:
+    print("P(qaytaradi) =", round(p, 3))
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"«Ta’lim darajasi: bakalavr, magistr, doktorant» qaysi usul bilan kodlanadi?","o":["OrdinalEncoder (tartib berib)","One-Hot (tartib muhim emas)","Kodlash shart emas","Frequency encoding"],"a":0,"e":"Tabiiy tartib bor: bakalavr &lt; magistr &lt; doktorant."},
+   {"q":"5 ta brend One-Hot qilinsa (drop_first’siz), nechta ustun hosil bo‘ladi?","o":["5","4","1","25"],"a":0,"e":"Har kategoriyaga bitta ustun."},
+   {"q":"<code>OneHotEncoder(handle_unknown=\"ignore\")</code> noma’lum kategoriyani qanday kodlaydi?","o":["Barcha ustunlar 0","Xato beradi","Yangi ustun ochadi","Eng ko‘p uchraydigan kategoriya deb"],"a":0,"e":"Hech bir ma’lum kategoriyaga tegishli emas — hammasi 0."},
+   {"q":"LabelEncoder asosan nima uchun mo‘ljallangan?","o":["Target (y) sinflarini kodlash uchun","Nominal belgilarni chiziqli modelga tayyorlash uchun","Sonlarni masshtablash uchun","Matnni so‘zlarga bo‘lish uchun"],"a":0,"e":"U bitta ustun (y) uchun; belgilar uchun OrdinalEncoder/OneHotEncoder."},
+   {"q":"Nega train va test’ni alohida <code>pd.get_dummies</code> qilish xavfli?","o":["Ustunlar soni va tartibi mos kelmasligi mumkin","U juda sekin","U NaN qaytaradi","U faqat sonlarni kodlaydi"],"a":0,"e":"Testda yangi yoki yo‘q kategoriya bo‘lsa, ustunlar to‘plami farq qiladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Nima uchun kategoriyali ma’lumotlarni encoding qilish kerak?</summary><p>Ko‘pchilik ML algoritmlari arifmetik amallar va masofalar bilan ishlaydi — ular faqat sonlarni qabul qiladi.</p></details>
+    <details class="qa"><summary>Nominal va ordinal kategoriyalarni misollar bilan farqlang.</summary><p>Nominal — tartibsiz (shahar, rang, to‘lov usuli); ordinal — tabiiy tartibli (kiyim o‘lchami, loyalty darajasi, baho).</p></details>
+    <details class="qa"><summary>Label Encoding qanday ishlaydi va uning xavfi nimada?</summary><p>Har kategoriyaga 0 … K−1 butun son beradi (alifbo bo‘yicha). Nominal belgilarda soxta tartib va masofa yaratadi.</p></details>
+    <details class="qa"><summary>One-Hot Encoding qanday ishlaydi? Afzalligi va kamchiligi?</summary><p>Har kategoriya uchun 0/1 ustun. Afzalligi — soxta tartib yo‘q; kamchiligi — kardinallik katta bo‘lsa ustunlar juda ko‘payadi.</p></details>
+    <details class="qa"><summary>Dummy variable trap nima va undan qanday qutuliladi?</summary><p>One-hot ustunlar yig‘indisi doim 1 — ular intercept bilan chiziqli bog‘liq. Chiziqli regressiyada bitta ustunni tashlash (drop_first / drop="first") yoki regularization.</p></details>
+    <details class="qa"><summary>pd.get_dummies va OneHotEncoder farqi?</summary><p>get_dummies — tezkor tahlil uchun, holat saqlamaydi; OneHotEncoder — train’da o‘rgangan kategoriyalarni eslab qoladi, yangi kategoriyani boshqaradi, Pipeline’ga ulanadi.</p></details>
+    <details class="qa"><summary>OrdinalEncoder’da tartibni qanday berasiz?</summary><p><code>categories=[["bronza", "kumush", "oltin"]]</code> — har ustun uchun kichikdan kattaga ro‘yxat.</p></details>
+    <details class="qa"><summary>ColumnTransformer nima uchun kerak?</summary><p>Turli ustunlarga turli o‘zgartirish (one-hot, ordinal, masshtablash) qo‘llab, natijani bitta matritsaga birlashtiradi; Pipeline bilan birga leakage’ning oldini oladi.</p></details>
+    <details class="qa"><summary>Yuqori kardinallikli belgilar bilan qanday ishlash mumkin?</summary><p>Kam uchraydiganlarni «boshqa»ga birlashtirish (min_frequency), frequency encoding, target encoding (faqat CV ichida), mantiqiy guruhlash yoki hashing.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Feature engineering usullari»</b> (4 soat). Variantingiz bo‘yicha 20–40 qatorli jadval tuzing (kamida 2 ta nominal, 1 ta ordinal va 1 ta sonli ustun, hamda target). Har bir kategoriyali ustun turini asoslang, uni mos usul bilan kodlang (qo‘lda va sklearn bilan), so‘ng <code>ColumnTransformer + Pipeline</code> bilan model quring va «hammasi Label» varianti bilan cross-validation natijasini solishtiring.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Talabalar: fakultet, yotoqxona (ha/yo‘q), kurs (1–4), til bilish darajasi (A1–C1) → semestr GPA.",
+   "Avtomobil e’lonlari (OLX): marka, rang, uzatmalar qutisi, holati (yomon/o‘rtacha/yaxshi/a’lo) → narx.",
+   "Restoran buyurtmalari: taom turi, to‘lov usuli, achchiqlik darajasi (past/o‘rta/yuqori) → choychaqa bor-yo‘qligi.",
+   "Mobil tariflar: operator, tarif turi, mijoz statusi (oddiy/silver/gold) → boshqa operatorga o‘tadimi.",
+   "Kiyim do‘koni: kategoriya, rang, o‘lcham (XS–XXL), mavsum → qaytarildimi.",
+   "Bank kartalari: karta turi (Uzcard/Humo/Visa), shahar, mijoz toifasi (standart/premium/VIP) → oylik aylanma.",
+   "Ob-havo: shamol yo‘nalishi (Sh, J, G‘, Shq), bulutlilik (ochiq/qisman/to‘liq), harorat → yomg‘ir yog‘dimi.",
+   "Kvartiralar: tuman, ta’mir holati (ta’mirsiz/kosmetik/yevro), uy turi (g‘isht/panel/monolit), maydon → narx.",
+   "Onlayn kurslar: platforma, mavzu, qiyinlik darajasi (boshlang‘ich/o‘rta/yuqori) → kurs tugatildimi.",
+   "Futbol o‘yinlari: jamoa, raqib, o‘yin joyi (uy/mehmon), turnir bosqichi (guruh/1/8/chorak/yarim/final) → gollar soni.",
+   "Kafe mijozlari: yosh guruhi (18–24/25–34/35+), tashrif vaqti (ertalab/tush/kechqurun), to‘lov usuli → chek summasi.",
+   "Kitob do‘koni: janr, til (o‘zbek/rus/ingliz), muqova turi, nashr yili → sotilgan nusxalar."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Har ustun turi to‘g‘ri aniqlangan va asoslangan</td><td>1</td></tr>
+    <tr><td>Qo‘lda va sklearn bilan encoding to‘g‘ri bajarilgan (ordinal tartib saqlangan)</td><td>2</td></tr>
+    <tr><td>ColumnTransformer + Pipeline modeli ishlaydi, noma’lum kategoriya hisobga olingan</td><td>1</td></tr>
+    <tr><td>«Hammasi Label» bilan solishtirish va xulosa</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Encoding nima uchun</b>Modellar sonlar bilan ishlaydi — matnli kategoriyalar songa aylantiriladi.</div>
+    <div><b>Turini aniqlang</b>Binar, nominal (tartibsiz), ordinal (tartibli), yuqori kardinallik.</div>
+    <div><b>Label</b>Alifbo bo‘yicha 0 … K−1; asosan target uchun; nominal belgiga soxta tartib beradi.</div>
+    <div><b>Ordinal</b>Tartibni o‘zingiz bering: map yoki OrdinalEncoder(categories=…).</div>
+    <div><b>One-Hot</b>Har kategoriya — 0/1 ustun; get_dummies tahlil uchun, OneHotEncoder model uchun.</div>
+    <div><b>Noma’lum kategoriya</b>handle_unknown="ignore" — hamma ustun 0; ishlab chiqarishda shart.</div>
+    <div><b>Dummy trap</b>Chiziqli modelda drop="first"; daraxtlar va regularizatsiyada shart emas.</div>
+    <div><b>ColumnTransformer + Pipeline</b>Har ustunga o‘z usuli, fit faqat train’da — leakage yo‘q.</div>
+  </div>
+</section>

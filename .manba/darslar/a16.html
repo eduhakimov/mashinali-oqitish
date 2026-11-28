@@ -1,0 +1,1233 @@
+<!--meta
+{
+  "lead": "Savdo markazining 40 ta doimiy mijozi bor, lekin kim «VIP», kim «tejamkor», kim «yosh xaridor» ekanini hech kim belgilab qo‘ymagan — <b>yorliqlar yo‘q</b>. Bugun K-Means algoritmini avval simulyatorda qadamma-qadam «aylantirasiz», keyin bitta iteratsiyani qo‘lda va sof Python’da yozasiz, so‘ng scikit-learn bilan mijozlarni segmentlarga ajratib, tirsak va siluet usullari bilan klasterlar sonini asoslaysiz.",
+  "goals": [
+    "K-Means ning ikki qadamini (tayinlash va markazlarni yangilash) qo‘lda va sof Python’da bajara olasiz",
+    "inertsiyani (WCSS) hisoblab, uning iteratsiyalar davomida kamayishini tushuntira olasiz",
+    "StandardScaler bilan belgilarni masshtablashning klasterlarga ta’sirini ko‘rsata olasiz",
+    "sklearn KMeans (n_clusters, init, n_init, random_state) bilan mijozlarni segmentlarga ajrata olasiz",
+    "tirsak (elbow) va siluet (silhouette) usullari bilan optimal k ni asoslay olasiz",
+    "klaster profillarini pandas bilan tuzib, segmentlarga biznes nomi bera olasiz",
+    "yangi mijozni mavjud segmentga predict() bilan biriktira olasiz"
+  ],
+  "z": "Markazni top — mijozni top",
+  "pyto": "K-Means har doim <b>qandaydir</b> javob beradi — hatto ma’lumotda umuman guruh bo‘lmasa ham. Shuning uchun natijani doim ko‘zdan kechiring: markazlarni asl birliklarda chiqaring va «bu segmentga qanday aksiya taklif qilardim?» degan savolga javob topa olasizmi — shuni tekshiring."
+}
+-->
+<div class="hook"><b class="q">Bir xil «aksiya» SMS’i nega birovni xursand qiladi, boshqasining esa jahlini chiqaradi?</b><p>Chunki mijozlar turlicha: talaba kam pul ishlatsa ham tez-tez xarid qiladi, tadbirkor yilda ikki marta keladi-yu, katta summaga oladi, nafaqaxo‘r esa faqat chegirmani kutadi. Yirik chakana savdo va onlayn do‘konlar millionlab mijozga alohida taklif yoza olmaydi — ular odatda mijozlarni <b>segmentlarga</b> ajratadi. Muammo shundaki, segmentlar oldindan ma’lum emas: hech kim «bu VIP» deb yozib qo‘ymagan. K-Means aynan shu vaziyat uchun — yorliqsiz ma’lumotdan tabiiy guruhlarni topadi. Bugun uni o‘z qo‘lingiz bilan yasaysiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Kartani bosishdan oldin ta’rifni o‘zingiz eslab ko‘ring.</p>
+  <div class="w-flip" data-title="8 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Klasterlash (clustering)","d":"Yorliqsiz obyektlarni o‘xshashligiga ko‘ra guruhlarga ajratish: guruh ichida o‘xshash, guruhlar orasida farqli. O‘qituvchisiz o‘qitish (unsupervised learning) turi."},
+   {"t":"Sentroid (centroid)","d":"Klaster markazi — klasterdagi nuqtalarning har bir belgi bo‘yicha o‘rtacha qiymati. Odatda real nuqtalardan biri emas."},
+   {"t":"Inertsiya (WCSS)","d":"Within-Cluster Sum of Squares: har bir nuqtadan o‘z markazigacha bo‘lgan masofa kvadratlari yig‘indisi. K-Means aynan shuni kamaytiradi. sklearn’da — <code>inertia_</code>."},
+   {"t":"Lloyd algoritmi","d":"Klassik K-Means: 1) har nuqtani eng yaqin markazga tayinlash; 2) markazlarni o‘z nuqtalari o‘rtachasiga ko‘chirish; tayinlashlar o‘zgarmaguncha takrorlash."},
+   {"t":"k-means++","d":"Aqlli boshlang‘ich tanlov: birinchi markaz tasodifiy, keyingilari mavjud markazlardan uzoqligining kvadratiga proporsional ehtimol bilan tanlanadi. sklearn’da sukut bo‘yicha."},
+   {"t":"n_init","d":"K-Means ni turli boshlang‘ich holatlardan necha marta ishga tushirish. Eng kichik inertsiyali natija olinadi — yomon lokal minimumdan himoya."},
+   {"t":"Tirsak usuli (elbow method)","d":"k = 1, 2, 3, … uchun inertsiya grafigida keskin «bukilish» nuqtasi — klasterlar soni uchun tabiiy nomzod."},
+   {"t":"Siluet koeffitsiyenti (silhouette)","d":"Har nuqta uchun s = (b − a) / max(a, b): a — o‘z klasteridagi o‘rtacha masofa, b — eng yaqin boshqa klastergacha o‘rtacha masofa. −1 dan 1 gacha; 1 ga yaqin — yaxshi ajralgan."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish maqsadi va jihozlar" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishining maqsadi va jihozlari</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">:ik-maqsad: Ish maqsadi</h4><p>K-Means algoritmining ishlash prinsipini qo‘lda va dasturiy jihatdan o‘zlashtirish; savdo markazi mijozlarini daromad va xarid faolligi bo‘yicha segmentlarga ajratish; klasterlar sonini tirsak va siluet usullari bilan asoslash; har bir segmentga biznes talqini berish.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-asbob: Jihozlar va dasturlar</h4><ul class="clean">
+      <li>Shu sahifadagi brauzer Python’i (Pyodide): numpy, pandas, scikit-learn — internet faqat birinchi yuklash uchun kerak.</li>
+      <li>Ixtiyoriy: kompyuterdagi Python 3.10+ va Jupyter Notebook (<code>pip install numpy pandas scikit-learn matplotlib</code>).</li>
+      <li>Ma’lumotlar: 40 ta mijoz haqidagi o‘quv (shartli) to‘plam — <code>yosh</code>, <code>daromad</code> (mln so‘m/oy), <code>ball</code> (xarid faolligi, 1–100).</li>
+    </ul></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Simulyatorda K-Means’ning tayinlash va yangilash qadamlarini kuzating (masshtablash bilan va masshtablashsiz).</li>
+    <li>Kichik misolda bitta iteratsiyani daftarda qo‘lda bajaring, so‘ng natijani Python kodi bilan solishtiring.</li>
+    <li>Tayinlash, yangilash va inertsiya funksiyalarini sof Python’da yozing (1–4-topshiriqlar).</li>
+    <li>scikit-learn KMeans bilan mijozlarni segmentlang, tirsak va siluet usullarini qo‘llang (5–8-topshiriqlar).</li>
+    <li>Boss topshirig‘ida segmentlar profilini tuzing va har biriga nom bering.</li>
+    <li>Hisobotni tayyorlab, Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Qo‘lda bajarilgan bitta iteratsiya (masofalar jadvali va yangi markazlar) rasmi</li>
+    <li data-pts="2">1–4-topshiriqlar (sof Python) — barcha testlar o‘tgani ko‘rinadigan skrinshot</li>
+    <li data-pts="2">5–8-topshiriqlar (sklearn) natijalari va tirsak/siluet bo‘yicha tanlangan k</li>
+    <li data-pts="2">Boss: segmentlar profil jadvali va har bir segment uchun bittadan marketing taklifi</li>
+    <li data-pts="1">Xulosa: masshtablash nimani o‘zgartirdi va K-Means qaysi holatlarda yomon ishlaydi (3–5 gap)</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>11-ma’ruzada klasterlash turlarini ko‘rgan edingiz. K-Means — <b>markazga asoslangan</b> (centroid-based) usul: har bir klaster bitta markaz bilan ifodalanadi va har bir nuqta eng yaqin markazga tegishli bo‘ladi.</p>
+  <pre class="code"><span class="code-cap">K-Means (Lloyd) — psevdokod</span>Kirish: X = {x₁ … xₙ}, klasterlar soni k
+1. k ta boshlang‘ich markaz μ₁ … μₖ tanlanadi (tasodifiy yoki k-means++)
+2. TAKRORLASH:
+     tayinlash:  cᵢ = argminⱼ ‖xᵢ − μⱼ‖²           (har nuqta — eng yaqin markazga)
+     yangilash:  μⱼ = o‘rtacha{ xᵢ : cᵢ = j }        (markaz — o‘z nuqtalari o‘rtachasi)
+   tayinlashlar o‘zgarmaguncha
+Maqsad: J = Σᵢ ‖xᵢ − μ_cᵢ‖²  (inertsiya) — har qadamda kamayadi yoki o‘zgarmaydi</pre>
+  <div class="table-wrap"><div class="cap">16.1-jadval. K-Means: kuchli va zaif tomonlar</div>
+  <table><thead><tr><th>Kuchli tomoni</th><th>Zaif tomoni</th><th>Nima qilish kerak</th></tr></thead><tbody>
+    <tr><td>Sodda va tez: bir iteratsiya O(n·k·d)</td><td>k ni oldindan berish kerak</td><td>Tirsak, siluet, biznes mantiqi</td></tr>
+    <tr><td>Katta hajmga mos (MiniBatchKMeans)</td><td>Natija boshlang‘ich markazlarga bog‘liq</td><td>k-means++ va <code>n_init=10</code></td></tr>
+    <tr><td>Markazlar oson izohlanadi («o‘rtacha mijoz»)</td><td>Faqat qavariq, sharsimon klasterlarni yaxshi topadi</td><td>Murakkab shakllarda DBSCAN, ierarxik usul</td></tr>
+    <tr><td>Har doim yaqinlashadi</td><td>Outlier markazni o‘ziga «tortadi»</td><td>Outlier’larni tozalash, K-Medoids</td></tr>
+    <tr><td>—</td><td>Masshtabga sezgir (Evklid masofasi)</td><td><code>StandardScaler</code> yoki <code>MinMaxScaler</code></td></tr>
+  </tbody></table></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"K-Means da inertsiya har bir iteratsiyada oshmaydi.","a":true,"e":"Tayinlash ham, yangilash ham J ni kamaytiradi yoki o‘zgarishsiz qoldiradi. Shuning uchun algoritm albatta to‘xtaydi."},
+   {"s":"K-Means har doim eng yaxshi (global) yechimni topadi.","a":false,"e":"Faqat lokal minimumni. Shu sabab bir necha boshlang‘ich holatdan ishga tushiriladi (n_init)."},
+   {"s":"Klasterlar soni oshgan sari eng yaxshi inertsiya kamayadi.","a":true,"e":"k = n bo‘lsa, har nuqta o‘z markazi — inertsiya 0. Shuning uchun k ni «eng kichik inertsiya» bo‘yicha tanlab bo‘lmaydi."},
+   {"s":"K-Means uchun daromadni so‘mda, yoshni yillarda qoldirish to‘g‘ri — chunki bu asl birliklar.","a":false,"e":"So‘mdagi farq millionlarda, yoshdagi farq o‘nlarda — masofani faqat daromad belgilab qo‘yadi. Avval masshtablash kerak."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="K-Means: mijozlar segmenti" data-sub="16.1-mavzu">
+  <h2>K-Means clustering: mijozlarni guruhlarga ajratish</h2>
+  <p class="lead-p">To‘rtta namunaviy topshiriq: (1) simulyatorda K-Means qadamlari; (2) bitta iteratsiya — avval qo‘lda, keyin Python’da; (3) pandas bilan ma’lumotni ko‘rish va scikit-learn KMeans; (4) klasterlar sonini tanlash: tirsak va siluet.</p>
+
+  <h3>Namunaviy topshiriq 1. K-Means simulyatori</h3>
+  <p><b>Shart:</b> har bir nuqta — savdo markazining bitta mijozi. Gorizontal o‘q — oylik daromad (mln so‘m), vertikal o‘q — xarid faolligi balli (1–100). k ni tanlang, boshlang‘ich usulni belgilang, so‘ng <b>Markazlar → Tayinlash → Yangilash</b> tugmalarini navbat bilan bosing. Pastki grafikda inertsiya qanday kamayishini kuzating. «Qo‘lda» rejimida markazlarni sichqoncha bilan o‘zingiz qo‘yasiz.</p>
+  <div class="card" id="a16-km">
+    <style>
+      #a16-km canvas{width:100%;max-width:660px;height:auto;display:block;border-radius:12px;background:var(--code-bg);margin-top:8px}
+      #a16-km .a16-cv{cursor:crosshair}
+      #a16-km .a16-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+      #a16-km input[type=range]{width:120px;accent-color:var(--accent)}
+      #a16-km .a16-kv{font:700 1.3rem var(--f-mono);color:var(--accent);min-width:1.2em;display:inline-block}
+      #a16-km select{background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:8px;padding:5px 8px}
+      #a16-km .a16-ph{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0}
+      #a16-km .a16-ph span{padding:4px 10px;border-radius:999px;border:1px solid var(--line-2);font:600 .82rem var(--f-mono);color:var(--muted)}
+      #a16-km .a16-ph span.on{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#13112E;border-color:transparent}
+      #a16-km .a16-st{margin-top:8px;padding:9px 12px;border-radius:10px;background:var(--surface-2);font-family:var(--f-mono);font-size:.88rem;min-height:2.4em}
+      #a16-km label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+    </style>
+    <h4 style="margin-top:0">:ik-maqsad: K-Means animatori: markaz qo‘y → tayinla → yangila</h4>
+    <div class="a16-row">
+      <span>k =</span><span class="a16-kv">4</span><input class="a16-k" type="range" min="2" max="6" value="4" aria-label="Klasterlar soni k">
+      <select class="a16-in" aria-label="Boshlang‘ich usul"><option value="pp">k-means++</option><option value="rn">tasodifiy nuqtalar</option><option value="cl">qo‘lda (maydonni bosing)</option></select>
+      <label><input type="checkbox" class="a16-sc" checked> masshtablash (z-score)</label>
+    </div>
+    <div class="a16-row">
+      <button class="btn sm a16-b0" type="button">0) Markazlar</button>
+      <button class="btn sm a16-b1" type="button">1) Tayinlash</button>
+      <button class="btn sm a16-b2" type="button">2) Yangilash</button>
+      <button class="btn sm primary a16-auto" type="button">▶ Avto (yaqinlashguncha)</button>
+      <button class="btn sm a16-rs" type="button">:ik-takror: Qaytadan</button>
+    </div>
+    <div class="a16-ph"><span data-p="0">0 · markazlar</span><span data-p="1">1 · tayinlash</span><span data-p="2">2 · yangilash</span><span data-p="3">✓ yaqinlashdi</span></div>
+    <canvas class="a16-cv" width="660" height="380" aria-label="Mijozlar va klaster markazlari"></canvas>
+    <canvas class="a16-hc" width="660" height="110" aria-label="Inertsiya grafigi"></canvas>
+    <div class="a16-st" aria-live="polite"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a16-km'); if(!w) return;
+    var D=[[4.3,35],[3.5,30],[12.3,82],[8.1,60],[17.5,78],[10.0,44],[5.6,69],[3.5,20],[13.0,71],[17.1,22],[12.0,18],[13.5,78],[13.2,8],[16.5,25],[9.5,58],[7.9,52],[4.3,67],[4.7,75],[6.0,25],[4.4,11],[17.3,15],[5.2,28],[13.2,27],[15.1,65],[5.7,79],[10.2,59],[16.8,92],[3.7,84],[15.1,82],[5.5,60],[3.8,69],[8.4,54],[7.8,49],[12.9,31],[4.4,84],[5.1,40],[17.9,82],[15.2,10],[5.1,21],[8.2,50]];
+    var COL=['#E879F9','#38BDF8','#34D399','#FBBF24','#FB7185','#A78BFA'];
+    var cv=w.querySelector('.a16-cv'), cx=cv.getContext('2d'), hc=w.querySelector('.a16-hc'), hx=hc.getContext('2d');
+    var W=660,H=380,PL=46,PB=36, C=[], L=[], hist=[], it=0, ph=0, seed=11, tmr=null;
+    var mu=[0,0], sd=[0,0];
+    (function(){ var n=D.length; for(var j=0;j<2;j++){ var s=0; D.forEach(function(p){s+=p[j];}); mu[j]=s/n; var v=0; D.forEach(function(p){v+=(p[j]-mu[j])*(p[j]-mu[j]);}); sd[j]=Math.sqrt(v/n); } })();
+    function $(s){ return w.querySelector(s); }
+    function rnd(){ seed=(seed*16807)%2147483647; return (seed-1)/2147483646; }
+    function z(p){ return $('.a16-sc').checked?[(p[0]-mu[0])/sd[0],(p[1]-mu[1])/sd[1]]:p; }
+    function d2(a,b){ var A=z(a),B=z(b); return (A[0]-B[0])*(A[0]-B[0])+(A[1]-B[1])*(A[1]-B[1]); }
+    function K(){ return +$('.a16-k').value; }
+    function X(v){ return PL+v/20*(W-PL-14); } function Y(v){ return H-PB-v/100*(H-PB-14); }
+    function sse(){ var s=0; D.forEach(function(p,i){ if(L[i]>=0) s+=d2(p,C[L[i]]); }); return s; }
+    function msg(t){ $('.a16-st').textContent=t; }
+    function faza(p){ ph=p; w.querySelectorAll('.a16-ph span').forEach(function(s){ s.className=(+s.dataset.p===p)?'on':''; }); }
+    function reset(){ if(tmr){clearTimeout(tmr);tmr=null;} C=[]; L=D.map(function(){return -1;}); hist=[]; it=0; faza(0);
+      msg($('.a16-in').value==='cl'?'Maydonni '+K()+' marta bosib markazlarni qo‘ying.':'«0) Markazlar» tugmasini bosing — boshlang‘ich markazlar tanlanadi.'); draw(); }
+    function markaz(){ if(C.length>=K()&&ph>0){ msg('Markazlar allaqachon bor. Yangidan boshlash uchun «Qaytadan».'); return; }
+      var m=$('.a16-in').value; if(m==='cl'){ msg('Qo‘lda rejim: maydonni bosing (yana '+(K()-C.length)+' ta).'); return; }
+      seed=Math.floor(Math.random()*1e6)+7; C=[];
+      if(m==='rn'){ var u={}; while(C.length<K()){ var j=Math.floor(rnd()*D.length); if(!u[j]){u[j]=1;C.push(D[j].slice());} } }
+      else { C.push(D[Math.floor(rnd()*D.length)].slice());
+        while(C.length<K()){ var dd=D.map(function(p){ return Math.min.apply(null,C.map(function(c){return d2(p,c);})); }), s=dd.reduce(function(a,b){return a+b;},0), r=rnd()*s, acc=0;
+          for(var i=0;i<D.length;i++){ acc+=dd[i]; if(acc>=r){ C.push(D[i].slice()); break; } } } }
+      faza(1); msg('Markazlar tanlandi ('+(m==='pp'?'k-means++: har keyingi markaz uzoqroq nuqtadan':'tasodifiy '+K()+' ta mijoz')+'). Endi «1) Tayinlash».'); draw(); }
+    function tayin(){ if(C.length<K()){ msg('Avval '+K()+' ta markaz kerak.'); return -1; } var ch=0;
+      D.forEach(function(p,i){ var b=0; for(var j=1;j<C.length;j++) if(d2(p,C[j])<d2(p,C[b])) b=j; if(b!==L[i]) ch++; L[i]=b; });
+      hist.push(sse()); if(ch===0&&it>0){ faza(3); msg('Hech bir mijoz klasterini o‘zgartirmadi — algoritm yaqinlashdi. '+it+' ta yangilash, inertsiya = '+sse().toFixed(2)+'. «Qaytadan» bilan boshqa boshlang‘ich holatni sinang.'); }
+      else { faza(2); msg('Tayinlash: '+ch+' ta mijoz klasterini o‘zgartirdi. Inertsiya = '+sse().toFixed(2)+'. Endi «2) Yangilash».'); }
+      draw(); return ch; }
+    function yangi(){ if(L[0]<0){ msg('Avval «1) Tayinlash».'); return; } var mv=0;
+      C=C.map(function(c,j){ var s=[0,0],n=0; D.forEach(function(p,i){ if(L[i]===j){s[0]+=p[0];s[1]+=p[1];n++;} }); if(!n) return c; var nc=[s[0]/n,s[1]/n]; mv=Math.max(mv,Math.sqrt(d2(nc,c))); return nc; });
+      it++; hist.push(sse()); faza(1); msg(it+'-yangilash: markazlar o‘z mijozlarining o‘rtachasiga ko‘chdi (eng katta siljish '+mv.toFixed(3)+'). Inertsiya = '+sse().toFixed(2)+'. Endi yana «1) Tayinlash».'); draw(); }
+    function avto(){ if(tmr) return; if(C.length<K()){ if($('.a16-in').value==='cl'){ msg('Avval markazlarni qo‘ying.'); return; } markaz(); }
+      var n=0; (function qadam(){ n++; if(n>60||ph===3){ tmr=null; return; } if(ph===1||ph===0){ tayin(); } else if(ph===2){ yangi(); } tmr=setTimeout(qadam,ph===3?0:520); })(); }
+    function draw(){
+      cx.clearRect(0,0,W,H); cx.font='11px JetBrains Mono, monospace'; cx.fillStyle='#8580B0'; cx.strokeStyle='rgba(255,255,255,.08)'; cx.lineWidth=1;
+      for(var gx=0;gx<=20;gx+=5){ cx.beginPath(); cx.moveTo(X(gx),Y(0)); cx.lineTo(X(gx),Y(100)); cx.stroke(); cx.fillText(gx,X(gx)-4,H-PB+14); }
+      for(var gy=0;gy<=100;gy+=20){ cx.beginPath(); cx.moveTo(X(0),Y(gy)); cx.lineTo(X(20),Y(gy)); cx.stroke(); cx.fillText(gy,PL-26,Y(gy)+4); }
+      cx.fillText('daromad, mln so‘m/oy →',W-190,H-6); cx.save(); cx.translate(12,Y(30)); cx.rotate(-Math.PI/2); cx.fillText('xarid balli →',0,0); cx.restore();
+      if(ph===2){ cx.globalAlpha=.35; D.forEach(function(p,i){ if(L[i]<0) return; var c=C[L[i]]; cx.strokeStyle=COL[L[i]]; cx.beginPath(); cx.moveTo(X(p[0]),Y(p[1])); cx.lineTo(X(c[0]),Y(c[1])); cx.stroke(); }); cx.globalAlpha=1; }
+      D.forEach(function(p,i){ cx.fillStyle=L[i]>=0?COL[L[i]]:'#BDB6E2'; cx.globalAlpha=.9; cx.beginPath(); cx.arc(X(p[0]),Y(p[1]),5,0,7); cx.fill(); });
+      cx.globalAlpha=1;
+      C.forEach(function(c,j){ var x=X(c[0]),y=Y(c[1]); cx.fillStyle=COL[j]; cx.strokeStyle='#0B1020'; cx.lineWidth=3; cx.beginPath(); cx.moveTo(x,y-12); cx.lineTo(x+11,y+9); cx.lineTo(x-11,y+9); cx.closePath(); cx.stroke(); cx.fill(); cx.lineWidth=1; });
+      hx.clearRect(0,0,W,110); hx.font='11px JetBrains Mono, monospace'; hx.fillStyle='#8580B0'; hx.fillText('inertsiya (har tayinlash va yangilashdan keyin)',14,14);
+      if(hist.length){ var mx=Math.max.apply(null,hist), mn=Math.min.apply(null,hist); hx.strokeStyle='#E879F9'; hx.lineWidth=2; hx.beginPath();
+        hist.forEach(function(v,i){ var x=20+i*(620/Math.max(1,hist.length-1)), y=100-(mx===mn?.5:(v-mn)/(mx-mn))*76; if(!i) hx.moveTo(x,y); else hx.lineTo(x,y); hx.fillRect(x-2,y-2,4,4); }); hx.stroke();
+        hx.fillStyle='#F1EEFF'; hx.fillText(hist[0].toFixed(2)+'  →  '+hist[hist.length-1].toFixed(2),W-210,14); }
+    }
+    cv.addEventListener('click',function(e){ if($('.a16-in').value!=='cl'||C.length>=K()) return;
+      var b=cv.getBoundingClientRect(), px=(e.clientX-b.left)/b.width*W, py=(e.clientY-b.top)/b.height*H;
+      var vx=(px-PL)/(W-PL-14)*20, vy=(H-PB-py)/(H-PB-14)*100; C.push([Math.max(0,Math.min(20,vx)),Math.max(0,Math.min(100,vy))]);
+      if(C.length<K()) msg('Yana '+(K()-C.length)+' ta markaz qo‘ying.'); else { faza(1); msg('Markazlar tayyor. «1) Tayinlash» ni bosing.'); } draw(); });
+    $('.a16-b0').addEventListener('click',markaz); $('.a16-b1').addEventListener('click',tayin); $('.a16-b2').addEventListener('click',yangi);
+    $('.a16-auto').addEventListener('click',avto); $('.a16-rs').addEventListener('click',reset);
+    $('.a16-k').addEventListener('input',function(){ $('.a16-kv').textContent=this.value; reset(); });
+    $('.a16-in').addEventListener('change',reset); $('.a16-sc').addEventListener('change',function(){ if(C.length) { L=D.map(function(){return -1;}); hist=[]; it=0; faza(1); msg('Masofa o‘lchovi o‘zgardi. Markazlar joyida qoldi — qaytadan «1) Tayinlash».'); draw(); } });
+    reset();
+  })();
+  </script>
+  <div class="callout note"><span class="ct">Kuzating</span><p>(1) k = 5, k-means++, masshtablash yoqilgan — odatda 2–4 yangilashda beshta aniq guruh topiladi. (2) «Tasodifiy nuqtalar» bilan «Qaytadan»ni bir necha marta bosing: ba’zan ikki markaz bitta guruhga tushib, inertsiya ancha katta lokal minimumda qoladi — <code>n_init</code> aynan shunga qarshi. (3) Masshtablashni o‘chiring: ball 0–100, daromad 3–18 oralig‘ida, shuning uchun masofani deyarli faqat ball belgilaydi va klasterlar «gorizontal tasmalar»ga aylanadi.</p></div>
+
+  <h3>Namunaviy topshiriq 2. Bitta iteratsiya — qo‘lda, keyin Python’da</h3>
+  <p><b>Shart:</b> 6 ta mijoz (daromad, ball): A(4, 80), B(5, 70), C(15, 85), D(16, 20), E(14, 25), F(6, 75). k = 3, boshlang‘ich markazlar: μ₀ = A, μ₁ = C, μ₂ = D. Soddalik uchun bu yerda masshtablashsiz ishlaymiz. Daftarda bajaring, so‘ng kod bilan tekshiring.</p>
+  <ol class="steps">
+    <li><div class="st-title">Masofa kvadratlari jadvali</div><p>Har bir nuqta uchun uchta markazgacha <code>(x−a)² + (y−b)²</code> ni hisoblang. Masalan, B(5, 70): μ₀ gacha 1 + 100 = <b>101</b>, μ₁ gacha 100 + 225 = 325, μ₂ gacha 121 + 2500 = 2621. Eng kichigi — μ₀. Ildiz chiqarish shart emas: eng yaqin markaz kvadratlar bo‘yicha ham o‘sha bo‘ladi.</p></li>
+    <li><div class="st-title">Tayinlash</div><p>A, B, F → 0-klaster; C → 1-klaster; D, E → 2-klaster (E uchun: μ₁ gacha 1 + 3600, μ₂ gacha 4 + 25 = 29).</p></li>
+    <li><div class="st-title">Yangilash</div><p>μ₀ = ((4+5+6)/3, (80+70+75)/3) = (5, 75); μ₁ = (15, 85) — o‘zgarmadi; μ₂ = ((16+14)/2, (20+25)/2) = (15, 22.5).</p></li>
+    <li><div class="st-title">Inertsiyani solishtiring</div><p>Tayinlashdan keyin (eski markazlar bilan): 0 + 101 + 29 + 0 + 0 + 29 = 159. Yangilashdan keyin: 1+25 + 0+25 + 1+0 + 0 + 1+6.25 + 1+6.25 = 66.5. Inertsiya kamaydi — xuddi nazariyadagidek.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 2: bitta K-Means iteratsiyasi" data-trace data-desc="Ishga tushiring yoki «qadamma-qadam» rejimida kuzating: avval tayinlash, keyin yangilash.">
+  <script type="text/plain" class="kod">
+P = [(4, 80), (5, 70), (15, 85), (16, 20), (14, 25), (6, 75)]
+M = [(4, 80), (15, 85), (16, 20)]          # boshlang‘ich markazlar: A, C, D
+
+def d2(p, m):                              # masofa kvadrati
+    return (p[0] - m[0]) ** 2 + (p[1] - m[1]) ** 2
+
+# 1) tayinlash
+L = []
+for p in P:
+    d = [d2(p, m) for m in M]
+    L.append(d.index(min(d)))
+print("Yorliqlar:", L)
+print("Inertsiya (eski markazlar):", sum(d2(p, M[l]) for p, l in zip(P, L)))
+
+# 2) yangilash
+yangi = []
+for j in range(len(M)):
+    guruh = [p for p, l in zip(P, L) if l == j]
+    yangi.append((sum(p[0] for p in guruh) / len(guruh), sum(p[1] for p in guruh) / len(guruh)))
+print("Yangi markazlar:", yangi)
+print("Inertsiya (yangi markazlar):", sum(d2(p, yangi[l]) for p, l in zip(P, L)))
+  </script></div>
+
+  <h3>Namunaviy topshiriq 3. Ma’lumotni ko‘rish va scikit-learn KMeans</h3>
+  <p><b>Shart:</b> 40 ta mijoz ma’lumotini pandas’ga yuklang, statistikani ko‘ring, daromad va ballni masshtablab, k = 5 bilan KMeans o‘qiting. Markazlarni <b>asl birliklarda</b> chiqaring — aks holda ularni izohlab bo‘lmaydi.</p>
+  <ol class="steps">
+    <li><div class="st-title">Yuklash</div><p>Fayl o‘rniga matnli CSV: <code>pd.read_csv(io.StringIO(CSV))</code>. Kompyuterda bu shunchaki <code>pd.read_csv("mijozlar.csv")</code> bo‘ladi.</p></li>
+    <li><div class="st-title">Belgilarni tanlash va masshtablash</div><p><code>X = StandardScaler().fit_transform(df[["daromad", "ball"]])</code> — har bir ustun o‘rtachasi 0, standart chetlanishi 1 bo‘ladi.</p></li>
+    <li><div class="st-title">O‘qitish</div><p><code>KMeans(n_clusters=5, n_init=10, random_state=42)</code>. <code>random_state</code> — natija har safar bir xil chiqishi uchun.</p></li>
+    <li><div class="st-title">Natijani o‘qish</div><p><code>labels_</code> — har mijozning klasteri, <code>cluster_centers_</code> — markazlar (masshtablangan fazoda!), <code>inertia_</code> — inertsiya. Markazlarni <code>scaler.inverse_transform()</code> bilan asl birlikka qaytaring.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 3: pandas + KMeans" data-desc="Birinchi ishga tushirishda pandas va scikit-learn yuklanadi (10–20 soniya). Keyin tez ishlaydi." data-rows="16">
+  <script type="text/plain" class="kod">
+import warnings
+warnings.filterwarnings("ignore")
+import io
+import numpy as np
+import pandas as pd
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans
+
+CSV = """id,yosh,daromad,ball
+1,53,4.3,35
+2,56,3.5,30
+3,43,12.3,82
+4,36,8.1,60
+5,45,17.5,78
+6,38,10.0,44
+7,20,5.6,69
+8,57,3.5,20
+9,37,13.0,71
+10,38,17.1,22
+11,50,12.0,18
+12,34,13.5,78
+13,55,13.2,8
+14,49,16.5,25
+15,37,9.5,58
+16,45,7.9,52
+17,26,4.3,67
+18,24,4.7,75
+19,60,6.0,25
+20,47,4.4,11
+21,46,17.3,15
+22,54,5.2,28
+23,55,13.2,27
+24,37,15.1,65
+25,28,5.7,79
+26,37,10.2,59
+27,38,16.8,92
+28,25,3.7,84
+29,43,15.1,82
+30,28,5.5,60
+31,27,3.8,69
+32,30,8.4,54
+33,30,7.8,49
+34,47,12.9,31
+35,21,4.4,84
+36,57,5.1,40
+37,41,17.9,82
+38,44,15.2,10
+39,59,5.1,21
+40,38,8.2,50"""
+
+df = pd.read_csv(io.StringIO(CSV))
+print(df.shape)
+print(df.describe().round(1))
+
+scaler = StandardScaler()
+X = scaler.fit_transform(df[["daromad", "ball"]])
+km = KMeans(n_clusters=5, n_init=10, random_state=42).fit(X)
+df["klaster"] = km.labels_
+print("Inertsiya:", round(km.inertia_, 2))
+print("Markazlar (asl birlikda):")
+print(np.round(scaler.inverse_transform(km.cluster_centers_), 1))
+print(df["klaster"].value_counts().sort_index())
+  </script></div>
+  <div class="callout tip"><span class="ct">Maslahat</span><p>Kompyuterda Jupyter’da natijani chizib ko‘ring: <code>plt.scatter(df.daromad, df.ball, c=df.klaster)</code> va markazlar uchun <code>plt.scatter(..., marker="X", s=200)</code>. Rasm — klasterlashning eng yaxshi «aqlni tekshirish» vositasi.</p></div>
+
+  <h3>Namunaviy topshiriq 4. Nechta klaster? Tirsak va siluet</h3>
+  <p><b>Shart:</b> k = 1 … 8 uchun KMeans o‘qitib, inertsiya va siluet koeffitsiyentini taqqoslang. Pastdagi vidjet buni JS’da hisoblaydi (masshtablangan daromad va ball, har k uchun 10 ta boshlang‘ich holatning eng yaxshisi). Grafikdagi nuqtani bosib, shu k haqida ma’lumot oling.</p>
+  <div class="card" id="a16-el">
+    <style>
+      #a16-el canvas{width:100%;max-width:660px;height:auto;display:block;border-radius:12px;background:var(--code-bg);cursor:pointer;margin-top:8px}
+      #a16-el .a16-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+      #a16-el .a16-st{margin-top:8px;padding:9px 12px;border-radius:10px;background:var(--surface-2);font-family:var(--f-mono);font-size:.88rem}
+      #a16-el table{font-family:var(--f-mono);font-size:.85rem}
+    </style>
+    <h4 style="margin-top:0">:ik-grafik: Tirsak usuli va siluet grafigi</h4>
+    <div class="a16-row">
+      <button class="btn sm primary a16-mi" type="button">Inertsiya (tirsak)</button>
+      <button class="btn sm a16-ms" type="button">Siluet</button>
+      <button class="btn sm a16-kn" type="button">Tirsakni avtomatik topish</button>
+    </div>
+    <canvas width="660" height="300" aria-label="Tirsak grafigi"></canvas>
+    <div class="a16-st" aria-live="polite">Hisoblanmoqda…</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a16-el'); if(!w) return;
+    var R=[[4.3,35],[3.5,30],[12.3,82],[8.1,60],[17.5,78],[10.0,44],[5.6,69],[3.5,20],[13.0,71],[17.1,22],[12.0,18],[13.5,78],[13.2,8],[16.5,25],[9.5,58],[7.9,52],[4.3,67],[4.7,75],[6.0,25],[4.4,11],[17.3,15],[5.2,28],[13.2,27],[15.1,65],[5.7,79],[10.2,59],[16.8,92],[3.7,84],[15.1,82],[5.5,60],[3.8,69],[8.4,54],[7.8,49],[12.9,31],[4.4,84],[5.1,40],[17.9,82],[15.2,10],[5.1,21],[8.2,50]];
+    var n=R.length, mu=[0,0], sd=[0,0], j, i;
+    for(j=0;j<2;j++){ var s=0; R.forEach(function(p){s+=p[j];}); mu[j]=s/n; var v=0; R.forEach(function(p){v+=(p[j]-mu[j])*(p[j]-mu[j]);}); sd[j]=Math.sqrt(v/n); }
+    var P=R.map(function(p){ return [(p[0]-mu[0])/sd[0],(p[1]-mu[1])/sd[1]]; });
+    var seed=3; function rnd(){ seed=(seed*16807)%2147483647; return (seed-1)/2147483646; }
+    function d2(a,b){ return (a[0]-b[0])*(a[0]-b[0])+(a[1]-b[1])*(a[1]-b[1]); }
+    function km(k){ var C=[P[Math.floor(rnd()*n)].slice()];
+      while(C.length<k){ var dd=P.map(function(p){ return Math.min.apply(null,C.map(function(c){return d2(p,c);})); }), s=dd.reduce(function(a,b){return a+b;},0), r=rnd()*s, acc=0;
+        for(var q=0;q<n;q++){ acc+=dd[q]; if(acc>=r){ C.push(P[q].slice()); break; } } if(C.length<k&&acc<r) C.push(P[n-1].slice()); }
+      var L=[], old=null;
+      for(var t=0;t<100;t++){ L=P.map(function(p){ var b=0; for(var c=1;c<k;c++) if(d2(p,C[c])<d2(p,C[b])) b=c; return b; });
+        if(old&&old.join()===L.join()) break; old=L.slice();
+        C=C.map(function(c,q){ var s0=0,s1=0,m=0; P.forEach(function(p,x){ if(L[x]===q){s0+=p[0];s1+=p[1];m++;} }); return m?[s0/m,s1/m]:c; }); }
+      var I=0; P.forEach(function(p,x){ I+=d2(p,C[L[x]]); }); return {I:I,L:L}; }
+    function sil(L,k){ if(k<2) return null; var tot=0;
+      for(var a=0;a<n;a++){ var ic=0, nc=0, bs=[]; for(var q=0;q<k;q++) bs.push([0,0]);
+        for(var b=0;b<n;b++){ if(a===b) continue; var d=Math.sqrt(d2(P[a],P[b])); bs[L[b]][0]+=d; bs[L[b]][1]++; }
+        if(bs[L[a]][1]===0){ continue; } var A=bs[L[a]][0]/bs[L[a]][1], B=Infinity;
+        for(q=0;q<k;q++){ if(q!==L[a]&&bs[q][1]>0) B=Math.min(B,bs[q][0]/bs[q][1]); } tot+=(B-A)/Math.max(A,B); }
+      return tot/n; }
+    var res=[];
+    for(var k=1;k<=8;k++){ var best=null; for(var r=0;r<10;r++){ var o=km(k); if(!best||o.I<best.I) best=o; } res.push({k:k,I:best.I,S:sil(best.L,k)}); }
+    var cv=w.querySelector('canvas'), cx=cv.getContext('2d'), W=660,H=300, mode='I', sel=null;
+    function px(k){ return 60+(k-1)*(W-90)/7; }
+    function py(v,mx,mn){ return H-40-(v-mn)/(mx-mn||1)*(H-80); }
+    function draw(){
+      cx.clearRect(0,0,W,H); cx.font='11px JetBrains Mono, monospace';
+      var vals=res.map(function(o){ return mode==='I'?o.I:(o.S===null?0:o.S); }), mx=Math.max.apply(null,vals), mn=mode==='I'?0:Math.min(0,Math.min.apply(null,vals));
+      cx.strokeStyle='rgba(255,255,255,.1)'; cx.fillStyle='#8580B0';
+      for(var g=0;g<=4;g++){ var v=mn+(mx-mn)*g/4, y=py(v,mx,mn); cx.beginPath(); cx.moveTo(50,y); cx.lineTo(W-20,y); cx.stroke(); cx.fillText(v.toFixed(mode==='I'?0:2),6,y+4); }
+      res.forEach(function(o){ cx.fillText('k='+o.k,px(o.k)-12,H-18); });
+      cx.fillText(mode==='I'?'inertsiya (kichik — yaxshi, lekin k oshsa doim kamayadi)':'siluet (katta — yaxshi)',60,16);
+      cx.strokeStyle=mode==='I'?'#E879F9':'#38BDF8'; cx.lineWidth=2.5; cx.beginPath(); var f=true;
+      res.forEach(function(o,q){ if(mode==='S'&&o.S===null) return; var x=px(o.k), y=py(vals[q],mx,mn); if(f){cx.moveTo(x,y);f=false;} else cx.lineTo(x,y); }); cx.stroke(); cx.lineWidth=1;
+      res.forEach(function(o,q){ if(mode==='S'&&o.S===null) return; var x=px(o.k), y=py(vals[q],mx,mn); cx.fillStyle=(sel===o.k)?'#FBBF24':(mode==='I'?'#E879F9':'#38BDF8'); cx.beginPath(); cx.arc(x,y,sel===o.k?8:5,0,7); cx.fill(); });
+    }
+    function info(k){ var o=res[k-1]; sel=k; draw();
+      var t='k = '+k+': inertsiya = '+o.I.toFixed(2)+(o.S===null?' (siluet k = 1 da aniqlanmaydi)':', siluet = '+o.S.toFixed(3));
+      if(k>1){ var p=res[k-2]; t+='. Oldingi k ga nisbatan inertsiya '+(100*(p.I-o.I)/p.I).toFixed(1)+'% kamaydi.'; }
+      w.querySelector('.a16-st').textContent=t; }
+    cv.addEventListener('click',function(e){ var b=cv.getBoundingClientRect(), x=(e.clientX-b.left)/b.width*W, bk=1, bd=1e9;
+      res.forEach(function(o){ var d=Math.abs(px(o.k)-x); if(d<bd){bd=d;bk=o.k;} }); info(bk); });
+    w.querySelector('.a16-mi').addEventListener('click',function(){ mode='I'; this.classList.add('primary'); w.querySelector('.a16-ms').classList.remove('primary'); draw(); });
+    w.querySelector('.a16-ms').addEventListener('click',function(){ mode='S'; this.classList.add('primary'); w.querySelector('.a16-mi').classList.remove('primary'); draw(); });
+    w.querySelector('.a16-kn').addEventListener('click',function(){
+      var x0=1,y0=res[0].I,x1=8,y1=res[7].I, bk=1, bd=-1;
+      res.forEach(function(o){ var xn=(o.k-x0)/(x1-x0), yn=(o.I-y1)/(y0-y1), d=Math.abs(xn+yn-1)/Math.SQRT2; if(o.I<y0+(y1-y0)*xn && d>bd){bd=d;bk=o.k;} });
+      var bs=2; res.forEach(function(o){ if(o.S!==null&&o.S>res[bs-1].S) bs=o.k; });
+      info(bk); w.querySelector('.a16-st').textContent+=' | Tirsak (chiziqdan eng uzoq nuqta): k = '+bk+'; siluet maksimumi: k = '+bs+'.'; });
+    draw(); w.querySelector('.a16-st').textContent='Grafikdagi nuqtani bosing yoki «Tirsakni avtomatik topish».';
+  })();
+  </script>
+  <div class="callout warn"><span class="ct">E’tibor bering</span><p>«Tirsakni avtomatik topish» tugmasi (grafikning boshi va oxirini tutashtiruvchi chiziqdan eng uzoq nuqta) bu ma’lumotda <b>k = 4</b> ni, siluet esa <b>k = 5</b> ni ko‘rsatadi. Bu xato emas: k = 4 da ham inertsiya keskin kamayadi, k = 5 dan keyin esa kamayish deyarli to‘xtaydi. Mezonlar bir-birini to‘ldiradi — yakuniy qarorni markazlarga qarab, biznes ma’nosi bilan qabul qiling.</p></div>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>Tirsakni ko‘z bilan aniqlash sub’ektiv: ikki odam ikki xil k ni tanlashi mumkin. Shuning uchun amalda bir necha mezon birga qaraladi — tirsak, siluet, Kalinska–Xarabash va Devis–Bouldin indekslari (<code>sklearn.metrics</code> da bor) — va eng muhimi, <b>biznes mantiqi</b>: marketing bo‘limi 12 ta segmentga alohida kampaniya qila oladimi?</p></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"k = n bo‘lsa","task":"<p>40 ta mijoz uchun <code>KMeans(n_clusters=40, n_init=1).fit(X)</code> bajarildi.</p>","predict":{"q":"inertia_ qancha bo‘ladi?","o":["0 ga teng","Eng katta qiymat","1 ga teng","Xato beradi"],"a":0},"result":"<code>0.0</code>","why":"Har bir mijoz o‘zining markazi bo‘lib qoladi — masofalar nolga teng. Shuning uchun «inertsiya eng kichik bo‘lgan k» degan mezon har doim k = n ni tanlaydi va foydasiz.","more":"Ba’zi sklearn versiyalari takroriy nuqtalar bo‘lsa ogohlantirish beradi."},
+   {"t":"Yorliq raqamlari","task":"<p>Bir xil ma’lumotda KMeans’ni <code>random_state=1</code> va <code>random_state=7</code> bilan ishga tushirdingiz. Guruhlar (kim kim bilan birga) bir xil chiqdi.</p>","predict":{"q":"labels_ massivlari ham aynan bir xilmi?","o":["Albatta bir xil","Bir xil bo‘lishi shart emas — raqamlar almashib ketishi mumkin","Har doim teskari","Xato beradi"],"a":1},"result":"Bo‘linish bir xil, lekin «0-klaster» va «3-klaster» nomlari almashgan bo‘lishi mumkin.","why":"Klaster raqami shunchaki nom: K-Means uchun «0» va «3» ning farqi yo‘q. Shuning uchun natijalarni yorliq raqamlari emas, hajmlar yoki markazlar bo‘yicha solishtiring.","more":"Ikki bo‘linishni taqqoslash uchun <code>adjusted_rand_score</code> ishlatiladi — u raqamlarning almashishiga befarq."},
+   {"t":"Masshtablashsiz","task":"<p>Daromad mln so‘mda (3–18), ball 1–100 oralig‘ida. Masshtablashsiz KMeans o‘qitildi.</p>","predict":{"q":"Klasterlarni asosan qaysi belgi belgilaydi?","o":["Daromad","Ball","Ikkalasi teng","Yosh"],"a":1},"result":"Asosan <b>ball</b>.","why":"Evklid masofasida ballning farqi (o‘nlab birlik) daromad farqidan (bir necha birlik) ancha katta — u kvadratga ko‘tarilib, masofani to‘liq «egallaydi».","more":"Simulyatorda masshtablashni o‘chirib, buni o‘z ko‘zingiz bilan ko‘ring."},
+   {"t":"Yangilashdan keyin","task":"<p>Tayinlash qadamidan keyin inertsiya 120 edi. Endi markazlar yangilandi.</p>","predict":{"q":"Yangi inertsiya qanday bo‘lishi mumkin?","o":["120 dan katta","120 yoki undan kichik","Har doim 0","Aniq 60"],"a":1},"result":"≤ 120","why":"Berilgan nuqtalar to‘plami uchun kvadratlar yig‘indisini eng kichik qiladigan nuqta — aynan o‘rtacha qiymat. Demak, markazni o‘rtachaga ko‘chirish inertsiyani oshira olmaydi.","more":"Bu — K-Means yaqinlashishining matematik isboti asosidir."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">1–4-topshiriqlar — sof Python (kutubxonasiz), 5–8 — scikit-learn. Har birini yozib, <b>Tekshirish</b> tugmasini bosing. Chiqish formati shartdagidek bo‘lishi shart. Nuqtalar <code>x,y</code> ko‘rinishida, bo‘sh joy bilan ajratib beriladi. Masofa teng bo‘lsa, <b>kichik indeksli</b> markaz tanlanadi.</p>
+
+  <div class="w-py" data-title="1. Eng yaqin markaz (tayinlash)" data-desc="1-qatorda mijozlar, 2-qatorda markazlar. Har mijozning eng yaqin markazi indeksini (0 dan) bitta qatorda, bo‘sh joy bilan chiqaring." data-stdin="4,80 5,70 15,85 16,20 14,25 6,75\n4,80 15,85 16,20">
+  <script type="text/plain" class="kod">
+def oqi(qator):
+    return [tuple(map(float, p.split(","))) for p in qator.split()]
+
+P = oqi(input())
+M = oqi(input())
+# har bir p uchun eng yaqin markaz indeksini toping
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4,80 5,70 15,85 16,20 14,25 6,75\n4,80 15,85 16,20","out":"0 0 1 2 2 0","nom":"namunadagi 6 mijoz"},{"in":"1,1 2,2 8,8 9,9 1,9\n0,0 10,10","out":"0 0 1 1 0","nom":"teng masofa: kichik indeks"},{"in":"3,4 0,0 -2,1\n0,0","out":"0 0 0","nom":"k = 1"}]</script>
+  <script type="text/plain" class="yechim">
+def oqi(qator):
+    return [tuple(map(float, p.split(","))) for p in qator.split()]
+
+P = oqi(input())
+M = oqi(input())
+natija = []
+for x, y in P:
+    d = [(x - a) ** 2 + (y - b) ** 2 for a, b in M]
+    natija.append(d.index(min(d)))
+print(*natija)
+  </script></div>
+
+  <div class="w-py" data-title="2. Markazlarni yangilash" data-desc="1-qatorda mijozlar, 2-qatorda ularning yorliqlari, 3-qatorda k. Har klaster uchun «j: (x, y)» chiqaring (round(…, 2)). Klasterda nuqta bo‘lmasa — «j: bo‘sh»." data-stdin="4,80 5,70 15,85 16,20 14,25 6,75\n0 0 1 2 2 0\n3">
+  <script type="text/plain" class="kod">
+def oqi(qator):
+    return [tuple(map(float, p.split(","))) for p in qator.split()]
+
+P = oqi(input())
+L = list(map(int, input().split()))
+k = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4,80 5,70 15,85 16,20 14,25 6,75\n0 0 1 2 2 0\n3","out":"0: (5.0, 75.0)\n1: (15.0, 85.0)\n2: (15.0, 22.5)","nom":"namuna"},{"in":"1,2 2,3 10,10\n1 1 1\n2","out":"0: bo‘sh\n1: (4.33, 5.0)","nom":"bo‘sh klaster"},{"in":"0,0 1,0 0,1 1,1 5,5\n0 0 0 0 1\n2","out":"0: (0.5, 0.5)\n1: (5.0, 5.0)"}]</script>
+  <script type="text/plain" class="yechim">
+def oqi(qator):
+    return [tuple(map(float, p.split(","))) for p in qator.split()]
+
+P = oqi(input())
+L = list(map(int, input().split()))
+k = int(input())
+for j in range(k):
+    guruh = [p for p, l in zip(P, L) if l == j]
+    if not guruh:
+        print(f"{j}: bo‘sh")
+        continue
+    x = sum(p[0] for p in guruh) / len(guruh)
+    y = sum(p[1] for p in guruh) / len(guruh)
+    print(f"{j}: ({round(x, 2)}, {round(y, 2)})")
+  </script></div>
+
+  <div class="w-py" data-title="3. Inertsiya (WCSS)" data-desc="1-qatorda mijozlar, 2-qatorda markazlar. Har mijozni eng yaqin markazga tayinlab, masofa kvadratlari yig‘indisini round(…, 2) bilan chiqaring." data-stdin="4,80 5,70 15,85 16,20 14,25 6,75\n5,75 15,85 15,22.5">
+  <script type="text/plain" class="kod">
+def oqi(qator):
+    return [tuple(map(float, p.split(","))) for p in qator.split()]
+
+P = oqi(input())
+M = oqi(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4,80 5,70 15,85 16,20 14,25 6,75\n5,75 15,85 15,22.5","out":"66.5","nom":"yangilangan markazlar"},{"in":"4,80 5,70 15,85 16,20 14,25 6,75\n4,80 15,85 16,20","out":"159.0","nom":"boshlang‘ich markazlar"},{"in":"0,0 2,0 0,2 2,2\n1,1","out":"8.0"}]</script>
+  <script type="text/plain" class="yechim">
+def oqi(qator):
+    return [tuple(map(float, p.split(","))) for p in qator.split()]
+
+P = oqi(input())
+M = oqi(input())
+s = 0
+for x, y in P:
+    s += min((x - a) ** 2 + (y - b) ** 2 for a, b in M)
+print(round(s, 2))
+  </script></div>
+
+  <div class="w-py" data-title="4. To‘liq K-Means noldan (Lloyd)" data-desc="1-qatorda mijozlar, 2-qatorda boshlang‘ich markazlar. Tayinlash → yangilashni yorliqlar o‘zgarmay qolguncha takrorlang (bo‘sh klaster markazi joyida qoladi). Chiqaring: «Yangilashlar: n», so‘ng har markaz «(x, y)» (round 2) alohida qatorda, oxirida «Inertsiya: …» (round 2)." data-stdin="1,1 1.5,2 3,4 5,7 3.5,5 4.5,5 3.5,4.5\n1,1 5,7" data-rows="16">
+  <script type="text/plain" class="kod">
+def oqi(qator):
+    return [tuple(map(float, p.split(","))) for p in qator.split()]
+
+P = oqi(input())
+M = [list(m) for m in oqi(input())]
+# 1-3 topshiriqlardagi qismlarni birlashtiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"1,1 1.5,2 3,4 5,7 3.5,5 4.5,5 3.5,4.5\n1,1 5,7","out":"Yangilashlar: 2\n(1.25, 1.5)\n(3.9, 5.1)\nInertsiya: 8.53","nom":"7 nuqta, k = 2"},{"in":"4,80 5,70 15,85 16,20 14,25 6,75\n4,80 15,85 16,20","out":"Yangilashlar: 1\n(5.0, 75.0)\n(15.0, 85.0)\n(15.0, 22.5)\nInertsiya: 66.5","nom":"namunadagi 6 mijoz"},{"in":"0,0 0,1 10,0 10,1\n0,0 0,1","out":"Yangilashlar: 1\n(5.0, 0.0)\n(5.0, 1.0)\nInertsiya: 100.0","nom":"yomon boshlang‘ich holat — lokal minimum"}]</script>
+  <script type="text/plain" class="yechim">
+def oqi(qator):
+    return [tuple(map(float, p.split(","))) for p in qator.split()]
+
+def d2(p, m):
+    return (p[0] - m[0]) ** 2 + (p[1] - m[1]) ** 2
+
+P = oqi(input())
+M = [list(m) for m in oqi(input())]
+L = None
+n = 0
+while True:
+    yangi = []
+    for p in P:
+        d = [d2(p, m) for m in M]
+        yangi.append(d.index(min(d)))
+    if yangi == L:
+        break
+    L = yangi
+    for j in range(len(M)):
+        guruh = [p for p, l in zip(P, L) if l == j]
+        if guruh:
+            M[j] = [sum(p[0] for p in guruh) / len(guruh), sum(p[1] for p in guruh) / len(guruh)]
+    n += 1
+print("Yangilashlar:", n)
+for m in M:
+    print(f"({round(m[0], 2)}, {round(m[1], 2)})")
+print("Inertsiya:", round(sum(d2(p, M[l]) for p, l in zip(P, L)), 2))
+  </script></div>
+
+  <div class="w-py" data-title="5. sklearn KMeans: segmentlar hajmi" data-desc="k kiritiladi. Daromad va ballni StandardScaler bilan masshtablab, KMeans(n_clusters=k, n_init=10, random_state=42) o‘qiting. Chiqaring: «Hajmlar: …» (kamayish tartibida, bo‘sh joy bilan) va «Inertsiya: …» (round 2)." data-stdin="5" data-rows="14">
+  <script type="text/plain" class="kod">
+import warnings
+warnings.filterwarnings("ignore")
+import io
+import numpy as np
+import pandas as pd
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans
+
+CSV = """id,yosh,daromad,ball
+1,53,4.3,35
+2,56,3.5,30
+3,43,12.3,82
+4,36,8.1,60
+5,45,17.5,78
+6,38,10.0,44
+7,20,5.6,69
+8,57,3.5,20
+9,37,13.0,71
+10,38,17.1,22
+11,50,12.0,18
+12,34,13.5,78
+13,55,13.2,8
+14,49,16.5,25
+15,37,9.5,58
+16,45,7.9,52
+17,26,4.3,67
+18,24,4.7,75
+19,60,6.0,25
+20,47,4.4,11
+21,46,17.3,15
+22,54,5.2,28
+23,55,13.2,27
+24,37,15.1,65
+25,28,5.7,79
+26,37,10.2,59
+27,38,16.8,92
+28,25,3.7,84
+29,43,15.1,82
+30,28,5.5,60
+31,27,3.8,69
+32,30,8.4,54
+33,30,7.8,49
+34,47,12.9,31
+35,21,4.4,84
+36,57,5.1,40
+37,41,17.9,82
+38,44,15.2,10
+39,59,5.1,21
+40,38,8.2,50"""
+df = pd.read_csv(io.StringIO(CSV))
+k = int(input())
+# X ni tayyorlang, KMeans o‘qiting, natijani chiqaring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"5","out":"Hajmlar: 8 8 8 8 8\nInertsiya: 6.97","nom":"k = 5"},{"in":"3","out":"Hajmlar: 24 8 8\nInertsiya: 24.98","nom":"k = 3"},{"in":"2","out":"Hajmlar: 24 16\nInertsiya: 47.25","nom":"k = 2"}]</script>
+  <script type="text/plain" class="yechim">
+import warnings
+warnings.filterwarnings("ignore")
+import io
+import numpy as np
+import pandas as pd
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans
+
+CSV = """id,yosh,daromad,ball
+1,53,4.3,35
+2,56,3.5,30
+3,43,12.3,82
+4,36,8.1,60
+5,45,17.5,78
+6,38,10.0,44
+7,20,5.6,69
+8,57,3.5,20
+9,37,13.0,71
+10,38,17.1,22
+11,50,12.0,18
+12,34,13.5,78
+13,55,13.2,8
+14,49,16.5,25
+15,37,9.5,58
+16,45,7.9,52
+17,26,4.3,67
+18,24,4.7,75
+19,60,6.0,25
+20,47,4.4,11
+21,46,17.3,15
+22,54,5.2,28
+23,55,13.2,27
+24,37,15.1,65
+25,28,5.7,79
+26,37,10.2,59
+27,38,16.8,92
+28,25,3.7,84
+29,43,15.1,82
+30,28,5.5,60
+31,27,3.8,69
+32,30,8.4,54
+33,30,7.8,49
+34,47,12.9,31
+35,21,4.4,84
+36,57,5.1,40
+37,41,17.9,82
+38,44,15.2,10
+39,59,5.1,21
+40,38,8.2,50"""
+df = pd.read_csv(io.StringIO(CSV))
+k = int(input())
+X = StandardScaler().fit_transform(df[["daromad", "ball"]])
+km = KMeans(n_clusters=k, n_init=10, random_state=42).fit(X)
+hajm = sorted(np.bincount(km.labels_), reverse=True)
+print("Hajmlar:", *hajm)
+print("Inertsiya:", round(km.inertia_, 2))
+  </script></div>
+
+  <div class="w-py" data-tez data-title="6. Tirsak usuli" data-desc="Masshtablangan daromad va ball uchun k = 1 … 8 da KMeans(n_init=10, random_state=42) o‘qiting va har qatorda «k: inertsiya» (round 2) chiqaring. Oxirida «Tirsak: k = …» — nisbiy kamayish (I[k] − I[k+1]) / I[k] birinchi marta 0.3 dan kichik bo‘ladigan k." data-rows="14">
+  <script type="text/plain" class="kod">
+import warnings
+warnings.filterwarnings("ignore")
+import io
+import numpy as np
+import pandas as pd
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans
+
+CSV = """id,yosh,daromad,ball
+1,53,4.3,35
+2,56,3.5,30
+3,43,12.3,82
+4,36,8.1,60
+5,45,17.5,78
+6,38,10.0,44
+7,20,5.6,69
+8,57,3.5,20
+9,37,13.0,71
+10,38,17.1,22
+11,50,12.0,18
+12,34,13.5,78
+13,55,13.2,8
+14,49,16.5,25
+15,37,9.5,58
+16,45,7.9,52
+17,26,4.3,67
+18,24,4.7,75
+19,60,6.0,25
+20,47,4.4,11
+21,46,17.3,15
+22,54,5.2,28
+23,55,13.2,27
+24,37,15.1,65
+25,28,5.7,79
+26,37,10.2,59
+27,38,16.8,92
+28,25,3.7,84
+29,43,15.1,82
+30,28,5.5,60
+31,27,3.8,69
+32,30,8.4,54
+33,30,7.8,49
+34,47,12.9,31
+35,21,4.4,84
+36,57,5.1,40
+37,41,17.9,82
+38,44,15.2,10
+39,59,5.1,21
+40,38,8.2,50"""
+df = pd.read_csv(io.StringIO(CSV))
+X = StandardScaler().fit_transform(df[["daromad", "ball"]])
+I = {}
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"1: 80.0\n2: 47.25\n3: 24.98\n4: 12.37\n5: 6.97\n6: 5.71\n7: 4.49\n8: 3.87\nTirsak: k = 5","nom":"k = 1…8"}]</script>
+  <script type="text/plain" class="yechim">
+import warnings
+warnings.filterwarnings("ignore")
+import io
+import numpy as np
+import pandas as pd
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans
+
+CSV = """id,yosh,daromad,ball
+1,53,4.3,35
+2,56,3.5,30
+3,43,12.3,82
+4,36,8.1,60
+5,45,17.5,78
+6,38,10.0,44
+7,20,5.6,69
+8,57,3.5,20
+9,37,13.0,71
+10,38,17.1,22
+11,50,12.0,18
+12,34,13.5,78
+13,55,13.2,8
+14,49,16.5,25
+15,37,9.5,58
+16,45,7.9,52
+17,26,4.3,67
+18,24,4.7,75
+19,60,6.0,25
+20,47,4.4,11
+21,46,17.3,15
+22,54,5.2,28
+23,55,13.2,27
+24,37,15.1,65
+25,28,5.7,79
+26,37,10.2,59
+27,38,16.8,92
+28,25,3.7,84
+29,43,15.1,82
+30,28,5.5,60
+31,27,3.8,69
+32,30,8.4,54
+33,30,7.8,49
+34,47,12.9,31
+35,21,4.4,84
+36,57,5.1,40
+37,41,17.9,82
+38,44,15.2,10
+39,59,5.1,21
+40,38,8.2,50"""
+df = pd.read_csv(io.StringIO(CSV))
+X = StandardScaler().fit_transform(df[["daromad", "ball"]])
+I = {}
+for k in range(1, 9):
+    I[k] = KMeans(n_clusters=k, n_init=10, random_state=42).fit(X).inertia_
+    print(f"{k}: {round(I[k], 2)}")
+for k in range(1, 8):
+    if (I[k] - I[k + 1]) / I[k] < 0.3:
+        print("Tirsak: k =", k)
+        break
+  </script></div>
+
+  <div class="w-py" data-tez data-title="7. Siluet bo‘yicha eng yaxshi k" data-desc="Masshtablangan daromad va ball uchun k = 2 … 7 da KMeans(n_init=10, random_state=42) o‘qitib, har qatorda «k: siluet» (round 3) chiqaring. Oxirida «Eng yaxshi k: …»." data-rows="12">
+  <script type="text/plain" class="kod">
+import warnings
+warnings.filterwarnings("ignore")
+import io
+import numpy as np
+import pandas as pd
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score
+
+CSV = """id,yosh,daromad,ball
+1,53,4.3,35
+2,56,3.5,30
+3,43,12.3,82
+4,36,8.1,60
+5,45,17.5,78
+6,38,10.0,44
+7,20,5.6,69
+8,57,3.5,20
+9,37,13.0,71
+10,38,17.1,22
+11,50,12.0,18
+12,34,13.5,78
+13,55,13.2,8
+14,49,16.5,25
+15,37,9.5,58
+16,45,7.9,52
+17,26,4.3,67
+18,24,4.7,75
+19,60,6.0,25
+20,47,4.4,11
+21,46,17.3,15
+22,54,5.2,28
+23,55,13.2,27
+24,37,15.1,65
+25,28,5.7,79
+26,37,10.2,59
+27,38,16.8,92
+28,25,3.7,84
+29,43,15.1,82
+30,28,5.5,60
+31,27,3.8,69
+32,30,8.4,54
+33,30,7.8,49
+34,47,12.9,31
+35,21,4.4,84
+36,57,5.1,40
+37,41,17.9,82
+38,44,15.2,10
+39,59,5.1,21
+40,38,8.2,50"""
+df = pd.read_csv(io.StringIO(CSV))
+X = StandardScaler().fit_transform(df[["daromad", "ball"]])
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"2: 0.405\n3: 0.508\n4: 0.568\n5: 0.598\n6: 0.565\n7: 0.536\nEng yaxshi k: 5","nom":"k = 2…7"}]</script>
+  <script type="text/plain" class="yechim">
+import warnings
+warnings.filterwarnings("ignore")
+import io
+import numpy as np
+import pandas as pd
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score
+
+CSV = """id,yosh,daromad,ball
+1,53,4.3,35
+2,56,3.5,30
+3,43,12.3,82
+4,36,8.1,60
+5,45,17.5,78
+6,38,10.0,44
+7,20,5.6,69
+8,57,3.5,20
+9,37,13.0,71
+10,38,17.1,22
+11,50,12.0,18
+12,34,13.5,78
+13,55,13.2,8
+14,49,16.5,25
+15,37,9.5,58
+16,45,7.9,52
+17,26,4.3,67
+18,24,4.7,75
+19,60,6.0,25
+20,47,4.4,11
+21,46,17.3,15
+22,54,5.2,28
+23,55,13.2,27
+24,37,15.1,65
+25,28,5.7,79
+26,37,10.2,59
+27,38,16.8,92
+28,25,3.7,84
+29,43,15.1,82
+30,28,5.5,60
+31,27,3.8,69
+32,30,8.4,54
+33,30,7.8,49
+34,47,12.9,31
+35,21,4.4,84
+36,57,5.1,40
+37,41,17.9,82
+38,44,15.2,10
+39,59,5.1,21
+40,38,8.2,50"""
+df = pd.read_csv(io.StringIO(CSV))
+X = StandardScaler().fit_transform(df[["daromad", "ball"]])
+eng_k, eng_s = None, -1
+for k in range(2, 8):
+    lab = KMeans(n_clusters=k, n_init=10, random_state=42).fit_predict(X)
+    s = silhouette_score(X, lab)
+    print(f"{k}: {round(s, 3)}")
+    if s > eng_s:
+        eng_k, eng_s = k, s
+print("Eng yaxshi k:", eng_k)
+  </script></div>
+
+  <div class="w-py" data-title="8. Yangi mijozni segmentga biriktirish" data-desc="Yangi mijozning daromadi va balli kiritiladi. k = 5 model (masshtablangan daromad va ball, n_init=10, random_state=42) shu mijozni qaysi klasterga qo‘yishini predict() bilan toping va o‘sha klaster markazini asl birlikda shu qoidalar bilan nomlang: daromad ≥ 11 va ball ≥ 60 → VIP; daromad ≥ 11 va ball < 60 → Tejamkor boy; daromad < 7 va ball ≥ 60 → Yosh xaridor; daromad < 7 va ball < 60 → Ehtiyotkor; qolgani → O‘rtacha. Chiqaring: «Segment: …»." data-stdin="16\n85" data-rows="14">
+  <script type="text/plain" class="kod">
+import warnings
+warnings.filterwarnings("ignore")
+import io
+import numpy as np
+import pandas as pd
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans
+
+CSV = """id,yosh,daromad,ball
+1,53,4.3,35
+2,56,3.5,30
+3,43,12.3,82
+4,36,8.1,60
+5,45,17.5,78
+6,38,10.0,44
+7,20,5.6,69
+8,57,3.5,20
+9,37,13.0,71
+10,38,17.1,22
+11,50,12.0,18
+12,34,13.5,78
+13,55,13.2,8
+14,49,16.5,25
+15,37,9.5,58
+16,45,7.9,52
+17,26,4.3,67
+18,24,4.7,75
+19,60,6.0,25
+20,47,4.4,11
+21,46,17.3,15
+22,54,5.2,28
+23,55,13.2,27
+24,37,15.1,65
+25,28,5.7,79
+26,37,10.2,59
+27,38,16.8,92
+28,25,3.7,84
+29,43,15.1,82
+30,28,5.5,60
+31,27,3.8,69
+32,30,8.4,54
+33,30,7.8,49
+34,47,12.9,31
+35,21,4.4,84
+36,57,5.1,40
+37,41,17.9,82
+38,44,15.2,10
+39,59,5.1,21
+40,38,8.2,50"""
+df = pd.read_csv(io.StringIO(CSV))
+d = float(input())
+b = float(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"16\n85","out":"Segment: VIP","nom":"16 mln, 85 ball"},{"in":"4\n30","out":"Segment: Ehtiyotkor","nom":"4 mln, 30 ball"},{"in":"9\n50","out":"Segment: O‘rtacha","nom":"9 mln, 50 ball"},{"in":"14\n20","out":"Segment: Tejamkor boy","nom":"14 mln, 20 ball"},{"in":"5\n80","out":"Segment: Yosh xaridor","nom":"5 mln, 80 ball"}]</script>
+  <script type="text/plain" class="yechim">
+import warnings
+warnings.filterwarnings("ignore")
+import io
+import numpy as np
+import pandas as pd
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans
+
+CSV = """id,yosh,daromad,ball
+1,53,4.3,35
+2,56,3.5,30
+3,43,12.3,82
+4,36,8.1,60
+5,45,17.5,78
+6,38,10.0,44
+7,20,5.6,69
+8,57,3.5,20
+9,37,13.0,71
+10,38,17.1,22
+11,50,12.0,18
+12,34,13.5,78
+13,55,13.2,8
+14,49,16.5,25
+15,37,9.5,58
+16,45,7.9,52
+17,26,4.3,67
+18,24,4.7,75
+19,60,6.0,25
+20,47,4.4,11
+21,46,17.3,15
+22,54,5.2,28
+23,55,13.2,27
+24,37,15.1,65
+25,28,5.7,79
+26,37,10.2,59
+27,38,16.8,92
+28,25,3.7,84
+29,43,15.1,82
+30,28,5.5,60
+31,27,3.8,69
+32,30,8.4,54
+33,30,7.8,49
+34,47,12.9,31
+35,21,4.4,84
+36,57,5.1,40
+37,41,17.9,82
+38,44,15.2,10
+39,59,5.1,21
+40,38,8.2,50"""
+df = pd.read_csv(io.StringIO(CSV))
+d = float(input())
+b = float(input())
+
+def nom(m):
+    if m[0] >= 11:
+        return "VIP" if m[1] >= 60 else "Tejamkor boy"
+    if m[0] < 7:
+        return "Yosh xaridor" if m[1] >= 60 else "Ehtiyotkor"
+    return "O‘rtacha"
+
+sc = StandardScaler()
+X = sc.fit_transform(df[["daromad", "ball"]])
+km = KMeans(n_clusters=5, n_init=10, random_state=42).fit(X)
+yangi = sc.transform(pd.DataFrame({"daromad": [d], "ball": [b]}))
+j = km.predict(yangi)[0]
+markaz = sc.inverse_transform(km.cluster_centers_)[j]
+print("Segment:", nom(markaz))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Masshtablashsiz klasterlash (so‘m va yil aralash)</td><td>Masofani eng katta shkalali belgi belgilaydi</td><td><code>StandardScaler</code> / <code>MinMaxScaler</code>, keyin KMeans</td></tr>
+    <tr><td><code>id</code> ustunini ham belgi qilib berish</td><td>Mijoz raqami «o‘xshashlik»ka aralashadi — ma’nosiz klasterlar</td><td>Faqat ma’noli belgilar: <code>df[["daromad", "ball"]]</code></td></tr>
+    <tr><td>Markazlarni masshtablangan holda izohlash</td><td>«Daromad = −0.8» degan tushunarsiz natija</td><td><code>scaler.inverse_transform(km.cluster_centers_)</code></td></tr>
+    <tr><td>Yangi mijozni <code>fit_transform</code> bilan masshtablash</td><td>Bitta mijozdan yangi o‘rtacha hisoblanadi — natija buziladi</td><td>Faqat <code>scaler.transform(...)</code></td></tr>
+    <tr><td>k ni «inertsiya eng kichik» bo‘yicha tanlash</td><td>Har doim eng katta k tanlanadi</td><td>Tirsak, siluet va biznes mantiqi</td></tr>
+    <tr><td><code>random_state</code>siz hisobot yozish</td><td>Har ishga tushirishda yorliq raqamlari o‘zgaradi</td><td><code>random_state=42</code> (yoki istalgan son) qo‘ying</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: bitta iteratsiyada 2 ta xato" data-desc="Dastur 1-qatordagi mijozlarni 2-qatordagi markazlarga tayinlab, yangilangan markazlarni «(x, y)» (round 2) ko‘rinishida chiqarishi kerak. Ishga tushiring, natijani daftardagi hisobingiz bilan solishtiring va 2 ta xatoni tuzating." data-stdin="4,80 5,70 15,85 16,20 14,25 6,75\n4,80 15,85 16,20">
+  <script type="text/plain" class="kod">
+def oqi(qator):
+    return [tuple(map(float, p.split(","))) for p in qator.split()]
+
+P = oqi(input())
+M = oqi(input())
+L = []
+for x, y in P:
+    d = [(x - a) ** 2 + (y - b) ** 2 for a, b in M]
+    L.append(d.index(max(d)))
+for j in range(len(M)):
+    guruh = [p for p, l in zip(P, L) if l == j]
+    x = sum(p[0] for p in guruh) / len(M)
+    y = sum(p[1] for p in guruh) / len(M)
+    print(f"({round(x, 2)}, {round(y, 2)})")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4,80 5,70 15,85 16,20 14,25 6,75\n4,80 15,85 16,20","out":"(5.0, 75.0)\n(15.0, 85.0)\n(15.0, 22.5)"},{"in":"0,0 1,1 9,9 10,10\n0,0 10,10","out":"(0.5, 0.5)\n(9.5, 9.5)"}]</script>
+  <script type="text/plain" class="yechim">
+def oqi(qator):
+    return [tuple(map(float, p.split(","))) for p in qator.split()]
+
+P = oqi(input())
+M = oqi(input())
+L = []
+for x, y in P:
+    d = [(x - a) ** 2 + (y - b) ** 2 for a, b in M]
+    L.append(d.index(min(d)))
+for j in range(len(M)):
+    guruh = [p for p, l in zip(P, L) if l == j]
+    x = sum(p[0] for p in guruh) / len(guruh)
+    y = sum(p[1] for p in guruh) / len(guruh)
+    print(f"({round(x, 2)}, {round(y, 2)})")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>:ik-toj: Boss level: segmentlar pasporti</h3>
+    <p>Marketing bo‘limi sizdan har bir segment bo‘yicha qisqa «pasport» so‘radi. k = 5 model (masshtablangan daromad va ball, <code>n_init=10</code>, <code>random_state=42</code>) quring, har klaster uchun mijozlar soni, o‘rtacha yosh, daromad va ballni pandas <code>groupby</code> bilan hisoblang, 8-topshiriqdagi qoidalar bo‘yicha (o‘rtacha daromad va ballga qarab) nom bering. Segmentlarni o‘rtacha ball bo‘yicha <b>kamayish</b> tartibida, har birini shunday formatda chiqaring:<br><code>Segment nomi: 8 ta | yosh 40.1 | daromad 15.2 | ball 79.0</code> (sonlar — 1 xona aniqlikda, <code>:.1f</code>). <span class="xp">+60 XP</span></p>
+    <p><b>Maslahat:</b> <code>df["klaster"] = km.labels_</code>, so‘ng <code>df.groupby("klaster").agg(soni=("id", "count"), yosh=("yosh", "mean"), ...)</code>. Yosh klasterlashda ishtirok etmaydi, lekin profilda juda foydali — «Yosh xaridor» segmenti haqiqatan yoshmi?</p>
+    <div class="w-py" data-title="Segmentlar pasporti" data-rows="18">
+    <script type="text/plain" class="kod">
+import warnings
+warnings.filterwarnings("ignore")
+import io
+import numpy as np
+import pandas as pd
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans
+
+CSV = """id,yosh,daromad,ball
+1,53,4.3,35
+2,56,3.5,30
+3,43,12.3,82
+4,36,8.1,60
+5,45,17.5,78
+6,38,10.0,44
+7,20,5.6,69
+8,57,3.5,20
+9,37,13.0,71
+10,38,17.1,22
+11,50,12.0,18
+12,34,13.5,78
+13,55,13.2,8
+14,49,16.5,25
+15,37,9.5,58
+16,45,7.9,52
+17,26,4.3,67
+18,24,4.7,75
+19,60,6.0,25
+20,47,4.4,11
+21,46,17.3,15
+22,54,5.2,28
+23,55,13.2,27
+24,37,15.1,65
+25,28,5.7,79
+26,37,10.2,59
+27,38,16.8,92
+28,25,3.7,84
+29,43,15.1,82
+30,28,5.5,60
+31,27,3.8,69
+32,30,8.4,54
+33,30,7.8,49
+34,47,12.9,31
+35,21,4.4,84
+36,57,5.1,40
+37,41,17.9,82
+38,44,15.2,10
+39,59,5.1,21
+40,38,8.2,50"""
+df = pd.read_csv(io.StringIO(CSV))
+# modelni quring, profilni hisoblang, segmentlarni nomlang
+    </script>
+    <script type="application/json" class="testlar">[{"in":"","out":"VIP: 8 ta | yosh 39.8 | daromad 15.2 | ball 78.8\nYosh xaridor: 8 ta | yosh 24.9 | daromad 4.7 | ball 73.4\nO‘rtacha: 8 ta | yosh 36.4 | daromad 8.8 | ball 53.2\nEhtiyotkor: 8 ta | yosh 55.4 | daromad 4.6 | ball 26.2\nTejamkor boy: 8 ta | yosh 48.0 | daromad 14.7 | ball 19.5","nom":"5 ta segment pasporti"}]</script>
+    <script type="text/plain" class="yechim">
+import warnings
+warnings.filterwarnings("ignore")
+import io
+import numpy as np
+import pandas as pd
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans
+
+CSV = """id,yosh,daromad,ball
+1,53,4.3,35
+2,56,3.5,30
+3,43,12.3,82
+4,36,8.1,60
+5,45,17.5,78
+6,38,10.0,44
+7,20,5.6,69
+8,57,3.5,20
+9,37,13.0,71
+10,38,17.1,22
+11,50,12.0,18
+12,34,13.5,78
+13,55,13.2,8
+14,49,16.5,25
+15,37,9.5,58
+16,45,7.9,52
+17,26,4.3,67
+18,24,4.7,75
+19,60,6.0,25
+20,47,4.4,11
+21,46,17.3,15
+22,54,5.2,28
+23,55,13.2,27
+24,37,15.1,65
+25,28,5.7,79
+26,37,10.2,59
+27,38,16.8,92
+28,25,3.7,84
+29,43,15.1,82
+30,28,5.5,60
+31,27,3.8,69
+32,30,8.4,54
+33,30,7.8,49
+34,47,12.9,31
+35,21,4.4,84
+36,57,5.1,40
+37,41,17.9,82
+38,44,15.2,10
+39,59,5.1,21
+40,38,8.2,50"""
+df = pd.read_csv(io.StringIO(CSV))
+
+def nom(d, b):
+    if d >= 11:
+        return "VIP" if b >= 60 else "Tejamkor boy"
+    if d < 7:
+        return "Yosh xaridor" if b >= 60 else "Ehtiyotkor"
+    return "O‘rtacha"
+
+X = StandardScaler().fit_transform(df[["daromad", "ball"]])
+df["klaster"] = KMeans(n_clusters=5, n_init=10, random_state=42).fit(X).labels_
+prof = df.groupby("klaster").agg(soni=("id", "count"), yosh=("yosh", "mean"),
+                                 daromad=("daromad", "mean"), ball=("ball", "mean"))
+prof = prof.sort_values("ball", ascending=False)
+for _, r in prof.iterrows():
+    print(f"{nom(r.daromad, r.ball)}: {int(r.soni)} ta | yosh {r.yosh:.1f} | daromad {r.daromad:.1f} | ball {r.ball:.1f}")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>K-Means = <b>tayinlash</b> (eng yaqin markaz) + <b>yangilash</b> (o‘rtacha) — yorliqlar o‘zgarmaguncha.</li>
+    <li>Inertsiya har qadamda oshmaydi; k oshsa kamayadi, k = n da 0.</li>
+    <li>Avval masshtablash; markazlarni <code>inverse_transform</code> bilan asl birlikda izohlash.</li>
+    <li><code>n_init=10</code> + k-means++ — lokal minimumdan himoya; <code>random_state</code> — takrorlanuvchanlik.</li>
+    <li>k ni tanlash: tirsak + siluet + biznes mantiqi.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-savat:</span><b>Chakana savdo</b>Mijoz segmentlari bo‘yicha alohida aksiyalar: VIP’ga yangi kolleksiya, tejamkorlarga chegirma.</div>
+    <div><span class="e">:ik-telefon:</span><b>Mobil operator</b>Tariflarni foydalanish odatiga qarab guruhlash: «internetchi», «qo‘ng‘iroqchi», «kam faol».</div>
+    <div><span class="e">:ik-xarita:</span><b>Logistika</b>Yetkazib berish manzillarini klasterlab, har klasterga bitta kuryer yoki ombor joylashtirish.</div>
+  </div>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"K-Means’ning tayinlash qadamida nima bajariladi?","o":["Har nuqta eng yaqin markazga biriktiriladi","Markazlar o‘rtachaga ko‘chiriladi","k ning qiymati o‘zgartiriladi","Ma’lumot masshtablanadi"],"a":0,"e":"Tayinlash — argmin masofa; yangilash — o‘rtacha."},
+   {"q":"Masshtablangan ma’lumotda topilgan markazni asl birlikda ko‘rish uchun nima ishlatiladi?","o":["scaler.inverse_transform()","scaler.fit_transform()","km.predict()","np.round()"],"a":0,"e":"inverse_transform masshtablashni teskari bajaradi."},
+   {"q":"Siluet koeffitsiyenti 0.75 va 0.25 bo‘lgan ikki variantdan qaysi biri yaxshiroq ajralgan?","o":["0.75","0.25","Farqi yo‘q","Inertsiyasiz aytib bo‘lmaydi"],"a":0,"e":"Siluet 1 ga qancha yaqin bo‘lsa, klasterlar shuncha zich va bir-biridan uzoq."},
+   {"q":"n_init=10 nimani anglatadi?","o":["Algoritm 10 xil boshlang‘ich holatdan ishga tushirilib, eng kichik inertsiyali natija olinadi","10 ta klaster topiladi","10 ta iteratsiyadan keyin to‘xtaydi","Ma’lumot 10 qismga bo‘linadi"],"a":0,"e":"Iteratsiyalar chegarasi — max_iter, klasterlar soni — n_clusters."},
+   {"q":"Yangi mijozni mavjud segmentga biriktirishning to‘g‘ri usuli qaysi?","o":["km.predict(scaler.transform(yangi))","km.fit(yangi)","scaler.fit_transform(yangi) va keyin km.fit_predict","Yangi mijozni ma’lumotga qo‘shib, qaytadan o‘qitish shart"],"a":0,"e":"O‘qitilgan scaler va model bilan transform + predict; fit qilinmaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>K-Means algoritmining qadamlarini ayting.</summary><p>k ta boshlang‘ich markaz tanlanadi; har nuqta eng yaqin markazga tayinlanadi; markazlar o‘z nuqtalarining o‘rtachasiga ko‘chiriladi; tayinlashlar o‘zgarmaguncha takrorlanadi.</p></details>
+    <details class="qa"><summary>Inertsiya nima va u nima uchun har iteratsiyada oshmaydi?</summary><p>Nuqtalardan o‘z markazigacha bo‘lgan masofa kvadratlari yig‘indisi. Tayinlash har nuqtaga eng kichik masofani beradi, yangilashda o‘rtacha nuqta kvadratlar yig‘indisini minimallashtiradi — ikkala qadam ham J ni oshira olmaydi.</p></details>
+    <details class="qa"><summary>Nega K-Means oldidan belgilarni masshtablash kerak?</summary><p>Evklid masofasi katta shkalali belgiga «og‘adi». Masshtablash har bir belgiga teng ta’sir beradi.</p></details>
+    <details class="qa"><summary>k-means++ oddiy tasodifiy tanlovdan nimasi bilan yaxshi?</summary><p>Markazlarni bir-biridan uzoq nuqtalardan tanlaydi, shuning uchun ikki markaz bitta guruhga tushib qolish ehtimoli kam, yaqinlashish tezroq va natija barqarorroq.</p></details>
+    <details class="qa"><summary>Tirsak usuli qanday ishlaydi va uning kamchiligi nimada?</summary><p>k = 1, 2, … uchun inertsiya chiziladi; kamayish keskin sekinlashgan «bukilish» nuqtasi tanlanadi. Kamchiligi — bukilish har doim aniq ko‘rinmaydi, tanlov sub’ektiv.</p></details>
+    <details class="qa"><summary>Siluet koeffitsiyenti qanday hisoblanadi?</summary><p>Har nuqta uchun a — o‘z klasteridagi o‘rtacha masofa, b — eng yaqin boshqa klastergacha o‘rtacha masofa; s = (b − a) / max(a, b). Barcha nuqtalar o‘rtachasi olinadi.</p></details>
+    <details class="qa"><summary>K-Means qaysi ma’lumotlarda yomon ishlaydi?</summary><p>Qavariq bo‘lmagan (oy, halqa shaklidagi) klasterlar, juda turli o‘lcham yoki zichlikdagi klasterlar va outlier ko‘p bo‘lgan ma’lumotlarda.</p></details>
+    <details class="qa"><summary>Klaster markazlari qanday qilib biznes tiliga o‘giriladi?</summary><p>Markazlar asl birlikka qaytariladi, har klaster profili (soni, o‘rtacha belgilar) tuziladi va ularga ma’noli nom beriladi: «VIP», «Tejamkor boy» va hokazo.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«K-Means clustering va optimal cluster sonini aniqlash»</b> (4 soat). Variantingiz bo‘yicha kamida 30 qatorli o‘quv ma’lumot to‘plamini o‘zingiz tuzing (yoki sklearn’ning <code>make_blobs</code> funksiyasidan foydalaning), K-Means bilan klasterlang, tirsak va siluet usullari bilan k ni asoslang va har bir klasterga ma’noli nom bering.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Mobil operator abonentlari: oylik internet (GB) va qo‘ng‘iroq daqiqalari — tarif segmentlari.",
+   "Kutubxona kitobxonlari: oyiga olingan kitoblar soni va o‘rtacha o‘qish muddati (kun).",
+   "Fitnes zal a’zolari: haftalik tashriflar soni va bir tashrif davomiyligi (daqiqa).",
+   "Talabalar: davomat foizi va o‘rtacha ball — o‘quv faolligi guruhlari.",
+   "Onlayn do‘kon: oxirgi xariddan beri o‘tgan kunlar va yillik xaridlar soni (RFM’ning R va F qismi).",
+   "Taksi buyurtmalari: masofa (km) va safar vaqti (soat 0–23) — buyurtma turlari.",
+   "Kafe mijozlari: o‘rtacha chek (ming so‘m) va oyiga tashriflar soni.",
+   "Avtobus bekatlari: kunlik yo‘lovchilar soni va shahar markazigacha masofa (km).",
+   "Smartfon modellari: narx (mln so‘m) va batareya sig‘imi (mA·soat) — bozor segmentlari.",
+   "Bank mijozlari: karta bo‘yicha oylik aylanma (mln so‘m) va onlayn to‘lovlar ulushi (%).",
+   "O‘yinchilar: kunlik o‘yin vaqti (soat) va o‘yin ichidagi xaridlar (ming so‘m).",
+   "Fermer xo‘jaliklari: yer maydoni (gektar) va gektaridan hosildorlik (sentner) — shartli ma’lumot."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Ma’lumot to‘plami tuzilgan, belgilar masshtablangan, KMeans xatosiz ishlaydi</td><td>2</td></tr>
+    <tr><td>Tirsak va siluet natijalari jadval/grafikda, k tanlovi asoslangan</td><td>1</td></tr>
+    <tr><td>Klaster profillari asl birliklarda, har biriga ma’noli nom berilgan</td><td>1</td></tr>
+    <tr><td>Xulosa: segmentlar bo‘yicha amaliy tavsiyalar va K-Means cheklovlari</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Ikki qadam</b>Tayinlash (eng yaqin markaz) va yangilash (o‘rtacha) — K-Means’ning butun mohiyati.</div>
+    <div><b>Inertsiya</b>Har qadamda oshmaydi; k oshgan sari kamayadi — shuning uchun k uchun alohida mezon kerak.</div>
+    <div><b>Masshtablash</b>So‘m va ball aralash bo‘lsa, StandardScaler’siz natija buziladi.</div>
+    <div><b>Boshlang‘ich holat</b>k-means++ va n_init yomon lokal minimumdan saqlaydi.</div>
+    <div><b>k tanlovi</b>Tirsak, siluet va biznes mantiqi birgalikda.</div>
+    <div><b>Izohlash</b>Markazlarni asl birlikka qaytaring va profillarga nom bering.</div>
+    <div><b>Yangi mijoz</b>transform + predict — fit qilinmaydi.</div>
+    <div><b>Cheklovlar</b>Qavariq bo‘lmagan shakl va outlier’larda — ierarxik usul va DBSCAN (keyingi ish).</div>
+  </div>
+</section>

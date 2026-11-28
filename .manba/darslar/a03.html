@@ -1,0 +1,1085 @@
+<!--meta
+{
+  "lead": "Real datasetda deyarli har doim bo‘sh kataklar va «g‘alati» qiymatlar bo‘ladi: kimdir qavatni yozmagan, kimdir 52 o‘rniga 520 kiritgan, kimdir narxga bitta nol ko‘proq qo‘ygan. Bu laboratoriya ishida «iflos» kvartiralar datasetidagi yo‘qolgan qiymatlarni topasiz va to‘ldirasiz, outlierlarni IQR va z-score qoidalari bilan aniqlaysiz, ularni o‘chirish, chegaralash yoki transformatsiya qilishni sinab ko‘rasiz va oxirida to‘liq tozalash konveyerini (pipeline) yozasiz.",
+  "goals": [
+    "isna, isna().sum(), isna().mean() bilan yo‘qolgan qiymatlarni ustunlar va qatorlar bo‘yicha aniqlay olasiz",
+    "dropna (to‘liq va subset bilan), fillna (mean, median, mode) va guruh bo‘yicha to‘ldirishni qo‘llay olasiz",
+    "SimpleImputer’ni faqat train qismiga fit qilib, test qismiga to‘g‘ri qo‘llay olasiz",
+    "IQR (k koeffitsiyent bilan) va z-score qoidalari bilan outlierlarni aniqlay olasiz",
+    "outlierlarni o‘chirish, clip (chegaralash) va log-transformatsiya bilan qayta ishlab, natijani statistika bilan baholay olasiz",
+    "tozalash bosqichlarini bitta takrorlanadigan funksiyaga (pipeline) birlashtira olasiz"
+  ],
+  "z": "Har bir NaN — savol",
+  "pyto": "Bugungi qoida: <b>avval o‘lchang, keyin o‘zgartiring</b>. Har bir tozalash qadamidan oldin va keyin qatorlar sonini, o‘rtacha va medianani chop eting — shunda qaysi qadam nimani buzganini darhol ko‘rasiz."
+}
+-->
+<div class="hook"><b class="q">Nega o‘rtacha narx 1 milliard 344 million chiqdi?</b><p>Agentlik 17 ta e’londan iborat yangi datasetni oldi va tezda o‘rtacha narxni hisobladi: <b>1344 mln so‘m</b>. Lekin ro‘yxatdagi kvartiralarning deyarli hammasi 1,5 milliarddan arzon! Sabab — bitta e’londa narx <b>9800</b> deb yozilgan (aslida 980). Bundan tashqari ikkita e’londa narx umuman yo‘q, uchtasida qavat yoki metrogacha masofa ko‘rsatilmagan, bitta «maydon» esa 520 m² (aslida 52). Bugun ana shu datasetni bosqichma-bosqich «davolaymiz».</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"NaN","d":"«Not a Number» — pandas/NumPy’da yo‘qolgan sonli qiymat belgisi. <code>NaN == NaN</code> har doim False, shuning uchun tekshirish faqat <code>isna()</code> bilan."},
+   {"t":"dropna(subset=…)","d":"Faqat ko‘rsatilgan ustunlarda bo‘shlig‘i bor qatorlarni o‘chiradi. Masalan, target bo‘sh qatorlar: <code>dropna(subset=[\"narx\"])</code>."},
+   {"t":"fillna","d":"Bo‘shliqlarni berilgan qiymat (son, o‘rtacha, mediana, moda) yoki boshqa Series bilan to‘ldiradi."},
+   {"t":"groupby + transform","d":"Har bir qatorga o‘z guruhining statistikasini qaytaradi (o‘lchami asl ustun bilan bir xil) — guruh bo‘yicha to‘ldirish uchun."},
+   {"t":"SimpleImputer","d":"scikit-learn to‘ldirgichi: <code>strategy=\"mean\" | \"median\" | \"most_frequent\" | \"constant\"</code>; fit — train’da, transform — train va test’da."},
+   {"t":"IQR koeffitsiyenti k","d":"Chegaralar Q1 − k·IQR va Q3 + k·IQR. k = 1.5 — klassik («ehtimoliy outlier»), k = 3 — faqat juda keskin qiymatlar («ekstremal»)."},
+   {"t":"clip (winsorizing)","d":"Chegaradan chiqqan qiymatni chegaraning o‘ziga tenglash: <code>s.clip(past, yuqori)</code>. Obyekt saqlanadi, ta’siri kamayadi."},
+   {"t":"log1p","d":"log(1 + x) transformatsiyasi: katta qiymatlarni «siqadi», o‘ngga qiyshiq taqsimotni simmetrikroq qiladi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Laboratoriya ishi haqida" data-sub="Kirish">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ishning maqsadi</h4><p>Datasetdagi yo‘qolgan qiymatlar va chetga chiqqan qiymatlarni aniqlash, ularni qayta ishlash strategiyalarini qo‘llash hamda natijalarni tavsifiy statistika yordamida solishtirib, eng mos usulni asoslab tanlash.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p>Brauzer (pandas, NumPy, scikit-learn, Matplotlib shu sahifada ishlaydi). Uyda: Python 3.10+ va 1-laboratoriya ishida tayyorlangan virtual muhit.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>«Nazariy eslatma»ni o‘qing (3-ma’ruza qisqacha).</li>
+    <li>Namunaviy topshiriqlar 1–3: bo‘shliqlar xaritasi → to‘ldirish strategiyalari → outlierlar.</li>
+    <li>Interaktiv «Outlier detektori»da k va z chegaralarini o‘zgartirib, uchta qayta ishlash usulini solishtiring; natijalarni daftarga yozing.</li>
+    <li>Mustaqil topshiriqlarni (1–8) bajaring va <b>Tekshirish</b> tugmasi bilan sinang.</li>
+    <li>Boss level’da to‘liq tozalash konveyerini yozing va hisobotni tayyorlang.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: fan, laboratoriya ishi raqami va mavzusi, F.I.Sh., guruh</li>
+    <li data-pts="2">Bo‘shliqlar jadvali (ustun, soni, foizi) va tanlangan strategiyaning asoslanishi</li>
+    <li data-pts="2">Outlierlar ro‘yxati (IQR va z-score bo‘yicha), har biri uchun «xato yoki haqiqiy» xulosasi</li>
+    <li data-pts="2">Qayta ishlashdan oldin va keyingi statistika (n, o‘rtacha, mediana, std) jadvali</li>
+    <li data-pts="3">Mustaqil topshiriqlar va Boss level kodi, natijalar ekran rasmlari</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Missing values (3-ma’ruza)</h4><ul>
+      <li>Aniqlash: <code>df.isna().sum()</code>, foiz: <code>df.isna().mean() * 100</code>.</li>
+      <li>Target bo‘sh qatorlar — odatda o‘chiriladi.</li>
+      <li>Sonli belgi: mediana (outlier bo‘lsa) yoki o‘rtacha; kategorial: moda.</li>
+      <li>Qiymat guruhga bog‘liq bo‘lsa — guruh bo‘yicha to‘ldirish.</li>
+      <li>Statistika faqat train’dan (SimpleImputer).</li>
+    </ul></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent-2)">Outliers (3-ma’ruza)</h4><ul>
+      <li>IQR: [Q1 − k·IQR; Q3 + k·IQR], odatda k = 1.5.</li>
+      <li>Z-score: z = (x − x̄) / s, odatda |z| &gt; 3 (kichik datasetda 2–2.5).</li>
+      <li>Avval sabab: xato (tuzatish/o‘chirish) yoki haqiqiy (saqlash, clip, log).</li>
+      <li>Tartib: avval outlier xatolarini NaN qiling, keyin to‘ldiring.</li>
+    </ul></div>
+  </div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"<code>df[\"narx\"] == np.nan</code> ifodasi bo‘sh kataklarni topadi.","a":false,"e":"NaN o‘ziga ham teng emas, natija har doim False. To‘g‘risi: <code>df[\"narx\"].isna()</code>."},
+   {"s":"O‘rtacha bilan to‘ldirish ustunning o‘rtachasini o‘zgartirmaydi.","a":true,"e":"Bo‘shliqlarga aynan o‘rtacha qo‘yilsa, yangi o‘rtacha eskisiga teng qoladi (lekin std kamayadi)."},
+   {"s":"IQR koeffitsiyenti k ni oshirsak, outlierlar soni ortadi.","a":false,"e":"k kattalashsa, chegaralar kengayadi va kamroq qiymat chegaradan chiqadi."},
+   {"s":"Bitta katta outlier z-score usulining o‘zini ham «buzishi» mumkin.","a":true,"e":"U o‘rtacha va standart chetlanishni oshiradi, natijada boshqa chetki qiymatlarning z si kichrayadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Missing va outlierlar" data-sub="3.1-lab">
+  <h2>Missing values va outlierlarni aniqlash va qayta ishlash</h2>
+  <p class="lead-p">Ishchi dataset — «iflos» kvartiralar (17 ta e’lon; qiymatlar <b>o‘ylab topilgan</b>, xatolar ataylab kiritilgan). Bo‘sh katak CSV’da shunchaki ikki vergul orasidagi bo‘shliq: <code>,,</code>.</p>
+  <pre class="code"><span class="code-cap">iflos dataset (CSV)</span>tuman,xonalar,maydon,qavat,metro_m,narx
+Chilonzor,2,54,3,600,620
+Yunusobod,3,78,,900,1050
+Sergeli,1,38,2,2500,330
+Mirzo Ulugbek,2,,7,700,840
+Chilonzor,3,72,4,400,
+Yakkasaroy,2,58,6,500,980
+Sergeli,2,<b style="color:var(--bad)">520</b>,1,3000,450
+Yunusobod,1,40,9,1200,500
+Chilonzor,1,35,5,,360
+Mirzo Ulugbek,4,105,8,650,1480
+Yunusobod,3,82,4,1100,
+Chilonzor,2,50,2,1500,560
+Sergeli,3,70,3,2800,520
+Yakkasaroy,3,80,3,350,1190
+Yunusobod,2,64,,750,890
+Chilonzor,4,96,9,1000,<b style="color:var(--bad)">9800</b>
+,2,61,1,1300,590</pre>
+
+  <h3>Namunaviy topshiriq 1. Bo‘shliqlar xaritasi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Ustunlar bo‘yicha</div><p><code>df.isna().sum()</code> — har ustunda nechta NaN; <code>df.isna().mean()*100</code> — foizi. 5% dan kam — odatda xavfsiz, 30–50% dan ko‘p — ustunni saqlash kerakmi, o‘ylang.</p></li>
+    <li><div class="st-title">Qatorlar bo‘yicha</div><p><code>df.isna().any(axis=1)</code> — kamida bitta bo‘shlig‘i bor qatorlar. Ularni ko‘zdan kechirib, umumiy sabab bormi, tekshiring.</p></li>
+    <li><div class="st-title">dropna qancha «yeydi»?</div><p>Bizda 17 qatordan atigi 10 tasi to‘liq. <code>dropna()</code> ma’lumotning 40% ini o‘chiradi! Shuning uchun faqat target bo‘sh qatorlarni o‘chiramiz: <code>dropna(subset=["narx"])</code> → 15 qator.</p></li>
+  </ol>
+  <div class="w-py" data-tez data-title="Bo‘shliqlar xaritasi" data-desc="Ishga tushiring. Matplotlib’dagi «heatmap»da har bir oq katak — NaN. Qaysi ustunda bo‘shliq ko‘p?">
+  <script type="text/plain" class="kod">
+import io, base64, js
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+def korsat(fig):
+    b = io.BytesIO()
+    fig.savefig(b, format="png", dpi=90, bbox_inches="tight")
+    plt.close(fig)
+    img = js.document.createElement("img")
+    img.src = "data:image/png;base64," + base64.b64encode(b.getvalue()).decode()
+    img.style.maxWidth = "100%"
+    js.daPyGui().appendChild(img)
+
+csv = """tuman,xonalar,maydon,qavat,metro_m,narx
+Chilonzor,2,54,3,600,620
+Yunusobod,3,78,,900,1050
+Sergeli,1,38,2,2500,330
+Mirzo Ulugbek,2,,7,700,840
+Chilonzor,3,72,4,400,
+Yakkasaroy,2,58,6,500,980
+Sergeli,2,520,1,3000,450
+Yunusobod,1,40,9,1200,500
+Chilonzor,1,35,5,,360
+Mirzo Ulugbek,4,105,8,650,1480
+Yunusobod,3,82,4,1100,
+Chilonzor,2,50,2,1500,560
+Sergeli,3,70,3,2800,520
+Yakkasaroy,3,80,3,350,1190
+Yunusobod,2,64,,750,890
+Chilonzor,4,96,9,1000,9800
+,2,61,1,1300,590
+"""
+df = pd.read_csv(io.StringIO(csv))
+print("Bo‘shliqlar soni:\n", df.isna().sum(), sep="")
+print("\nFoizi:\n", (df.isna().mean() * 100).round(1), sep="")
+print("\nBo‘shlig‘i bor qatorlar:", df.index[df.isna().any(axis=1)].tolist())
+print("dropna() dan keyin:", len(df.dropna()), "| dropna(subset=['narx']):", len(df.dropna(subset=["narx"])))
+
+fig, ax = plt.subplots(figsize=(6, 4))
+ax.imshow(df.isna().to_numpy(), cmap="Greys", aspect="auto", vmin=0, vmax=1)
+ax.set_xticks(range(len(df.columns)), df.columns, rotation=30)
+ax.set_ylabel("qator indeksi")
+ax.set_title("Missing-value heatmap (oq — NaN)")
+korsat(fig)
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2. To‘ldirish strategiyalari va SimpleImputer</h3>
+  <ol class="steps">
+    <li><div class="st-title">Mean va median’ni solishtiring</div><p>narx ustunida 9800 outlier bor: o‘rtacha = 1344, mediana = 620. O‘rtacha bilan to‘ldirsak, bo‘sh kataklarga 1,3 milliardlik «xayoliy» narx tushadi.</p></li>
+    <li><div class="st-title">Kategorial ustun — moda</div><p><code>df["tuman"].fillna(df["tuman"].mode()[0])</code>. <code>mode()</code> Series qaytaradi (bir nechta moda bo‘lishi mumkin), shuning uchun <code>[0]</code>.</p></li>
+    <li><div class="st-title">Guruh bo‘yicha</div><p>Qavat tumanga bog‘liq bo‘lishi mumkin (Yunusobodda baland uylar ko‘p): <code>df["qavat"].fillna(df.groupby("tuman")["qavat"].transform("median"))</code>.</p></li>
+    <li><div class="st-title">Leakage’siz: SimpleImputer</div><p>Avval train/test’ga bo‘ling, imputerni <code>fit(X_train)</code> qiling, so‘ng ikkala qismga <code>transform</code>. <code>statistics_</code> atributida o‘rganilgan qiymatlar saqlanadi.</p></li>
+  </ol>
+  <div class="w-py" data-tez data-title="fillna va SimpleImputer" data-desc="Ishga tushiring. SimpleImputer o‘rgangan medianalar (statistics_) butun datasetnikidan farq qilishiga e’tibor bering — chunki ular faqat train’dan olingan.">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+from sklearn.impute import SimpleImputer
+from sklearn.model_selection import train_test_split
+
+csv = """tuman,xonalar,maydon,qavat,metro_m,narx
+Chilonzor,2,54,3,600,620
+Yunusobod,3,78,,900,1050
+Sergeli,1,38,2,2500,330
+Mirzo Ulugbek,2,,7,700,840
+Chilonzor,3,72,4,400,
+Yakkasaroy,2,58,6,500,980
+Sergeli,2,520,1,3000,450
+Yunusobod,1,40,9,1200,500
+Chilonzor,1,35,5,,360
+Mirzo Ulugbek,4,105,8,650,1480
+Yunusobod,3,82,4,1100,
+Chilonzor,2,50,2,1500,560
+Sergeli,3,70,3,2800,520
+Yakkasaroy,3,80,3,350,1190
+Yunusobod,2,64,,750,890
+Chilonzor,4,96,9,1000,9800
+,2,61,1,1300,590
+"""
+df = pd.read_csv(io.StringIO(csv))
+print("narx: o‘rtacha =", round(df["narx"].mean(), 2), "| mediana =", df["narx"].median())
+
+a = df["tuman"].fillna(df["tuman"].mode()[0])
+print("tuman (moda bilan) oxirgi qator:", a.iloc[-1])
+
+b = df["qavat"].fillna(df.groupby("tuman")["qavat"].transform("median"))
+print("Yunusobod qavatlari:", b[df["tuman"] == "Yunusobod"].tolist())
+
+df = df.dropna(subset=["narx"])                      # target bo‘sh qatorlar chiqarildi
+X = df[["xonalar", "maydon", "qavat", "metro_m"]]
+y = df["narx"]
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0)
+imp = SimpleImputer(strategy="median").fit(X_train)  # faqat train
+print("\nTrain medianalari:", dict(zip(X.columns, imp.statistics_)))
+X_test_t = imp.transform(X_test)
+print("Test’da NaN qoldimi?", np.isnan(X_test_t).any())
+  </script></div>
+
+  <h3>Namunaviy topshiriq 3. Outlierlarni aniqlash: IQR va z-score</h3>
+  <ol class="steps">
+    <li><div class="st-title">IQR chegaralari</div><p>maydon uchun Q1 = 53, Q3 = 80.5, IQR = 27.5 → chegaralar 11.75 … 121.75. 520 — aniq outlier (ehtimol, 52 ga ortiqcha 0 qo‘shilgan).</p></li>
+    <li><div class="st-title">Z-score</div><p>maydon’da 520 uchun z ≈ 3.69. Lekin bu outlier o‘rtachani 94 ga, std ni 115 ga ko‘targan — boshqa kvartiralarning z lari «siqilib» qolgan.</p></li>
+    <li><div class="st-title">Qaror</div><p>520 va 9800 — kiritish xatolari (qolgan e’lonlar bilan solishtiring). Ularni NaN qilib, keyin to‘ldiramiz yoki manbadan to‘g‘ri qiymatni olamiz. metro_m dagi 2500–3000 esa haqiqiy (Sergeli metrodan uzoq) — saqlaymiz.</p></li>
+  </ol>
+  <div class="w-py" data-tez data-title="IQR va z-score yonma-yon" data-desc="Ishga tushiring. So‘ng k = 1.5 ni 3.0 ga o‘zgartiring: metro_m dagi «outlierlar» nima bo‘ldi?">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """tuman,xonalar,maydon,qavat,metro_m,narx
+Chilonzor,2,54,3,600,620
+Yunusobod,3,78,,900,1050
+Sergeli,1,38,2,2500,330
+Mirzo Ulugbek,2,,7,700,840
+Chilonzor,3,72,4,400,
+Yakkasaroy,2,58,6,500,980
+Sergeli,2,520,1,3000,450
+Yunusobod,1,40,9,1200,500
+Chilonzor,1,35,5,,360
+Mirzo Ulugbek,4,105,8,650,1480
+Yunusobod,3,82,4,1100,
+Chilonzor,2,50,2,1500,560
+Sergeli,3,70,3,2800,520
+Yakkasaroy,3,80,3,350,1190
+Yunusobod,2,64,,750,890
+Chilonzor,4,96,9,1000,9800
+,2,61,1,1300,590
+"""
+df = pd.read_csv(io.StringIO(csv))
+k = 1.5
+for c in ["maydon", "metro_m", "narx"]:
+    s = df[c].dropna()
+    q1, q3 = s.quantile(0.25), s.quantile(0.75)
+    iqr = q3 - q1
+    past, yuqori = q1 - k * iqr, q3 + k * iqr
+    z = (s - s.mean()) / s.std()
+    print(f"{c:8s} IQR: [{past:8.2f}; {yuqori:8.2f}] -> {s[(s < past) | (s > yuqori)].tolist()}")
+    print(f"{'':8s} z>3 : {s[z.abs() > 3].tolist()}   max|z| = {z.abs().max():.2f}")
+  </script></div>
+  <div class="w-trials" data-title="Sinov ishlari: avval bashorat"><script type="application/json">
+  [{"t":"dropna qancha qoldiradi?","task":"<p>17 qatorli datasetda 7 ta qatorda kamida bitta NaN bor.</p>","predict":{"q":"df.dropna() dan keyin nechta qator qoladi?","o":["10","15","7","17"],"a":0},"result":"<code>10</code>","why":"dropna() sukut bo‘yicha (how=\"any\") kamida bitta bo‘shlig‘i bor har qanday qatorni o‘chiradi: 17 − 7 = 10."},
+   {"t":"O‘rtacha bilan to‘ldirish","task":"<p>narx ustunida 15 ta qiymat (o‘rtacha 1344) va 2 ta NaN bor. Bo‘shliqlarni o‘rtacha bilan to‘ldiramiz.</p>","predict":{"q":"Yangi o‘rtacha qancha bo‘ladi?","o":["1344","Kamayadi","Ortadi","620"],"a":0},"result":"<code>1344.0</code> — o‘zgarmaydi","why":"Qo‘shilgan qiymatlar aynan o‘rtachaga teng. Lekin taqsimot «torayadi»: std kamayadi. Mediana bilan to‘ldirsak, o‘rtacha 1258.8 ga tushadi."},
+   {"t":"k ni o‘zgartirish","task":"<p>metro_m uchun k = 1.5 da 3 ta outlier (2500, 2800, 3000) topildi.</p>","predict":{"q":"k = 3.0 da nechta bo‘ladi?","o":["0","3","6","1"],"a":0},"result":"<code>0</code>","why":"Chegara 2418.75 dan 3487.50 gacha kengaydi — barcha qiymatlar ichkarida. «Outlier» tushunchasi tanlangan qoidaga bog‘liq."},
+   {"t":"clip","task":"<pre class=\"code\">s = pd.Series([10, 20, 30, 1000])\nprint(s.clip(0, 100).tolist())</pre>","predict":{"q":"Natija?","o":["[10, 20, 30, 100]","[10, 20, 30]","[0, 20, 30, 100]","[10, 20, 30, 1000]"],"a":0},"result":"<code>[10, 20, 30, 100]</code>","why":"Chegaradan chiqqan qiymat chegaraga tenglashtiriladi, qator o‘chirilmaydi."}]
+  </script></div>
+
+  <h3>Interaktiv: outlier detektori</h3>
+  <p>Ustunni tanlang, qoidani (IQR yoki z-score) va uning chegarasini slayder bilan o‘zgartiring. So‘ng qayta ishlash usulini tanlab, statistika qanday o‘zgarishini kuzating. Eng muhim savol har doim bitta: <b>bu qiymat xatomi yoki haqiqiymi?</b></p>
+  <div class="card" id="a03-od">
+    <style>
+      #a03-od .a03-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+      #a03-od .a03-bar .btn.on{outline:2px solid var(--accent);outline-offset:1px}
+      #a03-od select{padding:5px 8px;border-radius:9px;background:var(--surface);color:var(--text);border:1px solid var(--line-2);font:inherit;max-width:100%}
+      #a03-od input[type=range]{accent-color:var(--accent);width:170px;vertical-align:middle}
+      #a03-od > svg{width:100%;height:auto;display:block;background:#0B1020;border-radius:12px;border:1px solid var(--line)}
+      #a03-od table{width:100%;border-collapse:collapse;font-size:.84rem;margin-top:8px}
+      #a03-od th,#a03-od td{border:1px solid var(--line);padding:5px 6px;text-align:center}
+      #a03-od th{background:var(--surface-2)}
+      #a03-od .a03-m{margin-top:8px;padding:9px 12px;border-radius:12px;background:var(--surface-2);font-size:.9rem}
+      #a03-od .a03-v{font:700 .95rem var(--f-mono);color:var(--accent)}
+    </style>
+    <h4 style="margin-top:0">:ik-qidiruv: Outlier detektori</h4>
+    <div class="a03-bar"><label>Ustun: <select class="a03-d"></select></label></div>
+    <div class="a03-bar">
+      <button class="btn sm on" data-q="iqr" type="button">IQR qoidasi</button>
+      <button class="btn sm" data-q="z" type="button">Z-score</button>
+      <label><span class="a03-lb">k</span> = <b class="a03-v">1.5</b> <input type="range" class="a03-s" min="0.5" max="3" step="0.1" value="1.5"></label>
+    </div>
+    <svg viewBox="0 0 620 170" aria-label="Qiymatlar diagrammasi"></svg>
+    <div class="a03-bar" style="margin-top:8px"><b style="font-size:.85rem">Qayta ishlash:</b>
+      <button class="btn sm on" data-a="none" type="button">Hech narsa</button>
+      <button class="btn sm" data-a="del" type="button">:ik-axlat: O‘chirish</button>
+      <button class="btn sm" data-a="clip" type="button">Chegaralash (clip)</button>
+      <button class="btn sm" data-a="log" type="button">log1p</button>
+    </div>
+    <table><thead><tr><th></th><th>n</th><th>o‘rtacha</th><th>mediana</th><th>std</th><th>min</th><th>max</th></tr></thead><tbody class="a03-t"></tbody></table>
+    <div class="a03-m"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a03-od'); if(!w) return;
+    var D=[
+      {n:'narx (mln so‘m) — 9800 kiritish xatosi',u:'mln',v:[620,1050,330,840,980,450,500,360,1480,560,520,1190,890,9800,590],x:'9800 — xato: boshqa e’lonlar bilan solishtirsak, bu 980 bo‘lishi kerak. To‘g‘ri yo‘l — tuzatish yoki NaN qilib to‘ldirish.'},
+      {n:'maydon (m²) — 520 kiritish xatosi',u:'m²',v:[54,78,38,72,58,520,40,35,105,82,50,70,80,64,96,61],x:'520 m² li 2 xonali kvartira bo‘lmaydi — ortiqcha 0. 105 va 96 esa haqiqiy katta kvartiralar: k ni kichraytirsangiz, ular ham «outlier» bo‘lib qoladi.'},
+      {n:'metro_m (m) — haqiqiy uzoq uylar',u:'m',v:[600,900,2500,700,400,500,3000,1200,650,1100,1500,2800,350,750,1000,1300],x:'2500–3000 m — Sergeli kvartiralari haqiqatan metrodan uzoq. Bular xato emas, muhim ma’lumot: o‘chirsak, model chekka tumanlarni «unutadi».'},
+      {n:'oylik daromad (mln so‘m) — o‘ngga qiyshiq',u:'mln',v:[3.2,4.1,2.8,5.5,3.9,4.4,3.0,6.1,2.5,4.8,3.6,48,5.0,3.3,4.0,2.9,7.5,3.8,12,4.6],x:'Daromad taqsimoti tabiiy ravishda o‘ngga qiyshiq: 48 va 12 — haqiqiy yuqori daromadlar bo‘lishi mumkin. Bunday ustunlar uchun log1p ko‘pincha eng yaxshi tanlov.'}
+    ];
+    var di=0, qo='iqr', act='none', sel=w.querySelector('.a03-d'), sl=w.querySelector('.a03-s'), sv=w.querySelector(':scope > svg');
+    D.forEach(function(d,i){ var o=document.createElement('option'); o.value=i; o.textContent=d.n; sel.appendChild(o); });
+    function srt(a){ return a.slice().sort(function(x,y){return x-y;}); }
+    function q(a,p){ a=srt(a); var h=(a.length-1)*p, lo=Math.floor(h), hi=Math.ceil(h); return a[lo]+(a[hi]-a[lo])*(h-lo); }
+    function mean(a){ return a.reduce(function(x,y){return x+y;},0)/a.length; }
+    function sd(a){ var m=mean(a); return Math.sqrt(a.reduce(function(x,y){return x+(y-m)*(y-m);},0)/(a.length-1)); }
+    function f(x){ return Math.abs(x)>=100?x.toFixed(1):x.toFixed(2); }
+    function bounds(a,t){ if(qo==='iqr'){ var q1=q(a,.25), q3=q(a,.75), i=q3-q1; return [q1-t*i,q3+t*i]; } var m=mean(a), s=sd(a); return [m-t*s,m+t*s]; }
+    function row(nm,a){ return '<tr><th>'+nm+'</th><td>'+a.length+'</td><td>'+f(mean(a))+'</td><td>'+f(q(a,.5))+'</td><td>'+f(sd(a))+'</td><td>'+f(Math.min.apply(null,a))+'</td><td>'+f(Math.max.apply(null,a))+'</td></tr>'; }
+    function draw(){
+      var d=D[di], a=d.v, t=+sl.value; w.querySelector('.a03-v').textContent=t.toFixed(1); w.querySelector('.a03-lb').textContent=qo==='iqr'?'k':'|z| chegarasi';
+      var b=bounds(a,t), out=a.filter(function(v){return v<b[0]||v>b[1];});
+      var mn=Math.min.apply(null,a.concat([b[0]])), mx=Math.max.apply(null,a.concat([b[1]])), L=30, W=560; function X(v){ return L+(v-mn)/((mx-mn)||1)*W; }
+      var s='<rect x="'+X(b[0])+'" y="18" width="'+Math.max(1,X(b[1])-X(b[0]))+'" height="104" fill="rgba(52,211,153,.10)" stroke="rgba(52,211,153,.5)" stroke-dasharray="4 3"/>';
+      s+='<text x="'+X(b[0])+'" y="14" fill="#34D399" font-size="11" text-anchor="middle">'+f(b[0])+'</text><text x="'+X(b[1])+'" y="14" fill="#34D399" font-size="11" text-anchor="middle">'+f(b[1])+'</text>';
+      a.forEach(function(v,i){ var o=v<b[0]||v>b[1], y=40+((i*37)%70); s+='<circle cx="'+X(v)+'" cy="'+y+'" r="'+(o?7:5)+'" fill="'+(o?'#FB7185':'#38BDF8')+'" fill-opacity=".9"/>'; if(o) s+='<text x="'+(X(v))+'" y="'+(y-10)+'" fill="#FB7185" font-size="11" text-anchor="middle">'+v+'</text>'; });
+      var q1=q(a,.25), q2=q(a,.5), q3=q(a,.75);
+      s+='<rect x="'+X(q1)+'" y="132" width="'+Math.max(2,X(q3)-X(q1))+'" height="24" rx="4" fill="rgba(232,121,249,.3)" stroke="#E879F9"/><line x1="'+X(q2)+'" y1="132" x2="'+X(q2)+'" y2="156" stroke="#FDE68A" stroke-width="3"/>';
+      s+='<line x1="'+L+'" y1="164" x2="'+(L+W)+'" y2="164" stroke="rgba(255,255,255,.25)"/><text x="'+L+'" y="162" fill="#BDB6E2" font-size="10">'+f(mn)+'</text><text x="'+(L+W)+'" y="162" fill="#BDB6E2" font-size="10" text-anchor="end">'+f(mx)+'</text>';
+      sv.innerHTML=s;
+      var after, nm;
+      if(act==='del'){ after=a.filter(function(v){return v>=b[0]&&v<=b[1];}); nm='O‘chirilgandan keyin'; }
+      else if(act==='clip'){ after=a.map(function(v){ return Math.min(Math.max(v,b[0]),b[1]); }); nm='clip dan keyin'; }
+      else if(act==='log'){ after=a.map(function(v){ return Math.log(1+v); }); nm='log1p dan keyin'; }
+      var html=row('Asl ma’lumot',a); if(after&&after.length) html+=row(nm,after);
+      w.querySelector('.a03-t').innerHTML=html;
+      var msg='<b>'+out.length+' ta outlier</b>'+(out.length?': '+out.join(', ')+'. ':'. ')+d.x;
+      if(act==='del') msg+='<br>:ik-ogoh: O‘chirish '+(a.length-after.length)+' ta obyektni yo‘qotdi.';
+      if(act==='clip') msg+='<br>clip: obyektlar soni saqlandi, lekin chetki qiymatlar chegaraga «tortildi» — o‘rtacha va std keskin kamaydi.';
+      if(act==='log') msg+='<br>log1p: barcha qiymatlar «siqildi». Endi o‘rtacha va mediana bir-biriga ancha yaqin — taqsimot simmetrikroq. Natijani modeldan keyin teskari o‘zgartirish kerak: expm1.';
+      if(qo==='z') msg+='<br>Diqqat: z-score uchun o‘rtacha va std outlierning o‘zi bilan birga hisoblandi — shuning uchun kichik datasetda u «o‘zini yashirishi» mumkin.';
+      w.querySelector('.a03-m').innerHTML=msg;
+    }
+    sel.addEventListener('change',function(){ di=+sel.value; draw(); });
+    sl.addEventListener('input',draw);
+    w.querySelectorAll('[data-q]').forEach(function(bt){ bt.addEventListener('click',function(){ w.querySelectorAll('[data-q]').forEach(function(x){x.classList.remove('on');}); bt.classList.add('on'); qo=bt.getAttribute('data-q'); if(qo==='z'){ sl.min='1'; sl.max='4'; sl.value='2'; } else { sl.min='0.5'; sl.max='3'; sl.value='1.5'; } draw(); }); });
+    w.querySelectorAll('[data-a]').forEach(function(bt){ bt.addEventListener('click',function(){ w.querySelectorAll('[data-a]').forEach(function(x){x.classList.remove('on');}); bt.classList.add('on'); act=bt.getAttribute('data-a'); draw(); }); });
+    draw();
+  })();
+  </script>
+  <div class="pyto"><p>Tajriba: «oylik daromad» ni tanlab, IQR k = 1.5 da 3 ta outlier chiqishini ko‘ring. Endi «log1p» ni bosing — o‘rtacha va mediana bir-biriga yaqinlashadi. Keyin «metro_m» da «O‘chirish»ni bosing: 3 ta Sergeli kvartirasi yo‘qoladi. Bu — eng qimmat xato: model endi uzoq tumanlarni bilmaydi.</p></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Barcha topshiriqlarda <code>df</code> — yuqoridagi 17 qatorli «iflos» dataset (kod blokida tayyor). Kiritish taklif matnisiz: <code>input()</code>.</p>
+
+  <div class="w-py" data-tez data-title="1. Bo‘shliqlar hisoboti" data-desc="Bo‘shlig‘i bor har bir ustunni ustunlar tartibida «qavat: 2» ko‘rinishida, oxirida «Jami: 7» ni chiqaring. Bo‘shlig‘i yo‘q ustunlar chiqarilmaydi.">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """tuman,xonalar,maydon,qavat,metro_m,narx
+Chilonzor,2,54,3,600,620
+Yunusobod,3,78,,900,1050
+Sergeli,1,38,2,2500,330
+Mirzo Ulugbek,2,,7,700,840
+Chilonzor,3,72,4,400,
+Yakkasaroy,2,58,6,500,980
+Sergeli,2,520,1,3000,450
+Yunusobod,1,40,9,1200,500
+Chilonzor,1,35,5,,360
+Mirzo Ulugbek,4,105,8,650,1480
+Yunusobod,3,82,4,1100,
+Chilonzor,2,50,2,1500,560
+Sergeli,3,70,3,2800,520
+Yakkasaroy,3,80,3,350,1190
+Yunusobod,2,64,,750,890
+Chilonzor,4,96,9,1000,9800
+,2,61,1,1300,590
+"""
+df = pd.read_csv(io.StringIO(csv))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"tuman: 1\nmaydon: 1\nqavat: 2\nmetro_m: 1\nnarx: 2\nJami: 7"}]</script>
+  <script type="text/plain" class="yechim">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """tuman,xonalar,maydon,qavat,metro_m,narx
+Chilonzor,2,54,3,600,620
+Yunusobod,3,78,,900,1050
+Sergeli,1,38,2,2500,330
+Mirzo Ulugbek,2,,7,700,840
+Chilonzor,3,72,4,400,
+Yakkasaroy,2,58,6,500,980
+Sergeli,2,520,1,3000,450
+Yunusobod,1,40,9,1200,500
+Chilonzor,1,35,5,,360
+Mirzo Ulugbek,4,105,8,650,1480
+Yunusobod,3,82,4,1100,
+Chilonzor,2,50,2,1500,560
+Sergeli,3,70,3,2800,520
+Yakkasaroy,3,80,3,350,1190
+Yunusobod,2,64,,750,890
+Chilonzor,4,96,9,1000,9800
+,2,61,1,1300,590
+"""
+df = pd.read_csv(io.StringIO(csv))
+bosh = df.isna().sum()
+for ustun, soni in bosh.items():
+    if soni > 0:
+        print(f"{ustun}: {soni}")
+print("Jami:", bosh.sum())
+  </script></div>
+
+  <div class="w-py" data-tez data-title="2. Ustun bo‘yicha foiz" data-desc="Ustun nomi kiritiladi. Undagi bo‘shliqlar sonini va foizini (1 xona) chiqaring: «narx: 2 ta (11.8%)»." data-stdin="narx">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """tuman,xonalar,maydon,qavat,metro_m,narx
+Chilonzor,2,54,3,600,620
+Yunusobod,3,78,,900,1050
+Sergeli,1,38,2,2500,330
+Mirzo Ulugbek,2,,7,700,840
+Chilonzor,3,72,4,400,
+Yakkasaroy,2,58,6,500,980
+Sergeli,2,520,1,3000,450
+Yunusobod,1,40,9,1200,500
+Chilonzor,1,35,5,,360
+Mirzo Ulugbek,4,105,8,650,1480
+Yunusobod,3,82,4,1100,
+Chilonzor,2,50,2,1500,560
+Sergeli,3,70,3,2800,520
+Yakkasaroy,3,80,3,350,1190
+Yunusobod,2,64,,750,890
+Chilonzor,4,96,9,1000,9800
+,2,61,1,1300,590
+"""
+df = pd.read_csv(io.StringIO(csv))
+c = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"narx","out":"narx: 2 ta (11.8%)"},{"in":"tuman","out":"tuman: 1 ta (5.9%)"},{"in":"xonalar","out":"xonalar: 0 ta (0.0%)"},{"in":"qavat","out":"qavat: 2 ta (11.8%)"}]</script>
+  <script type="text/plain" class="yechim">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """tuman,xonalar,maydon,qavat,metro_m,narx
+Chilonzor,2,54,3,600,620
+Yunusobod,3,78,,900,1050
+Sergeli,1,38,2,2500,330
+Mirzo Ulugbek,2,,7,700,840
+Chilonzor,3,72,4,400,
+Yakkasaroy,2,58,6,500,980
+Sergeli,2,520,1,3000,450
+Yunusobod,1,40,9,1200,500
+Chilonzor,1,35,5,,360
+Mirzo Ulugbek,4,105,8,650,1480
+Yunusobod,3,82,4,1100,
+Chilonzor,2,50,2,1500,560
+Sergeli,3,70,3,2800,520
+Yakkasaroy,3,80,3,350,1190
+Yunusobod,2,64,,750,890
+Chilonzor,4,96,9,1000,9800
+,2,61,1,1300,590
+"""
+df = pd.read_csv(io.StringIO(csv))
+c = input()
+n = df[c].isna().sum()
+print(f"{c}: {n} ta ({df[c].isna().mean() * 100:.1f}%)")
+  </script></div>
+
+  <div class="w-py" data-tez data-title="3. dropna variantlari" data-desc="Ikki qator chiqaring: to‘liq dropna() dan keyingi qatorlar soni va faqat narx bo‘yicha (subset) dropna dan keyingisi: «dropna(): 10 qator», «dropna(subset=['narx']): 15 qator».">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """tuman,xonalar,maydon,qavat,metro_m,narx
+Chilonzor,2,54,3,600,620
+Yunusobod,3,78,,900,1050
+Sergeli,1,38,2,2500,330
+Mirzo Ulugbek,2,,7,700,840
+Chilonzor,3,72,4,400,
+Yakkasaroy,2,58,6,500,980
+Sergeli,2,520,1,3000,450
+Yunusobod,1,40,9,1200,500
+Chilonzor,1,35,5,,360
+Mirzo Ulugbek,4,105,8,650,1480
+Yunusobod,3,82,4,1100,
+Chilonzor,2,50,2,1500,560
+Sergeli,3,70,3,2800,520
+Yakkasaroy,3,80,3,350,1190
+Yunusobod,2,64,,750,890
+Chilonzor,4,96,9,1000,9800
+,2,61,1,1300,590
+"""
+df = pd.read_csv(io.StringIO(csv))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"dropna(): 10 qator\ndropna(subset=['narx']): 15 qator"}]</script>
+  <script type="text/plain" class="yechim">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """tuman,xonalar,maydon,qavat,metro_m,narx
+Chilonzor,2,54,3,600,620
+Yunusobod,3,78,,900,1050
+Sergeli,1,38,2,2500,330
+Mirzo Ulugbek,2,,7,700,840
+Chilonzor,3,72,4,400,
+Yakkasaroy,2,58,6,500,980
+Sergeli,2,520,1,3000,450
+Yunusobod,1,40,9,1200,500
+Chilonzor,1,35,5,,360
+Mirzo Ulugbek,4,105,8,650,1480
+Yunusobod,3,82,4,1100,
+Chilonzor,2,50,2,1500,560
+Sergeli,3,70,3,2800,520
+Yakkasaroy,3,80,3,350,1190
+Yunusobod,2,64,,750,890
+Chilonzor,4,96,9,1000,9800
+,2,61,1,1300,590
+"""
+df = pd.read_csv(io.StringIO(csv))
+print(f"dropna(): {len(df.dropna())} qator")
+print(f"dropna(subset=['narx']): {len(df.dropna(subset=['narx']))} qator")
+  </script></div>
+
+  <div class="w-py" data-tez data-title="4. Mean yoki median?" data-desc="Strategiya kiritiladi: mean yoki median. narx ustunining bo‘shliqlarini shu statistika bilan to‘ldiring. Ikki qator (2 xona): «To‘ldiruvchi: 620.00», «Yangi o‘rtacha: 1258.82»." data-stdin="median">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """tuman,xonalar,maydon,qavat,metro_m,narx
+Chilonzor,2,54,3,600,620
+Yunusobod,3,78,,900,1050
+Sergeli,1,38,2,2500,330
+Mirzo Ulugbek,2,,7,700,840
+Chilonzor,3,72,4,400,
+Yakkasaroy,2,58,6,500,980
+Sergeli,2,520,1,3000,450
+Yunusobod,1,40,9,1200,500
+Chilonzor,1,35,5,,360
+Mirzo Ulugbek,4,105,8,650,1480
+Yunusobod,3,82,4,1100,
+Chilonzor,2,50,2,1500,560
+Sergeli,3,70,3,2800,520
+Yakkasaroy,3,80,3,350,1190
+Yunusobod,2,64,,750,890
+Chilonzor,4,96,9,1000,9800
+,2,61,1,1300,590
+"""
+df = pd.read_csv(io.StringIO(csv))
+strategiya = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"median","out":"To‘ldiruvchi: 620.00\nYangi o‘rtacha: 1258.82"},{"in":"mean","out":"To‘ldiruvchi: 1344.00\nYangi o‘rtacha: 1344.00","nom":"o‘rtacha o‘zgarmaydi"}]</script>
+  <script type="text/plain" class="yechim">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """tuman,xonalar,maydon,qavat,metro_m,narx
+Chilonzor,2,54,3,600,620
+Yunusobod,3,78,,900,1050
+Sergeli,1,38,2,2500,330
+Mirzo Ulugbek,2,,7,700,840
+Chilonzor,3,72,4,400,
+Yakkasaroy,2,58,6,500,980
+Sergeli,2,520,1,3000,450
+Yunusobod,1,40,9,1200,500
+Chilonzor,1,35,5,,360
+Mirzo Ulugbek,4,105,8,650,1480
+Yunusobod,3,82,4,1100,
+Chilonzor,2,50,2,1500,560
+Sergeli,3,70,3,2800,520
+Yakkasaroy,3,80,3,350,1190
+Yunusobod,2,64,,750,890
+Chilonzor,4,96,9,1000,9800
+,2,61,1,1300,590
+"""
+df = pd.read_csv(io.StringIO(csv))
+strategiya = input()
+qiymat = df["narx"].agg(strategiya)
+yangi = df["narx"].fillna(qiymat)
+print(f"To‘ldiruvchi: {qiymat:.2f}")
+print(f"Yangi o‘rtacha: {yangi.mean():.2f}")
+  </script></div>
+
+  <div class="w-py" data-tez data-title="5. Guruh bo‘yicha to‘ldirish" data-desc="Tuman nomi kiritiladi. qavat ustunidagi bo‘shliqlarni o‘z tumanining qavat medianasi bilan to‘ldiring (groupby + transform) va shu tumandagi qavatlar ro‘yxatini chiqaring: «Yunusobod: [6.5, 9.0, 4.0, 6.5]»." data-stdin="Yunusobod">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """tuman,xonalar,maydon,qavat,metro_m,narx
+Chilonzor,2,54,3,600,620
+Yunusobod,3,78,,900,1050
+Sergeli,1,38,2,2500,330
+Mirzo Ulugbek,2,,7,700,840
+Chilonzor,3,72,4,400,
+Yakkasaroy,2,58,6,500,980
+Sergeli,2,520,1,3000,450
+Yunusobod,1,40,9,1200,500
+Chilonzor,1,35,5,,360
+Mirzo Ulugbek,4,105,8,650,1480
+Yunusobod,3,82,4,1100,
+Chilonzor,2,50,2,1500,560
+Sergeli,3,70,3,2800,520
+Yakkasaroy,3,80,3,350,1190
+Yunusobod,2,64,,750,890
+Chilonzor,4,96,9,1000,9800
+,2,61,1,1300,590
+"""
+df = pd.read_csv(io.StringIO(csv))
+t = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Yunusobod","out":"Yunusobod: [6.5, 9.0, 4.0, 6.5]"},{"in":"Chilonzor","out":"Chilonzor: [3.0, 4.0, 5.0, 2.0, 9.0]"},{"in":"Mirzo Ulugbek","out":"Mirzo Ulugbek: [7.0, 8.0]"}]</script>
+  <script type="text/plain" class="yechim">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """tuman,xonalar,maydon,qavat,metro_m,narx
+Chilonzor,2,54,3,600,620
+Yunusobod,3,78,,900,1050
+Sergeli,1,38,2,2500,330
+Mirzo Ulugbek,2,,7,700,840
+Chilonzor,3,72,4,400,
+Yakkasaroy,2,58,6,500,980
+Sergeli,2,520,1,3000,450
+Yunusobod,1,40,9,1200,500
+Chilonzor,1,35,5,,360
+Mirzo Ulugbek,4,105,8,650,1480
+Yunusobod,3,82,4,1100,
+Chilonzor,2,50,2,1500,560
+Sergeli,3,70,3,2800,520
+Yakkasaroy,3,80,3,350,1190
+Yunusobod,2,64,,750,890
+Chilonzor,4,96,9,1000,9800
+,2,61,1,1300,590
+"""
+df = pd.read_csv(io.StringIO(csv))
+t = input()
+df["qavat"] = df["qavat"].fillna(df.groupby("tuman")["qavat"].transform("median"))
+print(f"{t}:", df[df["tuman"] == t]["qavat"].tolist())
+  </script></div>
+
+  <div class="w-py" data-tez data-title="6. IQR detektori" data-desc="Ikki qator kiritiladi: ustun nomi va k koeffitsiyenti. NaN larni hisobga olmay (dropna) Q1, Q3 ni toping va chiqaring: «Chegaralar: 11.75 ... 121.75» (2 xona), «Outlierlar: [520.0]» (o‘sish tartibida, sorted ro‘yxat)." data-stdin="maydon\n1.5">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """tuman,xonalar,maydon,qavat,metro_m,narx
+Chilonzor,2,54,3,600,620
+Yunusobod,3,78,,900,1050
+Sergeli,1,38,2,2500,330
+Mirzo Ulugbek,2,,7,700,840
+Chilonzor,3,72,4,400,
+Yakkasaroy,2,58,6,500,980
+Sergeli,2,520,1,3000,450
+Yunusobod,1,40,9,1200,500
+Chilonzor,1,35,5,,360
+Mirzo Ulugbek,4,105,8,650,1480
+Yunusobod,3,82,4,1100,
+Chilonzor,2,50,2,1500,560
+Sergeli,3,70,3,2800,520
+Yakkasaroy,3,80,3,350,1190
+Yunusobod,2,64,,750,890
+Chilonzor,4,96,9,1000,9800
+,2,61,1,1300,590
+"""
+df = pd.read_csv(io.StringIO(csv))
+c = input()
+k = float(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"maydon\n1.5","out":"Chegaralar: 11.75 ... 121.75\nOutlierlar: [520.0]"},{"in":"maydon\n0.5","out":"Chegaralar: 39.25 ... 94.25\nOutlierlar: [35.0, 38.0, 96.0, 105.0, 520.0]","nom":"juda qattiq k"},{"in":"metro_m\n1.5","out":"Chegaralar: -431.25 ... 2418.75\nOutlierlar: [2500.0, 2800.0, 3000.0]"},{"in":"metro_m\n3","out":"Chegaralar: -1500.00 ... 3487.50\nOutlierlar: []"},{"in":"narx\n1.5","out":"Chegaralar: -247.50 ... 1772.50\nOutlierlar: [9800.0]"}]</script>
+  <script type="text/plain" class="yechim">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """tuman,xonalar,maydon,qavat,metro_m,narx
+Chilonzor,2,54,3,600,620
+Yunusobod,3,78,,900,1050
+Sergeli,1,38,2,2500,330
+Mirzo Ulugbek,2,,7,700,840
+Chilonzor,3,72,4,400,
+Yakkasaroy,2,58,6,500,980
+Sergeli,2,520,1,3000,450
+Yunusobod,1,40,9,1200,500
+Chilonzor,1,35,5,,360
+Mirzo Ulugbek,4,105,8,650,1480
+Yunusobod,3,82,4,1100,
+Chilonzor,2,50,2,1500,560
+Sergeli,3,70,3,2800,520
+Yakkasaroy,3,80,3,350,1190
+Yunusobod,2,64,,750,890
+Chilonzor,4,96,9,1000,9800
+,2,61,1,1300,590
+"""
+df = pd.read_csv(io.StringIO(csv))
+c = input()
+k = float(input())
+s = df[c].dropna().astype(float)
+q1, q3 = s.quantile(0.25), s.quantile(0.75)
+iqr = q3 - q1
+past, yuqori = q1 - k * iqr, q3 + k * iqr
+print(f"Chegaralar: {past:.2f} ... {yuqori:.2f}")
+print("Outlierlar:", sorted(s[(s < past) | (s > yuqori)].tolist()))
+  </script></div>
+
+  <div class="w-py" data-tez data-title="7. Z-score detektori" data-desc="Ustun nomi va chegara t kiritiladi. NaN siz qiymatlar uchun z = (x − o‘rtacha) / std (pandas std) hisoblang. |z| &gt; t bo‘lgan qiymatlarni datasetdagi tartibda va eng katta |z| ni (2 xona) chiqaring: «Outlierlar: [520.0], max |z| = 3.69»." data-stdin="maydon\n3">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """tuman,xonalar,maydon,qavat,metro_m,narx
+Chilonzor,2,54,3,600,620
+Yunusobod,3,78,,900,1050
+Sergeli,1,38,2,2500,330
+Mirzo Ulugbek,2,,7,700,840
+Chilonzor,3,72,4,400,
+Yakkasaroy,2,58,6,500,980
+Sergeli,2,520,1,3000,450
+Yunusobod,1,40,9,1200,500
+Chilonzor,1,35,5,,360
+Mirzo Ulugbek,4,105,8,650,1480
+Yunusobod,3,82,4,1100,
+Chilonzor,2,50,2,1500,560
+Sergeli,3,70,3,2800,520
+Yakkasaroy,3,80,3,350,1190
+Yunusobod,2,64,,750,890
+Chilonzor,4,96,9,1000,9800
+,2,61,1,1300,590
+"""
+df = pd.read_csv(io.StringIO(csv))
+c = input()
+t = float(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"maydon\n3","out":"Outlierlar: [520.0], max |z| = 3.69"},{"in":"narx\n3","out":"Outlierlar: [9800.0], max |z| = 3.58"},{"in":"metro_m\n2","out":"Outlierlar: [3000.0], max |z| = 2.13"},{"in":"metro_m\n1","out":"Outlierlar: [2500.0, 3000.0, 2800.0, 350.0], max |z| = 2.13","nom":"past chegara"}]</script>
+  <script type="text/plain" class="yechim">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """tuman,xonalar,maydon,qavat,metro_m,narx
+Chilonzor,2,54,3,600,620
+Yunusobod,3,78,,900,1050
+Sergeli,1,38,2,2500,330
+Mirzo Ulugbek,2,,7,700,840
+Chilonzor,3,72,4,400,
+Yakkasaroy,2,58,6,500,980
+Sergeli,2,520,1,3000,450
+Yunusobod,1,40,9,1200,500
+Chilonzor,1,35,5,,360
+Mirzo Ulugbek,4,105,8,650,1480
+Yunusobod,3,82,4,1100,
+Chilonzor,2,50,2,1500,560
+Sergeli,3,70,3,2800,520
+Yakkasaroy,3,80,3,350,1190
+Yunusobod,2,64,,750,890
+Chilonzor,4,96,9,1000,9800
+,2,61,1,1300,590
+"""
+df = pd.read_csv(io.StringIO(csv))
+c = input()
+t = float(input())
+s = df[c].dropna().astype(float)
+z = (s - s.mean()) / s.std()
+print(f"Outlierlar: {s[z.abs() > t].tolist()}, max |z| = {z.abs().max():.2f}")
+  </script></div>
+
+  <div class="w-py" data-tez data-title="8. Chegaralash (clip)" data-desc="Ustun nomi kiritiladi. Qiymatlarni IQR (k = 1.5) chegaralariga clip qiling. Oldin va keyin maksimum va o‘rtachani (2 xona, NaN larsiz) chiqaring: «Oldin: max = 520.00, o‘rtacha = 93.94», «Keyin: max = 121.75, o‘rtacha = 69.05»." data-stdin="maydon">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """tuman,xonalar,maydon,qavat,metro_m,narx
+Chilonzor,2,54,3,600,620
+Yunusobod,3,78,,900,1050
+Sergeli,1,38,2,2500,330
+Mirzo Ulugbek,2,,7,700,840
+Chilonzor,3,72,4,400,
+Yakkasaroy,2,58,6,500,980
+Sergeli,2,520,1,3000,450
+Yunusobod,1,40,9,1200,500
+Chilonzor,1,35,5,,360
+Mirzo Ulugbek,4,105,8,650,1480
+Yunusobod,3,82,4,1100,
+Chilonzor,2,50,2,1500,560
+Sergeli,3,70,3,2800,520
+Yakkasaroy,3,80,3,350,1190
+Yunusobod,2,64,,750,890
+Chilonzor,4,96,9,1000,9800
+,2,61,1,1300,590
+"""
+df = pd.read_csv(io.StringIO(csv))
+c = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"maydon","out":"Oldin: max = 520.00, o‘rtacha = 93.94\nKeyin: max = 121.75, o‘rtacha = 69.05"},{"in":"narx","out":"Oldin: max = 9800.00, o‘rtacha = 1344.00\nKeyin: max = 1772.50, o‘rtacha = 808.83"}]</script>
+  <script type="text/plain" class="yechim">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """tuman,xonalar,maydon,qavat,metro_m,narx
+Chilonzor,2,54,3,600,620
+Yunusobod,3,78,,900,1050
+Sergeli,1,38,2,2500,330
+Mirzo Ulugbek,2,,7,700,840
+Chilonzor,3,72,4,400,
+Yakkasaroy,2,58,6,500,980
+Sergeli,2,520,1,3000,450
+Yunusobod,1,40,9,1200,500
+Chilonzor,1,35,5,,360
+Mirzo Ulugbek,4,105,8,650,1480
+Yunusobod,3,82,4,1100,
+Chilonzor,2,50,2,1500,560
+Sergeli,3,70,3,2800,520
+Yakkasaroy,3,80,3,350,1190
+Yunusobod,2,64,,750,890
+Chilonzor,4,96,9,1000,9800
+,2,61,1,1300,590
+"""
+df = pd.read_csv(io.StringIO(csv))
+c = input()
+s = df[c].dropna()
+q1, q3 = s.quantile(0.25), s.quantile(0.75)
+iqr = q3 - q1
+k = s.clip(q1 - 1.5 * iqr, q3 + 1.5 * iqr)
+print(f"Oldin: max = {s.max():.2f}, o‘rtacha = {s.mean():.2f}")
+print(f"Keyin: max = {k.max():.2f}, o‘rtacha = {k.mean():.2f}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>df[df.narx == np.nan]</code></td><td>bo‘sh natija — NaN hech narsaga teng emas</td><td><code>df[df.narx.isna()]</code></td></tr>
+    <tr><td><code>df.fillna(df.mean())</code> matnli ustunlar bilan</td><td>pandas 2.x da TypeError</td><td><code>df.mean(numeric_only=True)</code> yoki ustunma-ustun</td></tr>
+    <tr><td><code>df["tuman"].fillna(df["tuman"].mode())</code></td><td>Series bilan indeks bo‘yicha to‘ldiriladi — deyarli hech narsa o‘zgarmaydi</td><td><code>.mode()[0]</code></td></tr>
+    <tr><td><code>df["narx"].fillna(0)</code></td><td>«bepul kvartiralar» — o‘rtacha va model buziladi</td><td>mediana / guruh medianasi yoki qatorni o‘chirish (target bo‘lsa)</td></tr>
+    <tr><td>Outlierni to‘ldirishdan keyin qidirish</td><td>to‘ldiruvchi (o‘rtacha) outlier ta’sirida buzilgan</td><td>avval xato outlierlarni NaN qiling, keyin to‘ldiring</td></tr>
+    <tr><td>Imputer’ni butun X ga fit qilish</td><td>data leakage</td><td><code>imp.fit(X_train)</code>, keyin <code>transform</code></td></tr>
+    <tr><td><code>inplace=True</code> natijasini o‘zgaruvchiga yozish: <code>df = df.fillna(0, inplace=True)</code></td><td><code>df</code> None bo‘lib qoladi</td><td><code>df = df.fillna(0)</code> (inplace’siz)</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-tez data-title="Bug hunt: tozalash qadamlari" data-desc="Dastur tuman bo‘shliqlarini moda bilan, narx bo‘shliqlarini mediana bilan to‘ldirib, «Bo‘shliqlar: 0» va «narx o‘rtacha: 1258.82» ni chiqarishi kerak (faqat tuman va narx ustunlari bilan ishlaymiz). 3 ta xato bor.">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """tuman,narx
+Chilonzor,620
+Yunusobod,1050
+Sergeli,330
+Mirzo Ulugbek,840
+Chilonzor,
+Yakkasaroy,980
+Sergeli,450
+Yunusobod,500
+Chilonzor,360
+Mirzo Ulugbek,1480
+Yunusobod,
+Chilonzor,560
+Sergeli,520
+Yakkasaroy,1190
+Yunusobod,890
+Chilonzor,9800
+,590
+"""
+df = pd.read_csv(io.StringIO(csv))
+df["tuman"] = df["tuman"].fillna(df["tuman"].mode())
+df = df["narx"].fillna(df["narx"].median())
+print("Bo‘shliqlar:", df.isna().sum().sum())
+print(f"narx o‘rtacha: {df['narx'].mean():.2f}")
+print(df[df["narx"] == np.nan])
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"Bo‘shliqlar: 0\nnarx o‘rtacha: 1258.82"}]</script>
+  <script type="text/plain" class="yechim">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """tuman,narx
+Chilonzor,620
+Yunusobod,1050
+Sergeli,330
+Mirzo Ulugbek,840
+Chilonzor,
+Yakkasaroy,980
+Sergeli,450
+Yunusobod,500
+Chilonzor,360
+Mirzo Ulugbek,1480
+Yunusobod,
+Chilonzor,560
+Sergeli,520
+Yakkasaroy,1190
+Yunusobod,890
+Chilonzor,9800
+,590
+"""
+df = pd.read_csv(io.StringIO(csv))
+df["tuman"] = df["tuman"].fillna(df["tuman"].mode()[0])
+df["narx"] = df["narx"].fillna(df["narx"].median())
+print("Bo‘shliqlar:", df.isna().sum().sum())
+print(f"narx o‘rtacha: {df['narx'].mean():.2f}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: tozalash konveyeri (cleaning pipeline)</h3>
+    <p>IQR koeffitsiyenti <code>k</code> kiritiladi. <code>tozala(df, k)</code> funksiyasini yozing — u quyidagi qadamlarni aynan shu tartibda bajarsin va tozalangan DataFrame qaytarsin: <span class="xp">+70 XP</span></p>
+    <ol class="num-list">
+      <li>Target (<code>narx</code>) bo‘sh qatorlarni o‘chirish.</li>
+      <li><code>maydon</code> da IQR (k bilan) chegarasidan chiqqan qiymatlarni <code>NaN</code> qilish (ular — kiritish xatolari).</li>
+      <li>Barcha sonli ustunlardagi bo‘shliqlarni o‘sha ustunning medianasi bilan to‘ldirish.</li>
+      <li><code>tuman</code> bo‘shliqlarini moda bilan to‘ldirish.</li>
+      <li><code>narx</code> ni IQR (k bilan) chegaralariga <code>clip</code> qilish.</li>
+    </ol>
+    <p>Natijani shunday chiqaring (o‘rtachalar — 2 xona):</p>
+    <pre class="code">Qatorlar: 15
+Bo‘shliqlar: 0
+maydon o‘rtacha: 63.40
+narx o‘rtacha: 808.83
+Eng ko‘p tuman: Chilonzor</pre>
+    <div class="w-py" data-tez data-title="Boss: tozalash konveyeri" data-stdin="1.5" data-rows="16">
+    <script type="text/plain" class="kod">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """tuman,xonalar,maydon,qavat,metro_m,narx
+Chilonzor,2,54,3,600,620
+Yunusobod,3,78,,900,1050
+Sergeli,1,38,2,2500,330
+Mirzo Ulugbek,2,,7,700,840
+Chilonzor,3,72,4,400,
+Yakkasaroy,2,58,6,500,980
+Sergeli,2,520,1,3000,450
+Yunusobod,1,40,9,1200,500
+Chilonzor,1,35,5,,360
+Mirzo Ulugbek,4,105,8,650,1480
+Yunusobod,3,82,4,1100,
+Chilonzor,2,50,2,1500,560
+Sergeli,3,70,3,2800,520
+Yakkasaroy,3,80,3,350,1190
+Yunusobod,2,64,,750,890
+Chilonzor,4,96,9,1000,9800
+,2,61,1,1300,590
+"""
+df = pd.read_csv(io.StringIO(csv))
+k = float(input())
+
+def tozala(df, k):
+    df = df.copy()
+    # 1) ... 5)
+    return df
+
+t = tozala(df, k)
+    </script>
+    <script type="application/json" class="testlar">[{"in":"1.5","out":"Qatorlar: 15\nBo‘shliqlar: 0\nmaydon o‘rtacha: 63.40\nnarx o‘rtacha: 808.83\nEng ko‘p tuman: Chilonzor","nom":"k = 1.5"},{"in":"3","out":"Qatorlar: 15\nBo‘shliqlar: 0\nmaydon o‘rtacha: 63.40\nnarx o‘rtacha: 859.33\nEng ko‘p tuman: Chilonzor","nom":"k = 3"},{"in":"1","out":"Qatorlar: 15\nBo‘shliqlar: 0\nmaydon o‘rtacha: 63.40\nnarx o‘rtacha: 792.00\nEng ko‘p tuman: Chilonzor","nom":"k = 1"}]</script>
+    <script type="text/plain" class="yechim">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """tuman,xonalar,maydon,qavat,metro_m,narx
+Chilonzor,2,54,3,600,620
+Yunusobod,3,78,,900,1050
+Sergeli,1,38,2,2500,330
+Mirzo Ulugbek,2,,7,700,840
+Chilonzor,3,72,4,400,
+Yakkasaroy,2,58,6,500,980
+Sergeli,2,520,1,3000,450
+Yunusobod,1,40,9,1200,500
+Chilonzor,1,35,5,,360
+Mirzo Ulugbek,4,105,8,650,1480
+Yunusobod,3,82,4,1100,
+Chilonzor,2,50,2,1500,560
+Sergeli,3,70,3,2800,520
+Yakkasaroy,3,80,3,350,1190
+Yunusobod,2,64,,750,890
+Chilonzor,4,96,9,1000,9800
+,2,61,1,1300,590
+"""
+df = pd.read_csv(io.StringIO(csv))
+k = float(input())
+
+def chegara(s, k):
+    q1, q3 = s.quantile(0.25), s.quantile(0.75)
+    iqr = q3 - q1
+    return q1 - k * iqr, q3 + k * iqr
+
+def tozala(df, k):
+    df = df.copy()
+    df = df.dropna(subset=["narx"])                                   # 1
+    past, yuqori = chegara(df["maydon"], k)                           # 2
+    df.loc[(df["maydon"] < past) | (df["maydon"] > yuqori), "maydon"] = np.nan
+    for c in df.select_dtypes("number").columns:                      # 3
+        df[c] = df[c].fillna(df[c].median())
+    df["tuman"] = df["tuman"].fillna(df["tuman"].mode()[0])           # 4
+    past, yuqori = chegara(df["narx"], k)                             # 5
+    df["narx"] = df["narx"].clip(past, yuqori)
+    return df
+
+t = tozala(df, k)
+print("Qatorlar:", len(t))
+print("Bo‘shliqlar:", t.isna().sum().sum())
+print(f"maydon o‘rtacha: {t['maydon'].mean():.2f}")
+print(f"narx o‘rtacha: {t['narx'].mean():.2f}")
+print("Eng ko‘p tuman:", t["tuman"].mode()[0])
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Target (narx) ustuni bo‘sh bo‘lgan qatorlar bilan odatda nima qilinadi?","o":["O‘chiriladi","O‘rtacha bilan to‘ldiriladi","0 bilan to‘ldiriladi","Test qismiga o‘tkaziladi"],"a":0,"e":"Model to‘qib chiqarilgan javobni o‘rganmasligi uchun bunday qatorlar chiqariladi."},
+   {"q":"<code>s.quantile(0.25) = 52</code>, <code>s.quantile(0.75) = 80</code>, k = 1.5. Yuqori chegara:","o":["122","108","94","80"],"a":0,"e":"IQR = 28; 80 + 1.5 × 28 = 122."},
+   {"q":"Qaysi usul obyektni saqlab, faqat uning chetki qiymatini o‘zgartiradi?","o":["clip","dropna","drop_duplicates","SimpleImputer"],"a":0,"e":"clip qiymatni chegaraga tenglaydi."},
+   {"q":"Kategorial ustundagi NaN ni to‘ldirishning to‘g‘ri yozuvi:","o":["<code>s.fillna(s.mode()[0])</code>","<code>s.fillna(s.mean())</code>","<code>s.fillna(s.mode())</code>","<code>s.dropna(s.mode())</code>"],"a":0,"e":"mode() Series qaytaradi — birinchi elementni olamiz."},
+   {"q":"Nima uchun xato outlierlarni to‘ldirishdan OLDIN NaN qilish kerak?","o":["Aks holda mediana/o‘rtacha outlier ta’sirida hisoblanadi","pandas boshqacha ishlamaydi","NaN tezroq ishlaydi","Bu shart emas"],"a":0,"e":"To‘ldiruvchi statistika «toza» qiymatlardan olinishi kerak."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Datasetdagi bo‘shliqlarni qanday aniqlaysiz (3 ta usul)?</summary><p><code>df.isna().sum()</code> — ustunlar bo‘yicha soni, <code>df.isna().mean()</code> — ulushi, <code>df[df.isna().any(axis=1)]</code> — bo‘shlig‘i bor qatorlar; vizual — heatmap.</p></details>
+    <details class="qa"><summary>dropna() va dropna(subset=[...]) farqi nimada?</summary><p>Birinchisi kamida bitta NaN bor har qanday qatorni o‘chiradi; ikkinchisi faqat ko‘rsatilgan ustunlarda NaN bo‘lgan qatorlarni.</p></details>
+    <details class="qa"><summary>Qachon mediana, qachon o‘rtacha bilan to‘ldirasiz?</summary><p>Taqsimot qiyshiq yoki outlier bor bo‘lsa — mediana; simmetrik va toza bo‘lsa — o‘rtacha. Kategorial — moda.</p></details>
+    <details class="qa"><summary>groupby + transform bilan to‘ldirish qanday ishlaydi?</summary><p><code>transform("median")</code> har bir qatorga o‘z guruhining medianasini (asl uzunlikdagi Series) qaytaradi; u <code>fillna</code> ga beriladi.</p></details>
+    <details class="qa"><summary>SimpleImputer’ni qanday to‘g‘ri ishlatish kerak?</summary><p>Train/test’ga bo‘lgandan keyin <code>fit(X_train)</code>, keyin <code>transform(X_train)</code> va <code>transform(X_test)</code>; statistikalar <code>statistics_</code> da.</p></details>
+    <details class="qa"><summary>IQR va z-score usullarini taqqoslang.</summary><p>IQR kvartillarga asoslangan, outlierlarga chidamli va taqsimot shakliga talabchan emas; z-score o‘rtacha va std ga asoslangan, normal taqsimotda yaxshi, lekin outlierning o‘zi uni buzishi mumkin.</p></details>
+    <details class="qa"><summary>Outlierni qayta ishlashning qaysi usullari bor va qachon qaysi biri?</summary><p>Tuzatish (xato va to‘g‘ri qiymat ma’lum), o‘chirish (xato, ma’lumot yetarli), clip (haqiqiy, lekin ta’sirini kamaytirish), log (qiyshiq taqsimot), saqlash (muhim noyob hodisa).</p></details>
+    <details class="qa"><summary>Tozalash bosqichlari tartibi nega muhim?</summary><p>Masalan, outlier xatolarini avval NaN qilmasak, to‘ldiruvchi statistika buziladi; masshtablashdan oldin outlier qolsa, Min-Max shkala «siqiladi».</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzulari: <b>«Missing data bilan ishlash strategiyalari»</b> va <b>«Outlierlarni aniqlash va qayta ishlash usullari»</b> (har biri 4 soat).</p>
+  <ol class="num-list">
+    <li>Variantingiz bo‘yicha kamida 30 qatorli, 4 ta sonli va 1 ta kategorial ustunli dataset tuzing; unga ataylab 8–12% bo‘shliq va 2–3 ta outlier (kamida bittasi xato, bittasi haqiqiy) kiriting.</li>
+    <li>Kamida 4 xil to‘ldirish strategiyasini (dropna, mean, median, guruh bo‘yicha yoki SimpleImputer) qo‘llab, natijalarni o‘rtacha, mediana va std bo‘yicha jadvalda solishtiring.</li>
+    <li>Outlierlarni IQR (k = 1.5 va 3) hamda z-score (|z| &gt; 2 va 3) bilan aniqlang; har biri bo‘yicha «xato yoki haqiqiy» xulosasini yozing.</li>
+    <li>O‘chirish, clip va log1p usullarini qo‘llab, oldin/keyin boxplotlarini chizing.</li>
+    <li>Boss level’dagi kabi <code>tozala()</code> funksiyasini o‘z datasetingiz uchun yozing va har bir qadamni izohlang.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq (dataset)"><script type="application/json">
+  ["Talabalar: yosh, GPA, davomat %, haftalik o‘qish soati, fakultet","Bank mijozlari: yosh, oylik daromad, kredit summasi, staj, viloyat","Avtomobil e’lonlari: yil, probeg, dvigatel hajmi, narx, marka","Taksi safarlari: masofa, davomiylik, narx, choy puli, tuman","Onlayn do‘kon: narx, chegirma %, sotuvlar soni, reyting, toifa","Elektr iste’moli: maydon, aholi, oylik kVt·soat, to‘lov, mahalla","Ob-havo stansiyasi: harorat, namlik, bosim, shamol, oy","Fitnes ilovasi: qadamlar, kaloriya, uyqu soati, puls, hafta kuni","Mobil abonentlar: daqiqalar, GB, SMS, oylik to‘lov, tarif","Kafe buyurtmalari: summa, taomlar soni, kutish vaqti, choy puli, filial","Fermerlar: maydon (ga), hosil (s/ga), suv sarfi, o‘g‘it, ekin turi","Kutubxona: sahifalar, o‘qilgan marta, reyting, nashr yili, janr"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Dataset talabga mos, bo‘shliqlar va outlierlar to‘g‘ri aniqlangan</td><td>1</td></tr>
+    <tr><td>To‘ldirish strategiyalari qo‘llanib, jadvalda asosli solishtirilgan</td><td>1</td></tr>
+    <tr><td>Outlierlar ikki usulda aniqlangan va har biriga xulosa berilgan</td><td>1</td></tr>
+    <tr><td>Qayta ishlash usullari va boxplotlar (oldin/keyin)</td><td>1</td></tr>
+    <tr><td>tozala() funksiyasi xatosiz va izohlangan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>O‘lchang</b>isna().sum(), isna().mean(), heatmap — avval qancha va qayerda.</div>
+    <div><b>Target</b>Bo‘sh target qatorlari — dropna(subset=["target"]).</div>
+    <div><b>To‘ldirish</b>median (qiyshiq), mean (simmetrik), mode()[0] (kategorial), guruh — transform.</div>
+    <div><b>Leakage’siz</b>SimpleImputer: fit — train, transform — train va test.</div>
+    <div><b>IQR</b>Q1 − k·IQR … Q3 + k·IQR; k = 1.5 klassik, 3 — ekstremal.</div>
+    <div><b>Z-score</b>|z| &gt; 3 (kichik datasetda 2); outlier o‘zini «yashirishi» mumkin.</div>
+    <div><b>Qayta ishlash</b>Xato — tuzatish/NaN; haqiqiy — saqlash, clip yoki log1p.</div>
+    <div><b>Pipeline</b>Tozalash qadamlarini bitta funksiyaga — takrorlanadigan va tekshiriladigan.</div>
+  </div>
+</section>

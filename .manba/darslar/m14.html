@@ -1,0 +1,573 @@
+<!--meta
+{
+  "lead": "Model qurildi, lekin uning «tutqichlari» — daraxt chuqurligi, qo‘shnilar soni, C va gamma — qanday sozlanadi? Tasodifan tanlab, test to‘plamida tekshirib yuraversangiz, oxir-oqibat test to‘plamini ham «yodlab» olasiz. Bu darsda modelni halol baholash usullarini (hold-out, k-fold, stratified va vaqt qatorlari uchun cross-validation) va giperparametrlarni tizimli qidirishni (grid search, random search) o‘rganasiz, data leakage tuzog‘ini o‘z ko‘zingiz bilan ko‘rasiz.",
+  "goals": [
+    "model parametrlari va giperparametrlarini farqlay olasiz",
+    "train, validation va test to‘plamlarining vazifasini va test to‘plamini sozlashda ishlatmaslik sababini tushuntira olasiz",
+    "k-fold, stratified k-fold, leave-one-out va TimeSeriesSplit usullarini qo‘llay olasiz",
+    "cross_val_score va cross_validate natijalarini (o‘rtacha ± std) talqin qila olasiz",
+    "Pipeline yordamida cross-validation ichida data leakage’ning oldini ola olasiz",
+    "GridSearchCV va RandomizedSearchCV bilan giperparametrlarni tanlay va natijalarini o‘qiy olasiz",
+    "random search nima uchun ko‘pincha grid search’dan samaraliroq ekanini tushuntira olasiz"
+  ],
+  "z": "Halol baho — to‘g‘ri sozlash",
+  "pyto": "Oltin qoida: <b>test to‘plami — seyfda</b>. Uni faqat bir marta, eng oxirida, tanlangan yakuniy modelni baholash uchun ochasiz. Giperparametrlarni tanlash uchun esa faqat train ichidagi cross-validation."
+}
+-->
+<div class="hook"><b class="q">Imtihon savollarini oldindan bilib olgan talabaning «5» bahosi uning bilimini ko‘rsatadimi?</b><p>Albatta yo‘q. Modelda ham shunday: agar biz giperparametrlarni test natijasiga qarab qayta-qayta o‘zgartirsak, model aslida <b>test to‘plamiga moslashib</b> qoladi va real hayotda — yangi mijozlar, yangi rasmlar, yangi tranzaksiyalar kelganda — kutilganidan yomon ishlaydi. Yana bir muammo: sozlash «tutqichlari» ko‘p — Random Forest’da 5–6 ta, Gradient Boosting’da 8–10 ta. Ularni qo‘lda aylantirish — soatlab vaqt. Bugun modelni halol baholash va tutqichlarni avtomatik, ilmiy asosda sozlashni o‘rganamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Parametr (model parameter)","d":"Model o‘qitish jarayonida ma’lumotdan o‘zi o‘rganadigan qiymatlar: chiziqli regressiya koeffitsiyentlari, daraxtdagi bo‘linish chegaralari."},
+   {"t":"Giperparametr (hyperparameter)","d":"O‘qitishdan oldin inson (yoki qidiruv algoritmi) tanlaydigan sozlamalar: max_depth, n_neighbors, C, learning_rate."},
+   {"t":"Validatsiya to‘plami","d":"Giperparametrlarni tanlash uchun ishlatiladigan, o‘qitishda qatnashmagan qism. Test to‘plamidan farqli — u «sozlash» uchun."},
+   {"t":"Hold-out","d":"Ma’lumotni bir marta train/validation (yoki train/test) ga bo‘lish. Sodda, lekin natija bo‘linishga qarab «sakraydi»."},
+   {"t":"K-fold cross-validation","d":"Ma’lumot k ta teng qismga (fold) bo‘linadi; har bir qism navbat bilan validatsiya, qolganlari train. k ta baho o‘rtachasi olinadi."},
+   {"t":"Stratified k-fold","d":"Har bir foldda sinflar nisbati butun ma’lumotdagidek saqlanadigan k-fold. Klassifikatsiyada (ayniqsa nomutanosib sinflarda) standart tanlov."},
+   {"t":"Grid search","d":"Giperparametrlarning oldindan berilgan barcha kombinatsiyalarini (to‘r) cross-validation bilan sinab, eng yaxshisini tanlash."},
+   {"t":"Random search","d":"Giperparametrlarni taqsimotlardan tasodifiy n_iter marta tanlab sinash. Bir xil byudjetda ko‘pincha grid’dan samaraliroq."},
+   {"t":"Data leakage (ma’lumot sizib chiqishi)","d":"Validatsiya yoki test ma’lumoti haqidagi axborotning o‘qitishga «sizib» kirishi. Natija: baho haddan tashqari optimistik."},
+   {"t":"Nested cross-validation","d":"Ichki CV — giperparametr tanlash, tashqi CV — butun «tanlash + o‘qitish» jarayonini halol baholash."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="CV va giperparametrlar" data-sub="14.1-mavzu">
+  <h2>Cross-validation, grid search, random search va hyperparameter tuning</h2>
+  <p class="lead-p">Avvalgi darslarda modellarni bir marta <code>train_test_split</code> qilib baholadik (6-laboratoriya ishida esa cross-validation bilan ilk tanishuv bo‘ldi). Endi bu jarayonni tizimga solamiz: qanday baholash, nimani sozlash va qanday qidirish.</p>
+
+  <h3>1. Parametr va giperparametr</h3>
+  <div class="table-wrap"><div class="cap">14.1-jadval. O‘rganiladigan parametrlar va sozlanadigan giperparametrlar</div>
+  <table><thead><tr><th>Model</th><th>Parametrlar (fit() o‘zi topadi)</th><th>Giperparametrlar (siz tanlaysiz)</th></tr></thead><tbody>
+    <tr><td>Chiziqli / Ridge regressiya</td><td>Koeffitsiyentlar w, b</td><td><code>alpha</code> (regulyarizatsiya kuchi)</td></tr>
+    <tr><td>Logistik regressiya</td><td>Koeffitsiyentlar</td><td><code>C</code>, <code>penalty</code>, <code>solver</code></td></tr>
+    <tr><td>k-NN</td><td>— (ma’lumotni eslab qoladi)</td><td><code>n_neighbors</code>, <code>weights</code>, <code>metric</code></td></tr>
+    <tr><td>Qaror daraxti</td><td>Bo‘linish belgilari va chegaralari</td><td><code>max_depth</code>, <code>min_samples_leaf</code>, <code>criterion</code></td></tr>
+    <tr><td>SVM (RBF)</td><td>Tayanch vektorlar va ularning koeffitsiyentlari</td><td><code>C</code>, <code>gamma</code></td></tr>
+    <tr><td>Gradient Boosting</td><td>Daraxtlar tuzilmasi</td><td><code>n_estimators</code>, <code>learning_rate</code>, <code>max_depth</code>, <code>subsample</code></td></tr>
+  </tbody></table></div>
+  <p>Giperparametr — model murakkabligini boshqaradigan «tutqich». 10-ma’ruzadagi bias-variance muvozanatini eslang: <code>max_depth</code> juda kichik — underfitting, juda katta — overfitting. Optimal qiymat ma’lumotga bog‘liq va uni faqat <b>tajriba</b> (validatsiya) bilan topish mumkin.</p>
+
+  <h3>2. Train, validation va test: nega uchta to‘plam?</h3>
+  <figure class="fig">
+    <svg viewBox="0 0 660 150" role="img" aria-label="Train, validation, test bo‘linishi">
+      <g font-family="Inter, sans-serif" font-size="13">
+        <rect x="20" y="30" width="380" height="44" rx="8" fill="rgba(232,121,249,.22)" stroke="#E879F9"/><text x="210" y="57" fill="#F1EEFF" text-anchor="middle">Train (60%) — parametrlarni o‘rganish</text>
+        <rect x="405" y="30" width="120" height="44" rx="8" fill="rgba(56,189,248,.22)" stroke="#38BDF8"/><text x="465" y="50" fill="#F1EEFF" text-anchor="middle">Validation (20%)</text><text x="465" y="66" fill="#BDB6E2" text-anchor="middle" font-size="11">giperparametrlar</text>
+        <rect x="530" y="30" width="110" height="44" rx="8" fill="rgba(251,191,36,.22)" stroke="#FBBF24"/><text x="585" y="50" fill="#F1EEFF" text-anchor="middle">Test (20%)</text><text x="585" y="66" fill="#BDB6E2" text-anchor="middle" font-size="11">yakuniy baho, 1 marta</text>
+        <text x="20" y="104" fill="#BDB6E2" font-size="12">Cross-validation’da train + validation qismi k marta turlicha bo‘linadi; test to‘plami esa umuman tegilmaydi.</text>
+        <text x="20" y="128" fill="#BDB6E2" font-size="12">Kichik ma’lumotda (bir necha yuz qator) alohida validation o‘rniga k-fold CV ishlatish ancha ishonchliroq.</text>
+      </g>
+    </svg>
+    <figcaption><b>14.1-rasm.</b> Uch to‘plam va ularning vazifasi.</figcaption>
+  </figure>
+  <p>Hold-out’ning muammosi — natijaning <b>tasodifiy bo‘linishga bog‘liqligi</b>. Kichik ma’lumotda bitta bo‘linish omadli, boshqasi omadsiz bo‘lishi mumkin. Ishonmasangiz, tekshiring:</p>
+  <div class="w-py" data-title="Hold-out qanchalik «sakraydi»?" data-desc="Bir xil model, bir xil ma’lumot — faqat random_state har xil. Aniqlik qanchalik o‘zgaradi?">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+
+X, y = load_wine(return_X_y=True)
+natija = []
+for rs in range(10):
+    Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.25, random_state=rs)
+    m = DecisionTreeClassifier(max_depth=3, random_state=0).fit(Xtr, ytr)
+    natija.append(m.score(Xte, yte))
+    print(f"random_state={rs}: aniqlik = {natija[-1]:.3f}")
+print(f"Eng kichik: {min(natija):.3f}, eng katta: {max(natija):.3f}")
+  </script></div>
+
+  <h3>3. K-fold cross-validation</h3>
+  <p><b>K-fold CV</b>: ma’lumot k ta qismga bo‘linadi; k marta model o‘qitiladi — har safar bitta qism validatsiya, qolgan k − 1 tasi train. Natija — k ta baho, ularning <b>o‘rtachasi</b> (sifat) va <b>standart chetlanishi</b> (barqarorlik). Har bir obyekt aynan bir marta validatsiyada qatnashadi.</p>
+  <div class="callout def"><span class="ct">Formula</span><p>CV = (1/k) · Σ<sub>i=1..k</sub> baho<sub>i</sub>. Hisobotda doim «0.953 ± 0.021» ko‘rinishida yozing. k odatda 5 yoki 10; k oshgani sari hisoblash k barobar qimmatlashadi.</p></div>
+  <p>Pastdagi vizualizatorda 20 ta obyekt <b>sinf bo‘yicha saralangan</b> (avval 12 ta A, keyin 8 ta B) — real hayotda ham fayllar ko‘pincha shunday tartibda keladi. Rejimlarni almashtirib, qaysi bo‘linishda validatsiyaga faqat bitta sinf tushib qolishini toping.</p>
+  <div class="card" id="m14-kf">
+    <style>
+      #m14-kf .m14-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+      #m14-kf input[type=range]{width:150px;accent-color:var(--accent)}
+      #m14-kf .m14-v{font:700 1.15rem var(--f-mono);color:var(--accent);min-width:1.6em}
+      #m14-kf .m14-tab.on{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#13112E;border-color:transparent}
+      #m14-kf .m14-gr{display:grid;gap:3px;margin-top:8px;overflow-x:auto}
+      #m14-kf .m14-r{display:grid;grid-template-columns:4.2em repeat(20,minmax(14px,1fr)) 6.6em;gap:3px;align-items:center;font:600 .74rem var(--f-mono)}
+      #m14-kf .m14-c{height:22px;border-radius:5px;display:flex;align-items:center;justify-content:center;color:#13112E}
+      #m14-kf .m14-c.tr{opacity:.28}
+      #m14-kf .m14-c.no{background:transparent!important;border:1px dashed var(--line-2);color:var(--muted)}
+      #m14-kf .m14-c.A{background:#E879F9}#m14-kf .m14-c.B{background:#38BDF8}
+      #m14-kf .m14-c.va{outline:2px solid #FBBF24;outline-offset:-2px;opacity:1}
+      #m14-kf .m14-bad{color:var(--bad)}
+      #m14-kf .m14-st{margin-top:8px;padding:9px 12px;border-radius:10px;background:var(--surface-2);font-family:var(--f-mono);font-size:.86rem;white-space:pre-wrap}
+    </style>
+    <h4 style="margin-top:0">:ik-kubik: K-fold vizualizatori</h4>
+    <div class="m14-row">
+      <button class="btn sm m14-tab on" data-m="kf" type="button">KFold</button>
+      <button class="btn sm m14-tab" data-m="ks" type="button">KFold + shuffle</button>
+      <button class="btn sm m14-tab" data-m="sk" type="button">StratifiedKFold</button>
+      <button class="btn sm m14-tab" data-m="ts" type="button">TimeSeriesSplit</button>
+      <button class="btn sm m14-tab" data-m="lo" type="button">Leave-One-Out</button>
+    </div>
+    <div class="m14-row"><span>k (n_splits):</span><input class="m14-k" type="range" min="2" max="10" value="5" aria-label="Foldlar soni"><span class="m14-v">5</span>
+      <span style="font-size:.85rem;color:var(--text-2)">rangli — validatsiya (sariq ramka), xira — train, uzuq — ishlatilmaydi</span></div>
+    <div class="m14-gr"></div>
+    <div class="m14-st" aria-live="polite"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m14-kf'); if(!w) return;
+    var N=20, Y=[], i; for(i=0;i<N;i++) Y.push(i<12?'A':'B');
+    var mode='kf';
+    function perm(seed){ var a=[]; for(var q=0;q<N;q++) a.push(q); var s=seed; function r(){ s=(s*16807)%2147483647; return (s-1)/2147483646; } for(q=N-1;q>0;q--){ var j=Math.floor(r()*(q+1)); var t=a[q]; a[q]=a[j]; a[j]=t; } return a; }
+    function chunks(idx,k){ var out=[], st=0, n=idx.length; for(var f=0;f<k;f++){ var sz=Math.floor(n/k)+(f<n%k?1:0); out.push(idx.slice(st,st+sz)); st+=sz; } return out; }
+    function folds(k){ var all=[]; for(var q=0;q<N;q++) all.push(q);
+      if(mode==='kf') return chunks(all,k).map(function(v){ return {va:v, tr:all.filter(function(x){return v.indexOf(x)<0;})}; });
+      if(mode==='ks') return chunks(perm(7),k).map(function(v){ return {va:v, tr:all.filter(function(x){return v.indexOf(x)<0;})}; });
+      if(mode==='lo') return all.map(function(q){ return {va:[q], tr:all.filter(function(x){return x!==q;})}; });
+      if(mode==='sk'){ var F=[]; for(var f=0;f<k;f++) F.push([]); var c=0; ['A','B'].forEach(function(cl){ all.filter(function(x){return Y[x]===cl;}).forEach(function(x){ F[c%k].push(x); c++; }); });
+        return F.map(function(v){ return {va:v.sort(function(a,b){return a-b;}), tr:all.filter(function(x){return v.indexOf(x)<0;})}; }); }
+      var ts=Math.floor(N/(k+1)), out=[]; for(f=0;f<k;f++){ var tre=N-(k-f)*ts; out.push({va:all.slice(tre,tre+ts), tr:all.slice(0,tre)}); } return out; }
+    function draw(){
+      var k=+w.querySelector('.m14-k').value; w.querySelector('.m14-v').textContent=mode==='lo'?N:k;
+      var Fs=folds(k), g=w.querySelector('.m14-gr'), h='', bad=0, maxRow=Math.min(Fs.length,20);
+      for(var f=0;f<maxRow;f++){ var F=Fs[f], a=0, b=0; h+='<div class="m14-r"><span>'+(f+1)+'-fold</span>';
+        for(var q=0;q<N;q++){ var inV=F.va.indexOf(q)>=0, inT=F.tr.indexOf(q)>=0; if(inV){ if(Y[q]==='A') a++; else b++; }
+          h+='<div class="m14-c '+Y[q]+(inV?' va':(inT?' tr':' no'))+'">'+Y[q]+'</div>'; }
+        var one=(mode!=='lo')&&(a===0||b===0); if(one) bad++;
+        h+='<span class="'+(one?'m14-bad':'')+'">val A:'+a+' B:'+b+'</span></div>'; }
+      g.innerHTML=h;
+      var t={kf:'KFold (shuffle=False): foldlar ketma-ket bo‘laklar. ',ks:'KFold(shuffle=True, random_state=7): avval aralashtirib, keyin bo‘ladi. ',sk:'StratifiedKFold: har foldda A:B nisbati ≈ 12:8 saqlanadi. ',ts:'TimeSeriesSplit: train doim validatsiyadan OLDIN — «kelajakdan» o‘rganish yo‘q. ',lo:'Leave-One-Out: k = n = 20; har safar bitta obyekt validatsiyada. Juda qimmat, katta n uchun noqulay. '}[mode];
+      t+=bad?('\n'+bad+' ta foldda validatsiyaga faqat BITTA sinf tushdi — bu fold bahosi ishonchsiz (sinflar balansi buzilgan).'):'\nHar bir foldda ikkala sinf ham bor.';
+      if(mode==='ts') t+='\nDiqqat: boshidagi obyektlar hech qachon validatsiyada emas, oxirgilari hech qachon train’da emas — vaqt qatorlari uchun bu to‘g‘ri.';
+      w.querySelector('.m14-st').textContent=t; }
+    w.querySelectorAll('.m14-tab').forEach(function(b){ b.addEventListener('click',function(){ mode=b.dataset.m; w.querySelectorAll('.m14-tab').forEach(function(x){ x.classList.toggle('on',x===b); }); draw(); }); });
+    w.querySelector('.m14-k').addEventListener('input',draw); draw();
+  })();
+  </script>
+  <div class="table-wrap"><div class="cap">14.2-jadval. Cross-validation turlari (sklearn.model_selection)</div>
+  <table><thead><tr><th>Usul</th><th>Qachon ishlatiladi</th><th>sklearn</th></tr></thead><tbody>
+    <tr><td>K-fold</td><td>Regressiya, ma’lumot aralashgan bo‘lsa</td><td><code>KFold(n_splits=5, shuffle=True, random_state=0)</code></td></tr>
+    <tr><td>Stratified k-fold</td><td>Klassifikatsiya (ayniqsa nomutanosib sinflar)</td><td><code>StratifiedKFold(5, shuffle=True, random_state=0)</code></td></tr>
+    <tr><td>Leave-One-Out</td><td>Juda kichik ma’lumot (bir necha o‘nlab obyekt)</td><td><code>LeaveOneOut()</code></td></tr>
+    <tr><td>Group k-fold</td><td>Bir guruhga tegishli obyektlar (bitta bemorning bir nechta rasmi) bo‘linmasligi kerak</td><td><code>GroupKFold(5)</code></td></tr>
+    <tr><td>Time series split</td><td>Vaqt qatorlari: sotuvlar, valyuta kursi, ob-havo</td><td><code>TimeSeriesSplit(5)</code></td></tr>
+  </tbody></table></div>
+  <div class="callout tip"><span class="ct">Bilib qo‘ying</span><p><code>cross_val_score(model, X, y, cv=5)</code> klassifikatorlar uchun avtomatik ravishda <b>StratifiedKFold</b> (shuffle=False) ishlatadi, regressorlar uchun — oddiy KFold. Aralashtirish kerak bo‘lsa, <code>cv=</code> ga obyektni o‘zingiz bering. Bir nechta metrika kerak bo‘lsa — <code>cross_validate(model, X, y, cv=5, scoring=["accuracy", "f1"])</code>.</p></div>
+  <div class="w-py" data-title="cross_val_score va cross_validate" data-rows="14">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import cross_val_score, cross_validate, StratifiedKFold
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+
+X, y = load_breast_cancer(return_X_y=True)
+model = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=5))
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)
+s = cross_val_score(model, X, y, cv=cv)
+print("Foldlar:", np.round(s, 3))
+print(f"Aniqlik: {s.mean():.3f} ± {s.std():.3f}")
+r = cross_validate(model, X, y, cv=cv, scoring=["accuracy", "recall", "f1"])
+for m in ["test_accuracy", "test_recall", "test_f1"]:
+    print(f"{m:14s} {r[m].mean():.3f}")
+  </script></div>
+
+  <h3>4. Data leakage: eng xavfli xato</h3>
+  <p>Leakage — validatsiya foldi haqidagi ma’lumotning o‘qitishga sizib kirishi. Klassik misol: <b>butun</b> ma’lumotda masshtablash yoki belgi tanlash, keyin cross-validation. Shunda har bir foldning «train» qismi aslida validatsiya ma’lumotlarini ham «ko‘rgan» bo‘ladi. Quyidagi tajribada 1000 ta <b>butunlay tasodifiy</b> belgi va tasodifiy yorliqlar bor — haqiqiy aniqlik 50% atrofida bo‘lishi kerak. Leakage bilan esa…</p>
+  <div class="w-py" data-tez data-title="Leakage tajribasi: tasodifiy shovqindan «yaxshi» model" data-desc="Ikki xil yondashuv: (1) belgilarni butun ma’lumotda tanlash, keyin CV; (2) belgi tanlashni Pipeline ichiga qo‘yish." data-rows="16">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.feature_selection import SelectKBest, f_classif
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import cross_val_score
+from sklearn.pipeline import make_pipeline
+
+rng = np.random.default_rng(0)
+X = rng.normal(size=(100, 1000))       # 1000 ta tasodifiy belgi
+y = rng.integers(0, 2, size=100)       # tasodifiy yorliqlar
+
+# (1) XATO: belgi tanlash butun ma’lumotda
+X_sel = SelectKBest(f_classif, k=20).fit_transform(X, y)
+xato = cross_val_score(LogisticRegression(max_iter=1000), X_sel, y, cv=5).mean()
+
+# (2) TO‘G‘RI: tanlash har foldning train qismida (Pipeline)
+pipe = make_pipeline(SelectKBest(f_classif, k=20), LogisticRegression(max_iter=1000))
+togri = cross_val_score(pipe, X, y, cv=5).mean()
+print(f"Leakage bilan:  {xato:.3f}")
+print(f"Pipeline bilan: {togri:.3f}  (tasodifiy taxmin ≈ 0.5)")
+  </script></div>
+  <div class="callout warn"><span class="ct">Qoida</span><p>Ma’lumotdan biror narsa «o‘rganadigan» har qanday qadam — <code>StandardScaler</code>, <code>SimpleImputer</code>, <code>SelectKBest</code>, <code>PCA</code>, target encoding — <b>Pipeline ichida</b> bo‘lishi kerak. Shunda CV va grid search har foldda uni faqat train qismida <code>fit</code> qiladi.</p></div>
+
+  <h3>5. Grid search: barcha kombinatsiyalar</h3>
+  <p><b>GridSearchCV</b> berilgan to‘rdagi barcha kombinatsiyalarni cross-validation bilan sinaydi. Kombinatsiyalar soni — har parametr qiymatlari sonining <b>ko‘paytmasi</b>: C uchun 4 ta, gamma uchun 4 ta qiymat va cv = 5 → 4 · 4 · 5 = 80 ta o‘qitish (+1 — eng yaxshisini butun train’da qayta o‘qitish, <code>refit=True</code>).</p>
+  <ol class="steps">
+    <li><div class="st-title">Pipeline va to‘r</div><p>Pipeline qadamlari nomi orqali murojaat: <code>{"svc__C": [0.1, 1, 10, 100], "svc__gamma": [0.001, 0.01, 0.1, 1]}</code> — ikki pastki chiziq «qadam__parametr» degani.</p></li>
+    <li><div class="st-title">Qidiruv</div><p><code>gs = GridSearchCV(pipe, param_grid, cv=5, scoring="accuracy")</code>, so‘ng <code>gs.fit(X_train, y_train)</code>.</p></li>
+    <li><div class="st-title">Natijalar</div><p><code>gs.best_params_</code> — eng yaxshi kombinatsiya, <code>gs.best_score_</code> — uning CV bahosi, <code>gs.best_estimator_</code> — qayta o‘qitilgan model, <code>gs.cv_results_</code> — barcha kombinatsiyalar jadvali.</p></li>
+    <li><div class="st-title">Yakuniy baho</div><p>Faqat endi seyfni ochamiz: <code>gs.score(X_test, y_test)</code>. Bu raqam hisobotga yoziladi.</p></li>
+  </ol>
+  <div class="w-py" data-tez data-title="GridSearchCV: SVM uchun C va gamma" data-desc="16 kombinatsiya × 5 fold = 80 ta o‘qitish. Bir necha soniya ketadi." data-rows="18">
+  <script type="text/plain" class="kod">
+import warnings
+warnings.filterwarnings("ignore")
+import numpy as np
+import pandas as pd
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split, GridSearchCV
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+
+X, y = load_breast_cancer(return_X_y=True)
+Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.25, stratify=y, random_state=0)
+pipe = Pipeline([("sc", StandardScaler()), ("svc", SVC())])
+to_r = {"svc__C": [0.1, 1, 10, 100], "svc__gamma": [0.001, 0.01, 0.1, 1]}
+gs = GridSearchCV(pipe, to_r, cv=5, scoring="accuracy").fit(Xtr, ytr)
+print("Eng yaxshi:", gs.best_params_, " CV =", round(gs.best_score_, 3))
+print("Test (yakuniy, bir marta):", round(gs.score(Xte, yte), 3))
+jad = pd.DataFrame(gs.cv_results_).pivot_table(index="param_svc__C", columns="param_svc__gamma", values="mean_test_score")
+print(jad.round(3))
+  </script></div>
+  <div class="callout note"><span class="ct">Natijani o‘qing</span><p>Jadvalga qarang: eng yaxshi kombinatsiya (C = 100, gamma = 0.001) to‘rning <b>burchagida</b> joylashgan. Bu — haqiqiy optimum to‘rdan tashqarida bo‘lishi mumkinligi haqidagi signal. Keyingi qadam: to‘rni shu yo‘nalishda kengaytirish (C = 100, 1000, 10 000; gamma = 0.0001, 0.001) va qidiruvni takrorlash. Shuningdek, gamma = 1 ustunida aniqlik 0.63 atrofida — bu «har doim ko‘pchilik sinf» darajasi: gamma juda katta bo‘lsa, RBF-SVM har bir nuqtani alohida «yodlaydi» va yangi nuqtalarda ojiz qoladi.</p></div>
+
+  <h3>6. Random search va «muhim parametr» effekti</h3>
+  <p>Grid search’ning ikki zaif tomoni bor. Birinchisi — <b>portlash</b>: 5 ta parametrning har biriga 5 tadan qiymat → 5⁵ = 3125 kombinatsiya. Ikkinchisi nozikroq: odatda parametrlardan faqat bir-ikkitasi haqiqatan muhim. 3 × 3 to‘r 9 ta sinov beradi, lekin muhim parametrning faqat <b>3 ta</b> turli qiymatini sinaydi. 9 ta tasodifiy nuqta esa uning <b>9 ta</b> turli qiymatini sinaydi (Bergstra va Bengio, 2012). Pastdagi vidjetda buni ko‘ring: rang — validatsiya aniqligi; gorizontal parametr muhim, vertikali deyarli ta’sirsiz.</p>
+  <div class="card" id="m14-gs">
+    <style>
+      #m14-gs .m14-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+      #m14-gs select{background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:8px;padding:5px 8px}
+      #m14-gs .m14-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:8px}
+      @media (max-width:720px){#m14-gs .m14-g{grid-template-columns:1fr}}
+      #m14-gs canvas{width:100%;height:auto;display:block;border-radius:12px;background:var(--code-bg)}
+      #m14-gs .m14-st{margin-top:8px;padding:9px 12px;border-radius:10px;background:var(--surface-2);font-family:var(--f-mono);font-size:.86rem;white-space:pre-wrap}
+      #m14-gs h5{margin:0 0 4px;font:600 .9rem var(--f-display)}
+    </style>
+    <h4 style="margin-top:0">:ik-qidiruv: Grid search va random search: bir xil byudjet</h4>
+    <div class="m14-row">
+      <label>byudjet (sinovlar soni): <select class="m14-b" aria-label="Byudjet"><option value="2">4</option><option value="3" selected>9</option><option value="4">16</option><option value="5">25</option><option value="6">36</option></select></label>
+      <button class="btn sm m14-new" type="button">:ik-takror: Yangi tasodifiy nuqtalar</button>
+      <button class="btn sm primary m14-rep" type="button">500 marta takrorlash</button>
+    </div>
+    <div class="m14-g"><div><h5>Grid search</h5><canvas class="m14-c1" width="320" height="300" aria-label="Grid search"></canvas></div><div><h5>Random search</h5><canvas class="m14-c2" width="320" height="300" aria-label="Random search"></canvas></div></div>
+    <div class="m14-st" aria-live="polite"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m14-gs'); if(!w) return;
+    function f(c,g){ return 0.62+0.33*Math.exp(-Math.pow((c-0.71)/0.07,2)/2)-0.04*Math.pow(g-0.35,2); }
+    var seed=Date.now()%100000+1; function rnd(){ seed=(seed*16807)%2147483647; return (seed-1)/2147483646; }
+    var RP=[], W=320, H=300, P=30;
+    function col(v){ var t=Math.max(0,Math.min(1,(v-0.58)/0.4)); var r=Math.round(20+t*212), g=Math.round(17+t*104), b=Math.round(46+t*203); return 'rgb('+r+','+g+','+b+')'; }
+    function X(c){ return P+c*(W-P-8); } function Y(g){ return H-P-g*(H-P-8); }
+    function base(cx){ var img=cx.createImageData(W,H); for(var py=0;py<H;py++) for(var px=0;px<W;px++){ var c=(px-P)/(W-P-8), g=(H-P-py)/(H-P-8), o=(py*W+px)*4;
+        if(c<0||c>1||g<0||g>1){ img.data[o+3]=0; continue; } var v=f(c,g), t=Math.max(0,Math.min(1,(v-0.58)/0.4)); img.data[o]=20+t*212; img.data[o+1]=17+t*104; img.data[o+2]=46+t*203; img.data[o+3]=255; }
+      cx.putImageData(img,0,0); cx.fillStyle='#8580B0'; cx.font='10px JetBrains Mono, monospace'; cx.fillText('C (log) → muhim',W-120,H-10); cx.save(); cx.translate(12,Y(0.15)); cx.rotate(-Math.PI/2); cx.fillText('gamma (log) → deyarli ta’sirsiz',0,0); cx.restore(); }
+    function gridPts(m){ var a=[]; for(var i=0;i<m;i++) for(var j=0;j<m;j++) a.push([m===1?0.5:i/(m-1), m===1?0.5:j/(m-1)]); return a; }
+    function best(A){ var b=A[0]; A.forEach(function(p){ if(f(p[0],p[1])>f(b[0],b[1])) b=p; }); return b; }
+    function pts(cx,A,sq){ var b=best(A); A.forEach(function(p){ cx.fillStyle=(p===b)?'#FBBF24':'#F1EEFF'; cx.strokeStyle='#0B1020'; cx.lineWidth=2; cx.beginPath(); if(sq) cx.rect(X(p[0])-5,Y(p[1])-5,10,10); else cx.arc(X(p[0]),Y(p[1]),5.5,0,7); cx.stroke(); cx.fill(); });
+      var cs={}; A.forEach(function(p){ cs[p[0].toFixed(3)]=1; }); Object.keys(cs).forEach(function(k){ cx.fillStyle='#FB7185'; cx.fillRect(X(+k)-1,H-P+2,3,8); }); return b; }
+    function newR(){ var m=+w.querySelector('.m14-b').value; RP=[]; for(var i=0;i<m*m;i++) RP.push([rnd(),rnd()]); }
+    function draw(extra){ var m=+w.querySelector('.m14-b').value, G=gridPts(m);
+      var c1=w.querySelector('.m14-c1').getContext('2d'), c2=w.querySelector('.m14-c2').getContext('2d'); base(c1); base(c2);
+      var bg=pts(c1,G,true), br=pts(c2,RP,false), mx=f(0.71,0.35);
+      var t='Haqiqiy maksimum: '+mx.toFixed(3)+'\nGrid ('+m+'×'+m+'): eng yaxshi '+f(bg[0],bg[1]).toFixed(3)+' — C ning faqat '+m+' ta turli qiymati sinaldi (pastdagi qizil chiziqchalar)\nRandom ('+(m*m)+' nuqta): eng yaxshi '+f(br[0],br[1]).toFixed(3)+' — C ning '+(m*m)+' ta turli qiymati sinaldi';
+      w.querySelector('.m14-st').textContent=t+(extra||''); }
+    w.querySelector('.m14-b').addEventListener('change',function(){ newR(); draw(); });
+    w.querySelector('.m14-new').addEventListener('click',function(){ newR(); draw(); });
+    w.querySelector('.m14-rep').addEventListener('click',function(){ var m=+w.querySelector('.m14-b').value, G=gridPts(m), gb=f.apply(null,best(G)), s=0, win=0, T=500;
+      for(var r=0;r<T;r++){ var A=[]; for(var i=0;i<m*m;i++) A.push([rnd(),rnd()]); var v=f.apply(null,best(A)); s+=v; if(v>gb) win++; }
+      draw('\n\n'+T+' ta takrorlashda random search o‘rtacha eng yaxshisi: '+(s/T).toFixed(3)+'; grid natijasi: '+gb.toFixed(3)+'.\nRandom search '+Math.round(100*win/T)+'% hollarda grid’dan yaxshiroq natija topdi.'); });
+    newR(); draw();
+  })();
+  </script>
+  <p><code>RandomizedSearchCV</code> ga qiymatlar ro‘yxati o‘rniga <b>taqsimot</b> beriladi: <code>scipy.stats.loguniform(1e-3, 1e2)</code> — C va gamma kabi «tartibi» muhim parametrlar uchun (0.001, 0.01, 0.1 … teng ehtimol bilan), <code>randint(1, 20)</code> — butun sonlar uchun. <code>n_iter</code> — sinovlar soni, ya’ni byudjet; u parametrlar sonidan qat’i nazar o‘zingiz belgilaysiz.</p>
+  <div class="w-py" data-tez data-title="RandomizedSearchCV: Random Forest" data-desc="20 ta tasodifiy kombinatsiya × 5 fold. Bir necha soniya ketadi." data-rows="16">
+  <script type="text/plain" class="kod">
+import warnings
+warnings.filterwarnings("ignore")
+import numpy as np
+from scipy.stats import randint
+from sklearn.datasets import load_wine
+from sklearn.model_selection import RandomizedSearchCV, StratifiedKFold
+from sklearn.ensemble import RandomForestClassifier
+
+X, y = load_wine(return_X_y=True)
+taqsimot = {
+    "n_estimators": randint(20, 200),
+    "max_depth": [2, 3, 5, 8, None],
+    "min_samples_leaf": randint(1, 10),
+    "max_features": ["sqrt", "log2", None],
+}
+rs = RandomizedSearchCV(RandomForestClassifier(random_state=0), taqsimot, n_iter=20,
+                        cv=StratifiedKFold(5, shuffle=True, random_state=0), random_state=0)
+rs.fit(X, y)
+print("Eng yaxshi:", rs.best_params_)
+print("CV aniqlik:", round(rs.best_score_, 3))
+  </script></div>
+
+  <h3>7. Validation curve: bitta tutqichni aylantirish</h3>
+  <p>Grid search «eng yaxshi»ni beradi, lekin <b>nima uchun</b> ekanini ko‘rsatmaydi. <code>validation_curve</code> bitta giperparametr bo‘yicha train va validatsiya baholarini qaytaradi — underfitting va overfitting zonalarini ko‘zda ko‘rasiz (10-ma’ruzadagi bias-variance grafigining amaliy shakli).</p>
+  <div class="w-py" data-title="validation_curve: daraxt chuqurligi" data-rows="12">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import validation_curve
+from sklearn.tree import DecisionTreeClassifier
+
+X, y = load_breast_cancer(return_X_y=True)
+chuq = [1, 2, 3, 4, 6, 8, 12]
+tr, va = validation_curve(DecisionTreeClassifier(random_state=0), X, y,
+                          param_name="max_depth", param_range=chuq, cv=5)
+for d, a, b in zip(chuq, tr.mean(axis=1), va.mean(axis=1)):
+    print(f"max_depth={d:2d}  train={a:.3f}  val={b:.3f}  farq={a - b:.3f}  " + "#" * int((b - 0.85) * 200))
+  </script></div>
+
+  <h3>8. Nested cross-validation va zamonaviy usullar</h3>
+  <p>Agar grid search’ning <code>best_score_</code>ni modelning yakuniy bahosi sifatida e’lon qilsak, u biroz <b>optimistik</b> bo‘ladi: biz o‘sha foldlar bo‘yicha eng yaxshisini tanladik. Halol baho uchun <b>nested CV</b>: tashqi foldlar baholaydi, har tashqi foldning train qismida ichki grid search giperparametr tanlaydi. sklearn’da bu juda qisqa yoziladi: <code>cross_val_score(GridSearchCV(...), X, y, cv=5)</code>.</p>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>Katta modellarda grid va random search ham qimmat. Shuning uchun <b>Bayes optimizatsiyasi</b> (Optuna, Hyperopt kabi kutubxonalar) oldingi sinovlar natijasiga qarab keyingi «istiqbolli» nuqtani tanlaydi, <b>successive halving</b> esa (sklearn’da <code>HalvingGridSearchCV</code>, 2026-yil holatiga ko‘ra eksperimental) ko‘p nomzodni kichik byudjetda sinab, yomonlarini erta chiqarib tashlaydi.</p></div>
+  <div class="table-wrap"><div class="cap">14.3-jadval. Giperparametr qidirish usullari</div>
+  <table><thead><tr><th>Usul</th><th>G‘oya</th><th>Afzalligi</th><th>Kamchiligi</th></tr></thead><tbody>
+    <tr><td>Qo‘lda sozlash</td><td>Tajriba va intuitsiya</td><td>Tushunishga yordam beradi</td><td>Sekin, sub’ektiv, test’ga moslashish xavfi</td></tr>
+    <tr><td>Grid search</td><td>Barcha kombinatsiyalar</td><td>To‘liq, sodda, takrorlanuvchan</td><td>Kombinatsiyalar portlashi; muhim parametrning kam qiymati</td></tr>
+    <tr><td>Random search</td><td>Taqsimotlardan n_iter ta tanlov</td><td>Byudjet nazorati, uzluksiz parametrlar</td><td>Omadga bog‘liq (random_state qo‘ying)</td></tr>
+    <tr><td>Bayes optimizatsiyasi</td><td>Natijalar modeli asosida keyingi nuqtani tanlash</td><td>Kam sinov bilan yaxshi natija</td><td>Murakkabroq, qo‘shimcha kutubxona</td></tr>
+    <tr><td>Successive halving</td><td>Ko‘p nomzod, bosqichma-bosqich saralash</td><td>Tez</td><td>Kichik byudjetda yaxshi ko‘ringan nomzod har doim ham eng yaxshi emas</td></tr>
+  </tbody></table></div>
+
+  <h3>9. Amaliy ish tartibi</h3>
+  <div class="w-order" data-title="Modelni sozlashning to‘g‘ri tartibi" data-desc="Qadamlarni to‘g‘ri ketma-ketlikka keltiring."><script type="application/json">
+  ["Ma’lumotni train va test ga bo‘lish (stratify=y, random_state) — test seyfga","Barcha oldindan ishlov berish qadamlari va modelni Pipeline’ga yig‘ish","Taqqoslash uchun sodda bazaviy model bahosini cross-validation bilan olish","Giperparametrlar to‘ri yoki taqsimotlarini belgilash","Train ustida GridSearchCV / RandomizedSearchCV bajarish","best_params_, cv_results_ va validation curve’ni tahlil qilish","Tanlangan modelni test to‘plamida bir marta baholash va hisobot yozish"]
+  </script></div>
+  <div class="w-tf" data-title="Tez tekshiruv: 14.1-mavzu"><script type="application/json">
+  [{"s":"Giperparametrlarni test to‘plamidagi natijaga qarab tanlash normal amaliyot.","a":false,"e":"Shunda test bahosi optimistik bo‘ladi. Tanlash — validatsiya/CV da, test — faqat oxirida."},
+   {"s":"5-fold CV’da har bir obyekt aynan bir marta validatsiyada qatnashadi.","a":true,"e":"Foldlar ma’lumotni kesishmaydigan qismlarga bo‘ladi."},
+   {"s":"4 ta C va 5 ta gamma qiymati bilan 10-fold GridSearchCV 20 ta model o‘qitadi.","a":false,"e":"4 · 5 = 20 kombinatsiya, har biri 10 marta: 200 ta (+1 refit)."},
+   {"s":"Vaqt qatorlari uchun shuffle=True bilan KFold ishlatish to‘g‘ri.","a":false,"e":"Model «kelajakdan» o‘rganib qoladi. TimeSeriesSplit kerak."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Kod topshiriqlari" data-sub="Amaliyot">
+  <h2>Kod topshiriqlari</h2>
+  <p class="lead-p">Yozing va <b>Tekshirish</b> tugmasini bosing. Chiqish formati shartdagidek bo‘lishi kerak.</p>
+  <div class="w-py" data-title="1. KFold indekslari" data-desc="n va k kiritiladi. sklearn KFold(shuffle=False) kabi bo‘ling: dastlabki n % k ta fold n // k + 1 ta, qolganlari n // k ta obyektdan iborat, indekslar ketma-ket. Har fold validatsiya indekslarini «i: …» ko‘rinishida chiqaring (i — 1 dan)." data-stdin="10\n3">
+  <script type="text/plain" class="kod">
+n = int(input())
+k = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in": "10\n3", "out": "1: 0 1 2 3\n2: 4 5 6\n3: 7 8 9", "nom": "n = 10, k = 3"}, {"in": "6\n6", "out": "1: 0\n2: 1\n3: 2\n4: 3\n5: 4\n6: 5", "nom": "Leave-One-Out"}, {"in": "12\n5", "out": "1: 0 1 2\n2: 3 4 5\n3: 6 7\n4: 8 9\n5: 10 11", "nom": "n = 12, k = 5"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+k = int(input())
+bosh = 0
+for i in range(k):
+    olcham = n // k + (1 if i < n % k else 0)
+    print(f"{i + 1}:", *range(bosh, bosh + olcham))
+    bosh += olcham
+  </script></div>
+
+  <div class="w-py" data-title="2. CV natijasini hisobotga yozish" data-desc="Bir qatorda fold baholari kiritiladi. «CV: o‘rtacha ± std» ko‘rinishida (3 xona) chiqaring; std — populyatsiya standart chetlanishi (n ga bo‘linadi, numpy’dagi kabi). Keyingi qatorda eng yomon fold raqami (1 dan): «Eng yomon fold: i»." data-stdin="0.95 0.92 0.97 0.90 0.96">
+  <script type="text/plain" class="kod">
+s = list(map(float, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in": "0.95 0.92 0.97 0.90 0.96", "out": "CV: 0.940 ± 0.026\nEng yomon fold: 4"}, {"in": "0.8 0.8 0.8", "out": "CV: 0.800 ± 0.000\nEng yomon fold: 1", "nom": "bir xil baholar"}, {"in": "0.71 0.93 0.88 0.90 0.86 0.92 0.89 0.91 0.87 0.90", "out": "CV: 0.877 ± 0.059\nEng yomon fold: 1", "nom": "10-fold"}]</script>
+  <script type="text/plain" class="yechim">
+s = list(map(float, input().split()))
+o = sum(s) / len(s)
+sd = (sum((v - o) ** 2 for v in s) / len(s)) ** 0.5
+print(f"CV: {o:.3f} ± {sd:.3f}")
+print("Eng yomon fold:", s.index(min(s)) + 1)
+  </script></div>
+
+  <div class="w-py" data-title="3. Grid search qancha turadi?" data-desc="1-qatorda har bir giperparametr uchun qiymatlar soni (bo‘sh joy bilan), 2-qatorda cv. Chiqaring: «Kombinatsiyalar: …», «CV o‘qitishlar: …» va «Jami (refit bilan): …»." data-stdin="4 4\n5">
+  <script type="text/plain" class="kod">
+sonlar = list(map(int, input().split()))
+cv = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in": "4 4\n5", "out": "Kombinatsiyalar: 16\nCV o‘qitishlar: 80\nJami (refit bilan): 81", "nom": "SVM misoli"}, {"in": "5 5 5 5 5\n10", "out": "Kombinatsiyalar: 3125\nCV o‘qitishlar: 31250\nJami (refit bilan): 31251", "nom": "5 ta parametr"}, {"in": "7 2\n5", "out": "Kombinatsiyalar: 14\nCV o‘qitishlar: 70\nJami (refit bilan): 71", "nom": "k-NN to‘ri"}]</script>
+  <script type="text/plain" class="yechim">
+sonlar = list(map(int, input().split()))
+cv = int(input())
+k = 1
+for s in sonlar:
+    k *= s
+print("Kombinatsiyalar:", k)
+print("CV o‘qitishlar:", k * cv)
+print("Jami (refit bilan):", k * cv + 1)
+  </script></div>
+
+  <div class="w-py" data-tez data-title="4. GridSearchCV: k-NN uchun to‘r" data-desc="load_wine. Pipeline: StandardScaler + KNeighborsClassifier. To‘r: n_neighbors = [1, 3, 5, 9, 15, 21, 31], weights = [&quot;uniform&quot;, &quot;distance&quot;]. cv = StratifiedKFold(5, shuffle=True, random_state=0). Chiqaring: «k = …, weights = …» va «CV: …» (3 xona)." data-rows="14">
+  <script type="text/plain" class="kod">
+import warnings
+warnings.filterwarnings("ignore")
+import numpy as np
+from sklearn.datasets import load_wine
+from sklearn.model_selection import GridSearchCV, StratifiedKFold
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+
+X, y = load_wine(return_X_y=True)
+  </script>
+  <script type="application/json" class="testlar">[{"in": "", "out": "k = 21, weights = uniform\nCV: 0.983", "nom": "14 kombinatsiya"}]</script>
+  <script type="text/plain" class="yechim">
+import warnings
+warnings.filterwarnings("ignore")
+import numpy as np
+from sklearn.datasets import load_wine
+from sklearn.model_selection import GridSearchCV, StratifiedKFold
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+
+X, y = load_wine(return_X_y=True)
+pipe = Pipeline([("sc", StandardScaler()), ("knn", KNeighborsClassifier())])
+to_r = {"knn__n_neighbors": [1, 3, 5, 9, 15, 21, 31], "knn__weights": ["uniform", "distance"]}
+gs = GridSearchCV(pipe, to_r, cv=StratifiedKFold(5, shuffle=True, random_state=0)).fit(X, y)
+p = gs.best_params_
+print(f"k = {p['knn__n_neighbors']}, weights = {p['knn__weights']}")
+print(f"CV: {gs.best_score_:.3f}")
+  </script></div>
+
+  <div class="w-py" data-tez data-title="5. RandomizedSearchCV: byudjet ta’siri" data-desc="n_iter kiritiladi. load_breast_cancer, Pipeline: StandardScaler + SVC. Taqsimotlar: svc__C ~ loguniform(1e-3, 1e3), svc__gamma ~ loguniform(1e-5, 1e1). cv=5, random_state=1. Chiqaring: «n_iter = …» va «CV: …» (4 xona)." data-stdin="10" data-rows="14">
+  <script type="text/plain" class="kod">
+import warnings
+warnings.filterwarnings("ignore")
+import numpy as np
+from scipy.stats import loguniform
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import RandomizedSearchCV
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+
+X, y = load_breast_cancer(return_X_y=True)
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in": "10", "out": "n_iter = 10\nCV: 0.9649", "nom": "n_iter = 10"}, {"in": "1", "out": "n_iter = 1\nCV: 0.9366", "nom": "n_iter = 1"}, {"in": "5", "out": "n_iter = 5\nCV: 0.9596", "nom": "n_iter = 5"}, {"in": "25", "out": "n_iter = 25\nCV: 0.9719", "nom": "n_iter = 25"}]</script>
+  <script type="text/plain" class="yechim">
+import warnings
+warnings.filterwarnings("ignore")
+import numpy as np
+from scipy.stats import loguniform
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import RandomizedSearchCV
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+
+X, y = load_breast_cancer(return_X_y=True)
+n = int(input())
+pipe = Pipeline([("sc", StandardScaler()), ("svc", SVC())])
+t = {"svc__C": loguniform(1e-3, 1e3), "svc__gamma": loguniform(1e-5, 1e1)}
+rs = RandomizedSearchCV(pipe, t, n_iter=n, cv=5, random_state=1).fit(X, y)
+print("n_iter =", n)
+print(f"CV: {rs.best_score_:.4f}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Nima bo‘ladi</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Giperparametrni test natijasiga qarab tanlash</td><td>Test bahosi optimistik, real hayotda model yomonroq</td><td>Tanlash — CV’da, test — bir marta oxirida</td></tr>
+    <tr><td><code>StandardScaler().fit_transform(X)</code>, keyin <code>cross_val_score</code></td><td>Leakage (kichik, lekin bor); belgi tanlashda esa juda katta</td><td>Pipeline ichida</td></tr>
+    <tr><td>Grid’da C ni chiziqli shkalada berish: [1, 2, 3, 4, 5]</td><td>Muhim tartiblar (0.01 … 100) sinalmaydi</td><td>Logarifmik: [0.01, 0.1, 1, 10, 100] yoki <code>loguniform</code></td></tr>
+    <tr><td>Eng yaxshi qiymat to‘rning chetida chiqdi va shu bilan to‘xtash</td><td>Optimum to‘rdan tashqarida bo‘lishi mumkin</td><td>To‘rni o‘sha yo‘nalishda kengaytiring</td></tr>
+    <tr><td>Nomutanosib sinflarda accuracy bilan sozlash</td><td>«Har doim ko‘pchilik sinf» modeli yaxshi ko‘rinadi</td><td><code>scoring="f1"</code>, <code>"roc_auc"</code>, <code>"balanced_accuracy"</code> va StratifiedKFold</td></tr>
+    <tr><td>Vaqt qatorida <code>shuffle=True</code></td><td>Kelajak ma’lumoti o‘tmishni bashorat qilishga «yordam» beradi</td><td><code>TimeSeriesSplit</code></td></tr>
+    <tr><td><code>best_score_</code>ni yakuniy baho deb e’lon qilish</td><td>Biroz optimistik (tanlash shu foldlarda bo‘lgan)</td><td>Alohida test yoki nested CV</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Parametrlarni model o‘zi o‘rganadi, giperparametrlarni siz (yoki qidiruv) tanlaysiz.</li>
+    <li>Train — o‘rganish, validation/CV — sozlash, test — bir marta yakuniy baho.</li>
+    <li>K-fold: k ta baho → «o‘rtacha ± std»; klassifikatsiyada StratifiedKFold, vaqt qatorida TimeSeriesSplit.</li>
+    <li>Ma’lumotdan o‘rganadigan har qadam Pipeline ichida — leakage yo‘q.</li>
+    <li>Grid: barcha kombinatsiyalar (ko‘paytma); Random: n_iter byudjet, muhim parametrning ko‘p qiymati.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-telefon:</span><b>Mobil ilova tavsiyalari</b>Tavsiya modelining giperparametrlari oflayn CV bilan tanlanadi, keyin A/B test bilan tekshiriladi.</div>
+    <div><span class="e">:ik-osish:</span><b>Sotuvlar prognozi</b>Do‘kon tarmog‘i ertangi talabni bashorat qilishda TimeSeriesSplit ishlatadi — o‘tmish bilan o‘qitib, kelajakda tekshiradi.</div>
+    <div><span class="e">:ik-yurak:</span><b>Tibbiyot</b>Bitta bemorning bir nechta tahlili turli foldlarga tushmasligi uchun GroupKFold ishlatiladi — aks holda model bemorni «taniydi».</div>
+  </div>
+  <div class="w-match" data-title="Vaziyat va to‘g‘ri CV usuli"><script type="application/json">
+  [["Kredit firibgarligi: 1% firibgar, 99% halol","StratifiedKFold"],["Valyuta kursini ertaga bashorat qilish","TimeSeriesSplit"],["Bitta bemorning 20 ta rentgen surati","GroupKFold"],["Faqat 25 ta obyektli tajriba ma’lumoti","Leave-One-Out"],["Aralash tartibdagi uy narxlari (regressiya)","KFold(shuffle=True)"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="14-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Quyidagilardan qaysi biri giperparametr?","o":["k-NN dagi n_neighbors","Chiziqli regressiya koeffitsiyenti","Daraxtdagi bo‘linish chegarasi (fit topgan)","SVM tayanch vektorlari"],"a":0,"e":"Giperparametr o‘qitishdan oldin tanlanadi; qolganlari fit() natijasi."},
+   {"q":"5-fold CV da model necha marta o‘qitiladi?","o":["5","1","4","10"],"a":0,"e":"Har bir fold bir marta validatsiya bo‘ladi."},
+   {"q":"Klassifikatsiyada nomutanosib sinflar bo‘lsa, qaysi CV tavsiya etiladi?","o":["StratifiedKFold","KFold(shuffle=False)","TimeSeriesSplit","Hold-out 50/50"],"a":0,"e":"Har foldda sinflar nisbati saqlanadi."},
+   {"q":"Grid: C — 5 qiymat, gamma — 4 qiymat, kernel — 2 qiymat, cv = 3. Nechta CV o‘qitish?","o":["120","11","40","60"],"a":0,"e":"5·4·2 = 40 kombinatsiya × 3 = 120."},
+   {"q":"Random search’ning grid search’dan asosiy afzalligi nima?","o":["Bir xil byudjetda muhim parametrning ko‘proq turli qiymatini sinaydi","Har doim global optimumni topadi","Cross-validation talab qilmaydi","Faqat butun sonli parametrlar bilan ishlaydi"],"a":0,"e":"Bergstra va Bengio (2012) kuzatuvi."},
+   {"q":"Data leakage’ning oldini olishning asosiy vositasi qaysi?","o":["Pipeline ichida oldindan ishlov berish","Test to‘plamini kattalashtirish","random_state qo‘yish","Ko‘proq fold"],"a":0,"e":"Pipeline har foldda scaler/selector’ni faqat train’da fit qiladi."},
+   {"q":"GridSearchCV dagi best_estimator_ nima?","o":["Eng yaxshi parametrlar bilan butun train’da qayta o‘qitilgan model","Birinchi fold modeli","Eng yaxshi CV bahosi","Parametrlar lug‘ati"],"a":0,"e":"refit=True bo‘lsa avtomatik qayta o‘qitiladi."},
+   {"q":"Vaqt qatorlarida oddiy shuffle bilan KFold nima uchun xato?","o":["Model kelajak ma’lumotidan o‘rganib, optimistik baho oladi","Hisoblash sekinlashadi","Foldlar soni kamayadi","sklearn xato beradi"],"a":0,"e":"Realda kelajak ma’lumoti mavjud emas."},
+   {"q":"C parametri uchun qaysi to‘r yaxshiroq?","o":["[0.01, 0.1, 1, 10, 100]","[1, 2, 3, 4, 5]","[0.5, 0.6, 0.7]","[100]"],"a":0,"e":"C ning ta’siri tartibga (logarifmik shkalaga) bog‘liq."},
+   {"q":"Nested CV nima uchun kerak?","o":["Giperparametr tanlash jarayonini ham hisobga olgan halol baho uchun","Ma’lumotni tozalash uchun","Ko‘proq parametr sinash uchun","Modelni tezlashtirish uchun"],"a":0,"e":"Ichki CV — tanlash, tashqi CV — baholash."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Parametr va giperparametr farqini misollar bilan tushuntiring.</summary><p>Parametr — fit() ma’lumotdan topadigan qiymat (regressiya koeffitsiyentlari); giperparametr — o‘qitishdan oldin tanlanadigan sozlama (max_depth, C, n_neighbors).</p></details>
+    <details class="qa"><summary>Nega test to‘plami giperparametr tanlashda ishlatilmasligi kerak?</summary><p>Aks holda tanlov test’ga moslashadi va test bahosi yangi ma’lumotdagi haqiqiy sifatni ko‘rsatmaydi (optimistik bo‘ladi).</p></details>
+    <details class="qa"><summary>K-fold cross-validation qanday ishlaydi?</summary><p>Ma’lumot k qismga bo‘linadi; k marta: bir qism validatsiya, qolganlari train; k ta baho o‘rtachasi va standart chetlanishi hisoblanadi.</p></details>
+    <details class="qa"><summary>Stratified k-fold qachon kerak?</summary><p>Klassifikatsiyada, ayniqsa sinflar nomutanosib bo‘lsa — har foldda sinflar ulushi saqlanadi.</p></details>
+    <details class="qa"><summary>TimeSeriesSplit oddiy k-fold’dan qanday farq qiladi?</summary><p>Train har doim validatsiyadan oldingi vaqt oralig‘ida; aralashtirilmaydi; train oynasi kengayib boradi.</p></details>
+    <details class="qa"><summary>Data leakage nima? Misol keltiring.</summary><p>Validatsiya/test haqidagi ma’lumotning o‘qitishga kirishi. Misol: butun ma’lumotda belgi tanlash yoki masshtablash, keyin CV.</p></details>
+    <details class="qa"><summary>GridSearchCV ning asosiy natija atributlarini ayting.</summary><p>best_params_, best_score_, best_estimator_, cv_results_; refit=True bo‘lsa, gs o‘zi predict/score qila oladi.</p></details>
+    <details class="qa"><summary>Random search grid search’dan qachon afzal?</summary><p>Parametrlar ko‘p, uzluksiz, va ulardan faqat bir qismi muhim bo‘lganda; byudjetni n_iter bilan aniq nazorat qilish kerak bo‘lganda.</p></details>
+    <details class="qa"><summary>Validation curve nimani ko‘rsatadi?</summary><p>Bitta giperparametr qiymatlari bo‘yicha train va validatsiya baholarini — underfitting va overfitting zonalarini.</p></details>
+    <details class="qa"><summary>Nested cross-validation qanday tuziladi?</summary><p>Tashqi CV foldlari baholash uchun; har tashqi train qismida ichki CV bilan giperparametr tanlanadi. sklearn: cross_val_score(GridSearchCV(...), X, y).</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Cross-validation va hyperparameter optimization»</b> (4 soat). Variantingiz bo‘yicha: (1) train/test’ga bo‘ling; (2) Pipeline tuzing; (3) GridSearchCV va RandomizedSearchCV ni teng byudjet bilan solishtiring; (4) validation curve chizing; (5) yakuniy modelni test’da bir marta baholang. Hisobotda har bir natija «o‘rtacha ± std» ko‘rinishida bo‘lsin.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["load_breast_cancer + SVC: C va gamma, scoring=\"roc_auc\".",
+   "load_wine + KNeighborsClassifier: n_neighbors, weights, p (Manhattan/Evklid).",
+   "load_digits + RandomForestClassifier: n_estimators, max_depth, max_features (RandomizedSearchCV, n_iter=20).",
+   "load_diabetes + Ridge: alpha (logarifmik to‘r), scoring=\"neg_mean_absolute_error\".",
+   "load_iris + DecisionTreeClassifier: max_depth, min_samples_leaf, criterion; nested CV bahosi.",
+   "load_breast_cancer + LogisticRegression: C, penalty (l1/l2, solver=\"liblinear\"), scoring=\"f1\".",
+   "load_digits + Pipeline(PCA, SVC): n_components va C birgalikda.",
+   "load_wine + GradientBoostingClassifier: learning_rate, n_estimators, max_depth.",
+   "make_classification(weights=[0.9, 0.1]) + LogisticRegression: accuracy va balanced_accuracy bilan sozlash farqi.",
+   "O‘zingiz tuzgan sotuvlar vaqt qatori (24 oy, shartli) + Ridge: TimeSeriesSplit va KFold(shuffle) natijalari farqi.",
+   "load_breast_cancer + AdaBoostClassifier: n_estimators va learning_rate, validation curve.",
+   "load_digits + KNeighborsClassifier: leakage tajribasi (masshtablash Pipeline ichida va tashqarisida)."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Pipeline, to‘g‘ri CV turi, random_state; leakage yo‘q</td><td>2</td></tr>
+    <tr><td>Grid va random search taqqoslangan (byudjet, natija, vaqt)</td><td>1</td></tr>
+    <tr><td>Validation curve va uning talqini</td><td>1</td></tr>
+    <tr><td>Test’da yakuniy baho va xulosa</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Tutqichlar</b>Giperparametrlar model murakkabligini boshqaradi; ularni faqat tajriba bilan tanlash mumkin.</div>
+    <div><b>Uch to‘plam</b>Train — o‘rganish, CV — sozlash, test — bir marta yakuniy baho.</div>
+    <div><b>K-fold</b>«O‘rtacha ± std»; Stratified, Group, TimeSeries variantlari vaziyatga qarab.</div>
+    <div><b>Leakage</b>Ma’lumotdan o‘rganadigan barcha qadamlar Pipeline ichida.</div>
+    <div><b>Grid search</b>Barcha kombinatsiyalar; logarifmik to‘r; chetdagi optimumda to‘rni kengaytirish.</div>
+    <div><b>Random search</b>Byudjet n_iter; muhim parametrning ko‘p qiymatini sinaydi.</div>
+    <div><b>Tahlil</b>cv_results_, validation curve — «nima uchun» degan savolga javob.</div>
+    <div><b>Keyingi qadam</b>15-ma’ruza: sozlangan modelni pipeline sifatida saqlash, izohlash va real tizimga joriy etish.</div>
+  </div>
+</section>

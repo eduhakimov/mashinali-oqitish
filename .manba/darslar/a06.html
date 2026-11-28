@@ -1,0 +1,566 @@
+<!--meta
+{
+  "lead": "Imtihon savollarini oldindan ko‘rib qo‘ygan talaba 100 ball oladi — lekin bu uning bilimini ko‘rsatmaydi. Modellar ham xuddi shunday «aldashi» mumkin. Bugun modelni <b>halol</b> baholashni o‘rganasiz: ma’lumotni <b>train/test</b> ga to‘g‘ri bo‘lish (<code>train_test_split</code>, <code>stratify</code>, <code>random_state</code>), bitta bo‘lishning omadga bog‘liqligini yo‘qotadigan <b>k-fold cross-validation</b> va eng xavfli tuzoq — <b>data leakage</b>.",
+  "goals": [
+    "train, validation va test to‘plamlarining vazifasini tushuntira olasiz",
+    "train_test_split’ning test_size, random_state, shuffle va stratify parametrlarini to‘g‘ri qo‘llay olasiz",
+    "KFold va StratifiedKFold qanday ishlashini qo‘lda va kodda ko‘rsata olasiz",
+    "cross_val_score va cross_validate bilan modelni baholab, natijani «o‘rtacha ± std» ko‘rinishida yoza olasiz",
+    "bitta bo‘lish natijasi random_state’ga qanchalik bog‘liqligini tajribada ko‘rsata olasiz",
+    "Pipeline yordamida cross-validation ichidagi data leakage’ning oldini ola olasiz"
+  ],
+  "z": "Modelni halol imtihon qil",
+  "pyto": "Test to‘plami — bu «yopiq konvert». Uni faqat bir marta, eng oxirida ochasiz. Model tanlash, sozlash, belgilar tanlash — hammasi train ichida (cross-validation bilan) bo‘ladi."
+}
+-->
+<div class="hook"><b class="q">Model 100% aniqlik ko‘rsatdi. Xursand bo‘lish kerakmi?</b><p>Talaba Iris datasetida modelni o‘qitdi va <b>shu ma’lumotning o‘zida</b> tekshirdi: 100%! Keyin ustoz yangi gullarni berdi — natija 70%. Boshqa talaba esa cross-validation qildi, lekin ma’lumotni aralashtirmadi — har bir fold’da test faqat bitta gul turidan iborat bo‘lib, model <b>0%</b> natija ko‘rsatdi. Uchinchi talaba 2000 ta tasodifiy sondan iborat «belgilar»da 95% oldi — bu esa sof aldanish (data leakage). Bugun shu uch tuzoqning hammasini o‘z qo‘lingiz bilan yaratib, keyin tuzatasiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Train to‘plami","d":"Model parametrlarini (w, b, daraxt bo‘linishlari) o‘rganadigan ma’lumot qismi — odatda 60–80%."},
+   {"t":"Validation to‘plami","d":"Model va giperparametrlarni tanlash uchun alohida qism. Cross-validation’da uning vazifasini fold’lar bajaradi."},
+   {"t":"Test to‘plami","d":"Faqat eng oxirida, bir marta ishlatiladigan «yopiq konvert»: modelning yangi ma’lumotdagi haqiqiy sifatini baholaydi."},
+   {"t":"Hold-out","d":"Ma’lumotni bir marta train/test ga bo‘lib baholash. Tez, lekin natija bo‘lishga (omadga) bog‘liq."},
+   {"t":"K-fold cross-validation","d":"Ma’lumot k bo‘lakka bo‘linadi; har safar bittasi test, qolgan k−1 tasi train. k ta natijaning o‘rtachasi olinadi."},
+   {"t":"Stratifikatsiya","d":"Bo‘lishda har bir sinf ulushini saqlash: datasetda 40% «spam» bo‘lsa, har bir test qismida ham ~40%."},
+   {"t":"random_state","d":"Tasodifiy bo‘lishni takrorlanadigan qiluvchi «urug‘» (seed). Bir xil son — bir xil bo‘lish."},
+   {"t":"Data leakage","d":"Test (yoki kelajak) ma’lumotining o‘qitish jarayoniga sizib kirishi. Natija sun’iy yaxshi, real hayotda esa model ishlamaydi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">Ma’lumotlarni train/test to‘plamlariga to‘g‘ri bo‘lish va k-fold cross-validation yordamida modelni ishonchli baholash ko‘nikmasini shakllantirish; stratifikatsiya, aralashtirish va data leakage’ning natijaga ta’sirini tajribada ko‘rish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter yoki smartfon, shu sahifadagi brauzer Python’i (numpy, scikit-learn; <code>load_iris</code>, <code>load_wine</code>, <code>load_breast_cancer</code> datasetlari kutubxona ichida). Ixtiyoriy: Jupyter Notebook.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmani o‘qing; «K-fold vizualizatori»da shuffle va stratify ta’sirini ko‘ring.</li>
+    <li>Namunaviy topshiriqlarni bajaring: hold-out → train/val/test → KFold → cross_val_score → random_state ruleti.</li>
+    <li>Sinov ishlarida natijani oldindan ayting.</li>
+    <li>7 ta mustaqil topshiriqni bajaring va testdan o‘tkazing.</li>
+    <li>Boss level: data leakage’ni «qo‘lga tushiring».</li>
+    <li>Hisobotni Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: F.I.Sh., guruh, laboratoriya ishi nomi va sanasi</li>
+    <li data-pts="1">Train/validation/test vazifalari va nisbatlari (o‘z so‘zlaringiz bilan)</li>
+    <li data-pts="2">Mustaqil topshiriqlar: kod va testlar natijasi (ekran rasmi)</li>
+    <li data-pts="2">random_state tajribasi va 5-fold CV natijasi «o‘rtacha ± std» ko‘rinishida</li>
+    <li data-pts="1">Boss level: leakage’li va halol natija, sababi</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>2-ma’ruzada training va testing tushunchalarini ko‘rgan edik. Asosiy g‘oya: model <b>ko‘rmagan</b> ma’lumotda qanday ishlashi muhim (umumlashtirish — generalization). Shuning uchun ma’lumotning bir qismi o‘qitishdan yashiriladi.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 720 210" role="img" aria-label="Train, validation, test va k-fold">
+      <g font-family="Inter, sans-serif" font-size="12" text-anchor="middle">
+        <text x="360" y="18" fill="#BDB6E2">Hold-out: bir marta bo‘lish</text>
+        <rect x="40" y="28" width="384" height="34" rx="8" fill="rgba(56,189,248,.25)" stroke="#38BDF8"/><text x="232" y="50" fill="#F1EEFF">train 60%</text>
+        <rect x="428" y="28" width="124" height="34" rx="8" fill="rgba(251,191,36,.22)" stroke="#FBBF24"/><text x="490" y="50" fill="#F1EEFF">validation 20%</text>
+        <rect x="556" y="28" width="124" height="34" rx="8" fill="rgba(232,121,249,.25)" stroke="#E879F9"/><text x="618" y="50" fill="#F1EEFF">test 20%</text>
+        <text x="360" y="88" fill="#BDB6E2">5-fold cross-validation (test qismi alohida turadi)</text>
+        <g>
+          <rect x="40" y="98" width="100" height="18" rx="4" fill="rgba(251,191,36,.5)"/><rect x="143" y="98" width="409" height="18" rx="4" fill="rgba(56,189,248,.25)"/>
+          <rect x="40" y="120" width="100" height="18" rx="4" fill="rgba(56,189,248,.25)"/><rect x="143" y="120" width="100" height="18" rx="4" fill="rgba(251,191,36,.5)"/><rect x="246" y="120" width="306" height="18" rx="4" fill="rgba(56,189,248,.25)"/>
+          <rect x="40" y="142" width="203" height="18" rx="4" fill="rgba(56,189,248,.25)"/><rect x="246" y="142" width="100" height="18" rx="4" fill="rgba(251,191,36,.5)"/><rect x="349" y="142" width="203" height="18" rx="4" fill="rgba(56,189,248,.25)"/>
+          <rect x="40" y="164" width="306" height="18" rx="4" fill="rgba(56,189,248,.25)"/><rect x="349" y="164" width="100" height="18" rx="4" fill="rgba(251,191,36,.5)"/><rect x="452" y="164" width="100" height="18" rx="4" fill="rgba(56,189,248,.25)"/>
+          <rect x="40" y="186" width="409" height="18" rx="4" fill="rgba(56,189,248,.25)"/><rect x="452" y="186" width="100" height="18" rx="4" fill="rgba(251,191,36,.5)"/>
+        </g>
+        <rect x="556" y="98" width="124" height="106" rx="8" fill="rgba(232,121,249,.18)" stroke="#E879F9"/><text x="618" y="148" fill="#F1EEFF">test</text><text x="618" y="166" fill="#BDB6E2" font-size="11">oxirida 1 marta</text>
+        <text x="20" y="111" fill="#BDB6E2" font-size="11">1</text><text x="20" y="133" fill="#BDB6E2" font-size="11">2</text><text x="20" y="155" fill="#BDB6E2" font-size="11">3</text><text x="20" y="177" fill="#BDB6E2" font-size="11">4</text><text x="20" y="199" fill="#BDB6E2" font-size="11">5</text>
+      </g>
+    </svg>
+    <figcaption><b>6.1-rasm.</b> Yuqorida — hold-out; pastda — 5-fold CV: har qator bitta «raund», sariq — o‘sha raunddagi validatsiya qismi</figcaption>
+  </figure>
+  <div class="table-wrap"><div class="cap">6.1-jadval. Baholash usullari</div>
+  <table><thead><tr><th>Usul</th><th>Nechta model o‘qitiladi</th><th>Afzallik</th><th>Kamchilik</th></tr></thead><tbody>
+    <tr><td>Hold-out (<code>train_test_split</code>)</td><td>1</td><td>Tez, sodda</td><td>Natija bo‘lishga bog‘liq; kichik datasetda beqaror</td></tr>
+    <tr><td>K-fold (<code>KFold</code>, k = 5 yoki 10)</td><td>k</td><td>Har namuna bir marta test bo‘ladi; natija barqaror, std ham ma’lum</td><td>k marta sekinroq</td></tr>
+    <tr><td>Stratified K-fold</td><td>k</td><td>Har fold’da sinf ulushlari saqlanadi — klassifikatsiyada standart</td><td>Faqat klassifikatsiya uchun</td></tr>
+    <tr><td>Leave-One-Out (LOOCV)</td><td>n</td><td>Maksimal train hajmi</td><td>Juda sekin, natija dispersiyasi katta</td></tr>
+    <tr><td>TimeSeriesSplit</td><td>k</td><td>Vaqt tartibini saqlaydi: o‘tmishda o‘qib, kelajakda tekshiradi</td><td>Faqat vaqt qatorlari uchun</td></tr>
+  </tbody></table></div>
+  <div class="callout info"><span class="ct">:ik-info: sklearn’dagi kelishuvlar</span><p><code>cross_val_score(model, X, y, cv=5)</code> klassifikator uchun avtomatik <b>StratifiedKFold</b>, regressor uchun oddiy <b>KFold</b> ishlatadi — ikkalasi ham <b>aralashtirmasdan</b> (shuffle=False). Agar ma’lumot tartiblangan bo‘lsa (masalan, sinflar ketma-ket), <code>KFold(5, shuffle=True, random_state=0)</code> ni aniq bering. <code>train_test_split</code> esa sukut bo‘yicha aralashtiradi va <code>test_size=0.25</code> oladi.</p></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"Modelni o‘qitilgan ma’lumotning o‘zida tekshirish uning haqiqiy sifatini ko‘rsatadi.","a":false,"e":"Model train’ni «yodlab» olishi mumkin; yangi ma’lumotdagi sifatni faqat ko‘rilmagan ma’lumot ko‘rsatadi."},
+   {"s":"5-fold CV’da har bir namuna aynan bir marta test qismiga tushadi.","a":true,"e":"Fold’lar kesishmaydi va birgalikda butun datasetni qoplaydi."},
+   {"s":"random_state=42 modelni aniqroq qiladi.","a":false,"e":"U faqat tasodifiylikni takrorlanadigan qiladi. 42 — shunchaki an’ana (hazil kitobdan)."},
+   {"s":"stratify=y bo‘lishda sinflar nisbatini saqlaydi.","a":true,"e":"Ayniqsa kichik yoki nomutanosib datasetlarda muhim."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Split va CV amalda" data-sub="6.1-mavzu">
+  <h2>Train-test split va cross-validation bilan ishlash</h2>
+  <p class="lead-p">Oltita namunaviy topshiriq: vizualizator → hold-out → train/val/test → KFold ichki tuzilishi → cross_val_score va cross_validate → random_state ruleti.</p>
+
+  <h3>Namunaviy topshiriq 1. K-fold vizualizatori</h3>
+  <p>Quyida n ta namuna: <b>yashil doiralar</b> — 1-sinf, <b>qizil kvadratlar</b> — 0-sinf. Ma’lumot sinflar bo‘yicha <b>tartiblangan</b> (avval barcha 0, keyin barcha 1) — real fayllarda bu tez-tez uchraydi. Har qator — bitta fold: binafsha katakchalar — test, ko‘k — train. <b>Tajriba:</b> (1) shuffle va stratify o‘chiq holda test qismlari tarkibiga qarang; (2) shuffle ni yoqing; (3) stratify ni yoqing — har fold’dagi sinf ulushini solishtiring.</p>
+  <div class="card" id="a06-kf">
+    <style>
+      #a06-kf .a06-ctl{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;font-size:.92rem}
+      #a06-kf input[type=range]{width:100%;accent-color:var(--accent)}
+      #a06-kf .a06-v{font:700 1rem var(--f-mono);color:var(--accent)}
+      #a06-kf .a06-tg{display:flex;flex-wrap:wrap;gap:14px;margin:10px 0}
+      #a06-kf .a06-grid{display:grid;gap:4px;margin-top:6px;overflow-x:auto}
+      #a06-kf .a06-row{display:grid;grid-template-columns:4.2em 1fr 7.5em;gap:8px;align-items:center}
+      #a06-kf .a06-cells{display:flex;gap:2px}
+      #a06-kf .a06-c{flex:1;min-width:9px;height:24px;border-radius:4px;display:flex;align-items:center;justify-content:center;transition:background .3s}
+      #a06-kf .a06-c i{display:block;width:8px;height:8px}
+      #a06-kf .a06-c i.k1{border-radius:50%;background:var(--ok)} #a06-kf .a06-c i.k0{background:var(--bad)}
+      #a06-kf .a06-c.te{background:rgba(var(--accent-rgb),.55)} #a06-kf .a06-c.tr{background:rgba(56,189,248,.18)}
+      #a06-kf .a06-row.cur .a06-cells{outline:2px solid var(--accent);outline-offset:2px;border-radius:5px}
+      #a06-kf .a06-fs{font:600 .8rem var(--f-mono)}
+      #a06-kf .a06-msg{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--surface-2);font-size:.93rem}
+    </style>
+    <h4 style="margin-top:0">:ik-kalendar: K-fold vizualizatori</h4>
+    <div class="a06-ctl">
+      <span>Namunalar n</span><input type="range" class="a06-n" min="10" max="40" value="20"><span class="a06-v a06-nv"></span>
+      <span>Fold’lar k</span><input type="range" class="a06-k" min="2" max="10" value="5"><span class="a06-v a06-kv"></span>
+    </div>
+    <div class="a06-tg"><label><input type="checkbox" class="a06-sh"> shuffle=True (aralashtirish)</label><label><input type="checkbox" class="a06-st"> stratify (StratifiedKFold)</label><button class="btn sm a06-go" type="button">▶ Fold’larni navbat bilan</button></div>
+    <div class="a06-grid"></div>
+    <div class="a06-msg"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a06-kf'); if(!w) return;
+    var cur=-1, timer=null;
+    function q(c){ return w.querySelector(c); }
+    function rng(s){ return function(){ s=(s*16807)%2147483647; return s/2147483647; }; }
+    function folds(){
+      var n=+q('.a06-n').value, k=+q('.a06-k').value, sh=q('.a06-sh').checked, st=q('.a06-st').checked;
+      var n0=Math.round(n*0.6), y=[]; for(var i=0;i<n;i++) y.push(i<n0?0:1);
+      var idx=y.map(function(_,i){return i;}), r=rng(7);
+      function shuf(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(r()*(i+1)), t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+      var F=[]; for(var f=0;f<k;f++) F.push([]);
+      if(st){ [0,1].forEach(function(c){ var ids=idx.filter(function(i){return y[i]===c;}); if(sh) shuf(ids); ids.forEach(function(i,j){ F[j%k].push(i); }); }); }
+      else { if(sh) shuf(idx); var base=Math.floor(n/k), ex=n%k, p=0; for(var f2=0;f2<k;f2++){ var sz=base+(f2<ex?1:0); F[f2]=idx.slice(p,p+sz); p+=sz; } }
+      return {n:n,k:k,y:y,F:F,sh:sh,st:st};
+    }
+    function draw(){
+      var d=folds(), g=q('.a06-grid'); q('.a06-nv').textContent=d.n; q('.a06-kv').textContent=d.k;
+      var bad=0, html='';
+      d.F.forEach(function(f,fi){
+        var set={}; f.forEach(function(i){ set[i]=1; }); var c1=f.filter(function(i){return d.y[i]===1;}).length;
+        if(c1===0||c1===f.length) bad++;
+        html+='<div class="a06-row'+(fi===cur?' cur':'')+'"><span class="a06-fs">Fold '+(fi+1)+'</span><div class="a06-cells">'+d.y.map(function(c,i){ return '<span class="a06-c '+(set[i]?'te':'tr')+'"><i class="k'+c+'"></i></span>'; }).join('')+'</div><span class="a06-fs">test: '+f.length+' ('+Math.round(c1/f.length*100)+'% yashil)</span></div>';
+      });
+      g.innerHTML=html;
+      var msg=q('.a06-msg'), share=Math.round(d.y.filter(function(c){return c;}).length/d.n*100);
+      if(bad>0) msg.innerHTML=':ik-ogoh: '+bad+' ta fold’ning test qismida faqat <b>bitta sinf</b> bor! Model shu fold’da o‘qitilganda o‘sha sinfni deyarli ko‘rmagan bo‘ladi — natija juda yomon yoki ma’nosiz chiqadi. Shuffle yoki stratify ni yoqing.';
+      else if(!d.st) msg.innerHTML=':ik-info: Aralashtirildi: endi har fold’da ikkala sinf bor, lekin ulushlar har xil (datasetda '+share+'% yashil). Kichik datasetlarda bu natijani «sakratadi».';
+      else msg.innerHTML=':ik-ok: StratifiedKFold: har fold’da yashil ulushi taxminan datasetdagidek ('+share+'%). Klassifikatsiya uchun eng ishonchli tanlov — cross_val_score klassifikatorlar uchun aynan shuni ishlatadi.';
+    }
+    q('.a06-go').addEventListener('click',function(){ if(timer){ clearInterval(timer); timer=null; cur=-1; draw(); this.textContent='▶ Fold’larni navbat bilan'; return; } var b=this; b.textContent='To‘xtatish'; cur=0; draw(); timer=setInterval(function(){ cur++; if(cur>=+q('.a06-k').value){ clearInterval(timer); timer=null; cur=-1; b.textContent='▶ Fold’larni navbat bilan'; } draw(); },900); });
+    w.addEventListener('input',draw); w.addEventListener('change',draw); draw();
+  })();
+  </script>
+
+  <h3>Namunaviy topshiriq 2. Hold-out: train_test_split</h3>
+  <ol class="steps">
+    <li><div class="st-title">Asosiy chaqiruv</div><p><code>X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=0)</code> — qaytish tartibiga e’tibor bering: avval ikkala X, keyin ikkala y.</p></li>
+    <li><div class="st-title">test_size</div><p>Kasr (0.2 — 20%) yoki butun son (30 — aynan 30 ta namuna). Kasr bo‘lsa, test hajmi yuqoriga yaxlitlanadi: 150 × 0.2 = 30, 101 × 0.2 = 20.2 → 21.</p></li>
+    <li><div class="st-title">stratify=y</div><p>Sinflar ulushini saqlaydi. Iris’da (har turdan 50 ta) stratify bilan test’da aynan 10 / 10 / 10 bo‘ladi.</p></li>
+    <li><div class="st-title">random_state</div><p>Natijani takrorlanadigan qiladi: hisobotdagi raqamlarni ustoz ham aynan shunday olishi uchun.</p></li>
+  </ol>
+  <div class="w-py" data-tez data-title="Namuna 2: stratify bilan va stratifysiz" data-desc="Stratifysiz bo‘lishda test’dagi turlar soni teng emas. random_state ni o‘zgartirib ko‘ring.">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+
+X, y = load_iris(return_X_y=True)
+print("Butun dataset:", np.bincount(y), "| shakl:", X.shape)
+
+Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.2, random_state=0)
+print("Stratifysiz test:", np.bincount(yte), "| train:", Xtr.shape, "test:", Xte.shape)
+
+Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.2, random_state=0, stratify=y)
+print("stratify=y test:  ", np.bincount(yte))
+  </script></div>
+
+  <h3>Namunaviy topshiriq 3. Train / validation / test: uch bo‘lak</h3>
+  <p>Bir nechta modelni solishtirib, eng yaxshisini tanlamoqchi bo‘lsak, tanlovni test’da qilsak — test «ishlatilgan» bo‘ladi. Shuning uchun uchinchi to‘plam kerak: <b>validation</b>. Ikki marta <code>train_test_split</code> qilinadi: avval test (20%) ajratiladi, so‘ng qolgan 80% dan validation (uning 25% i = umumiy 20%).</p>
+  <div class="w-py" data-tez data-title="Namuna 3: 60 / 20 / 20" data-desc="Modellar validation’da solishtiriladi, g‘olib esa test’da bir marta tekshiriladi.">
+  <script type="text/plain" class="kod">
+from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+X, y = load_wine(return_X_y=True)
+X_tmp, X_test, y_tmp, y_test = train_test_split(X, y, test_size=0.2, random_state=0, stratify=y)
+X_tr, X_val, y_tr, y_val = train_test_split(X_tmp, y_tmp, test_size=0.25, random_state=0, stratify=y_tmp)
+print("train:", len(X_tr), " validation:", len(X_val), " test:", len(X_test))
+
+modellar = {
+    "k-NN": make_pipeline(StandardScaler(), KNeighborsClassifier(5)),
+    "LogReg": make_pipeline(StandardScaler(), LogisticRegression()),
+    "Daraxt": DecisionTreeClassifier(random_state=0),
+}
+natija = {nom: m.fit(X_tr, y_tr).score(X_val, y_val) for nom, m in modellar.items()}
+for nom, s in natija.items():
+    print(f"  {nom:7} validation accuracy = {s:.3f}")
+eng = max(natija, key=natija.get)
+print("Tanlandi:", eng, "-> test accuracy (bir marta!):", round(modellar[eng].score(X_test, y_test), 3))
+  </script></div>
+
+  <h3>Namunaviy topshiriq 4. KFold ichidan qarash</h3>
+  <p><code>KFold</code> obyekti ma’lumotning o‘zini emas, <b>indekslarni</b> qaytaradi: <code>for tr, te in kf.split(X)</code>. 10 ta namunani 3 fold’ga bo‘lsak, o‘lchamlar 4, 3, 3 bo‘ladi: qoldiq (10 % 3 = 1) birinchi fold’larga bittadan qo‘shiladi.</p>
+  <div class="w-py" data-title="Namuna 4: KFold va StratifiedKFold indekslari" data-desc="shuffle=True qilib, random_state ni o‘zgartirib ko‘ring. StratifiedKFold’da har test fold’ida ikkala sinf borligini tekshiring.">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.model_selection import KFold, StratifiedKFold
+
+X = np.arange(10).reshape(-1, 1)
+y = np.array([0, 0, 0, 0, 0, 0, 1, 1, 1, 1])
+
+print("KFold(3), aralashtirmasdan:")
+for i, (tr, te) in enumerate(KFold(n_splits=3).split(X), 1):
+    print(f"  fold {i}: test={te.tolist()}  sinflar={y[te].tolist()}")
+
+print("StratifiedKFold(3, shuffle=True, random_state=0):")
+for i, (tr, te) in enumerate(StratifiedKFold(n_splits=3, shuffle=True, random_state=0).split(X, y), 1):
+    print(f"  fold {i}: test={te.tolist()}  sinflar={y[te].tolist()}")
+  </script></div>
+
+  <h3>Namunaviy topshiriq 5. cross_val_score va cross_validate</h3>
+  <p><code>cross_val_score</code> k ta ballni qaytaradi; hisobotga <b>o‘rtacha ± standart og‘ish</b> yoziladi: «0.973 ± 0.025». <code>cross_validate</code> esa bir nechta metrika, o‘qitish vaqti va <code>return_train_score=True</code> bilan train ballini ham beradi — train va test ballari orasidagi katta farq overfitting belgisi (10-ma’ruza).</p>
+  <div class="w-py" data-tez data-title="Namuna 5: 5-fold CV" data-desc="scoring parametriga \"f1_macro\" yoki \"precision_macro\" berib ko‘ring (9-ma’ruza metrikalari).">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_iris, load_breast_cancer
+from sklearn.model_selection import cross_val_score, cross_validate
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+X, y = load_iris(return_X_y=True)
+s = cross_val_score(LogisticRegression(max_iter=1000), X, y, cv=5)
+print("Iris fold ballari:", np.round(s, 3))
+print(f"Natija: {s.mean():.3f} ± {s.std():.3f}")
+
+b = load_breast_cancer()
+r = cross_validate(make_pipeline(StandardScaler(), LogisticRegression()), b.data, b.target,
+                   cv=5, scoring=["accuracy", "f1"], return_train_score=True)
+print("\nBreast cancer (569 bemor):")
+print("  train accuracy:", round(r["train_accuracy"].mean(), 3), " test accuracy:", round(r["test_accuracy"].mean(), 3))
+print("  test F1:", round(r["test_f1"].mean(), 3), " | 1 fold o'qitish vaqti ~", round(r["fit_time"].mean(), 3), "s")
+  </script></div>
+
+  <h3>Namunaviy topshiriq 6. random_state ruleti</h3>
+  <p>Bitta hold-out bo‘lish qanchalik «omadga» bog‘liq? Decision Tree’ni wine datasetida 10 xil <code>random_state</code> bilan bo‘lib baholaymiz va natijani 5-fold CV bilan solishtiramiz.</p>
+  <div class="w-py" data-tez data-title="Namuna 6: omad va statistika" data-desc="Bitta bo‘lishda 0.861 ham, 0.972 ham chiqishi mumkin. Qaysi raqamni hisobotga yozasiz?">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split, cross_val_score, StratifiedKFold
+from sklearn.tree import DecisionTreeClassifier
+
+X, y = load_wine(return_X_y=True)
+ballar = []
+for rs in range(10):
+    a, b, c, d = train_test_split(X, y, test_size=0.2, random_state=rs, stratify=y)
+    ballar.append(DecisionTreeClassifier(random_state=0).fit(a, c).score(b, d))
+print("10 ta hold-out:", np.round(ballar, 3))
+print("eng yomon:", round(min(ballar), 3), " eng yaxshi:", round(max(ballar), 3))
+
+cv = cross_val_score(DecisionTreeClassifier(random_state=0), X, y,
+                     cv=StratifiedKFold(5, shuffle=True, random_state=0))
+print(f"5-fold CV: {cv.mean():.3f} ± {cv.std():.3f}")
+  </script></div>
+
+  <div class="w-trials" data-title="Sinov ishlari: avval bashorat qiling"><script type="application/json">
+  [{"t":"Tartiblangan Iris va KFold(3)","task":"<pre class=\"code\">X, y = load_iris(return_X_y=True)   # y: 50 ta 0, 50 ta 1, 50 ta 2\ncross_val_score(LogisticRegression(max_iter=1000), X, y, cv=KFold(3))</pre>","predict":{"q":"Fold ballari qanday chiqadi?","o":["[0.0, 0.0, 0.0]","[0.97, 0.97, 0.97]","[0.33, 0.33, 0.33]","Xato beradi"],"a":0},"result":"<code>[0. 0. 0.]</code>","why":"Har fold’ning test qismi — bitta tur (masalan, faqat setosa), train’da esa bu tur umuman yo‘q. Model hech qachon ko‘rmagan sinfni bashorat qila olmaydi!","more":"<code>cv=5</code> (StratifiedKFold) yoki <code>KFold(3, shuffle=True, random_state=0)</code> bilan ~0.97."},
+   {"t":"test_size va yaxlitlash","task":"<p>101 ta namunali datasetda <code>train_test_split(X, y, test_size=0.2)</code>.</p>","predict":{"q":"Test’da nechta namuna bo‘ladi?","o":["21","20","20.2","81"],"a":0},"result":"<b>21</b> ta (train — 80)","why":"sklearn test hajmini yuqoriga yaxlitlaydi: ceil(101 × 0.2) = ceil(20.2) = 21.","more":"Aniq son kerak bo‘lsa, butun son bering: <code>test_size=20</code>."},
+   {"t":"LOOCV narxi","task":"<p>1000 ta namunali datasetda Leave-One-Out cross-validation.</p>","predict":{"q":"Model necha marta o‘qitiladi?","o":["1000","10","1","999"],"a":0},"result":"<b>1000</b> marta","why":"Har namuna navbat bilan yagona test namunasi bo‘ladi.","more":"Shuning uchun amalda k = 5 yoki 10 tanlanadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">7 ta topshiriq: 1–4 — kutubxonasiz Python (bo‘lish mantiqini qo‘lda), 5–7 — scikit-learn. <code>input()</code> taklif matnisiz.</p>
+
+  <div class="w-py" data-title="1. train_test_split hajmlari" data-desc="1-qatorda n (namunalar soni), 2-qatorda test_size: nuqtali bo‘lsa — ulush (0 &lt; t &lt; 1), nuqtasiz bo‘lsa — aniq son. sklearn kabi: ulush bo‘lsa test = ceil(n·t). «train: a, test: b» ko‘rinishida chiqaring." data-stdin="150\n0.2">
+  <script type="text/plain" class="kod">
+import math
+n = int(input())
+t = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"150\n0.2","out":"train: 120, test: 30"},{"in":"101\n0.2","out":"train: 80, test: 21","nom":"yuqoriga yaxlitlash"},{"in":"569\n0.25","out":"train: 426, test: 143"},{"in":"40\n10","out":"train: 30, test: 10","nom":"butun son"},{"in":"7\n0.5","out":"train: 3, test: 4"}]</script>
+  <script type="text/plain" class="yechim">
+import math
+n = int(input())
+t = input()
+if "." in t:
+    test = math.ceil(n * float(t))
+else:
+    test = int(t)
+print(f"train: {n - test}, test: {test}")
+  </script></div>
+
+  <div class="w-py" data-title="2. KFold fold o‘lchamlari" data-desc="Bir qatorda «n k». KFold kabi: har fold n // k ta, qoldiq (n % k) birinchi fold’larga bittadan qo‘shiladi. Fold o‘lchamlarini bo‘sh joy bilan, keyingi qatorda har fold’dagi train o‘lchamlarini chiqaring." data-stdin="10 3">
+  <script type="text/plain" class="kod">
+n, k = map(int, input().split())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"10 3","out":"4 3 3\n6 7 7"},{"in":"150 5","out":"30 30 30 30 30\n120 120 120 120 120"},{"in":"23 4","out":"6 6 6 5\n17 17 17 18"},{"in":"5 5","out":"1 1 1 1 1\n4 4 4 4 4","nom":"LOOCV"}]</script>
+  <script type="text/plain" class="yechim">
+n, k = map(int, input().split())
+sizes = [n // k + (1 if i < n % k else 0) for i in range(k)]
+print(" ".join(map(str, sizes)))
+print(" ".join(str(n - s) for s in sizes))
+  </script></div>
+
+  <div class="w-py" data-title="3. KFold indekslari (shuffle=False)" data-desc="Bir qatorda «n k». Indekslar 0 … n−1 tartibda, fold o‘lchamlari 2-topshiriqdagidek. Har fold uchun «Fold i: a b c» (test indekslari) ko‘rinishida chiqaring, i — 1 dan." data-stdin="7 3">
+  <script type="text/plain" class="kod">
+n, k = map(int, input().split())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"7 3","out":"Fold 1: 0 1 2\nFold 2: 3 4\nFold 3: 5 6"},{"in":"6 2","out":"Fold 1: 0 1 2\nFold 2: 3 4 5"},{"in":"5 5","out":"Fold 1: 0\nFold 2: 1\nFold 3: 2\nFold 4: 3\nFold 5: 4"}]</script>
+  <script type="text/plain" class="yechim">
+n, k = map(int, input().split())
+p = 0
+for i in range(k):
+    s = n // k + (1 if i < n % k else 0)
+    print(f"Fold {i + 1}:", " ".join(str(j) for j in range(p, p + s)))
+    p += s
+  </script></div>
+
+  <div class="w-py" data-title="4. CV natijasini hisobotga yozish" data-desc="Bir qatorda fold ballari. «Natija: m ± s» chiqaring (o‘rtacha va populyatsiya std, round 3). Keyingi qatorda eng yomon fold raqami (1 dan; teng bo‘lsa — birinchisi): «Eng past: fold j»." data-stdin="0.967 1.0 0.933 0.967 1.0">
+  <script type="text/plain" class="kod">
+s = list(map(float, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"0.967 1.0 0.933 0.967 1.0","out":"Natija: 0.973 ± 0.025\nEng past: fold 3"},{"in":"0.8 0.8 0.8","out":"Natija: 0.8 ± 0.0\nEng past: fold 1","nom":"hammasi teng"},{"in":"0.917 0.833 0.972 0.971 0.943","out":"Natija: 0.927 ± 0.051\nEng past: fold 2"}]</script>
+  <script type="text/plain" class="yechim">
+s = list(map(float, input().split()))
+m = sum(s) / len(s)
+sd = (sum((v - m) ** 2 for v in s) / len(s)) ** 0.5
+print(f"Natija: {round(m, 3)} ± {round(sd, 3)}")
+print("Eng past: fold", s.index(min(s)) + 1)
+  </script></div>
+
+  <div class="w-py" data-tez data-title="5. Stratifikatsiya tekshiruvi" data-desc="load_breast_cancer (212 ta xavfli = 0, 357 ta xavfsiz = 1). train_test_split(test_size=0.25, random_state=1, stratify=y). Uch qatorda chiqaring: «Dataset: …», «Train: …», «Test: …» — har birida 1-sinf ulushi (round 3).">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+
+X, y = load_breast_cancer(return_X_y=True)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"Dataset: 0.627\nTrain: 0.627\nTest: 0.629"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+
+X, y = load_breast_cancer(return_X_y=True)
+Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.25, random_state=1, stratify=y)
+print("Dataset:", round(y.mean(), 3))
+print("Train:", round(ytr.mean(), 3))
+print("Test:", round(yte.mean(), 3))
+  </script></div>
+
+  <div class="w-py" data-tez data-title="6. 5-fold CV: k-NN" data-desc="load_wine da make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=7)) ni cross_val_score(..., cv=5) bilan baholang. Ikki qatorda: fold ballari ro‘yxati (np.round(..., 3).tolist()) va «Natija: m ± s» (round 3).">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_wine
+from sklearn.model_selection import cross_val_score
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
+
+X, y = load_wine(return_X_y=True)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"[0.944, 0.944, 0.972, 1.0, 0.971]\nNatija: 0.967 ± 0.021"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import load_wine
+from sklearn.model_selection import cross_val_score
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
+
+X, y = load_wine(return_X_y=True)
+s = cross_val_score(make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=7)), X, y, cv=5)
+print(np.round(s, 3).tolist())
+print(f"Natija: {round(s.mean(), 3)} ± {round(s.std(), 3)}")
+  </script></div>
+
+  <div class="w-py" data-tez data-title="7. Qaysi k yaxshiroq?" data-desc="load_iris da LogisticRegression(max_iter=1000) ni KFold(n_splits=k, shuffle=True, random_state=0) bilan k = 3, 5, 10 uchun baholang. Har k uchun «k=…: m ± s» (round 3).">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_iris
+from sklearn.model_selection import cross_val_score, KFold
+from sklearn.linear_model import LogisticRegression
+
+X, y = load_iris(return_X_y=True)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"k=3: 0.967 ± 0.009\nk=5: 0.953 ± 0.065\nk=10: 0.96 ± 0.061"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import load_iris
+from sklearn.model_selection import cross_val_score, KFold
+from sklearn.linear_model import LogisticRegression
+
+X, y = load_iris(return_X_y=True)
+for k in [3, 5, 10]:
+    s = cross_val_score(LogisticRegression(max_iter=1000), X, y, cv=KFold(n_splits=k, shuffle=True, random_state=0))
+    print(f"k={k}: {round(s.mean(), 3)} ± {round(s.std(), 3)}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Modelni train ma’lumotida baholash</td><td>Haddan tashqari optimistik natija</td><td>Test yoki cross-validation</td></tr>
+    <tr><td><code>X_train, y_train, X_test, y_test = train_test_split(...)</code></td><td>O‘zgaruvchilar aralashib ketadi (jim xato!)</td><td>Tartib: <code>X_train, X_test, y_train, y_test</code></td></tr>
+    <tr><td>Tartiblangan ma’lumotda <code>KFold</code> shuffle’siz</td><td>Fold’larda bitta sinf, ballar 0 gacha tushadi</td><td><code>shuffle=True</code> yoki <code>StratifiedKFold</code></td></tr>
+    <tr><td>Masshtablash / belgi tanlashni CV’dan oldin butun datasetda</td><td>Data leakage — sun’iy yuqori ball</td><td>Pipeline’ni CV ga bering</td></tr>
+    <tr><td>Test’ga qarab modelni qayta-qayta sozlash</td><td>Test «yeyiladi» — u endi mustaqil emas</td><td>Sozlash validation/CV’da, test — bir marta</td></tr>
+    <tr><td>Vaqt qatorlarini aralashtirib bo‘lish</td><td>Model kelajakdan «o‘rganadi»</td><td><code>TimeSeriesSplit</code></td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-tez data-title="Bug hunt: halol bo‘lmagan baholash" data-desc="Dastur iris’ni stratify bilan 80/20 ga bo‘lib (random_state=0), masshtablash va k-NN ni (n_neighbors=5) faqat train’da o‘qitishi va «Test accuracy: …» (round 3) chiqarishi kerak. 3 ta xato bor.">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+
+X, y = load_iris(return_X_y=True)
+X = StandardScaler().fit_transform(X)
+X_train, y_train, X_test, y_test = train_test_split(X, y, test_size=0.2, random_state=0, stratify=y)
+m = KNeighborsClassifier(n_neighbors=5).fit(X_train, y_train)
+print("Test accuracy:", round(m.score(X_train, y_train), 3))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"Test accuracy: 0.967","nom":"halol test natijasi"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+
+X, y = load_iris(return_X_y=True)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=0, stratify=y)
+sc = StandardScaler().fit(X_train)
+m = KNeighborsClassifier(n_neighbors=5).fit(sc.transform(X_train), y_train)
+print("Test accuracy:", round(m.score(sc.transform(X_test), y_test), 3))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: data leakage’ni qo‘lga tushiring</h3>
+    <p>60 ta «bemor», har birida 2000 ta <b>mutlaqo tasodifiy</b> belgi va tasodifiy sinf (0/1) — ya’ni hech qanday qonuniyat yo‘q, halol model ~50% dan oshmasligi kerak. Ikki xil baholashni yozing: <b>(A) leakage bilan</b> — avval <code>SelectKBest(f_classif, k=20)</code> ni butun datasetda <code>fit_transform</code> qilib, keyin <code>cross_val_score(LogisticRegression(), X20, y, cv=5)</code>; <b>(B) halol</b> — <code>make_pipeline(SelectKBest(f_classif, k=20), LogisticRegression())</code> ni xom X bilan <code>cross_val_score(..., cv=5)</code> ga berish. Uch qatorda: <code>Leakage: …</code>, <code>Halol: …</code> (o‘rtacha, round 3) va <code>Farq: …</code> (A − B, round 3). <span class="xp">+50 XP</span></p>
+    <div class="w-py" data-tez data-title="Leakage detektori" data-rows="16">
+    <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.feature_selection import SelectKBest, f_classif
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import cross_val_score
+from sklearn.pipeline import make_pipeline
+
+rng = np.random.default_rng(0)
+X = rng.normal(size=(60, 2000))     # sof shovqin
+y = rng.integers(0, 2, 60)          # tasodifiy sinflar
+# (A) leakage bilan, (B) halol
+    </script>
+    <script type="application/json" class="testlar">[{"in":"","out":"Leakage: 0.95\nHalol: 0.5\nFarq: 0.45","nom":"shovqinda 95% — aldanish"}]</script>
+    <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.feature_selection import SelectKBest, f_classif
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import cross_val_score
+from sklearn.pipeline import make_pipeline
+
+rng = np.random.default_rng(0)
+X = rng.normal(size=(60, 2000))     # sof shovqin
+y = rng.integers(0, 2, 60)          # tasodifiy sinflar
+X20 = SelectKBest(f_classif, k=20).fit_transform(X, y)
+a = cross_val_score(LogisticRegression(), X20, y, cv=5).mean()
+b = cross_val_score(make_pipeline(SelectKBest(f_classif, k=20), LogisticRegression()), X, y, cv=5).mean()
+print("Leakage:", round(a, 3))
+print("Halol:", round(b, 3))
+print("Farq:", round(a - b, 3))
+    </script></div>
+    <p style="margin-bottom:0"><b>Nega shunday?</b> 2000 ta tasodifiy ustun orasida 60 ta sinf belgisiga <b>tasodifan</b> mos keladiganlari albatta topiladi. (A) da SelectKBest ularni test fold’larini ham ko‘rib tanladi — «javoblar» oldindan sizdi. (B) da tanlash har fold’ning faqat train qismida bo‘ladi va test’da bu tasodifiy moslik ishlamaydi.</p>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Validation to‘plami nima uchun kerak?","o":["Modellar va giperparametrlarni tanlash uchun, test’ni «toza» saqlab","Modelni o‘qitish uchun asosiy ma’lumot","Test to‘plamining nusxasi","Ma’lumotni masshtablash uchun"],"a":0,"e":"Tanlov test’da qilinsa, test mustaqil bo‘lmay qoladi."},
+   {"q":"200 ta namunada 4-fold CV. Har fold’ning test qismida nechta namuna?","o":["50","40","150","4"],"a":0,"e":"200 / 4 = 50; train — 150."},
+   {"q":"Klassifikatsiyada <code>cross_val_score(model, X, y, cv=5)</code> qaysi bo‘lishni ishlatadi?","o":["StratifiedKFold (shuffle’siz)","KFold (shuffle bilan)","ShuffleSplit","LeaveOneOut"],"a":0,"e":"sklearn klassifikator uchun stratifikatsiyalangan fold’larni tanlaydi."},
+   {"q":"CV natijasini hisobotda qanday yozish to‘g‘ri?","o":["o‘rtacha ± standart og‘ish, masalan 0.927 ± 0.051","Eng yaxshi fold balini","Birinchi fold balini","Faqat eng yomon fold balini"],"a":0,"e":"O‘rtacha — kutiladigan sifat, std — uning barqarorligi."},
+   {"q":"StandardScaler’ni CV’dan oldin butun X ga fit qilish nima?","o":["Data leakage","Stratifikatsiya","Regularization","Augmentatsiya"],"a":0,"e":"Test fold’lari statistikasi o‘qitishga sizib kirdi; to‘g‘risi — Pipeline."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Nima uchun modelni o‘qitilgan ma’lumotda baholab bo‘lmaydi?</summary><p>Model train’ni «yodlashi» mumkin; maqsad esa ko‘rilmagan ma’lumotdagi sifat (umumlashtirish qobiliyati).</p></details>
+    <details class="qa"><summary>Train, validation va test to‘plamlarining vazifalari?</summary><p>Train — parametrlarni o‘rganish; validation — model va giperparametr tanlash; test — yakuniy, bir martalik mustaqil baho.</p></details>
+    <details class="qa"><summary>train_test_split’ning asosiy parametrlari va ularning ma’nosi?</summary><p>test_size (ulush yoki son), random_state (takrorlanuvchanlik), shuffle (aralashtirish, sukut bo‘yicha True), stratify (sinf ulushlarini saqlash).</p></details>
+    <details class="qa"><summary>K-fold cross-validation qanday ishlaydi?</summary><p>Ma’lumot k bo‘lakka bo‘linadi; k marta navbat bilan bitta bo‘lak test, qolganlari train; natija — k ta ballning o‘rtachasi va std.</p></details>
+    <details class="qa"><summary>KFold va StratifiedKFold farqi?</summary><p>StratifiedKFold har fold’da sinflar ulushini datasetdagidek saqlaydi; KFold esa faqat ketma-ket (yoki aralashtirib) bo‘ladi.</p></details>
+    <details class="qa"><summary>Hold-out’ga nisbatan cross-validation’ning afzalligi?</summary><p>Har namuna testda qatnashadi, natija bitta tasodifiy bo‘lishga bog‘liq emas, natijaning tarqoqligi (std) ham ma’lum bo‘ladi.</p></details>
+    <details class="qa"><summary>random_state nima uchun kerak?</summary><p>Tasodifiy bo‘lishni takrorlanadigan qiladi — natijalarni boshqa odam ham aynan shunday olishi mumkin.</p></details>
+    <details class="qa"><summary>Data leakage’ga ikkita misol keltiring.</summary><p>Masshtablash yoki belgi tanlashni bo‘lishdan oldin butun datasetda qilish; vaqt qatorida kelajak ma’lumotidan o‘qitish; target’dan hisoblangan belgi.</p></details>
+    <details class="qa"><summary>Pipeline cross-validation’da leakage’ning oldini qanday oladi?</summary><p>cross_val_score har fold’da Pipeline’ni qaytadan fit qiladi — scaler va selector faqat o‘sha fold’ning train qismida o‘rganadi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Cross-validation va hyperparameter optimization»</b> (4 soat). Variantingizdagi dataset bo‘yicha: (1) hold-out’ni 20 xil random_state bilan takrorlab, ballar taqsimotini (min, max, o‘rtacha) yozing; (2) 5-fold va 10-fold CV natijalarini «o‘rtacha ± std» ko‘rinishida solishtiring; (3) modelning bitta giperparametrini (masalan, k-NN dagi <code>n_neighbors</code> yoki daraxtdagi <code>max_depth</code>) 5 ta qiymatda CV bilan sinab, eng yaxshisini tanlang va uni test’da <b>bir marta</b> tekshiring (14-ma’ruza va 19-laboratoriyaga ko‘prik).</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["load_iris + KNeighborsClassifier: n_neighbors = 1, 3, 5, 9, 15.",
+   "load_wine + DecisionTreeClassifier: max_depth = 1, 2, 3, 5, None.",
+   "load_breast_cancer + LogisticRegression (StandardScaler bilan): C = 0.01, 0.1, 1, 10, 100.",
+   "load_digits + KNeighborsClassifier: n_neighbors = 1, 3, 5, 7, 11.",
+   "load_diabetes + Ridge regressiya: alpha = 0.01, 0.1, 1, 10, 100 (scoring=\"r2\").",
+   "load_wine + KNeighborsClassifier (StandardScaler bilan): weights = \"uniform\" va \"distance\", k = 3, 7.",
+   "load_breast_cancer + DecisionTreeClassifier: min_samples_leaf = 1, 2, 5, 10, 20.",
+   "load_iris + DecisionTreeClassifier: max_depth = 1–5; StratifiedKFold va oddiy KFold (shuffle’siz) natijalarini ham solishtiring.",
+   "load_diabetes + KNeighborsRegressor: n_neighbors = 3, 5, 10, 20, 40 (scoring=\"neg_mean_absolute_error\").",
+   "make_classification(n_samples=200, random_state=0) + LogisticRegression: C = 0.001 … 100.",
+   "load_digits + LogisticRegression(max_iter=2000): C = 0.01, 0.1, 1, 10.",
+   "load_wine + RandomForestClassifier(random_state=0): n_estimators = 10, 50, 100, 200."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>20 ta hold-out tajribasi va xulosa (natija qanchalik «sakraydi»)</td><td>1</td></tr>
+    <tr><td>5-fold va 10-fold CV to‘g‘ri bajarilgan, natijalar «o‘rtacha ± std»</td><td>1</td></tr>
+    <tr><td>Giperparametr CV bilan tanlangan, test bir marta ishlatilgan</td><td>2</td></tr>
+    <tr><td>Pipeline ishlatilgan (leakage yo‘q), kod toza</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Halol baho</b>Model ko‘rmagan ma’lumotda tekshiriladi; train’dagi ball — optimistik.</div>
+    <div><b>Uch to‘plam</b>Train — o‘rganish, validation — tanlash, test — bir martalik yakuniy imtihon.</div>
+    <div><b>train_test_split</b>X_train, X_test, y_train, y_test; test_size, random_state, stratify.</div>
+    <div><b>K-fold</b>Har namuna bir marta test; natija — o‘rtacha ± std.</div>
+    <div><b>Stratifikatsiya</b>Sinf ulushlarini saqlaydi; tartiblangan ma’lumotda shuffle shart.</div>
+    <div><b>Bitta bo‘lish — omad</b>wine’da hold-out 0.861 dan 0.972 gacha; CV barqarorroq.</div>
+    <div><b>Data leakage</b>Butun datasetda fit qilingan scaler/selector natijani soxta yaxshilaydi.</div>
+    <div><b>Pipeline + CV</b>Barcha o‘rganish bosqichlari har fold ichida — eng xavfsiz yo‘l.</div>
+  </div>
+</section>

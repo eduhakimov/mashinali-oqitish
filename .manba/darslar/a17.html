@@ -1,0 +1,654 @@
+<!--meta
+{
+  "lead": "Yetkazib berish xizmati shahardagi 12 ta hamkor do‘kon uchun nechta ombor ochishi kerak: 2 tami, 4 tami, 5 tami? K-Means’dan farqli ravishda ierarxik klasterlash bu savolga bitta raqam emas, butun <b>«oila daraxti»</b> — dendrogramma bilan javob beradi: uni istalgan balandlikda kesib, istalgan sondagi guruhni olasiz. Bugun dendrogrammani avval interaktiv «qaychi» bilan kesib ko‘rasiz, keyin birlashtirishlarni qo‘lda va sof Python’da bajarasiz, so‘ng SciPy va scikit-learn bilan haqiqiy tahlil qilasiz.",
+  "goals": [
+    "agglomerativ ierarxik klasterlash algoritmining qadamlarini qo‘lda bajara olasiz",
+    "masofa matritsasini hisoblab, eng yaqin juftlikni topa olasiz",
+    "single, complete, average va ward bog‘lanish (linkage) usullarini farqlay olasiz",
+    "SciPy linkage, fcluster va dendrogram funksiyalari bilan ishlay olasiz",
+    "dendrogrammani kesish balandligi yoki klasterlar soni bo‘yicha kesa olasiz",
+    "sklearn AgglomerativeClustering bilan natijani solishtira olasiz",
+    "kofenetik korrelyatsiya bilan bog‘lanish usulini baholay olasiz"
+  ],
+  "z": "Daraxtni kes — guruhni ol",
+  "pyto": "Dendrogrammada <b>vertikal balandlik</b> muhim, gorizontal tartib emas: barglarning chapdan o‘ngga joylashuvi shunchaki chizish qulayligi uchun. Ikki bargning qanchalik o‘xshashligini ularni birlashtirgan «ko‘prik» balandligidan o‘qing."
+}
+-->
+<div class="hook"><b class="q">Nima uchun biologlar hayvonlarni «tur → urug‘ → oila → turkum» deb tasniflaydi?</b><p>Chunki tabiatdagi o‘xshashlik <b>ierarxik</b>: arslon va yo‘lbars juda o‘xshash, ular mushuk bilan bitta oilada, mushuklar esa itlar bilan bitta turkumda. Ma’lumotlarda ham shunday: bir mahalladagi do‘konlar bir-biriga yaqin, mahallalar tumanlarga, tumanlar shaharga birlashadi. Ierarxik klasterlash aynan shu «ichma-ich» tuzilmani topadi va uni <b>dendrogramma</b> (yunoncha <i>dendron</i> — daraxt) ko‘rinishida chizadi. K-Means’da k ni oldindan aytish kerak edi — bu yerda esa daraxtni bir marta qurib, keyin qaror qilasiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Kartani bosishdan oldin ta’rifni o‘zingiz eslab ko‘ring.</p>
+  <div class="w-flip" data-title="8 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Ierarxik klasterlash (hierarchical clustering)","d":"Obyektlarni ichma-ich joylashgan guruhlar daraxtiga ajratish. Natija — bitta bo‘linish emas, barcha darajadagi bo‘linishlar ketma-ketligi."},
+   {"t":"Agglomerativ usul (bottom-up)","d":"Har bir obyekt alohida klasterdan boshlanadi; har qadamda eng yaqin ikki klaster birlashtiriladi, oxirida bitta klaster qoladi. Amalda eng ko‘p ishlatiladi."},
+   {"t":"Divisiv usul (top-down)","d":"Teskari yo‘nalish: hamma obyekt bitta klasterda, har qadamda klaster ikkiga bo‘linadi. Hisoblash jihatdan qimmatroq."},
+   {"t":"Dendrogramma","d":"Birlashtirishlar daraxti: barglar — obyektlar, har bir «ko‘prik» — birlashtirish, ko‘prik balandligi — birlashtirish masofasi."},
+   {"t":"Bog‘lanish usuli (linkage)","d":"Ikki klaster orasidagi masofani qanday o‘lchash qoidasi: single (eng yaqin juftlik), complete (eng uzoq juftlik), average (o‘rtacha), ward (inertsiya o‘sishi)."},
+   {"t":"Masofa matritsasi","d":"n × n jadval: i-qator, j-ustunda i va j obyektlar orasidagi masofa. Simmetrik, diagonali nol."},
+   {"t":"Kesish balandligi (cut height)","d":"Dendrogrammani kesadigan gorizontal chiziq. Undan pastda qolgan har bir tarmoq — bitta klaster."},
+   {"t":"Kofenetik korrelyatsiya","d":"Dendrogrammadagi «ko‘prik» masofalari asl masofalarga qanchalik mos ekanini ko‘rsatuvchi korrelyatsiya (1 ga yaqin — yaxshi)."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish maqsadi va jihozlar" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishining maqsadi va jihozlari</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">:ik-maqsad: Ish maqsadi</h4><p>Agglomerativ ierarxik klasterlashni qo‘lda va dasturiy jihatdan o‘zlashtirish; bog‘lanish usullarini taqqoslash; dendrogrammani qurish, o‘qish va kesish; yetkazib berish xizmati uchun omborlar sonini asoslash.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-asbob: Jihozlar va dasturlar</h4><ul class="clean">
+      <li>Brauzer Python’i (Pyodide): numpy, scipy (<code>scipy.cluster.hierarchy</code>), scikit-learn.</li>
+      <li>Ixtiyoriy: kompyuterdagi Jupyter Notebook va matplotlib — dendrogrammani rasm sifatida chizish uchun.</li>
+      <li>Ma’lumotlar: 12 ta do‘konning shartli koordinatalari (km) — A … L.</li>
+    </ul></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Interaktiv dendrogrammada to‘rtta bog‘lanish usulini sinab, kesish chizig‘ini suring.</li>
+    <li>5 ta nuqta uchun masofa matritsasini va single-linkage birlashtirishlarini daftarda qo‘lda bajaring.</li>
+    <li>1–4-topshiriqlar: masofa matritsasi, eng yaqin juftlik, bog‘lanish masofalari va to‘liq algoritm — sof Python’da.</li>
+    <li>5–8-topshiriqlar: SciPy va scikit-learn bilan ierarxik klasterlash, kesish va baholash.</li>
+    <li>Boss: dendrogrammani «eng katta sakrash» qoidasi bilan avtomatik kesish.</li>
+    <li>Hisobotni tayyorlab, Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Qo‘lda bajarilgan masofa matritsasi va birlashtirishlar ketma-ketligi (rasm)</li>
+    <li data-pts="2">1–4-topshiriqlar — barcha testlar o‘tgani ko‘rinadigan skrinshot</li>
+    <li data-pts="2">5–8-topshiriqlar natijalari: to‘rt bog‘lanish usuli taqqoslangan jadval</li>
+    <li data-pts="2">Boss: tanlangan klasterlar soni va uning asoslanishi</li>
+    <li data-pts="1">Xulosa: K-Means va ierarxik klasterlash qaysi holatda qulay (3–5 gap)</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <pre class="code"><span class="code-cap">Agglomerativ klasterlash — psevdokod</span>Kirish: n ta obyekt, masofa funksiyasi d, bog‘lanish usuli
+1. Har bir obyekt — alohida klaster: C = {{x₁}, {x₂}, …, {xₙ}}
+2. Klasterlar orasidagi masofa matritsasini hisoblash
+3. TAKRORLASH (n − 1 marta):
+     eng yaqin ikki klaster A va B ni topish
+     ularni bitta klasterga birlashtirish: A ∪ B   (dendrogrammaga ko‘prik, balandligi = D(A, B))
+     yangi klasterdan qolganlarigacha masofalarni qayta hisoblash
+4. Bitta klaster qolganda to‘xtash → dendrogramma tayyor</pre>
+  <div class="table-wrap"><div class="cap">17.1-jadval. Bog‘lanish (linkage) usullari</div>
+  <table><thead><tr><th>Usul</th><th>D(A, B) =</th><th>Xususiyati</th></tr></thead><tbody>
+    <tr><td><b>single</b></td><td>min d(a, b) — eng yaqin juftlik</td><td>Cho‘ziq, egri klasterlarni topadi, lekin «zanjir effekti»ga moyil</td></tr>
+    <tr><td><b>complete</b></td><td>max d(a, b) — eng uzoq juftlik</td><td>Ixcham, diametri kichik klasterlar; outlier’ga sezgir</td></tr>
+    <tr><td><b>average</b></td><td>o‘rtacha d(a, b) — barcha juftliklar bo‘yicha</td><td>single va complete orasidagi murosaga keluvchi usul</td></tr>
+    <tr><td><b>ward</b></td><td>birlashtirishda klasterlar ichidagi kvadratlar yig‘indisi qanchaga oshishi</td><td>K-Means’ga o‘xshash, teng o‘lchamli sharsimon klasterlar; faqat Evklid masofasi</td></tr>
+  </tbody></table></div>
+  <div class="table-wrap"><div class="cap">17.2-jadval. K-Means va ierarxik klasterlash</div>
+  <table><thead><tr><th>Mezon</th><th>K-Means</th><th>Agglomerativ ierarxik</th></tr></thead><tbody>
+    <tr><td>k ni oldindan berish</td><td>Shart</td><td>Shart emas — daraxtni keyin kesasiz</td></tr>
+    <tr><td>Natija</td><td>Bitta bo‘linish</td><td>Barcha darajalar (dendrogramma)</td></tr>
+    <tr><td>Takrorlanuvchanlik</td><td>Boshlang‘ich markazlarga bog‘liq</td><td>Deterministik (bir xil ma’lumot — bir xil daraxt)</td></tr>
+    <tr><td>Hisoblash narxi</td><td>Taxminan O(n·k·d) har iteratsiyada — katta n uchun qulay</td><td>Odatda O(n²) xotira va O(n²)…O(n³) vaqt — o‘nlab ming obyektgacha</td></tr>
+    <tr><td>Yangi obyekt uchun predict()</td><td>Bor</td><td>Yo‘q (daraxtni qayta qurish kerak)</td></tr>
+  </tbody></table></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"Agglomerativ klasterlashda n ta obyekt uchun aynan n − 1 ta birlashtirish bajariladi.","a":true,"e":"Har birlashtirish klasterlar sonini bittaga kamaytiradi: n dan 1 gacha — n − 1 qadam."},
+   {"s":"Dendrogrammada ikki barg yonma-yon chizilgan bo‘lsa, ular albatta eng o‘xshash juftlik.","a":false,"e":"Gorizontal tartib faqat chizish uchun. O‘xshashlikni ularni birlashtirgan ko‘prik balandligi ko‘rsatadi."},
+   {"s":"Bir xil ma’lumot va bir xil linkage bilan ierarxik klasterlash har safar bir xil daraxt beradi.","a":true,"e":"Tasodifiy boshlang‘ich holat yo‘q — algoritm deterministik (teng masofalar bo‘lsa tartib qoidasi hal qiladi)."},
+   {"s":"Ward usulini istalgan masofa (masalan, Manhattan) bilan ishlatish mumkin.","a":false,"e":"Ward kvadratlar yig‘indisiga asoslangan, shuning uchun faqat Evklid masofasi bilan to‘g‘ri ishlaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ierarxik klasterlash" data-sub="17.1-mavzu">
+  <h2>Hierarchical clustering va dendrogramma qurish</h2>
+  <p class="lead-p">To‘rtta namunaviy topshiriq: (1) interaktiv dendrogramma va «qaychi»; (2) masofa matritsasi va birlashtirishlar — qo‘lda va Python’da; (3) SciPy: linkage, fcluster, dendrogram; (4) bog‘lanish usullarini taqqoslash va sklearn AgglomerativeClustering.</p>
+
+  <h3>Namunaviy topshiriq 1. Interaktiv dendrogramma: kesish chizig‘ini suring</h3>
+  <p><b>Shart:</b> chapda — shahar xaritasidagi 12 ta do‘kon (A … L, koordinatalar km da), o‘ngda — ularning dendrogrammasi. Bog‘lanish usulini tanlang va <b>kesish balandligi</b> slayderini suring: chiziqdan pastda qolgan har bir tarmoq bitta klaster (bitta ombor hududi) bo‘ladi va xaritada o‘z rangiga bo‘yaladi. «Zanjir» to‘plamida single va ward usullari qanday farq qilishini ko‘ring.</p>
+  <div class="card" id="a17-dg">
+    <style>
+      #a17-dg .a17-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:10px;margin-top:8px}
+      @media (max-width:720px){#a17-dg .a17-g{grid-template-columns:1fr}}
+      #a17-dg canvas{width:100%;height:auto;display:block;border-radius:12px;background:var(--code-bg)}
+      #a17-dg .a17-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+      #a17-dg select{background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:8px;padding:5px 8px}
+      #a17-dg input[type=range]{flex:1;min-width:160px;accent-color:var(--accent)}
+      #a17-dg .a17-v{font:700 1.15rem var(--f-mono);color:var(--accent);min-width:4.5em}
+      #a17-dg .a17-st{margin-top:8px;padding:9px 12px;border-radius:10px;background:var(--surface-2);font-family:var(--f-mono);font-size:.86rem;white-space:pre-wrap}
+    </style>
+    <h4 style="margin-top:0">:ik-daraxt: Dendrogramma «qaychisi»</h4>
+    <div class="a17-row">
+      <select class="a17-ds" aria-label="Ma’lumot to‘plami"><option value="d">Do‘konlar (12 ta)</option><option value="z">Zanjir + 2 guruh</option></select>
+      <select class="a17-lk" aria-label="Bog‘lanish usuli"><option value="ward">ward</option><option value="single">single</option><option value="complete">complete</option><option value="average">average</option></select>
+      <button class="btn sm a17-k2" type="button">2 klaster</button><button class="btn sm a17-k3" type="button">3</button><button class="btn sm a17-k5" type="button">5</button>
+    </div>
+    <div class="a17-row"><span>kesish balandligi:</span><input class="a17-h" type="range" min="0" max="1000" value="500" aria-label="Kesish balandligi"><span class="a17-v"></span></div>
+    <div class="a17-g"><canvas class="a17-map" width="340" height="320" aria-label="Do‘konlar xaritasi"></canvas><canvas class="a17-tr" width="440" height="320" aria-label="Dendrogramma"></canvas></div>
+    <div class="a17-st" aria-live="polite"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a17-dg'); if(!w) return;
+    var DS={ d:[[1.0,1.0],[1.4,1.3],[1.1,2.2],[3.0,1.2],[3.3,1.8],[7.0,6.0],[7.4,6.5],[6.6,6.8],[9.0,8.5],[9.5,8.0],[2.0,8.0],[2.6,8.6]],
+             z:[[0.5,1.0],[1.6,1.2],[2.7,1.0],[3.8,1.2],[4.9,1.0],[6.0,1.2],[7.1,1.0],[8.2,1.2],[9.3,1.0],[3.0,6.0],[3.5,6.6],[2.6,6.5],[6.0,6.2],[6.5,6.8],[6.9,6.1]] };
+    var COL=['#E879F9','#38BDF8','#34D399','#FBBF24','#FB7185','#A78BFA','#5EEAD4','#F97316','#93C5FD','#FDE68A','#C4B5FD','#86EFAC','#FCA5A5','#67E8F9'];
+    var P=[], M=[], N=0, order=[], H=0;
+    function $(s){ return w.querySelector(s); }
+    function ed(a,b){ return Math.sqrt((a[0]-b[0])*(a[0]-b[0])+(a[1]-b[1])*(a[1]-b[1])); }
+    function build(){
+      P=DS[$('.a17-ds').value]; N=P.length; var lk=$('.a17-lk').value, i, j;
+      var cl={}, D={}, act=[]; for(i=0;i<N;i++){ cl[i]={id:i,n:1,m:[i],h:0}; act.push(i); }
+      function key(a,b){ return a<b?a+'_'+b:b+'_'+a; }
+      for(i=0;i<N;i++) for(j=i+1;j<N;j++) D[key(i,j)]=ed(P[i],P[j]);
+      M=[]; var nid=N;
+      while(act.length>1){ var bi=-1,bj=-1,bd=Infinity;
+        for(i=0;i<act.length;i++) for(j=i+1;j<act.length;j++){ var d=D[key(act[i],act[j])]; if(d<bd-1e-12){bd=d;bi=act[i];bj=act[j];} }
+        var A=cl[bi], B=cl[bj], C={id:nid,n:A.n+B.n,m:A.m.concat(B.m),h:bd,l:bi,r:bj}; cl[nid]=C;
+        act=act.filter(function(x){return x!==bi&&x!==bj;});
+        act.forEach(function(k){ var da=D[key(k,bi)], db=D[key(k,bj)], nk=cl[k].n, v;
+          if(lk==='single') v=Math.min(da,db); else if(lk==='complete') v=Math.max(da,db);
+          else if(lk==='average') v=(A.n*da+B.n*db)/(A.n+B.n);
+          else v=Math.sqrt(((A.n+nk)*da*da+(B.n+nk)*db*db-nk*bd*bd)/(A.n+B.n+nk));
+          D[key(k,nid)]=v; });
+        act.push(nid); M.push(C); nid++; }
+      H=M[M.length-1].h; order=[]; (function rec(id){ var c=cl[id]; if(id<N){ order.push(id); return; } rec(c.l); rec(c.r); })(nid-1);
+      w._cl=cl; w._root=nid-1; }
+    function cut(h){ var lab=new Array(N).fill(-1), k=0, cl=w._cl;
+      (function rec(id){ var c=cl[id]; if(id<N||c.h<=h){ (id<N?[id]:c.m).forEach(function(x){lab[x]=k;}); k++; return; } rec(c.l); rec(c.r); })(w._root);
+      var rm=[], q=0; order.forEach(function(x){ if(rm[lab[x]]===undefined) rm[lab[x]]=q++; }); return {lab:lab.map(function(l){return rm[l];}), k:k}; }
+    function hcur(){ return +$('.a17-h').value/1000*H*1.05; }
+    function draw(){
+      var h=hcur(), c=cut(h), L='ABCDEFGHIJKLMNO';
+      var mc=$('.a17-map'), mx=mc.getContext('2d'), Wm=340, Hm=320; mx.clearRect(0,0,Wm,Hm);
+      mx.strokeStyle='rgba(255,255,255,.08)'; for(var g=0;g<=10;g+=2){ var gx=20+g/10*300, gy=Hm-20-g/10*280; mx.beginPath(); mx.moveTo(gx,Hm-20); mx.lineTo(gx,20); mx.stroke(); mx.beginPath(); mx.moveTo(20,gy); mx.lineTo(320,gy); mx.stroke(); }
+      mx.font='bold 12px JetBrains Mono, monospace';
+      P.forEach(function(p,i){ var x=20+p[0]/10*300, y=Hm-20-p[1]/10*280; mx.fillStyle=COL[c.lab[i]%COL.length]; mx.beginPath(); mx.arc(x,y,7,0,7); mx.fill(); mx.fillStyle='#F1EEFF'; mx.fillText(L[i],x+9,y-7); });
+      var tc=$('.a17-tr'), tx=tc.getContext('2d'), Wt=440, Ht=320, T=24, B=Ht-26; tx.clearRect(0,0,Wt,Ht);
+      function yy(v){ return B-v/(H*1.05)*(B-T); } var xs={}, ys={};
+      order.forEach(function(id,q){ xs[id]=40+q*(Wt-60)/(N-1); ys[id]=B; });
+      tx.font='bold 12px JetBrains Mono, monospace'; order.forEach(function(id){ tx.fillStyle=COL[c.lab[id]%COL.length]; tx.fillText(L[id],xs[id]-4,B+16); });
+      tx.font='10px JetBrains Mono, monospace'; tx.fillStyle='#8580B0'; tx.strokeStyle='rgba(255,255,255,.08)';
+      for(g=0;g<=4;g++){ var v=H*1.05*g/4; tx.beginPath(); tx.moveTo(30,yy(v)); tx.lineTo(Wt-8,yy(v)); tx.stroke(); tx.fillText(v.toFixed(1),2,yy(v)+3); }
+      M.forEach(function(m){ var a=m.l, b=m.r; xs[m.id]=(xs[a]+xs[b])/2; ys[m.id]=yy(m.h);
+        var col=(m.h<=h)?COL[c.lab[m.m[0]]%COL.length]:'#BDB6E2'; tx.strokeStyle=col; tx.lineWidth=2;
+        tx.beginPath(); tx.moveTo(xs[a],ys[a]); tx.lineTo(xs[a],ys[m.id]); tx.lineTo(xs[b],ys[m.id]); tx.lineTo(xs[b],ys[b]); tx.stroke(); });
+      tx.lineWidth=1.5; tx.setLineDash([6,4]); tx.strokeStyle='#FBBF24'; tx.beginPath(); tx.moveTo(30,yy(h)); tx.lineTo(Wt-8,yy(h)); tx.stroke(); tx.setLineDash([]);
+      $('.a17-v').textContent=h.toFixed(2);
+      var gr=[]; for(var q=0;q<c.k;q++) gr.push(''); c.lab.forEach(function(l,i){ gr[l]+=L[i]; });
+      var hs=M.map(function(m){return m.h;}), gap=0, gi=0; for(q=0;q+1<hs.length;q++){ if(hs[q+1]-hs[q]>gap){gap=hs[q+1]-hs[q];gi=q;} }
+      $('.a17-st').textContent='Klasterlar soni: '+c.k+'   →   '+gr.join(' | ')+'\nBirlashtirish balandliklari: '+hs.map(function(v){return v.toFixed(2);}).join(', ')+'\nEng katta sakrash: '+hs[gi].toFixed(2)+' → '+hs[gi+1].toFixed(2)+' (shu oraliqda kesilsa — '+(N-gi-1)+' ta klaster)';
+    }
+    function setK(k){ var hs=M.map(function(m){return m.h;}); var i=N-k-1, lo=i>=0?hs[i]:0, hi=hs[N-k]; $('.a17-h').value=Math.round((lo+hi)/2/(H*1.05)*1000); draw(); }
+    $('.a17-h').addEventListener('input',draw);
+    $('.a17-ds').addEventListener('change',function(){ build(); setK(3); });
+    $('.a17-lk').addEventListener('change',function(){ build(); draw(); });
+    $('.a17-k2').addEventListener('click',function(){ setK(2); }); $('.a17-k3').addEventListener('click',function(){ setK(3); }); $('.a17-k5').addEventListener('click',function(){ setK(5); });
+    build(); setK(5);
+  })();
+  </script>
+  <div class="callout note"><span class="ct">Kuzating</span><p>(1) «Do‘konlar» to‘plamida ward bilan 5 ta klaster: ABC, DE, FGH, IJ, KL — beshta «mahalla». Kesishni yuqoriga sursangiz, avval ABC va DE (3.07 balandlikda), keyin FGH va IJ (4.48 da) birlashadi — mahallalar tumanlarga aylanadi. (2) «Zanjir» to‘plamida <b>single</b> usuli zanjirdagi nuqtalarni ketma-ket bog‘laydi: chiziq bitta uzun klasterga aylanadi (zanjir effekti). <b>ward</b> (3 ta klaster) esa zanjirni ikkiga bo‘lib, ikki kichik guruhni bitta klasterga qo‘shadi — chunki uzun zanjirning kvadratlar yig‘indisi juda katta. Qaysi biri «to‘g‘ri» — masalaga bog‘liq: yo‘l bo‘ylab joylashgan do‘konlar uchun zanjir tabiiy guruh bo‘lishi ham mumkin.</p></div>
+
+  <h3>Namunaviy topshiriq 2. Masofa matritsasi va birlashtirishlar qo‘lda</h3>
+  <p><b>Shart:</b> 5 ta do‘kon: A(1, 1), B(1.4, 1.3), C(1.1, 2.2), D(3, 1.2), E(3.3, 1.8). Single-linkage bilan birlashtirishlarni bajaring.</p>
+  <ol class="steps">
+    <li><div class="st-title">Masofa matritsasi</div><p>d(A,B) = √(0.16 + 0.09) = <b>0.50</b>; d(A,C) = √(0.01 + 1.44) = 1.20; d(D,E) = √(0.09 + 0.36) = <b>0.67</b>; d(B,C) = √(0.09 + 0.81) = 0.95; d(B,D) = √(2.56 + 0.01) = 1.60; qolganlari bundan katta.</p></li>
+    <li><div class="st-title">1-birlashtirish</div><p>Eng kichik masofa — d(A,B) = 0.50 → {A,B}. Single-linkage’da yangi klastergacha masofa = eng yaqin a’zogacha: d({A,B}, C) = min(1.20, 0.95) = 0.95.</p></li>
+    <li><div class="st-title">2- va 3-birlashtirish</div><p>Endi eng kichigi d(D,E) = 0.67 → {D,E}. Keyin d({A,B}, C) = 0.95 → {A,B,C}.</p></li>
+    <li><div class="st-title">4-birlashtirish</div><p>Ikki klaster qoldi: {A,B,C} va {D,E}. Single masofa = min d = d(B,D) = 1.60. Dendrogramma balandliklari: 0.50, 0.67, 0.95, 1.60. Kesish 1.0 da bo‘lsa — 2 ta klaster.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 2: single-linkage qadamma-qadam" data-desc="Kodni ishga tushiring va birlashtirishlarni daftardagi hisobingiz bilan solishtiring. linkage o‘zgaruvchisini «complete» ga almashtirib ham ko‘ring.">
+  <script type="text/plain" class="kod">
+import math
+nom = "ABCDE"
+P = [(1, 1), (1.4, 1.3), (1.1, 2.2), (3, 1.2), (3.3, 1.8)]
+linkage = "single"
+
+def d(i, j):
+    return math.dist(P[i], P[j])
+
+def D(A, B):                         # klasterlar orasidagi masofa
+    m = [d(a, b) for a in A for b in B]
+    return min(m) if linkage == "single" else max(m)
+
+C = [[i] for i in range(len(P))]
+while len(C) > 1:
+    best = None
+    for i in range(len(C)):
+        for j in range(i + 1, len(C)):
+            dd = D(C[i], C[j])
+            if best is None or dd < best[0]:
+                best = (dd, i, j)
+    dd, i, j = best
+    a = "".join(nom[x] for x in C[i]); b = "".join(nom[x] for x in C[j])
+    print(f"{a} + {b}  balandlik = {dd:.2f}")
+    C[i] = sorted(C[i] + C[j])
+    del C[j]
+  </script></div>
+
+  <h3>Namunaviy topshiriq 3. SciPy: linkage, fcluster, dendrogram</h3>
+  <ol class="steps">
+    <li><div class="st-title">linkage</div><p><code>Z = linkage(X, method="ward")</code> — (n−1)×4 o‘lchamli matritsa. Har qator — bitta birlashtirish: <code>[klaster1, klaster2, balandlik, a’zolar_soni]</code>. n dan katta raqamli klaster — avval yaratilgan klaster (n + qator_raqami).</p></li>
+    <li><div class="st-title">fcluster</div><p><code>fcluster(Z, t=3, criterion="distance")</code> — 3 balandlikda kesish; <code>fcluster(Z, t=4, criterion="maxclust")</code> — ko‘pi bilan 4 ta klaster. Yorliqlar 1 dan boshlanadi.</p></li>
+    <li><div class="st-title">dendrogram</div><p><code>dendrogram(Z, labels=nomlar)</code> matplotlib bilan rasm chizadi. <code>no_plot=True</code> bersangiz, rasm chizilmaydi, lekin barglar tartibi (<code>"ivl"</code>) qaytadi — uni shu sahifada chop etamiz.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 3: SciPy bilan ierarxik klasterlash" data-desc="Birinchi ishga tushirishda numpy va scipy yuklanadi." data-rows="14">
+  <script type="text/plain" class="kod">
+import numpy as np
+from scipy.cluster.hierarchy import linkage, fcluster, dendrogram
+
+nom = list("ABCDEFGHIJKL")
+X = np.array([[1.0, 1.0], [1.4, 1.3], [1.1, 2.2], [3.0, 1.2], [3.3, 1.8],
+              [7.0, 6.0], [7.4, 6.5], [6.6, 6.8], [9.0, 8.5], [9.5, 8.0],
+              [2.0, 8.0], [2.6, 8.6]])
+
+Z = linkage(X, method="ward")
+print("Z matritsasi (1-3 qator):")
+print(np.round(Z[:3], 2))
+print("Balandliklar:", np.round(Z[:, 2], 2))
+
+lab = fcluster(Z, t=4, criterion="maxclust")
+print("4 ta klaster:", lab)
+for k in sorted(set(lab)):
+    print(k, "".join(n for n, l in zip(nom, lab) if l == k))
+
+d = dendrogram(Z, labels=nom, no_plot=True)
+print("Barglar tartibi:", " ".join(d["ivl"]))
+  </script></div>
+  <div class="callout tip"><span class="ct">Kompyuterda chizish</span><p>Jupyter’da <code>import matplotlib.pyplot as plt</code>, so‘ng <code>dendrogram(Z, labels=nom, color_threshold=4)</code> va <code>plt.axhline(4, ls="--")</code> — kesish chizig‘i bilan rangli dendrogramma hosil bo‘ladi. Hisobotga shu rasmni qo‘shing.</p></div>
+
+  <h3>Namunaviy topshiriq 4. Bog‘lanish usullari va AgglomerativeClustering</h3>
+  <p>scikit-learn’dagi <code>AgglomerativeClustering(n_clusters=k, linkage="ward")</code> xuddi shu algoritmni bajaradi, lekin daraxt o‘rniga darhol yorliqlarni qaytaradi (<code>fit_predict</code>). <code>distance_threshold</code> parametri bilan k o‘rniga kesish balandligini berish ham mumkin (u holda <code>n_clusters=None</code>). Kofenetik korrelyatsiya esa daraxt asl masofalarni qanchalik yaxshi saqlaganini ko‘rsatadi.</p>
+  <div class="w-py" data-title="Namuna 4: to‘rt usulni taqqoslash" data-rows="14">
+  <script type="text/plain" class="kod">
+import numpy as np
+from scipy.cluster.hierarchy import linkage, cophenet, fcluster
+from scipy.spatial.distance import pdist
+from sklearn.cluster import AgglomerativeClustering
+
+nom = list("ABCDEFGHIJKL")
+X = np.array([[1.0, 1.0], [1.4, 1.3], [1.1, 2.2], [3.0, 1.2], [3.3, 1.8],
+              [7.0, 6.0], [7.4, 6.5], [6.6, 6.8], [9.0, 8.5], [9.5, 8.0],
+              [2.0, 8.0], [2.6, 8.6]])
+asl = pdist(X)                      # asl juft masofalar (66 ta)
+for m in ["single", "complete", "average", "ward"]:
+    Z = linkage(X, method=m)
+    c, _ = cophenet(Z, asl)
+    print(f"{m:9s} kofenetik = {c:.3f}  eng yuqori ko‘prik = {Z[-1, 2]:.2f}")
+
+lab = AgglomerativeClustering(n_clusters=3, linkage="ward").fit_predict(X)
+print("sklearn, 3 klaster:", lab)
+  </script></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Z matritsasi o‘lchami","task":"<p>12 ta do‘kon uchun <code>Z = linkage(X, \"ward\")</code> bajarildi.</p>","predict":{"q":"Z.shape nimaga teng?","o":["(12, 4)","(11, 4)","(12, 12)","(66,)"],"a":1},"result":"<code>(11, 4)</code>","why":"n ta obyekt uchun n − 1 ta birlashtirish, har biri 4 ta son: ikki klaster raqami, balandlik, a’zolar soni.","more":"<code>pdist(X)</code> esa n(n−1)/2 = 66 ta juft masofani qaytaradi."},
+   {"t":"Balandliklar tartibi","task":"<p>single, complete, average yoki ward — qaysi usulni olmang, <code>Z[:, 2]</code> ustunini ko‘rib chiqing.</p>","predict":{"q":"Bu ustun qanday tartibda bo‘ladi?","o":["O‘smaydigan (kamayuvchi)","Kamaymaydigan (o‘suvchi)","Tasodifiy","Har doim teng"],"a":1},"result":"Kamaymaydigan tartib (monoton).","why":"Bu to‘rt usulda keyingi birlashtirish hech qachon oldingisidan past bo‘lmaydi — shuning uchun dendrogramma «chalkashmaydi».","more":"Centroid va median usullarida bu xossa buzilishi mumkin (inversiyalar)."},
+   {"t":"fcluster yorliqlari","task":"<p><code>fcluster(Z, t=3, criterion=\"maxclust\")</code> natijasini chop etdingiz.</p>","predict":{"q":"Yorliqlar qaysi sondan boshlanadi?","o":["0","1","−1","Har safar har xil"],"a":1},"result":"1, 2, 3","why":"SciPy’da klaster raqamlari 1 dan boshlanadi; sklearn’da esa 0 dan. Ikkalasini solishtirganda buni unutmang.","more":"Raqamlar shunchaki nom — bo‘linish bir xil bo‘lsa, raqamlar boshqacha bo‘lishi mumkin."},
+   {"t":"Zanjir effekti","task":"<p>Bir chiziq bo‘ylab har 1.1 km da joylashgan 9 ta do‘kon va ulardan uzoqdagi ikki kichik guruh. <code>linkage(X, \"single\")</code> bilan 3 ta klaster olindi.</p>","predict":{"q":"Chiziqdagi 9 ta do‘kon qanday ajraladi?","o":["Hammasi bitta klasterga tushadi","4 tadan ikkiga bo‘linadi","Har biri alohida klaster","Ikki guruhga aralashib ketadi"],"a":0},"result":"Bitta uzun klaster.","why":"Single-linkage faqat eng yaqin juftlikka qaraydi: qo‘shnilar orasidagi kichik masofa zanjirni ketma-ket bog‘laydi.","more":"Vidjetdagi «Zanjir + 2 guruh» to‘plamida buni ko‘ring va ward bilan solishtiring."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">1–4 — sof Python (<code>math.dist</code> ishlatish mumkin), 5–8 — SciPy va scikit-learn. Nuqtalar <code>x,y</code> ko‘rinishida bo‘sh joy bilan beriladi. Teng masofalarda <b>indekslari kichik</b> juftlik tanlanadi.</p>
+
+  <div class="w-py" data-title="1. Masofa matritsasi" data-desc="Bitta qatorda nuqtalar kiritiladi. Evklid masofa matritsasini chiqaring: har qatorda sonlar f&quot;{d:.2f}&quot; formatida, bo‘sh joy bilan." data-stdin="1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8">
+  <script type="text/plain" class="kod">
+import math
+P = [tuple(map(float, p.split(","))) for p in input().split()]
+  </script>
+  <script type="application/json" class="testlar">[{"in": "1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8", "out": "0.00 0.50 1.20 2.01 2.44\n0.50 0.00 0.95 1.60 1.96\n1.20 0.95 0.00 2.15 2.24\n2.01 1.60 2.15 0.00 0.67\n2.44 1.96 2.24 0.67 0.00", "nom": "5 ta do‘kon"}, {"in": "0,0 3,4 6,8", "out": "0.00 5.00 10.00\n5.00 0.00 5.00\n10.00 5.00 0.00", "nom": "bir chiziqda"}]</script>
+  <script type="text/plain" class="yechim">
+import math
+P = [tuple(map(float, p.split(","))) for p in input().split()]
+for p in P:
+    print(" ".join(f"{math.dist(p, q):.2f}" for q in P))
+  </script></div>
+
+  <div class="w-py" data-title="2. Eng yaqin juftlik" data-desc="Nuqtalar kiritiladi. Eng yaqin ikki nuqtaning indekslarini (i &lt; j) va masofani «i j: d» ko‘rinishida chiqaring (d — 2 xona). Teng bo‘lsa, birinchi uchragan juftlik (i, so‘ng j bo‘yicha)." data-stdin="1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8">
+  <script type="text/plain" class="kod">
+import math
+P = [tuple(map(float, p.split(","))) for p in input().split()]
+  </script>
+  <script type="application/json" class="testlar">[{"in": "1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8", "out": "0 1: 0.50"}, {"in": "0,0 5,5 5,6 0,1", "out": "0 3: 1.00", "nom": "teng masofa"}, {"in": "7,6 7.4,6.5 6.6,6.8 9,8.5 9.5,8", "out": "0 1: 0.64"}]</script>
+  <script type="text/plain" class="yechim">
+import math
+P = [tuple(map(float, p.split(","))) for p in input().split()]
+best = None
+for i in range(len(P)):
+    for j in range(i + 1, len(P)):
+        d = math.dist(P[i], P[j])
+        if best is None or d < best[0]:
+            best = (d, i, j)
+print(f"{best[1]} {best[2]}: {best[0]:.2f}")
+  </script></div>
+
+  <div class="w-py" data-title="3. Klasterlar orasidagi masofa" data-desc="1-qatorda nuqtalar, 2-qatorda 1-klaster indekslari, 3-qatorda 2-klaster indekslari. Uch qatorda chiqaring: «single: …», «complete: …», «average: …» (2 xona)." data-stdin="1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8\n0 1 2\n3 4">
+  <script type="text/plain" class="kod">
+import math
+P = [tuple(map(float, p.split(","))) for p in input().split()]
+A = list(map(int, input().split()))
+B = list(map(int, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in": "1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8\n0 1 2\n3 4", "out": "single: 1.60\ncomplete: 2.44\naverage: 2.07", "nom": "{A,B,C} va {D,E}"}, {"in": "0,0 0,2 10,0\n0 1\n2", "out": "single: 10.00\ncomplete: 10.20\naverage: 10.10"}]</script>
+  <script type="text/plain" class="yechim">
+import math
+P = [tuple(map(float, p.split(","))) for p in input().split()]
+A = list(map(int, input().split()))
+B = list(map(int, input().split()))
+m = [math.dist(P[a], P[b]) for a in A for b in B]
+print(f"single: {min(m):.2f}")
+print(f"complete: {max(m):.2f}")
+print(f"average: {sum(m) / len(m):.2f}")
+  </script></div>
+
+  <div class="w-py" data-title="4. Agglomerativ algoritm noldan" data-desc="1-qatorda nuqtalar, 2-qatorda bog‘lanish (single yoki complete), 3-qatorda k. Klasterlar soni k ga tushguncha eng yaqin ikki klasterni birlashtiring (teng bo‘lsa — ro‘yxatdagi birinchi juftlik; birlashgan klaster kichik indeksli o‘rinda qoladi, a’zolari saralanadi). Har birlashtirishda «[a’zolar] + [a’zolar] = d» (d — 2 xona), oxirida «Natija:» va har klaster alohida qatorda." data-stdin="1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8\nsingle\n2" data-rows="16">
+  <script type="text/plain" class="kod">
+import math
+P = [tuple(map(float, p.split(","))) for p in input().split()]
+usul = input().strip()
+k = int(input())
+C = [[i] for i in range(len(P))]
+  </script>
+  <script type="application/json" class="testlar">[{"in": "1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8\nsingle\n2", "out": "[0] + [1] = 0.50\n[3] + [4] = 0.67\n[0, 1] + [2] = 0.95\nNatija:\n[0, 1, 2]\n[3, 4]", "nom": "5 nuqta, single, k = 2"}, {"in": "1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8\ncomplete\n1", "out": "[0] + [1] = 0.50\n[3] + [4] = 0.67\n[0, 1] + [2] = 1.20\n[0, 1, 2] + [3, 4] = 2.44\nNatija:\n[0, 1, 2, 3, 4]", "nom": "complete, k = 1"}, {"in": "0,0 1,0 2,0 3,0 10,0 11,0\nsingle\n2", "out": "[0] + [1] = 1.00\n[0, 1] + [2] = 1.00\n[0, 1, 2] + [3] = 1.00\n[4] + [5] = 1.00\nNatija:\n[0, 1, 2, 3]\n[4, 5]", "nom": "chiziq"}]</script>
+  <script type="text/plain" class="yechim">
+import math
+P = [tuple(map(float, p.split(","))) for p in input().split()]
+usul = input().strip()
+k = int(input())
+C = [[i] for i in range(len(P))]
+
+def D(A, B):
+    m = [math.dist(P[a], P[b]) for a in A for b in B]
+    return min(m) if usul == "single" else max(m)
+
+while len(C) > k:
+    best = None
+    for i in range(len(C)):
+        for j in range(i + 1, len(C)):
+            d = D(C[i], C[j])
+            if best is None or d < best[0]:
+                best = (d, i, j)
+    d, i, j = best
+    print(f"{C[i]} + {C[j]} = {d:.2f}")
+    C[i] = sorted(C[i] + C[j])
+    del C[j]
+print("Natija:")
+for c in C:
+    print(c)
+  </script></div>
+
+  <div class="w-py" data-title="5. SciPy linkage: balandliklar va barglar" data-desc="Bog‘lanish usuli kiritiladi (single, complete, average yoki ward). 12 ta do‘kon uchun linkage quring. Chiqaring: «Balandliklar: …» (har biri round 2, bo‘sh joy bilan) va «Tartib: …» (dendrogram(..., no_plot=True) dagi barglar, bo‘sh joy bilan)." data-stdin="ward" data-rows="12">
+  <script type="text/plain" class="kod">
+import numpy as np
+from scipy.cluster.hierarchy import linkage, dendrogram
+
+nom = list("ABCDEFGHIJKL")
+X = np.array([[1.0, 1.0], [1.4, 1.3], [1.1, 2.2], [3.0, 1.2], [3.3, 1.8],
+              [7.0, 6.0], [7.4, 6.5], [6.6, 6.8], [9.0, 8.5], [9.5, 8.0],
+              [2.0, 8.0], [2.6, 8.6]])
+usul = input().strip()
+  </script>
+  <script type="application/json" class="testlar">[{"in": "ward", "out": "Balandliklar: 0.5 0.64 0.67 0.71 0.85 0.94 1.22 3.07 4.48 9.66 17.86\nTartib: D E C A B K L I J H F G", "nom": "ward"}, {"in": "single", "out": "Balandliklar: 0.5 0.64 0.67 0.71 0.85 0.85 0.95 1.6 2.56 4.39 5.6\nTartib: D E C A B K L I J H F G", "nom": "single"}, {"in": "complete", "out": "Balandliklar: 0.5 0.64 0.67 0.71 0.85 0.89 1.2 2.44 3.2 7.5 11.01\nTartib: D E C A B K L I J H F G", "nom": "complete"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from scipy.cluster.hierarchy import linkage, dendrogram
+
+nom = list("ABCDEFGHIJKL")
+X = np.array([[1.0, 1.0], [1.4, 1.3], [1.1, 2.2], [3.0, 1.2], [3.3, 1.8],
+              [7.0, 6.0], [7.4, 6.5], [6.6, 6.8], [9.0, 8.5], [9.5, 8.0],
+              [2.0, 8.0], [2.6, 8.6]])
+usul = input().strip()
+Z = linkage(X, method=usul)
+print("Balandliklar:", *[round(float(h), 2) for h in Z[:, 2]])
+print("Tartib:", *dendrogram(Z, labels=nom, no_plot=True)["ivl"])
+  </script></div>
+
+  <div class="w-py" data-title="6. Balandlik bo‘yicha kesish (fcluster)" data-desc="Kesish balandligi t kiritiladi. ward linkage’ni fcluster(Z, t, criterion=&quot;distance&quot;) bilan kesing. Chiqaring: «Klasterlar: n» va «Guruhlar: …» — har klaster a’zolari harflar bilan qo‘shib yozilgan (ABC), guruhlar birinchi a’zosi bo‘yicha tartiblangan va bo‘sh joy bilan ajratilgan." data-stdin="3" data-rows="12">
+  <script type="text/plain" class="kod">
+import numpy as np
+from scipy.cluster.hierarchy import linkage, fcluster
+
+nom = list("ABCDEFGHIJKL")
+X = np.array([[1.0, 1.0], [1.4, 1.3], [1.1, 2.2], [3.0, 1.2], [3.3, 1.8],
+              [7.0, 6.0], [7.4, 6.5], [6.6, 6.8], [9.0, 8.5], [9.5, 8.0],
+              [2.0, 8.0], [2.6, 8.6]])
+t = float(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in": "3", "out": "Klasterlar: 5\nGuruhlar: ABC DE FGH IJ KL", "nom": "t = 3"}, {"in": "1", "out": "Klasterlar: 6\nGuruhlar: AB C DE FGH IJ KL", "nom": "t = 1"}, {"in": "8", "out": "Klasterlar: 3\nGuruhlar: ABCDE FGHIJ KL", "nom": "t = 8"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from scipy.cluster.hierarchy import linkage, fcluster
+
+nom = list("ABCDEFGHIJKL")
+X = np.array([[1.0, 1.0], [1.4, 1.3], [1.1, 2.2], [3.0, 1.2], [3.3, 1.8],
+              [7.0, 6.0], [7.4, 6.5], [6.6, 6.8], [9.0, 8.5], [9.5, 8.0],
+              [2.0, 8.0], [2.6, 8.6]])
+t = float(input())
+lab = fcluster(linkage(X, "ward"), t, criterion="distance")
+guruh = {}
+for n, l in zip(nom, lab):
+    guruh.setdefault(l, "")
+    guruh[l] += n
+g = sorted(guruh.values())
+print("Klasterlar:", len(g))
+print("Guruhlar:", *g)
+  </script></div>
+
+  <div class="w-py" data-title="7. AgglomerativeClustering: usullar farqi" data-desc="1-qatorda k, 2-qatorda linkage (ward, single, complete, average). «Zanjir» to‘plamini sklearn AgglomerativeClustering(n_clusters=k, linkage=…) bilan klasterlang va klaster hajmlarini kamayish tartibida chiqaring: «Hajmlar: …»." data-stdin="3\nsingle" data-rows="12">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.cluster import AgglomerativeClustering
+
+X = np.array([[0.5, 1.0], [1.6, 1.2], [2.7, 1.0], [3.8, 1.2], [4.9, 1.0], [6.0, 1.2],
+              [7.1, 1.0], [8.2, 1.2], [9.3, 1.0], [3.0, 6.0], [3.5, 6.6], [2.6, 6.5],
+              [6.0, 6.2], [6.5, 6.8], [6.9, 6.1]])
+k = int(input())
+usul = input().strip()
+  </script>
+  <script type="application/json" class="testlar">[{"in": "3\nsingle", "out": "Hajmlar: 9 3 3", "nom": "single, k = 3"}, {"in": "3\nward", "out": "Hajmlar: 6 5 4", "nom": "ward, k = 3"}, {"in": "4\ncomplete", "out": "Hajmlar: 6 4 3 2", "nom": "complete, k = 4"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.cluster import AgglomerativeClustering
+
+X = np.array([[0.5, 1.0], [1.6, 1.2], [2.7, 1.0], [3.8, 1.2], [4.9, 1.0], [6.0, 1.2],
+              [7.1, 1.0], [8.2, 1.2], [9.3, 1.0], [3.0, 6.0], [3.5, 6.6], [2.6, 6.5],
+              [6.0, 6.2], [6.5, 6.8], [6.9, 6.1]])
+k = int(input())
+usul = input().strip()
+lab = AgglomerativeClustering(n_clusters=k, linkage=usul).fit_predict(X)
+print("Hajmlar:", *sorted(np.bincount(lab), reverse=True))
+  </script></div>
+
+  <div class="w-py" data-title="8. Kofenetik korrelyatsiya" data-desc="12 ta do‘kon uchun single, complete, average, ward usullarining kofenetik korrelyatsiyasini «usul: c» (round 3) ko‘rinishida shu tartibda chiqaring, oxirida «Eng yaxshi: …»." data-rows="12">
+  <script type="text/plain" class="kod">
+import numpy as np
+from scipy.cluster.hierarchy import linkage, cophenet
+from scipy.spatial.distance import pdist
+
+X = np.array([[1.0, 1.0], [1.4, 1.3], [1.1, 2.2], [3.0, 1.2], [3.3, 1.8],
+              [7.0, 6.0], [7.4, 6.5], [6.6, 6.8], [9.0, 8.5], [9.5, 8.0],
+              [2.0, 8.0], [2.6, 8.6]])
+  </script>
+  <script type="application/json" class="testlar">[{"in": "", "out": "single: 0.918\ncomplete: 0.918\naverage: 0.919\nward: 0.906\nEng yaxshi: average", "nom": "4 ta usul"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from scipy.cluster.hierarchy import linkage, cophenet
+from scipy.spatial.distance import pdist
+
+X = np.array([[1.0, 1.0], [1.4, 1.3], [1.1, 2.2], [3.0, 1.2], [3.3, 1.8],
+              [7.0, 6.0], [7.4, 6.5], [6.6, 6.8], [9.0, 8.5], [9.5, 8.0],
+              [2.0, 8.0], [2.6, 8.6]])
+asl = pdist(X)
+eng, eng_c = None, -2
+for m in ["single", "complete", "average", "ward"]:
+    c = cophenet(linkage(X, m), asl)[0]
+    print(f"{m}: {round(float(c), 3)}")
+    if c > eng_c:
+        eng, eng_c = m, c
+print("Eng yaxshi:", eng)
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Dendrogrammadagi gorizontal yaqinlikni o‘xshashlik deb o‘qish</td><td>Noto‘g‘ri xulosa: «D va E yonma-yon — demak eng o‘xshash»</td><td>Faqat ko‘prik balandligiga qarang</td></tr>
+    <tr><td>Masshtablashsiz turli birlikdagi belgilar</td><td>Bitta belgi masofani egallaydi</td><td>K-Means’dagi kabi <code>StandardScaler</code></td></tr>
+    <tr><td><code>linkage(D, ...)</code> ga kvadrat masofa matritsasini berish</td><td>SciPy uni kuzatuvlar matritsasi deb tushunadi — noto‘g‘ri natija</td><td><code>linkage(X)</code> yoki siqilgan <code>pdist(X)</code></td></tr>
+    <tr><td>ward’ni Manhattan masofasi bilan ishlatish</td><td>Nazariy jihatdan noto‘g‘ri (sklearn xato beradi)</td><td>ward — faqat Evklid</td></tr>
+    <tr><td>fcluster yorliqlarini sklearn yorliqlari bilan to‘g‘ridan-to‘g‘ri solishtirish</td><td>1 dan va 0 dan boshlanadi, raqamlar almashgan — «mos emas» degan xato xulosa</td><td>Guruhlar tarkibini yoki <code>adjusted_rand_score</code>ni solishtiring</td></tr>
+    <tr><td>Juda katta n (100 000+) uchun ierarxik usul</td><td>Xotira yetmaydi: masofa matritsasi n² ga o‘sadi</td><td>Namuna olish, K-Means yoki MiniBatchKMeans</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: complete-linkage’da 2 ta xato" data-desc="Dastur 1-qatordagi nuqtalarni complete-linkage bilan oxirigacha birlashtirib, har birlashtirish balandligini (2 xona) bitta qatorda chiqarishi kerak. Hozirgi kod cheksiz siklga tushadi — dvigatel uni to‘xtatadi. 2 ta xatoni toping." data-stdin="1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8">
+  <script type="text/plain" class="kod">
+import math
+P = [tuple(map(float, p.split(","))) for p in input().split()]
+C = [[i] for i in range(len(P))]
+h = []
+while len(C) > 1:
+    best = None
+    for i in range(len(C)):
+        for j in range(i + 1, len(C)):
+            d = min(math.dist(P[a], P[b]) for a in C[i] for b in C[j])
+            if best is None or d < best[0]:
+                best = (d, i, j)
+    d, i, j = best
+    h.append(f"{d:.2f}")
+    C[i] = C[i] + C[j]
+print(*h)
+  </script>
+  <script type="application/json" class="testlar">[{"in": "1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8", "out": "0.50 0.67 1.20 2.44"}, {"in": "0,0 0,1 5,0 5,2", "out": "1.00 2.00 5.39"}]</script>
+  <script type="text/plain" class="yechim">
+import math
+P = [tuple(map(float, p.split(","))) for p in input().split()]
+C = [[i] for i in range(len(P))]
+h = []
+while len(C) > 1:
+    best = None
+    for i in range(len(C)):
+        for j in range(i + 1, len(C)):
+            d = max(math.dist(P[a], P[b]) for a in C[i] for b in C[j])
+            if best is None or d < best[0]:
+                best = (d, i, j)
+    d, i, j = best
+    h.append(f"{d:.2f}")
+    C[i] = C[i] + C[j]
+    del C[j]
+print(*h)
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>:ik-toj: Boss level: omborlar sonini avtomatik aniqlash</h3>
+    <p>Kompaniya yangi shaharga kirmoqda: <code>make_blobs(n_samples=30, centers=4, cluster_std=0.8, random_state=7)</code> — 30 ta do‘konning koordinatalari. ward linkage quring (<code>h = Z[:, 2]</code> — balandliklar). Klasterlar sonini ikki qoida bilan toping va solishtiring:</p>
+    <ol class="num-list">
+      <li><b>Mutlaq sakrash:</b> eng katta farq <code>h[i+1] − h[i]</code> (barcha i bo‘yicha). Daraxt shu oraliqda kesilsa, k = n − (i+1) ta klaster qoladi.</li>
+      <li><b>Nisbiy sakrash:</b> eng katta nisbat <code>h[i+1] / h[i]</code>, lekin faqat k = 2 … 10 beradigan kesishlar orasidan (i = n−11 … n−3). Ward’da oxirgi birlashtirishlar doim juda baland bo‘ladi, shuning uchun mutlaq farq ko‘pincha kam klaster beradi; nisbat bunga kamroq sezgir.</li>
+    </ol>
+    <p>Chiqaring (sonlar 2 xona): <code>Mutlaq sakrash: 1.23 -> 4.56, k = …</code>, <code>Nisbiy sakrash: … -> …, k = …</code> va nisbiy qoida bo‘yicha klaster hajmlari: <code>Hajmlar: …</code> (kamayish tartibida). <span class="xp">+60 XP</span></p>
+    <p><b>Maslahat:</b> <code>np.diff(h)</code>, <code>np.argmax(...)</code>; <code>max(range(n - 11, n - 2), key=lambda j: h[j + 1] / h[j])</code>; klasterlar — <code>fcluster(Z, k, criterion="maxclust")</code>, hajmlar — <code>np.bincount</code> (yorliqlar 1 dan boshlanishini unutmang).</p>
+    <div class="w-py" data-title="Omborlar soni" data-rows="14">
+    <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import make_blobs
+from scipy.cluster.hierarchy import linkage, fcluster
+
+X, _ = make_blobs(n_samples=30, centers=4, cluster_std=0.8, random_state=7)
+# davom ettiring
+    </script>
+    <script type="application/json" class="testlar">[{"in": "", "out": "Mutlaq sakrash: 18.16 -> 36.38, k = 3\nNisbiy sakrash: 4.14 -> 18.16, k = 4\nHajmlar: 8 8 7 7", "nom": "30 ta do‘kon"}]</script>
+    <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import make_blobs
+from scipy.cluster.hierarchy import linkage, fcluster
+
+X, _ = make_blobs(n_samples=30, centers=4, cluster_std=0.8, random_state=7)
+Z = linkage(X, "ward")
+h = Z[:, 2]
+n = len(X)
+i = int(np.argmax(np.diff(h)))
+print(f"Mutlaq sakrash: {h[i]:.2f} -> {h[i + 1]:.2f}, k = {n - (i + 1)}")
+i = max(range(n - 11, n - 2), key=lambda j: h[j + 1] / h[j])
+k = n - (i + 1)
+print(f"Nisbiy sakrash: {h[i]:.2f} -> {h[i + 1]:.2f}, k = {k}")
+lab = fcluster(Z, k, criterion="maxclust")
+print("Hajmlar:", *sorted(np.bincount(lab)[1:], reverse=True))
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Agglomerativ: har obyekt — klaster; n − 1 marta eng yaqin ikkitasini birlashtir.</li>
+    <li>Linkage: single (min), complete (max), average (o‘rtacha), ward (kvadratlar yig‘indisi o‘sishi).</li>
+    <li>Dendrogrammada o‘xshashlikni ko‘prik <b>balandligi</b> ko‘rsatadi; kesish — gorizontal chiziq.</li>
+    <li>SciPy: <code>linkage</code> → <code>fcluster</code> (distance yoki maxclust) → <code>dendrogram</code>.</li>
+    <li>sklearn: <code>AgglomerativeClustering(n_clusters, linkage)</code>; yangi obyekt uchun predict yo‘q.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-sumka:</span><b>Logistika</b>Do‘konlarni mahalla → tuman → hudud darajasida guruhlash va omborlar sonini tanlash.</div>
+    <div><span class="e">:ik-miya:</span><b>Biologiya va tibbiyot</b>Genlar ifodalanishi bo‘yicha o‘xshash bemorlar guruhlari, filogenetik daraxtlar.</div>
+    <div><span class="e">:ik-hujjat:</span><b>Matnlar</b>Yangiliklarni mavzu → kichik mavzu tarzida ichma-ich guruhlash.</div>
+  </div>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Single-linkage’da ikki klaster orasidagi masofa qanday aniqlanadi?","o":["Eng yaqin ikki a’zo orasidagi masofa","Eng uzoq ikki a’zo orasidagi masofa","Markazlar orasidagi masofa","Barcha juftliklar o‘rtachasi"],"a":0,"e":"single = min; complete = max; average = o‘rtacha."},
+   {"q":"20 ta obyekt uchun SciPy linkage matritsasi nechta qatordan iborat?","o":["19","20","190","400"],"a":0,"e":"n − 1 ta birlashtirish."},
+   {"q":"Dendrogrammani balandlik bo‘yicha kesuvchi SciPy funksiyasi qaysi?","o":["fcluster(Z, t, criterion=\"distance\")","linkage(Z, t)","pdist(Z)","cophenet(Z)"],"a":0,"e":"fcluster — daraxtdan yorliqlar oladi; maxclust mezoni esa klasterlar sonini cheklaydi."},
+   {"q":"«Zanjir effekti» qaysi bog‘lanish usuliga xos?","o":["single","complete","ward","average"],"a":0,"e":"Eng yaqin juftlikka qaragani uchun yaqin qo‘shnilar zanjiri bitta klasterga aylanadi."},
+   {"q":"Kofenetik korrelyatsiya 0.95 bo‘lsa, bu nimani bildiradi?","o":["Dendrogramma asl masofalarni yaxshi aks ettiradi","Klasterlar soni 95 ta","Model 95% aniqlikka ega","Ma’lumotda 5% outlier bor"],"a":0,"e":"U ko‘prik masofalari va asl masofalar orasidagi korrelyatsiya."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Agglomerativ va divisiv ierarxik klasterlashning farqi nimada?</summary><p>Agglomerativ — pastdan yuqoriga: har obyekt alohida, keyin birlashtiriladi. Divisiv — yuqoridan pastga: bitta klaster ketma-ket bo‘linadi.</p></details>
+    <details class="qa"><summary>Dendrogramma qanday o‘qiladi?</summary><p>Barglar — obyektlar; har bir U-shaklidagi ko‘prik — birlashtirish; ko‘prik balandligi — birlashtirish masofasi. Gorizontal chiziq bilan kesilganda pastdagi har tarmoq — bitta klaster.</p></details>
+    <details class="qa"><summary>To‘rt bog‘lanish usulini ta’riflang.</summary><p>single — eng yaqin juftlik; complete — eng uzoq juftlik; average — barcha juftliklar o‘rtachasi; ward — birlashtirishdan keyin klaster ichidagi kvadratlar yig‘indisining o‘sishi.</p></details>
+    <details class="qa"><summary>SciPy’ning linkage matritsasi (Z) qanday tuzilgan?</summary><p>n − 1 qator, 4 ustun: birlashtirilgan ikki klaster raqami, birlashtirish balandligi va yangi klasterdagi obyektlar soni.</p></details>
+    <details class="qa"><summary>fcluster’ning «distance» va «maxclust» mezonlari farqi nimada?</summary><p>distance — berilgan balandlikda kesadi; maxclust — klasterlar soni berilgan sondan oshmaydigan qilib kesadi.</p></details>
+    <details class="qa"><summary>Klasterlar sonini dendrogramma bo‘yicha qanday tanlash mumkin?</summary><p>Birlashtirish balandliklaridagi eng katta «sakrash» oralig‘ida kesish; kofenetik korrelyatsiya, siluet va masala mazmuni bilan tekshirish.</p></details>
+    <details class="qa"><summary>Ierarxik klasterlashning K-Means’dan afzalliklari va kamchiliklari qanday?</summary><p>Afzalligi: k ni oldindan bermaslik, deterministik natija, barcha darajadagi tuzilma. Kamchiligi: n² xotira, katta ma’lumotda sekin, yangi obyekt uchun predict yo‘q.</p></details>
+    <details class="qa"><summary>Kofenetik korrelyatsiya nima uchun kerak?</summary><p>Turli linkage usullari bilan qurilgan daraxtlardan qaysi biri asl masofalarni yaxshiroq saqlaganini solishtirish uchun.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«DBSCAN va Hierarchical clustering»</b> (4 soat). Variantingiz bo‘yicha 15–40 obyektli o‘quv ma’lumot to‘plamini tuzing, to‘rt linkage usuli bilan dendrogramma quring (kompyuterda matplotlib bilan rasm), kofenetik korrelyatsiyani solishtiring, daraxtni asoslab kesing. Qo‘shimcha: xuddi shu ma’lumotni <code>sklearn.cluster.DBSCAN</code> bilan klasterlab, natijalarni taqqoslang (<code>eps</code> va <code>min_samples</code> ni tanlash jarayonini yozing).</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Shahardagi 20 ta dorixona koordinatalari — tungi navbatchilik hududlarini aniqlash.",
+   "30 ta talabaning 4 fan bo‘yicha baholari — o‘quv guruhlarini shakllantirish.",
+   "15 ta smartfonning narx, ekran, batareya va kamera ko‘rsatkichlari — model oilalari.",
+   "25 ta mevaning shakar, kislota va vitamin C miqdori (shartli) — ta’m guruhlari.",
+   "20 ta futbol jamoasining gollar, o‘tkazib yuborilgan gollar va to‘p nazorati — o‘yin uslublari.",
+   "Viloyatdagi 18 ta maktabning o‘quvchilar soni va o‘rtacha test natijasi (shartli).",
+   "24 ta mahsulotning narx, sotuv soni va reyting ko‘rsatkichlari — assortiment guruhlari.",
+   "16 ta kompyuterning protsessor chastotasi, RAM va SSD hajmi — konfiguratsiya sinflari.",
+   "20 ta qo‘shiqning temp (BPM), davomiylik va energiya darajasi — pleylist toifalari.",
+   "30 ta avtobus bekatining kunlik yo‘lovchilar soni va koordinatalari — yo‘nalishlar zonasi.",
+   "15 ta kitobning sahifalar soni, reyting va nashr yili — kutubxona bo‘limlari.",
+   "20 ta Telegram kanalining obunachilar, kunlik postlar va o‘rtacha ko‘rishlar soni (shartli)."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Ma’lumot tuzilgan, masshtablangan; to‘rt usul bilan linkage qurilgan</td><td>2</td></tr>
+    <tr><td>Dendrogramma rasmi va kesish balandligi asoslangan</td><td>1</td></tr>
+    <tr><td>Kofenetik korrelyatsiya va DBSCAN bilan taqqoslash</td><td>1</td></tr>
+    <tr><td>Klasterlar talqini va xulosa</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Agglomerativ</b>Har obyekt — klaster; n − 1 marta eng yaqin juftlik birlashtiriladi.</div>
+    <div><b>Dendrogramma</b>Birlashtirishlar daraxti; o‘xshashlik — ko‘prik balandligi.</div>
+    <div><b>Linkage</b>single — zanjir, complete — ixcham, average — murosa, ward — K-Means’ga yaqin.</div>
+    <div><b>Kesish</b>Balandlik (distance) yoki klasterlar soni (maxclust) bo‘yicha.</div>
+    <div><b>Eng katta sakrash</b>Balandliklar orasidagi eng katta farq — klasterlar soni uchun tabiiy nomzod.</div>
+    <div><b>Kofenetik korrelyatsiya</b>Daraxt asl masofalarni qanchalik saqlaganini o‘lchaydi.</div>
+    <div><b>SciPy va sklearn</b>linkage/fcluster/dendrogram va AgglomerativeClustering — bir xil g‘oya.</div>
+    <div><b>Cheklov</b>n² xotira — katta ma’lumotda namuna olish yoki boshqa usul.</div>
+  </div>
+</section>

@@ -1,0 +1,740 @@
+<!--meta
+{
+  "lead": "Qaror daraxti ikki xil savolga javob bera oladi: <b>«Foydalanuvchi pullik obunaga o‘tadimi?»</b> (klassifikatsiya) va <b>«Bu kvartira qancha turadi?»</b> (regressiya). Bugun ikkalasini ham bajarasiz: Gini va MSE bo‘yicha eng yaxshi bo‘linishni qo‘lda topasiz, DecisionTreeClassifier va DecisionTreeRegressor ni o‘qitasiz, daraxt qoidalarini o‘qiysiz va chuqurlik bilan overfitting o‘rtasidagi bog‘liqlikni interaktiv «zinapoya» vizualizatorida ko‘rasiz.",
+  "goals": [
+    "Gini indeksi, entropiya va vaznli bo‘linish sifatini kutubxonasiz hisoblay olasiz",
+    "sonli belgi uchun eng yaxshi chegarani klassifikatsiyada (Gini) va regressiyada (MSE) topa olasiz",
+    "DecisionTreeClassifier ni o‘qitib, export_text qoidalarini va feature_importances_ ni talqin qila olasiz",
+    "DecisionTreeRegressor bashoratining «zinapoya» tabiatini tushuntira olasiz",
+    "max_depth, min_samples_leaf va ccp_alpha bilan overfitting ni boshqarib, ularni cross-validation bilan tanlay olasiz",
+    "kichik qaror daraxtini rekursiv funksiya sifatida o‘zingiz yoza olasiz"
+  ],
+  "z": "Savol — chegara — barg",
+  "pyto": "Bugungi asosiy kashfiyot: klassifikatsiya va regressiya daraxtlari <b>bir xil</b> algoritm bilan o‘sadi. Faqat «tozalik» o‘lchovi farq qiladi: sinflar uchun Gini, sonlar uchun MSE. Bargdagi javob ham shunga mos: ko‘pchilik sinf yoki o‘rtacha qiymat."
+}
+-->
+<div class="hook"><b class="q">Musiqa ilovasi kimga «Premium»ni taklif qilishni qayerdan biladi?</b><p>Bepul sinov davrida foydalanuvchi har kuni necha daqiqa tinglaydi, yoshi nechada, qaysi qurilmadan kiradi… Marketolog uchun eng qulay model — <b>qoidalar</b> ko‘rinishidagi model: «Agar kuniga 30 daqiqadan ko‘p tinglasa va iPhone’dan kirsa — obunaga o‘tish ehtimoli yuqori». Qaror daraxti aynan shunday qoidalarni ma’lumotdan o‘zi topadi. Xuddi shu algoritm kvartira narxini ham baholay oladi — buni ham bugun ko‘ramiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"DecisionTreeClassifier","d":"Sinf bashorat qiluvchi daraxt. Mezon: criterion=\"gini\" (sukut) yoki \"entropy\". Bargda — ko‘pchilik sinf."},
+   {"t":"DecisionTreeRegressor","d":"Son bashorat qiluvchi daraxt. Mezon: \"squared_error\" (MSE). Bargda — qiymatlar o‘rtachasi."},
+   {"t":"Bo‘linish (split)","d":"«xⱼ ≤ t» savoli: to‘plamni chap (ha) va o‘ng (yo‘q) qismlarga ajratadi. Nomzod t — qo‘shni qiymatlar o‘rtasi."},
+   {"t":"Dispersiyaning kamayishi","d":"Regressiyada: MSE_ota − (n_chap/n·MSE_chap + n_o‘ng/n·MSE_o‘ng). Eng kattasi tanlanadi."},
+   {"t":"export_text","d":"sklearn.tree funksiyasi: daraxtni «|--- belgi <= chegara» ko‘rinishidagi matnli qoidalar sifatida chiqaradi."},
+   {"t":"feature_importances_","d":"Har bir belgining barcha bo‘linishlarda keltirgan aralashganlik kamayishi yig‘indisi (normallangan, yig‘indi 1)."},
+   {"t":"min_samples_leaf","d":"Bargdagi minimal namunalar soni. Kichik «yodlovchi» barglarni taqiqlaydi."},
+   {"t":"ccp_alpha","d":"Cost-complexity pruning: o‘sgan daraxtdan foydasi «narxidan» kam bo‘lgan shoxlarni kesish kuchi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Laboratoriya pasporti" data-sub="Tartib">
+  <h2>Laboratoriya ishi pasporti</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">:ik-maqsad: Ishning maqsadi</h4><p style="margin:0">Qaror daraxti yordamida classification va regression masalalarini yechish: bo‘linish mezonlarini qo‘lda hisoblash, sklearn modellarini o‘qitish va talqin qilish, daraxt murakkabligini boshqarish orqali overfitting ning oldini olish.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-asbob: Jihozlar va dasturlar</h4><ul style="margin:0"><li>Shu sahifa (brauzerdagi Python: numpy, pandas, scikit-learn)</li><li>Ixtiyoriy: Jupyter / Colab, <code>sklearn.tree.plot_tree</code> va matplotlib (daraxt rasmi uchun)</li><li>Ma’lumot: 24 ta ilova foydalanuvchisi va 20 ta kvartira (kod ichida, o‘quv ma’lumoti), <code>load_breast_cancer</code></li></ul></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Klassifikatsiya mezonlari qo‘lda</div><p>Gini, entropiya va eng yaxshi chegarani hisoblang.</p></li>
+    <li><div class="st-title">DecisionTreeClassifier</div><p>Obuna ma’lumotida o‘qiting, qoidalarni o‘qing, test aniqligini toping.</p></li>
+    <li><div class="st-title">Murakkablikni boshqaring</div><p>max_depth / min_samples_leaf ni cross-validation bilan tanlang.</p></li>
+    <li><div class="st-title">Regressiya mezoni qo‘lda</div><p>MSE bo‘yicha eng yaxshi chegarani toping.</p></li>
+    <li><div class="st-title">DecisionTreeRegressor</div><p>Kvartira narxini bashorat qiling, chuqurlik ta’sirini tahlil qiling.</p></li>
+    <li><div class="st-title">Hisobot</div><p>Quyidagi ro‘yxat bo‘yicha natijalarni rasmiylashtiring.</p></li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Gini/entropiya va bitta eng yaxshi chegara qo‘lda hisoblangan</li>
+    <li data-pts="2">Klassifikatsiya daraxti: qoidalar (export_text), test aniqligi, eng muhim belgi, tanlangan max_depth</li>
+    <li data-pts="1">MSE bo‘yicha regressiya chegarasi qo‘lda topilgan</li>
+    <li data-pts="1">Regressiya daraxti: R², bashoratlar, chuqurlik jadvali</li>
+    <li data-pts="1">Overfitting tahlili va mustaqil topshiriqlar skrinshotlari</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>8-ma’ruzada daraxt tuzilishi va CART algoritmini ko‘rdik. Bugun ishlatadigan formulalar:</p>
+  <div class="table-wrap"><div class="cap">11.1-jadval. Klassifikatsiya va regressiya daraxtlari — yonma-yon</div>
+  <table><thead><tr><th></th><th>Klassifikatsiya</th><th>Regressiya</th></tr></thead><tbody>
+    <tr><td>Tugun aralashganligi</td><td>Gini = 1 − Σpᵢ² (yoki entropiya)</td><td>MSE = (1/n)·Σ(yᵢ − ȳ)²</td></tr>
+    <tr><td>Bo‘linish sifati</td><td>(n_ch/n)·G_ch + (n_o/n)·G_o → min</td><td>(n_ch/n)·MSE_ch + (n_o/n)·MSE_o → min</td></tr>
+    <tr><td>Barg bashorati</td><td>ko‘pchilik sinf (va sinflar ulushi = ehtimol)</td><td>bargdagi yᵢ larning o‘rtachasi</td></tr>
+    <tr><td>sklearn klassi</td><td><code>DecisionTreeClassifier</code></td><td><code>DecisionTreeRegressor</code></td></tr>
+    <tr><td>Baholash</td><td>accuracy, F1, confusion matrix</td><td>MAE, RMSE, R²</td></tr>
+  </tbody></table></div>
+  <div class="callout info"><span class="ct">Regressiya daraxti «zinapoya» chizadi</span><p>Har bir barg bitta o‘zgarmas son qaytaradi, shuning uchun bitta belgi bo‘yicha bashorat grafigi — <b>pog‘onali funksiya</b>. Chuqurlik d bo‘lsa, pog‘onalar soni ko‘pi bilan 2ᵈ. Daraxt o‘quv oralig‘idan tashqarida ham chetki bargning qiymatini qaytaradi — ya’ni «ekstrapolyatsiya qila olmaydi».</p></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"Regressiya daraxtining bargida qiymatlar medianasi turadi (sukut bo‘yicha).","a":false,"e":"squared_error mezonida — o‘rtacha. absolute_error mezoni tanlansa — mediana."},
+   {"s":"Chuqurligi 3 bo‘lgan daraxtda ko‘pi bilan 8 ta barg bo‘ladi.","a":true,"e":"Har bir daraja barglarni ko‘pi bilan ikki baravar oshiradi: 2³ = 8."},
+   {"s":"Daraxt 100 m² gacha kvartiralarda o‘qitilgan bo‘lsa, 200 m² uchun narxni chiziqli davom ettirib bashorat qiladi.","a":false,"e":"Daraxt eng chetki bargning o‘rtachasini qaytaradi — ekstrapolyatsiya yo‘q."},
+   {"s":"feature_importances_ yig‘indisi 1 ga teng.","a":true,"e":"Ular normallangan ulushlar."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Classification va regression" data-sub="11.1-mavzu">
+  <h2>Decision Tree: classification va regression masalalari</h2>
+  <p class="lead-p">Ikki ma’lumot to‘plami bilan ishlaymiz. <b>A to‘plam</b> (klassifikatsiya): 24 ta foydalanuvchi — <code>daqiqa</code> (bepul davrda kunlik tinglash), <code>yosh</code>, <code>ios</code> (1 — iPhone, 0 — Android), <code>obuna</code> (1 — pullik obunaga o‘tdi). <b>B to‘plam</b> (regressiya): 20 ta kvartira — <code>maydon</code> (m²), <code>xona</code>, <code>qavat</code>, <code>markaz</code> (shahar markazigacha km), <code>narx</code> (ming $). Ikkalasi ham o‘quv maqsadida tuzilgan.</p>
+
+  <h3>Namunaviy topshiriq 1. Gini va entropiya: yorliqlar ro‘yxatidan</h3>
+  <div class="w-py" data-title="Namuna 1: aralashganlik funksiyalari" data-desc="Counter yorliqlarni sanaydi. Ro‘yxatni o‘zgartirib, uch sinfli holatni ham sinang.">
+  <script type="text/plain" class="kod">
+import math
+from collections import Counter
+
+def gini(yorliq):
+    n = len(yorliq)
+    return 1 - sum((c / n) ** 2 for c in Counter(yorliq).values())
+
+def entropiya(yorliq):
+    n = len(yorliq)
+    return -sum(c / n * math.log2(c / n) for c in Counter(yorliq).values())
+
+obuna = [0, 0, 1, 1, 0, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 0]
+print("Sinflar:", dict(Counter(obuna)))
+print(f"Gini = {gini(obuna):.3f}, entropiya = {entropiya(obuna):.3f}")
+print(f"Toza tugun: Gini = {gini([1, 1, 1]):.3f}")
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2. Eng yaxshi chegara (Gini) — qo‘lda</h3>
+  <ol class="steps">
+    <li><div class="st-title">Nomzodlar</div><p><code>daqiqa</code> ning noyob qiymatlarini saralab, qo‘shni juftliklar o‘rtasini olamiz.</p></li>
+    <li><div class="st-title">Har bir nomzod uchun</div><p>chap (≤ t) va o‘ng (&gt; t) qismlar Gini sini hisoblab, vaznli o‘rtachasini topamiz.</p></li>
+    <li><div class="st-title">Eng kichigi</div><p>Vaznli Gini minimal bo‘lgan t — ildiz savoli uchun eng yaxshi chegara (shu belgi bo‘yicha).</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 2: daqiqa bo‘yicha eng yaxshi chegara" data-desc="Belgini yosh ga almashtirib ko‘ring: qaysi belgi yaxshiroq?" data-rows="20">
+  <script type="text/plain" class="kod">
+from collections import Counter
+daqiqa = [5, 12, 35, 40, 8, 50, 25, 45, 15, 60, 30, 20, 55, 10, 38, 28, 18, 42, 22, 33, 48, 7, 26, 36]
+yosh   = [19, 22, 24, 30, 35, 28, 21, 40, 26, 23, 33, 45, 19, 29, 27, 31, 20, 36, 24, 22, 34, 41, 38, 25]
+obuna  = [0, 0, 1, 1, 0, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 0]
+
+def gini(t):
+    n = len(t)
+    return 1 - sum((c / n) ** 2 for c in Counter(t).values()) if n else 0
+
+def eng_chegara(x, y):
+    q = sorted(set(x))
+    natija = []
+    for a, b in zip(q, q[1:]):
+        t = (a + b) / 2
+        ch = [c for v, c in zip(x, y) if v <= t]
+        on = [c for v, c in zip(x, y) if v > t]
+        g = len(ch) / len(y) * gini(ch) + len(on) / len(y) * gini(on)
+        natija.append((g, t))
+    return min(natija)
+
+g, t = eng_chegara(daqiqa, obuna)
+print(f"daqiqa: eng yaxshi chegara t = {t}, vaznli Gini = {g:.3f}, ortish = {gini(obuna) - g:.3f}")
+g2, t2 = eng_chegara(yosh, obuna)
+print(f"yosh:   eng yaxshi chegara t = {t2}, vaznli Gini = {g2:.3f}, ortish = {gini(obuna) - g2:.3f}")
+  </script></div>
+
+  <h3>Namunaviy topshiriq 3. DecisionTreeClassifier: qoidalar va baholash</h3>
+  <div class="w-py" data-tez data-title="Namuna 3: obuna daraxti" data-desc="Birinchi ishga tushirishda scikit-learn yuklanadi. max_depth ni 1, 2, 3, None qilib qoidalarni solishtiring.">
+  <script type="text/plain" class="kod">
+import io
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier, export_text
+
+csv = """daqiqa,yosh,ios,obuna
+5,19,0,0
+12,22,0,0
+35,24,1,1
+40,30,0,1
+8,35,1,0
+50,28,1,1
+25,21,0,0
+45,40,0,1
+15,26,1,0
+60,23,0,1
+30,33,1,1
+20,45,0,0
+55,19,1,1
+10,29,0,0
+38,27,0,1
+28,31,1,1
+18,20,1,0
+42,36,0,1
+22,24,0,0
+33,22,0,0
+48,34,1,1
+7,41,0,0
+26,38,1,1
+36,25,0,0"""
+df = pd.read_csv(io.StringIO(csv))
+X, y = df[["daqiqa", "yosh", "ios"]], df["obuna"]
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=0, stratify=y)
+
+daraxt = DecisionTreeClassifier(max_depth=2, random_state=0).fit(X_tr, y_tr)
+print(export_text(daraxt, feature_names=list(X.columns)))
+print(f"O‘quv aniqligi: {daraxt.score(X_tr, y_tr):.3f},  test aniqligi: {daraxt.score(X_te, y_te):.3f}")
+print("Belgilar muhimligi:", dict(zip(X.columns, daraxt.feature_importances_.round(3))))
+yangi = pd.DataFrame({"daqiqa": [32], "yosh": [27], "ios": [1]})
+print("Yangi foydalanuvchi (32 daq, 27 yosh, iPhone):", daraxt.predict(yangi)[0], " ehtimol:", daraxt.predict_proba(yangi)[0].round(2))
+  </script></div>
+  <div class="callout tip"><span class="ct">Qoidalarni o‘qish</span><p><code>|--- daqiqa &lt;= 24.00</code> — «agar daqiqa ≤ 24 bo‘lsa, chap shoxga». Ichki <code>|   |---</code> — keyingi savol. <code>class: 1</code> — barg bashorati. Daraxtdagi chegaralar ham doim qo‘shni qiymatlar o‘rtasi bo‘ladi. Rasmli ko‘rinish uchun Jupyter’da: <code>from sklearn.tree import plot_tree; plot_tree(daraxt, feature_names=..., filled=True)</code>.</p></div>
+
+  <h3>Namunaviy topshiriq 4. Murakkablikni cross-validation bilan tanlash</h3>
+  <p>24 qatorli to‘plam baholash uchun juda kichik, shuning uchun bu tajribani real <code>load_breast_cancer</code> (569 qator) da o‘tkazamiz: max_depth va min_samples_leaf ning barcha juftliklari uchun 5-fold CV aniqligi.</p>
+  <div class="w-py" data-tez data-title="Namuna 4: max_depth × min_samples_leaf" data-desc="Bir necha soniya ketadi. Jadvalda eng yaxshi katakni toping.">
+  <script type="text/plain" class="kod">
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import cross_val_score, StratifiedKFold
+from sklearn.tree import DecisionTreeClassifier
+
+X, y = load_breast_cancer(return_X_y=True)
+cv = StratifiedKFold(5, shuffle=True, random_state=0)
+barglar = [1, 5, 20]
+print("depth | " + " | ".join(f"leaf={b:<3}" for b in barglar))
+eng = (0, None)
+for d in [1, 2, 3, 4, 6, None]:
+    qator = []
+    for b in barglar:
+        s = cross_val_score(DecisionTreeClassifier(max_depth=d, min_samples_leaf=b, random_state=0), X, y, cv=cv).mean()
+        qator.append(f"{s:.3f}   ")
+        if s > eng[0]:
+            eng = (s, (d, b))
+    print(f"{str(d):>5} | " + " | ".join(qator))
+print(f"Eng yaxshi: max_depth = {eng[1][0]}, min_samples_leaf = {eng[1][1]}, CV = {eng[0]:.3f}")
+  </script></div>
+
+  <h3>Namunaviy topshiriq 5. Regressiya: MSE bo‘yicha eng yaxshi chegara — qo‘lda</h3>
+  <p>Endi narx (son) bashorat qilamiz. Savol: «maydon ≤ t?» qaysi t da guruhlar ichidagi narxlar eng «bir xil» bo‘ladi? Har bir qism uchun MSE = shu qismdagi narxlar dispersiyasi.</p>
+  <div class="w-py" data-title="Namuna 5: variance reduction" data-desc="Belgini markaz ga almashtiring: qaysi belgi narxni yaxshiroq ajratadi?" data-rows="18">
+  <script type="text/plain" class="kod">
+maydon = [38, 45, 52, 58, 60, 65, 70, 74, 80, 85, 90, 95, 100, 110, 120, 42, 55, 68, 88, 105]
+markaz = [6, 3, 8, 4, 2, 7, 3, 5, 1, 6, 4, 2, 8, 3, 6, 1, 5, 1, 9, 4]
+narx   = [24, 31, 30, 37, 44, 40, 49, 47, 60, 52, 58, 68, 57, 74, 72, 35, 35, 55, 48, 66]
+
+def mse(t):
+    if not t:
+        return 0
+    o = sum(t) / len(t)
+    return sum((v - o) ** 2 for v in t) / len(t)
+
+def eng_chegara(x, y):
+    q = sorted(set(x))
+    eng = None
+    for a, b in zip(q, q[1:]):
+        t = (a + b) / 2
+        ch = [v for u, v in zip(x, y) if u <= t]
+        on = [v for u, v in zip(x, y) if u > t]
+        m = len(ch) / len(y) * mse(ch) + len(on) / len(y) * mse(on)
+        if eng is None or m < eng[0]:
+            eng = (m, t, sum(ch) / len(ch), sum(on) / len(on))
+    return eng
+
+print(f"Ota tugun MSE = {mse(narx):.2f}")
+m, t, a, b = eng_chegara(maydon, narx)
+print(f"maydon <= {t}: vaznli MSE = {m:.2f}; barglar: {a:.1f} va {b:.1f} ming $")
+m, t, a, b = eng_chegara(markaz, narx)
+print(f"markaz <= {t}: vaznli MSE = {m:.2f}; barglar: {a:.1f} va {b:.1f} ming $")
+  </script></div>
+
+  <h3>Namunaviy topshiriq 6. DecisionTreeRegressor: kvartira narxi</h3>
+  <div class="w-py" data-tez data-title="Namuna 6: narx daraxti" data-desc="max_depth ni 1…5 qilib, o‘quv va test R² ini kuzating.">
+  <script type="text/plain" class="kod">
+import io
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeRegressor, export_text
+from sklearn.metrics import mean_absolute_error
+
+csv = """maydon,xona,qavat,markaz,narx
+38,1,2,6,24
+45,1,5,3,31
+52,2,3,8,30
+58,2,1,4,37
+60,2,7,2,44
+65,3,4,7,40
+70,3,2,3,49
+74,3,8,5,47
+80,3,3,1,60
+85,4,6,6,52
+90,4,2,4,58
+95,4,9,2,68
+100,4,4,8,57
+110,5,5,3,74
+120,5,3,6,72
+42,1,8,1,35
+55,2,4,5,35
+68,3,6,1,55
+88,3,1,9,48
+105,4,7,4,66"""
+df = pd.read_csv(io.StringIO(csv))
+X, y = df.drop(columns="narx"), df["narx"]
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=4)
+
+print("depth | barglar | o‘quv R² | test R² | test MAE")
+for d in [1, 2, 3, 4, None]:
+    m = DecisionTreeRegressor(max_depth=d, random_state=0).fit(X_tr, y_tr)
+    print(f"{str(d):>5} | {m.get_n_leaves():7d} | {m.score(X_tr, y_tr):8.3f} | {m.score(X_te, y_te):7.3f} | {mean_absolute_error(y_te, m.predict(X_te)):.2f}")
+
+m = DecisionTreeRegressor(max_depth=2, random_state=0).fit(X_tr, y_tr)
+print("\n" + export_text(m, feature_names=list(X.columns)))
+  </script></div>
+
+  <h3>Namunaviy topshiriq 7. Interaktiv: regressiya daraxti «zinapoyasi»</h3>
+  <p>Quyida kvartiralar <b>faqat maydon</b> bo‘yicha ko‘rsatilgan: pushti — o‘quv, moviy halqa — test (daraxt ularni ko‘rmaydi). Daraxt shu sahifaning o‘zida (JavaScript’da) aynan CART qoidasi bilan — MSE ni eng ko‘p kamaytiradigan chegarani tanlab — o‘stiriladi. <b>Chuqurlik</b> va <b>min_samples_leaf</b> slayderlarini o‘zgartiring: pog‘onalar soni, o‘quv va test xatolari qanday o‘zgaradi?</p>
+  <div class="card" id="a11-reg">
+    <style>
+      #a11-reg svg{width:100%;height:auto;display:block;background:var(--code-bg);border-radius:12px}
+      #a11-reg .a11-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 0}
+      #a11-reg label{display:inline-flex;gap:6px;align-items:center;font-size:.92rem}
+      #a11-reg input[type=range]{accent-color:var(--accent);width:160px}
+      #a11-reg .a11-o{font:600 .9rem var(--f-mono);background:var(--surface-2);border-radius:12px;padding:10px 14px;white-space:pre-wrap}
+    </style>
+    <h4 style="margin-top:0">:ik-daraxt: Regressiya daraxti zinapoyasi</h4>
+    <div class="a11-bar">
+      <label>max_depth = <b class="a11-dv">2</b> <input type="range" class="a11-d" min="0" max="6" step="1" value="2"></label>
+      <label>min_samples_leaf = <b class="a11-lv">1</b> <input type="range" class="a11-l" min="1" max="6" step="1" value="1"></label>
+    </div>
+    <svg viewBox="0 0 640 300" class="a11-sv" aria-label="Maydon va narx: daraxt bashorati"></svg>
+    <div class="a11-o">…</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a11-reg'); if(!w) return;
+    var TR=[[38,24],[45,31],[52,30],[58,37],[60,44],[65,40],[70,49],[74,47],[80,60],[85,52],[90,58],[95,68],[100,57],[110,74],[120,72],[42,35],[55,35],[68,55],[88,48],[105,66]];
+    var TE=[[40,27],[48,33],[57,36],[63,42],[72,50],[78,52],[83,56],[92,61],[98,63],[108,70],[115,73],[50,30]];
+    var dS=w.querySelector('.a11-d'), lS=w.querySelector('.a11-l');
+    function ort(a){ var s=0; a.forEach(function(p){ s+=p[1]; }); return s/a.length; }
+    function sse(a){ var o=ort(a), s=0; a.forEach(function(p){ s+=(p[1]-o)*(p[1]-o); }); return s; }
+    function qur(a,d,L){
+      var node={v:ort(a),n:a.length};
+      if(d<=0||a.length<2*L) return node;
+      var s=a.slice().sort(function(p,q){ return p[0]-q[0]; }), best=null, base=sse(s);
+      for(var i=L;i<=s.length-L;i++){
+        if(i<1||i>=s.length||s[i-1][0]===s[i][0]) continue;
+        var ch=s.slice(0,i), on=s.slice(i), v=sse(ch)+sse(on);
+        if(best===null||v<best.v-1e-9) best={v:v,t:(s[i-1][0]+s[i][0])/2,ch:ch,on:on};
+      }
+      if(!best||best.v>=base-1e-9) return node;
+      node.t=best.t; node.l=qur(best.ch,d-1,L); node.r=qur(best.on,d-1,L); return node;
+    }
+    function bash(n,x){ while(n.t!==undefined){ n=x<=n.t?n.l:n.r; } return n.v; }
+    function barg(n){ return n.t===undefined?1:barg(n.l)+barg(n.r); }
+    function mse(n,a){ var s=0; a.forEach(function(p){ var e=bash(n,p[0])-p[1]; s+=e*e; }); return s/a.length; }
+    function draw(){
+      var d=+dS.value, L=+lS.value; w.querySelector('.a11-dv').textContent=d; w.querySelector('.a11-lv').textContent=L;
+      var T=qur(TR,d,L), X=function(v){ return 50+(v-30)/(125-30)*570; }, Y=function(v){ return 270-(v-15)/(80-15)*240; }, g='';
+      [20,40,60,80].forEach(function(v){ g+='<line x1="50" x2="620" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#8580B0" stroke-opacity=".2"/><text x="44" y="'+(Y(v)+4)+'" fill="#8580B0" font-size="11" text-anchor="end">'+v+'</text>'; });
+      [40,60,80,100,120].forEach(function(v){ g+='<text x="'+X(v)+'" y="288" fill="#8580B0" font-size="11" text-anchor="middle">'+v+'</text>'; });
+      g+='<text x="600" y="22" fill="#8580B0" font-size="11" text-anchor="end">narx (ming $) ↔ maydon (m²)</text>';
+      var pth='', prev=null;
+      for(var x=30;x<=125;x+=0.25){ var v=bash(T,x); if(prev===null) pth+='M'+X(x)+' '+Y(v)+' '; else if(v!==prev) pth+='L'+X(x)+' '+Y(prev)+' L'+X(x)+' '+Y(v)+' '; prev=v; }
+      pth+='L'+X(125)+' '+Y(prev);
+      TE.forEach(function(p){ g+='<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="5" fill="none" stroke="#38BDF8" stroke-width="2"/>'; });
+      TR.forEach(function(p){ g+='<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="5.5" fill="#FB7185"/>'; });
+      g+='<path d="'+pth+'" fill="none" stroke="#E879F9" stroke-width="3"/>';
+      w.querySelector('.a11-sv').innerHTML=g;
+      var a=mse(T,TR), b=mse(T,TE);
+      w.querySelector('.a11-o').textContent='Barglar (pog‘onalar): '+barg(T)+'\nO‘quv RMSE = '+Math.sqrt(a).toFixed(2)+' ming $,  test RMSE = '+Math.sqrt(b).toFixed(2)+' ming $'+(d>=4&&L===1?'\nDiqqat: o‘quv xatosi deyarli nol — har bir barg 1–2 kvartirani «yodlagan».':'')+(d===0?'\nd = 0: daraxt hamma uchun bitta o‘rtacha narxni aytadi.':'');
+    }
+    dS.addEventListener('input',draw); lS.addEventListener('input',draw); draw();
+  })();
+  </script>
+  <div class="callout note"><span class="ct">Kuzating</span><p>d = 6, min_samples_leaf = 1 da zinapoya har bir pushti nuqtaga «tegib» o‘tadi — o‘quv xatosi deyarli nol, test xatosi esa o‘sadi. min_samples_leaf ni 3–4 ga oshirsangiz, chuqurlik katta bo‘lsa ham pog‘onalar «tinchlanadi». Bu — <b>pre-pruning</b>. Shuningdek, 30 m² dan kichik va 125 m² dan katta joylarda chiziq gorizontal: daraxt o‘quv oralig‘idan tashqarida ekstrapolyatsiya qilmaydi.</p></div>
+
+  <h3>Namunaviy topshiriq 8. Post-pruning: ccp_alpha</h3>
+  <p>Avval daraxtni to‘liq o‘stirib, keyin foydasiz shoxlarni kesish ham mumkin. <code>cost_complexity_pruning_path</code> har bir «kesish kuchi» α uchun daraxt qanday bo‘lishini ko‘rsatadi.</p>
+  <div class="w-py" data-tez data-title="Namuna 8: kesish yo‘li" data-desc="alpha oshgani sari barglar soni va test aniqligi qanday o‘zgaradi?">
+  <script type="text/plain" class="kod">
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+
+X, y = load_breast_cancer(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, random_state=1, stratify=y)
+yol = DecisionTreeClassifier(random_state=0).cost_complexity_pruning_path(X_tr, y_tr)
+alfalar = yol.ccp_alphas[::3]
+print("  alpha  | barglar | o‘quv | test")
+for a in alfalar:
+    m = DecisionTreeClassifier(random_state=0, ccp_alpha=a).fit(X_tr, y_tr)
+    print(f"{a:8.5f} | {m.get_n_leaves():7d} | {m.score(X_tr, y_tr):.3f} | {m.score(X_te, y_te):.3f}")
+  </script></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Barg qiymati","task":"<p>Regressiya daraxtining bitta bargiga narxlari 40, 44, 52 (ming $) bo‘lgan uchta kvartira tushdi.</p>","predict":{"q":"Shu bargga tushgan yangi kvartira uchun bashorat?","o":["44","45.3","52","40"],"a":1},"result":"(40 + 44 + 52) / 3 ≈ <b>45.3</b>","why":"squared_error mezonida barg qiymati — o‘rtacha (MSE ni minimallashtiradigan konstanta).","more":"criterion=\"absolute_error\" bo‘lsa — mediana: 44."},
+   {"t":"Ekstrapolyatsiya","task":"<p>Daraxt 38–120 m² kvartiralarda o‘qitildi. 250 m² li kvartira uchun bashorat so‘raldi.</p>","predict":{"q":"Natija qanday bo‘ladi?","o":["Juda katta — chiziq davom etadi","Eng katta kvartiralar joylashgan bargning o‘rtacha narxi","Xato chiqadi","0"],"a":1},"result":"Chetki barg o‘rtachasi","why":"250 &gt; barcha chegaralar — so‘rov doim «o‘ng» shoxlardan borib, eng o‘ngdagi bargga tushadi.","more":"Chiziqli va polinomial modellar aksincha — oraliqdan tashqarida o‘sishda davom etadi."},
+   {"t":"Takroriy qatorlar","task":"<p>Ma’lumotda bir xil belgilarga ega, lekin sinfi turlicha ikkita qator bor. Daraxt cheklovsiz o‘stirildi.</p>","predict":{"q":"O‘quv aniqligi 100% bo‘ladimi?","o":["Ha, har doim","Yo‘q — bunday qatorlarni hech qanday savol ajrata olmaydi","Faqat entropiya bilan","Faqat Gini bilan"],"a":1},"result":"Yo‘q","why":"Belgilari bir xil obyektlar har doim bitta bargga tushadi; ulardan biri albatta noto‘g‘ri tasniflanadi.","more":"Bu — ma’lumotdagi «kamaytirib bo‘lmaydigan xato» (shovqin) ga misol."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Oson → qiyin tartibida 8 ta topshiriq: 5 tasi kutubxonasiz, 3 tasi scikit-learn bilan. <code>input()</code> ni taklif matnisiz yozing, sonlarni aytilganidek yaxlitlang.</p>
+
+  <div class="w-py" data-title="1. Yorliqlar Gini si" data-desc="Bir qatorda sinf yorliqlari (so‘zlar). Gini indeksini 3 xona aniqlikda chiqaring." data-stdin="ha ha yoq ha yoq">
+  <script type="text/plain" class="kod">
+y = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"ha ha yoq ha yoq","out":"0.480"},{"in":"olma olma olma","out":"0.000","nom":"toza"},{"in":"a b c d","out":"0.750","nom":"4 sinf teng"},{"in":"A A A B B C","out":"0.611"}]</script>
+  <script type="text/plain" class="yechim">
+y = input().split()
+n = len(y)
+print(f"{1 - sum((y.count(s) / n) ** 2 for s in set(y)):.3f}")
+  </script></div>
+
+  <div class="w-py" data-title="2. Chegara bo‘yicha vaznli Gini" data-desc="Uch qator: belgi qiymatlari, sinflar (0/1), chegara t. «x ≤ t» savoli bo‘yicha vaznli Gini ni 3 xona aniqlikda chiqaring. Bo‘sh qism Gini si 0 deb olinadi." data-stdin="5 12 35 40 8 50\n0 0 1 1 0 1\n20">
+  <script type="text/plain" class="kod">
+x = list(map(float, input().split()))
+y = list(map(int, input().split()))
+t = float(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"5 12 35 40 8 50\n0 0 1 1 0 1\n20","out":"0.000","nom":"ideal savol"},{"in":"5 12 35 40 8 50\n0 0 1 1 0 1\n36","out":"0.250"},{"in":"1 2 3 4\n1 0 1 0\n2.5","out":"0.500","nom":"foydasiz savol"},{"in":"1 2 3\n0 1 1\n10","out":"0.444","nom":"hammasi chapda"}]</script>
+  <script type="text/plain" class="yechim">
+x = list(map(float, input().split()))
+y = list(map(int, input().split()))
+t = float(input())
+def gini(a):
+    if not a:
+        return 0
+    p = sum(a) / len(a)
+    return 1 - p * p - (1 - p) ** 2
+ch = [c for v, c in zip(x, y) if v <= t]
+on = [c for v, c in zip(x, y) if v > t]
+print(f"{len(ch) / len(y) * gini(ch) + len(on) / len(y) * gini(on):.3f}")
+  </script></div>
+
+  <div class="w-py" data-title="3. Regressiya: eng yaxshi chegara" data-desc="Ikki qator: belgi x va qiymat y. MSE bo‘yicha eng yaxshi chegarani (qo‘shni noyob qiymatlar o‘rtasi; teng bo‘lsa kichigi) toping. Chiqarish: «t = …» (1 xona), «chap = …», «o‘ng = …» (barg o‘rtachalari, 2 xona)." data-stdin="1 2 3 10 11 12\n5 6 7 20 21 22">
+  <script type="text/plain" class="kod">
+x = list(map(float, input().split()))
+y = list(map(float, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"1 2 3 10 11 12\n5 6 7 20 21 22","out":"t = 6.5\nchap = 6.00\no‘ng = 21.00"},{"in":"38 45 52 58 60 65 70 74 80 85\n24 31 30 37 44 40 49 47 60 52","out":"t = 59.0\nchap = 30.50\no‘ng = 48.67"},{"in":"3 1 2\n9 1 2","out":"t = 2.5\nchap = 1.50\no‘ng = 9.00","nom":"saralanmagan kirish"}]</script>
+  <script type="text/plain" class="yechim">
+x = list(map(float, input().split()))
+y = list(map(float, input().split()))
+def sse(a):
+    if not a:
+        return 0
+    o = sum(a) / len(a)
+    return sum((v - o) ** 2 for v in a)
+q = sorted(set(x))
+eng = None
+for a, b in zip(q, q[1:]):
+    t = (a + b) / 2
+    ch = [v for u, v in zip(x, y) if u <= t]
+    on = [v for u, v in zip(x, y) if u > t]
+    s = sse(ch) + sse(on)
+    if eng is None or s < eng[0] - 1e-9:
+        eng = (s, t, sum(ch) / len(ch), sum(on) / len(on))
+print(f"t = {eng[1]:.1f}")
+print(f"chap = {eng[2]:.2f}")
+print(f"o‘ng = {eng[3]:.2f}")
+  </script></div>
+
+  <div class="w-py" data-title="4. Tayyor daraxt bo‘yicha yurish" data-desc="Kodda namunaviy daraxt lug‘at ko‘rinishida berilgan. Kiritish: «daqiqa yosh ios». Daraxt bo‘ylab yurib, bargdagi javobni chiqaring: «Obuna: ha» yoki «Obuna: yo‘q», keyin «Savollar: N» — nechta savoldan o‘tilgani." data-stdin="32 27 1">
+  <script type="text/plain" class="kod">
+daraxt = {"belgi": "daqiqa", "t": 31.5,
+          "chap": {"belgi": "ios", "t": 0.5,
+                   "chap": {"barg": "yo‘q"},
+                   "ong": {"belgi": "daqiqa", "t": 23.0, "chap": {"barg": "yo‘q"}, "ong": {"barg": "ha"}}},
+          "ong": {"belgi": "yosh", "t": 25.5,
+                  "chap": {"belgi": "daqiqa", "t": 37.0, "chap": {"barg": "yo‘q"}, "ong": {"barg": "ha"}},
+                  "ong": {"barg": "ha"}}}
+d, yo, i = map(float, input().split())
+obyekt = {"daqiqa": d, "yosh": yo, "ios": i}
+  </script>
+  <script type="application/json" class="testlar">[{"in":"32 27 1","out":"Obuna: ha\nSavollar: 2"},{"in":"20 30 0","out":"Obuna: yo‘q\nSavollar: 2"},{"in":"28 22 1","out":"Obuna: ha\nSavollar: 3"},{"in":"35 22 0","out":"Obuna: yo‘q\nSavollar: 3"},{"in":"60 23 1","out":"Obuna: ha\nSavollar: 3"}]</script>
+  <script type="text/plain" class="yechim">
+daraxt = {"belgi": "daqiqa", "t": 31.5,
+          "chap": {"belgi": "ios", "t": 0.5,
+                   "chap": {"barg": "yo‘q"},
+                   "ong": {"belgi": "daqiqa", "t": 23.0, "chap": {"barg": "yo‘q"}, "ong": {"barg": "ha"}}},
+          "ong": {"belgi": "yosh", "t": 25.5,
+                  "chap": {"belgi": "daqiqa", "t": 37.0, "chap": {"barg": "yo‘q"}, "ong": {"barg": "ha"}},
+                  "ong": {"barg": "ha"}}}
+d, yo, i = map(float, input().split())
+obyekt = {"daqiqa": d, "yosh": yo, "ios": i}
+tugun, savol = daraxt, 0
+while "barg" not in tugun:
+    savol += 1
+    tugun = tugun["chap"] if obyekt[tugun["belgi"]] <= tugun["t"] else tugun["ong"]
+print("Obuna:", tugun["barg"])
+print("Savollar:", savol)
+  </script></div>
+
+  <div class="w-py" data-title="5. Belgi muhimligini qo‘lda" data-desc="Kiritish: ota tugundagi namunalar soni n, uning Gini si G, chap bola (n_ch, G_ch) va o‘ng bola (n_o, G_o) — bitta qatorda 6 son. Shu bo‘linishning «og‘irlashtirilgan aralashganlik kamayishi» n·G − n_ch·G_ch − n_o·G_o ni 3 xona aniqlikda chiqaring (sklearn feature_importances_ shu kattaliklarning yig‘indisidan hisoblanadi)." data-stdin="24 0.5 12 0.278 12 0.278">
+  <script type="text/plain" class="kod">
+n, G, nch, Gch, no, Go = map(float, input().split())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"24 0.5 12 0.278 12 0.278","out":"5.328"},{"in":"10 0.5 5 0 5 0","out":"5.000","nom":"ideal bo‘linish"},{"in":"10 0.5 6 0.5 4 0.5","out":"0.000","nom":"foydasiz"}]</script>
+  <script type="text/plain" class="yechim">
+n, G, nch, Gch, no, Go = map(float, input().split())
+print(f"{n * G - nch * Gch - no * Go:.3f}")
+  </script></div>
+
+  <div class="w-py" data-title="6. sklearn: chuqurlik va aniqlik" data-desc="Obuna ma’lumoti kodda. Kiritish: max_depth (0 bo‘lsa — None). DecisionTreeClassifier(max_depth, random_state=0) ni train_test_split(test_size=0.25, random_state=0, stratify=y) bo‘yicha o‘qiting. Uch qator: «Barglar: …», «O‘quv: …», «Test: …» (3 xona)." data-stdin="2">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+
+csv = "daqiqa,yosh,ios,obuna\n5,19,0,0\n12,22,0,0\n35,24,1,1\n40,30,0,1\n8,35,1,0\n50,28,1,1\n25,21,0,0\n45,40,0,1\n15,26,1,0\n60,23,0,1\n30,33,1,1\n20,45,0,0\n55,19,1,1\n10,29,0,0\n38,27,0,1\n28,31,1,1\n18,20,1,0\n42,36,0,1\n22,24,0,0\n33,22,0,0\n48,34,1,1\n7,41,0,0\n26,38,1,1\n36,25,0,0"
+df = pd.read_csv(io.StringIO(csv))
+d = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in": "1", "out": "Barglar: 2\nO‘quv: 0.889\nTest: 0.833"}, {"in": "2", "out": "Barglar: 3\nO‘quv: 0.889\nTest: 0.833"}, {"in": "0", "nom": "cheklovsiz", "out": "Barglar: 4\nO‘quv: 1.000\nTest: 1.000"}]</script>
+  <script type="text/plain" class="yechim">
+import io
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+
+csv = "daqiqa,yosh,ios,obuna\n5,19,0,0\n12,22,0,0\n35,24,1,1\n40,30,0,1\n8,35,1,0\n50,28,1,1\n25,21,0,0\n45,40,0,1\n15,26,1,0\n60,23,0,1\n30,33,1,1\n20,45,0,0\n55,19,1,1\n10,29,0,0\n38,27,0,1\n28,31,1,1\n18,20,1,0\n42,36,0,1\n22,24,0,0\n33,22,0,0\n48,34,1,1\n7,41,0,0\n26,38,1,1\n36,25,0,0"
+df = pd.read_csv(io.StringIO(csv))
+d = int(input())
+X, y = df[["daqiqa", "yosh", "ios"]], df["obuna"]
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=0, stratify=y)
+m = DecisionTreeClassifier(max_depth=d or None, random_state=0).fit(X_tr, y_tr)
+print("Barglar:", m.get_n_leaves())
+print(f"O‘quv: {m.score(X_tr, y_tr):.3f}")
+print(f"Test: {m.score(X_te, y_te):.3f}")
+  </script></div>
+
+  <div class="w-py" data-title="7. sklearn: kvartira narxi" data-desc="Kvartiralar ma’lumoti kodda. DecisionTreeRegressor(max_depth=3, random_state=0) ni butun ma’lumotda o‘qiting. Kiritish: «maydon xona qavat markaz». «Narx: … ming $» (1 xona) ni chiqaring." data-stdin="72 3 4 3">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import pandas as pd
+from sklearn.tree import DecisionTreeRegressor
+
+csv = "maydon,xona,qavat,markaz,narx\n38,1,2,6,24\n45,1,5,3,31\n52,2,3,8,30\n58,2,1,4,37\n60,2,7,2,44\n65,3,4,7,40\n70,3,2,3,49\n74,3,8,5,47\n80,3,3,1,60\n85,4,6,6,52\n90,4,2,4,58\n95,4,9,2,68\n100,4,4,8,57\n110,5,5,3,74\n120,5,3,6,72\n42,1,8,1,35\n55,2,4,5,35\n68,3,6,1,55\n88,3,1,9,48\n105,4,7,4,66"
+df = pd.read_csv(io.StringIO(csv))
+a, b, c, d = map(float, input().split())
+  </script>
+  <script type="application/json" class="testlar">[{"in": "72 3 4 3", "out": "Narx: 55.5 ming $"}, {"in": "40 1 3 5", "out": "Narx: 24.0 ming $"}, {"in": "115 5 4 2", "out": "Narx: 70.0 ming $"}, {"in": "200 6 10 1", "nom": "o‘quv oralig‘idan tashqarida", "out": "Narx: 70.0 ming $"}]</script>
+  <script type="text/plain" class="yechim">
+import io
+import numpy as np
+import pandas as pd
+from sklearn.tree import DecisionTreeRegressor
+
+csv = "maydon,xona,qavat,markaz,narx\n38,1,2,6,24\n45,1,5,3,31\n52,2,3,8,30\n58,2,1,4,37\n60,2,7,2,44\n65,3,4,7,40\n70,3,2,3,49\n74,3,8,5,47\n80,3,3,1,60\n85,4,6,6,52\n90,4,2,4,58\n95,4,9,2,68\n100,4,4,8,57\n110,5,5,3,74\n120,5,3,6,72\n42,1,8,1,35\n55,2,4,5,35\n68,3,6,1,55\n88,3,1,9,48\n105,4,7,4,66"
+df = pd.read_csv(io.StringIO(csv))
+a, b, c, d = map(float, input().split())
+X, y = df.drop(columns="narx"), df["narx"]
+m = DecisionTreeRegressor(max_depth=3, random_state=0).fit(X, y)
+yangi = pd.DataFrame([[a, b, c, d]], columns=X.columns)
+print(f"Narx: {m.predict(yangi)[0]:.1f} ming $")
+  </script></div>
+
+  <div class="w-py" data-title="8. sklearn: eng muhim belgi" data-desc="Kvartiralar ma’lumoti kodda. Kiritish: max_depth. DecisionTreeRegressor(max_depth, random_state=0) ni butun ma’lumotda o‘qiting. Belgilarni muhimlik bo‘yicha kamayish tartibida «nom: qiymat» (3 xona) ko‘rinishida, har birini alohida qatorda chiqaring." data-stdin="3">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import pandas as pd
+from sklearn.tree import DecisionTreeRegressor
+
+csv = "maydon,xona,qavat,markaz,narx\n38,1,2,6,24\n45,1,5,3,31\n52,2,3,8,30\n58,2,1,4,37\n60,2,7,2,44\n65,3,4,7,40\n70,3,2,3,49\n74,3,8,5,47\n80,3,3,1,60\n85,4,6,6,52\n90,4,2,4,58\n95,4,9,2,68\n100,4,4,8,57\n110,5,5,3,74\n120,5,3,6,72\n42,1,8,1,35\n55,2,4,5,35\n68,3,6,1,55\n88,3,1,9,48\n105,4,7,4,66"
+df = pd.read_csv(io.StringIO(csv))
+d = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in": "1", "out": "maydon: 1.000\nmarkaz: 0.000\nqavat: 0.000\nxona: 0.000"}, {"in": "3", "out": "maydon: 0.942\nmarkaz: 0.053\nqavat: 0.005\nxona: 0.000"}, {"in": "5", "out": "maydon: 0.926\nmarkaz: 0.058\nqavat: 0.012\nxona: 0.003"}]</script>
+  <script type="text/plain" class="yechim">
+import io
+import numpy as np
+import pandas as pd
+from sklearn.tree import DecisionTreeRegressor
+
+csv = "maydon,xona,qavat,markaz,narx\n38,1,2,6,24\n45,1,5,3,31\n52,2,3,8,30\n58,2,1,4,37\n60,2,7,2,44\n65,3,4,7,40\n70,3,2,3,49\n74,3,8,5,47\n80,3,3,1,60\n85,4,6,6,52\n90,4,2,4,58\n95,4,9,2,68\n100,4,4,8,57\n110,5,5,3,74\n120,5,3,6,72\n42,1,8,1,35\n55,2,4,5,35\n68,3,6,1,55\n88,3,1,9,48\n105,4,7,4,66"
+df = pd.read_csv(io.StringIO(csv))
+d = int(input())
+X, y = df.drop(columns="narx"), df["narx"]
+m = DecisionTreeRegressor(max_depth=d, random_state=0).fit(X, y)
+for nom, v in sorted(zip(X.columns, m.feature_importances_), key=lambda t: (-t[1], t[0])):
+    print(f"{nom}: {v + 0.0:.3f}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Sonli narxni DecisionTreeClassifier ga berish</td><td>har bir narx alohida «sinf» bo‘lib qoladi</td><td>son uchun — DecisionTreeRegressor</td></tr>
+    <tr><td>Kategoriyali matnli ustunni («android»/«ios») to‘g‘ridan-to‘g‘ri berish</td><td>ValueError: could not convert string to float</td><td>Encoding (4-laboratoriya ishi): 0/1 yoki One-Hot</td></tr>
+    <tr><td>Vaznli o‘rtacha o‘rniga oddiy o‘rtacha</td><td>kichik toza bo‘lak noto‘g‘ri ustunlik oladi</td><td>(n_ch/n)·G_ch + (n_o/n)·G_o</td></tr>
+    <tr><td><code>random_state</code> siz o‘qitish</td><td>teng sifatli bo‘linishlarda har gal boshqa daraxt</td><td><code>random_state=0</code></td></tr>
+    <tr><td>Daraxt bilan narx «trendini» davom ettirishni kutish</td><td>oraliqdan tashqarida o‘zgarmas bashorat</td><td>ekstrapolyatsiya kerak bo‘lsa — chiziqli modellar</td></tr>
+    <tr><td>Kichik to‘plamda bitta train/test bo‘yicha max_depth tanlash</td><td>natija tasodifga bog‘liq</td><td>cross-validation</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Xato ovchisi: regressiya bargi" data-desc="Dasturda 3 ta xato bor. Kiritish: ikki qator — x va y, uchinchi qatorda chegara t. To‘g‘ri dastur «x ≤ t» bo‘yicha bo‘lingan ikki bargning o‘rtachalarini va vaznli MSE ni chiqaradi: «chap = … o‘ng = … MSE = …» (2 xona)." data-stdin="1 2 3 10 11 12\n5 6 7 20 21 22\n6.5">
+  <script type="text/plain" class="kod">
+x = list(map(float, input().split()))
+y = list(map(float, input().split()))
+t = float(input())
+ch = [v for u, v in zip(x, y) if u < t]
+on = [v for u, v in zip(x, y) if u > t]
+def mse(a):
+    o = sum(a) / len(a)
+    return sum((v - o) for v in a) / len(a)
+m = (mse(ch) + mse(on)) / 2
+print(f"chap = {sum(ch) / len(ch):.2f} o‘ng = {sum(on) / len(on):.2f} MSE = {m:.2f}")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"1 2 3 10 11 12\n5 6 7 20 21 22\n6.5","out":"chap = 6.00 o‘ng = 21.00 MSE = 0.67"},{"in":"1 2 3 4\n2 4 6 8\n2","out":"chap = 3.00 o‘ng = 7.00 MSE = 1.00","nom":"chegara qiymatning o‘zi"},{"in":"1 2 3 4 5\n1 1 1 9 13\n3","out":"chap = 1.00 o‘ng = 11.00 MSE = 1.60","nom":"teng bo‘lmagan qismlar"}]</script>
+  <script type="text/plain" class="yechim">
+x = list(map(float, input().split()))
+y = list(map(float, input().split()))
+t = float(input())
+ch = [v for u, v in zip(x, y) if u <= t]
+on = [v for u, v in zip(x, y) if u > t]
+def mse(a):
+    o = sum(a) / len(a)
+    return sum((v - o) ** 2 for v in a) / len(a)
+n = len(y)
+m = len(ch) / n * mse(ch) + len(on) / n * mse(on)
+print(f"chap = {sum(ch) / len(ch):.2f} o‘ng = {sum(on) / len(on):.2f} MSE = {m:.2f}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: o‘z daraxtingizni o‘stiring</h3>
+    <p>Rekursiv funksiya <code>qur(X, y, chuqurlik)</code> yozing (klassifikatsiya, Gini): tugun toza bo‘lsa, chuqurlik 0 ga yetsa yoki foydali bo‘linish bo‘lmasa — barg (ko‘pchilik sinf; teng bo‘lsa — kichik sinf); aks holda barcha belgilar va chegaralar (qo‘shni noyob qiymatlar o‘rtasi) orasidan vaznli Gini eng kichigini tanlab (teng bo‘lsa — avval kelgan belgi, keyin kichik chegara), chap (≤) va o‘ng qismlar uchun rekursiya. Obuna ma’lumoti (3 belgi) kodda. Kiritish: maksimal chuqurlik. <span class="xp">+60 XP</span></p>
+    <p>Chiqarish: avval daraxt qoidalari — har bir ichki tugun uchun chekinish (har daraja 2 bo‘sh joy) bilan <code>belgi &lt;= chegara</code>, barg uchun <code>-&gt; 1</code>; chap shox o‘ng shoxdan oldin. Oxirgi qatorda: <code>O‘quv aniqligi: …</code> (3 xona) — daraxtingizning butun ma’lumotdagi aniqligi.</p>
+    <div class="w-py" data-title="Rekursiv daraxt" data-stdin="2" data-rows="24">
+    <script type="text/plain" class="kod">
+X = [[5, 19, 0], [12, 22, 0], [35, 24, 1], [40, 30, 0], [8, 35, 1], [50, 28, 1], [25, 21, 0], [45, 40, 0],
+     [15, 26, 1], [60, 23, 0], [30, 33, 1], [20, 45, 0], [55, 19, 1], [10, 29, 0], [38, 27, 0], [28, 31, 1],
+     [18, 20, 1], [42, 36, 0], [22, 24, 0], [33, 22, 0], [48, 34, 1], [7, 41, 0], [26, 38, 1], [36, 25, 0]]
+y = [0, 0, 1, 1, 0, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 0]
+nomlar = ["daqiqa", "yosh", "ios"]
+D = int(input())
+
+def qur(X, y, chuqurlik):
+    pass   # davom ettiring
+    </script>
+    <script type="application/json" class="testlar">[{"in": "1", "out": "daqiqa <= 25.5\n  -> 0\n  -> 1\nO‘quv aniqligi: 0.917"}, {"in": "2", "out": "daqiqa <= 25.5\n  -> 0\n  yosh <= 26.0\n    -> 1\n    -> 1\nO‘quv aniqligi: 0.917"}, {"in": "3", "out": "daqiqa <= 25.5\n  -> 0\n  yosh <= 26.0\n    daqiqa <= 45.5\n      -> 0\n      -> 1\n    -> 1\nO‘quv aniqligi: 0.958"}]</script>
+    <script type="text/plain" class="yechim">
+X = [[5, 19, 0], [12, 22, 0], [35, 24, 1], [40, 30, 0], [8, 35, 1], [50, 28, 1], [25, 21, 0], [45, 40, 0],
+     [15, 26, 1], [60, 23, 0], [30, 33, 1], [20, 45, 0], [55, 19, 1], [10, 29, 0], [38, 27, 0], [28, 31, 1],
+     [18, 20, 1], [42, 36, 0], [22, 24, 0], [33, 22, 0], [48, 34, 1], [7, 41, 0], [26, 38, 1], [36, 25, 0]]
+y = [0, 0, 1, 1, 0, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 0]
+nomlar = ["daqiqa", "yosh", "ios"]
+D = int(input())
+
+def gini(a):
+    if not a:
+        return 0
+    p = sum(a) / len(a)
+    return 1 - p * p - (1 - p) ** 2
+
+def kopchilik(a):
+    return 1 if sum(a) * 2 > len(a) else 0
+
+def qur(X, y, chuqurlik):
+    if chuqurlik == 0 or gini(y) == 0:
+        return {"barg": kopchilik(y)}
+    eng = None
+    for j in range(len(X[0])):
+        q = sorted(set(r[j] for r in X))
+        for a, b in zip(q, q[1:]):
+            t = (a + b) / 2
+            ch = [c for r, c in zip(X, y) if r[j] <= t]
+            on = [c for r, c in zip(X, y) if r[j] > t]
+            g = len(ch) / len(y) * gini(ch) + len(on) / len(y) * gini(on)
+            if eng is None or g < eng[0] - 1e-12:
+                eng = (g, j, t)
+    if eng is None or eng[0] >= gini(y) - 1e-12:
+        return {"barg": kopchilik(y)}
+    g, j, t = eng
+    chX = [r for r in X if r[j] <= t]; chy = [c for r, c in zip(X, y) if r[j] <= t]
+    onX = [r for r in X if r[j] > t]; ony = [c for r, c in zip(X, y) if r[j] > t]
+    return {"j": j, "t": t, "chap": qur(chX, chy, chuqurlik - 1), "ong": qur(onX, ony, chuqurlik - 1)}
+
+def chiqar(tugun, daraja=0):
+    if "barg" in tugun:
+        print("  " * daraja + "-> " + str(tugun["barg"]))
+        return
+    print("  " * daraja + f"{nomlar[tugun['j']]} <= {tugun['t']}")
+    chiqar(tugun["chap"], daraja + 1)
+    chiqar(tugun["ong"], daraja + 1)
+
+def bashorat(tugun, r):
+    while "barg" not in tugun:
+        tugun = tugun["chap"] if r[tugun["j"]] <= tugun["t"] else tugun["ong"]
+    return tugun["barg"]
+
+daraxt = qur(X, y, D)
+chiqar(daraxt)
+togri = sum(1 for r, c in zip(X, y) if bashorat(daraxt, r) == c)
+print(f"O‘quv aniqligi: {togri / len(y):.3f}")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Regressiya daraxtida bo‘linish qaysi mezon bilan tanlanadi (sukut bo‘yicha)?","o":["Vaznli MSE ning eng kichigi","Gini indeksi","Accuracy","R² ning eng kichigi"],"a":0,"e":"criterion=\"squared_error\" — dispersiyaning eng katta kamayishi."},
+   {"q":"Bargga 30, 34, 38 qiymatli uch obyekt tushdi. Regressiya bashorati?","o":["34","30","38","102"],"a":0,"e":"O‘rtacha: 102 / 3 = 34."},
+   {"q":"[ha, ha, yo‘q, yo‘q, yo‘q] uchun Gini?","o":["0.48","0.5","0.4","0.6"],"a":0,"e":"1 − (0.4² + 0.6²) = 1 − 0.52 = 0.48."},
+   {"q":"min_samples_leaf = 5 nimani bildiradi?","o":["Har bir bargda kamida 5 ta namuna bo‘lishi shart","Daraxt chuqurligi 5","5 ta belgi ishlatiladi","5 marta cross-validation"],"a":0,"e":"Kichik barglarni taqiqlab, overfitting ni kamaytiradi."},
+   {"q":"Nega daraxt modellari o‘quv oralig‘idan tashqarida ekstrapolyatsiya qila olmaydi?","o":["Har bir barg o‘zgarmas qiymat qaytaradi; chetdagi so‘rov chetki bargga tushadi","Daraxt faqat butun sonlar bilan ishlaydi","sklearn cheklovi","Gini indeksi tufayli"],"a":0,"e":"Bashorat — pog‘onali funksiya."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Klassifikatsiya va regressiya daraxtlarining asosiy farqlari nimada?</summary><p>Aralashganlik mezoni (Gini/entropiya ↔ MSE), barg bashorati (ko‘pchilik sinf ↔ o‘rtacha), baholash metrikalari (accuracy, F1 ↔ MAE, RMSE, R²). O‘sish algoritmi bir xil (CART).</p></details>
+    <details class="qa"><summary>Sonli belgi uchun nomzod chegaralar qanday tanlanadi?</summary><p>Noyob qiymatlar saralanadi va qo‘shni juftliklar o‘rtasi nomzod bo‘ladi; har biri uchun vaznli aralashganlik hisoblanadi.</p></details>
+    <details class="qa"><summary>Vaznli Gini (yoki MSE) nima uchun kerak?</summary><p>Bolalar hajmi turlicha; katta qism natijaga ko‘proq ta’sir qilishi kerak. Oddiy o‘rtacha kichik, lekin toza qismga noto‘g‘ri ustunlik beradi.</p></details>
+    <details class="qa"><summary>export_text natijasini qanday o‘qiysiz?</summary><p>Har bir qator — savol (belgi &lt;= chegara) yoki barg (class / value). Chekinish chuqurlikni bildiradi; «&lt;=» shoxi chapda, «&gt;» shoxi undan keyin.</p></details>
+    <details class="qa"><summary>feature_importances_ qanday hisoblanadi va uning cheklovlari nimada?</summary><p>Har bir belgi bo‘yicha barcha bo‘linishlardagi n·G − n_ch·G_ch − n_o·G_o yig‘indisi, normallangan. Cheklovlar: ko‘p qiymatli belgilarga moyil, korrelyatsion belgilar orasida ulush bo‘linadi, sababiyatni bildirmaydi.</p></details>
+    <details class="qa"><summary>Pre-pruning va post-pruning farqi nimada?</summary><p>Pre-pruning — o‘sish paytida cheklash (max_depth, min_samples_leaf, min_samples_split). Post-pruning — to‘liq daraxtdan foydasiz shoxlarni keyin kesish (ccp_alpha).</p></details>
+    <details class="qa"><summary>Regressiya daraxti bashorati grafigi nima uchun zinapoya ko‘rinishida?</summary><p>Har bir barg butun bir oraliq uchun bitta o‘rtacha qiymat qaytaradi; oraliqlar chegaralari — bo‘linish chegaralari.</p></details>
+    <details class="qa"><summary>Kichik ma’lumotda daraxt giperparametrlarini qanday ishonchli tanlash mumkin?</summary><p>Cross-validation (StratifiedKFold) bilan bir nechta (max_depth, min_samples_leaf) juftligini solishtirib, o‘rtacha natija eng yaxshisini olish.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Decision Tree algoritmining ishlash prinsipi»</b> (4 soat). Variantingiz bo‘yicha bitta klassifikatsiya yoki regressiya masalasini oling: 1) ildiz bo‘linishini qo‘lda hisoblang (kamida 2 belgi); 2) sklearn daraxtini o‘qitib, qoidalarini qo‘lda hisoblaganingiz bilan solishtiring; 3) max_depth/min_samples_leaf ni cross-validation bilan tanlang; 4) daraxtning zaif tomonlarini (overfitting, ekstrapolyatsiya, beqarorlik) o‘z natijalaringiz misolida ko‘rsating.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Klassifikatsiya: talaba kursni tashlab ketadimi? (davomat, o‘rtacha ball, ishlaydimi 0/1).",
+   "Regressiya: Andijon bozori — qovun narxi (og‘irlik, nav kodi, oy).",
+   "Klassifikatsiya: load_iris; ildiz savolini qo‘lda tekshiring.",
+   "Regressiya: sklearn.datasets.load_diabetes; max_depth 1…8 jadvali.",
+   "Klassifikatsiya: load_wine; Gini va entropiya mezonlarini taqqoslang.",
+   "Regressiya: taksi narxi (masofa km, vaqt daqiqa, tun 0/1) — o‘zingiz tuzgan 25 qator.",
+   "Klassifikatsiya: email spam (havolalar soni, «bepul» so‘zi bormi, uzunlik) — o‘zingiz tuzgan 30 qator.",
+   "Regressiya: elektr energiya iste’moli (harorat, soat, dam olish kuni 0/1).",
+   "Klassifikatsiya: load_breast_cancer; ccp_alpha bo‘yicha kesish yo‘lini tahlil qiling.",
+   "Regressiya: telefon narxi (xotira GB, kamera MP, yil) — o‘zingiz tuzgan 25 qator.",
+   "Klassifikatsiya: futbol o‘yini natijasi (uy/mehmon, reytinglar farqi, oxirgi 5 o‘yin ochkosi).",
+   "Regressiya: make_regression(n_samples=200, n_features=3, noise=15, random_state=0); daraxt va LinearRegression ni taqqoslang."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Ildiz bo‘linishi qo‘lda to‘g‘ri hisoblangan va sklearn bilan mos</td><td>2</td></tr>
+    <tr><td>Giperparametrlar cross-validation bilan tanlangan</td><td>1</td></tr>
+    <tr><td>Daraxt qoidalari va belgilar muhimligi talqin qilingan</td><td>1</td></tr>
+    <tr><td>Zaif tomonlar tahlili, kod sifati</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Bitta algoritm</b>CART klassifikatsiya va regressiyada bir xil o‘sadi; faqat mezon va barg farq qiladi.</div>
+    <div><b>Klassifikatsiya</b>Gini/entropiya; barg — ko‘pchilik sinf, ehtimol — sinflar ulushi.</div>
+    <div><b>Regressiya</b>MSE (dispersiya kamayishi); barg — o‘rtacha; bashorat — zinapoya.</div>
+    <div><b>Chegaralar</b>Qo‘shni noyob qiymatlar o‘rtasi; vaznli aralashganlik minimal.</div>
+    <div><b>Talqin</b>export_text qoidalari, feature_importances_ (ehtiyotkorlik bilan).</div>
+    <div><b>Murakkablik</b>max_depth, min_samples_leaf (pre-pruning), ccp_alpha (post-pruning) — CV bilan.</div>
+    <div><b>Cheklovlar</b>Overfitting, beqarorlik, ekstrapolyatsiya yo‘q — Random Forest (12-laboratoriya) yordam beradi.</div>
+  </div>
+</section>

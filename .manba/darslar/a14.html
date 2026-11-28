@@ -1,0 +1,662 @@
+<!--meta
+{
+  "lead": "Model 99% aniqlik berdi — zo‘rmi? Agar 1 000 bemordan faqat 10 tasi kasal bo‘lsa, «hamma sog‘lom» deb javob beradigan «model» ham 99% ga erishadi va bitta ham kasalni topmaydi. Shuning uchun klassifikatsiyani bitta raqam bilan baholab bo‘lmaydi. Bu laboratoriya ishida <b>confusion matrix</b> (chalkashlik matritsasi)ni qo‘lda va scikit-learn’da quramiz, <b>precision, recall, F1</b> ni avval o‘z qo‘limiz bilan hisoblaymiz, so‘ng <b>classification report</b> ni o‘qishni va qaror <b>chegarasi</b>ni (threshold) vazifaga moslab tanlashni o‘rganamiz.",
+  "goals": [
+    "ikki va ko‘p sinfli masalalar uchun confusion matrix tuza va uning har bir katagini izohlay olasiz",
+    "accuracy, precision, recall, specificity va F1 ni formulalar bo‘yicha qo‘lda hisoblay olasiz",
+    "sklearn.metrics dagi confusion_matrix va classification_report natijalarini o‘qiy, macro va weighted o‘rtachani farqlay olasiz",
+    "accuracy paradoksini muvozanatsiz ma’lumotda ko‘rsatib bera olasiz",
+    "predict_proba va qaror chegarasini o‘zgartirib, precision–recall muvozanatini boshqara olasiz",
+    "xatolar narxiga qarab (FN va FP) chegara tanlay olasiz"
+  ],
+  "z": "Bitta raqamga ishonma",
+  "pyto": "Har bir metrikani savol shaklida eslang. <b>Precision</b>: «model «ha» desa, unga ishonsa bo‘ladimi?» <b>Recall</b>: «haqiqiy «ha»larning qanchasini topdik?» Qaysi savol muhimroq — vazifa hal qiladi: spam-filtrda precision, saraton skriningida recall."
+}
+-->
+<div class="hook"><b class="q">99% aniqlikdagi model nega foydasiz bo‘lishi mumkin?</b><p>Bank kartalaridagi tranzaksiyalarning taxminan mingdan biri firibgarlik. «Hech qachon firibgarlik yo‘q» deb javob beradigan dastur 99.9% aniqlikka ega — lekin u bitta ham o‘g‘rini ushlamaydi. Bunday yolg‘onni fosh qilish uchun xatolarni <b>turlarga ajratib</b> sanash kerak: modelning qaysi «ha»si noto‘g‘ri, qaysi «yo‘q»i noto‘g‘ri? Bugun aynan shu jadval — confusion matrix — bilan ishlaymiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Confusion matrix","d":"Haqiqiy sinflar (qatorlar) va bashorat qilingan sinflar (ustunlar) bo‘yicha obyektlar soni jadvali. Diagonal — to‘g‘ri javoblar."},
+   {"t":"TP, FP, FN, TN","d":"True Positive — to‘g‘ri «ha»; False Positive — noto‘g‘ri «ha» (I tur xato, «yolg‘on signal»); False Negative — noto‘g‘ri «yo‘q» (II tur xato, «o‘tkazib yuborish»); True Negative — to‘g‘ri «yo‘q»."},
+   {"t":"Precision (aniqlik)","d":"<code>TP / (TP + FP)</code> — model «ha» deganlarning qancha qismi haqiqatan «ha»."},
+   {"t":"Recall (to‘liqlik, sensitivity)","d":"<code>TP / (TP + FN)</code> — haqiqiy «ha»larning qancha qismi topildi."},
+   {"t":"Specificity","d":"<code>TN / (TN + FP)</code> — haqiqiy «yo‘q»larning qancha qismi to‘g‘ri «yo‘q» deyildi."},
+   {"t":"F1-score","d":"Precision va recall’ning garmonik o‘rtachasi: <code>2·P·R / (P + R)</code>. Biri past bo‘lsa, F1 ham past."},
+   {"t":"Classification report","d":"Har bir sinf uchun precision, recall, F1 va support (shu sinf obyektlari soni), hamda accuracy, macro avg, weighted avg jadvali."},
+   {"t":"Qaror chegarasi (threshold)","d":"Ehtimollik shu qiymatdan katta bo‘lsa «ha» deyiladi (sukut bo‘yicha 0.5). Uni o‘zgartirib precision va recall muvozanati boshqariladi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi tartibi</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">:ik-maqsad: Ishning maqsadi</h4><p>Klassifikatsiya modelini confusion matrix va classification report yordamida har tomonlama baholash; metrikalarni qo‘lda hisoblab, sklearn natijalari bilan solishtirish; qaror chegarasini vazifa talabiga moslab tanlash.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-asbob: Jihozlar va dasturlar</h4><p>Brauzer (shu sahifadagi Python: NumPy, scikit-learn) yoki Python 3.10+ / Jupyter. Datasetlar: <code>load_breast_cancer</code>, <code>load_wine</code>, <code>load_digits</code>, <code>make_classification</code>.</p></div>
+  </div>
+  <ol class="steps">
+    <li><div class="st-title">Qo‘lda hisoblash</div><p>Namuna 1: kutubxonasiz confusion matrix va metrikalar.</p></li>
+    <li><div class="st-title">scikit-learn bilan tekshirish</div><p>Namuna 2: natijalar qo‘lda hisoblanganiga mosligini tasdiqlash.</p></li>
+    <li><div class="st-title">Chegara simulyatori</div><p>Threshold’ni surib, matritsa va metrikalar qanday o‘zgarishini kuzatish.</p></li>
+    <li><div class="st-title">Ko‘p sinf va muvozanatsizlik</div><p>Namuna 3–5.</p></li>
+    <li><div class="st-title">Mustaqil topshiriqlar, Boss level, hisobot</div><p>7 ta topshiriq va xatolar narxi bo‘yicha chegara tanlash.</p></li>
+  </ol>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <figure class="fig">
+    <svg viewBox="0 0 560 260" role="img" aria-label="Ikki sinfli confusion matrix">
+      <g font-family="Inter, sans-serif" font-size="14" text-anchor="middle">
+        <text x="350" y="22" fill="#BDB6E2">Bashorat</text>
+        <text x="270" y="48" fill="#BDB6E2">Positive (1)</text><text x="430" y="48" fill="#BDB6E2">Negative (0)</text>
+        <text x="60" y="150" fill="#BDB6E2" transform="rotate(-90 60 150)">Haqiqat</text>
+        <text x="135" y="110" fill="#BDB6E2">Positive (1)</text><text x="135" y="200" fill="#BDB6E2">Negative (0)</text>
+        <rect x="190" y="60" width="160" height="85" rx="10" fill="rgba(52,211,153,.2)" stroke="#34D399"/>
+        <rect x="350" y="60" width="160" height="85" rx="10" fill="rgba(251,113,133,.2)" stroke="#FB7185"/>
+        <rect x="190" y="145" width="160" height="85" rx="10" fill="rgba(251,191,36,.2)" stroke="#FBBF24"/>
+        <rect x="350" y="145" width="160" height="85" rx="10" fill="rgba(56,189,248,.2)" stroke="#38BDF8"/>
+        <text x="270" y="100" fill="#34D399" font-weight="700">TP</text><text x="270" y="122" fill="#BDB6E2" font-size="12">to‘g‘ri topildi</text>
+        <text x="430" y="100" fill="#FB7185" font-weight="700">FN</text><text x="430" y="122" fill="#BDB6E2" font-size="12">o‘tkazib yuborildi (II tur)</text>
+        <text x="270" y="185" fill="#FBBF24" font-weight="700">FP</text><text x="270" y="207" fill="#BDB6E2" font-size="12">yolg‘on signal (I tur)</text>
+        <text x="430" y="185" fill="#38BDF8" font-weight="700">TN</text><text x="430" y="207" fill="#BDB6E2" font-size="12">to‘g‘ri rad etildi</text>
+      </g>
+    </svg>
+    <figcaption><b>14.1-rasm.</b> Darslikdagi «positive birinchi» joylashuvi. Diqqat: <code>sklearn.metrics.confusion_matrix</code> sinflarni o‘sish tartibida joylaydi — binar holatda <code>[[TN, FP], [FN, TP]]</code>.</figcaption>
+  </figure>
+  <div class="table-wrap"><div class="cap">14.1-jadval. Asosiy metrikalar</div>
+  <table><thead><tr><th>Metrika</th><th>Formula</th><th>Savol</th><th>Muhim bo‘lgan joy</th></tr></thead><tbody>
+    <tr><td>Accuracy</td><td><code>(TP + TN) / N</code></td><td>Umuman qancha to‘g‘ri?</td><td>sinflar muvozanatli bo‘lsa</td></tr>
+    <tr><td>Precision</td><td><code>TP / (TP + FP)</code></td><td>«Ha» javobiga ishonsa bo‘ladimi?</td><td>spam-filtr, tavsiya, reklama (FP qimmat)</td></tr>
+    <tr><td>Recall</td><td><code>TP / (TP + FN)</code></td><td>Barcha «ha»lar topildimi?</td><td>kasallik skriningi, firibgarlik (FN qimmat)</td></tr>
+    <tr><td>Specificity</td><td><code>TN / (TN + FP)</code></td><td>Sog‘lomlarni to‘g‘ri ajratdikmi?</td><td>tibbiyot, sifat nazorati</td></tr>
+    <tr><td>F1</td><td><code>2PR / (P + R)</code></td><td>P va R muvozanati</td><td>muvozanatsiz sinflar, umumiy baho</td></tr>
+  </tbody></table></div>
+  <div class="callout def"><span class="ct">Ko‘p sinf: o‘rtachalar</span><p>Har bir sinf navbat bilan «positive» deb olinib, P, R, F1 hisoblanadi. So‘ng: <b>macro avg</b> — sinflar bo‘yicha oddiy o‘rtacha (har sinf teng vaznli, kichik sinflar ham hisobga olinadi); <b>weighted avg</b> — support bo‘yicha vaznli o‘rtacha (katta sinflar ustun). Ular orasida katta farq bo‘lsa — kichik sinflar yomon bashorat qilinmoqda.</p></div>
+  <div class="w-tf" data-title="Isinish"><script type="application/json">
+  [{"s":"Recall oshirilsa, odatda precision kamayadi.","a":true,"e":"Ko‘proq «ha» deb topish uchun chegara pasaytiriladi — yolg‘on signallar (FP) ko‘payadi."},
+   {"s":"F1 = (P + R) / 2.","a":false,"e":"F1 — garmonik o‘rtacha: 2PR/(P + R). U kichik qiymatga yaqinroq."},
+   {"s":"sklearn’ning binar confusion_matrix natijasi [[TN, FP], [FN, TP]] ko‘rinishida.","a":true,"e":"Sinflar 0, 1 tartibida: qator — haqiqat, ustun — bashorat."},
+   {"s":"Muvozanatsiz ma’lumotda accuracy eng ishonchli metrika.","a":false,"e":"Accuracy paradoksi: ko‘pchilik sinfni taxmin qilish ham yuqori accuracy beradi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Baholash amaliyoti" data-sub="14-laboratoriya">
+  <h2>Classification modelini confusion matrix va classification report yordamida baholash</h2>
+  <p class="lead-p">Avval hamma narsani <b>qo‘lda</b> hisoblaymiz — shunda sklearn natijalari «qora quti» bo‘lmay qoladi. Keyin real model, ko‘p sinf, muvozanatsizlik va chegara tanlash.</p>
+
+  <h3>Namunaviy topshiriq 1. Metrikalarni qo‘lda hisoblash</h3>
+  <p><b>Shart:</b> Telegram-bot 12 ta xabarni spam (1) yoki spam emas (0) deb belgiladi. Haqiqiy yorliqlar va bashoratlar berilgan. Kutubxonasiz TP, FP, FN, TN ni sanab, accuracy, precision, recall, specificity va F1 ni hisoblang.</p>
+  <ol class="steps">
+    <li><div class="st-title">Juftlab sanash</div><p><code>zip(y_true, y_pred)</code> bo‘yicha har bir juftni to‘rt turdan biriga qo‘shing.</p></li>
+    <li><div class="st-title">Formulalar</div><p>Maxraj 0 bo‘lishi mumkin (masalan, model hech qachon «1» demasa, TP + FP = 0) — bunday holatda metrikani 0 deb oling (sklearn ham shunday qiladi va ogohlantiradi).</p></li>
+    <li><div class="st-title">Tekshiruv</div><p>TP + FP + FN + TN = N bo‘lishi shart.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 1: qo‘lda hisoblash" data-trace data-desc="«Qadamma-qadam» rejimida sanash jarayonini kuzating.">
+  <script type="text/plain" class="kod">
+y_true = [1, 0, 1, 1, 0, 0, 1, 0, 0, 1, 0, 0]
+y_pred = [1, 0, 0, 1, 1, 0, 1, 0, 0, 0, 0, 1]
+TP = FP = FN = TN = 0
+for t, p in zip(y_true, y_pred):
+    if t == 1 and p == 1: TP += 1
+    elif t == 0 and p == 1: FP += 1
+    elif t == 1 and p == 0: FN += 1
+    else: TN += 1
+acc = (TP + TN) / len(y_true)
+prec = TP / (TP + FP) if TP + FP else 0.0
+rec = TP / (TP + FN) if TP + FN else 0.0
+spec = TN / (TN + FP) if TN + FP else 0.0
+f1 = 2 * prec * rec / (prec + rec) if prec + rec else 0.0
+print("TP FP FN TN:", TP, FP, FN, TN)
+print(f"accuracy={acc:.3f} precision={prec:.3f} recall={rec:.3f}")
+print(f"specificity={spec:.3f} F1={f1:.3f}")
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2. scikit-learn bilan tekshirish</h3>
+  <p><b>Shart:</b> xuddi shu ro‘yxatlar uchun <code>confusion_matrix</code>, <code>precision_score</code>, <code>recall_score</code>, <code>f1_score</code> va <code>classification_report</code> ni chiqaring va qo‘lda hisoblangan natija bilan solishtiring. Matritsadagi joylashuvga e’tibor bering!</p>
+  <div class="w-py" data-title="Namuna 2: sklearn.metrics" data-desc="classification_report’dagi «1» qatori qo‘lda hisoblangan precision/recall/F1 ga mos kelishi kerak.">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.metrics import (confusion_matrix, precision_score, recall_score,
+                             f1_score, accuracy_score, classification_report)
+
+y_true = [1, 0, 1, 1, 0, 0, 1, 0, 0, 1, 0, 0]
+y_pred = [1, 0, 0, 1, 1, 0, 1, 0, 0, 0, 0, 1]
+cm = confusion_matrix(y_true, y_pred)
+print("confusion_matrix:\n", cm)
+tn, fp, fn, tp = cm.ravel()
+print("TN FP FN TP:", tn, fp, fn, tp)
+print("accuracy :", round(accuracy_score(y_true, y_pred), 3))
+print("precision:", round(precision_score(y_true, y_pred), 3))
+print("recall   :", round(recall_score(y_true, y_pred), 3))
+print("F1       :", round(f1_score(y_true, y_pred), 3))
+print(classification_report(y_true, y_pred, target_names=["oddiy", "spam"], digits=3))
+  </script></div>
+  <div class="callout info"><span class="ct">Classification report’ni o‘qish</span><p>Har bir sinf qatori: shu sinfni «positive» deb olgandagi precision, recall, F1 va <b>support</b> (testdagi shu sinf obyektlari soni). <b>accuracy</b> qatori — umumiy. <b>macro avg</b> — sinflar bo‘yicha oddiy o‘rtacha, <b>weighted avg</b> — support bo‘yicha vaznli.</p></div>
+
+  <h3>Simulyator: qaror chegarasi va confusion matrix</h3>
+  <p>Model har bir xabar uchun «spam ehtimolligi»ni beradi. Pastdagi o‘qda 30 ta xabar shu ehtimollik bo‘yicha joylashgan: pushti — haqiqiy spam, havorang — oddiy xabar. Chegarani suring: undan o‘ngdagilar «spam» deb topiladi. Matritsa, metrikalar va xatolar narxi qanday o‘zgarishini kuzating.</p>
+  <div class="card" id="a14-cm">
+    <style>
+      #a14-cm .a14-row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:8px 0}
+      #a14-cm label{font-size:.9rem;color:var(--text-2);display:flex;align-items:center;gap:8px}
+      #a14-cm input[type=range]{accent-color:var(--accent)}
+      #a14-cm input.a14-t{width:100%}
+      #a14-cm b.v{font-family:var(--f-mono);color:var(--accent);min-width:2.6em;display:inline-block}
+      #a14-cm canvas{width:100%;height:auto;background:var(--code-bg);border-radius:12px;border:1px solid var(--line);display:block}
+      #a14-cm .a14-g{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+      @media(max-width:760px){#a14-cm .a14-g{grid-template-columns:1fr}}
+      #a14-cm table.a14-m{border-collapse:separate;border-spacing:6px;margin:0 auto;font-family:var(--f-mono)}
+      #a14-cm table.a14-m td,#a14-cm table.a14-m th{padding:8px 10px;text-align:center;border-radius:10px;font-size:.85rem}
+      #a14-cm table.a14-m td.c{font-size:1.5rem;font-weight:700;min-width:84px}
+      #a14-cm td.tp{background:rgba(52,211,153,.2);color:var(--ok)} #a14-cm td.fn{background:rgba(251,113,133,.2);color:var(--bad)}
+      #a14-cm td.fp{background:rgba(251,191,36,.2);color:var(--warn)} #a14-cm td.tn{background:rgba(56,189,248,.2);color:var(--info)}
+      #a14-cm .a14-me{font:600 .9rem var(--f-mono);white-space:pre-wrap;padding:10px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line)}
+      #a14-cm .bar{height:8px;border-radius:6px;background:var(--surface-2);overflow:hidden;margin:2px 0 8px}
+      #a14-cm .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2))}
+    </style>
+    <h4 style="margin-top:0">:ik-tarozi: Chegara bilan o‘ynang</h4>
+    <div class="a14-row" style="display:block"><label>Chegara (threshold) = <b class="v a14-tv">0.50</b></label><input type="range" class="a14-t" min="0" max="100" value="50"></div>
+    <canvas class="a14-c" width="900" height="150"></canvas>
+    <div class="a14-g">
+      <div>
+        <table class="a14-m"><tr><th></th><th>bashorat: spam</th><th>bashorat: oddiy</th></tr>
+          <tr><th>haqiqat: spam</th><td class="c tp a14-TP">0</td><td class="c fn a14-FN">0</td></tr>
+          <tr><th>haqiqat: oddiy</th><td class="c fp a14-FP">0</td><td class="c tn a14-TN">0</td></tr></table>
+        <div class="a14-row" style="justify-content:center">
+          <label>FN narxi <input type="range" class="a14-cfn" min="1" max="20" value="5" style="width:110px"><b class="v a14-cfnv">5</b></label>
+          <label>FP narxi <input type="range" class="a14-cfp" min="1" max="20" value="1" style="width:110px"><b class="v a14-cfpv">1</b></label>
+        </div>
+        <div class="a14-row" style="justify-content:center"><button class="btn sm primary a14-opt" type="button">:ik-maqsad: Eng arzon chegarani top</button><button class="btn sm a14-f1" type="button">:ik-yulduz: Eng yaxshi F1</button></div>
+      </div>
+      <div class="a14-me"></div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a14-cm'); if(!w) return;
+    var D=[[0.97,1],[0.93,1],[0.91,1],[0.88,0],[0.86,1],[0.83,1],[0.79,1],[0.76,0],[0.72,1],[0.69,1],[0.66,0],[0.63,1],[0.58,0],[0.55,1],[0.52,0],[0.48,0],[0.45,1],[0.42,0],[0.39,0],[0.35,1],[0.31,0],[0.28,0],[0.24,0],[0.21,0],[0.18,0],[0.15,0],[0.12,0],[0.09,0],[0.06,0],[0.03,0]];
+    function el(s){return w.querySelector(s);}
+    function cnt(t){var r={TP:0,FP:0,FN:0,TN:0};D.forEach(function(d){var p=d[0]>=t?1:0;if(d[1]&&p)r.TP++;else if(!d[1]&&p)r.FP++;else if(d[1])r.FN++;else r.TN++;});return r;}
+    function met(r){var P=r.TP+r.FP?r.TP/(r.TP+r.FP):0,R=r.TP+r.FN?r.TP/(r.TP+r.FN):0;return {P:P,R:R,F:P+R?2*P*R/(P+R):0,A:(r.TP+r.TN)/D.length,S:r.TN+r.FP?r.TN/(r.TN+r.FP):0};}
+    function bar(n,v){return n+' '+v.toFixed(3)+'\n';}
+    function draw(){var t=+el('.a14-t').value/100,cfn=+el('.a14-cfn').value,cfp=+el('.a14-cfp').value;
+      el('.a14-tv').textContent=t.toFixed(2);el('.a14-cfnv').textContent=cfn;el('.a14-cfpv').textContent=cfp;
+      var r=cnt(t),m=met(r);['TP','FP','FN','TN'].forEach(function(k){el('.a14-'+k).textContent=r[k];});
+      var cv=el('.a14-c'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
+      function X(v){return 25+v*(W-50);}
+      g.fillStyle='rgba(232,121,249,.08)';g.fillRect(X(t),10,W-25-X(t),H-40);
+      g.strokeStyle='rgba(255,255,255,.25)';g.beginPath();g.moveTo(X(0),H-30);g.lineTo(X(1),H-30);g.stroke();
+      g.fillStyle='#BDB6E2';g.font='12px Inter, sans-serif';[0,0.25,0.5,0.75,1].forEach(function(v){g.fillText(v.toFixed(2),X(v)-12,H-10);});
+      D.forEach(function(d,i){var x=X(d[0]),y=d[1]?45:90,p=d[0]>=t;g.fillStyle=d[1]?'#E879F9':'#38BDF8';g.beginPath();g.arc(x,y,9,0,7);g.fill();
+        if(p!==!!d[1]){g.strokeStyle=p?'#FBBF24':'#FB7185';g.lineWidth=3;g.beginPath();g.arc(x,y,13,0,7);g.stroke();}});
+      g.fillStyle='#E879F9';g.fillText('spam',W-60,30);g.fillStyle='#38BDF8';g.fillText('oddiy',W-60,118);
+      g.strokeStyle='#FBBF24';g.lineWidth=3;g.beginPath();g.moveTo(X(t),5);g.lineTo(X(t),H-25);g.stroke();
+      g.fillStyle='#FBBF24';g.fillText('← oddiy | spam →',X(t)-55,H-34);
+      var cost=r.FN*cfn+r.FP*cfp;
+      el('.a14-me').innerHTML='';var txt='Accuracy    '+m.A.toFixed(3)+'\nPrecision   '+m.P.toFixed(3)+'\nRecall      '+m.R.toFixed(3)+'\nSpecificity '+m.S.toFixed(3)+'\nF1          '+m.F.toFixed(3)+'\n\nXatolar narxi = '+r.FN+'×'+cfn+' + '+r.FP+'×'+cfp+' = '+cost+'\n(sariq halqa — FP, qizil halqa — FN)';
+      el('.a14-me').textContent=txt;}
+    function scan(f){var b=0,bv=null;for(var k=0;k<=100;k++){var v=f(k/100);if(bv===null||v<bv){bv=v;b=k;}}el('.a14-t').value=b;draw();}
+    ['.a14-t','.a14-cfn','.a14-cfp'].forEach(function(s){el(s).addEventListener('input',draw);});
+    el('.a14-opt').addEventListener('click',function(){var cfn=+el('.a14-cfn').value,cfp=+el('.a14-cfp').value;scan(function(t){var r=cnt(t);return r.FN*cfn+r.FP*cfp+t*1e-6;});});
+    el('.a14-f1').addEventListener('click',function(){scan(function(t){return -met(cnt(t)).F;});});
+    draw();
+  })();
+  </script>
+  <div class="w-trials" data-title="Simulyatorda bashorat qiling"><script type="application/json">
+  [{"t":"Chegara 0","task":"<p>Chegarani 0.00 ga qo‘ying.</p>","predict":{"q":"Recall va precision qanday bo‘ladi?","o":["Recall = 1, precision = spam ulushi (0.4)","Ikkalasi ham 1","Recall = 0, precision = 1","Ikkalasi ham 0"],"a":0},"result":"Recall = 1.000, precision = 0.400.","why":"Hamma xabar «spam»: birorta spam o‘tkazib yuborilmadi, lekin barcha oddiy xabarlar ham spam papkasiga tushdi.","more":"«Hammasini ha deyish» recall’ni sun’iy oshiradi — shuning uchun recall yolg‘iz yetarli emas."},
+   {"t":"Chegara 0.9","task":"<p>Chegarani 0.90 ga qo‘ying.</p>","predict":{"q":"Nima bo‘ladi?","o":["Precision yuqori, recall past","Recall yuqori, precision past","Ikkalasi ham 1","Accuracy 0"],"a":0},"result":"Precision = 1.000, recall ≈ 0.25.","why":"Faqat eng ishonchli 3 ta xabar «spam» deyildi — ular haqiqatan spam, lekin qolgan spamlar o‘tib ketdi.","more":"Spam-filtrda bu yomon emas: muhim xatni spamga tushirishdan ko‘ra bitta spamni o‘tkazib yuborgan ma’qul."},
+   {"t":"FN qimmat","task":"<p>FN narxi = 20, FP narxi = 1 qilib, «Eng arzon chegarani top» ni bosing.</p>","predict":{"q":"Chegara qayerga siljiydi?","o":["Pastga (0.3 atrofi va undan past)","Yuqoriga (0.9 atrofi)","0.5 da qoladi","1.0 ga"],"a":0},"result":"Chegara pasayadi: deyarli barcha spamlar topiladi, FP ko‘payadi.","why":"Bitta o‘tkazib yuborish 20 ta yolg‘on signalga teng — model «ehtiyotkor» bo‘ladi.","more":"Tibbiy skriningda xuddi shunday: kasallikni o‘tkazib yuborish qo‘shimcha tekshiruvdan ancha qimmat."}]
+  </script></div>
+
+  <h3>Namunaviy topshiriq 3. Real model: ko‘krak bezi diagnostikasi</h3>
+  <p><b>Shart:</b> <code>load_breast_cancer</code> da 0 — xavfli (malignant), 1 — xavfsiz (benign). Logistic Regression’ni o‘qitib, confusion matrix va classification report ni chiqaring. Bizni ko‘proq qaysi xato tashvishlantirishi kerak — xavfli o‘smani «xavfsiz» deyishmi yoki aksinchami?</p>
+  <div class="w-py" data-tez data-title="Namuna 3: breast_cancer va classification report" data-desc="Hisobotdagi «malignant» qatoridagi recall — eng muhim raqam.">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import confusion_matrix, classification_report
+
+data = load_breast_cancer()
+X_tr, X_te, y_tr, y_te = train_test_split(data.data, data.target, test_size=0.3,
+                                          stratify=data.target, random_state=0)
+m = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)).fit(X_tr, y_tr)
+p = m.predict(X_te)
+print("Confusion matrix (qator — haqiqat, ustun — bashorat; 0 = malignant):")
+print(confusion_matrix(y_te, p))
+print(classification_report(y_te, p, target_names=data.target_names, digits=3))
+  </script></div>
+
+  <h3>Namunaviy topshiriq 4. Ko‘p sinfli confusion matrix</h3>
+  <p><b>Shart:</b> qo‘lda yozilgan raqamlar (<code>load_digits</code>) uchun k-NN modelining 10×10 matritsasini chiqaring. Diagonaldan tashqaridagi eng katta katakni toping — model qaysi raqamlarni chalkashtiradi?</p>
+  <div class="w-py" data-tez data-title="Namuna 4: 10×10 matritsa" data-desc="Diagonal — to‘g‘ri javoblar. Eng ko‘p chalkashtirilgan juftlik avtomatik topiladi.">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_digits
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import confusion_matrix, f1_score
+
+X, y = load_digits(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, stratify=y, random_state=4)
+p = KNeighborsClassifier(n_neighbors=7).fit(X_tr, y_tr).predict(X_te)
+cm = confusion_matrix(y_te, p)
+print("     " + " ".join(f"{j:3}" for j in range(10)))
+for i in range(10):
+    print(f"{i:3}: " + " ".join(f"{v:3}" for v in cm[i]))
+off = cm.copy(); np.fill_diagonal(off, 0)
+i, j = np.unravel_index(off.argmax(), off.shape)
+print(f"Eng ko‘p chalkashlik: haqiqiy {i} -> bashorat {j} ({off[i, j]} marta)")
+print("macro F1   :", round(f1_score(y_te, p, average="macro"), 3))
+print("weighted F1:", round(f1_score(y_te, p, average="weighted"), 3))
+  </script></div>
+
+  <h3>Namunaviy topshiriq 5. Accuracy paradoksi</h3>
+  <p><b>Shart:</b> 95% «0» va 5% «1» bo‘lgan muvozanatsiz ma’lumot (masalan, firibgar tranzaksiyalar). Har doim ko‘pchilik sinfni aytadigan <code>DummyClassifier</code>, oddiy Logistic Regression va <code>class_weight="balanced"</code> li variantni solishtiring.</p>
+  <div class="w-py" data-tez data-title="Namuna 5: muvozanatsiz sinflar" data-desc="Dummy modelning accuracy’si qancha va recall’i qancha?">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import make_classification
+from sklearn.model_selection import train_test_split
+from sklearn.dummy import DummyClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
+
+X, y = make_classification(n_samples=2000, n_features=10, n_informative=4,
+                           weights=[0.95], flip_y=0.01, random_state=3)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, stratify=y, random_state=3)
+print("1-sinf ulushi:", round(y.mean(), 3))
+modellar = {"Dummy": DummyClassifier(strategy="most_frequent"),
+            "LogReg": LogisticRegression(max_iter=1000),
+            "LogReg balanced": LogisticRegression(max_iter=1000, class_weight="balanced")}
+for nom, m in modellar.items():
+    p = m.fit(X_tr, y_tr).predict(X_te)
+    print(f"{nom:16} acc={accuracy_score(y_te, p):.3f}  P={precision_score(y_te, p, zero_division=0):.3f}"
+          f"  R={recall_score(y_te, p):.3f}  F1={f1_score(y_te, p):.3f}")
+  </script></div>
+  <div class="callout warn"><span class="ct">Xulosa</span><p>Dummy model eng yuqori accuracy’lardan birini beradi, lekin recall = 0 — u bitta ham firibgarni topmaydi. <code>class_weight="balanced"</code> kichik sinf xatolarini qimmatroq qiladi: recall keskin oshadi, precision esa pasayadi. Muvozanatsiz masalada doim <b>recall, precision, F1</b> (va PR-AUC) ga qarang.</p></div>
+
+  <h3>Namunaviy topshiriq 6. Chegarani predict_proba bilan sozlash</h3>
+  <p><b>Shart:</b> 3-namunadagi modelda «xavfli» (0-sinf) ehtimolligi uchun chegarani 0.1 dan 0.9 gacha o‘zgartirib, malignant sinfi uchun precision va recall jadvalini tuzing.</p>
+  <div class="w-py" data-tez data-title="Namuna 6: threshold jadvali" data-desc="predict_proba(X)[:, 0] — 0-sinf (malignant) ehtimolligi.">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import precision_score, recall_score, confusion_matrix
+
+X, y = load_breast_cancer(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, stratify=y, random_state=0)
+m = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)).fit(X_tr, y_tr)
+p_mal = m.predict_proba(X_te)[:, 0]          # xavfli bo‘lish ehtimolligi
+haq = (y_te == 0).astype(int)                 # 1 = malignant (positive)
+print("chegara  precision  recall   FN  FP")
+for t in [0.1, 0.2, 0.3, 0.5, 0.7, 0.9]:
+    bash = (p_mal >= t).astype(int)
+    tn, fp, fn, tp = confusion_matrix(haq, bash).ravel()
+    print(f"{t:7.1f}  {precision_score(haq, bash):9.3f}  {recall_score(haq, bash):6.3f}  {fn:3} {fp:3}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">1–4 — metrikalarni kutubxonasiz hisoblash; 5–7 — scikit-learn. Har birini yozib, <b>Tekshirish</b> ni bosing.</p>
+  <div class="w-py" data-title="1. TP, FP, FN, TN ni sanang" data-desc="1-qatorda haqiqiy yorliqlar, 2-qatorda bashoratlar (0/1) kiritiladi. «TP=… FP=… FN=… TN=…» ko‘rinishida bitta qator chiqaring." data-stdin="1 0 1 1 0 0 1\n1 1 0 1 0 0 0">
+  <script type="text/plain" class="kod">
+y = list(map(int, input().split()))
+p = list(map(int, input().split()))
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"1 0 1 1 0 0 1\n1 1 0 1 0 0 0","out":"TP=2 FP=1 FN=2 TN=2"},{"in":"0 0 0\n0 0 0","out":"TP=0 FP=0 FN=0 TN=3","nom":"faqat negativlar"},{"in":"1 1 0 0\n0 0 1 1","out":"TP=0 FP=2 FN=2 TN=0","nom":"hammasi xato"}]</script>
+  <script type="text/plain" class="yechim">
+y = list(map(int, input().split()))
+p = list(map(int, input().split()))
+TP = sum(1 for a, b in zip(y, p) if a == 1 and b == 1)
+FP = sum(1 for a, b in zip(y, p) if a == 0 and b == 1)
+FN = sum(1 for a, b in zip(y, p) if a == 1 and b == 0)
+TN = sum(1 for a, b in zip(y, p) if a == 0 and b == 0)
+print(f"TP={TP} FP={FP} FN={FN} TN={TN}")
+  </script></div>
+
+  <div class="w-py" data-title="2. Matritsadan metrikalar" data-desc="Bir qatorda TP FP FN TN kiritiladi. 5 qator chiqaring (3 xonagacha; maxraj 0 bo‘lsa 0.0): «Accuracy: …», «Precision: …», «Recall: …», «Specificity: …», «F1: …»." data-stdin="40 10 5 45">
+  <script type="text/plain" class="kod">
+TP, FP, FN, TN = map(int, input().split())
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"40 10 5 45","out":"Accuracy: 0.85\nPrecision: 0.8\nRecall: 0.889\nSpecificity: 0.818\nF1: 0.842"},{"in":"0 0 10 990","out":"Accuracy: 0.99\nPrecision: 0.0\nRecall: 0.0\nSpecificity: 1.0\nF1: 0.0","nom":"accuracy paradoksi"},{"in":"10 990 0 0","out":"Accuracy: 0.01\nPrecision: 0.01\nRecall: 1.0\nSpecificity: 0.0\nF1: 0.02","nom":"hammasiga «ha»"},{"in":"7 3 3 7","out":"Accuracy: 0.7\nPrecision: 0.7\nRecall: 0.7\nSpecificity: 0.7\nF1: 0.7"}]</script>
+  <script type="text/plain" class="yechim">
+TP, FP, FN, TN = map(int, input().split())
+def bol(a, b):
+    return a / b if b else 0.0
+P = bol(TP, TP + FP)
+R = bol(TP, TP + FN)
+print("Accuracy:", round(bol(TP + TN, TP + FP + FN + TN), 3))
+print("Precision:", round(P, 3))
+print("Recall:", round(R, 3))
+print("Specificity:", round(bol(TN, TN + FP), 3))
+print("F1:", round(bol(2 * P * R, P + R), 3))
+  </script></div>
+
+  <div class="w-py" data-title="3. Ko‘p sinfli matritsa va recall" data-desc="1-qatorda sinflar soni k, 2-qatorda haqiqiy, 3-qatorda bashorat qilingan sinflar (0…k−1). k×k matritsani (qator — haqiqat) har qatorni bo‘sh joy bilan chiqaring, so‘ng har bir sinf uchun «sinf i: recall=…» (2 xonagacha; support 0 bo‘lsa 0.0)." data-stdin="3\n0 0 1 1 2 2 2\n0 1 1 1 2 0 2">
+  <script type="text/plain" class="kod">
+k = int(input())
+y = list(map(int, input().split()))
+p = list(map(int, input().split()))
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\n0 0 1 1 2 2 2\n0 1 1 1 2 0 2","out":"1 1 0\n0 2 0\n1 0 2\nsinf 0: recall=0.5\nsinf 1: recall=1.0\nsinf 2: recall=0.67"},{"in":"2\n0 1 1\n0 1 0","out":"1 0\n1 1\nsinf 0: recall=1.0\nsinf 1: recall=0.5","nom":"binar"},{"in":"3\n0 0\n2 2","out":"0 0 2\n0 0 0\n0 0 0\nsinf 0: recall=0.0\nsinf 1: recall=0.0\nsinf 2: recall=0.0","nom":"bo‘sh sinflar"}]</script>
+  <script type="text/plain" class="yechim">
+k = int(input())
+y = list(map(int, input().split()))
+p = list(map(int, input().split()))
+M = [[0] * k for _ in range(k)]
+for a, b in zip(y, p):
+    M[a][b] += 1
+for r in M:
+    print(" ".join(map(str, r)))
+for i in range(k):
+    s = sum(M[i])
+    print(f"sinf {i}: recall={round(M[i][i] / s, 2) if s else 0.0}")
+  </script></div>
+
+  <div class="w-py" data-title="4. Macro va weighted F1" data-desc="1-qatorda sinflar soni k, keyingi k qatorda har bir sinf uchun «precision recall support». Har sinf F1 ini hisoblab (P + R = 0 bo‘lsa 0), «Macro F1: …» va «Weighted F1: …» ni 3 xonagacha chiqaring." data-stdin="3\n0.9 0.8 50\n0.5 0.4 10\n0.95 0.97 140">
+  <script type="text/plain" class="kod">
+k = int(input())
+satrlar = [list(map(float, input().split())) for _ in range(k)]
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\n0.9 0.8 50\n0.5 0.4 10\n0.95 0.97 140","out":"Macro F1: 0.75\nWeighted F1: 0.906"},{"in":"2\n1.0 1.0 10\n0.0 0.0 90","out":"Macro F1: 0.5\nWeighted F1: 0.1","nom":"bitta sinf butunlay yo‘qolgan"},{"in":"2\n0.8 0.8 30\n0.8 0.8 70","out":"Macro F1: 0.8\nWeighted F1: 0.8","nom":"bir xil sinflar"}]</script>
+  <script type="text/plain" class="yechim">
+k = int(input())
+satrlar = [list(map(float, input().split())) for _ in range(k)]
+f1 = []
+sup = []
+for P, R, s in satrlar:
+    f1.append(2 * P * R / (P + R) if P + R else 0.0)
+    sup.append(s)
+print("Macro F1:", round(sum(f1) / k, 3))
+print("Weighted F1:", round(sum(f * s for f, s in zip(f1, sup)) / sum(sup), 3))
+  </script></div>
+
+  <div class="w-py" data-tez data-title="5. classification_report raqamlari" data-desc="load_breast_cancer, test_size=0.3, stratify=y, random_state=1. make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)). Chiqaring: «CM: [[a, b], [c, d]]» (confusion_matrix(...).tolist()), so‘ng «malignant P=… R=…» va «benign P=… R=…» (3 xonagacha). Ko‘rsatma: precision_score(..., pos_label=0).">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import confusion_matrix, precision_score, recall_score
+
+X, y = load_breast_cancer(return_X_y=True)
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","bor":["CM: [[59, 5], [2, 105]]","malignant P=0.967 R=0.922","benign P=0.955 R=0.981"],"nom":"report"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import confusion_matrix, precision_score, recall_score
+
+X, y = load_breast_cancer(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, stratify=y, random_state=1)
+p = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)).fit(X_tr, y_tr).predict(X_te)
+print("CM:", confusion_matrix(y_te, p).tolist())
+for nom, k in [("malignant", 0), ("benign", 1)]:
+    print(f"{nom} P={precision_score(y_te, p, pos_label=k):.3f} R={recall_score(y_te, p, pos_label=k):.3f}")
+  </script></div>
+
+  <div class="w-py" data-tez data-title="6. Recall ≥ 0.98 uchun chegara" data-desc="5-topshiriqdagi bo‘linish va model. Xavfli (0-sinf) ehtimolligi p_mal = predict_proba(X_te)[:, 0]. Chegaralar t = 0.50, 0.49, …, 0.01 (kamayib boruvchi, np.round(np.arange(0.50, 0.0, -0.01), 2)) ichidan malignant recall ≥ 0.98 bo‘ladigan <b>eng katta</b> t ni toping. Chiqaring: «Chegara: …», «Recall: …», «Precision: …» (3 xonagacha).">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import precision_score, recall_score
+
+X, y = load_breast_cancer(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, stratify=y, random_state=1)
+m = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)).fit(X_tr, y_tr)
+p_mal = m.predict_proba(X_te)[:, 0]
+haq = (y_te == 0).astype(int)
+# chegarani toping
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","bor":["Chegara: 0.07","Recall: 0.984","Precision: 0.926"],"nom":"recall >= 0.98"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import precision_score, recall_score
+
+X, y = load_breast_cancer(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, stratify=y, random_state=1)
+m = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)).fit(X_tr, y_tr)
+p_mal = m.predict_proba(X_te)[:, 0]
+haq = (y_te == 0).astype(int)
+for t in np.round(np.arange(0.50, 0.0, -0.01), 2):
+    b = (p_mal >= t).astype(int)
+    if recall_score(haq, b) >= 0.98:
+        print("Chegara:", t)
+        print("Recall:", round(recall_score(haq, b), 3))
+        print("Precision:", round(precision_score(haq, b), 3))
+        break
+  </script></div>
+
+  <div class="w-py" data-tez data-title="7. Vino: eng zaif sinf" data-desc="load_wine, test_size=0.3, stratify=y, random_state=2. KNeighborsClassifier(n_neighbors=5) — masshtablashsiz (ataylab!). classification_report(..., output_dict=True) dan har sinf F1 ini oling. Chiqaring: «Macro F1: …», «Weighted F1: …», «Eng zaif sinf: i (F1=…)» (3 xonagacha).">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import classification_report
+
+X, y = load_wine(return_X_y=True)
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","bor":["Macro F1: 0.702","Weighted F1: 0.707","Eng zaif sinf: 2 (F1=0.588)"],"nom":"wine kNN"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import classification_report
+
+X, y = load_wine(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, stratify=y, random_state=2)
+p = KNeighborsClassifier(n_neighbors=5).fit(X_tr, y_tr).predict(X_te)
+r = classification_report(y_te, p, output_dict=True)
+print("Macro F1:", round(r["macro avg"]["f1-score"], 3))
+print("Weighted F1:", round(r["weighted avg"]["f1-score"], 3))
+f1 = {int(k): v["f1-score"] for k, v in r.items() if k.isdigit()}
+i = min(f1, key=f1.get)
+print(f"Eng zaif sinf: {i} (F1={f1[i]:.3f})")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>confusion_matrix(y_pred, y_true)</code></td><td>Matritsa transponlanadi: FP va FN almashadi, precision/recall teskari</td><td>Doim <code>(y_true, y_pred)</code> tartibi</td></tr>
+    <tr><td>sklearn matritsasini darslikdagi [[TP, FN], [FP, TN]] deb o‘qish</td><td>TN ni TP deb hisoblash</td><td>Binar: <code>tn, fp, fn, tp = cm.ravel()</code></td></tr>
+    <tr><td>Ko‘p sinfda <code>precision_score(y, p)</code></td><td><code>ValueError</code>: average ko‘rsatilmagan</td><td><code>average="macro"</code> yoki <code>"weighted"</code></td></tr>
+    <tr><td>Positive sinfni noto‘g‘ri tanlash (breast_cancer’da 1 = benign!)</td><td>«Xavfli» uchun emas, «xavfsiz» uchun metrika hisoblanadi</td><td><code>pos_label=0</code> yoki yorliqlarni qayta kodlash</td></tr>
+    <tr><td>Muvozanatsiz ma’lumotda faqat accuracy</td><td>Accuracy paradoksi</td><td>Recall, precision, F1, PR-AUC</td></tr>
+    <tr><td>Chegarani test to‘plamda tanlash</td><td>Test bahosi optimistik</td><td>Chegara — validation’da, test — oxirida</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-tez data-bug data-title="Bug hunt: noto‘g‘ri hisobot" data-desc="Dastur ko‘krak bezi modelida xavfli (0) o‘smalar uchun recall va precision ni chiqarishi kerak. 3 ta xato: argumentlar tartibi teskari, positive sinf noto‘g‘ri (sukut bo‘yicha 1), matritsa noto‘g‘ri yoyilgan.">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import confusion_matrix, recall_score, precision_score
+
+X, y = load_breast_cancer(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, stratify=y, random_state=1)
+p = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)).fit(X_tr, y_tr).predict(X_te)
+tp, fn, fp, tn = confusion_matrix(p, y_te).ravel()
+print("Xavfli topildi:", tp)
+print("Recall (xavfli):", round(recall_score(p, y_te), 3))
+print("Precision (xavfli):", round(precision_score(p, y_te), 3))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","bor":["Xavfli topildi: 59","Recall (xavfli): 0.922","Precision (xavfli): 0.967"],"nom":"pos_label=0"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import confusion_matrix, recall_score, precision_score
+
+X, y = load_breast_cancer(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, stratify=y, random_state=1)
+p = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)).fit(X_tr, y_tr).predict(X_te)
+cm = confusion_matrix(y_te, p)          # qator: 0 (xavfli), 1; ustun: bashorat
+print("Xavfli topildi:", cm[0, 0])
+print("Recall (xavfli):", round(recall_score(y_te, p, pos_label=0), 3))
+print("Precision (xavfli):", round(precision_score(y_te, p, pos_label=0), 3))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: xatolar narxiga ko‘ra chegara</h3>
+    <p>Klinika uchun: xavfli o‘smani o‘tkazib yuborish (FN) narxi — <b>10</b>, sog‘lom bemorni qo‘shimcha tekshiruvga yuborish (FP) narxi — <b>1</b>. Positive = xavfli (0-sinf). <code>load_breast_cancer</code> ni avval <code>test_size=0.3, stratify=y, random_state=7</code> bilan train/test ga, so‘ng train’ni yana <code>test_size=0.3, stratify=y_tr, random_state=7</code> bilan train2/val ga bo‘ling. Modelni (StandardScaler + LogisticRegression(max_iter=1000)) train2 da o‘qiting; val’da t ∈ <code>np.round(np.arange(0.05, 0.96, 0.05), 2)</code> uchun narxni hisoblab, eng arzonini tanlang (teng bo‘lsa — kichigi). So‘ng shu model va chegara bilan test’da narx va matritsani hisoblang. <span class="xp">+60 XP</span></p>
+    <p>Chiqish: <code>Chegara: …</code>, <code>Val narx: …</code>, <code>Test narx: …</code>, <code>Test FN=… FP=…</code>.</p>
+    <div class="w-py" data-tez data-title="Boss: narxga sezgir chegara" data-rows="18">
+    <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import confusion_matrix
+
+X, y = load_breast_cancer(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, stratify=y, random_state=7)
+# train2 / val bo‘linishi, model, chegara tanlash, test
+    </script>
+    <script type="application/json" class="testlar">[{"in":"","bor":["Chegara: 0.1","Val narx: 19","Test narx: 10","Test FN=0 FP=10"],"nom":"narx bo‘yicha tanlov"}]</script>
+    <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import confusion_matrix
+
+X, y = load_breast_cancer(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, stratify=y, random_state=7)
+X_t2, X_v, y_t2, y_v = train_test_split(X_tr, y_tr, test_size=0.3, stratify=y_tr, random_state=7)
+m = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)).fit(X_t2, y_t2)
+
+def narx(Xs, ys, t):
+    haq = (ys == 0).astype(int)
+    b = (m.predict_proba(Xs)[:, 0] >= t).astype(int)
+    tn, fp, fn, tp = confusion_matrix(haq, b, labels=[0, 1]).ravel()
+    return 10 * fn + fp, fn, fp
+
+eng_t, eng_n = None, None
+for t in np.round(np.arange(0.05, 0.96, 0.05), 2):
+    n = narx(X_v, y_v, t)[0]
+    if eng_n is None or n < eng_n:
+        eng_t, eng_n = t, n
+tn_, fn, fp = narx(X_te, y_te, eng_t)
+print("Chegara:", eng_t)
+print("Val narx:", eng_n)
+print("Test narx:", tn_)
+print(f"Test FN={fn} FP={fp}")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"TP = 30, FP = 10, FN = 20. Precision va recall?","o":["P = 0.75, R = 0.6","P = 0.6, R = 0.75","P = 0.75, R = 0.75","P = 0.5, R = 0.6"],"a":0,"e":"P = 30/40, R = 30/50."},
+   {"q":"Saraton skriningida qaysi metrika birinchi navbatda muhim?","o":["Recall (sensitivity)","Precision","Accuracy","Specificity"],"a":0,"e":"Kasallikni o‘tkazib yuborish (FN) eng qimmat xato."},
+   {"q":"Qaror chegarasi 0.5 dan 0.3 ga tushirilsa, odatda…","o":["recall oshadi, precision kamayadi","precision oshadi, recall kamayadi","ikkalasi ham oshadi","hech narsa o‘zgarmaydi"],"a":0,"e":"Ko‘proq obyekt «ha» deb topiladi."},
+   {"q":"Classification report’da macro avg va weighted avg katta farq qilsa, bu nimani bildiradi?","o":["Kichik sinflar katta sinflarga qaraganda yomonroq bashorat qilinmoqda","Model ideal","Accuracy noto‘g‘ri hisoblangan","Support noto‘g‘ri"],"a":0,"e":"Macro har sinfga teng vazn beradi, weighted — katta sinflarga."},
+   {"q":"sklearn’da binar confusion_matrix(y_true, y_pred).ravel() qaysi tartibda qaytadi?","o":["tn, fp, fn, tp","tp, fp, fn, tn","tp, fn, fp, tn","fp, tp, tn, fn"],"a":0,"e":"Matritsa [[TN, FP], [FN, TP]]."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Hisobot" data-sub="Topshirish">
+  <h2>Hisobot shakli</h2>
+  <ul class="checklist">
+    <li data-pts="10">Titul va ish maqsadi</li>
+    <li data-pts="15">Namuna 1–2: qo‘lda va sklearn natijalari bir xil ekanini ko‘rsatuvchi jadval</li>
+    <li data-pts="15">Simulyator: kamida 3 ta chegara uchun matritsa va metrikalar, narxga ko‘ra tanlov</li>
+    <li data-pts="15">Namuna 3–4: classification report va 10×10 matritsa tahlili (qaysi sinflar chalkashadi)</li>
+    <li data-pts="15">Namuna 5–6: accuracy paradoksi va threshold jadvali, xulosa</li>
+    <li data-pts="20">Mustaqil topshiriqlar va Boss level ekran rasmlari</li>
+    <li data-pts="10">Xulosa: qaysi vazifada qaysi metrika</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Confusion matrix nima va uning katakchalari nimani bildiradi?</summary><p>Haqiqiy va bashorat qilingan sinflar bo‘yicha sanoq jadvali. Binar holatda TP, FP, FN, TN; diagonal — to‘g‘ri javoblar.</p></details>
+    <details class="qa"><summary>I tur va II tur xatolar qaysilar? Misol keltiring.</summary><p>I tur — FP (sog‘lomni kasal deyish, oddiy xatni spam deyish); II tur — FN (kasalni sog‘lom deyish, firibgarlikni o‘tkazib yuborish).</p></details>
+    <details class="qa"><summary>Precision va recall formulalarini yozing va farqini tushuntiring.</summary><p>P = TP/(TP + FP) — «ha» javoblarining ishonchliligi; R = TP/(TP + FN) — haqiqiy «ha»larning topilgan ulushi.</p></details>
+    <details class="qa"><summary>F1 nima uchun garmonik o‘rtacha?</summary><p>Garmonik o‘rtacha kichik qiymatga yaqin: P yoki R dan biri past bo‘lsa, F1 ham past bo‘ladi va «bir tomonlama» modelni yaxshi deb ko‘rsatmaydi.</p></details>
+    <details class="qa"><summary>Accuracy paradoksi nima?</summary><p>Muvozanatsiz ma’lumotda ko‘pchilik sinfni doim aytadigan model yuqori accuracy oladi, lekin kichik sinfni umuman topmaydi.</p></details>
+    <details class="qa"><summary>Classification report’dagi support, macro avg, weighted avg nimani bildiradi?</summary><p>Support — sinf obyektlari soni; macro — sinflar bo‘yicha oddiy o‘rtacha; weighted — support bo‘yicha vaznli o‘rtacha.</p></details>
+    <details class="qa"><summary>Qaror chegarasini qanday va nima uchun o‘zgartirasiz?</summary><p><code>predict_proba</code> natijasini 0.5 emas, boshqa t bilan solishtirish orqali. Xatolar narxi teng bo‘lmaganda (FN qimmat — chegarani pasaytirish, FP qimmat — oshirish).</p></details>
+    <details class="qa"><summary>Ko‘p sinfli confusion matrix’dan qanday foydali xulosalar olish mumkin?</summary><p>Diagonal bo‘yicha har sinf aniqligi, diagonaldan tashqari katta kataklar bo‘yicha model chalkashtiradigan sinf juftlari (masalan, 3 va 8 raqamlari), ya’ni qayerga yangi belgi yoki ma’lumot kerakligi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Classification modelini baholash metrikalari»</b> (4 soat). Variantingiz bo‘yicha modelni o‘qitib, to‘liq baholash hisobotini tayyorlang: confusion matrix, classification report, kamida bitta chegara tahlili va xulosa.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["load_breast_cancer + RandomForest: malignant uchun recall ≥ 0.98 beradigan chegara.","load_iris + LogisticRegression: 3×3 matritsa, macro va weighted F1.","load_wine + SVC: masshtablashsiz va masshtablash bilan matritsalarni solishtiring.","load_digits + KNN: eng ko‘p chalkashadigan 3 juft raqam va ularning rasmlari.","make_classification(weights=[0.97]): Dummy, LogReg, LogReg(class_weight=\"balanced\") — accuracy paradoksi.","make_classification(weights=[0.9]): precision–recall egri chizig‘i (precision_recall_curve) va eng yaxshi F1 chegarasi.","load_breast_cancer: FN narxi 5, FP narxi 1 bo‘yicha chegara (validation’da tanlang).","O‘zingiz tuzgan 40 ta SMS (spam/oddiy) va oddiy kalit-so‘z qoidasi: qo‘lda matritsa va metrikalar.","load_digits: faqat «8» raqamini topish (binar) — precision va recall muvozanati.","load_wine + DecisionTree: max_depth = 1…6 bo‘yicha macro F1 jadvali.","make_moons + LogisticRegression va SVC(rbf): ROC-AUC va F1 solishtirmasi.","load_breast_cancer: cross_val_predict bilan 5-fold matritsa va classification report."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Model to‘g‘ri o‘qitilgan, test ajratilgan</td><td>1</td></tr>
+    <tr><td>Confusion matrix va metrikalar (kamida bittasi qo‘lda tekshirilgan)</td><td>1</td></tr>
+    <tr><td>Classification report to‘g‘ri talqin qilingan (macro/weighted)</td><td>1</td></tr>
+    <tr><td>Chegara yoki muvozanatsizlik tahlili</td><td>1</td></tr>
+    <tr><td>Vazifaga mos metrika tanlovi asoslangan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Confusion matrix</b>TP, FP, FN, TN — barcha metrikalar shulardan; sklearn’da [[TN, FP], [FN, TP]].</div>
+    <div><b>Precision</b>«Ha» javobiga ishonch: TP/(TP + FP). FP qimmat bo‘lsa muhim.</div>
+    <div><b>Recall</b>Topilgan «ha»lar ulushi: TP/(TP + FN). FN qimmat bo‘lsa muhim.</div>
+    <div><b>F1</b>Garmonik o‘rtacha — P va R ning muvozanati.</div>
+    <div><b>Report</b>Har sinf bo‘yicha P, R, F1, support; macro — sinflarga teng, weighted — support bo‘yicha.</div>
+    <div><b>Paradoks</b>Muvozanatsiz ma’lumotda accuracy aldaydi.</div>
+    <div><b>Chegara</b>predict_proba + threshold: xatolar narxiga qarab validation’da tanlanadi.</div>
+  </div>
+</section>

@@ -1,0 +1,764 @@
+<!--meta
+{
+  "lead": "Bitta «ahmoq» daraxtcha (stump) tanga tashlashdan zo‘rg‘a yaxshi: 52.6%. Ularning 200 tasini <b>ketma-ket</b>, har biri oldingisining xatosidan saboq oladigan qilib tizsak — 87%. Bugun <b>AdaBoost</b> (xato qilingan nuqtalarga og‘irlik beradi) va <b>Gradient Boosting</b> (qoldiqlarni ketma-ket tuzatadi) algoritmlarini raund-baraund kuzatamiz, qo‘lda hisoblaymiz va scikit-learn’da halol taqqoslaymiz: aniqlik, tezlik, learning rate, early stopping va shovqinga chidamlilik.",
+  "goals": [
+    "bagging va boosting farqini (parallel va ketma-ket ansambl) tushuntira olasiz",
+    "AdaBoost’ning bitta raundini qo‘lda hisoblay olasiz: xato (ε), ovoz kuchi (α) va yangi og‘irliklar",
+    "Gradient Boosting qoldiqlarni (residuals) qanday ketma-ket tuzatishini qo‘lda va vizual ko‘rsata olasiz",
+    "AdaBoostClassifier va GradientBoostingClassifier/Regressor ni o‘qitib, staged_predict bilan o‘rganish egri chizig‘ini qura olasiz",
+    "learning_rate va n_estimators o‘rtasidagi bog‘liqlikni va early stopping’ni amalda qo‘llay olasiz",
+    "modellarni bir xil cross-validation bilan halol taqqoslab, natijani std bilan talqin qila olasiz",
+    "boosting har doim ham g‘olib emasligini (masalan, chiziqli bog‘lanishda) misolda asoslay olasiz"
+  ],
+  "z": "Xatodan o‘rgan, keyingisini tuzat",
+  "pyto": "Boosting — bu jamoaviy ish: har bir yangi «o‘yinchi» oldingilar <b>qayerda yanglishganini</b> ko‘rib maydonga tushadi. Lekin ehtiyot bo‘ling: juda ko‘p o‘yinchi va katta learning rate — jamoa shovqinni ham «yodlab» oladi."
+}
+-->
+<div class="hook"><b class="q">52% li o‘quvchilardan 87% li jamoa qanday yig‘iladi?</b><p>Tasavvur qiling, DTM testiga tayyorlanayotgan sinfda hech kim a’lochi emas: har biri faqat bitta oddiy qoidani biladi («agar 3-belgi 0.4 dan katta bo‘lsa — javob A»). Birinchi o‘quvchi javob beradi, ustoz uning <b>xato qilgan savollarini qizil bilan belgilaydi</b>. Ikkinchi o‘quvchi aynan shu qizil savollarga ko‘proq e’tibor qaratadi. Uchinchisi — ikkalasi ham adashganlarga… Oxirida hamma ovoz beradi, kuchliroq o‘quvchining ovozi og‘irroq. Bu — <b>AdaBoost</b>. Bugun shu «jamoa» 2000 ta nuqtali klassik Hastie masalasida yakka daraxtni (76%) ortda qoldirishini va Random Forest bilan raqobatlasha olishini o‘z ko‘zingiz bilan ko‘rasiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Boosting","d":"Zaif modellarni <b>ketma-ket</b> o‘qitib, har birini oldingilarning xatolarini tuzatishga yo‘naltiradigan ansambl usuli. Asosan <b>bias</b> (sistematik xato) ni kamaytiradi."},
+   {"t":"Bagging","d":"Modellarni bootstrap tanlanmalarda <b>parallel</b> va mustaqil o‘qitib, ovoz/o‘rtacha bilan birlashtirish (Random Forest). Asosan <b>variance</b> ni kamaytiradi."},
+   {"t":"Zaif o‘quvchi (weak learner)","d":"Tasodifiy taxmindan biroz yaxshi model. Odatda <b>stump</b> — bitta bo‘linishli daraxt (<code>max_depth=1</code>)."},
+   {"t":"Namuna og‘irligi (sample weight)","d":"AdaBoost’da har bir nuqtaning «muhimligi». Xato tasniflangan nuqtalar og‘irligi har raundda oshadi."},
+   {"t":"Alfa (α)","d":"AdaBoost’da har bir zaif modelning ovoz kuchi: <code>α = ½·ln((1−ε)/ε)</code>. Xatosi kichik model ko‘proq ovozga ega."},
+   {"t":"Qoldiq (residual)","d":"Haqiqiy qiymat va joriy bashorat farqi: <code>r = y − F(x)</code>. Gradient Boosting har raundda yangi daraxtni qoldiqlarga (umumiy holda — yo‘qotish gradientiga) o‘qitadi."},
+   {"t":"Learning rate (shrinkage)","d":"Har bir yangi daraxt hissasini kichraytiruvchi ko‘paytuvchi (0.01–0.3). Kichik lr — ko‘proq daraxt kerak, lekin umumlashtirish odatda yaxshiroq."},
+   {"t":"Early stopping","d":"Validatsiya natijasi <code>n_iter_no_change</code> raund davomida yaxshilanmasa, o‘qitishni to‘xtatish. Daraxtlar sonini avtomatik tanlaydi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>13-ma’ruzada ansambllarning ikki oilasini ko‘rdik. 12-laboratoriyada <b>bagging</b> (Random Forest) bilan ishladik: ko‘p chuqur daraxt mustaqil o‘qitiladi va ularning «shovqinli» xatolari o‘zaro so‘nadi. Bugun — ikkinchi oila, <b>boosting</b>: ko‘p sayoz daraxt ketma-ket o‘qitiladi va har biri oldingilar tuzatmagan narsani tuzatadi.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 760 220" role="img" aria-label="Bagging va boosting sxemasi">
+      <defs><marker id="a20ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E879F9"/></marker></defs>
+      <g font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">
+        <text x="180" y="18" fill="#38BDF8" font-size="12">BAGGING (parallel)</text>
+        <rect x="20" y="40" width="90" height="34" rx="8" fill="rgba(56,189,248,.12)" stroke="#38BDF8"/><text x="65" y="61" fill="#38BDF8">bootstrap 1</text>
+        <rect x="20" y="88" width="90" height="34" rx="8" fill="rgba(56,189,248,.12)" stroke="#38BDF8"/><text x="65" y="109" fill="#38BDF8">bootstrap 2</text>
+        <rect x="20" y="136" width="90" height="34" rx="8" fill="rgba(56,189,248,.12)" stroke="#38BDF8"/><text x="65" y="157" fill="#38BDF8">bootstrap 3</text>
+        <rect x="140" y="40" width="90" height="34" rx="8" fill="rgba(56,189,248,.2)" stroke="#38BDF8"/><text x="185" y="61" fill="#F1EEFF">chuqur daraxt</text>
+        <rect x="140" y="88" width="90" height="34" rx="8" fill="rgba(56,189,248,.2)" stroke="#38BDF8"/><text x="185" y="109" fill="#F1EEFF">chuqur daraxt</text>
+        <rect x="140" y="136" width="90" height="34" rx="8" fill="rgba(56,189,248,.2)" stroke="#38BDF8"/><text x="185" y="157" fill="#F1EEFF">chuqur daraxt</text>
+        <rect x="262" y="88" width="88" height="34" rx="8" fill="rgba(52,211,153,.14)" stroke="#34D399"/><text x="306" y="109" fill="#34D399">ovoz/o‘rtacha</text>
+        <path d="M110 57H136M110 105H136M110 153H136M230 57L258 100M230 105H258M230 153L258 112" stroke="#38BDF8" stroke-width="1.5" fill="none" marker-end="url(#a20ar)"/>
+        <text x="185" y="198" fill="#BDB6E2" font-size="10">variance ↓ (shovqin so‘nadi)</text>
+        <line x1="380" y1="20" x2="380" y2="200" stroke="rgba(255,255,255,.15)"/>
+        <text x="575" y="18" fill="#E879F9" font-size="12">BOOSTING (ketma-ket)</text>
+        <rect x="400" y="80" width="70" height="44" rx="8" fill="rgba(232,121,249,.14)" stroke="#E879F9"/><text x="435" y="100" fill="#F1EEFF">stump 1</text><text x="435" y="116" fill="#BDB6E2" font-size="9">α₁</text>
+        <rect x="500" y="80" width="70" height="44" rx="8" fill="rgba(232,121,249,.14)" stroke="#E879F9"/><text x="535" y="100" fill="#F1EEFF">stump 2</text><text x="535" y="116" fill="#BDB6E2" font-size="9">α₂</text>
+        <rect x="600" y="80" width="70" height="44" rx="8" fill="rgba(232,121,249,.14)" stroke="#E879F9"/><text x="635" y="100" fill="#F1EEFF">stump 3</text><text x="635" y="116" fill="#BDB6E2" font-size="9">α₃</text>
+        <text x="705" y="107" fill="#E879F9" font-size="14">…</text>
+        <path d="M470 102H496M570 102H596M670 102H690" stroke="#E879F9" stroke-width="1.5" fill="none" marker-end="url(#a20ar)"/>
+        <text x="485" y="70" fill="#FBBF24" font-size="9">xatolar</text><text x="585" y="70" fill="#FBBF24" font-size="9">xatolar</text>
+        <rect x="470" y="150" width="210" height="32" rx="8" fill="rgba(52,211,153,.14)" stroke="#34D399"/><text x="575" y="170" fill="#34D399">F(x) = Σ αₘ·hₘ(x)  (vaznli ovoz)</text>
+        <text x="575" y="205" fill="#BDB6E2" font-size="10">bias ↓ (sodda modellardan murakkab chegara)</text>
+      </g>
+    </svg>
+    <figcaption><b>20.1-rasm.</b> Bagging modellarni mustaqil, boosting esa ketma-ket o‘qitadi: har bir keyingi model oldingilarning xatolariga yo‘naltiriladi</figcaption>
+  </figure>
+  <div class="table-wrap"><div class="cap">20.1-jadval. AdaBoost va Gradient Boosting: qadamma-qadam</div>
+  <table><thead><tr><th>Qadam</th><th>AdaBoost (Freund, Schapire, 1997)</th><th>Gradient Boosting (Friedman, 2001)</th></tr></thead><tbody>
+    <tr><td>Boshlanish</td><td>barcha og‘irliklar teng: <code>wᵢ = 1/n</code></td><td>doimiy bashorat: <code>F₀ = mean(y)</code> (regressiya) yoki log-odds</td></tr>
+    <tr><td>Har raundda o‘qitiladi</td><td>stump — <b>og‘irlikli</b> ma’lumotda</td><td>sayoz daraxt — <b>qoldiqlarda</b> <code>r = y − F</code> (yo‘qotish gradienti)</td></tr>
+    <tr><td>Model hissasi</td><td><code>α = ½·ln((1−ε)/ε)</code>, ε — og‘irlikli xato</td><td><code>learning_rate × daraxt(x)</code></td></tr>
+    <tr><td>Keyingi raundga tayyorlov</td><td>xato nuqtalar og‘irligi × e<sup>α</sup>, to‘g‘rilari × e<sup>−α</sup>, normallash</td><td>qoldiqlar qayta hisoblanadi</td></tr>
+    <tr><td>Yakuniy bashorat</td><td><code>sign(Σ αₘ hₘ(x))</code></td><td><code>F₀ + lr·Σ daraxtₘ(x)</code></td></tr>
+    <tr><td>Yo‘qotish funksiyasi</td><td>eksponensial — chetga chiqqan (noto‘g‘ri belgili) nuqtalarga juda sezgir</td><td>istalgan differensiallanuvchi: kvadratik, log-loss, Huber…</td></tr>
+    <tr><td>sklearn sinflari</td><td><code>AdaBoostClassifier</code>, <code>AdaBoostRegressor</code></td><td><code>GradientBoostingClassifier/Regressor</code>, tezkor <code>HistGradientBoosting…</code></td></tr>
+  </tbody></table></div>
+  <div class="callout note"><b>Versiya eslatmasi.</b> Brauzerdagi scikit-learn 1.4 da <code>AdaBoostClassifier</code> standart algoritmi «SAMME.R» eskirgan deb ogohlantiradi, shuning uchun biz hamma joyda <code>algorithm="SAMME"</code> yozamiz. Yangi versiyalarda (1.6+) bu parametr eskirgan deb belgilangan, eng so‘nggi versiyalarda esa butunlay olib tashlangan — kompyuteringizda ogohlantirish yoki <code>TypeError: unexpected keyword argument 'algorithm'</code> chiqsa, <code>algorithm="SAMME"</code> ni olib tashlang (natija o‘zgarmaydi). Bazaviy model parametri ham nomini o‘zgartirgan: eski <code>base_estimator=</code> → yangi <code>estimator=</code>. sklearn’ning SAMME formulasi ½ ko‘paytuvchisiz yoziladi (<code>α = ln((1−ε)/ε)</code>) — barcha α lar ikki baravar bo‘ladi, lekin ovoz natijasi va normallangan og‘irliklar aynan bir xil.</div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"Boosting’da daraxtlarni parallel (bir vaqtda) o‘qitish mumkin, xuddi Random Forest’dagidek.","a":false,"e":"Har bir keyingi model oldingilarning natijasiga bog‘liq — o‘qitish ketma-ket. (Bitta daraxt ichidagi hisoblarni parallellashtirish mumkin, lekin raundlarni emas.)"},
+   {"s":"AdaBoost’da og‘irlikli xatosi ε = 0.5 bo‘lgan stump ovozi α = 0 bo‘ladi.","a":true,"e":"ln(0.5/0.5) = ln 1 = 0. Tanga tashlashdek model ansamblga hech narsa qo‘shmaydi."},
+   {"s":"Gradient Boosting’da learning_rate ni kamaytirsangiz, odatda ko‘proq n_estimators kerak bo‘ladi.","a":true,"e":"Har bir daraxt kichikroq qadam tashlaydi — bir xil masofani bosib o‘tish uchun ko‘proq qadam kerak."},
+   {"s":"Boosting har doim Linear Regression’dan aniqroq.","a":false,"e":"Agar bog‘lanish deyarli chiziqli va ma’lumot kam bo‘lsa (masalan, load_diabetes), chiziqli model yutishi mumkin — bugun buni ko‘ramiz."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish maqsadi va tartibi" data-sub="Laboratoriya">
+  <h2>Ish maqsadi va tartibi</h2>
+  <div class="grid c2">
+    <div class="card"><h4>:ik-maqsad: Ishning maqsadi</h4><p>AdaBoost va Gradient Boosting algoritmlarining ishlash prinsipini qo‘lda hisoblash va vizualizatsiya orqali o‘zlashtirish, ularni scikit-learn’da o‘qitib, bir xil sharoitda (bir xil bo‘lish, CV, metrikalar) taqqoslash va natijani asoslab talqin qilish.</p></div>
+    <div class="card"><h4>:ik-asbob: Jihozlar va dasturlar</h4><p>Brauzer Python’i (Pyodide: numpy, pandas, scikit-learn) yoki lokal Python 3.10+ va scikit-learn. Datasetlar: <code>make_hastie_10_2</code> (klassik boosting sinovi, generator — internet shart emas), <code>load_breast_cancer</code>, <code>load_diabetes</code>, <code>load_wine</code>.</p></div>
+  </div>
+  <ol class="steps">
+    <li><div class="st-title">Bazaviy chiziq</div><p>Yakka stump va yakka chuqur daraxt natijasini yozib oling — ansambl yutug‘i shular bilan o‘lchanadi.</p></li>
+    <li><div class="st-title">AdaBoost</div><p><code>AdaBoostClassifier(n_estimators=…, algorithm="SAMME")</code>; <code>staged_predict</code> bilan raundlar bo‘yicha aniqlik.</p></li>
+    <li><div class="st-title">Gradient Boosting</div><p><code>learning_rate</code> × <code>n_estimators</code> jadvali, early stopping.</p></li>
+    <li><div class="st-title">Halol taqqoslash</div><p>Bir xil <code>KFold(shuffle=True, random_state=0)</code> bilan barcha modellar; o‘rtacha ± std.</p></li>
+    <li><div class="st-title">Xulosa</div><p>Aniqlik, vaqt, sozlash qulayligi, shovqinga chidamlilik bo‘yicha jadval va tavsiya.</p></li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Bazaviy modellar (stump, daraxt) natijalari</li>
+    <li data-pts="1">AdaBoost bir raundining qo‘lda hisobi (ε, α, yangi og‘irliklar)</li>
+    <li data-pts="1">AdaBoost va GB o‘rganish egri chiziqlari (staged_predict) — jadval yoki grafik</li>
+    <li data-pts="1">learning_rate tajribasi va early stopping natijasi</li>
+    <li data-pts="1">CV taqqoslama jadvali (o‘rtacha ± std) va asoslangan xulosa</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="AdaBoost va GB" data-sub="20.1-mavzu">
+  <h2>Ensemble learning: Gradient Boosting va AdaBoost modellarini taqqoslash</h2>
+  <p class="lead-p">Avval vizualizatorda algoritmlarni raund-baraund kuzatamiz, keyin scikit-learn’da to‘rtta namunaviy tajriba: AdaBoost o‘rganish egri chizig‘i, Gradient Boosting’ning learning rate va early stopping’i, shovqin tajribasi va regressiya. Brauzerda har bir tajriba 1–3 soniya oladi.</p>
+
+  <h3>Laboratoriya: boosting raund-baraund</h3>
+  <p><b>AdaBoost</b> rejimida 40 ta nuqta: aylana ichidagilar — pushti (+1), tashqaridagilar — havorang (−1). Har bir stump faqat bitta to‘g‘ri chiziq (vertikal yoki gorizontal) chiza oladi — aylanani yakka o‘zi hech qachon ajrata olmaydi. «Keyingi raund» tugmasini bosing: nuqta o‘lchami — uning og‘irligi (xato tasniflanganlar kattalashadi), fon — ansamblning qarori. <b>Gradient Boosting</b> rejimida esa egri chiziqli regressiya: har raundda yangi stump sariq qoldiq chiziqlarini qisqartiradi. learning rate slayderini o‘zgartirib ko‘ring.</p>
+  <div class="card" id="a20-bv">
+    <style>
+      #a20-bv .a20-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+      #a20-bv .a20-tabs .btn.on{background:rgba(var(--accent-rgb),.25);border-color:var(--accent)}
+      #a20-bv .a20-g{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}
+      @media (max-width:720px){#a20-bv .a20-g{grid-template-columns:1fr}}
+      #a20-bv svg.a20-main,#a20-bv svg.a20-ch{width:100%;height:auto;background:var(--code-bg);border-radius:12px;display:block}
+      #a20-bv .a20-info{padding:10px 12px;border-radius:12px;background:var(--surface-2);font-family:var(--f-mono);font-size:.82rem;white-space:pre-wrap;min-height:6em}
+      #a20-bv table{width:100%;font-family:var(--f-mono);font-size:.75rem;margin-top:8px}
+      #a20-bv td,#a20-bv th{padding:3px 6px;text-align:right}
+      #a20-bv .a20-ctl{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+      #a20-bv .a20-lr{display:none;font-size:.85rem}
+      #a20-bv .a20-lr.on{display:inline-flex;align-items:center;gap:6px}
+      #a20-bv input[type=range]{accent-color:var(--accent)}
+      #a20-bv .a20-m{font:700 1.3rem var(--f-mono);color:var(--accent)}
+    </style>
+    <h4 style="margin-top:0">:ik-takror: Boosting vizualizatori</h4>
+    <div class="a20-tabs">
+      <button class="btn sm on" type="button" data-r="ada">AdaBoost (klassifikatsiya)</button>
+      <button class="btn sm" type="button" data-r="gb">Gradient Boosting (regressiya)</button>
+    </div>
+    <div class="a20-g">
+      <div><svg class="a20-main" viewBox="0 0 300 300" aria-label="Asosiy grafik"></svg></div>
+      <div>
+        <div>Raund: <span class="a20-m">0</span></div>
+        <div class="a20-info">«Keyingi raund» tugmasini bosing.</div>
+        <svg class="a20-ch" viewBox="0 0 300 90" aria-label="Xato grafigi" style="margin-top:8px"></svg>
+        <div class="a20-tbl"></div>
+      </div>
+    </div>
+    <div class="a20-ctl">
+      <button class="btn sm a20-prev" type="button">◀ Orqaga</button>
+      <button class="btn sm primary a20-next" type="button">Keyingi raund ▶</button>
+      <button class="btn sm a20-p10" type="button">+10</button>
+      <button class="btn sm a20-auto" type="button">:ik-ijro: Avto</button>
+      <button class="btn sm a20-reset" type="button">:ik-takror: Qayta</button>
+      <label class="a20-lr">learning_rate = <b class="a20-lrv">0.30</b> <input type="range" min="0.05" max="1" step="0.05" value="0.3" aria-label="learning rate"></label>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a20-bv'); if(!w) return;
+    var MAXR=60, mode='ada', m=0, timer=null;
+    var svg=w.querySelector('.a20-main'), ch=w.querySelector('.a20-ch'), info=w.querySelector('.a20-info'), tbl=w.querySelector('.a20-tbl'), mEl=w.querySelector('.a20-m');
+    var lrIn=w.querySelector('.a20-lr input'), lrBox=w.querySelector('.a20-lr');
+    var seed=11; function rnd(){ seed=(seed*16807)%2147483647; return seed/2147483647; }
+    /* ---------- AdaBoost ma'lumoti va tarixi ---------- */
+    var P=[]; for(var i=0;i<40;i++){ var x=0.5+rnd()*9, y=0.5+rnd()*9; P.push([x,y,((x-5)*(x-5)+(y-5)*(y-5)<12.5)?1:-1]); }
+    function stumpPred(s,p){ return (p[s.d]<=s.t?s.pol:-s.pol); }
+    function fitStump(W){ var best=null;
+      for(var d=0;d<2;d++){ var v=P.map(function(p){return p[d];}).sort(function(a,b){return a-b;});
+        for(var k=0;k<v.length-1;k++){ if(v[k]===v[k+1]) continue; var t=(v[k]+v[k+1])/2;
+          for(var pol=1;pol>=-1;pol-=2){ var e=0; for(var i=0;i<P.length;i++){ if((P[i][d]<=t?pol:-pol)!==P[i][2]) e+=W[i]; }
+            if(!best||e<best.err-1e-12) best={d:d,t:t,pol:pol,err:e}; } } }
+      return best; }
+    var AH=[{w:P.map(function(){return 1/P.length;})}], AS=[];
+    for(var r=0;r<MAXR;r++){ var W=AH[r].w, s=fitStump(W), eps=Math.min(Math.max(s.err,1e-6),1-1e-6); s.alpha=0.5*Math.log((1-eps)/eps);
+      var nw=W.map(function(wi,i){ return wi*Math.exp(-s.alpha*P[i][2]*stumpPred(s,P[i])); }), sm=nw.reduce(function(a,b){return a+b;},0);
+      AS.push(s); AH.push({w:nw.map(function(v){return v/sm;})}); }
+    function adaF(p,k){ var f=0; for(var j=0;j<k;j++) f+=AS[j].alpha*stumpPred(AS[j],p); return f; }
+    var AERR=[]; for(var k=1;k<=MAXR;k++){ var e=0; for(var i=0;i<P.length;i++) if((adaF(P[i],k)>=0?1:-1)!==P[i][2]) e++; AERR.push(e/P.length); }
+    /* ---------- Gradient Boosting ma'lumoti ---------- */
+    seed=5; var G=[]; for(var i=0;i<30;i++){ var x=0.2+i*9.6/29; G.push([x, 2*Math.sin(x*0.9)+0.25*x+(rnd()-0.5)*1.2]); }
+    var GH=null, GERR=null, F0=G.reduce(function(a,p){return a+p[1];},0)/G.length;
+    function gbBuild(){ var lr=+lrIn.value, F=G.map(function(){return F0;}); GH=[]; GERR=[];
+      var xs=G.map(function(p){return p[0];});
+      for(var r=0;r<MAXR;r++){ var res=G.map(function(p,i){return p[1]-F[i];}), best=null;
+        for(var k=0;k<xs.length-1;k++){ var t=(xs[k]+xs[k+1])/2, L=0,nl=0,R=0,nr=0;
+          for(var i=0;i<G.length;i++){ if(G[i][0]<=t){L+=res[i];nl++;} else {R+=res[i];nr++;} }
+          var a=L/nl, b=R/nr, sse=0; for(var i=0;i<G.length;i++){ var q=(G[i][0]<=t?a:b)-res[i]; sse+=q*q; }
+          if(!best||sse<best.sse-1e-12) best={t:t,a:a,b:b,sse:sse}; }
+        for(var i=0;i<G.length;i++) F[i]+=lr*(G[i][0]<=best.t?best.a:best.b);
+        GH.push(best); var ms=0; for(var i=0;i<G.length;i++){ var q=G[i][1]-F[i]; ms+=q*q; } GERR.push(ms/G.length); } }
+    function gbF(x,k){ var lr=+lrIn.value, f=F0; for(var j=0;j<k;j++) f+=lr*(x<=GH[j].t?GH[j].a:GH[j].b); return f; }
+    var MSE0=G.reduce(function(a,p){return a+(p[1]-F0)*(p[1]-F0);},0)/G.length;
+    gbBuild();
+    /* ---------- chizish ---------- */
+    function chart(errs,k,lbl,mx){ var s='<rect x="0" y="0" width="300" height="90" fill="none"/>', pts=[];
+      for(var j=0;j<errs.length;j++) pts.push((30+j*(260/(MAXR-1))).toFixed(1)+','+(78-errs[j]/mx*66).toFixed(1));
+      s+='<line x1="30" y1="78" x2="292" y2="78" stroke="#8580B0" stroke-width=".6"/><line x1="30" y1="10" x2="30" y2="78" stroke="#8580B0" stroke-width=".6"/>';
+      s+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="#E879F9" stroke-width="1.6"/>';
+      if(k>0){ var cx=30+(k-1)*(260/(MAXR-1)), cy=78-errs[k-1]/mx*66; s+='<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="4" fill="#FBBF24"/>'; }
+      s+='<text x="34" y="9" fill="#BDB6E2" font-size="8" font-family="monospace">'+lbl+'</text><text x="292" y="88" fill="#8580B0" font-size="8" text-anchor="end" font-family="monospace">raund '+MAXR+'</text>';
+      ch.innerHTML=s; }
+    function drawAda(){ var s='', k=m, Wt=AH[k].w;
+      if(k>0){ var mx=0, cells=[]; for(var gx=0;gx<20;gx++) for(var gy=0;gy<20;gy++){ var f=adaF([gx*0.5+0.25,gy*0.5+0.25],k); cells.push([gx,gy,f]); if(Math.abs(f)>mx) mx=Math.abs(f); }
+        cells.forEach(function(c){ var a=0.1+0.35*Math.min(1,Math.abs(c[2])/(mx||1)); s+='<rect x="'+(c[0]*15)+'" y="'+(285-c[1]*15)+'" width="15" height="15" fill="'+(c[2]>=0?'rgba(232,121,249,'+a.toFixed(2)+')':'rgba(56,189,248,'+a.toFixed(2)+')')+'"/>'; }); }
+      s+='<circle cx="150" cy="150" r="'+(Math.sqrt(12.5)*30).toFixed(1)+'" fill="none" stroke="rgba(255,255,255,.25)" stroke-dasharray="3 4"/>';
+      if(k>0){ var st=AS[k-1], c=st.t*30;
+        s+= st.d===0 ? '<line x1="'+c+'" y1="0" x2="'+c+'" y2="300" stroke="#FBBF24" stroke-width="2" stroke-dasharray="6 4"/>' : '<line x1="0" y1="'+(300-c)+'" x2="300" y2="'+(300-c)+'" stroke="#FBBF24" stroke-width="2" stroke-dasharray="6 4"/>'; }
+      P.forEach(function(p,i){ var rr=2.5+22*Math.sqrt(Wt[i]), bad=k>0&&((adaF(p,k)>=0?1:-1)!==p[2]);
+        s+='<circle cx="'+(p[0]*30).toFixed(1)+'" cy="'+(300-p[1]*30).toFixed(1)+'" r="'+rr.toFixed(1)+'" fill="'+(p[2]>0?'#E879F9':'#38BDF8')+'" fill-opacity=".9" stroke="'+(bad?'#FBBF24':'#13112E')+'" stroke-width="'+(bad?2.5:1)+'"/>'; });
+      svg.setAttribute('viewBox','0 0 300 300'); svg.innerHTML=s; chart(AERR,k,'ansambl train xatosi',Math.max.apply(null,AERR)||1);
+      if(k===0) info.textContent='Raund 0: barcha og‘irliklar teng (1/40 = 0.025).\nHali birorta stump yo‘q. «Keyingi raund» ni bosing.';
+      else { var st=AS[k-1], ax=st.d===0?'x':'y', mis=0; P.forEach(function(p){ if(stumpPred(st,p)!==p[2]) mis++; });
+        info.textContent='Raund '+k+': stump  '+ax+' ≤ '+st.t.toFixed(2)+' → '+(st.pol>0?'+1':'−1')+', aks holda '+(st.pol>0?'−1':'+1')+'\nog‘irlikli xato ε = '+st.err.toFixed(3)+'   (yakka o‘zi '+mis+' ta nuqtada xato)\novoz kuchi α = ½·ln((1−ε)/ε) = '+st.alpha.toFixed(3)+'\nansambl train aniqligi: '+((1-AERR[k-1])*100).toFixed(1)+'%\nSariq hoshiyali nuqtalar — ansambl hali xato qilayotganlar.'; }
+      var h='<table><tr><th>m</th><th>stump</th><th>ε</th><th>α</th></tr>';
+      for(var j=Math.max(0,k-5);j<k;j++){ var q=AS[j]; h+='<tr><td>'+(j+1)+'</td><td>'+(q.d===0?'x':'y')+'≤'+q.t.toFixed(2)+'</td><td>'+q.err.toFixed(3)+'</td><td>'+q.alpha.toFixed(3)+'</td></tr>'; }
+      tbl.innerHTML=h+'</table>'; }
+    function drawGb(){ var k=m, s='', W0=300, H0=220, ymin=-3, ymax=6, sx=function(x){return 20+x*27;}, sy=function(y){return H0-15-(y-ymin)/(ymax-ymin)*(H0-30);};
+      s+='<line x1="20" y1="'+sy(0).toFixed(1)+'" x2="292" y2="'+sy(0).toFixed(1)+'" stroke="#8580B0" stroke-width=".5" stroke-dasharray="2 3"/>';
+      if(k>0){ var tt=GH[k-1].t; s+='<line x1="'+sx(tt).toFixed(1)+'" y1="5" x2="'+sx(tt).toFixed(1)+'" y2="'+(H0-5)+'" stroke="#FBBF24" stroke-width="1.5" stroke-dasharray="5 4"/>'; }
+      G.forEach(function(p){ var f=gbF(p[0],k); s+='<line x1="'+sx(p[0]).toFixed(1)+'" y1="'+sy(p[1]).toFixed(1)+'" x2="'+sx(p[0]).toFixed(1)+'" y2="'+sy(f).toFixed(1)+'" stroke="#FBBF24" stroke-width="1.2" opacity=".8"/>'; });
+      var pts=[]; for(var q=0;q<=240;q++){ var x=q*10/240; pts.push(sx(x).toFixed(1)+','+sy(gbF(x,k)).toFixed(1)); }
+      s+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="#34D399" stroke-width="2.2"/>';
+      G.forEach(function(p){ s+='<circle cx="'+sx(p[0]).toFixed(1)+'" cy="'+sy(p[1]).toFixed(1)+'" r="4" fill="#E879F9" stroke="#13112E"/>'; });
+      s+='<text x="24" y="14" fill="#34D399" font-size="10" font-family="monospace">F(x)</text><text x="60" y="14" fill="#FBBF24" font-size="10" font-family="monospace">qoldiq r = y − F(x)</text>';
+      svg.setAttribute('viewBox','0 0 '+W0+' '+H0); svg.innerHTML=s; chart(GERR,k,'train MSE',MSE0);
+      var lr=+lrIn.value;
+      if(k===0) info.textContent='Raund 0: F₀(x) = mean(y) = '+F0.toFixed(3)+' (gorizontal chiziq)\nMSE = '+MSE0.toFixed(3)+'\nSariq chiziqlar — qoldiqlar. Har raundda yangi stump aynan shularni o‘rganadi.';
+      else { var g=GH[k-1]; info.textContent='Raund '+k+': stump qoldiqlarga o‘qitildi:\n  x ≤ '+g.t.toFixed(2)+' → '+(g.a>=0?'+':'')+g.a.toFixed(3)+',  aks holda '+(g.b>=0?'+':'')+g.b.toFixed(3)+'\nF ← F + '+lr.toFixed(2)+' × stump\nMSE = '+GERR[k-1].toFixed(3)+'  (boshida '+MSE0.toFixed(3)+')'+(lr>=0.8&&k>=30?'\nlr katta: egri chiziq shovqinni ham quvib, «zinapoya» bo‘lib qoldi — overfit belgisi.':''); }
+      var h='<table><tr><th>m</th><th>chegara</th><th>chap</th><th>o‘ng</th><th>MSE</th></tr>';
+      for(var j=Math.max(0,k-5);j<k;j++){ var q=GH[j]; h+='<tr><td>'+(j+1)+'</td><td>'+q.t.toFixed(2)+'</td><td>'+q.a.toFixed(2)+'</td><td>'+q.b.toFixed(2)+'</td><td>'+GERR[j].toFixed(3)+'</td></tr>'; }
+      tbl.innerHTML=h+'</table>'; }
+    function draw(){ mEl.textContent=m; if(mode==='ada') drawAda(); else drawGb(); }
+    function stop(){ if(timer){ clearInterval(timer); timer=null; w.querySelector('.a20-auto').textContent='Avto'; } }
+    w.querySelector('.a20-next').addEventListener('click',function(){ if(m<MAXR){ m++; draw(); } });
+    w.querySelector('.a20-prev').addEventListener('click',function(){ stop(); if(m>0){ m--; draw(); } });
+    w.querySelector('.a20-p10').addEventListener('click',function(){ m=Math.min(MAXR,m+10); draw(); });
+    w.querySelector('.a20-reset').addEventListener('click',function(){ stop(); m=0; draw(); });
+    w.querySelector('.a20-auto').addEventListener('click',function(){ var b=this; if(timer){ stop(); return; }
+      b.textContent='Pauza'; timer=setInterval(function(){ if(m>=MAXR){ stop(); return; } m++; draw(); },450); });
+    lrIn.addEventListener('input',function(){ w.querySelector('.a20-lrv').textContent=(+lrIn.value).toFixed(2); gbBuild(); draw(); });
+    w.querySelectorAll('.a20-tabs .btn').forEach(function(b){ b.addEventListener('click',function(){ stop();
+      w.querySelectorAll('.a20-tabs .btn').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); mode=b.dataset.r; m=0;
+      lrBox.classList.toggle('on',mode==='gb'); draw(); }); });
+    draw();
+  })();
+  </script>
+  <p>Kuzatishlar: <b>(1)</b> AdaBoost’da birinchi stump’lar «katta» chiziqlarni tortadi, keyingilari esa aylana chetidagi qiyin nuqtalarga «yopishadi» — ular kattalashib boradi. <b>(2)</b> Bir necha o‘nlab to‘g‘ri chiziq birgalikda aylanaga o‘xshash ko‘pburchak hosil qiladi — sodda modellardan murakkab chegara. <b>(3)</b> GB’da lr = 1 bo‘lsa, MSE tez tushadi, lekin egri chiziq shovqinni ham quvadi; lr = 0.1 da sekin, lekin silliq.</p>
+
+  <h3>Namunaviy topshiriq 1. AdaBoost: yakka stump’dan ansamblgacha</h3>
+  <p><b>Shart:</b> <code>make_hastie_10_2(n_samples=2000, random_state=1)</code> — 10 ta normal taqsimlangan belgi, sinf: <code>Σxⱼ² &gt; 9.34</code> bo‘lsa +1, aks holda −1 (ya’ni 10 o‘lchovli «shar» ichi/tashqarisi). Yakka stump, yakka daraxt va 200 raundli AdaBoost’ni solishtiring, <code>staged_predict</code> bilan o‘rganish egri chizig‘ini chiqaring.</p>
+  <ol class="steps">
+    <li><div class="st-title">Nega aynan shu dataset?</div><p>Bu — boosting bo‘yicha klassik kitoblardagi (ESL, 10-bob) sinov masalasi. Chegara sferik, stump esa faqat bitta o‘q bo‘yicha kesadi — yakka stump deyarli tasodifiy (≈ 52%).</p></li>
+    <li><div class="st-title"><code>staged_predict</code></div><p>Generator: 1-, 2-, …, m-raunddan keyingi ansambl bashoratini ketma-ket qaytaradi. Qayta o‘qitmasdan o‘rganish egri chizig‘ini olamiz.</p></li>
+    <li><div class="st-title"><code>estimator_weights_</code>, <code>estimator_errors_</code></div><p>Har bir stump’ning α si va og‘irlikli xatosi. Birinchi stump: ε ≈ 0.458 — tanga tashlashdan sal yaxshi.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 1: AdaBoost o‘rganish egri chizig‘i" data-tez data-desc="n_estimators ni 50 va 400 qilib ko‘ring. Raundlar ortishi bilan test aniqligi qanday o‘zgaradi?">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import make_hastie_10_2
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import AdaBoostClassifier
+
+X, y = make_hastie_10_2(n_samples=2000, random_state=1)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=42)
+
+stump = DecisionTreeClassifier(max_depth=1).fit(X_tr, y_tr)
+tree = DecisionTreeClassifier(random_state=0).fit(X_tr, y_tr)
+print(f"Yakka stump:  {stump.score(X_te, y_te):.3f}")
+print(f"Yakka daraxt: {tree.score(X_te, y_te):.3f}  (train {tree.score(X_tr, y_tr):.3f})")
+
+ada = AdaBoostClassifier(n_estimators=200, algorithm="SAMME", random_state=0).fit(X_tr, y_tr)
+for m, p in enumerate(ada.staged_predict(X_te), 1):
+    if m in (1, 10, 50, 100, 150, 200):
+        print(f"  raund {m:>3}: test {np.mean(p == y_te):.3f}  " + "#" * int(np.mean(p == y_te) * 40))
+print("Birinchi 3 stump: xato =", np.round(ada.estimator_errors_[:3], 3), " alfa =", np.round(ada.estimator_weights_[:3], 3))
+  </script></div>
+  <p>Natija: stump 0.526 → daraxt 0.762 → AdaBoost 200 raundda 0.874. Egri chiziq hali ham o‘sib bormoqda — 300 raundda ~0.90. Yakka chuqur daraxt train’da 1.000, testda 0.762: overfit. AdaBoost esa sayoz modellarni yig‘ib, umumlashtiradi.</p>
+
+  <h3>Namunaviy topshiriq 2. Gradient Boosting: learning rate va early stopping</h3>
+  <p><b>Shart:</b> xuddi shu ma’lumotda <code>GradientBoostingClassifier</code> ni uch xil learning rate bilan va early stopping bilan o‘qiting.</p>
+  <ol class="steps">
+    <li><div class="st-title">Standart sozlamalar</div><p><code>n_estimators=100</code>, <code>learning_rate=0.1</code>, <code>max_depth=3</code> (AdaBoost’dan farqli — stump emas, 3 qavatli daraxtchalar: belgilar o‘zaro ta’sirini ham ushlaydi).</p></li>
+    <li><div class="st-title">lr = 0.01</div><p>100 raund kam: model hali «yo‘lning yarmida» — underfit (test ≈ 0.75).</p></li>
+    <li><div class="st-title">lr = 1.0</div><p>train 1.000 — yodlash boshlandi; test lr = 0.1 dagidan yaxshi emas.</p></li>
+    <li><div class="st-title">Early stopping</div><p><code>n_iter_no_change=10, validation_fraction=0.1</code>: train’ning 10% i ichki validatsiyaga ajratiladi, 10 raund yaxshilanish bo‘lmasa — to‘xtaydi. <code>n_estimators_</code> — haqiqatda qurilgan daraxtlar soni.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 2: lr × n_estimators va early stopping" data-tez>
+  <script type="text/plain" class="kod">
+from sklearn.datasets import make_hastie_10_2
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import GradientBoostingClassifier
+
+X, y = make_hastie_10_2(n_samples=2000, random_state=1)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=42)
+
+for lr in [0.01, 0.1, 1.0]:
+    g = GradientBoostingClassifier(n_estimators=100, learning_rate=lr, random_state=0).fit(X_tr, y_tr)
+    print(f"lr={lr:<5} train={g.score(X_tr, y_tr):.3f}  test={g.score(X_te, y_te):.3f}")
+
+es = GradientBoostingClassifier(n_estimators=1000, n_iter_no_change=10, validation_fraction=0.1, random_state=0)
+es.fit(X_tr, y_tr)
+print(f"Early stopping: {es.n_estimators_} ta daraxtda to‘xtadi, test={es.score(X_te, y_te):.3f}")
+  </script></div>
+
+  <h3>Namunaviy topshiriq 3. Shovqinli yorliqlar tajribasi</h3>
+  <p><b>Shart:</b> train yorliqlarining 0%, 10%, 20% ini ataylab teskari qiling (masalan, operator xato kiritgan ma’lumotlar) va ikkala modelni toza test to‘plamida baholang.</p>
+  <div class="w-py" data-title="Namuna 3: shovqinga chidamlilik" data-tez data-desc="Taxminan 5–8 soniya. Ulushlarni 0.3 gacha oshirib ko‘ring.">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import make_hastie_10_2
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import AdaBoostClassifier, GradientBoostingClassifier
+
+X, y = make_hastie_10_2(n_samples=2000, random_state=1)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=42)
+rng = np.random.RandomState(0)
+for ulush in [0.0, 0.1, 0.2]:
+    y_sh = y_tr.copy()
+    idx = rng.choice(len(y_sh), int(ulush * len(y_sh)), replace=False)
+    y_sh[idx] = -y_sh[idx]                       # yorliqni teskari qilish
+    ada = AdaBoostClassifier(n_estimators=200, algorithm="SAMME", random_state=0).fit(X_tr, y_sh)
+    gb = GradientBoostingClassifier(n_estimators=200, random_state=0).fit(X_tr, y_sh)
+    print(f"shovqin {ulush:.0%}: AdaBoost={ada.score(X_te, y_te):.3f}  GB={gb.score(X_te, y_te):.3f}")
+  </script></div>
+  <p>Bu tajribada ikkala model ham 20% shovqinda taxminan 8 foiz punkt yo‘qotdi (AdaBoost 0.874 → 0.792, GB 0.920 → 0.836). Nazariyada AdaBoost’ning eksponensial yo‘qotishi noto‘g‘ri belgili nuqtalarga og‘irlikni juda tez oshiradi, shuning uchun u ko‘pincha shovqinga sezgirroq deb hisoblanadi. Lekin natija datasetga bog‘liq — <b>bitta tajriba umumiy qonun emas</b>. Hisobotda shunday ehtiyotkor ifodalar ishlating.</p>
+
+  <h3>Namunaviy topshiriq 4. Regressiya: boosting har doim g‘olibmi?</h3>
+  <p><b>Shart:</b> <code>load_diabetes</code> (442 bemor, 10 belgi, bir yildan keyingi kasallik rivoji) datasetida daraxt, AdaBoostRegressor, GradientBoostingRegressor va LinearRegression ni R² va MAE bo‘yicha solishtiring.</p>
+  <div class="w-py" data-title="Namuna 4: diabetes regressiyasi">
+  <script type="text/plain" class="kod">
+from sklearn.datasets import load_diabetes
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeRegressor
+from sklearn.ensemble import AdaBoostRegressor, GradientBoostingRegressor
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import r2_score, mean_absolute_error
+
+X, y = load_diabetes(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=42)
+modellar = {
+    "Daraxt": DecisionTreeRegressor(random_state=0),
+    "AdaBoost": AdaBoostRegressor(random_state=0),
+    "GradientBoosting": GradientBoostingRegressor(random_state=0),
+    "GB (sayoz, lr=0.05)": GradientBoostingRegressor(max_depth=2, learning_rate=0.05, n_estimators=200, random_state=0),
+    "LinearRegression": LinearRegression(),
+}
+for nom, m in modellar.items():
+    p = m.fit(X_tr, y_tr).predict(X_te)
+    print(f"{nom:<20} R2={r2_score(y_te, p):.3f}  MAE={mean_absolute_error(y_te, p):.1f}")
+  </script></div>
+  <p>Kutilmagan natija: <b>chiziqli regressiya g‘olib</b> (R² ≈ 0.485). Yakka daraxt deyarli hech narsani tushuntirmaydi (R² ≈ 0.01), boosting uni keskin yaxshilaydi (≈ 0.42–0.45), lekin bog‘lanish asosan chiziqli va namunalar kam (331 ta train) bo‘lgani uchun sodda model yutadi. Saboq: <b>har doim oddiy bazaviy modelni ham taqqoslang</b>.</p>
+  <div class="callout info"><b>Bilasizmi?</b> So‘nggi yillarda (2026-yil holatiga ko‘ra) Kaggle musobaqalarida jadvalli ma’lumotlar bo‘yicha eng ko‘p g‘olib bo‘lgan usullar — gradient boosting’ning tezkor kutubxonalari: XGBoost, LightGBM, CatBoost. scikit-learn’dagi <code>HistGradientBoostingClassifier</code> ham LightGBM g‘oyasiga asoslangan: belgilarni gistogramma «savatlariga» bo‘lib, katta datasetlarda ancha tez ishlaydi va bo‘sh qiymatlarni (NaN) o‘zi qayta ishlaydi.</div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Og‘irliklar qayerga ketadi?","task":"<p>10 ta nuqta, og‘irliklar teng (0.1). Birinchi stump 3 ta nuqtada xato qildi (ε = 0.3).</p>","predict":{"q":"Normallashdan keyin xato nuqtalarning har birining og‘irligi qancha?","o":["≈ 0.167","0.1 (o‘zgarmaydi)","≈ 0.071","0.3"],"a":0},"result":"<b>≈ 0.167</b> (to‘g‘rilari ≈ 0.071)","why":"AdaBoost’dan keyin xato nuqtalarning umumiy og‘irligi har doim 0.5 ga teng bo‘ladi: 0.5 / 3 ≈ 0.167; to‘g‘rilari: 0.5 / 7 ≈ 0.071.","more":"Ya’ni keyingi stump uchun eski xatolar va eski to‘g‘rilar «teng kuchli» bo‘lib qoladi."},
+   {"t":"Eskirgan parametr","task":"<pre class=\"code\">AdaBoostClassifier(base_estimator=DecisionTreeClassifier(max_depth=1))</pre>","predict":{"q":"scikit-learn 1.4 da nima bo‘ladi?","o":["TypeError: unexpected keyword argument 'base_estimator'","Ishlaydi, ogohlantirishsiz","Faqat ogohlantirish","base_estimator e’tiborsiz qoldiriladi"],"a":0},"result":"<b>TypeError</b>","why":"Parametr 1.2 versiyada <code>estimator</code> ga qayta nomlangan va 1.4 da eski nom butunlay olib tashlangan.","more":"Internetdagi eski darsliklardan kod ko‘chirganda versiyaga e’tibor bering: <code>import sklearn; print(sklearn.__version__)</code>."},
+   {"t":"GB birinchi raundi","task":"<pre class=\"code\">gb = GradientBoostingClassifier(learning_rate=0.1).fit(X_tr, y_tr)\np1 = next(gb.staged_predict(X_te))</pre>","predict":{"q":"Muvozanatsiz datasetda (63% / 37%) birinchi raunddan keyin model nima bashorat qiladi?","o":["Ko‘pincha hamma uchun ko‘pchilik sinfni","Allaqachon 95% aniqlik","Tasodifiy javoblar","Xato beradi"],"a":0},"result":"Ko‘p hollarda <b>barcha nuqtalar uchun bitta sinf</b>","why":"F₀ — ko‘pchilik sinf tomoniga og‘gan log-odds. lr = 0.1 bilan bitta kichik daraxt uni nol chegaradan oshira olmaydi.","more":"load_breast_cancer’da 1-raund aniqligi aynan 0.629 — bu ko‘pchilik sinf ulushi."},
+   {"t":"Juda katta learning rate","task":"<pre class=\"code\">GradientBoostingClassifier(learning_rate=50, n_estimators=100)</pre>","predict":{"q":"Nima kutiladi?","o":["Model «sakrab», tasodifiydan ham yomon bo‘lishi mumkin","Eng yaxshi natija","Xato (ValueError)","lr avtomatik 1 ga qisqartiriladi"],"a":0},"result":"Hastie’da test ≈ <b>0.446</b>","why":"Har bir qadam haddan tashqari katta — optimum atrofida tebranib, yo‘qotish kamaymaydi. sklearn lr &gt; 0 ni qabul qiladi, cheklamaydi.","more":"Amalda lr 0.01–0.3 oralig‘ida tanlanadi va n_estimators bilan birga sozlanadi (19-laboratoriya)."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">8 ta topshiriq. 1–2 — algoritmlarni sof Python’da qo‘lda bajarish, 3–8 — scikit-learn. Hamma joyda <code>random_state</code> qayd etilgan, natijalar takrorlanadi. Chiqish formatiga aniq rioya qiling.</p>
+
+  <div class="w-py" data-title="1. AdaBoost: bitta raund qo‘lda" data-desc="1-qatorda n, 2-qatorda haqiqiy yorliqlar y (+1/−1), 3-qatorda stump bashoratlari h. Og‘irliklar teng (1/n). Chiqaring: «Xato (epsilon): 0.xxx», keyin agar ε = 0 bo‘lsa «Mukammal klassifikator», aks holda «Alfa: 0.xxx» (α = ½·ln((1−ε)/ε)) va «Yangi og‘irliklar: …» (wᵢ·e^(−α·yᵢ·hᵢ), normallangan, 3 xona, probel bilan)." data-stdin="10\n1 1 1 -1 -1 1 -1 1 -1 -1\n1 1 -1 -1 -1 1 1 1 -1 1">
+  <script type="text/plain" class="kod">
+import math
+n = int(input())
+y = [int(t) for t in input().split()]
+h = [int(t) for t in input().split()]
+  </script>
+  <script type="application/json" class="testlar">[{"in":"10\n1 1 1 -1 -1 1 -1 1 -1 -1\n1 1 -1 -1 -1 1 1 1 -1 1","out":"Xato (epsilon): 0.300\nAlfa: 0.424\nYangi og‘irliklar: 0.071 0.071 0.167 0.071 0.071 0.071 0.167 0.071 0.071 0.167"},{"in":"4\n1 -1 1 -1\n1 -1 1 -1","out":"Xato (epsilon): 0.000\nMukammal klassifikator","nom":"xatosiz stump"},{"in":"4\n1 1 -1 -1\n-1 1 -1 -1","out":"Xato (epsilon): 0.250\nAlfa: 0.549\nYangi og‘irliklar: 0.500 0.167 0.167 0.167","nom":"bitta xato"},{"in":"5\n1 1 -1 -1 1\n1 -1 -1 1 -1","out":"Xato (epsilon): 0.600\nAlfa: -0.203\nYangi og‘irliklar: 0.250 0.167 0.250 0.167 0.167","nom":"ε > 0.5 (manfiy alfa)"}]</script>
+  <script type="text/plain" class="yechim">
+import math
+n = int(input())
+y = [int(t) for t in input().split()]
+h = [int(t) for t in input().split()]
+w = [1 / n] * n
+eps = sum(w[i] for i in range(n) if h[i] != y[i])
+print(f"Xato (epsilon): {eps:.3f}")
+if eps == 0:
+    print("Mukammal klassifikator")
+else:
+    alfa = 0.5 * math.log((1 - eps) / eps)
+    print(f"Alfa: {alfa:.3f}")
+    w = [w[i] * math.exp(-alfa * y[i] * h[i]) for i in range(n)]
+    s = sum(w)
+    w = [v / s for v in w]
+    print("Yangi og‘irliklar:", " ".join(f"{v:.3f}" for v in w))
+  </script></div>
+  <p>E’tibor bering: ε &gt; 0.5 bo‘lsa α manfiy — ansambl bu stump’ning javobini <b>teskarisiga</b> aylantirib ishlatadi. Amalda sklearn bunday holatda raundni to‘xtatadi.</p>
+
+  <div class="w-py" data-title="2. Gradient Boosting qo‘lda (stump’lar bilan)" data-desc="1-qatorda x lar, 2-qatorda y lar, 3-qatorda lr, 4-qatorda raundlar soni M. F₀ = mean(y). Har raundda: r = y − F; saralangan noyob x lar orasidagi o‘rta nuqtalardan (kichikdan kattaga) qoldiqlar SSE si eng kichik bo‘ladigan chegara t ni toping (teng bo‘lsa — birinchisi); chap qism (x ≤ t) va o‘ng qism uchun r ning o‘rtachasi; F ← F + lr·(o‘sha o‘rtacha). Chiqaring: «Boshlang‘ich: F0=… MSE=…», so‘ng har raund «m=K: chegara=T MSE=…» (t — 2 xona, qolgani 3 xona)." data-stdin="1 2 3 4 5 6 7 8\n3 4 5 9 10 11 4 3\n0.5\n3">
+  <script type="text/plain" class="kod">
+x = [float(t) for t in input().split()]
+y = [float(t) for t in input().split()]
+lr = float(input())
+M = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"1 2 3 4 5 6 7 8\n3 4 5 9 10 11 4 3\n0.5\n3","out":"Boshlang‘ich: F0=6.125 MSE=9.609\nm=1: chegara=3.50 MSE=7.577\nm=2: chegara=6.50 MSE=4.916\nm=3: chegara=3.50 MSE=3.755"},{"in":"1 2 3 4 5 6 7 8\n3 4 5 9 10 11 4 3\n0.1\n3","out":"Boshlang‘ich: F0=6.125 MSE=9.609\nm=1: chegara=3.50 MSE=9.095\nm=2: chegara=6.50 MSE=8.615\nm=3: chegara=3.50 MSE=8.157","nom":"kichik lr — sekin"},{"in":"1 2 3 4 5 6 7 8\n3 4 5 9 10 11 4 3\n1\n4","out":"Boshlang‘ich: F0=6.125 MSE=9.609\nm=1: chegara=3.50 MSE=6.900\nm=2: chegara=6.50 MSE=1.830\nm=3: chegara=2.50 MSE=0.750\nm=4: chegara=7.50 MSE=0.577","nom":"lr = 1"}]</script>
+  <script type="text/plain" class="yechim">
+x = [float(t) for t in input().split()]
+y = [float(t) for t in input().split()]
+lr = float(input())
+M = int(input())
+n = len(y)
+F0 = sum(y) / n
+F = [F0] * n
+def mse():
+    return sum((y[i] - F[i]) ** 2 for i in range(n)) / n
+print(f"Boshlang‘ich: F0={F0:.3f} MSE={mse():.3f}")
+xs = sorted(set(x))
+for m in range(1, M + 1):
+    r = [y[i] - F[i] for i in range(n)]
+    eng = None
+    for a, b in zip(xs, xs[1:]):
+        t = (a + b) / 2
+        L = [r[i] for i in range(n) if x[i] <= t]
+        R = [r[i] for i in range(n) if x[i] > t]
+        mL, mR = sum(L) / len(L), sum(R) / len(R)
+        sse = sum((v - mL) ** 2 for v in L) + sum((v - mR) ** 2 for v in R)
+        if eng is None or sse < eng[0] - 1e-12:
+            eng = (sse, t, mL, mR)
+    _, t, mL, mR = eng
+    for i in range(n):
+        F[i] += lr * (mL if x[i] <= t else mR)
+    print(f"m={m}: chegara={t:.2f} MSE={mse():.3f}")
+  </script></div>
+
+  <div class="w-py" data-title="3. Stump, daraxt va AdaBoost" data-desc="make_hastie_10_2(n_samples=2000, random_state=1), train_test_split(test_size=0.25, random_state=42). Lug‘atdagi tartibda o‘qitib, test aniqligini «Nom: 0.xxx» ko‘rinishida chiqaring: «Stump» — DecisionTreeClassifier(max_depth=1), «Daraxt» — DecisionTreeClassifier(random_state=0), «AdaBoost» — AdaBoostClassifier(n_estimators=200, algorithm=&quot;SAMME&quot;, random_state=0)." data-tez>
+  <script type="text/plain" class="kod">
+from sklearn.datasets import make_hastie_10_2
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import AdaBoostClassifier
+
+X, y = make_hastie_10_2(n_samples=2000, random_state=1)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"Stump: 0.526\nDaraxt: 0.762\nAdaBoost: 0.874"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import make_hastie_10_2
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import AdaBoostClassifier
+
+X, y = make_hastie_10_2(n_samples=2000, random_state=1)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=42)
+modellar = {
+    "Stump": DecisionTreeClassifier(max_depth=1),
+    "Daraxt": DecisionTreeClassifier(random_state=0),
+    "AdaBoost": AdaBoostClassifier(n_estimators=200, algorithm="SAMME", random_state=0),
+}
+for nom, m in modellar.items():
+    m.fit(X_tr, y_tr)
+    print(f"{nom}: {m.score(X_te, y_te):.3f}")
+  </script></div>
+
+  <div class="w-py" data-title="4. staged_predict: raundlar bo‘yicha" data-desc="3-topshiriqdagi bo‘lish va AdaBoost(n_estimators=200, algorithm=&quot;SAMME&quot;, random_state=0). staged_predict(X_test) bilan 1, 10, 50, 100, 200-raundlardagi test aniqligini «raund M: 0.xxx» ko‘rinishida chiqaring. Oxirida: «1-stump alfa: 0.xxx, xato: 0.xxx» (estimator_weights_ va estimator_errors_ dan)." data-tez>
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import make_hastie_10_2
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import AdaBoostClassifier
+
+X, y = make_hastie_10_2(n_samples=2000, random_state=1)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=42)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"raund 1: 0.526\nraund 10: 0.604\nraund 50: 0.774\nraund 100: 0.810\nraund 200: 0.874\n1-stump alfa: 0.168, xato: 0.458"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import make_hastie_10_2
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import AdaBoostClassifier
+
+X, y = make_hastie_10_2(n_samples=2000, random_state=1)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=42)
+ada = AdaBoostClassifier(n_estimators=200, algorithm="SAMME", random_state=0).fit(X_tr, y_tr)
+for m, p in enumerate(ada.staged_predict(X_te), 1):
+    if m in (1, 10, 50, 100, 200):
+        print(f"raund {m}: {np.mean(p == y_te):.3f}")
+print(f"1-stump alfa: {ada.estimator_weights_[0]:.3f}, xato: {ada.estimator_errors_[0]:.3f}")
+  </script></div>
+  <p>Savol: nega alfa 0.168, ½·ln(0.542/0.458) ≈ 0.084 emas? Javob «Nazariy eslatma» dagi versiya izohida: sklearn SAMME formulasi ½ siz.</p>
+
+  <div class="w-py" data-title="5. learning_rate jadvali" data-tez data-desc="Xuddi shu bo‘lish. lr ∈ [0.01, 0.1, 1.0] uchun GradientBoostingClassifier(n_estimators=100, learning_rate=lr, random_state=0). Har biriga «lr=LR: train=0.xxx test=0.xxx». Oxirida eng yuqori test natijali lr: «Eng yaxshi lr: LR» (teng bo‘lsa — kichigi).">
+  <script type="text/plain" class="kod">
+from sklearn.datasets import make_hastie_10_2
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import GradientBoostingClassifier
+
+X, y = make_hastie_10_2(n_samples=2000, random_state=1)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=42)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"lr=0.01: train=0.859 test=0.748\nlr=0.1: train=0.985 test=0.904\nlr=1.0: train=1.000 test=0.904\nEng yaxshi lr: 0.1"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import make_hastie_10_2
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import GradientBoostingClassifier
+
+X, y = make_hastie_10_2(n_samples=2000, random_state=1)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=42)
+eng_lr, eng = None, -1
+for lr in [0.01, 0.1, 1.0]:
+    g = GradientBoostingClassifier(n_estimators=100, learning_rate=lr, random_state=0).fit(X_tr, y_tr)
+    te = g.score(X_te, y_te)
+    print(f"lr={lr}: train={g.score(X_tr, y_tr):.3f} test={te:.3f}")
+    if te > eng:
+        eng_lr, eng = lr, te
+print("Eng yaxshi lr:", eng_lr)
+  </script></div>
+  <p>Bu yerda testdan foydalanib lr tanladik — faqat o‘quv maqsadida. Haqiqiy loyihada bu tanlov CV bilan (19-laboratoriya: <code>GridSearchCV</code>) qilinadi.</p>
+
+  <div class="w-py" data-title="6. Early stopping" data-tez data-desc="Xuddi shu bo‘lish. GradientBoostingClassifier(n_estimators=1000, n_iter_no_change=10, validation_fraction=0.1, random_state=0). Chiqaring: «To‘xtagan raund: N» (n_estimators_) va «Test: 0.xxx».">
+  <script type="text/plain" class="kod">
+from sklearn.datasets import make_hastie_10_2
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import GradientBoostingClassifier
+
+X, y = make_hastie_10_2(n_samples=2000, random_state=1)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=42)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"To‘xtagan raund: 446\nTest: 0.910"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import make_hastie_10_2
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import GradientBoostingClassifier
+
+X, y = make_hastie_10_2(n_samples=2000, random_state=1)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=42)
+gb = GradientBoostingClassifier(n_estimators=1000, n_iter_no_change=10, validation_fraction=0.1, random_state=0)
+gb.fit(X_tr, y_tr)
+print("To‘xtagan raund:", gb.n_estimators_)
+print(f"Test: {gb.score(X_te, y_te):.3f}")
+  </script></div>
+
+  <div class="w-py" data-title="7. Regressiya: R² bo‘yicha reyting" data-desc="load_diabetes, train_test_split(test_size=0.25, random_state=42). To‘rt model: «Daraxt» DecisionTreeRegressor(random_state=0), «AdaBoost» AdaBoostRegressor(random_state=0), «GradientBoosting» GradientBoostingRegressor(random_state=0), «Linear» LinearRegression(). Test R² bo‘yicha kamayish tartibida «1. Nom: R2=0.xxx» chiqaring.">
+  <script type="text/plain" class="kod">
+from sklearn.datasets import load_diabetes
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeRegressor
+from sklearn.ensemble import AdaBoostRegressor, GradientBoostingRegressor
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import r2_score
+
+X, y = load_diabetes(return_X_y=True)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"1. Linear: R2=0.485\n2. AdaBoost: R2=0.454\n3. GradientBoosting: R2=0.422\n4. Daraxt: R2=0.013"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import load_diabetes
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeRegressor
+from sklearn.ensemble import AdaBoostRegressor, GradientBoostingRegressor
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import r2_score
+
+X, y = load_diabetes(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=42)
+modellar = {
+    "Daraxt": DecisionTreeRegressor(random_state=0),
+    "AdaBoost": AdaBoostRegressor(random_state=0),
+    "GradientBoosting": GradientBoostingRegressor(random_state=0),
+    "Linear": LinearRegression(),
+}
+natija = []
+for nom, m in modellar.items():
+    m.fit(X_tr, y_tr)
+    natija.append((r2_score(y_te, m.predict(X_te)), nom))
+natija.sort(reverse=True)
+for i, (r2, nom) in enumerate(natija, 1):
+    print(f"{i}. {nom}: R2={r2:.3f}")
+  </script></div>
+
+  <div class="w-py" data-title="8. Qaysi belgilar muhim?" data-desc="data = load_breast_cancer(), butun ma’lumotda o‘qiting: AdaBoostClassifier(n_estimators=100, algorithm=&quot;SAMME&quot;, random_state=0) va GradientBoostingClassifier(random_state=0). Har biri uchun feature_importances_ bo‘yicha top-3 belgini «Model: nom1 (0.xxx), nom2 (0.xxx), nom3 (0.xxx)» ko‘rinishida chiqaring (np.argsort(...)[::-1])." data-tez>
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.ensemble import AdaBoostClassifier, GradientBoostingClassifier
+
+data = load_breast_cancer()
+X, y = data.data, data.target
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"AdaBoost: worst texture (0.087), area error (0.083), worst concave points (0.076)\nGradientBoosting: worst radius (0.442), worst perimeter (0.151), mean concave points (0.127)"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.ensemble import AdaBoostClassifier, GradientBoostingClassifier
+
+data = load_breast_cancer()
+X, y = data.data, data.target
+for nom, m in [("AdaBoost", AdaBoostClassifier(n_estimators=100, algorithm="SAMME", random_state=0)),
+               ("GradientBoosting", GradientBoostingClassifier(random_state=0))]:
+    m.fit(X, y)
+    top = np.argsort(m.feature_importances_)[::-1][:3]
+    print(nom + ":", ", ".join(f"{data.feature_names[i]} ({m.feature_importances_[i]:.3f})" for i in top))
+  </script></div>
+  <p>Ikki model bir-biriga o‘xshash ma’lumotni (o‘smaning o‘lchami va shakli) turli belgilar orqali ushladi: AdaBoost stump’lari ahamiyatni ko‘p belgilarga «yoyadi», GB esa bitta kuchli belgiga (<code>worst radius</code>) tayanadi. O‘zaro bog‘liq belgilar (radius, perimeter, area) bir-birining o‘rnini bosishi mumkin — feature importance’ni sabab-oqibat deb talqin qilmang (15-ma’ruza, interpretatsiya).</p>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>base_estimator=</code> (eski darsliklardan)</td><td>sklearn 1.4+: <code>TypeError</code></td><td><code>estimator=DecisionTreeClassifier(max_depth=1)</code></td></tr>
+    <tr><td>AdaBoost’ga chuqur daraxt berish (<code>max_depth=None</code>)</td><td>birinchi daraxtning o‘zi train’da xatosiz, ε = 0 — boosting to‘xtaydi, overfit</td><td>stump yoki <code>max_depth</code> 1–3</td></tr>
+    <tr><td>Juda katta <code>learning_rate</code> (5, 50)</td><td>yo‘qotish kamaymaydi, aniqlik tasodifiydan yomon</td><td>0.01–0.3 va mos <code>n_estimators</code></td></tr>
+    <tr><td>Kichik lr + kam daraxt (0.01 va 100)</td><td>underfit: model «yo‘lning yarmida»</td><td>lr ↓ bo‘lsa, n_estimators ↑ yoki early stopping</td></tr>
+    <tr><td>Natijani train’da o‘lchash</td><td>boosting train’da tez 1.000 ga chiqadi — hech narsani anglatmaydi</td><td>test yoki CV</td></tr>
+    <tr><td>Modellarni turli bo‘lishlarda solishtirish</td><td>farq model emas, tasodif hisobiga bo‘lishi mumkin</td><td>bir xil <code>KFold(shuffle=True, random_state=0)</code>, o‘rtacha ± std</td></tr>
+    <tr><td><code>algorithm</code> ko‘rsatilmagan (sklearn 1.4)</td><td>«SAMME.R deprecated» ogohlantirishi chiqishni bulg‘aydi</td><td><code>algorithm="SAMME"</code></td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: «ikkalasi ham 100%»" data-desc="Talaba ikkala modelni ham 100% ga yaqin deb e’lon qildi. Kodda 3 ta xato: eskirgan parametr nomi (TypeError), learning_rate=50, natija train to‘plamida o‘lchangan. Tuzating: estimator=…, learning_rate=0.1, test to‘plamida baholang. Chiqish: «AdaBoost: 0.xxx» va «GB: 0.xxx»." data-tez>
+  <script type="text/plain" class="kod">
+from sklearn.datasets import make_hastie_10_2
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import AdaBoostClassifier, GradientBoostingClassifier
+
+X, y = make_hastie_10_2(n_samples=2000, random_state=1)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=42)
+ada = AdaBoostClassifier(base_estimator=DecisionTreeClassifier(max_depth=1), n_estimators=100, algorithm="SAMME", random_state=0)
+gb = GradientBoostingClassifier(n_estimators=100, learning_rate=50, random_state=0)
+ada.fit(X_tr, y_tr)
+gb.fit(X_tr, y_tr)
+print(f"AdaBoost: {ada.score(X_tr, y_tr):.3f}")
+print(f"GB: {gb.score(X_tr, y_tr):.3f}")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"AdaBoost: 0.810\nGB: 0.904"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import make_hastie_10_2
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import AdaBoostClassifier, GradientBoostingClassifier
+
+X, y = make_hastie_10_2(n_samples=2000, random_state=1)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=42)
+ada = AdaBoostClassifier(estimator=DecisionTreeClassifier(max_depth=1), n_estimators=100, algorithm="SAMME", random_state=0)
+gb = GradientBoostingClassifier(n_estimators=100, learning_rate=0.1, random_state=0)
+ada.fit(X_tr, y_tr)
+gb.fit(X_tr, y_tr)
+print(f"AdaBoost: {ada.score(X_te, y_te):.3f}")
+print(f"GB: {gb.score(X_te, y_te):.3f}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: halol turnir — 4 model, bitta CV</h3>
+    <p>«Kim kuchli?» degan savolga bitta train/test bo‘lish bilan javob berib bo‘lmaydi. Barcha modellarni <b>aynan bir xil</b> 5 fold’da baholang va natijani standart og‘ish bilan talqin qiling. <span class="xp">+60 XP</span></p>
+    <p><b>Shart:</b> <code>X, y = make_hastie_10_2(n_samples=1200, random_state=1)</code>, <code>cv = KFold(n_splits=5, shuffle=True, random_state=0)</code>. Modellar (shu tartibda yarating): «Daraxt» — <code>DecisionTreeClassifier(random_state=0)</code>, «RandomForest» — <code>RandomForestClassifier(n_estimators=100, random_state=0)</code>, «AdaBoost» — <code>AdaBoostClassifier(n_estimators=200, algorithm="SAMME", random_state=0)</code>, «GradientBoosting» — <code>GradientBoostingClassifier(n_estimators=200, random_state=0)</code>.</p>
+    <p>Chiqish: o‘rtacha aniqlik kamayishi bo‘yicha «1. Nom: 0.xxx ± 0.xxx» (4 qator), so‘ng «G‘olib: NOM | farq: 0.xxx | ishonchli» — agar 1- va 2-o‘rin farqi g‘olibning std sidan katta bo‘lsa, aks holda «| std ichida». Ishga tushirish ~10 soniya.</p>
+    <div class="w-py" data-title="Halol turnir" data-tez data-rows="16">
+    <script type="text/plain" class="kod">
+from sklearn.datasets import make_hastie_10_2
+from sklearn.model_selection import cross_val_score, KFold
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import AdaBoostClassifier, GradientBoostingClassifier, RandomForestClassifier
+
+X, y = make_hastie_10_2(n_samples=1200, random_state=1)
+cv = KFold(n_splits=5, shuffle=True, random_state=0)
+    </script>
+    <script type="application/json" class="testlar">[{"in":"","out":"1. GradientBoosting: 0.873 ± 0.021\n2. AdaBoost: 0.837 ± 0.035\n3. RandomForest: 0.825 ± 0.024\n4. Daraxt: 0.682 ± 0.029\nG‘olib: GradientBoosting | farq: 0.037 | ishonchli"}]</script>
+    <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import make_hastie_10_2
+from sklearn.model_selection import cross_val_score, KFold
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import AdaBoostClassifier, GradientBoostingClassifier, RandomForestClassifier
+
+X, y = make_hastie_10_2(n_samples=1200, random_state=1)
+cv = KFold(n_splits=5, shuffle=True, random_state=0)
+modellar = {
+    "Daraxt": DecisionTreeClassifier(random_state=0),
+    "RandomForest": RandomForestClassifier(n_estimators=100, random_state=0),
+    "AdaBoost": AdaBoostClassifier(n_estimators=200, algorithm="SAMME", random_state=0),
+    "GradientBoosting": GradientBoostingClassifier(n_estimators=200, random_state=0),
+}
+natija = []
+for nom, m in modellar.items():
+    s = cross_val_score(m, X, y, cv=cv)
+    natija.append((s.mean(), s.std(), nom))
+natija.sort(reverse=True)
+for i, (o, sd, nom) in enumerate(natija, 1):
+    print(f"{i}. {nom}: {o:.3f} ± {sd:.3f}")
+farq = natija[0][0] - natija[1][0]
+print("G‘olib:", natija[0][2], "| farq:", f"{farq:.3f}", "| ishonchli" if farq > natija[0][1] else "| std ichida")
+    </script></div>
+    <p><b>O‘ylab ko‘ring:</b> GB AdaBoost’dan 3.7 punkt oldinda va bu farq std (2.1) dan katta. RF va AdaBoost orasidagi farq (1.2 punkt) esa std ichida — ularni «teng» deyish to‘g‘riroq. Bu masalada boosting yutdi, chunki chegara silliq va sferik: ko‘p kichik qadam uni yaxshi yaqinlashtiradi.</p>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4>
+    <p><b>AdaBoost</b> — og‘irliklar: xatolar kattalashadi, α = ½·ln((1−ε)/ε), stump’lar. <b>Gradient Boosting</b> — qoldiqlar: har daraxt r = y − F ni o‘rganadi, F += lr·daraxt. <b>lr ↓ ⇒ n_estimators ↑</b>, early stopping daraxtlar sonini o‘zi tanlaydi. Taqqoslash — bir xil CV, o‘rtacha ± std, va albatta oddiy bazaviy model bilan.</p></div>
+  <div class="hayot"><b>Hayotda:</b> bank skoring tizimlari (kredit berish-bermaslik), telekom operatorlarida abonent ketishini (churn) bashorat qilish, onlayn do‘konlarda «sizga yoqishi mumkin» reytinglari — jadvalli ma’lumotlarda gradient boosting (XGBoost/LightGBM/CatBoost) eng keng tarqalgan ishchi otlardan biri. AdaBoost esa tarixiy jihatdan yuzni aniqlashning mashhur Viola–Jones (2001) detektorida qo‘llangan: raqamli fotoapparatlardagi yuzni ramkaga olish funksiyasining ilk avlodlari shu g‘oyaga tayangan.</div>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"AdaBoost’da keyingi raundga o‘tishda qaysi nuqtalarning og‘irligi oshadi?","o":["Joriy stump xato tasniflagan nuqtalarning","To‘g‘ri tasniflangan nuqtalarning","Tasodifiy tanlangan nuqtalarning","Hamma nuqtalarning bir xilda"],"a":0,"e":"Xato nuqtalar × e^α, to‘g‘rilari × e^(−α), keyin normallash."},
+   {"q":"Gradient Boosting’ning m-raundidagi daraxt nimaga o‘qitiladi (kvadratik yo‘qotishda)?","o":["Qoldiqlarga: y − F_{m−1}(x)","Asl y ga","Og‘irlikli nuqtalarga","Bootstrap tanlanmaga"],"a":0,"e":"Kvadratik yo‘qotishning manfiy gradienti aynan qoldiq."},
+   {"q":"learning_rate 0.1 dan 0.01 ga tushirildi. Sifatni saqlash uchun odatda nima qilinadi?","o":["n_estimators ni taxminan 10 barobar oshirish (yoki early stopping)","n_estimators ni kamaytirish","max_depth ni 0 qilish","Hech narsa"],"a":0,"e":"Har qadam 10 barobar kichik — ko‘proq qadam kerak."},
+   {"q":"Bagging va boosting asosan qaysi xato komponentini kamaytiradi?","o":["Bagging — variance, boosting — bias","Ikkalasi ham faqat bias","Bagging — bias, boosting — variance","Ikkalasi ham faqat shovqinni"],"a":0,"e":"Bagging ko‘p beqaror modelni o‘rtachalaydi; boosting sodda modellardan murakkab funksiya quradi."},
+   {"q":"Ikki model CV natijasi: 0.841 ± 0.030 va 0.836 ± 0.028. To‘g‘ri xulosa?","o":["Farq std ichida — amalda teng, qo‘shimcha mezonlarga (tezlik, sodda) qarash kerak","Birinchisi aniq yaxshiroq","Ikkinchisi yaxshiroq","CV ishonchsiz, testga qarab tanlash kerak"],"a":0,"e":"0.005 farq fold’lar tebranishidan ancha kichik."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Boosting bagging’dan nimasi bilan farq qiladi?</summary><p>Bagging modellarni bootstrap tanlanmalarda mustaqil va parallel o‘qitib o‘rtachalaydi (variance ↓). Boosting ularni ketma-ket o‘qitadi: har bir yangi model oldingilarning xatolariga yo‘naltiriladi (bias ↓).</p></details>
+    <details class="qa"><summary>AdaBoost’ning bitta raundini qadamma-qadam tushuntiring.</summary><p>Og‘irlikli ma’lumotda stump o‘qitiladi → og‘irlikli xato ε → α = ½·ln((1−ε)/ε) → xato nuqtalar og‘irligi × e^α, to‘g‘rilari × e^(−α) → normallash. Yakuniy qaror — sign(Σ α·h).</p></details>
+    <details class="qa"><summary>Nega AdaBoost’da odatda stump ishlatiladi?</summary><p>Boosting zaif, yuqori bias’li modellardan foyda ko‘radi. Chuqur daraxt train’ni birdan yodlab, ε ≈ 0 beradi va keyingi raundlarga «o‘rganadigan» narsa qolmaydi.</p></details>
+    <details class="qa"><summary>Gradient Boosting’dagi «gradient» so‘zi nimani anglatadi?</summary><p>Har bir yangi daraxt yo‘qotish funksiyasining bashorat bo‘yicha manfiy gradientiga (pseudo-residual) o‘qitiladi — bu funksiyalar fazosidagi gradient tushish. Kvadratik yo‘qotishda u oddiy qoldiq y − F.</p></details>
+    <details class="qa"><summary>learning_rate va n_estimators qanday bog‘langan?</summary><p>Teskari: kichik lr har daraxt hissasini kamaytiradi, shuning uchun ko‘proq daraxt kerak, lekin odatda umumlashtirish yaxshiroq. Ularni birga sozlash yoki early stopping ishlatish kerak.</p></details>
+    <details class="qa"><summary><code>staged_predict</code> nima uchun kerak?</summary><p>Modelni qayta o‘qitmasdan, har bir raunddan keyingi ansambl bashoratini olish imkonini beradi — o‘rganish egri chizig‘i va optimal raundlar sonini topish uchun.</p></details>
+    <details class="qa"><summary>Early stopping qanday ishlaydi va qaysi parametrlar bilan yoqiladi?</summary><p><code>validation_fraction</code> qismini ichki validatsiyaga ajratadi; <code>n_iter_no_change</code> raund davomida yaxshilanish (<code>tol</code> dan katta) bo‘lmasa — to‘xtaydi. Natija: <code>n_estimators_</code>.</p></details>
+    <details class="qa"><summary>Modellarni taqqoslashda nimalarga e’tibor berish kerak?</summary><p>Bir xil bo‘lish/CV, bir xil metrika, o‘rtacha ± std, bazaviy (oddiy) model, o‘qitish va bashorat vaqti, sozlash murakkabligi. Std ichidagi farqni «g‘alaba» deb e’lon qilmaslik.</p></details>
+    <details class="qa"><summary>Qachon boosting o‘rniga oddiy chiziqli model afzal bo‘lishi mumkin?</summary><p>Bog‘lanish asosan chiziqli, namunalar kam, interpretatsiya muhim yoki tezlik kritik bo‘lganda (masalan, load_diabetes’da LinearRegression yutdi).</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Bagging, Boosting va Stacking algoritmlari»</b> (4 soat).</p>
+  <p>Variantingiz bo‘yicha bitta datasetda <b>to‘rtta</b> modelni taqqoslang: bitta bagging (RandomForest yoki BaggingClassifier), ikkita boosting (AdaBoost va GradientBoosting) va <b>stacking</b> (<code>StackingClassifier</code>/<code>StackingRegressor</code>: kamida 2 ta bazaviy model + meta-model). Bir xil <code>KFold(5, shuffle=True, random_state=42)</code>, o‘rtacha ± std, o‘qitish vaqti (<code>cross_validate</code> → <code>fit_time</code>). Bir boosting modeli uchun lr tajribasi va staged egri chiziq.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["make_hastie_10_2(n_samples=3000): klassifikatsiya; stacking: LogisticRegression + KNN + Tree → LogisticRegression.",
+   "load_breast_cancer: klassifikatsiya; metrika — recall (xavfli sinf), boosting uchun early stopping.",
+   "load_wine: 3 sinfli klassifikatsiya; GB va AdaBoost feature_importances_ taqqoslamasi.",
+   "load_digits: 10 sinf; HistGradientBoostingClassifier ni ham qo‘shing va vaqtni solishtiring.",
+   "load_diabetes: regressiya (R², MAE); LinearRegression bazaviy model sifatida majburiy.",
+   "make_moons(n_samples=1000, noise=0.3): klassifikatsiya; qaror chegaralarini matplotlib’da chizing.",
+   "make_classification(n_samples=1500, n_features=20, n_informative=6, flip_y=0.1): shovqinli yorliqlar tajribasi.",
+   "make_regression(n_samples=800, n_features=10, noise=20): regressiya; GB loss=\"huber\" va \"squared_error\".",
+   "make_friedman1(n_samples=1000, noise=1.0): nochiziqli regressiya; staged egri chiziq va early stopping.",
+   "load_iris: kichik dataset; boosting bu yerda foyda beradimi? std bilan asoslang.",
+   "make_circles(n_samples=800, noise=0.15, factor=0.5): AdaBoost stump’lar soni 10/50/200 bo‘lganda chegara qanday o‘zgaradi.",
+   "load_breast_cancer: muvozanatsizlik (y==0 ni 1 qiling): class_weight / sample_weight bilan boosting va bagging."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>To‘rtta model (bagging, 2 boosting, stacking) to‘g‘ri sozlangan</td><td>1</td></tr>
+    <tr><td>Bir xil CV, o‘rtacha ± std va fit_time jadvali</td><td>1</td></tr>
+    <tr><td>learning_rate tajribasi va staged (raundlar bo‘yicha) egri chiziq</td><td>1</td></tr>
+    <tr><td>Bagging, boosting va stacking farqlari nazariy izohi (o‘z so‘zlaringiz bilan)</td><td>1</td></tr>
+    <tr><td>Asosli xulosa: g‘olib, farqning ishonchliligi, amaliy tavsiya</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Boosting</b>Zaif modellar ketma-ket: har biri oldingilarning xatolarini tuzatadi; bias ↓.</div>
+    <div><b>AdaBoost</b>Og‘irliklar: xato nuqtalar «kattalashadi»; α = ½·ln((1−ε)/ε); odatda stump.</div>
+    <div><b>Gradient Boosting</b>Qoldiqlar (gradient): F ← F + lr·daraxt; istalgan yo‘qotish funksiyasi.</div>
+    <div><b>learning_rate</b>Kichik lr — ko‘proq daraxt, odatda yaxshiroq umumlashtirish; katta lr — tebranish va overfit.</div>
+    <div><b>staged_predict</b>Qayta o‘qitmasdan raundlar bo‘yicha egri chiziq; early stopping daraxtlar sonini o‘zi tanlaydi.</div>
+    <div><b>Halol taqqoslash</b>Bir xil CV, o‘rtacha ± std; std ichidagi farq — «durang».</div>
+    <div><b>Bazaviy model</b>Boosting har doim g‘olib emas: diabetes’da chiziqli regressiya yutdi.</div>
+    <div><b>Versiyalar</b><code>estimator=</code> (base_estimator emas), sklearn 1.4 da <code>algorithm="SAMME"</code>.</div>
+  </div>
+</section>

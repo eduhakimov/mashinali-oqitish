@@ -1,0 +1,634 @@
+<!--meta
+{
+  "lead": "Hozirgacha modelga «to‘g‘ri javob»ni (label) ko‘rsatib o‘qitdik. Hayotda esa ko‘pincha javob yo‘q: bankda 2 million mijoz bor, lekin hech kim ularni «tejamkor», «sayohatchi» yoki «onlayn xaridor» deb belgilab chiqmagan. <b>Unsupervised learning</b> — ma’lumotning o‘zidan yashirin tuzilmani topish san’ati. Bu darsda uchta asosiy klasterlash algoritmi — <b>K-Means</b>, <b>Hierarchical clustering</b> va <b>DBSCAN</b> — qanday ishlashini simulyatorlarda qadamma-qadam ko‘rasiz va scikit-learn’da qo‘llaysiz.",
+  "goals": [
+    "supervised va unsupervised learning farqini va klasterlashning amaliy qo‘llanishlarini tushuntira olasiz",
+    "K-Means algoritmini qadamma-qadam bajarib, inertia (WCSS) ni hisoblay olasiz",
+    "klasterlar sonini elbow usuli va silhouette koeffitsienti bilan asoslab tanlay olasiz",
+    "agglomerative hierarchical clusteringdagi linkage turlarini farqlab, dendrogrammani o‘qiy va kesa olasiz",
+    "DBSCAN dagi eps va min_samples parametrlari, core, border va noise nuqtalar ma’nosini izohlay olasiz",
+    "masala shakliga qarab K-Means, Hierarchical yoki DBSCAN dan mosini tanlay olasiz"
+  ],
+  "z": "Javobsiz ham tartib bor",
+  "pyto": "Klasterlashda «to‘g‘ri javob» yo‘q — shuning uchun natijani har doim <b>ma’no</b> bo‘yicha ham tekshiring: hosil bo‘lgan guruhlarga nom bera olasizmi? Bera olmasangiz, ehtimol belgilar yoki k noto‘g‘ri tanlangan. Simulyatorlarda «Qadam» tugmasini sekin bosing — algoritm «o‘ylashini» ko‘rasiz."
+}
+-->
+<div class="hook"><b class="q">Hech kim belgilamagan mijozlarni qanday guruhlash mumkin?</b><p>Tasavvur qiling, siz Click’da tahlilchisiz. Rahbar: «Mijozlarimizni 4–5 ta guruhga bo‘l, har biriga alohida aksiya qilamiz», — dedi. Lekin bazada «guruh» degan ustun yo‘q: faqat har bir mijozning oylik to‘lovlar soni, o‘rtacha summasi, eng ko‘p to‘laydigan xizmat turi bor. Kompyuter ularni qanday qilib «o‘xshashlar»ga ajratadi? Bugungi uchta algoritm — aynan shu savolga uch xil javob.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Unsupervised learning","d":"Belgilanmagan (label’siz) ma’lumotdan tuzilma topish: klasterlash, o‘lchamni kamaytirish, anomaliya aniqlash."},
+   {"t":"Klaster (cluster)","d":"Bir-biriga o‘xshash, boshqa guruhlardan esa farqli obyektlar guruhi."},
+   {"t":"Centroid","d":"Klaster markazi — undagi nuqtalarning o‘rtacha arifmetigi (har bir belgi bo‘yicha)."},
+   {"t":"Inertia (WCSS)","d":"Within-Cluster Sum of Squares: har bir nuqtadan o‘z markazigacha bo‘lgan masofalar kvadratlari yig‘indisi. K-Means aynan shuni kamaytiradi."},
+   {"t":"Elbow usuli","d":"k = 1, 2, 3… uchun inertia grafigini chizib, egri «tirsak» hosil qilgan nuqtani k sifatida tanlash."},
+   {"t":"Silhouette koeffitsienti","d":"<code>s = (b − a) / max(a, b)</code>: a — o‘z klasteridagi o‘rtacha masofa, b — eng yaqin boshqa klastergacha. −1…1; 1 ga yaqin — yaxshi."},
+   {"t":"Dendrogramma","d":"Hierarchical clusteringda klasterlarning qaysi masofada birlashganini ko‘rsatuvchi daraxtsimon diagramma."},
+   {"t":"Linkage","d":"Ikki klaster orasidagi masofani o‘lchash qoidasi: single (eng yaqin), complete (eng uzoq), average (o‘rtacha), Ward (dispersiya o‘sishi)."},
+   {"t":"eps (ε)","d":"DBSCAN dagi qo‘shnilik radiusi: nuqtadan ε masofadagi nuqtalar uning qo‘shnilari hisoblanadi."},
+   {"t":"Core / border / noise","d":"Core — ε-qo‘shnilari soni ≥ min_samples; border — o‘zi core emas, lekin core’ning qo‘shnisi; noise — hech biri (−1 yorlig‘i)."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Klasterlash algoritmlari" data-sub="11.1-mavzu">
+  <h2>Clustering, K-Means, Hierarchical clustering va DBSCAN</h2>
+  <p class="lead-p">Klasterlash (clustering) — obyektlarni shunday guruhlarga ajratishki, bitta guruh ichidagilar bir-biriga <b>o‘xshash</b>, turli guruhlardagilar esa <b>farqli</b> bo‘lsin. «O‘xshash» so‘zini kompyuter tushunishi uchun biz uni <b>masofa</b> bilan o‘lchaymiz.</p>
+
+  <h3>Supervised va unsupervised: farq nimada?</h3>
+  <div class="table-wrap"><div class="cap">11.1-jadval. Ikki yondashuvni taqqoslash</div>
+  <table><thead><tr><th></th><th>Supervised (o‘qituvchili)</th><th>Unsupervised (o‘qituvchisiz)</th></tr></thead><tbody>
+    <tr><td>Ma’lumot</td><td><code>X</code> va javoblar <code>y</code></td><td>faqat <code>X</code></td></tr>
+    <tr><td>Maqsad</td><td>yangi obyekt uchun <code>y</code> ni bashorat qilish</td><td>ma’lumotdagi yashirin tuzilmani topish</td></tr>
+    <tr><td>Masalalar</td><td>regression, classification</td><td>clustering, dimensionality reduction, anomaly detection</td></tr>
+    <tr><td>Sifatni baholash</td><td>aniq: accuracy, MSE, F1…</td><td>bilvosita: inertia, silhouette, mutaxassis bahosi</td></tr>
+    <tr><td>scikit-learn</td><td><code>fit(X, y)</code>, <code>predict(X)</code></td><td><code>fit(X)</code>, <code>labels_</code>, <code>fit_predict(X)</code></td></tr>
+  </tbody></table></div>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">:ik-odamlar:</div><h4>Mijoz segmentatsiyasi</h4><p>Uzum, Click, bank — xarid odatlariga ko‘ra guruhlar va ularga mos takliflar.</p></div>
+    <div class="feature"><div class="ic">:ik-qalqon:</div><h4>Anomaliya aniqlash</h4><p>Hech bir klasterga tushmagan karta tranzaksiyasi — firibgarlikka shubha (DBSCAN noise).</p></div>
+    <div class="feature"><div class="ic">:ik-xarita:</div><h4>Geografik guruhlash</h4><p>Yandex Go chaqiruvlari zich joylarini topish, yetkazib berish omborlarini joylashtirish.</p></div>
+    <div class="feature"><div class="ic">:ik-hujjat:</div><h4>Matnlarni guruhlash</h4><p>Yangiliklarni mavzu bo‘yicha avtomatik ajratish, o‘xshash murojaatlarni birlashtirish.</p></div>
+    <div class="feature"><div class="ic">:ik-rasm:</div><h4>Tasvirni siqish</h4><p>Rasmdagi millionlab ranglarni K-Means bilan 16 ta «markaziy» rangga almashtirish.</p></div>
+    <div class="feature"><div class="ic">:ik-yurak:</div><h4>Biologiya va tibbiyot</h4><p>Genlarni ifodalanish bo‘yicha guruhlash, bemorlarni simptomlar bo‘yicha toifalash.</p></div>
+  </div>
+  <div class="callout warn"><span class="ct">Masofa va masshtab</span><p>Klasterlash algoritmlari <b>masofa</b>ga tayanadi: Evklid <code>√Σ(xᵢ − yᵢ)²</code> yoki Manxetten <code>Σ|xᵢ − yᵢ|</code>. Agar bir belgi «oylik xarajat (so‘m)» — millionlarda, ikkinchisi «yosh» — o‘nlarda bo‘lsa, masofani faqat xarajat belgilaydi. Shuning uchun klasterlashdan oldin deyarli har doim <code>StandardScaler</code> qo‘llanadi (5-laboratoriya ishi).</p></div>
+
+  <h3>K-Means algoritmi</h3>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>K-Means</strong> — ma’lumotni oldindan berilgan <b>k</b> ta klasterga shunday ajratadiki, har bir nuqtadan o‘z klaster markazigacha bo‘lgan masofalar kvadratlari yig‘indisi (inertia) minimal bo‘ladi:<br><code>WCSS = Σₖ Σ_{x ∈ Cₖ} ||x − μₖ||²</code></p></div>
+  <ol class="steps">
+    <li><div class="st-title">Initsializatsiya</div><p>k ta boshlang‘ich markazni tanlash: tasodifiy nuqtalar yoki aqlliroq <b>k-means++</b> (markazlar bir-biridan uzoqroq tanlanadi; scikit-learn’da sukut bo‘yicha).</p></li>
+    <li><div class="st-title">Tayinlash (assignment)</div><p>Har bir nuqta eng yaqin markazga biriktiriladi.</p></li>
+    <li><div class="st-title">Yangilash (update)</div><p>Har bir markaz o‘z klasteridagi nuqtalarning o‘rtachasiga ko‘chiriladi.</p></li>
+    <li><div class="st-title">Takrorlash</div><p>2–3-qadamlar tayinlash o‘zgarmay qolguncha (yoki markazlar deyarli siljimay qolguncha) takrorlanadi. Har qadamda inertia kamayadi yoki o‘zgarmaydi — shuning uchun algoritm albatta to‘xtaydi.</p></li>
+  </ol>
+  <p>Simulyatorda algoritmni o‘zingiz «yurgizing». <b>Qadam</b> tugmasi navbat bilan tayinlash va yangilash bosqichlarini bajaradi. Tasodifiy boshlanish bilan bir necha marta urinib ko‘ring — ba’zan algoritm yomon yechimga «tiqilib» qoladi.</p>
+  <div class="card" id="m11-km">
+    <style>
+      #m11-km .m11-row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0}
+      #m11-km label{font-size:.9rem;color:var(--text-2);display:flex;align-items:center;gap:8px}
+      #m11-km input[type=range]{accent-color:var(--accent);width:130px}
+      #m11-km select{background:var(--surface-2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+      #m11-km .m11-g{display:grid;grid-template-columns:3fr 2fr;gap:12px}
+      @media(max-width:760px){#m11-km .m11-g{grid-template-columns:1fr}}
+      #m11-km canvas{width:100%;height:auto;background:var(--code-bg);border-radius:12px;border:1px solid var(--line);display:block}
+      #m11-km .m11-st{font:600 .9rem var(--f-mono);padding:10px 14px;border-radius:12px;background:var(--surface-2);margin-top:10px;white-space:pre-wrap;border:1px solid var(--line)}
+    </style>
+    <h4 style="margin-top:0">:ik-maqsad: K-Means qadamma-qadam</h4>
+    <div class="m11-row">
+      <label>k = <input type="range" class="m11-k" min="1" max="7" value="4"><b class="m11-kv" style="font-family:var(--f-mono);color:var(--accent)">4</b></label>
+      <label>Boshlanish <select class="m11-init"><option value="r">tasodifiy nuqtalar</option><option value="p">k-means++</option></select></label>
+      <label>Ma’lumot <select class="m11-data"><option value="b">4 ta to‘da</option><option value="u">tekis tarqalgan</option><option value="l">cho‘ziq to‘dalar</option></select></label>
+    </div>
+    <div class="m11-row">
+      <button class="btn sm primary m11-step" type="button">:ik-oldinga: Qadam</button>
+      <button class="btn sm m11-run" type="button">:ik-ijro: Oxirigacha</button>
+      <button class="btn sm m11-reset" type="button">:ik-takror: Qayta boshlash</button>
+      <button class="btn sm m11-elbow" type="button">:ik-grafik: Elbow grafigi</button>
+    </div>
+    <div class="m11-g"><canvas class="m11-c" width="600" height="420"></canvas><canvas class="m11-e" width="420" height="420"></canvas></div>
+    <div class="m11-st">…</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m11-km'); if(!w) return;
+    var CL=['#E879F9','#38BDF8','#34D399','#FBBF24','#FB7185','#A78BFA','#5EEAD4'];
+    var P=[],C=[],lab=[],phase=0,it=0,done=false,seed=11,el=null;
+    function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+    function gs(r){return Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r());}
+    function data(){var r=rng(5),t=w.querySelector('.m11-data').value,i;P=[];
+      if(t==='b'){[[.25,.3],[.7,.25],[.3,.75],[.75,.72]].forEach(function(c){for(i=0;i<45;i++)P.push([c[0]+.07*gs(r),c[1]+.07*gs(r)]);});}
+      else if(t==='u'){for(i=0;i<180;i++)P.push([.05+.9*r(),.05+.9*r()]);}
+      else{[[.3,.5],[.7,.5]].forEach(function(c){for(i=0;i<90;i++){var a=gs(r)*.025,b=gs(r)*.2;P.push([c[0]+a,c[1]+b]);}});}
+    }
+    function d2(a,b){var x=a[0]-b[0],y=a[1]-b[1];return x*x+y*y;}
+    function init(k,s){var r=rng(s),m=w.querySelector('.m11-init').value,c=[],i;
+      if(m==='r'){var used={};while(c.length<k){i=Math.floor(r()*P.length);if(!used[i]){used[i]=1;c.push(P[i].slice());}}}
+      else{c.push(P[Math.floor(r()*P.length)].slice());while(c.length<k){var D=P.map(function(p){return Math.min.apply(null,c.map(function(q){return d2(p,q);}));}),S=D.reduce(function(a,b){return a+b;},0),u=r()*S,acc=0;for(i=0;i<P.length;i++){acc+=D[i];if(acc>=u)break;}c.push(P[Math.min(i,P.length-1)].slice());}}
+      return c;}
+    function assign(c){return P.map(function(p){var b=0,bd=1e9;c.forEach(function(q,j){var d=d2(p,q);if(d<bd){bd=d;b=j;}});return b;});}
+    function update(c,l){return c.map(function(q,j){var sx=0,sy=0,n=0;P.forEach(function(p,i){if(l[i]===j){sx+=p[0];sy+=p[1];n++;}});return n?[sx/n,sy/n]:q.slice();});}
+    function wcss(c,l){var s=0;P.forEach(function(p,i){s+=d2(p,c[l[i]]);});return s;}
+    function full(k,s){var c=init(k,s),l=assign(c);for(var t=0;t<100;t++){c=update(c,l);var l2=assign(c);if(l2.join()===l.join())break;l=l2;}return wcss(c,l);}
+    function reset(){var k=+w.querySelector('.m11-k').value;w.querySelector('.m11-kv').textContent=k;seed=Math.floor(Math.random()*1e9);C=init(k,seed);lab=[];phase=0;it=0;done=false;draw('Boshlang‘ich markazlar tanlandi. «Qadam» ni bosing.');}
+    function step(){if(done)return;
+      if(phase===0){var l=assign(C);var ch=lab.length?l.filter(function(v,i){return v!==lab[i];}).length:P.length;lab=l;phase=1;it++;
+        if(ch===0&&it>1){done=true;draw('Tayinlash o‘zgarmadi — algoritm yaqinlashdi! Iteratsiyalar: '+(it-1));return;}
+        draw(it+'-iteratsiya. TAYINLASH: har bir nuqta eng yaqin markazga biriktirildi ('+ch+' ta nuqta guruhini o‘zgartirdi).');}
+      else{C=update(C,lab);phase=0;draw(it+'-iteratsiya. YANGILASH: markazlar o‘z nuqtalarining o‘rtachasiga ko‘chdi.');}}
+    function draw(msg){var cv=w.querySelector('.m11-c'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
+      function X(v){return 15+v*(W-30);}function Y(v){return H-15-v*(H-30);}
+      P.forEach(function(p,i){g.fillStyle=lab.length?CL[lab[i]%7]:'#8580B0';g.globalAlpha=lab.length?.85:.6;g.beginPath();g.arc(X(p[0]),Y(p[1]),4,0,7);g.fill();});g.globalAlpha=1;
+      if(lab.length&&phase===1){g.lineWidth=.6;P.forEach(function(p,i){g.strokeStyle=CL[lab[i]%7];g.globalAlpha=.25;g.beginPath();g.moveTo(X(p[0]),Y(p[1]));g.lineTo(X(C[lab[i]][0]),Y(C[lab[i]][1]));g.stroke();});g.globalAlpha=1;}
+      C.forEach(function(c,j){g.fillStyle=CL[j%7];g.strokeStyle='#fff';g.lineWidth=2.5;g.beginPath();g.moveTo(X(c[0])-9,Y(c[1])-9);g.lineTo(X(c[0])+9,Y(c[1])+9);g.moveTo(X(c[0])+9,Y(c[1])-9);g.lineTo(X(c[0])-9,Y(c[1])+9);g.stroke();g.beginPath();g.arc(X(c[0]),Y(c[1]),7,0,7);g.fill();});
+      var info=lab.length?'\nInertia (WCSS) = '+wcss(C,lab).toFixed(3):'';
+      w.querySelector('.m11-st').textContent=msg+info;drawE();}
+    function drawE(){var cv=w.querySelector('.m11-e'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);g.fillStyle=getComputedStyle(w).getPropertyValue('--text-2')||'#bbb';g.font='13px Inter, sans-serif';
+      if(!el){g.fillText('«Elbow grafigi» tugmasini bosing:',20,40);g.fillText('k = 1…7 uchun K-Means 5 martadan',20,62);g.fillText('ishga tushiriladi, eng yaxshi inertia',20,84);g.fillText('chiziladi.',20,106);return;}
+      var mx=el[0];function X(k){return 45+(k-1)*(W-70)/6;}function Y(v){return H-40-v/mx*(H-80);}
+      g.strokeStyle='rgba(255,255,255,.2)';g.beginPath();g.moveTo(40,H-40);g.lineTo(W-15,H-40);g.moveTo(40,20);g.lineTo(40,H-40);g.stroke();
+      for(var k=1;k<=7;k++)g.fillText(k,X(k)-4,H-20);g.fillText('k',W-30,H-20);g.fillText('inertia',48,30);
+      g.strokeStyle='#38BDF8';g.lineWidth=2.5;g.beginPath();el.forEach(function(v,i){i?g.lineTo(X(i+1),Y(v)):g.moveTo(X(i+1),Y(v));});g.stroke();
+      var kk=+w.querySelector('.m11-k').value;el.forEach(function(v,i){g.fillStyle=(i+1===kk)?'#E879F9':'#38BDF8';g.beginPath();g.arc(X(i+1),Y(v),(i+1===kk)?7:4,0,7);g.fill();});}
+    w.querySelector('.m11-step').addEventListener('click',step);
+    w.querySelector('.m11-run').addEventListener('click',function(){var n=0;while(!done&&n<400){step();n++;}});
+    w.querySelector('.m11-reset').addEventListener('click',reset);
+    w.querySelector('.m11-k').addEventListener('input',reset);
+    w.querySelector('.m11-init').addEventListener('change',reset);
+    w.querySelector('.m11-data').addEventListener('change',function(){data();el=null;reset();});
+    w.querySelector('.m11-elbow').addEventListener('click',function(){el=[];for(var k=1;k<=7;k++){var b=1e9;for(var s=1;s<=5;s++)b=Math.min(b,full(k,s*977+k));el.push(b);}drawE();});
+    data();reset();
+  })();
+  </script>
+  <div class="w-trials" data-title="K-Means simulyatorida tajriba"><script type="application/json">
+  [{"t":"Yomon boshlanish","task":"<p>«4 ta to‘da», k = 4, «tasodifiy nuqtalar». «Qayta boshlash» → «Oxirigacha» ni 5–6 marta takrorlang va har safar inertia’ni yozib boring.</p>","predict":{"q":"Inertia har safar bir xil chiqadimi?","o":["Ha, doim bir xil","Yo‘q: ba’zan ikki to‘da bitta klasterga qo‘shilib, inertia kattaroq bo‘ladi","Inertia har doim 0","Algoritm to‘xtamaydi"],"a":1},"result":"Ko‘pincha to‘rtta to‘da to‘g‘ri topiladi, lekin ba’zan ikki markaz bitta to‘dada «qolib», boshqa ikki to‘da birlashadi.","why":"K-Means lokal minimumga tushib qolishi mumkin: natija boshlang‘ich markazlarga bog‘liq.","more":"scikit-learn shuning uchun <code>n_init</code> marta (masalan, 10) ishga tushirib, eng kichik inertia’li natijani oladi va sukut bo‘yicha k-means++ ishlatadi."},
+   {"t":"Tekis ma’lumot","task":"<p>«Tekis tarqalgan» ma’lumotni tanlang, k = 4 va «Oxirigacha».</p>","predict":{"q":"K-Means nima qiladi?","o":["Klaster yo‘q deb xabar beradi","Baribir 4 ta klaster «yasaydi» — tekislikni bo‘laklarga bo‘ladi","Hamma nuqtani bitta klasterga qo‘yadi","Xato beradi"],"a":1},"result":"Tekislik 4 ta katakka bo‘linadi — garchi ma’lumotda hech qanday guruh bo‘lmasa ham.","why":"K-Means doim aynan k ta klaster qaytaradi. U «tuzilma yo‘q» deya olmaydi.","more":"Shuning uchun natijani silhouette va mazmun bo‘yicha tekshirish shart."},
+   {"t":"Cho‘ziq to‘dalar","task":"<p>«Cho‘ziq to‘dalar» (ikkita vertikal chiziq), k = 2, k-means++.</p>","predict":{"q":"K-Means ikkala chiziqni to‘g‘ri ajratadimi?","o":["Ha, har doim","Ko‘pincha yo‘q — u tekislikni gorizontal kesishi ham mumkin","Faqat k = 1 da","Algoritm ishlamaydi"],"a":1},"result":"Ba’zan to‘g‘ri, ba’zan esa har bir chiziqni yuqori va pastki yarmiga bo‘ladi.","why":"K-Means klasterlarni dumaloq (sferik) va o‘lchami o‘xshash deb faraz qiladi. Cho‘ziq shakllarda bu faraz buziladi.","more":"Bunday hollarda DBSCAN, Gaussian Mixture yoki Hierarchical (single linkage) yaxshiroq."}]
+  </script></div>
+  <p>K-Means mantig‘ini kichik misolda kuzatamiz: 8 ta mijozning yoshi bo‘yicha (bir o‘lchovli) k = 2 klaster. Vizualizatorda markazlar qanday siljishini qadamma-qadam ko‘ring.</p>
+  <div class="w-trace" data-title="Bir o‘lchovli K-Means (k = 2)">
+  <script type="text/plain" class="kod">
+yosh = [18, 19, 21, 22, 45, 47, 50, 52]
+m1, m2 = 18, 22                      # boshlang‘ich markazlar
+for it in range(3):
+    g1 = [x for x in yosh if abs(x - m1) <= abs(x - m2)]
+    g2 = [x for x in yosh if abs(x - m1) > abs(x - m2)]
+    m1 = sum(g1) / len(g1)           # markazni yangilash
+    m2 = sum(g2) / len(g2)
+print(g1, g2)
+print("markazlar:", m1, m2)
+  </script></div>
+  <p>Endi scikit-learn’da: <code>KMeans</code> klassi, <code>fit_predict</code>, <code>cluster_centers_</code>, <code>inertia_</code>. Elbow va silhouette’ni birga hisoblaymiz.</p>
+  <div class="w-py" data-tez data-title="KMeans: elbow va silhouette" data-desc="make_blobs 4 ta markaz atrofida 300 ta nuqta hosil qiladi. Qaysi k da inertia keskin sekinlashadi va silhouette eng katta?">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import make_blobs
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score
+
+X, _ = make_blobs(n_samples=300, centers=4, cluster_std=0.8, random_state=42)
+print(" k   inertia   silhouette")
+for k in range(2, 8):
+    km = KMeans(n_clusters=k, n_init=10, random_state=0)
+    labels = km.fit_predict(X)
+    print(f"{k:2}  {km.inertia_:8.1f}   {silhouette_score(X, labels):.3f}")
+
+km = KMeans(n_clusters=4, n_init=10, random_state=0).fit(X)
+print("Markazlar:\n", np.round(km.cluster_centers_, 2))
+print("Klaster o‘lchamlari:", np.bincount(km.labels_))
+  </script></div>
+
+  <h3>Klasterlar sonini tanlash: elbow va silhouette</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">:ik-grafik: Elbow (tirsak) usuli</h4><p>k oshgan sari inertia doim kamayadi (k = n da 0 bo‘ladi!), shuning uchun eng kichik inertia’ni emas, <b>kamayish keskin sekinlashgan</b> nuqtani tanlaymiz. Kamchiligi: «tirsak» har doim ham aniq ko‘rinmaydi.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-tarozi: Silhouette koeffitsienti</h4><p>Har bir nuqta uchun <code>s(i) = (b − a) / max(a, b)</code>, bu yerda <b>a</b> — o‘z klasteridagi nuqtalargacha o‘rtacha masofa, <b>b</b> — eng yaqin «qo‘shni» klaster nuqtalarigacha o‘rtacha masofa. Barcha nuqtalar bo‘yicha o‘rtacha — <code>silhouette_score</code>. Eng katta qiymatli k tanlanadi.</p></div>
+  </div>
+  <div class="table-wrap"><div class="cap">11.2-jadval. Silhouette qiymatini talqin qilish</div>
+  <table><thead><tr><th>s qiymati</th><th>Ma’nosi</th></tr></thead><tbody>
+    <tr><td>≈ 1</td><td>nuqta o‘z klasteriga juda yaxshi mos, qo‘shnisidan uzoq</td></tr>
+    <tr><td>≈ 0</td><td>ikki klaster chegarasida turibdi</td></tr>
+    <tr><td>&lt; 0</td><td>ehtimol noto‘g‘ri klasterga tushgan (qo‘shni klaster yaqinroq)</td></tr>
+  </tbody></table></div>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>Amalda k ni faqat formula tanlamaydi. Agar marketing bo‘limi 4 xil aksiyani boshqara olsa, silhouette 6 ni ko‘rsatsa ham k = 4 tanlanishi mumkin. Klasterlash — biznes savoliga javob, matematik o‘yin emas.</p></div>
+
+  <h3>K-Means’ning cheklovlari</h3>
+  <ul class="checklist">
+    <li><b>k oldindan beriladi</b> — algoritm o‘zi topmaydi.</li>
+    <li><b>Sferik klasterlar farazi</b> — cho‘ziq, egri yoki ichma-ich shakllarni yomon ajratadi.</li>
+    <li><b>Boshlang‘ich markazlarga sezgir</b> — yechim: k-means++ va <code>n_init</code>.</li>
+    <li><b>Outlier’larga sezgir</b> — o‘rtacha qiymat bitta uzoq nuqta tufayli siljiydi (muqobil: K-Medoids).</li>
+    <li><b>Masshtabga sezgir</b> — belgilarni standartlashtirish kerak.</li>
+    <li><b>Afzalligi:</b> juda tez (taxminan O(n·k·iteratsiya)), millionlab nuqtada ham ishlaydi (<code>MiniBatchKMeans</code>).</li>
+  </ul>
+
+  <h3>Hierarchical clustering</h3>
+  <p>Ierarxik klasterlash bitta «javob» o‘rniga klasterlarning butun <b>shajarasini</b> quradi. Eng ko‘p ishlatiladigan <b>agglomerative</b> (birlashtiruvchi, «pastdan yuqoriga») variantida:</p>
+  <ol class="steps">
+    <li><div class="st-title">Boshlanish</div><p>Har bir nuqta — alohida klaster (n ta klaster).</p></li>
+    <li><div class="st-title">Eng yaqin juftni topish</div><p>Barcha klaster juftlari orasidagi masofa (linkage qoidasi bo‘yicha) hisoblanadi.</p></li>
+    <li><div class="st-title">Birlashtirish</div><p>Eng yaqin ikki klaster bittaga qo‘shiladi va birlashish masofasi yozib qo‘yiladi.</p></li>
+    <li><div class="st-title">Takrorlash</div><p>Bitta klaster qolguncha davom etadi. Natija — <b>dendrogramma</b>. Uni kerakli balandlikda «kesib», istalgan sondagi klasterni olamiz.</p></li>
+  </ol>
+  <p>Teskari yondashuv — <b>divisive</b> (bo‘luvchi, «yuqoridan pastga»): bitta katta klasterdan boshlab, uni ketma-ket bo‘ladi. U kamroq qo‘llanadi, chunki hisoblash jihatidan qimmatroq.</p>
+  <div class="table-wrap"><div class="cap">11.3-jadval. Linkage turlari</div>
+  <table><thead><tr><th>Linkage</th><th>Klasterlar A va B orasidagi masofa</th><th>Xususiyati</th></tr></thead><tbody>
+    <tr><td><b>single</b></td><td>eng yaqin ikki nuqta masofasi: <code>min d(a, b)</code></td><td>uzun, egri «zanjir» klasterlarni topadi; shovqinda zanjir effekti</td></tr>
+    <tr><td><b>complete</b></td><td>eng uzoq ikki nuqta masofasi: <code>max d(a, b)</code></td><td>ixcham, diametri kichik klasterlar</td></tr>
+    <tr><td><b>average</b></td><td>barcha juftlar masofasining o‘rtachasi</td><td>single va complete o‘rtasidagi murosa</td></tr>
+    <tr><td><b>ward</b></td><td>birlashganda WCSS qanchalik oshishi</td><td>K-Means’ga o‘xshash, o‘lchami teng klasterlar; scikit-learn’da sukut bo‘yicha</td></tr>
+  </tbody></table></div>
+  <p>Simulyatorda 14 ta nuqta uchun dendrogramma quriladi. Kesish chizig‘ini suring — chapdagi nuqtalar mos ravishda bo‘yaladi. Linkage turini almashtirib, dendrogramma shakli qanday o‘zgarishini kuzating.</p>
+  <div class="card" id="m11-hc">
+    <style>
+      #m11-hc .m11h-row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:8px 0}
+      #m11-hc label{font-size:.9rem;color:var(--text-2);display:flex;align-items:center;gap:8px}
+      #m11-hc input[type=range]{accent-color:var(--accent);width:200px}
+      #m11-hc select{background:var(--surface-2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+      #m11-hc .m11h-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      @media(max-width:760px){#m11-hc .m11h-g{grid-template-columns:1fr}}
+      #m11-hc canvas{width:100%;height:auto;background:var(--code-bg);border-radius:12px;border:1px solid var(--line);display:block}
+      #m11-hc .m11h-st{font:600 .9rem var(--f-mono);padding:10px 14px;border-radius:12px;background:var(--surface-2);margin-top:10px;white-space:pre-wrap;border:1px solid var(--line)}
+    </style>
+    <h4 style="margin-top:0">:ik-daraxt: Dendrogramma va uni kesish</h4>
+    <div class="m11h-row">
+      <label>Linkage <select class="m11h-l"><option value="single">single</option><option value="complete" selected>complete</option><option value="average">average</option></select></label>
+      <label>Kesish balandligi <input type="range" class="m11h-cut" min="0" max="100" value="45"></label>
+    </div>
+    <div class="m11h-g"><canvas class="m11h-p" width="460" height="380"></canvas><canvas class="m11h-d" width="460" height="380"></canvas></div>
+    <div class="m11h-st">…</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m11-hc'); if(!w) return;
+    var CL=['#E879F9','#38BDF8','#34D399','#FBBF24','#FB7185','#A78BFA','#5EEAD4','#F472B6'];
+    var P=[[1,1.2],[1.5,1.8],[2,1],[1.2,2.4],[5,5],[5.6,5.4],[6,4.6],[5.2,6.2],[8.5,1.5],[9,2.2],[8.2,2.6],[3.6,3.3],[9.3,8.8],[4.4,8.4]];
+    var NM='ABCDEFGHIJKLMN'.split('');
+    var M=[];
+    function dd(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1]);}
+    function build(){var L=w.querySelector('.m11h-l').value,cl=P.map(function(p,i){return {id:i,m:[i]};}),nid=P.length;M=[];
+      while(cl.length>1){var bi=0,bj=1,bd=1e9;
+        for(var i=0;i<cl.length;i++)for(var j=i+1;j<cl.length;j++){var ds=[];cl[i].m.forEach(function(a){cl[j].m.forEach(function(b){ds.push(dd(P[a],P[b]));});});
+          var v=L==='single'?Math.min.apply(null,ds):L==='complete'?Math.max.apply(null,ds):ds.reduce(function(x,y){return x+y;},0)/ds.length;if(v<bd){bd=v;bi=i;bj=j;}}
+        var nw={id:nid++,m:cl[bi].m.concat(cl[bj].m),a:cl[bi],b:cl[bj],h:bd};M.push(nw);cl.splice(bj,1);cl.splice(bi,1,nw);}
+      return cl[0];}
+    var root;
+    function order(n,o){if(n.a){order(n.a,o);order(n.b,o);}else o.push(n.id);return o;}
+    function draw(){root=build();var hmax=root.h,cut=(+w.querySelector('.m11h-cut').value)/100*hmax*1.05;
+      var lab=new Array(P.length),k=0;
+      (function mark(n){if(!n.a||n.h<=cut){n.m.forEach(function(i){lab[i]=k;});k++;}else{mark(n.a);mark(n.b);}})(root);
+      var cv=w.querySelector('.m11h-p'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
+      function X(v){return 25+v/10*(W-50);}function Y(v){return H-25-v/10*(H-50);}
+      g.font='12px Inter, sans-serif';
+      P.forEach(function(p,i){g.fillStyle=CL[lab[i]%8];g.beginPath();g.arc(X(p[0]),Y(p[1]),8,0,7);g.fill();g.fillStyle='#0B1020';g.fillText(NM[i],X(p[0])-4,Y(p[1])+4);});
+      var o=order(root,[]),pos={};o.forEach(function(id,i){pos[id]=i;});
+      var c2=w.querySelector('.m11h-d'),h=c2.getContext('2d'),W2=c2.width,H2=c2.height;h.clearRect(0,0,W2,H2);
+      function XX(i){return 30+i*(W2-50)/(P.length-1);}function YY(v){return H2-30-v/(hmax*1.05)*(H2-50);}
+      h.font='12px Inter, sans-serif';
+      function dr(n){if(!n.a){return [XX(pos[n.id]),YY(0)];}var a=dr(n.a),b=dr(n.b),y=YY(n.h);h.strokeStyle=n.h<=cut?CL[lab[n.m[0]]%8]:'#8580B0';h.lineWidth=2;h.beginPath();h.moveTo(a[0],a[1]);h.lineTo(a[0],y);h.lineTo(b[0],y);h.lineTo(b[0],b[1]);h.stroke();return [(a[0]+b[0])/2,y];}
+      dr(root);
+      o.forEach(function(id,i){h.fillStyle=CL[lab[id]%8];h.fillText(NM[id],XX(i)-4,H2-12);});
+      h.strokeStyle='#FBBF24';h.setLineDash([6,4]);h.lineWidth=2;h.beginPath();h.moveTo(20,YY(cut));h.lineTo(W2-10,YY(cut));h.stroke();h.setLineDash([]);
+      h.fillStyle='#FBBF24';h.fillText('kesish: '+cut.toFixed(2),W2-110,YY(cut)-6);
+      var last=M.slice(-3).map(function(m){return m.h.toFixed(2);}).reverse().join(', ');
+      w.querySelector('.m11h-st').textContent='Klasterlar soni: '+k+'\nKesish balandligi: '+cut.toFixed(2)+'\nOxirgi 3 ta birlashish masofasi: '+last+'\nMaslahat: kesishni dendrogrammadagi eng uzun vertikal «bo‘shliq» o‘rtasidan o‘tkazing.';}
+    w.querySelector('.m11h-l').addEventListener('change',draw);
+    w.querySelector('.m11h-cut').addEventListener('input',draw);
+    draw();
+  })();
+  </script>
+  <p>scikit-learn’da <code>AgglomerativeClustering</code>, dendrogramma uchun esa SciPy’ning <code>linkage</code> funksiyasi ishlatiladi. <code>linkage</code> natijasining har bir qatori — bitta birlashish: <i>[1-klaster, 2-klaster, masofa, yangi klasterdagi nuqtalar soni]</i>.</p>
+  <div class="w-py" data-title="Agglomerative clustering va linkage jadvali" data-desc="6 ta mijoz (yosh, oylik xarid soni). Qaysi juftlar birinchi birlashadi?">
+  <script type="text/plain" class="kod">
+import numpy as np
+from scipy.cluster.hierarchy import linkage, fcluster
+from sklearn.cluster import AgglomerativeClustering
+
+X = np.array([[19, 12], [20, 14], [22, 11],    # talabalar: ko‘p kichik xarid
+              [45, 3], [47, 4], [50, 2]])       # kattalar: kam xarid
+Z = linkage(X, method="ward")
+print("birlashishlar [i, j, masofa, soni]:")
+print(np.round(Z, 2))
+print("2 klasterga kesish:", fcluster(Z, t=2, criterion="maxclust"))
+
+agg = AgglomerativeClustering(n_clusters=2, linkage="ward")
+print("sklearn yorliqlari:", agg.fit_predict(X))
+  </script></div>
+
+  <h3>DBSCAN: zichlikka asoslangan klasterlash</h3>
+  <p><b>DBSCAN</b> (Density-Based Spatial Clustering of Applications with Noise, 1996) klasterni «zich joylashgan nuqtalar hududi» deb tushunadi. U klasterlar sonini o‘zi topadi, istalgan shakldagi klasterlarni ajrata oladi va hech qaysi klasterga tegishli bo‘lmagan nuqtalarni <b>shovqin</b> (noise) deb belgilaydi.</p>
+  <div class="grid c3">
+    <div class="feature"><div class="ic" style="color:#E879F9">●</div><h4>Core nuqta</h4><p>ε radiusida (o‘zini ham qo‘shib) kamida <code>min_samples</code> ta nuqta bor. Klasterning «yuragi».</p></div>
+    <div class="feature"><div class="ic" style="color:#38BDF8">●</div><h4>Border nuqta</h4><p>O‘zi core emas, lekin biror core nuqtaning ε-qo‘shnisi. Klaster chekkasi.</p></div>
+    <div class="feature"><div class="ic" style="color:#8580B0">●</div><h4>Noise nuqta</h4><p>Na core, na border. scikit-learn’da yorlig‘i <code>−1</code>. Anomaliya nomzodi.</p></div>
+  </div>
+  <p><b>Algoritm:</b> belgilanmagan core nuqtadan boshlab, uning ε-qo‘shnilarini klasterga qo‘shamiz; qo‘shnilar orasida yana core nuqta bo‘lsa, ularning qo‘shnilarini ham qo‘shamiz («zichlik bo‘yicha yetib borish»). Klaster kengaymay qolganda, keyingi belgilanmagan core nuqtaga o‘tamiz.</p>
+  <div class="card" id="m11-db">
+    <style>
+      #m11-db .m11d-row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:8px 0}
+      #m11-db label{font-size:.9rem;color:var(--text-2);display:flex;align-items:center;gap:8px}
+      #m11-db input[type=range]{accent-color:var(--accent);width:150px}
+      #m11-db b.v{font-family:var(--f-mono);color:var(--accent)}
+      #m11-db canvas{width:100%;max-width:680px;height:auto;background:var(--code-bg);border-radius:12px;border:1px solid var(--line);display:block;margin:auto}
+      #m11-db .m11d-st{font:600 .9rem var(--f-mono);padding:10px 14px;border-radius:12px;background:var(--surface-2);margin-top:10px;white-space:pre-wrap;border:1px solid var(--line)}
+    </style>
+    <h4 style="margin-top:0">:ik-qidiruv: DBSCAN: eps va min_samples</h4>
+    <div class="m11d-row">
+      <label>eps <input type="range" class="m11d-e" min="2" max="30" value="9"><b class="v m11d-ev">0.09</b></label>
+      <label>min_samples <input type="range" class="m11d-m" min="2" max="12" value="5"><b class="v m11d-mv">5</b></label>
+      <button class="btn sm m11d-km" type="button">:ik-tarozi: K-Means (k=2) bilan solishtirish</button>
+    </div>
+    <canvas class="m11d-c" width="680" height="400"></canvas>
+    <div class="m11d-st">…</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m11-db'); if(!w) return;
+    var CL=['#E879F9','#38BDF8','#34D399','#FBBF24','#FB7185','#A78BFA','#5EEAD4'],P=[],kmMode=false;
+    function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+    var r=rng(3),i;
+    for(i=0;i<110;i++){var a=Math.PI*r();P.push([.3+.22*Math.cos(a)+.025*(r()-.5)*2,.45+.25*Math.sin(a)+.025*(r()-.5)*2]);}
+    for(i=0;i<110;i++){var b=Math.PI*r();P.push([.52-.22*Math.cos(b)+.025*(r()-.5)*2,.55-.25*Math.sin(b)+.025*(r()-.5)*2]);}
+    for(i=0;i<20;i++)P.push([.05+.9*r(),.05+.9*r()]);
+    function dist(p,q){return Math.hypot(p[0]-q[0],p[1]-q[1]);}
+    function dbscan(eps,ms){var n=P.length,lab=new Array(n).fill(-2),core=new Array(n).fill(false),N=[],c=0,j;
+      for(i=0;i<n;i++){var nb=[];for(j=0;j<n;j++)if(dist(P[i],P[j])<=eps)nb.push(j);N.push(nb);core[i]=nb.length>=ms;}
+      for(i=0;i<n;i++){if(lab[i]!==-2||!core[i])continue;var q=[i];lab[i]=c;while(q.length){var p=q.shift();if(!core[p])continue;N[p].forEach(function(t){if(lab[t]===-2||lab[t]===-1){if(lab[t]===-2&&core[t])q.push(t);else if(lab[t]===-2)q.push(t);lab[t]=c;}});}c++;}
+      for(i=0;i<n;i++)if(lab[i]===-2)lab[i]=-1;return {lab:lab,core:core,k:c};}
+    function kmeans(){var C=[[.2,.5],[.6,.5]],l=[];for(var t=0;t<50;t++){l=P.map(function(p){return dist(p,C[0])<=dist(p,C[1])?0:1;});C=[0,1].map(function(k){var sx=0,sy=0,n=0;P.forEach(function(p,i2){if(l[i2]===k){sx+=p[0];sy+=p[1];n++;}});return [sx/n,sy/n];});}return l;}
+    function draw(){var eps=+w.querySelector('.m11d-e').value/100,ms=+w.querySelector('.m11d-m').value;
+      w.querySelector('.m11d-ev').textContent=eps.toFixed(2);w.querySelector('.m11d-mv').textContent=ms;
+      var cv=w.querySelector('.m11d-c'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
+      function X(v){return 20+v*(W-40);}function Y(v){return H-20-v*(H-40);}
+      if(kmMode){var l=kmeans();P.forEach(function(p,i2){g.fillStyle=CL[l[i2]];g.beginPath();g.arc(X(p[0]),Y(p[1]),5,0,7);g.fill();});
+        w.querySelector('.m11d-st').textContent='K-Means (k = 2): «oy»lar to‘g‘ri chiziq bilan kesildi — har bir klasterga ikkala oyning bo‘lagi tushdi, shovqin nuqtalar ham majburan klasterga qo‘shildi.\nYana bir bosing — DBSCAN ga qaytish.';return;}
+      var R=dbscan(eps,ms),nn=0,nc=0,nb=0;
+      g.strokeStyle='rgba(255,255,255,.08)';
+      P.forEach(function(p,i2){var L=R.lab[i2];if(L<0){nn++;g.fillStyle='#8580B0';g.beginPath();g.arc(X(p[0]),Y(p[1]),3.5,0,7);g.fill();return;}
+        g.fillStyle=CL[L%7];g.beginPath();g.arc(X(p[0]),Y(p[1]),R.core[i2]?5.5:3.5,0,7);g.fill();if(R.core[i2])nc++;else{nb++;g.strokeStyle=CL[L%7];g.lineWidth=1.5;g.beginPath();g.arc(X(p[0]),Y(p[1]),6,0,7);g.stroke();}});
+      g.strokeStyle='#FBBF24';g.setLineDash([4,4]);g.beginPath();g.arc(X(.92),Y(.92),eps*(W-40),0,7);g.stroke();g.setLineDash([]);g.fillStyle='#FBBF24';g.font='12px Inter, sans-serif';g.fillText('eps radiusi',X(.92)-90,Y(.92)+4);
+      var msg=R.k===2&&nn<=30?'Ajoyib: ikkala «oy» alohida topildi va shovqin ajratildi.':R.k>2?'Klasterlar juda ko‘p: eps kichik yoki min_samples katta — zichlik «uzilib» qolyapti.':R.k<2?'Klasterlar birlashib ketdi: eps juda katta — oylar orasidagi bo‘shliq ham «zich» deb qabul qilindi.':'Shovqin juda ko‘p: eps ni biroz oshiring.';
+      w.querySelector('.m11d-st').textContent='Klasterlar: '+R.k+'   core: '+nc+'   border: '+nb+'   noise: '+nn+'\n'+msg+'\n(katta nuqta — core, halqali — border, kulrang — noise)';}
+    w.querySelector('.m11d-e').addEventListener('input',function(){kmMode=false;draw();});
+    w.querySelector('.m11d-m').addEventListener('input',function(){kmMode=false;draw();});
+    w.querySelector('.m11d-km').addEventListener('click',function(){kmMode=!kmMode;draw();});
+    draw();
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">eps ni qanday tanlash kerak?</span><p>Amaliy usul — <b>k-distance grafigi</b>: har bir nuqta uchun uning <code>min_samples</code>-chi eng yaqin qo‘shnisigacha masofani hisoblab, o‘sish tartibida chizasiz. Grafik keskin yuqoriga «sakragan» joydagi masofa — yaxshi eps nomzodi. <code>min_samples</code> uchun boshlang‘ich qoida: belgilar sonining ikki baravari (2D uchun ≈ 4–5).</p></div>
+  <p>Uchala algoritmni bir xil «oy»simon ma’lumotda solishtiramiz. Natijani haqiqiy yorliqlar bilan <b>Adjusted Rand Index</b> (ARI) orqali o‘lchaymiz: 1 — mukammal moslik, 0 — tasodifiy.</p>
+  <div class="w-py" data-tez data-title="K-Means, Agglomerative va DBSCAN bellashuvi" data-desc="eps ni 0.1 dan 0.5 gacha o‘zgartirib, DBSCAN natijasini kuzating.">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import make_moons
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans, AgglomerativeClustering, DBSCAN
+from sklearn.metrics import adjusted_rand_score
+
+X, y = make_moons(n_samples=300, noise=0.06, random_state=0)
+X = StandardScaler().fit_transform(X)
+
+modellar = {
+    "KMeans(k=2)": KMeans(n_clusters=2, n_init=10, random_state=0),
+    "Agglomerative ward": AgglomerativeClustering(n_clusters=2, linkage="ward"),
+    "Agglomerative single": AgglomerativeClustering(n_clusters=2, linkage="single"),
+    "DBSCAN(eps=0.3)": DBSCAN(eps=0.3, min_samples=5),
+}
+for nom, m in modellar.items():
+    lab = m.fit_predict(X)
+    k = len(set(lab)) - (1 if -1 in lab else 0)
+    print(f"{nom:22} klaster={k}  noise={np.sum(lab == -1):3}  ARI={adjusted_rand_score(y, lab):.3f}")
+  </script></div>
+
+  <h3>Uchala algoritmni taqqoslash</h3>
+  <div class="table-wrap"><div class="cap">11.4-jadval. Qaysi algoritmni qachon tanlash kerak?</div>
+  <table><thead><tr><th></th><th>K-Means</th><th>Hierarchical (agglomerative)</th><th>DBSCAN</th></tr></thead><tbody>
+    <tr><td>Klasterlar soni</td><td>oldindan beriladi (k)</td><td>dendrogrammadan keyin tanlanadi</td><td>avtomatik topiladi</td></tr>
+    <tr><td>Klaster shakli</td><td>sferik, o‘lchami o‘xshash</td><td>linkage’ga bog‘liq (single — istalgan)</td><td>istalgan shakl</td></tr>
+    <tr><td>Shovqin / outlier</td><td>sezgir, hammasi klasterga tushadi</td><td>sezgir</td><td>alohida «noise» deb ajratadi</td></tr>
+    <tr><td>Asosiy parametrlar</td><td><code>n_clusters</code>, <code>n_init</code></td><td><code>n_clusters</code> yoki <code>distance_threshold</code>, <code>linkage</code></td><td><code>eps</code>, <code>min_samples</code></td></tr>
+    <tr><td>Katta ma’lumot</td><td>juda tez</td><td>sekin (taxminan O(n²) xotira)</td><td>o‘rtacha (indeks bilan tez)</td></tr>
+    <tr><td>Zaif tomoni</td><td>k ni bilish kerak, shaklga sezgir</td><td>katta n da qimmat</td><td>zichligi turlicha klasterlar; eps tanlash qiyin</td></tr>
+    <tr><td>Yangi nuqtaga qo‘llash</td><td><code>predict()</code> bor</td><td>yo‘q (qayta qurish kerak)</td><td>yo‘q</td></tr>
+  </tbody></table></div>
+  <div class="hayot">
+    <div><span class="e">:ik-pul:</span><b>Bank kartalari</b>DBSCAN tranzaksiyalarni summa, vaqt va joy bo‘yicha klasterlaydi; «noise» ga tushgan to‘lov — qo‘shimcha tekshiruvga.</div>
+    <div><span class="e">:ik-savat:</span><b>Uzum Market</b>K-Means xaridorlarni RFM (yaqinlik, chastota, summa) bo‘yicha 4–6 segmentga ajratadi: «sodiq», «yo‘qolayotgan», «yangi»…</div>
+    <div><span class="e">:ik-mashina:</span><b>Taksi xizmati</b>Chaqiruv koordinatalarini DBSCAN bilan klasterlab, haydovchilarni oldindan «issiq nuqta»larga yuborish.</div>
+    <div><span class="e">:ik-kitob:</span><b>Universitet</b>Talabalarni fanlar bo‘yicha baholariga ko‘ra ierarxik klasterlash — qaysi fanlar «bir oila» ekanini dendrogramma ko‘rsatadi.</div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Belgilarni masshtablamaslik</td><td>Klasterlarni faqat katta birlikdagi belgi (so‘m) belgilaydi</td><td><code>StandardScaler</code> yoki <code>MinMaxScaler</code></td></tr>
+    <tr><td>k ni eng kichik inertia bo‘yicha tanlash</td><td>Har doim eng katta k «g‘olib» bo‘ladi</td><td>Elbow (tirsak), silhouette va mazmun</td></tr>
+    <tr><td>K-Means’ni bir marta ishga tushirish</td><td>Lokal minimum — yomon klasterlar</td><td><code>n_init=10</code>, <code>init="k-means++"</code></td></tr>
+    <tr><td><code>km.inertia</code> deb yozish</td><td><code>AttributeError</code></td><td>O‘qitilgan atributlar <code>_</code> bilan tugaydi: <code>inertia_</code>, <code>labels_</code>, <code>cluster_centers_</code></td></tr>
+    <tr><td>DBSCAN noise’ini (−1) alohida klaster deb sanash</td><td>Klasterlar soni noto‘g‘ri chiqadi</td><td><code>len(set(lab)) - (1 if -1 in lab else 0)</code></td></tr>
+    <tr><td>Klaster yorliqlarini «sinf nomi» deb tushunish</td><td>0, 1, 2 raqamlari tasodifiy; qayta ishga tushirishda almashishi mumkin</td><td>Klasterni markazi/tarkibiga qarab o‘zingiz nomlang</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: mijozlar segmentatsiyasi" data-desc="Dastur 9 ta mijozni (yosh, oylik xarajat ming so‘mda) 3 klasterga ajratib, klaster o‘lchamlarini o‘sish tartibida va inertia’ni chiqarishi kerak. 3 ta xato bor: masshtablash yo‘q, natija takrorlanmaydi (random_state), atribut nomi noto‘g‘ri.">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans
+
+X = np.array([[18, 900], [19, 1100], [21, 950],
+              [35, 4200], [38, 3900], [41, 4500],
+              [62, 1500], [65, 1300], [70, 1200]])
+km = KMeans(n_clusters=3, n_init=10)
+lab = km.fit_predict(X)
+print("O‘lchamlar:", sorted(np.bincount(lab).tolist()))
+print("Inertia:", round(km.inertia, 2))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","bor":["O‘lchamlar: [3, 3, 3]","Inertia: 0.27"],"nom":"masshtablangan, random_state=0"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans
+
+X = np.array([[18, 900], [19, 1100], [21, 950],
+              [35, 4200], [38, 3900], [41, 4500],
+              [62, 1500], [65, 1300], [70, 1200]])
+X = StandardScaler().fit_transform(X)
+km = KMeans(n_clusters=3, n_init=10, random_state=0)
+lab = km.fit_predict(X)
+print("O‘lchamlar:", sorted(np.bincount(lab).tolist()))
+print("Inertia:", round(km.inertia_, 2))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Unsupervised — faqat <code>X</code>; klasterlash o‘xshashlarni masofa bo‘yicha guruhlaydi. Avval masshtablang!</li>
+    <li>K-Means: initsializatsiya → tayinlash → yangilash → takrorlash; WCSS (inertia) ni kamaytiradi; k oldindan beriladi.</li>
+    <li>k tanlash: elbow (tirsak) va silhouette <code>(b − a)/max(a, b)</code>.</li>
+    <li>Hierarchical: har nuqta — klaster, eng yaqinlarini birlashtiramiz; linkage: single, complete, average, ward; dendrogrammani kesamiz.</li>
+    <li>DBSCAN: eps, min_samples; core, border, noise (−1); klasterlar sonini o‘zi topadi, shakl muhim emas.</li>
+  </ol></div>
+  <div class="w-match" data-title="Vaziyat va algoritm"><script type="application/json">
+  [["Million mijozni aniq 5 ta segmentga tez bo‘lish kerak","K-Means (MiniBatchKMeans)"],["Klasterlar egri shaklda, ma’lumotda shovqin ko‘p","DBSCAN"],["150 ta hujjat; qaysilari «oila» bo‘lishini daraxt ko‘rinishida ko‘rish kerak","Hierarchical clustering + dendrogramma"],["Klasterlar sonini baholash uchun ko‘rsatkich","Silhouette koeffitsienti"],["Ikki klasterning eng yaqin nuqtalari masofasi","Single linkage"]]
+  </script></div>
+  <div class="w-order" data-title="K-Means qadamlari" data-desc="Algoritm qadamlarini to‘g‘ri tartibda joylashtiring."><script type="application/json">
+  ["Belgilarni standartlashtirish (StandardScaler)","k ta boshlang‘ich markazni tanlash (k-means++)","Har bir nuqtani eng yaqin markazga tayinlash","Har bir markazni o‘z nuqtalarining o‘rtachasiga ko‘chirish","Tayinlash o‘zgarmay qolguncha 3–4-qadamlarni takrorlash"]
+  </script></div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"K-Means’da k oshgan sari inertia hech qachon oshmaydi (eng yaxshi yechimlar uchun).","a":true,"e":"Ko‘proq markaz — nuqtalar markazga yaqinroq. Shuning uchun eng kichik inertia bo‘yicha k tanlab bo‘lmaydi."},
+   {"s":"DBSCAN da klasterlar sonini oldindan berish shart.","a":false,"e":"DBSCAN eps va min_samples bo‘yicha klasterlar sonini o‘zi topadi."},
+   {"s":"Silhouette qiymati manfiy bo‘lgan nuqta, ehtimol, noto‘g‘ri klasterga tushgan.","a":true,"e":"s &lt; 0 — qo‘shni klaster o‘z klasteridan yaqinroq."},
+   {"s":"Single linkage — ikki klasterning eng uzoq nuqtalari orasidagi masofa.","a":false,"e":"Single — eng yaqin, complete — eng uzoq."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Kod topshiriqlari" data-sub="Amaliyot">
+  <h2>Kod topshiriqlari</h2>
+  <p class="lead-p">1–3-topshiriqlar kutubxonasiz: algoritmlarning «ichini» o‘zingiz yozasiz. 4-topshiriq — scikit-learn bilan k ni tanlash.</p>
+  <div class="w-py" data-title="1. K-Means’ning bitta iteratsiyasi" data-desc="Birinchi qatorda nuqtalar (bir o‘lchovli sonlar), ikkinchi qatorda markazlar kiritiladi. Har bir nuqtani eng yaqin markazga tayinlang (teng masofada — indeksi kichik markazga). Chiqaring: 1-qatorda yorliqlar (0 dan), 2-qatorda yangilangan markazlar (2 xonagacha yaxlitlangan; bo‘sh qolgan markaz o‘zgarmaydi)." data-stdin="1 2 3 10 11 12 25\n0 5 20">
+  <script type="text/plain" class="kod">
+x = list(map(float, input().split()))
+c = list(map(float, input().split()))
+# tayinlash va yangilash
+  </script>
+  <script type="application/json" class="testlar">[{"in":"1 2 3 10 11 12 25\n0 5 20","out":"0 0 1 1 1 1 2\n1.5 9.0 25.0","nom":"3 nuqta 5 ga yaqinroq"},{"in":"4 8 15 16 23 42\n10 30","out":"0 0 0 0 1 1\n10.75 32.5","nom":"ikki markaz"},{"in":"1 3\n2 100","out":"0 0\n2.0 100.0","nom":"bo‘sh qolgan markaz"},{"in":"5 7\n6 6","out":"0 0\n6.0 6.0","nom":"teng masofa — kichik indeks"}]</script>
+  <script type="text/plain" class="yechim">
+x = list(map(float, input().split()))
+c = list(map(float, input().split()))
+lab = []
+for v in x:
+    eng = 0
+    for j in range(1, len(c)):
+        if abs(v - c[j]) < abs(v - c[eng]):
+            eng = j
+    lab.append(eng)
+yangi = []
+for j in range(len(c)):
+    guruh = [v for v, l in zip(x, lab) if l == j]
+    yangi.append(round(sum(guruh) / len(guruh), 2) if guruh else c[j])
+print(" ".join(map(str, lab)))
+print(" ".join(map(str, yangi)))
+  </script></div>
+
+  <div class="w-py" data-title="2. Inertia (WCSS) ni hisoblang" data-desc="Birinchi qatorda 2D nuqtalar «x,y» ko‘rinishida bo‘sh joy bilan, ikkinchi qatorda har bir nuqtaning klaster yorlig‘i kiritiladi. Har bir klaster markazini (o‘rtacha) hisoblab, «Inertia: X» ni chiqaring (X — 3 xonagacha yaxlitlangan)." data-stdin="0,0 2,0 0,2 2,2 10,10 12,10\n0 0 0 0 1 1">
+  <script type="text/plain" class="kod">
+nuqtalar = [tuple(map(float, s.split(","))) for s in input().split()]
+lab = list(map(int, input().split()))
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"0,0 2,0 0,2 2,2 10,10 12,10\n0 0 0 0 1 1","out":"Inertia: 10.0"},{"in":"1,1 1,1 5,5\n0 0 1","out":"Inertia: 0.0","nom":"bir xil nuqtalar"},{"in":"0,0 4,0 0,3\n0 0 0","out":"Inertia: 16.667","nom":"bitta klaster"},{"in":"1,2 3,4 5,6 7,8\n0 1 0 1","out":"Inertia: 32.0","nom":"aralash yorliqlar"}]</script>
+  <script type="text/plain" class="yechim">
+nuqtalar = [tuple(map(float, s.split(","))) for s in input().split()]
+lab = list(map(int, input().split()))
+jami = 0.0
+for k in set(lab):
+    g = [p for p, l in zip(nuqtalar, lab) if l == k]
+    mx = sum(p[0] for p in g) / len(g)
+    my = sum(p[1] for p in g) / len(g)
+    jami += sum((p[0] - mx) ** 2 + (p[1] - my) ** 2 for p in g)
+print("Inertia:", round(jami, 3))
+  </script></div>
+
+  <div class="w-py" data-title="3. DBSCAN: nuqtalar turini aniqlang" data-desc="Birinchi qatorda bir o‘lchovli nuqtalar, ikkinchi qatorda eps va min_samples kiritiladi. Har bir nuqta uchun «C» (core), «B» (border) yoki «N» (noise) belgisini bo‘sh joysiz chiqaring. Core: |x − y| ≤ eps bo‘lgan nuqtalar soni (o‘zi ham) ≥ min_samples. Border: core emas, lekin biror core’dan eps masofada." data-stdin="1 2 3 4 10 11 30\n1.5 3">
+  <script type="text/plain" class="kod">
+x = list(map(float, input().split()))
+eps, ms = input().split()
+eps, ms = float(eps), int(ms)
+# har bir nuqta turini aniqlang
+  </script>
+  <script type="application/json" class="testlar">[{"in":"1 2 3 4 10 11 30\n1.5 3","out":"BCCBNNN"},{"in":"1 2 3 4 10 11 30\n1 2","out":"CCCCCCN","nom":"min_samples = 2"},{"in":"0 5 10\n1 2","out":"NNN","nom":"hammasi shovqin"},{"in":"0 1 2 3 4 5\n10 6","out":"CCCCCC","nom":"katta eps"}]</script>
+  <script type="text/plain" class="yechim">
+x = list(map(float, input().split()))
+eps, ms = input().split()
+eps, ms = float(eps), int(ms)
+core = [sum(1 for b in x if abs(a - b) <= eps) >= ms for a in x]
+natija = ""
+for i, a in enumerate(x):
+    if core[i]:
+        natija += "C"
+    elif any(core[j] and abs(a - x[j]) <= eps for j in range(len(x))):
+        natija += "B"
+    else:
+        natija += "N"
+print(natija)
+  </script></div>
+
+  <div class="w-py" data-tez data-title="4. Silhouette bo‘yicha eng yaxshi k" data-desc="make_blobs(n_samples=400, centers=5, cluster_std=1.0, random_state=7) ma’lumotida k = 2…8 uchun KMeans(n_clusters=k, n_init=10, random_state=0) o‘qiting va silhouette_score hisoblang. Eng katta silhouette’li k ni toping. Chiqish: «Eng yaxshi k: K» va «Silhouette: S» (S — 3 xonagacha yaxlitlangan).">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import make_blobs
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score
+
+X, _ = make_blobs(n_samples=400, centers=5, cluster_std=1.0, random_state=7)
+# k = 2..8 bo‘yicha silhouette ni hisoblang
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","bor":["Eng yaxshi k: 5","Silhouette: 0.76"],"nom":"5 ta to‘da"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import make_blobs
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score
+
+X, _ = make_blobs(n_samples=400, centers=5, cluster_std=1.0, random_state=7)
+eng_k, eng_s = None, -1
+for k in range(2, 9):
+    lab = KMeans(n_clusters=k, n_init=10, random_state=0).fit_predict(X)
+    s = silhouette_score(X, lab)
+    if s > eng_s:
+        eng_k, eng_s = k, s
+print("Eng yaxshi k:", eng_k)
+print("Silhouette:", round(float(eng_s), 3))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="11-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Unsupervised learning’ning supervised’dan asosiy farqi nima?","o":["O‘quv ma’lumotida javoblar (label) yo‘q","Faqat sonli belgilar ishlatiladi","Model o‘qitilmaydi","Faqat neyron tarmoqlar ishlatiladi"],"a":0,"e":"Unsupervised’da faqat X bor; algoritm tuzilmani o‘zi topadi."},
+   {"q":"K-Means qaysi kattalikni minimallashtiradi?","o":["Klaster ichidagi masofalar kvadratlari yig‘indisini (WCSS)","Klasterlar sonini","Klasterlar orasidagi masofani","Accuracy’ni"],"a":0,"e":"Inertia = Σ ||x − μ||²."},
+   {"q":"K-Means’ning «yangilash» qadamida nima bo‘ladi?","o":["Markaz o‘z nuqtalarining o‘rtachasiga ko‘chadi","Nuqtalar eng yaqin markazga biriktiriladi","k bittaga oshadi","Shovqin nuqtalar o‘chiriladi"],"a":0,"e":"Tayinlash — nuqtalarni biriktirish, yangilash — markazni o‘rtachaga ko‘chirish."},
+   {"q":"Elbow usulida k qanday tanlanadi?","o":["Inertia kamayishi keskin sekinlashgan nuqtada","Inertia eng kichik bo‘lgan k","Inertia eng katta bo‘lgan k","k = n"],"a":0,"e":"Inertia k oshganda doim kamayadi, shuning uchun «tirsak» izlanadi."},
+   {"q":"Nuqta uchun a = 2, b = 6. Silhouette qiymati?","o":["0.667","0.333","−0.667","4"],"a":0,"e":"(6 − 2) / max(2, 6) = 4/6 ≈ 0.667."},
+   {"q":"Agglomerative clustering qanday boshlanadi?","o":["Har bir nuqta alohida klaster","Barcha nuqtalar bitta klasterda","k ta tasodifiy markazdan","Eng zich nuqtadan"],"a":0,"e":"Bu «pastdan yuqoriga» yondashuv; divisive esa bitta klasterdan boshlaydi."},
+   {"q":"Complete linkage’da ikki klaster orasidagi masofa — bu…","o":["eng uzoq ikki nuqta orasidagi masofa","eng yaqin ikki nuqta orasidagi masofa","markazlar orasidagi masofa","barcha juftlar o‘rtachasi"],"a":0,"e":"Single — min, complete — max, average — o‘rtacha."},
+   {"q":"DBSCAN’da yorlig‘i −1 bo‘lgan nuqta nimani bildiradi?","o":["Shovqin (noise)","Birinchi klaster","Core nuqta","Xato"],"a":0,"e":"Hech qaysi klasterga tegishli bo‘lmagan nuqta."},
+   {"q":"Qaysi algoritm egri, «oy» shaklidagi klasterlarni eng yaxshi ajratadi?","o":["DBSCAN","K-Means","Ward linkage’li agglomerative","Barchasi bir xil"],"a":0,"e":"DBSCAN zichlik bo‘yicha ishlaydi va shaklga bog‘liq emas."},
+   {"q":"Nima uchun klasterlashdan oldin StandardScaler qo‘llanadi?","o":["Masofaga barcha belgilar teng hissa qo‘shishi uchun","Klasterlar sonini aniqlash uchun","Shovqinni o‘chirish uchun","Algoritm tezroq ishlashi uchun"],"a":0,"e":"Aks holda katta birlikdagi belgi masofani to‘liq egallab oladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Klasterlash nima va u qayerlarda qo‘llanadi?</summary><p>Belgilanmagan obyektlarni o‘xshashlik bo‘yicha guruhlash. Qo‘llanishi: mijoz segmentatsiyasi, anomaliya aniqlash, hujjatlarni guruhlash, tasvirni siqish, geografik tahlil.</p></details>
+    <details class="qa"><summary>K-Means algoritmi qadamlarini tushuntiring.</summary><p>k ta markazni tanlash (k-means++); har bir nuqtani eng yaqin markazga tayinlash; markazlarni o‘z nuqtalari o‘rtachasiga ko‘chirish; tayinlash o‘zgarmaguncha takrorlash.</p></details>
+    <details class="qa"><summary>Inertia (WCSS) nima va nega u k ni tanlash uchun yolg‘iz yetarli emas?</summary><p>Nuqtalardan o‘z markazlarigacha masofalar kvadratlari yig‘indisi. k oshganda u doim kamayadi (k = n da 0), shuning uchun «tirsak» yoki silhouette kerak.</p></details>
+    <details class="qa"><summary>Silhouette koeffitsienti qanday hisoblanadi va talqin qilinadi?</summary><p><code>s = (b − a) / max(a, b)</code>; a — o‘z klasterigacha o‘rtacha masofa, b — eng yaqin boshqa klastergacha. 1 ga yaqin — yaxshi, 0 — chegarada, manfiy — noto‘g‘ri klaster.</p></details>
+    <details class="qa"><summary>K-Means’ning qanday cheklovlari bor?</summary><p>k oldindan beriladi; sferik klasterlar farazi; boshlang‘ich markazlarga va outlier’larga sezgirlik; masshtabga bog‘liqlik.</p></details>
+    <details class="qa"><summary>Agglomerative va divisive hierarchical clustering farqi nimada?</summary><p>Agglomerative — har nuqta alohida klasterdan boshlab birlashtiradi; divisive — bitta klasterdan boshlab bo‘ladi.</p></details>
+    <details class="qa"><summary>Single, complete, average va Ward linkage’larni izohlang.</summary><p>Single — eng yaqin nuqtalar masofasi; complete — eng uzoq; average — barcha juftlar o‘rtachasi; Ward — birlashganda klaster ichidagi dispersiya (WCSS) o‘sishi.</p></details>
+    <details class="qa"><summary>Dendrogramma nima va undan klasterlar soni qanday aniqlanadi?</summary><p>Birlashishlar tarixini va masofasini ko‘rsatuvchi daraxt. Uni gorizontal chiziq bilan kesamiz; kesilgan vertikal chiziqlar soni — klasterlar soni. Odatda eng uzun vertikal bo‘shliq kesiladi.</p></details>
+    <details class="qa"><summary>DBSCAN dagi core, border va noise nuqtalar qanday aniqlanadi?</summary><p>Core — eps radiusida kamida min_samples ta nuqta bor; border — core emas, lekin core’ning qo‘shnisi; noise — qolganlari (yorliq −1).</p></details>
+    <details class="qa"><summary>Qachon K-Means o‘rniga DBSCAN tanlaysiz?</summary><p>Klasterlar soni noma’lum, shakli egri yoki notekis, ma’lumotda shovqin va outlier’lar ko‘p bo‘lganda, shuningdek anomaliyalarni ajratish kerak bo‘lganda.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzulari: <b>«K-Means clustering va optimal cluster sonini aniqlash»</b> va <b>«DBSCAN va Hierarchical clustering»</b> (har biri 4 soat). Variantingizdagi ma’lumotni uchala algoritm bilan klasterlang va 2–3 sahifalik hisobot tayyorlang.</p>
+  <ol class="num-list">
+    <li>Ma’lumotni yuklang, kerak bo‘lsa masshtablang va qisqacha tavsiflang (nechta obyekt, belgi).</li>
+    <li>K-Means uchun k = 2…10 da inertia va silhouette jadvalini tuzing, elbow va silhouette bo‘yicha k ni asoslang.</li>
+    <li>Agglomerative clustering’ni kamida ikki linkage bilan bajaring va SciPy <code>dendrogram</code> chizing (yoki linkage jadvalini tahlil qiling).</li>
+    <li>DBSCAN uchun eps ni k-distance grafigi bilan tanlang; klasterlar va noise sonini yozing.</li>
+    <li>Natijalarni taqqoslang va har bir klasterga mazmunli nom bering.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["load_iris: 4 ta belgi (yorliqlarsiz), keyin klasterlarni haqiqiy turlar bilan ARI orqali solishtiring.","load_wine: 13 ta belgi, StandardScaler bilan; 3 ta navni topish mumkinmi?","make_blobs(n_samples=500, centers=6, cluster_std=[0.5, 1, 1.5, 0.8, 1.2, 2.0]): turli zichlikdagi to‘dalar.","make_moons(n_samples=400, noise=0.08) + 30 ta tasodifiy shovqin nuqta.","make_circles(n_samples=400, noise=0.05, factor=0.4): ichma-ich aylanalar.","O‘zingiz tuzgan 30 ta mijoz (yosh, oylik xarajat, oylik xaridlar soni) CSV jadvali (io.StringIO).","load_digits: PCA bilan 2 ta komponentga tushirib, keyin klasterlang (12-ma’ruzaga ko‘prik).","load_breast_cancer: 30 ta belgi, StandardScaler; 2 klaster tashxis bilan qanchalik mos?","Andijon viloyati tumanlari: aholi soni, maydoni, maktablar soni (taxminiy, o‘zingiz to‘plang) — tumanlarni guruhlang.","make_blobs(n_samples=300, centers=3) va uni [[0.6, −0.6], [−0.4, 0.8]] matritsaga ko‘paytirib cho‘zilgan to‘dalar.","Talabalar baholari: 25 ta talaba × 5 fan (o‘zingiz tuzing) — o‘xshash o‘zlashtirish guruhlarini toping.","make_classification(n_samples=300, n_features=2, n_redundant=0, n_clusters_per_class=2, random_state=5): 4 ta yashirin to‘da."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Kod xatosiz ishlaydi, ma’lumot to‘g‘ri tayyorlangan (masshtab, random_state)</td><td>1</td></tr>
+    <tr><td>K-Means: elbow va silhouette jadvali, k asoslangan</td><td>1</td></tr>
+    <tr><td>Hierarchical: linkage’lar taqqoslangan, dendrogramma tahlil qilingan</td><td>1</td></tr>
+    <tr><td>DBSCAN: eps asoslangan, noise tahlil qilingan</td><td>1</td></tr>
+    <tr><td>Algoritmlar taqqoslangan, klasterlarga mazmunli nom berilgan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Unsupervised</b>Javobsiz ma’lumotdan tuzilma topish; klasterlash — o‘xshashlarni masofa bo‘yicha guruhlash.</div>
+    <div><b>Masshtab</b>Masofaga asoslangan har qanday algoritmdan oldin belgilarni standartlashtiring.</div>
+    <div><b>K-Means</b>Tayinlash ↔ yangilash; WCSS ni kamaytiradi; tez, lekin k va sferik shakl farazi kerak.</div>
+    <div><b>k ni tanlash</b>Elbow (tirsak), silhouette <code>(b − a)/max(a, b)</code> va biznes mazmuni.</div>
+    <div><b>Hierarchical</b>Birlashish shajarasi — dendrogramma; linkage: single, complete, average, ward.</div>
+    <div><b>DBSCAN</b>Zichlik bo‘yicha: eps, min_samples; core, border, noise; shakl va k ni bilish shart emas.</div>
+    <div><b>Natijani tekshiring</b>K-Means doim k ta klaster «yasaydi» — tuzilma bo‘lmasa ham. Mazmunli nom bera olasizmi?</div>
+  </div>
+</section>

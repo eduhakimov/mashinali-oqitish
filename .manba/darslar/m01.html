@@ -1,0 +1,490 @@
+<!--meta
+{
+  "lead": "Uzum sizga «shu kitob ham yoqishi mumkin» deydi, Telegram spamni o‘zi yashiradi, bank kreditni bir necha daqiqada tasdiqlaydi. Bularning ortida bitta g‘oya turadi: kompyuterga qoidani yozib bermaymiz — u qoidani <b>ma’lumotdan o‘zi o‘rganadi</b>. Bu darsda sun’iy intellekt, mashinali o‘qitish va chuqur o‘qitish o‘rtasidagi farqni, ularning 80 yillik tarixini va bugungi qo‘llanish sohalarini ko‘rasiz hamda shu sahifaning o‘zida birinchi modelingizni o‘qitasiz.",
+  "goals": [
+    "sun’iy intellekt (AI), mashinali o‘qitish (ML) va chuqur o‘qitish (DL) tushunchalarini ta’riflab, ularning o‘zaro bog‘liqligini tushuntira olasiz",
+    "an’anaviy dasturlash va mashinali o‘qitish yondashuvini misol bilan taqqoslay olasiz",
+    "T. Mitchell ta’rifi bo‘yicha har qanday ML masalasida vazifa (T), tajriba (E) va sifat o‘lchovini (P) ajrata olasiz",
+    "supervised, unsupervised va reinforcement learning turlarini farqlay olasiz",
+    "AI va ML rivojlanish tarixining asosiy bosqichlari va «AI qishlari»ni izohlay olasiz",
+    "turli sohalardan ML qo‘llanishiga misollar keltirib, uning cheklovlarini ayta olasiz"
+  ],
+  "z": "Qoidani emas, misolni ber",
+  "pyto": "Bu fanda har bir g‘oyani darhol sinab ko‘rasiz: kod bloklari brauzerdagi Python’da (scikit-learn bilan) ishlaydi. Birinchi yuklash 10–30 soniya olishi mumkin — sabr qiling, keyin hammasi tez ishlaydi."
+}
+-->
+<div class="hook"><b class="q">Spam xabarni qanday aniqlaysiz?</b><p>Tasavvur qiling, sizdan Telegram uchun spam-filtr yozish so‘raldi. Birinchi fikr: «agar xabarda <i>yutuq</i>, <i>bepul</i>, <i>havolani bosing</i> so‘zlari bo‘lsa — spam». Ertasiga spamchilar «yutuq» o‘rniga «yutuk», «bepul» o‘rniga «b-e-p-u-l» yozishni boshlaydi. Siz yangi qoida qo‘shasiz, ular yana aylanib o‘tadi… Qoidalar ro‘yxati cheksiz o‘sadi. Mashinali o‘qitish boshqacha yo‘l taklif qiladi: <b>minglab «spam» va «spam emas» deb belgilangan xabarlarni ko‘rsating — qoidani kompyuter o‘zi topsin</b>. Yangi hiyla paydo bo‘lsa, yangi misollar bilan qayta o‘qitasiz, xolos.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Sun’iy intellekt (Artificial Intelligence, AI)","d":"Odatda inson aqlini talab qiladigan vazifalarni (tushunish, xulosa chiqarish, o‘rganish, qaror qabul qilish) bajaradigan kompyuter tizimlarini yaratish bilan shug‘ullanuvchi fan sohasi."},
+   {"t":"Mashinali o‘qitish (Machine Learning, ML)","d":"AI ning bo‘limi: kompyuter aniq dasturlanmasdan, <b>ma’lumotlardan</b> qonuniyatlarni o‘rganib, tajriba ortishi bilan natijasini yaxshilaydi."},
+   {"t":"Chuqur o‘qitish (Deep Learning, DL)","d":"ML ning bo‘limi: ko‘p qatlamli sun’iy neyron tarmoqlar yordamida belgilarni (feature) xom ma’lumotdan (rasm, ovoz, matn) o‘zi ajratib oladi."},
+   {"t":"Model","d":"Ma’lumotdan o‘rganilgan matematik funksiya: kirishni (masalan, xabar matni) chiqishga (spam / spam emas) aylantiradi."},
+   {"t":"O‘qitish (training)","d":"Model parametrlarini misollar asosida shunday sozlash jarayoniki, model xatosi iloji boricha kichik bo‘lsin."},
+   {"t":"Bashorat (prediction, inference)","d":"O‘qitilgan modelni avval ko‘rmagan yangi obyektga qo‘llab, javob olish."},
+   {"t":"Supervised learning (o‘qituvchili)","d":"Har bir misolning to‘g‘ri javobi (label) ma’lum bo‘lgan holda o‘qitish: klassifikatsiya va regressiya."},
+   {"t":"Unsupervised learning (o‘qituvchisiz)","d":"Javoblar berilmaydi; model ma’lumotdagi yashirin tuzilmani (guruhlar, bog‘lanishlar) o‘zi topadi: klasterlash, o‘lchamni kamaytirish."},
+   {"t":"Reinforcement learning (mustahkamlab o‘qitish)","d":"Agent muhitda harakat qilib, mukofot va jazo orqali eng foydali strategiyani o‘rganadi (o‘yinlar, robotlar)."},
+   {"t":"Neyron tarmoq (neural network)","d":"Bir-biriga bog‘langan sodda hisoblash birliklari — «neyronlar» qatlamlaridan iborat model; DL ning asosi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="AI, ML va DL" data-sub="1.1-mavzu">
+  <h2>Sun’iy intellekt, ML va Deep Learning tushunchalari, rivojlanish tarixi va qo‘llanish sohalari</h2>
+  <p class="lead-p">Bu uchta atama ko‘pincha bir-birining o‘rnida ishlatiladi, ammo ular bir xil emas. Ularni bir-birining ichiga joylashgan uchta doira deb tasavvur qiling: eng kattasi — sun’iy intellekt, uning ichida — mashinali o‘qitish, eng ichkarida — chuqur o‘qitish.</p>
+
+  <h3>1. Uch doira: AI ⊃ ML ⊃ DL</h3>
+  <figure class="fig">
+    <svg viewBox="0 0 680 300" role="img" aria-label="AI, ML va DL bir-birining ichidagi doiralar">
+      <defs>
+        <radialGradient id="m01g1" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#E879F9" stop-opacity=".05"/><stop offset="1" stop-color="#E879F9" stop-opacity=".22"/></radialGradient>
+        <radialGradient id="m01g2" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#38BDF8" stop-opacity=".08"/><stop offset="1" stop-color="#38BDF8" stop-opacity=".3"/></radialGradient>
+        <radialGradient id="m01g3" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#34D399" stop-opacity=".15"/><stop offset="1" stop-color="#34D399" stop-opacity=".4"/></radialGradient>
+      </defs>
+      <g font-family="Sora, Inter, sans-serif">
+        <ellipse cx="250" cy="150" rx="235" ry="140" fill="url(#m01g1)" stroke="#E879F9" stroke-width="2"/>
+        <ellipse cx="290" cy="165" rx="160" ry="100" fill="url(#m01g2)" stroke="#38BDF8" stroke-width="2"/>
+        <ellipse cx="320" cy="180" rx="85" ry="55" fill="url(#m01g3)" stroke="#34D399" stroke-width="2"/>
+        <text x="70" y="70" fill="#E879F9" font-size="17" font-weight="700">Sun’iy intellekt</text>
+        <text x="70" y="90" fill="#BDB6E2" font-size="11.5">qoidalar, qidiruv, mantiq, rejalash…</text>
+        <text x="170" y="118" fill="#38BDF8" font-size="16" font-weight="700">Mashinali o‘qitish</text>
+        <text x="170" y="136" fill="#BDB6E2" font-size="11.5">ma’lumotdan o‘rganish</text>
+        <text x="320" y="178" fill="#34D399" font-size="15" font-weight="700" text-anchor="middle">Chuqur o‘qitish</text>
+        <text x="320" y="196" fill="#BDB6E2" font-size="11" text-anchor="middle">ko‘p qatlamli tarmoqlar</text>
+      </g>
+      <g font-family="Inter, sans-serif" font-size="12" fill="#F1EEFF">
+        <rect x="505" y="30" width="165" height="66" rx="10" fill="rgba(232,121,249,.12)" stroke="#E879F9"/>
+        <text x="515" y="52">Shaxmat dasturi (qidiruv),</text><text x="515" y="70">ekspert tizim, navigator</text><text x="515" y="88">marshruti (A* algoritmi)</text>
+        <rect x="505" y="114" width="165" height="66" rx="10" fill="rgba(56,189,248,.12)" stroke="#38BDF8"/>
+        <text x="515" y="136">Kredit skoring, kvartira</text><text x="515" y="154">narxini bashorat qilish,</text><text x="515" y="172">spam-filtr, tavsiya tizimi</text>
+        <rect x="505" y="198" width="165" height="66" rx="10" fill="rgba(52,211,153,.12)" stroke="#34D399"/>
+        <text x="515" y="220">Yuzni tanish, ovozni matnga</text><text x="515" y="238">aylantirish, ChatGPT kabi</text><text x="515" y="256">til modellari</text>
+      </g>
+    </svg>
+    <figcaption><b>1.1-rasm.</b> Har qanday chuqur o‘qitish — mashinali o‘qitish, har qanday mashinali o‘qitish — sun’iy intellekt. Teskarisi har doim ham to‘g‘ri emas.</figcaption>
+  </figure>
+
+  <div class="grid c3">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-miya: Sun’iy intellekt</h4><p><b>Eng keng tushuncha.</b> Maqsad — «aqlli» xatti-harakat. Usuli muhim emas: qo‘lda yozilgan qoidalar (ekspert tizimlar), qidiruv algoritmlari (shaxmat), mantiqiy xulosa yoki ma’lumotdan o‘rganish bo‘lishi mumkin.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent-2)">:ik-grafik: Mashinali o‘qitish</h4><p><b>AI ga erishish usuli.</b> Qoidalar dasturchi tomonidan yozilmaydi — algoritm ularni misollardan topadi. Asosiy «yoqilg‘i» — ma’lumot. Belgilarni (feature) ko‘pincha inson tayyorlaydi.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">:ik-tarmoq: Chuqur o‘qitish</h4><p><b>ML ning kuchli tarmog‘i.</b> Ko‘p qatlamli neyron tarmoqlar rasm piksellari, tovush to‘lqini yoki matndan kerakli belgilarni o‘zi ajratadi. Juda ko‘p ma’lumot va kuchli hisoblash (GPU) talab qiladi.</p></div>
+  </div>
+
+  <div class="callout def"><span class="ct">Ta’rif (T. Mitchell, 1997)</span><p>Agar kompyuter dasturining biror <b>T vazifalar</b> sinfidagi ishi <b>P o‘lchov</b> bilan baholanganda <b>E tajriba</b> ortgani sari yaxshilansa, dastur E tajribadan o‘rganyapti deyiladi. Spam-filtr misolida: T — xabarni «spam / spam emas» deb ajratish, E — foydalanuvchilar belgilab bergan xabarlar, P — to‘g‘ri ajratilgan xabarlar ulushi (aniqlik).</p></div>
+  <p>Bu ta’rif juda amaliy: har qanday ML loyihasini boshlashdan oldin uchta savolga javob bering — <b>nima qilamiz (T)? qaysi ma’lumotdan o‘rganamiz (E)? muvaffaqiyatni qanday o‘lchaymiz (P)?</b> Uchtasidan biri noaniq bo‘lsa, loyiha muvaffaqiyatsizlikka mahkum.</p>
+  <div class="w-match" data-title="T, E, P ni moslang: Yandex Go’da yo‘l narxini bashorat qilish"><script type="application/json">
+  [["T (vazifa)","Buyurtma berilganda safar narxini oldindan aytish"],["E (tajriba)","Oldingi millionlab safarlar: masofa, vaqt, tirbandlik, haqiqiy narx"],["P (o‘lchov)","Bashorat qilingan va haqiqiy narx orasidagi o‘rtacha farq (so‘m)"],["Model","Masofa, soat va tirbandlikdan narxni hisoblaydigan o‘rganilgan funksiya"]]
+  </script></div>
+
+  <h3>2. An’anaviy dasturlash va mashinali o‘qitish</h3>
+  <p>An’anaviy dasturlashda <b>dasturchi qoidani biladi</b> va uni kodga yozadi: «ball ≥ 86 bo‘lsa — 5». Lekin ko‘p masalalarda qoidani hech kim aniq ayta olmaydi: rasmda mushuk bormi? Bu mijoz kreditni qaytaradimi? Bu xabar spammi? Bunday masalalarda ML yo‘lini tanlaymiz.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 210" role="img" aria-label="An’anaviy dasturlash va mashinali o‘qitish sxemasi">
+      <defs><marker id="m01ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#BDB6E2"/></marker></defs>
+      <g font-family="Inter, sans-serif" font-size="13">
+        <text x="20" y="24" fill="#E879F9" font-weight="700" font-size="14">An’anaviy dasturlash</text>
+        <rect x="20" y="38" width="120" height="34" rx="8" fill="rgba(255,255,255,.06)" stroke="#8580B0"/><text x="80" y="60" fill="#F1EEFF" text-anchor="middle">Ma’lumot</text>
+        <rect x="20" y="80" width="120" height="34" rx="8" fill="rgba(232,121,249,.15)" stroke="#E879F9"/><text x="80" y="102" fill="#F1EEFF" text-anchor="middle">Qoidalar (kod)</text>
+        <path d="M145 76 L205 76" stroke="#BDB6E2" stroke-width="2" marker-end="url(#m01ar)"/>
+        <rect x="210" y="56" width="110" height="40" rx="10" fill="#0B1020" stroke="#BDB6E2"/><text x="265" y="81" fill="#F1EEFF" text-anchor="middle">Dastur</text>
+        <path d="M325 76 L375 76" stroke="#BDB6E2" stroke-width="2" marker-end="url(#m01ar)"/>
+        <rect x="380" y="58" width="110" height="36" rx="8" fill="rgba(52,211,153,.15)" stroke="#34D399"/><text x="435" y="81" fill="#F1EEFF" text-anchor="middle">Javoblar</text>
+        <text x="20" y="140" fill="#38BDF8" font-weight="700" font-size="14">Mashinali o‘qitish</text>
+        <rect x="20" y="152" width="120" height="34" rx="8" fill="rgba(255,255,255,.06)" stroke="#8580B0"/><text x="80" y="174" fill="#F1EEFF" text-anchor="middle">Ma’lumot</text>
+        <rect x="150" y="152" width="120" height="34" rx="8" fill="rgba(52,211,153,.15)" stroke="#34D399"/><text x="210" y="174" fill="#F1EEFF" text-anchor="middle">Javoblar</text>
+        <path d="M275 169 L325 169" stroke="#BDB6E2" stroke-width="2" marker-end="url(#m01ar)"/>
+        <rect x="330" y="149" width="130" height="40" rx="10" fill="#0B1020" stroke="#38BDF8"/><text x="395" y="174" fill="#F1EEFF" text-anchor="middle">O‘qitish (fit)</text>
+        <path d="M465 169 L515 169" stroke="#BDB6E2" stroke-width="2" marker-end="url(#m01ar)"/>
+        <rect x="520" y="151" width="140" height="36" rx="8" fill="rgba(232,121,249,.15)" stroke="#E879F9"/><text x="590" y="174" fill="#F1EEFF" text-anchor="middle">Qoidalar (model)</text>
+      </g>
+    </svg>
+    <figcaption><b>1.2-rasm.</b> An’anaviy dasturlashda qoida — kirish, javob — chiqish. ML da esa aksincha: javoblari ma’lum misollardan qoida (model) hosil bo‘ladi.</figcaption>
+  </figure>
+  <p>Quyidagi kodda ikkala yondashuvni yonma-yon ko‘ring. Ma’lumot — 10 nafar talabaning imtihonga tayyorgarlik soatlari va natijasi. Birinchi qismda qoidani biz «taxmin» qilamiz, ikkinchi qismda esa dastur barcha mumkin bo‘lgan chegaralarni sinab, ma’lumotga eng mos keladiganini <b>o‘zi topadi</b>. Bu — eng sodda «o‘rganish».</p>
+  <div class="w-py" data-title="Qoida yozish yoki o‘rganish?" data-desc="Ishga tushiring. Keyin ma’lumotga o‘zingizdan 2–3 ta talaba qo‘shing va «o‘rganilgan» chegara qanday o‘zgarishini kuzating.">
+  <script type="text/plain" class="kod">
+# (tayyorgarlik soati, natija): 1 — o‘tdi, 0 — yiqildi
+data = [(1, 0), (2, 0), (2, 0), (3, 0), (4, 1), (5, 0), (6, 1), (7, 1), (8, 1), (9, 1)]
+
+def aniqlik(chegara):
+    togri = 0
+    for soat, natija in data:
+        bashorat = 1 if soat >= chegara else 0
+        if bashorat == natija:
+            togri += 1
+    return togri / len(data)
+
+# 1) An’anaviy yondashuv: qoidani o‘zimiz yozamiz
+print("Qo‘lda yozilgan qoida (soat >= 5):", aniqlik(5))
+
+# 2) «O‘rganish»: kompyuter barcha chegaralarni sinab, eng yaxshisini tanlaydi
+eng_yaxshi = max(range(0, 11), key=aniqlik)
+print("O‘rganilgan chegara:", eng_yaxshi, "-> aniqlik:", aniqlik(eng_yaxshi))
+  </script></div>
+  <div class="callout info"><span class="ct">E’tibor bering</span><p>«O‘rganilgan» chegara (4 soat) qo‘lda yozilganidan yaxshiroq ishladi, chunki u <b>ma’lumotga qarab</b> tanlandi. Haqiqiy ML algoritmlari ham aynan shunday qiladi — faqat bitta chegarani emas, minglab yoki milliardlab parametrlarni sozlaydi va buni aqlli usullar (masalan, gradient tushish — 5-ma’ruza) bilan bajaradi.</p></div>
+
+  <h3>3. Interaktiv tajriba: birinchi modelingizni o‘qiting</h3>
+  <p>Quyidagi maydonda har bir nuqta — bitta talaba: gorizontal o‘q — haftasiga mustaqil tayyorgarlik soati, vertikal o‘q — darsga qatnashish foizi. Yashil — imtihondan o‘tgan, qizil — yiqilgan. Model (logistik regressiya, 6-ma’ruzada batafsil) ularni ajratuvchi chiziqni <b>o‘zi qidiradi</b>. Nuqtalar qo‘shing, «O‘qitish»ni bosing va chiziq qanday «siljib» to‘g‘ri joyni topishini kuzating.</p>
+  <div class="card" id="m01-lab">
+    <style>
+      #m01-lab canvas{width:100%;max-width:560px;height:auto;display:block;margin:8px auto;border-radius:12px;border:1px solid var(--line);background:#0B1020;touch-action:none;cursor:crosshair}
+      #m01-lab .m01-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+      #m01-lab .m01-bar .btn.on{outline:2px solid var(--accent);outline-offset:1px}
+      #m01-lab .m01-st{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px}
+      #m01-lab .m01-st div{background:var(--surface-2);border-radius:10px;padding:8px 10px;font-size:.86rem}
+      #m01-lab .m01-st b{display:block;font:700 1.05rem var(--f-mono);color:var(--accent)}
+      #m01-lab .m01-msg{margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--surface-2);font-size:.92rem;min-height:2.2em}
+    </style>
+    <h4 style="margin-top:0">:ik-robot: Birinchi model: «O‘tadi» yoki «Yiqiladi»</h4>
+    <div class="m01-bar">
+      <button class="btn sm on m01-m" data-m="1" type="button">:ik-ok: O‘tgan talaba qo‘shish</button>
+      <button class="btn sm m01-m" data-m="0" type="button">:ik-xato: Yiqilgan talaba qo‘shish</button>
+      <button class="btn sm m01-m" data-m="p" type="button">:ik-qidiruv: Yangi talabani bashorat qilish</button>
+    </div>
+    <canvas width="560" height="340" aria-label="O‘qitish maydoni"></canvas>
+    <div class="m01-bar">
+      <button class="btn sm primary m01-go" type="button">:ik-ijro: O‘qitish (300 qadam)</button>
+      <button class="btn sm m01-one" type="button">:ik-qadam: 1 qadam</button>
+      <button class="btn sm m01-rs" type="button">:ik-takror: Modelni nolga qaytarish</button>
+      <button class="btn sm m01-cl" type="button">:ik-axlat: Nuqtalarni tozalash</button>
+      <button class="btn sm m01-dm" type="button">:ik-quti: Namuna ma’lumot</button>
+    </div>
+    <div class="m01-st">
+      <div>O‘qitish qadamlari<b class="m01-ep">0</b></div>
+      <div>Xato (log-loss)<b class="m01-ls">—</b></div>
+      <div>Aniqlik (train)<b class="m01-ac">—</b></div>
+      <div>Nuqtalar soni<b class="m01-n">0</b></div>
+    </div>
+    <div class="m01-msg">Avval «O‘qitish» tugmasini bosing — model hali hech narsani bilmaydi, fon kulrang.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m01-lab'); if(!w) return;
+    var cv=w.querySelector('canvas'), g=cv.getContext('2d'), W=cv.width, H=cv.height;
+    var P=[], mode='1', wt=[0,0,0], ep=0, timer=null, preds=[];
+    var X0=40, Y0=H-34, XW=W-60, YH=H-60;
+    function demo(){ P=[[2,40,0],[3,55,0],[1,70,0],[4,35,0],[5,50,0],[3,80,0],[6,45,0],[2,90,0],[7,85,1],[8,60,1],[9,75,1],[6,95,1],[10,50,1],[5,90,1],[8,90,1],[11,70,1],[4,98,1],[9,40,1]]; preds=[]; }
+    function nx(p){ return [p[0]/12, p[1]/100]; }
+    function sig(z){ return 1/(1+Math.exp(-z)); }
+    function prob(a,b){ return sig(wt[0]*a+wt[1]*b+wt[2]); }
+    function step(){ if(!P.length) return; var lr=1.5,g0=0,g1=0,g2=0; P.forEach(function(p){ var v=nx(p), e=prob(v[0],v[1])-p[2]; g0+=e*v[0]; g1+=e*v[1]; g2+=e; }); var n=P.length; wt[0]-=lr*g0/n; wt[1]-=lr*g1/n; wt[2]-=lr*g2/n; ep++; }
+    function stats(){ var ls=0,ok=0; P.forEach(function(p){ var v=nx(p), q=Math.min(Math.max(prob(v[0],v[1]),1e-9),1-1e-9); ls+=-(p[2]*Math.log(q)+(1-p[2])*Math.log(1-q)); if((q>=.5?1:0)===p[2]) ok++; }); return P.length?[ls/P.length, ok/P.length]:[NaN,NaN]; }
+    function toPx(s,d){ return [X0+s/12*XW, Y0-d/100*YH]; }
+    function draw(){
+      g.clearRect(0,0,W,H);
+      var trained=ep>0;
+      for(var i=0;i<56;i++){ for(var j=0;j<30;j++){ var s=(i+.5)/56*12, d=(j+.5)/30*100, q=trained?prob(s/12,d/100):.5; var r=Math.round(251*(1-q)+52*q), gg=Math.round(113*(1-q)+211*q), b=Math.round(133*(1-q)+153*q); g.fillStyle='rgba('+r+','+gg+','+b+','+(trained?0.18+Math.abs(q-.5)*.3:0.08)+')'; var p=toPx(s-6/56,d+50/30); g.fillRect(X0+i*XW/56, Y0-(j+1)*YH/30, XW/56+1, YH/30+1); } }
+      g.strokeStyle='rgba(255,255,255,.25)'; g.lineWidth=1; g.beginPath(); g.moveTo(X0,Y0); g.lineTo(X0+XW,Y0); g.moveTo(X0,Y0); g.lineTo(X0,Y0-YH); g.stroke();
+      g.fillStyle='#BDB6E2'; g.font='11px Inter, sans-serif'; g.textAlign='center';
+      for(var s=0;s<=12;s+=2){ var p=toPx(s,0); g.fillText(s, p[0], Y0+14); }
+      g.fillText('tayyorgarlik, soat/hafta', X0+XW/2, H-4);
+      g.textAlign='right'; for(var d=0;d<=100;d+=25){ var p2=toPx(0,d); g.fillText(d+'%', X0-4, p2[1]+4); }
+      if(trained && Math.abs(wt[1])>1e-6){ g.strokeStyle='#FDE68A'; g.lineWidth=2.5; g.setLineDash([6,4]); g.beginPath(); var first=true; for(var s2=0;s2<=12;s2+=.1){ var dn=-(wt[0]*s2/12+wt[2])/wt[1]; var pp=toPx(s2,dn*100); if(dn<0||dn>1){ first=true; continue; } if(first){ g.moveTo(pp[0],pp[1]); first=false; } else g.lineTo(pp[0],pp[1]); } g.stroke(); g.setLineDash([]); }
+      P.forEach(function(p){ var q=toPx(p[0],p[1]); g.beginPath(); g.arc(q[0],q[1],6.5,0,7); g.fillStyle=p[2]?'#34D399':'#FB7185'; g.fill(); g.strokeStyle='#0B1020'; g.lineWidth=2; g.stroke(); });
+      preds.forEach(function(p){ var q=toPx(p[0],p[1]), pr=prob(p[0]/12,p[1]/100); g.beginPath(); g.arc(q[0],q[1],8,0,7); g.strokeStyle='#FDE68A'; g.lineWidth=2.5; g.stroke(); g.fillStyle='#FDE68A'; g.font='bold 11px JetBrains Mono, monospace'; g.textAlign='left'; g.fillText(Math.round(pr*100)+'%', q[0]+10, q[1]-8); });
+      var st=stats();
+      w.querySelector('.m01-ep').textContent=ep; w.querySelector('.m01-n').textContent=P.length;
+      w.querySelector('.m01-ls').textContent=isNaN(st[0])?'—':st[0].toFixed(3);
+      w.querySelector('.m01-ac').textContent=isNaN(st[1])?'—':Math.round(st[1]*100)+'%';
+    }
+    function msg(t){ w.querySelector('.m01-msg').innerHTML=t; }
+    function after(){ var st=stats(); if(!P.length){ msg('Maydonga bosib nuqtalar qo‘shing.'); return; } if(st[1]===1) msg(':ik-tabrik: Model barcha o‘quv misollarini to‘g‘ri ajratdi. Endi «Yangi talabani bashorat qilish» rejimida maydonga bosing: sariq doira ichidagi foiz — imtihondan o‘tish ehtimoli.'); else if(ep>0) msg('Aniqlik: '+Math.round(st[1]*100)+'%. Ba’zi nuqtalar «noto‘g‘ri tomonda» qoldi — to‘g‘ri chiziq bilan ularni ajratib bo‘lmaydi. Bu tabiiy: haqiqiy ma’lumotda ham shovqin bo‘ladi.'); }
+    cv.addEventListener('pointerdown',function(e){ var r=cv.getBoundingClientRect(), x=(e.clientX-r.left)*W/r.width, y=(e.clientY-r.top)*H/r.height; var s=(x-X0)/XW*12, d=(Y0-y)/YH*100; if(s<0||s>12||d<0||d>100) return; s=Math.round(s*10)/10; d=Math.round(d); if(mode==='p'){ if(!ep){ msg(':ik-ogoh: Avval modelni o‘qiting — o‘qitilmagan model hamma uchun 50% deydi.'); } preds.push([s,d]); if(preds.length>6) preds.shift(); var pr=prob(s/12,d/100); if(ep) msg('Yangi talaba: '+s+' soat, '+d+'% qatnashish → o‘tish ehtimoli <b>'+Math.round(pr*100)+'%</b> → bashorat: <b>'+(pr>=.5?'O‘tadi':'Yiqiladi')+'</b>.'); } else { P.push([s,d,+mode]); } draw(); });
+    w.querySelectorAll('.m01-m').forEach(function(b){ b.addEventListener('click',function(){ w.querySelectorAll('.m01-m').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); mode=b.getAttribute('data-m'); }); });
+    w.querySelector('.m01-go').addEventListener('click',function(){ if(timer) return; var k=0; timer=setInterval(function(){ for(var i=0;i<10;i++) step(); k+=10; draw(); if(k>=300){ clearInterval(timer); timer=null; after(); } },30); });
+    w.querySelector('.m01-one').addEventListener('click',function(){ step(); draw(); after(); });
+    w.querySelector('.m01-rs').addEventListener('click',function(){ wt=[0,0,0]; ep=0; preds=[]; draw(); msg('Model «unutdi»: parametrlar nolga qaytdi.'); });
+    w.querySelector('.m01-cl').addEventListener('click',function(){ P=[]; preds=[]; wt=[0,0,0]; ep=0; draw(); msg('Maydon toza. O‘zingiz ma’lumot «yig‘ing».'); });
+    w.querySelector('.m01-dm').addEventListener('click',function(){ demo(); wt=[0,0,0]; ep=0; draw(); msg('Namuna ma’lumot yuklandi (18 talaba).'); });
+    demo(); draw();
+  })();
+  </script>
+  <div class="pyto"><p>Tajriba qiling: chap pastki burchakka (kam soat, kam qatnashish) bitta <b>yashil</b> nuqta qo‘ying va qayta o‘qiting. Aniqlik 100% dan tushadi — chunki «g‘alati» misolni to‘g‘ri chiziq bilan ajratib bo‘lmaydi. ML da bunday misollar <b>shovqin</b> yoki <b>outlier</b> deyiladi (3-ma’ruza).</p></div>
+
+  <h3>4. Mashinali o‘qitish turlari</h3>
+  <p>Ma’lumotda «to‘g‘ri javob» bor-yo‘qligi va o‘rganish qanday tashkil etilganiga qarab ML uch asosiy turga bo‘linadi.</p>
+  <div class="table-wrap"><div class="cap">1.1-jadval. Mashinali o‘qitishning asosiy turlari</div>
+  <table><thead><tr><th>Tur</th><th>Ma’lumot</th><th>Masalalar</th><th>Hayotiy misol</th></tr></thead><tbody>
+    <tr><td><b>Supervised</b> (o‘qituvchili)</td><td>har bir misolning javobi (label) bor</td><td>klassifikatsiya (sinfni aniqlash), regressiya (sonni bashorat qilish)</td><td>spam-filtr; Toshkentda kvartira narxi; kredit qaytariladimi</td></tr>
+    <tr><td><b>Unsupervised</b> (o‘qituvchisiz)</td><td>javoblar yo‘q</td><td>klasterlash, o‘lchamni kamaytirish, anomaliya izlash</td><td>do‘kon mijozlarini segmentlarga ajratish; karta bilan shubhali to‘lov</td></tr>
+    <tr><td><b>Reinforcement</b> (mustahkamlab)</td><td>muhit, harakatlar va mukofot</td><td>strategiya (siyosat) o‘rganish</td><td>AlphaGo; robot yurishni o‘rganishi; o‘yin boti</td></tr>
+  </tbody></table></div>
+  <p>Ular orasida oraliq turlar ham bor: <b>semi-supervised</b> (ozgina belgilangan va ko‘p belgilanmagan ma’lumot) va <b>self-supervised</b> (javob ma’lumotning o‘zidan olinadi — masalan, til modeli matndagi keyingi so‘zni bashorat qilishni o‘rganadi). Bu fanda asosan birinchi ikki tur bilan ishlaymiz: 5–10-ma’ruzalar — supervised, 11–12-ma’ruzalar — unsupervised.</p>
+  <div class="w-quiz" data-title="Bu qaysi turdagi o‘qitish?"><script type="application/json">
+  [{"q":"Bank 50 000 ta eski kredit bo‘yicha «qaytardi / qaytarmadi» ma’lumotidan yangi arizachini baholaydigan model qurmoqda.","o":["Supervised (klassifikatsiya)","Unsupervised (klasterlash)","Reinforcement","Bu ML emas"],"a":0,"e":"Har bir eski kreditning natijasi (label) ma’lum — bu o‘qituvchili o‘qitish, javob esa sinf (ikki xil)."},
+   {"q":"Supermarket mijozlarini xarid odatlariga ko‘ra guruhlarga ajratmoqchi, lekin guruhlar oldindan noma’lum.","o":["Unsupervised (klasterlash)","Supervised (regressiya)","Reinforcement","Supervised (klassifikatsiya)"],"a":0,"e":"Javoblar (guruh nomlari) yo‘q — algoritm o‘xshash mijozlarni o‘zi guruhlaydi."},
+   {"q":"Dastur shaxmatni o‘zi bilan millionlab marta o‘ynab, yutgan partiyalardagi yurishlarni «rag‘batlantirib» o‘rganadi.","o":["Reinforcement","Supervised","Unsupervised","An’anaviy dasturlash"],"a":0,"e":"Agent harakat qiladi va mukofot (g‘alaba) asosida strategiyani yaxshilaydi."},
+   {"q":"Avtosalon mashinaning yili, probegi va modelidan uning bozordagi narxini (so‘mda) bashorat qilmoqchi.","o":["Supervised (regressiya)","Supervised (klassifikatsiya)","Unsupervised","Reinforcement"],"a":0,"e":"Javob — uzluksiz son (narx), eski e’lonlarda u ma’lum. Bu regressiya."}]
+  </script></div>
+
+  <h3>5. Rivojlanish tarixi: 80 yillik yo‘l</h3>
+  <p>AI tarixi to‘g‘ri chiziq emas: katta umidlar davri («bahor») ortidan umidsizlik va mablag‘ qisqarishi («AI qishi») kelgan. Har bir yilni bosib, nima bo‘lganini o‘qing.</p>
+  <div class="card" id="m01-tl">
+    <style>
+      #m01-tl .m01-yr{display:flex;flex-wrap:wrap;gap:6px}
+      #m01-tl .m01-yr button{font:600 .82rem var(--f-mono);padding:6px 9px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);cursor:pointer}
+      #m01-tl .m01-yr button.q{border-color:rgba(96,165,250,.6)}
+      #m01-tl .m01-yr button.b{border-color:rgba(52,211,153,.6)}
+      #m01-tl .m01-yr button.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+      #m01-tl .m01-card{margin-top:12px;padding:14px 16px;border-radius:14px;background:var(--surface-2);border-left:4px solid var(--accent)}
+      #m01-tl .m01-card h4{margin:0 0 6px}
+      #m01-tl .m01-tag{display:inline-block;font-size:.75rem;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:middle}
+      #m01-tl .m01-tag.b{background:rgba(52,211,153,.18);color:var(--ok)}
+      #m01-tl .m01-tag.q{background:rgba(96,165,250,.18);color:var(--info)}
+      #m01-tl .m01-tag.x{background:rgba(232,121,249,.18);color:var(--accent)}
+      #m01-tl .m01-nav{display:flex;gap:6px;margin-top:10px}
+    </style>
+    <h4 style="margin-top:0">:ik-vaqt: Interaktiv vaqt chizig‘i</h4>
+    <div class="m01-yr"></div>
+    <div class="m01-card"></div>
+    <div class="m01-nav"><button class="btn sm m01-pv" type="button">← Oldingi</button><button class="btn sm primary m01-nx" type="button">Keyingi →</button></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m01-tl'); if(!w) return;
+    var E=[
+      ['1943','x','Birinchi sun’iy neyron modeli','U. Makkallok va U. Pitts miyadagi neyronni sodda matematik model sifatida tasvirladi: kirishlar yig‘indisi chegaradan oshsa — neyron «yonadi». Bugungi neyron tarmoqlarning bobosi.'],
+      ['1950','x','Alan Tyuring: «Mashina fikrlay oladimi?»','«Computing Machinery and Intelligence» maqolasida «taqlid o‘yini» — keyinchalik Tyuring testi deb ataladigan g‘oya taklif qilindi. Tyuring o‘rganadigan mashina g‘oyasini ham muhokama qilgan.'],
+      ['1956','b','Dartmut seminari: AI fan sifatida tug‘iladi','Jon Makkarti, Marvin Minski, Klod Shennon va boshqalar ishtirokidagi yozgi seminar. «Artificial Intelligence» atamasini Makkarti 1955-yilgi taklifnomada qo‘llagan. Birinchi «bahor» boshlandi.'],
+      ['1958','b','Rozenblatt perseptroni','Frenk Rozenblatt misollardan o‘rganadigan perseptronni yaratdi. Matbuot uni deyarli «elektron miya» deb ta’rifladi — umidlar juda katta edi.'],
+      ['1959','b','«Machine learning» atamasi','Artur Samuel (IBM) o‘zi bilan o‘ynab o‘rganadigan shashka dasturi ustida ishlab, «mashinali o‘qitish» atamasini ommalashtirdi: kompyuterga aniq dasturlanmasdan o‘rganish qobiliyatini berish.'],
+      ['1969','q','«Perceptrons» kitobi','M. Minski va S. Papert bir qatlamli perseptron XOR kabi oddiy masalani yecha olmasligini ko‘rsatdi. Neyron tarmoqlarga qiziqish keskin pasaydi.'],
+      ['1974–1980','q','Birinchi «AI qishi»','Va’dalar bajarilmadi, hisoblash quvvati yetmadi — davlat va kompaniyalar mablag‘ni qisqartirdi.'],
+      ['1980-yillar','b','Ekspert tizimlar','Mutaxassis bilimini minglab «agar … bo‘lsa, unda …» qoidalariga aylantirgan tizimlar (masalan, tibbiy tashxis, kompyuter konfiguratsiyasi) sanoatga kirdi. Bu ML emas, qoidaga asoslangan AI edi.'],
+      ['1986','b','Backpropagation','D. Rumelxart, J. Xinton va R. Uilyams xatoni teskari tarqatish (backpropagation) orqali ko‘p qatlamli tarmoqlarni o‘qitish usulini ommalashtirdi. XOR muammosi hal bo‘ldi.'],
+      ['1987–1993','q','Ikkinchi «AI qishi»','Ekspert tizimlarni yuritish qimmat va mo‘rt bo‘lib chiqdi: har yangi holat uchun qo‘lda qoida yozish kerak edi. Saboq: bilimni qo‘lda kiritish miqyoslanmaydi.'],
+      ['1990-yillar','b','Statistik ML davri','Ma’lumotdan o‘rganuvchi usullar yetakchilikka chiqdi: SVM (1995), qaror daraxtlari, boosting; 2001-yilda L. Breyman Random Forest’ni taqdim etdi. 1997-yilda IBM Deep Blue G. Kasparovni yutdi (qidiruvga asoslangan AI).'],
+      ['2006–2012','b','Chuqur o‘qitish qaytadi','2006 — J. Xinton chuqur tarmoqlarni o‘qitishning yangi usullarini taklif qildi. 2009 — ImageNet rasm bazasi. 2012 — AlexNet ImageNet tanlovida raqiblarini katta farq bilan yutdi: GPU + ko‘p ma’lumot + chuqur tarmoq.'],
+      ['2010','x','scikit-learn','2007-yilda Google Summer of Code loyihasi sifatida boshlangan scikit-learn kutubxonasining birinchi ommaviy versiyasi chiqdi. Bu fanda aynan shu kutubxona bilan ishlaymiz.'],
+      ['2016','b','AlphaGo','DeepMind’ning AlphaGo dasturi go o‘yini bo‘yicha jahon chempionlaridan biri Li Sedolni 4:1 hisobida yutdi. Chuqur o‘qitish va reinforcement learning birlashmasi.'],
+      ['2017','b','Transformer','«Attention Is All You Need» maqolasi Transformer arxitekturasini taqdim etdi — bugungi katta til modellarining (LLM) asosi.'],
+      ['2022','b','ChatGPT','30-noyabrda OpenAI ChatGPT’ni ommaga ochdi. Generativ AI kundalik vositaga aylandi.'],
+      ['2024','x','Nobel mukofotlari','Fizika bo‘yicha Nobel mukofoti — J. Xopfild va J. Xintonga neyron tarmoqlar asoslari uchun; kimyo bo‘yicha — D. Xassabis va J. Jamperga (AlphaFold) hamda D. Beykerga oqsillar tuzilishi bo‘yicha ishlari uchun berildi.']
+    ];
+    var box=w.querySelector('.m01-yr'), cd=w.querySelector('.m01-card'), cur=0;
+    var TAG={b:['b','AI bahori'],q:['q','AI qishi'],x:['x','Muhim voqea']};
+    E.forEach(function(e,i){ var b=document.createElement('button'); b.type='button'; b.className=e[1]; b.textContent=e[0]; b.addEventListener('click',function(){ show(i); }); box.appendChild(b); });
+    function show(i){ cur=i; var e=E[i], t=TAG[e[1]]; box.querySelectorAll('button').forEach(function(b,k){ b.classList.toggle('on',k===i); }); cd.innerHTML='<h4>'+e[0]+' — '+e[2]+'<span class="m01-tag '+t[0]+'">'+t[1]+'</span></h4><p style="margin:0">'+e[3]+'</p>'; cd.style.borderLeftColor=e[1]==='q'?'var(--info)':e[1]==='b'?'var(--ok)':'var(--accent)'; }
+    w.querySelector('.m01-pv').addEventListener('click',function(){ show((cur+E.length-1)%E.length); });
+    w.querySelector('.m01-nx').addEventListener('click',function(){ show((cur+1)%E.length); });
+    show(0);
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">Tarixdan saboq</span><p>Ikkala «qish» ham bir xil sababdan kelgan: <b>va’dalar imkoniyatdan oldinga o‘tib ketgan</b>. Bugungi yutuqlar uchta omil birlashganidan: (1) internet va smartfonlar tufayli <b>ulkan ma’lumot</b>, (2) GPU kabi <b>arzon hisoblash quvvati</b>, (3) <b>yaxshiroq algoritmlar</b>. Bittasi yo‘q bo‘lsa, eng zo‘r g‘oya ham ishlamaydi.</p></div>
+  <div class="w-order" data-title="Voqealarni xronologik tartibga keltiring" data-desc="Eng eskisidan eng yangisiga qarab joylashtiring."><script type="application/json">
+  ["Tyuringning «Computing Machinery and Intelligence» maqolasi","Dartmut seminari — «sun’iy intellekt» fan sohasi sifatida","Rozenblatt perseptroni","Backpropagation usulining ommalashuvi","Deep Blue Kasparovni yutdi","AlexNet ImageNet tanlovida g‘olib bo‘ldi","AlphaGo Li Sedolni yutdi","ChatGPT ommaga ochildi"]
+  </script></div>
+
+  <h3>6. Birinchi «haqiqiy» ML dasturi</h3>
+  <p>Endi professional kutubxona — <b>scikit-learn</b> bilan tanishamiz. Qo‘l ostidagi klassik <b>Iris</b> datasetida 150 ta gulning 4 ta o‘lchovi (kosachabarg va gulbargning uzunligi, eni) va turi (3 xil) berilgan. Model o‘lchovlardan gul turini aniqlashni o‘rganadi. Kodning har bir qatori ML ning bitta bosqichi — ularni keyingi darslarda birma-bir chuqur o‘rganasiz.</p>
+  <div class="w-py" data-tez data-title="Iris: 6 qatorda birinchi model" data-desc="Ishga tushiring (birinchi marta scikit-learn yuklanadi — 10–30 soniya). Keyin max_depth=2 ni 1 ga o‘zgartiring: aniqlik qanday o‘zgaradi?">
+  <script type="text/plain" class="kod">
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+
+X, y = load_iris(return_X_y=True)                    # 1. Ma’lumot (E)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.3, random_state=42)            # 2. O‘quv va test qismlari
+model = DecisionTreeClassifier(max_depth=2, random_state=42)
+model.fit(X_train, y_train)                          # 3. O‘qitish
+aniqlik = model.score(X_test, y_test)                # 4. Baholash (P)
+print("Test aniqligi:", round(aniqlik, 3))
+
+yangi_gul = [[5.1, 3.5, 1.4, 0.2]]                  # 5. Bashorat (T)
+nomlar = ["setosa", "versicolor", "virginica"]
+print("Yangi gul turi:", nomlar[model.predict(yangi_gul)[0]])
+  </script></div>
+  <div class="callout note"><span class="ct">scikit-learn «qolipi»</span><p>Kutubxonadagi deyarli barcha modellar bir xil uchta metodga ega: <code>fit(X, y)</code> — o‘qitish, <code>predict(X)</code> — bashorat, <code>score(X, y)</code> — baholash. Bir modelni o‘rgansangiz, qolganlarini ham deyarli shu zahoti ishlata olasiz: <code>DecisionTreeClassifier</code> o‘rniga <code>KNeighborsClassifier</code> yozing — kodning qolgan qismi o‘zgarmaydi.</p></div>
+
+  <h3>7. Qo‘llanish sohalari</h3>
+  <p>Bugun ML deyarli har bir sohaga kirib bo‘lgan. Quyida O‘zbekiston hayotiga yaqin misollar — ularning har birida T, E va P ni o‘zingiz aniqlashga urinib ko‘ring.</p>
+  <div class="grid c2">
+    <div class="feature"><div class="ic">:ik-pul:</div><h4>Bank va fintex</h4><p>Kredit skoring (arizachi kreditni qaytaradimi), karta bilan firibgarlik to‘lovlarini real vaqtda aniqlash, Payme/Click kabi ilovalarda shubhali tranzaksiyalarni bloklash.</p></div>
+    <div class="feature"><div class="ic">:ik-savat:</div><h4>Savdo va marketpleyslar</h4><p>Uzum kabi platformalarda tavsiya tizimlari («bu mahsulotni olganlar…»), talabni bashorat qilib omborni to‘ldirish, narxni optimallashtirish.</p></div>
+    <div class="feature"><div class="ic">:ik-mashina:</div><h4>Transport</h4><p>Taksi narxi va kelish vaqtini bashorat qilish, tirbandlik xaritalari, avtomobillardagi haydovchiga yordamchi tizimlar.</p></div>
+    <div class="feature"><div class="ic">:ik-yurak:</div><h4>Tibbiyot</h4><p>Rentgen va MRT tasvirlarida o‘zgarishlarni topishga yordam, kasallik xavfini baholash, dori molekulalarini izlash (AlphaFold).</p></div>
+    <div class="feature"><div class="ic">:ik-daraxt:</div><h4>Qishloq xo‘jaligi</h4><p>Sun’iy yo‘ldosh suratlari bo‘yicha paxta va bug‘doy maydonlarining holatini kuzatish, hosildorlikni bashorat qilish, sug‘orishni rejalash.</p></div>
+    <div class="feature"><div class="ic">:ik-chat:</div><h4>Til va matn</h4><p>Spam-filtrlar, avtomatik tarjima, ovozli yordamchilar, chat-botlar; o‘zbek tili uchun nutqni tanish va matnni qayta ishlash modellari.</p></div>
+    <div class="feature"><div class="ic">:ik-talaba:</div><h4>Ta’lim</h4><p>Talabaning o‘zlashtirishini erta bashorat qilib, xavf guruhidagilarga vaqtida yordam berish; moslashuvchan (adaptiv) o‘quv platformalari.</p></div>
+    <div class="feature"><div class="ic">:ik-zavod:</div><h4>Sanoat va energetika</h4><p>Uskunaning nosozligini oldindan aytish (predictive maintenance), elektr iste’molini bashorat qilish, mahsulot sifatini kamera orqali nazorat qilish.</p></div>
+  </div>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>O‘zbekistonda sun’iy intellekt texnologiyalarini rivojlantirishga davlat darajasida e’tibor qaratilmoqda: 2021-yilda bu texnologiyalarni jadal joriy etish bo‘yicha Prezident qarori qabul qilingan, keyinroq 2030-yilgacha mo‘ljallangan rivojlantirish strategiyasi tasdiqlangan (2026-yil holatiga ko‘ra amalda). Bu — sizning kasbiy imkoniyatlaringiz ham demak.</p></div>
+
+  <h3>8. ML qachon kerak emas?</h3>
+  <p>ML — sehrli tayoqcha emas. Quyidagi hollarda oddiy dastur yaxshiroq:</p>
+  <ul class="num-list">
+    <li><b>Qoida aniq va o‘zgarmas.</b> Stipendiya miqdorini GPA bo‘yicha hisoblash, soliq formulasi — <code>if</code> yetarli.</li>
+    <li><b>Ma’lumot yo‘q yoki juda kam.</b> 20 ta misoldan murakkab model o‘rganolmaydi.</li>
+    <li><b>Xato qimmat va tushuntirish shart.</b> Qaror sababini aniq aytish talab qilinadigan joyda «qora quti» model xavfli; bunday joyda sodda, tushuntiriladigan model yoki qoida kerak.</li>
+    <li><b>Ma’lumot xolis emas.</b> Agar o‘tmishdagi qarorlar adolatsiz bo‘lgan bo‘lsa, model ham o‘sha adolatsizlikni o‘rganadi va takrorlaydi (bias).</li>
+  </ul>
+  <div class="w-tf" data-title="Tez tekshiruv"><script type="application/json">
+  [{"s":"Har qanday sun’iy intellekt tizimi ma’lumotdan o‘rganadi.","a":false,"e":"Yo‘q. Ekspert tizimlar va qidiruvga asoslangan shaxmat dasturlari (Deep Blue) qo‘lda yozilgan qoida va algoritmlarga tayanadi — ular AI, lekin ML emas."},
+   {"s":"Chuqur o‘qitish — mashinali o‘qitishning bir turi.","a":true,"e":"DL ⊂ ML ⊂ AI. DL ko‘p qatlamli neyron tarmoqlardan foydalanadi."},
+   {"s":"«AI qishi» — AI tizimlarining qishda yomon ishlashi.","a":false,"e":"Bu — qiziqish va mablag‘ keskin kamaygan davrlar (taxminan 1974–1980 va 1987–1993)."},
+   {"s":"Mitchell ta’rifida P — modelning qanchalik yaxshi ishlayotganini o‘lchaydigan ko‘rsatkich.","a":true,"e":"Masalan, aniqlik (accuracy), o‘rtacha xato va hokazo. 9-ma’ruzada metrikalar batafsil."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Noto‘g‘ri tasavvur</th><th>Aslida</th></tr></thead><tbody>
+    <tr><td>«AI, ML va DL — bitta narsa»</td><td>Ichma-ich tushunchalar: DL ⊂ ML ⊂ AI. Qoidaga asoslangan tizim ham AI bo‘lishi mumkin.</td></tr>
+    <tr><td>«Model qancha murakkab bo‘lsa, shuncha yaxshi»</td><td>Kam ma’lumotda murakkab model misollarni yodlab oladi va yangi ma’lumotda yomon ishlaydi (overfitting, 10-ma’ruza). Sodda modeldan boshlang.</td></tr>
+    <tr><td>«Model o‘quv ma’lumotida 100% aniq — demak, zo‘r»</td><td>Modelni faqat u <b>ko‘rmagan</b> (test) ma’lumotda baholash kerak. Imtihon savollarini oldindan bilish bilimni isbotlamaydi.</td></tr>
+    <tr><td>«Ko‘proq ma’lumot har doim yordam beradi»</td><td>Faqat sifatli ma’lumot. Xato belgilangan, takroriy yoki bir tomonlama ma’lumot modelni buzadi: «axlat kirsa — axlat chiqadi» (garbage in, garbage out).</td></tr>
+    <tr><td>«ML modeli o‘zi fikrlaydi va tushunadi»</td><td>Model — statistik qonuniyatlarni o‘rgangan funksiya. U o‘quv ma’lumotida bo‘lmagan vaziyatlarda kutilmagan xato qilishi mumkin.</td></tr>
+    <tr><td>«Algoritm tanlash — eng muhim qadam»</td><td>Amalda vaqtning katta qismi ma’lumotni yig‘ish, tozalash va tayyorlashga ketadi (2–4-ma’ruzalar).</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: «o‘rganuvchi» chegara" data-desc="Dastur ma’lumotdagi eng yaxshi chegarani topishi kerak (natija: «Eng yaxshi chegara: 4, aniqlik: 0.9»). Kodda 3 ta xato bor — ishga tushirib, Pyto maslahatlarini o‘qing va tuzating.">
+  <script type="text/plain" class="kod">
+data = [(1, 0), (2, 0), (2, 0), (3, 0), (4, 1), (5, 0), (6, 1), (7, 1), (8, 1), (9, 1)]
+
+def aniqlik(chegara)
+    togri = 0
+    for soat, natija in data:
+        bashorat = 1 if soat >= chegara else 0
+        if bashorat = natija:
+            togri += 1
+    return togri / len(data)
+
+eng = max(range(0, 11), key=aniqlik)
+print(f"Eng yaxshi chegara: {eng}, aniqlik: {aniqlik(eng}")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"Eng yaxshi chegara: 4, aniqlik: 0.9","nom":"natija"}]</script>
+  <script type="text/plain" class="yechim">
+data = [(1, 0), (2, 0), (2, 0), (3, 0), (4, 1), (5, 0), (6, 1), (7, 1), (8, 1), (9, 1)]
+
+def aniqlik(chegara):
+    togri = 0
+    for soat, natija in data:
+        bashorat = 1 if soat >= chegara else 0
+        if bashorat == natija:
+            togri += 1
+    return togri / len(data)
+
+eng = max(range(0, 11), key=aniqlik)
+print(f"Eng yaxshi chegara: {eng}, aniqlik: {aniqlik(eng)}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li><b>AI</b> — aqlli xatti-harakat haqidagi keng fan; <b>ML</b> — ma’lumotdan o‘rganish orqali AI; <b>DL</b> — ko‘p qatlamli neyron tarmoqlar orqali ML.</li>
+    <li>An’anaviy dastur: <i>ma’lumot + qoida → javob</i>. ML: <i>ma’lumot + javob → qoida (model)</i>.</li>
+    <li>Mitchell: <b>T</b> — vazifa, <b>E</b> — tajriba (ma’lumot), <b>P</b> — sifat o‘lchovi.</li>
+    <li>Uch tur: supervised (javob bor), unsupervised (javob yo‘q), reinforcement (mukofot).</li>
+    <li>Tarix: 1950 Tyuring, 1956 Dartmut, 1958 perseptron, ikki «qish», 2012 AlexNet, 2016 AlphaGo, 2017 Transformer, 2022 ChatGPT.</li>
+    <li>scikit-learn qolipi: <code>fit</code> → <code>predict</code> → <code>score</code>.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-telefon:</span><b>Smartfoningiz</b>Yuz bilan qulfdan ochish, kamera «portret» rejimi, klaviaturada keyingi so‘z taklifi — hammasi DL modellari.</div>
+    <div><span class="e">:ik-xat:</span><b>Pochta va Telegram</b>Spam va firibgarlik havolalarini filtrlash — klassik supervised klassifikatsiya.</div>
+    <div><span class="e">:ik-musiqa:</span><b>Musiqa va video</b>YouTube va musiqa ilovalarining «sizga yoqishi mumkin» ro‘yxati — tavsiya tizimlari.</div>
+  </div>
+  <div class="w-match" data-title="Misol va AI turi"><script type="application/json">
+  [["Shaxmatda yurishlarni qidirish (Deep Blue)","AI, lekin ML emas"],["Kvartira narxini eski e’lonlardan bashorat qilish","Supervised ML (regressiya)"],["Mijozlarni o‘xshashligiga ko‘ra guruhlash","Unsupervised ML (klasterlash)"],["Rasmda yuzni piksellardan tanish","Deep Learning"],["O‘yin botining mukofot orqali o‘rganishi","Reinforcement learning"]]
+  </script></div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"«Machine learning» atamasi Artur Samuel nomi bilan bog‘liq.","a":true,"e":"U 1959-yil o‘zi o‘rganadigan shashka dasturi bo‘yicha ishida atamani ommalashtirgan."},
+   {"s":"Unsupervised learning’da har bir misolning to‘g‘ri javobi beriladi.","a":false,"e":"Aksincha, javoblar yo‘q — model tuzilmani o‘zi topadi."},
+   {"s":"AlexNet’ning 2012-yilgi g‘alabasi chuqur o‘qitishga qiziqishni keskin oshirdi.","a":true,"e":"GPU’da o‘qitilgan chuqur konvolyutsion tarmoq ImageNet tanlovida raqiblardan ancha yaxshi natija ko‘rsatdi."},
+   {"s":"Model faqat o‘quv ma’lumotidagi aniqligi bilan baholanishi kerak.","a":false,"e":"Haqiqiy sifat — ko‘rilmagan (test) ma’lumotdagi natija."},
+   {"s":"scikit-learn’da turli modellar bir xil fit/predict interfeysiga ega.","a":true,"e":"Shuning uchun modellarni almashtirib taqqoslash juda oson."}]
+  </script></div>
+  <div class="boss">
+    <h3>Mini-topshiriq: chegara bo‘yicha aniqlik</h3>
+    <p>Dasturga chegara soni <code>t</code> kiritiladi (butun son). Har bir talaba uchun bashorat: <code>soat &gt;= t</code> bo‘lsa — 1 (o‘tadi), aks holda 0. Bashoratlarning haqiqiy natija bilan mos kelgan ulushini <b>ikki xona aniqlikda</b> <code>Aniqlik: 0.80</code> ko‘rinishida chiqaring. Maslahat: <code>f"{x:.2f}"</code>. <span class="xp">+30 XP</span></p>
+    <div class="w-py" data-title="Chegara bo‘yicha aniqlik" data-stdin="5">
+    <script type="text/plain" class="kod">
+data = [(1, 0), (2, 0), (2, 0), (3, 0), (4, 1), (5, 0), (6, 1), (7, 1), (8, 1), (9, 1)]
+t = int(input())
+# shu yerdan davom ettiring
+    </script>
+    <script type="application/json" class="testlar">[{"in":"5","out":"Aniqlik: 0.80","nom":"t = 5"},{"in":"4","out":"Aniqlik: 0.90","nom":"t = 4"},{"in":"0","out":"Aniqlik: 0.50","nom":"t = 0 (hammasi «o‘tadi»)"},{"in":"10","out":"Aniqlik: 0.50","nom":"t = 10 (hammasi «yiqiladi»)"},{"in":"7","out":"Aniqlik: 0.80","nom":"t = 7"}]</script>
+    <script type="text/plain" class="yechim">
+data = [(1, 0), (2, 0), (2, 0), (3, 0), (4, 1), (5, 0), (6, 1), (7, 1), (8, 1), (9, 1)]
+t = int(input())
+togri = 0
+for soat, natija in data:
+    bashorat = 1 if soat >= t else 0
+    if bashorat == natija:
+        togri += 1
+print(f"Aniqlik: {togri / len(data):.2f}")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="1-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"AI, ML va DL o‘rtasidagi to‘g‘ri munosabat qaysi?","o":["DL ⊂ ML ⊂ AI","AI ⊂ ML ⊂ DL","ML ⊂ DL ⊂ AI","Uchalasi bir-biriga bog‘liq emas"],"a":0,"e":"Chuqur o‘qitish — ML ning, ML esa AI ning bo‘limi."},
+   {"q":"Mashinali o‘qitishning an’anaviy dasturlashdan asosiy farqi nimada?","o":["Qoidalar misollardan avtomatik o‘rganiladi","Dastur Python’da yoziladi","Dastur internetga ulanadi","Dastur tezroq ishlaydi"],"a":0,"e":"ML da kirish — ma’lumot va javoblar, chiqish — qoida (model)."},
+   {"q":"Mitchell ta’rifida E harfi nimani bildiradi?","o":["Tajriba (o‘quv ma’lumoti)","Xato","Samaradorlik","Epoxa"],"a":0,"e":"T — vazifa, E — tajriba (experience), P — sifat o‘lchovi (performance)."},
+   {"q":"Har bir misolning to‘g‘ri javobi ma’lum bo‘lgan o‘qitish turi:","o":["Supervised learning","Unsupervised learning","Reinforcement learning","Clustering"],"a":0,"e":"O‘qituvchili o‘qitish — javoblar (label) mavjud."},
+   {"q":"Agent mukofot va jazo orqali o‘rganadigan tur:","o":["Reinforcement learning","Supervised learning","Unsupervised learning","Feature engineering"],"a":0,"e":"Masalan, AlphaGo va o‘yin botlari."},
+   {"q":"«Artificial Intelligence» atamasi fan sohasi sifatida qaysi tadbir bilan bog‘liq?","o":["1956-yilgi Dartmut seminari","1997-yilgi Deep Blue o‘yini","2012-yilgi ImageNet tanlovi","1986-yilgi backpropagation maqolasi"],"a":0,"e":"Makkarti va hamkasblari tashkil etgan Dartmut seminari AI ning «tug‘ilgan joyi» hisoblanadi."},
+   {"q":"Birinchi «AI qishi»ning asosiy sababi nima edi?","o":["Va’dalar bajarilmagani va hisoblash quvvati yetishmagani","Internetning paydo bo‘lishi","GPU’larning qimmatligi","Python tilining yo‘qligi"],"a":0,"e":"Kutilgan natijalar bo‘lmagach, mablag‘ qisqartirildi."},
+   {"q":"Quyidagilardan qaysi biri regressiya masalasi?","o":["Avtomobilning bozordagi narxini bashorat qilish","Xatni spam yoki spam emas deb ajratish","Mijozlarni guruhlarga bo‘lish","Rasmda mushuk bor-yo‘qligini aniqlash"],"a":0,"e":"Javob — uzluksiz son. Qolganlari — klassifikatsiya yoki klasterlash."},
+   {"q":"scikit-learn’da modelni o‘qitish metodi qaysi?","o":["fit()","train()","learn()","predict()"],"a":0,"e":"fit(X, y) — o‘qitish, predict(X) — bashorat, score(X, y) — baholash."},
+   {"q":"Chuqur o‘qitishning 2010-yillardagi yutuqlariga qaysi omillar birlashmasi sabab bo‘ldi?","o":["Ko‘p ma’lumot, GPU quvvati va yaxshiroq algoritmlar","Faqat yangi dasturlash tillari","Ekspert tizimlarning ko‘payishi","Internet tezligining pasayishi"],"a":0,"e":"Uchala omil ham zarur edi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Sun’iy intellekt nima? Unga ML ga kirmaydigan misol keltiring.</summary><p>Inson aqlini talab qiladigan vazifalarni bajaruvchi tizimlarni yaratish fani. ML siz AI misoli: qoidalarga asoslangan ekspert tizim yoki qidiruv algoritmiga tayangan shaxmat dasturi (Deep Blue).</p></details>
+    <details class="qa"><summary>Mashinali o‘qitish an’anaviy dasturlashdan qanday farq qiladi?</summary><p>An’anaviy dasturda qoidani dasturchi yozadi (ma’lumot + qoida → javob). ML da qoida misollardan o‘rganiladi (ma’lumot + javob → model).</p></details>
+    <details class="qa"><summary>Chuqur o‘qitish oddiy ML dan nimasi bilan ajralib turadi?</summary><p>Ko‘p qatlamli neyron tarmoqlar belgilarni xom ma’lumotdan o‘zi ajratadi; ko‘p ma’lumot va GPU talab qiladi; rasm, ovoz, matn bilan ayniqsa kuchli.</p></details>
+    <details class="qa"><summary>T. Mitchell ta’rifini spam-filtr misolida tushuntiring.</summary><p>T — xabarni spam/spam emas deb ajratish; E — foydalanuvchilar belgilagan xabarlar; P — to‘g‘ri ajratilgan xabarlar ulushi. E ortgani sari P yaxshilansa, dastur o‘rganyapti.</p></details>
+    <details class="qa"><summary>Supervised, unsupervised va reinforcement learning ga bittadan misol keltiring.</summary><p>Supervised — kvartira narxini bashorat qilish; unsupervised — mijozlarni segmentlash; reinforcement — o‘yinni o‘ynab o‘rganadigan bot.</p></details>
+    <details class="qa"><summary>«AI qishi» nima va ular qachon bo‘lgan?</summary><p>AI ga qiziqish va moliyalashtirish keskin kamaygan davrlar: taxminan 1974–1980 va 1987–1993. Sabab — va’dalar imkoniyatdan oldinga o‘tib ketgani.</p></details>
+    <details class="qa"><summary>2012-yil chuqur o‘qitish tarixida nima uchun muhim?</summary><p>AlexNet ImageNet tanlovida katta farq bilan g‘olib bo‘ldi va GPU + katta ma’lumot + chuqur tarmoq birlashmasi samaradorligini isbotladi.</p></details>
+    <details class="qa"><summary>scikit-learn modellarining umumiy interfeysi qanday?</summary><p><code>fit(X, y)</code> — o‘qitish, <code>predict(X)</code> — bashorat, <code>score(X, y)</code> — baholash. Model almashtirilsa ham qolgan kod o‘zgarmaydi.</p></details>
+    <details class="qa"><summary>Qanday hollarda ML ishlatish shart emas yoki xavfli?</summary><p>Qoida aniq va o‘zgarmas bo‘lsa; ma’lumot juda kam bo‘lsa; qaror sababini aniq tushuntirish talab qilinsa; ma’lumot bir tomonlama (bias) bo‘lsa.</p></details>
+    <details class="qa"><summary>O‘zbekistonda ML qo‘llanishiga 3 ta misol keltiring.</summary><p>Banklarda kredit skoring va firibgarlikni aniqlash; marketpleyslarda tavsiyalar va talab bashorati; qishloq xo‘jaligida sun’iy yo‘ldosh suratlari bo‘yicha hosildorlik monitoringi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Sun’iy intellekt va mashinali o‘qitishning rivojlanish tarixi»</b> (4 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi tarixiy bosqich yoki voqea bo‘yicha 2–3 sahifalik referat tayyorlang: nima bo‘lgan, kimlar ishtirok etgan, qaysi muammo hal qilingan, keyingi rivojlanishga qanday ta’sir qilgan.</li>
+    <li>Referatga o‘zingiz chizgan vaqt chizig‘ini (kamida 6 ta sana bilan) qo‘shing.</li>
+    <li>Shu bosqich bilan bog‘liq bitta hozirgi zamon ML qo‘llanishini toping va unda T, E, P ni aniqlang.</li>
+    <li>Kamida 3 ta manbaga havola bering (fan adabiyotlari ro‘yxatidan kamida bittasi).</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["1943–1958: Makkallok–Pitts neyroni va Rozenblatt perseptroni — birinchi «o‘rganuvchi» mashinalar.","Alan Tyuring va «taqlid o‘yini»: Tyuring testining mazmuni va unga bildirilgan e’tirozlar.","1956-yilgi Dartmut seminari: ishtirokchilar, maqsadlar va natijalar.","Artur Samuelning shashka dasturi va «machine learning» atamasining paydo bo‘lishi.","Birinchi «AI qishi» (1974–1980): sabablari va saboqlari.","1980-yillardagi ekspert tizimlar va ikkinchi «AI qishi».","Backpropagation algoritmi (1986) va ko‘p qatlamli neyron tarmoqlarning qaytishi.","1990-yillar statistik ML davri: SVM, qaror daraxtlari va Random Forest.","IBM Deep Blue va Kasparov (1997): qidiruvga asoslangan AI va ML farqi.","ImageNet va AlexNet (2009–2012): chuqur o‘qitish inqilobi.","AlphaGo (2016): reinforcement learning va chuqur o‘qitish birlashmasi.","Transformer (2017) va katta til modellari: ChatGPT’gacha bo‘lgan yo‘l."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Tarixiy faktlar to‘g‘ri, sanalar va shaxslar aniq ko‘rsatilgan</td><td>2</td></tr>
+    <tr><td>Bosqichning keyingi rivojlanishga ta’siri tahlil qilingan</td><td>1</td></tr>
+    <tr><td>Vaqt chizig‘i va zamonaviy misol (T, E, P bilan)</td><td>1</td></tr>
+    <tr><td>Manbalar to‘g‘ri rasmiylashtirilgan, matn mustaqil yozilgan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Uch doira</b>DL ⊂ ML ⊂ AI: har bir chuqur o‘qitish — ML, har bir ML — AI.</div>
+    <div><b>ML g‘oyasi</b>Qoidani yozmaymiz — javobi ma’lum misollardan model o‘rganadi.</div>
+    <div><b>T, E, P</b>Har loyiha uchun: vazifa, tajriba (ma’lumot), sifat o‘lchovi.</div>
+    <div><b>Uch tur</b>Supervised (javob bor), unsupervised (javob yo‘q), reinforcement (mukofot).</div>
+    <div><b>Tarix</b>«Bahor» va «qish»lar almashinuvi; bugungi yutuq — ma’lumot + GPU + algoritmlar.</div>
+    <div><b>scikit-learn</b>fit → predict → score: barcha modellar uchun bitta qolip.</div>
+    <div><b>Qo‘llanish</b>Bank, savdo, transport, tibbiyot, qishloq xo‘jaligi, ta’lim, sanoat.</div>
+    <div><b>Cheklovlar</b>Kam yoki xolis bo‘lmagan ma’lumot, tushuntirish talabi — ML ni ehtiyotkorlik bilan qo‘llang.</div>
+  </div>
+</section>

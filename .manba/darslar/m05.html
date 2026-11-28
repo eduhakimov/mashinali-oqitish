@@ -1,0 +1,628 @@
+<!--meta
+{
+  "lead": "OLX’da kvartira e’loni ko‘rdingiz: 80 m², narxi 65 ming dollar. Qimmatmi yoki arzon? Bu savolga javob beradigan eng oddiy va eng mashhur model — <b>chiziqli regressiya</b>. Bu darsda nuqtalar orasidan «eng yaxshi chiziq»ni qo‘lda chizasiz, uning xatosini <b>loss function</b> bilan o‘lchaysiz va kompyuter shu chiziqni <b>gradient descent</b> yordamida qanday topishini qadamma-qadam kuzatasiz.",
+  "goals": [
+    "supervised learning va regressiya masalasini hayotiy misollar bilan tushuntira olasiz",
+    "bir va ko‘p o‘lchamli chiziqli regressiya modelini yozib, koeffitsientlarini izohlay olasiz",
+    "qoldiq (residual), MSE, MAE va RMSE loss funksiyalarini qo‘lda va kodda hisoblay olasiz",
+    "eng kichik kvadratlar usuli (analitik yechim) formulalarini qo‘llay olasiz",
+    "gradient descent algoritmini noldan yozib, learning rate ta’sirini (sekin yaqinlashish, tebranish, uzoqlashish) tushuntira olasiz",
+    "scikit-learn’ning LinearRegression va SGDRegressor modellari bilan ishlay olasiz"
+  ],
+  "z": "Eng yaxshi chiziqni top",
+  "pyto": "Bugungi asosiy formula bitta: <b>yangi = eski − learning_rate × gradient</b>. Shuni tushunsangiz, neyron tarmoqlar qanday o‘qitilishini ham tushunasiz — ular ham aynan shu qoida bilan o‘rganadi."
+}
+-->
+<div class="hook"><b class="q">Kompyuter qanday qilib «o‘rganadi»?</b><p>Tumanli tog‘da adashib qoldingiz va pastga — vodiyga tushishingiz kerak. Hech narsa ko‘rinmaydi, faqat oyog‘ingiz ostidagi qiyalikni sezasiz. Eng aqlli yo‘l: <b>har qadamda eng tik pastga qarab kichik qadam tashlash</b>. Mashinali o‘qitishdagi «o‘rganish» aynan shu: model o‘z xatosini o‘lchaydi va xato kamayadigan tomonga parametrlarini ozgina siljitadi. Bu usul — <b>gradient descent</b> — ChatGPT’dan tortib Uzum tavsiya tizimigacha deyarli barcha modellarning yuragi. Bugun uni eng sodda model — chiziqli regressiyada ko‘ramiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Supervised learning","d":"O‘qituvchili o‘rganish: modelga belgilar (X) bilan birga to‘g‘ri javoblar (y) beriladi, u X → y bog‘lanishini o‘rganadi."},
+   {"t":"Regressiya","d":"Natija uzluksiz son bo‘lgan masala: narx, harorat, yetkazish vaqti, ballar."},
+   {"t":"Chiziqli regressiya","d":"Model: ŷ = w₁x₁ + w₂x₂ + … + b. Natija belgilarning og‘irlikli yig‘indisi."},
+   {"t":"Og‘irlik (weight, w)","d":"Belgi 1 birlikka oshganda bashorat qanchaga o‘zgarishini ko‘rsatuvchi koeffitsient."},
+   {"t":"Ozod had (bias, b)","d":"Intercept: barcha belgilar 0 bo‘lganda bashorat qiymati; chiziqning Oy o‘qini kesish nuqtasi."},
+   {"t":"Qoldiq (residual)","d":"Haqiqiy va bashorat qilingan qiymat farqi: e = y − ŷ."},
+   {"t":"Loss function","d":"Xato funksiyasi: modelning qanchalik yomon ekanini bitta son bilan o‘lchaydi (MSE, MAE)."},
+   {"t":"MSE","d":"Mean Squared Error: qoldiqlar kvadratlarining o‘rtachasi. Katta xatolarni qattiq jazolaydi."},
+   {"t":"Gradient","d":"Funksiyaning eng tez o‘sish yo‘nalishini ko‘rsatuvchi xususiy hosilalar vektori. Kamaytirish uchun teskari tomonga yuramiz."},
+   {"t":"Learning rate (α)","d":"O‘rganish tezligi: gradient descent’dagi qadam kattaligi. Juda kichik — sekin, juda katta — uzoqlashadi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Chiziqli regressiya" data-sub="5.1-mavzu">
+  <h2>Chiziqli regression modeli, loss function va gradient descent</h2>
+  <p class="lead-p">2-ma’ruzada mashinali o‘qitish masalalarini turlarga ajratgan edik. Bugundan boshlab <b>supervised learning</b> algoritmlarini birma-bir o‘rganamiz. Birinchisi — chiziqli regressiya: u eng sodda, eng tushunarli va hali ham sanoatda eng ko‘p ishlatiladigan modellardan biri.</p>
+
+  <h3>:ik-maqsad: Supervised learning va regressiya masalasi</h3>
+  <p><b>Supervised learning</b> (o‘qituvchili o‘rganish) — modelga «savol» (belgilar <code>X</code>) bilan birga «to‘g‘ri javob» (target <code>y</code>) ham beriladi. Model ko‘p misollarni ko‘rib, <code>X → y</code> bog‘lanishini topadi va keyin javobi noma’lum yangi obyektlar uchun bashorat qiladi. Javob <b>son</b> bo‘lsa — <b>regressiya</b>, <b>toifa</b> bo‘lsa — klassifikatsiya (6-ma’ruza).</p>
+  <div class="table-wrap"><div class="cap">5.1-jadval. Hayotdagi regressiya masalalari</div>
+  <table><thead><tr><th>Masala</th><th>Belgilar (X)</th><th>Target (y)</th></tr></thead><tbody>
+    <tr><td>Kvartira narxi (OLX, Uybor)</td><td>maydon, xonalar, tuman, qavat, bino yoshi</td><td>narx, ming $</td></tr>
+    <tr><td>Yetkazib berish vaqti (Uzum, Express24)</td><td>masofa, soat, tirbandlik, buyurtma hajmi</td><td>daqiqa</td></tr>
+    <tr><td>Elektr iste’moli</td><td>harorat, soat, hafta kuni</td><td>kVt·soat</td></tr>
+    <tr><td>Talabaning yakuniy bali</td><td>davomat, oraliq nazorat, mustaqil ishlar</td><td>ball (0–100)</td></tr>
+    <tr><td>Paxta hosildorligi</td><td>sug‘orish, o‘g‘it, harorat</td><td>sentner / gektar</td></tr>
+  </tbody></table></div>
+
+  <h3>:ik-grafik: Model: to‘g‘ri chiziq tenglamasi</h3>
+  <p>Bitta belgi bo‘lsa, model maktabdan tanish to‘g‘ri chiziq: <b>ŷ = w·x + b</b>. Bu yerda <code>x</code> — belgi (masalan, maydon), <code>ŷ</code> («y-qalpoqcha») — bashorat, <code>w</code> — chiziqning <b>qiyaligi</b> (og‘irlik), <code>b</code> — <b>ozod had</b>. Belgilar ko‘p bo‘lsa, har biri o‘z og‘irligini oladi:</p>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Chiziqli regressiya</strong> — target qiymatni belgilarning chiziqli kombinatsiyasi sifatida bashorat qiluvchi model: <code>ŷ = w₁x₁ + w₂x₂ + … + wₙxₙ + b</code>, vektor ko‘rinishida <code>ŷ = w·x + b</code> yoki barcha obyektlar uchun matritsa ko‘rinishida <code>ŷ = Xw + b</code>. O‘qitish — <code>w</code> va <code>b</code> ning shunday qiymatlarini topishki, bashoratlar haqiqiy qiymatlarga iloji boricha yaqin bo‘lsin.</p></div>
+  <figure class="fig">
+    <svg viewBox="0 0 700 260" role="img" aria-label="Chiziqli regressiya va qoldiqlar">
+      <g font-family="Inter, sans-serif" font-size="12">
+        <line x1="60" y1="220" x2="660" y2="220" stroke="#8580B0"/><line x1="60" y1="220" x2="60" y2="20" stroke="#8580B0"/>
+        <text x="640" y="240" fill="#BDB6E2">x (maydon)</text><text x="12" y="30" fill="#BDB6E2">y (narx)</text>
+        <line x1="60" y1="200" x2="650" y2="45" stroke="#E879F9" stroke-width="3"/>
+        <g stroke="#FBBF24" stroke-dasharray="4 3" stroke-width="1.6">
+          <line x1="140" y1="150" x2="140" y2="179"/><line x1="230" y1="175" x2="230" y2="155"/><line x1="320" y1="105" x2="320" y2="132"/>
+          <line x1="410" y1="130" x2="410" y2="108"/><line x1="500" y1="62" x2="500" y2="85"/><line x1="590" y1="78" x2="590" y2="61"/>
+        </g>
+        <g fill="#38BDF8"><circle cx="140" cy="150" r="6"/><circle cx="230" cy="175" r="6"/><circle cx="320" cy="105" r="6"/><circle cx="410" cy="130" r="6"/><circle cx="500" cy="62" r="6"/><circle cx="590" cy="78" r="6"/></g>
+        <text x="330" y="96" fill="#FBBF24">e = y − ŷ (qoldiq)</text>
+        <text x="470" y="140" fill="#E879F9">ŷ = w·x + b</text>
+        <path d="M200 184 h70 v-18" fill="none" stroke="#34D399" stroke-width="1.5"/><text x="205" y="200" fill="#34D399">+1 m²</text><text x="276" y="178" fill="#34D399">+w</text>
+        <text x="66" y="196" fill="#BDB6E2">b</text>
+      </g>
+    </svg>
+    <figcaption><b>5.1-rasm.</b> Nuqtalar — haqiqiy kvartiralar, pushti chiziq — model, sariq kesmalar — qoldiqlar. <code>w</code> — maydon 1 m² ga oshganda narx qanchaga oshishi.</figcaption>
+  </figure>
+  <p><b>Koeffitsientlarni o‘qish</b> — chiziqli regressiyaning eng katta afzalligi. Agar model <code>narx = 0.80·maydon + 0.9</code> desa, bu «har qo‘shimcha 1 m² narxni o‘rtacha 800 dollarga oshiradi» degani. Bank, davlat statistikasi va tibbiyotda aynan shu tushunarlilik uchun chiziqli modellar qadrlanadi.</p>
+
+  <h3>:ik-tarozi: Loss function: xatoni bitta son bilan o‘lchash</h3>
+  <p>«Eng yaxshi chiziq» degani nima? Har bir nuqta uchun <b>qoldiq</b> <code>eᵢ = yᵢ − ŷᵢ</code> ni hisoblaymiz. Qoldiqlarni oddiy qo‘shib bo‘lmaydi — musbat va manfiylari bir-birini yo‘qotadi. Shuning uchun ularning <b>kvadratini</b> yoki <b>modulini</b> o‘rtachalaymiz:</p>
+  <div class="table-wrap"><div class="cap">5.2-jadval. Regressiyaning asosiy loss funksiyalari</div>
+  <table><thead><tr><th>Nomi</th><th>Formula</th><th>Xususiyati</th></tr></thead><tbody>
+    <tr><td><b>MSE</b> (Mean Squared Error)</td><td><code>(1/n) Σ (yᵢ − ŷᵢ)²</code></td><td>Silliq, hosilasi oson — gradient descent uchun qulay. Katta xatolarni kuchli jazolaydi (outlierlarga sezgir).</td></tr>
+    <tr><td><b>RMSE</b></td><td><code>√MSE</code></td><td>Target bilan bir xil birlikda (ming $) — odamga tushunarli.</td></tr>
+    <tr><td><b>MAE</b> (Mean Absolute Error)</td><td><code>(1/n) Σ |yᵢ − ŷᵢ|</code></td><td>«O‘rtacha necha birlikka adashadi». Outlierlarga chidamliroq.</td></tr>
+    <tr><td><b>R²</b> (determinatsiya koeffitsienti)</td><td><code>1 − Σ(y − ŷ)² / Σ(y − ȳ)²</code></td><td>Loss emas, sifat ko‘rsatkichi: 1 — mukammal, 0 — o‘rtachani aytish darajasida.</td></tr>
+  </tbody></table></div>
+  <div class="callout info"><span class="ct">:ik-info: Nega aynan kvadrat?</span><p>Kvadrat uchta afzallik beradi: (1) ishorani yo‘qotadi; (2) 10 birlik xato 1 birlikdagidan 100 marta «qimmat» — model katta xatolardan qochadi; (3) funksiya silliq va qavariq (bitta minimumli «kosa»), shuning uchun minimumni formula bilan ham, gradient descent bilan ham ishonchli topish mumkin. Bu usul <b>eng kichik kvadratlar usuli</b> (least squares) deyiladi — uni XIX asr boshida Lejandr va Gauss ishlab chiqqan.</p></div>
+
+  <h4>Laboratoriya: chiziqni qo‘lda chizing</h4>
+  <p>Quyida Toshkentdagi 12 ta kvartira (maydon va narx). Chiziqning ikki uchidagi doirachalarni sichqoncha yoki barmoq bilan suring. Sariq kesmalar — qoldiqlar, «Kvadratlar» rejimida esa har bir xatoning kvadrati yuz sifatida ko‘rinadi: MSE — shu kvadratlar yuzalarining o‘rtachasi. Iloji boricha kichik MSE ga erishing, keyin <b>eng kichik kvadratlar javobi</b> bilan solishtiring.</p>
+  <div class="card" id="m05-chiziq">
+    <style>
+      #m05-chiziq canvas{width:100%;max-width:720px;display:block;margin:0 auto;background:var(--surface-2);border-radius:14px;touch-action:none;cursor:grab}
+      #m05-chiziq .m05-st{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;text-align:center}
+      @media (max-width:640px){#m05-chiziq .m05-st{grid-template-columns:repeat(2,1fr)}}
+      #m05-chiziq .m05-st div{background:var(--surface-2);border-radius:12px;padding:8px;font-size:.85rem}
+      #m05-chiziq .m05-st b{display:block;font:700 1.15rem var(--f-mono);color:var(--accent)}
+      #m05-chiziq .m05-msg{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--surface-2);font-size:.93rem}
+    </style>
+    <h4 style="margin-top:0">:ik-qalam: «Eng yaxshi chiziq» o‘yini</h4>
+    <canvas width="720" height="380" aria-label="nuqtalar va chiziq"></canvas>
+    <div class="m05-st"><div>Qiyalik w<b class="m05-w">—</b></div><div>Ozod had b<b class="m05-b">—</b></div><div>Sizning MSE<b class="m05-mse">—</b></div><div>Eng kichik MSE<b class="m05-best">?</b></div></div>
+    <div class="row" style="margin-top:10px"><button class="btn sm m05-sq" type="button">:ik-kubik: Kvadratlar</button> <button class="btn sm primary m05-ols" type="button">:ik-kalit: Eng kichik kvadratlar javobi</button> <button class="btn sm m05-rst" type="button">:ik-takror: Boshidan</button></div>
+    <div class="m05-msg">Doirachalarni suring: chiziq nuqtalar «bulutining» o‘rtasidan o‘tsin.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m05-chiziq'); if(!w) return;
+    var P=[[116,92.5],[101,72.5],[77,77.6],[75,53.7],[76,64.3],[120,79.3],[107,97.9],[38,20.1],[105,91.2],[77,59.4],[97,80.1],[40,33.8]];
+    var cv=w.querySelector('canvas'), cx=cv.getContext('2d'), W=cv.width, H=cv.height, L=50, R=20, T=20, B=40;
+    var X0=30, X1=130, Y0=0, Y1=110, xa=35, xb=125, ya, yb, sq=false, ols=null, drag=null;
+    function css(v,d){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim()||d; }
+    function px(x){ return L+(x-X0)/(X1-X0)*(W-L-R); } function py(y){ return H-B-(y-Y0)/(Y1-Y0)*(H-T-B); }
+    function iy(p){ return Y0+(H-B-p)/(H-T-B)*(Y1-Y0); }
+    function mse(wv,bv){ var s=0; P.forEach(function(p){ var e=p[1]-(wv*p[0]+bv); s+=e*e; }); return s/P.length; }
+    (function(){ var n=P.length,mx=0,my=0; P.forEach(function(p){mx+=p[0];my+=p[1];}); mx/=n; my/=n; var a=0,c=0; P.forEach(function(p){ a+=(p[0]-mx)*(p[1]-my); c+=(p[0]-mx)*(p[0]-mx); }); var wv=a/c; ols={w:wv,b:my-wv*mx}; ols.m=mse(ols.w,ols.b); })();
+    function reset(){ ya=70; yb=50; draw(); }
+    function par(){ var wv=(yb-ya)/(xb-xa); return {w:wv,b:ya-wv*xa}; }
+    function draw(){
+      var acc=css('--accent','#E879F9'), ac2=css('--accent-2','#38BDF8'), mu=css('--muted','#8580B0'), wr=css('--warn','#FBBF24'), ok=css('--ok','#34D399'), tx=css('--text-2','#BDB6E2');
+      cx.clearRect(0,0,W,H); cx.strokeStyle=mu; cx.lineWidth=1; cx.font='12px Inter, sans-serif'; cx.fillStyle=tx;
+      for(var gx=40; gx<=130; gx+=10){ cx.globalAlpha=.25; cx.beginPath(); cx.moveTo(px(gx),T); cx.lineTo(px(gx),H-B); cx.stroke(); cx.globalAlpha=1; cx.fillText(gx,px(gx)-8,H-B+16); }
+      for(var gy=0; gy<=110; gy+=20){ cx.globalAlpha=.25; cx.beginPath(); cx.moveTo(L,py(gy)); cx.lineTo(W-R,py(gy)); cx.stroke(); cx.globalAlpha=1; cx.fillText(gy,L-28,py(gy)+4); }
+      cx.fillText('maydon, m²',W-R-80,H-6); cx.fillText('narx, ming $',L+4,T+10);
+      var q=par();
+      P.forEach(function(p){ var yh=q.w*p[0]+q.b, x=px(p[0]), y1=py(p[1]), y2=py(yh);
+        if(sq){ var s=Math.abs(y2-y1); cx.fillStyle=wr; cx.globalAlpha=.18; cx.fillRect(x,Math.min(y1,y2),s,s); cx.globalAlpha=1; }
+        cx.strokeStyle=wr; cx.setLineDash([4,3]); cx.beginPath(); cx.moveTo(x,y1); cx.lineTo(x,y2); cx.stroke(); cx.setLineDash([]); });
+      if(ols && w.dataset.show){ cx.strokeStyle=ok; cx.lineWidth=2; cx.setLineDash([8,6]); cx.beginPath(); cx.moveTo(px(X0),py(ols.w*X0+ols.b)); cx.lineTo(px(X1),py(ols.w*X1+ols.b)); cx.stroke(); cx.setLineDash([]); }
+      cx.strokeStyle=acc; cx.lineWidth=3; cx.beginPath(); cx.moveTo(px(X0),py(q.w*X0+q.b)); cx.lineTo(px(X1),py(q.w*X1+q.b)); cx.stroke();
+      P.forEach(function(p){ cx.fillStyle=ac2; cx.beginPath(); cx.arc(px(p[0]),py(p[1]),6,0,7); cx.fill(); });
+      [[xa,ya],[xb,yb]].forEach(function(h){ cx.fillStyle=acc; cx.strokeStyle='#fff'; cx.lineWidth=2; cx.beginPath(); cx.arc(px(h[0]),py(h[1]),10,0,7); cx.fill(); cx.stroke(); });
+      var m=mse(q.w,q.b);
+      w.querySelector('.m05-w').textContent=q.w.toFixed(3); w.querySelector('.m05-b').textContent=q.b.toFixed(2); w.querySelector('.m05-mse').textContent=m.toFixed(1);
+      var msg=w.querySelector('.m05-msg'), r=m/ols.m;
+      if(w.dataset.show){ w.querySelector('.m05-best').textContent=ols.m.toFixed(1); msg.innerHTML=(r<1.05?':ik-kubok: Zo‘r! Sizning chizig‘ingiz optimalga juda yaqin. ':'Yashil punktir — eng kichik kvadratlar chizig‘i: ')+'w* = '+ols.w.toFixed(3)+', b* = '+ols.b.toFixed(2)+'. Har qanday boshqa chiziqning MSE si bundan katta — buni o‘zingiz tekshirib ko‘ring.'; }
+      else msg.innerHTML = r<1.1 ? ':ik-ok: Juda yaxshi! MSE optimalga 10% dan kamroq farq qiladi. Endi javobni ochib solishtiring.' : r<1.5 ? 'Yaqinlashyapsiz. Kvadratlarni yoqing: eng katta kvadratlar qayerda?' : 'Doirachalarni suring: chiziq nuqtalar «bulutining» o‘rtasidan o‘tsin.';
+    }
+    function pos(e){ var r=cv.getBoundingClientRect(); return {x:(e.clientX-r.left)*W/r.width, y:(e.clientY-r.top)*H/r.height}; }
+    cv.addEventListener('pointerdown',function(e){ var p=pos(e); var da=Math.hypot(p.x-px(xa),p.y-py(ya)), db=Math.hypot(p.x-px(xb),p.y-py(yb)); drag = da<db ? 'a':'b'; if(Math.min(da,db)>60) drag=(p.x<W/2?'a':'b'); cv.setPointerCapture(e.pointerId); move(e); });
+    function move(e){ if(!drag) return; var y=Math.max(Y0-20,Math.min(Y1+20,iy(pos(e).y))); if(drag==='a') ya=y; else yb=y; draw(); }
+    cv.addEventListener('pointermove',move); cv.addEventListener('pointerup',function(){ drag=null; }); cv.addEventListener('pointercancel',function(){ drag=null; });
+    w.querySelector('.m05-sq').addEventListener('click',function(){ sq=!sq; draw(); });
+    w.querySelector('.m05-ols').addEventListener('click',function(){ w.dataset.show='1'; draw(); });
+    w.querySelector('.m05-rst').addEventListener('click',function(){ delete w.dataset.show; w.querySelector('.m05-best').textContent='?'; reset(); });
+    reset();
+  })();
+  </script>
+
+  <h3>:ik-kalkulyator: Analitik yechim: eng kichik kvadratlar formulasi</h3>
+  <p>Chiziqli regressiyada MSE ning minimumini <b>aniq formula</b> bilan topish mumkin. MSE ni <code>w</code> va <code>b</code> bo‘yicha differensiallab, hosilalarni nolga tenglasak, bir o‘lchamli holat uchun:</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Bitta belgi</h4><p style="margin:0"><code>w = Σ(xᵢ − x̄)(yᵢ − ȳ) / Σ(xᵢ − x̄)²</code><br><code>b = ȳ − w·x̄</code><br>Bu yerda <code>x̄</code>, <code>ȳ</code> — o‘rtacha qiymatlar. Eng yaxshi chiziq har doim <b>(x̄, ȳ)</b> nuqtadan o‘tadi.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Ko‘p belgi: normal tenglama</h4><p style="margin:0"><code>w = (XᵀX)⁻¹ Xᵀ y</code><br>X ga birlar ustuni qo‘shilsa, b ham shu vektor ichida topiladi. <code>LinearRegression</code> ichida aynan shu masala (barqaror usul bilan) yechiladi.</p></div>
+  </div>
+  <div class="w-py" data-title="Eng kichik kvadratlar: formula va numpy" data-desc="30 ta kvartira. Formula natijasini np.polyfit bilan solishtiring — ikkalasi bir xil chiqishi kerak.">
+  <script type="text/plain" class="kod">
+import numpy as np
+
+maydon = np.array([116,101,77,75,76,120,107,38,105,77,97,106,115,98,93,40,69,85,83,69,36,91,117,51,118,67,83,62,113,91])
+narx = np.array([92.5,72.5,77.6,53.7,64.3,79.3,97.9,20.1,91.2,59.4,80.1,72.6,97.7,75.9,90.5,33.8,60.2,64.4,85.0,50.4,38.2,64.9,98.5,38.1,103.8,60.7,74.6,44.7,95.5,61.7])
+
+xm, ym = maydon.mean(), narx.mean()
+w = np.sum((maydon - xm) * (narx - ym)) / np.sum((maydon - xm) ** 2)
+b = ym - w * xm
+print(f"Formula:  w = {w:.4f}, b = {b:.4f}")
+print("polyfit: ", np.round(np.polyfit(maydon, narx, 1), 4))
+
+mse = np.mean((narx - (w * maydon + b)) ** 2)
+print(f"MSE = {mse:.2f}, RMSE = {np.sqrt(mse):.2f} ming $")
+print(f"80 m² kvartira bashorati: {w * 80 + b:.1f} ming $")
+  </script></div>
+  <div class="w-py" data-title="Normal tenglama: uchta belgi" data-desc="X ga birlar ustuni qo‘shamiz — shunda b ham w vektorining birinchi elementi bo‘lib chiqadi. np.linalg.solve teskari matritsani to‘g‘ridan-to‘g‘ri hisoblashdan barqarorroq.">
+  <script type="text/plain" class="kod">
+import numpy as np
+
+# maydon, xonalar, bino yoshi
+X = np.array([[116,4,21],[101,3,31],[77,3,5],[75,3,9],[76,3,18],[120,4,35],[107,3,5],[38,1,17],[105,4,10],[77,2,25]])
+y = np.array([92.5,72.5,77.6,53.7,64.3,79.3,97.9,20.1,91.2,59.4])
+
+Xb = np.hstack([np.ones((len(X), 1)), X])     # birlar ustuni -> b
+w = np.linalg.solve(Xb.T @ Xb, Xb.T @ y)       # (X^T X) w = X^T y
+print("b =", round(w[0], 3))
+for nom, k in zip(["maydon", "xonalar", "yosh"], w[1:]):
+    print(f"w[{nom}] = {k:.3f}")
+print("Bashorat (90 m², 3 xona, 10 yil):", round(w @ [1, 90, 3, 10], 1))
+  </script></div>
+  <div class="callout warn"><span class="ct">:ik-ogoh: Formula bor ekan, gradient descent nimaga kerak?</span><p>Normal tenglama <code>XᵀX</code> matritsani yechishni talab qiladi: belgilar soni <code>n</code> bo‘lsa, bu taxminan <code>n³</code> amal. 100 ta belgi — arzimas, lekin 100 000 ta belgi (matn, rasm) yoki millionlab qatorlar xotiraga sig‘magan holatda formula amalda ishlamaydi. Bundan tashqari, logistik regressiya va neyron tarmoqlar uchun umuman yopiq formula yo‘q. Gradient descent esa har qanday silliq loss funksiyada ishlaydi.</p></div>
+
+  <h3>:ik-strelka: Gradient descent: qadamma-qadam pastga</h3>
+  <p>Gradient descent g‘oyasi «tumanli tog‘» misolidagidek: joriy nuqtada loss qaysi tomonga eng tez <b>o‘sishini</b> (gradient) hisoblaymiz va <b>teskari</b> tomonga kichik qadam tashlaymiz. MSE uchun xususiy hosilalar:</p>
+  <div class="callout def"><span class="ct">Gradient descent qoidasi</span><p><code>∂J/∂w = (2/n) Σ (ŷᵢ − yᵢ)·xᵢ</code>  ,  <code>∂J/∂b = (2/n) Σ (ŷᵢ − yᵢ)</code><br><code>w ← w − α·∂J/∂w</code>  ,  <code>b ← b − α·∂J/∂b</code><br>Bu yerda <code>α</code> (alfa) — <b>learning rate</b>. Bitta to‘liq o‘tish (barcha namunalar bo‘yicha bitta yangilanish) — <b>epoxa</b> (epoch).</p></div>
+  <ol class="steps">
+    <li><div class="st-title">Boshlang‘ich nuqta</div><p>w va b ni tasodifiy yoki 0 qilib olamiz.</p></li>
+    <li><div class="st-title">Bashorat va xato</div><p>Barcha namunalar uchun <code>ŷ = w·x + b</code> va qoldiqlar <code>ŷ − y</code>.</p></li>
+    <li><div class="st-title">Gradient</div><p>Formulalar bo‘yicha <code>∂J/∂w</code> va <code>∂J/∂b</code>. Ishora «qaysi tomonga yurmaslik kerak»ni aytadi.</p></li>
+    <li><div class="st-title">Yangilash</div><p>Parametrlarni gradientga teskari tomonga α marta siljitamiz.</p></li>
+    <li><div class="st-title">To‘xtash</div><p>Epoxalar soni tugaganda yoki loss deyarli o‘zgarmay qolganda to‘xtaymiz.</p></li>
+  </ol>
+
+  <h4>Laboratoriya: gradient descent animatori</h4>
+  <p>Chap oynada — loss «xaritasi»: har bir nuqta bitta (w, b) juftligi, rang — uning MSE si (to‘q — kichik). Oq chiziq — gradient descent bosib o‘tgan yo‘l. O‘ngda — shu paytdagi chiziq. Pastda — epoxalar bo‘yicha loss egri chizig‘i. <b>Tajribalar:</b> (1) α = 0.1 da yo‘l qanday? (2) α = 0.5 bilan solishtiring; (3) α = 0.6 qiling — nima bo‘ladi? (4) «x ni standartlash» ni yoqing va yana α = 0.5 ni sinang.</p>
+  <div class="card" id="m05-gd">
+    <style>
+      #m05-gd .m05-cv{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+      @media (max-width:640px){#m05-gd .m05-cv{grid-template-columns:1fr}}
+      #m05-gd canvas{width:100%;display:block;background:var(--surface-2);border-radius:12px}
+      #m05-gd .m05-ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+      #m05-gd select{background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:8px;padding:5px 8px;font:600 .95rem var(--f-mono)}
+      #m05-gd .m05-info{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px;text-align:center}
+      @media (max-width:640px){#m05-gd .m05-info{grid-template-columns:repeat(3,1fr)}}
+      #m05-gd .m05-info div{background:var(--surface-2);border-radius:10px;padding:6px;font-size:.8rem}
+      #m05-gd .m05-info b{display:block;font:700 1rem var(--f-mono);color:var(--accent)}
+      #m05-gd .m05-msg{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--surface-2);font-size:.93rem}
+    </style>
+    <h4 style="margin-top:0">:ik-raketa: Gradient descent animatori</h4>
+    <div class="m05-cv"><canvas class="m05-map" width="380" height="300" aria-label="loss xaritasi"></canvas><canvas class="m05-fit" width="380" height="300" aria-label="joriy chiziq"></canvas></div>
+    <canvas class="m05-loss" width="770" height="120" style="margin-top:10px" aria-label="loss egri chizig‘i"></canvas>
+    <div class="m05-ctl">
+      <label>Learning rate α: <select class="m05-lr"><option>0.01</option><option>0.05</option><option selected>0.1</option><option>0.3</option><option>0.5</option><option>0.55</option><option>0.6</option><option>1.0</option><option>1.05</option></select></label>
+      <label><input type="checkbox" class="m05-std"> x ni standartlash</label>
+      <button class="btn sm m05-step" type="button">1 qadam</button>
+      <button class="btn sm primary m05-play" type="button">▶ Ishga tushirish</button>
+      <button class="btn sm m05-rs" type="button">:ik-takror: Boshidan</button>
+    </div>
+    <div class="m05-info"><div>Epoxa<b class="m05-ep">0</b></div><div>w<b class="m05-wv">0</b></div><div>b<b class="m05-bv">0</b></div><div>MSE<b class="m05-mv">—</b></div><div>|gradient|<b class="m05-gv">—</b></div></div>
+    <div class="m05-msg">α ni tanlang va «Ishga tushirish» tugmasini bosing.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m05-gd'); if(!w) return;
+    var XR=[116,101,77,75,76,120,107,38,105,77,97,40], Y=[92.5,72.5,77.6,53.7,64.3,79.3,97.9,20.1,91.2,59.4,80.1,33.8], n=Y.length;
+    var mapC=w.querySelector('.m05-map'), fitC=w.querySelector('.m05-fit'), lossC=w.querySelector('.m05-loss');
+    var X, opt, dom, img=null, st, timer=null;
+    function css(v,d){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim()||d; }
+    function hex(c){ c=c.replace('#',''); if(c.length===3) c=c.split('').map(function(z){return z+z;}).join(''); return [parseInt(c.substr(0,2),16),parseInt(c.substr(2,2),16),parseInt(c.substr(4,2),16)]; }
+    function J(a,b){ var s=0; for(var i=0;i<n;i++){ var e=a*X[i]+b-Y[i]; s+=e*e; } return s/n; }
+    function setup(){
+      var std=w.querySelector('.m05-std').checked, mx=0, sd=0, i;
+      XR.forEach(function(v){mx+=v;}); mx/=n; XR.forEach(function(v){sd+=(v-mx)*(v-mx);}); sd=Math.sqrt(sd/n);
+      X=XR.map(function(v){ return std?(v-mx)/sd:v/100; });
+      var xm=0,ym=0; for(i=0;i<n;i++){xm+=X[i];ym+=Y[i];} xm/=n; ym/=n; var a=0,c=0; for(i=0;i<n;i++){a+=(X[i]-xm)*(Y[i]-ym);c+=(X[i]-xm)*(X[i]-xm);} opt={w:a/c}; opt.b=ym-opt.w*xm; opt.J=J(opt.w,opt.b);
+      var s=Math.max(Math.abs(opt.w),Math.abs(opt.b))*0.75+15;
+      dom={w0:opt.w/2-s, w1:opt.w/2+s, b0:opt.b/2-s, b1:opt.b/2+s};
+      var Wd=mapC.width, Hd=mapC.height, ctx=mapC.getContext('2d'); img=ctx.createImageData(Wd,Hd);
+      var c0=hex(css('--accent','#E879F9')), c1=hex(css('--bg','#13112E')), lmin=Math.log(opt.J+1e-9), lmax=Math.log(J(dom.w1,dom.b0)+J(dom.w0,dom.b1)+1);
+      for(var py=0;py<Hd;py++) for(var px=0;px<Wd;px++){
+        var wv=dom.w0+(dom.w1-dom.w0)*px/Wd, bv=dom.b1-(dom.b1-dom.b0)*py/Hd, t=(Math.log(J(wv,bv)+1e-9)-lmin)/(lmax-lmin); t=Math.max(0,Math.min(1,t));
+        var band=(Math.floor(t*14)%2)?0.92:1, k=4*(py*Wd+px);
+        img.data[k]=(c1[0]+(c0[0]-c1[0])*t)*band; img.data[k+1]=(c1[1]+(c0[1]-c1[1])*t)*band; img.data[k+2]=(c1[2]+(c0[2]-c1[2])*t)*band; img.data[k+3]=255; }
+      reset();
+    }
+    function reset(){ stop(); st={w:0,b:0,ep:0,path:[[0,0]],loss:[J(0,0)],div:false}; draw(); }
+    function step(){
+      if(st.div) return; var lr=parseFloat(w.querySelector('.m05-lr').value), gw=0, gb=0;
+      for(var i=0;i<n;i++){ var e=st.w*X[i]+st.b-Y[i]; gw+=e*X[i]; gb+=e; } gw*=2/n; gb*=2/n;
+      st.w-=lr*gw; st.b-=lr*gb; st.ep++; st.g=Math.hypot(gw,gb); st.path.push([st.w,st.b]); var j=J(st.w,st.b); st.loss.push(j);
+      if(st.reached==null && j<opt.J*1.001) st.reached=st.ep;
+      if(!isFinite(j)||j>1e8||j>50*st.loss[0]){ st.div=true; stop(); }
+      draw();
+    }
+    function stop(){ if(timer){ clearInterval(timer); timer=null; } w.querySelector('.m05-play').textContent='▶ Ishga tushirish'; }
+    function draw(){
+      var ctx=mapC.getContext('2d'), Wd=mapC.width, Hd=mapC.height;
+      ctx.putImageData(img,0,0);
+      function mx(v){ return (v-dom.w0)/(dom.w1-dom.w0)*Wd; } function my(v){ return (dom.b1-v)/(dom.b1-dom.b0)*Hd; }
+      ctx.strokeStyle='#ffffff'; ctx.lineWidth=2; ctx.beginPath(); st.path.forEach(function(p,i){ var x=mx(p[0]), y=my(p[1]); x=Math.max(-50,Math.min(Wd+50,x)); y=Math.max(-50,Math.min(Hd+50,y)); if(i) ctx.lineTo(x,y); else ctx.moveTo(x,y); }); ctx.stroke();
+      ctx.fillStyle=css('--ok','#34D399'); ctx.beginPath(); ctx.arc(mx(opt.w),my(opt.b),6,0,7); ctx.fill();
+      var cur=st.path[st.path.length-1]; ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(Math.max(4,Math.min(Wd-4,mx(cur[0]))),Math.max(4,Math.min(Hd-4,my(cur[1]))),5,0,7); ctx.fill();
+      ctx.fillStyle='rgba(255,255,255,.85)'; ctx.font='12px Inter, sans-serif'; ctx.fillText('w →',Wd-34,Hd-8); ctx.fillText('↑ b',6,14); ctx.fillText('minimum',mx(opt.w)+8,my(opt.b)-8);
+      var f=fitC.getContext('2d'), FW=fitC.width, FH=fitC.height; f.clearRect(0,0,FW,FH);
+      var x0=Math.min.apply(null,X), x1=Math.max.apply(null,X), pad=(x1-x0)*.1; x0-=pad; x1+=pad;
+      function fx(v){ return 30+(v-x0)/(x1-x0)*(FW-40); } function fy(v){ return FH-25-(v/110)*(FH-40); }
+      f.strokeStyle=css('--muted','#8580B0'); f.beginPath(); f.moveTo(30,FH-25); f.lineTo(FW-10,FH-25); f.moveTo(30,FH-25); f.lineTo(30,10); f.stroke();
+      f.fillStyle=css('--text-2','#BDB6E2'); f.font='12px Inter, sans-serif'; f.fillText(w.querySelector('.m05-std').checked?'x (standartlangan maydon)':'x = maydon / 100',FW-170,FH-6); f.fillText('narx',34,18);
+      for(var i=0;i<n;i++){ f.fillStyle=css('--accent-2','#38BDF8'); f.beginPath(); f.arc(fx(X[i]),fy(Y[i]),5,0,7); f.fill(); }
+      f.save(); f.beginPath(); f.rect(30,0,FW-30,FH-25); f.clip(); f.strokeStyle=css('--accent','#E879F9'); f.lineWidth=3; f.beginPath(); f.moveTo(fx(x0),fy(cur[0]*x0+cur[1])); f.lineTo(fx(x1),fy(cur[0]*x1+cur[1])); f.stroke(); f.restore();
+      var l=lossC.getContext('2d'), LW=lossC.width, LH=lossC.height; l.clearRect(0,0,LW,LH);
+      var ls=st.loss.filter(function(v){return isFinite(v);}), mxL=Math.log(Math.max.apply(null,ls)+1), mnL=Math.log(opt.J+1e-9)-0.2, N=Math.max(50,ls.length);
+      l.strokeStyle=css('--warn','#FBBF24'); l.lineWidth=2; l.beginPath(); ls.forEach(function(v,i){ var x=10+i/(N-1)*(LW-20), y=LH-12-(Math.log(Math.min(v,1e9)+1e-9)-mnL)/(mxL-mnL+1e-9)*(LH-24); y=Math.max(2,Math.min(LH-2,y)); if(i) l.lineTo(x,y); else l.moveTo(x,y); }); l.stroke();
+      l.fillStyle=css('--text-2','#BDB6E2'); l.font='12px Inter, sans-serif'; l.fillText('MSE (log shkala) — epoxalar bo‘yicha',12,14);
+      w.querySelector('.m05-ep').textContent=st.ep; w.querySelector('.m05-wv').textContent=fmt(cur[0]); w.querySelector('.m05-bv').textContent=fmt(cur[1]);
+      var jj=st.loss[st.loss.length-1]; w.querySelector('.m05-mv').textContent=isFinite(jj)?fmt(jj):'∞'; w.querySelector('.m05-gv').textContent=st.g!=null?fmt(st.g):'—';
+      var msg=w.querySelector('.m05-msg'), lr=parseFloat(w.querySelector('.m05-lr').value);
+      if(st.div) msg.innerHTML=':ik-xato: <b>Divergensiya!</b> α = '+lr+' juda katta: har qadam minimumdan «oshib» o‘tib, tobora uzoqlashdi. α ni kamaytiring.';
+      else if(st.ep===0) msg.innerHTML='α ni tanlang va «Ishga tushirish» tugmasini bosing. Yashil nuqta — eng kichik kvadratlar yechimi (minimum).';
+      else if(jj<opt.J*1.001) msg.innerHTML=':ik-kubok: Minimumga yetildi: '+st.reached+'-epoxada. '+(w.querySelector('.m05-std').checked?'Standartlangan x da «kosa» doiraviy — gradient to‘g‘ri markazga qaraydi, shuning uchun juda tez.':'Endi «x ni standartlash» ni yoqib solishtiring.');
+      else if(st.ep>20 && st.loss[st.ep]>st.loss[st.ep-1]*0.999 && st.loss[st.ep]<st.loss[1]) msg.innerHTML='Yo‘l uzun, tor «vodiy» bo‘ylab sekin siljiyapti: loss xaritasi cho‘zilgan ellips, chunki x ning shkalasi b nikidan farq qiladi.';
+      else msg.innerHTML='Gradient descent ishlamoqda… Loss egri chizig‘i pastga tushishi kerak.';
+    }
+    function fmt(v){ var a=Math.abs(v); return a>=1e5?v.toExponential(1):a>=100?v.toFixed(1):v.toFixed(3); }
+    w.querySelector('.m05-step').addEventListener('click',step);
+    w.querySelector('.m05-play').addEventListener('click',function(){ if(timer){ stop(); return; } if(st.div||st.ep>=400) reset(); this.textContent='Pauza'; timer=setInterval(function(){ if(st.ep>=400){ stop(); return; } step(); },40); });
+    w.querySelector('.m05-rs').addEventListener('click',reset);
+    w.querySelector('.m05-lr').addEventListener('change',reset);
+    w.querySelector('.m05-std').addEventListener('change',setup);
+    setup();
+  })();
+  </script>
+
+  <div class="w-trials" data-title="Learning rate: avval bashorat qiling"><script type="application/json">
+  [{"t":"Juda kichik α","task":"<p>Animatorda α = 0.01 tanlang va 400 epoxa ishlating.</p>","predict":{"q":"Nima bo‘ladi?","o":["Minimumga juda sekin yaqinlashadi — 400 epoxa yetmaydi","Darhol uzoqlashib ketadi","1 qadamda minimumga yetadi","Hech qanday o‘zgarish bo‘lmaydi"],"a":0},"result":"Loss kamayadi, lekin juda sekin","why":"Qadamlar kichik: to‘g‘ri yo‘nalishda, ammo minimumgacha minglab epoxa kerak.","more":"Amalda bu «o‘qitish juda uzoq davom etyapti» shikoyatining sababi."},
+   {"t":"Chegaradan oshgan α","task":"<p>α = 0.6 tanlang (x standartlanmagan).</p>","predict":{"q":"Loss qanday o‘zgaradi?","o":["Tez kamayadi","Tebranib, tobora o‘sadi (divergensiya)","O‘zgarmaydi","Avval o‘sib, keyin kamayadi"],"a":1},"result":"Divergensiya: MSE cheksizlikka intiladi","why":"«Kosa» tik yo‘nalishda juda tor: katta qadam minimumni har safar oshib o‘tadi va har sakrash oldingisidan uzunroq bo‘ladi.","more":"Bu ma’lumotlarda α ning chegarasi taxminan 0.57; 0.55 da tebranib bo‘lsa-da yaqinlashadi."},
+   {"t":"Standartlashning sehri","task":"<p>«x ni standartlash» ni yoqing va α = 0.5 bilan ishga tushiring.</p>","predict":{"q":"Minimumga necha epoxada yetadi?","o":["1–3 epoxada","Taxminan 100 epoxada","Hech qachon","1000 dan ortiq epoxada"],"a":0},"result":"Bir-ikki qadamda","why":"Standartlangan x da o‘rtacha 0, dispersiya 1 — loss «kosasi» doiraviy bo‘ladi va gradient to‘g‘ridan-to‘g‘ri markazga qaraydi.","more":"Shuning uchun gradient descent ishlatadigan modellardan oldin StandardScaler qo‘llanadi (5-laboratoriya)."}]
+  </script></div>
+
+  <h4>Gradient descent’ni noldan yozamiz</h4>
+  <p>Endi animatordagi algoritmni Python’da yozamiz. Kod maydonni standartlaydi, 200 epoxa gradient descent bajaradi va topilgan koeffitsientlarni asl birliklarga qaytaradi. Natijani yuqoridagi formula bilan solishtiring.</p>
+  <div class="w-py" data-tez data-title="Gradient descent noldan" data-desc="lr ni 0.001, 0.5, 1.0, 1.1 qilib o‘zgartiring: qaysi qiymatda loss kamaymay qoladi, qaysi birida portlaydi?">
+  <script type="text/plain" class="kod">
+import numpy as np
+
+x = np.array([116,101,77,75,76,120,107,38,105,77,97,106,115,98,93,40,69,85,83,69,36,91,117,51,118,67,83,62,113,91], dtype=float)
+y = np.array([92.5,72.5,77.6,53.7,64.3,79.3,97.9,20.1,91.2,59.4,80.1,72.6,97.7,75.9,90.5,33.8,60.2,64.4,85.0,50.4,38.2,64.9,98.5,38.1,103.8,60.7,74.6,44.7,95.5,61.7])
+
+mu, sd = x.mean(), x.std()
+xs = (x - mu) / sd                 # standartlash
+w, b, lr, n = 0.0, 0.0, 0.1, len(x)
+
+for epoxa in range(1, 201):
+    y_hat = w * xs + b
+    xato = y_hat - y
+    dw = 2 / n * np.sum(xato * xs)
+    db = 2 / n * np.sum(xato)
+    w -= lr * dw
+    b -= lr * db
+    if epoxa in (1, 5, 10, 25, 50, 100, 200):
+        print(f"epoxa {epoxa:3}: MSE = {np.mean(xato ** 2):9.3f}  w = {w:7.3f}  b = {b:7.3f}")
+
+# asl birliklarga qaytarish: y = w*(x-mu)/sd + b
+print(f"\nAsl birliklarda: narx = {w / sd:.4f} * maydon + {b - w * mu / sd:.4f}")
+  </script></div>
+
+  <h4>Gradient descent turlari</h4>
+  <div class="table-wrap"><div class="cap">5.3-jadval. Batch, stochastic va mini-batch gradient descent</div>
+  <table><thead><tr><th>Turi</th><th>Bitta yangilanishda nechta namuna</th><th>Afzalligi</th><th>Kamchiligi</th></tr></thead><tbody>
+    <tr><td><b>Batch GD</b></td><td>barchasi (n)</td><td>Silliq, barqaror yo‘l</td><td>Katta datasetda har qadam qimmat</td></tr>
+    <tr><td><b>Stochastic GD (SGD)</b></td><td>1 ta tasodifiy namuna</td><td>Juda tez qadamlar, xotira kam; mahalliy chuqurliklardan chiqib keta oladi</td><td>Yo‘l «shovqinli», minimum atrofida tebranadi</td></tr>
+    <tr><td><b>Mini-batch GD</b></td><td>32–512 ta namunadan iborat to‘plam</td><td>Ikkalasining muvozanati, GPU’da samarali</td><td>Batch o‘lchami — yana bitta giperparametr</td></tr>
+  </tbody></table></div>
+  <p>Zamonaviy chuqur o‘qitishda deyarli har doim <b>mini-batch</b> ishlatiladi va uning kuchaytirilgan variantlari — <b>Momentum</b>, <b>RMSProp</b>, <b>Adam</b> — qo‘llanadi: ular qadamni avvalgi gradientlar «tarixi»ga qarab moslashtiradi. Bu variantlarni mustaqil ish doirasida o‘rganasiz.</p>
+
+  <h3>:ik-kod: scikit-learn’da chiziqli regressiya</h3>
+  <p>Amalda formulalarni o‘zimiz yozmaymiz. scikit-learn’da ikki asosiy vosita bor: <code>LinearRegression</code> (analitik yechim, kichik va o‘rta datasetlar uchun) va <code>SGDRegressor</code> (stoxastik gradient descent, katta datasetlar uchun; masshtablash shart). Har bir sklearn modeli bir xil «tilda» gapiradi: <code>fit(X, y)</code> — o‘qitish, <code>predict(X)</code> — bashorat, <code>score(X, y)</code> — R².</p>
+  <div class="w-py" data-tez data-title="LinearRegression va SGDRegressor" data-desc="Ikkala model yaqin koeffitsientlar topadi: SGD — taxminiy (stoxastik) usul, maydon va xonalar o‘zaro kuchli bog‘liq bo‘lgani uchun ular o‘rtasidagi «ulush» biroz farq qiladi. SGDRegressor’dan oldin StandardScaler qo‘llanganiga e’tibor bering — usiz u yomon ishlaydi.">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LinearRegression, SGDRegressor
+from sklearn.preprocessing import StandardScaler
+
+csv = """maydon,xonalar,yosh,narx
+116,4,21,92.5
+101,3,31,72.5
+77,3,5,77.6
+75,3,9,53.7
+76,3,18,64.3
+120,4,35,79.3
+107,3,5,97.9
+38,1,17,20.1
+105,4,10,91.2
+77,2,25,59.4
+97,3,22,80.1
+106,4,31,72.6
+115,4,2,97.7
+98,4,18,75.9
+93,4,4,90.5
+40,2,6,33.8"""
+df = pd.read_csv(io.StringIO(csv))
+X, y = df[["maydon", "xonalar", "yosh"]], df["narx"]
+
+lr = LinearRegression().fit(X, y)
+print("LinearRegression w:", np.round(lr.coef_, 3), " b:", round(lr.intercept_, 3))
+print("R2 =", round(lr.score(X, y), 3))
+
+Xs = StandardScaler().fit_transform(X)
+sgd = SGDRegressor(max_iter=2000, random_state=0).fit(Xs, y)
+lr2 = LinearRegression().fit(Xs, y)
+print("\nStandartlangan X da:")
+print("  LinearRegression:", np.round(lr2.coef_, 2))
+print("  SGDRegressor:    ", np.round(sgd.coef_, 2))
+print("Yangi kvartira (90 m², 3 xona, 10 yil):", round(lr.predict(pd.DataFrame([[90, 3, 10]], columns=X.columns))[0], 1), "ming $")
+  </script></div>
+  <div class="callout tip"><span class="ct">:ik-miya: Chiziqli regressiya qachon yaxshi ishlaydi?</span><p>Model to‘rtta faraz ustiga qurilgan: (1) bog‘lanish haqiqatan chiziqli; (2) qoldiqlar bir-biriga bog‘liq emas; (3) qoldiqlar dispersiyasi barcha x larda taxminan bir xil; (4) belgilar o‘zaro juda kuchli korrelyatsiyalanmagan (multikollinearlik yo‘q). Bog‘lanish egri bo‘lsa — polinom belgilar (8-laboratoriya), belgilar ko‘p va shovqinli bo‘lsa — regularization (10-ma’ruza).</p></div>
+
+  <div class="w-match" data-title="Tushuncha va uning ma’nosi"><script type="application/json">
+  [["<code>w</code> (og‘irlik)","belgi 1 birlikka oshganda bashorat o‘zgarishi"],["<code>b</code> (bias)","barcha belgilar 0 bo‘lgandagi bashorat"],["MSE","qoldiqlar kvadratlarining o‘rtachasi"],["Gradient","loss eng tez o‘sadigan yo‘nalish"],["Learning rate","gradient descent qadami kattaligi"],["Epoxa","barcha namunalar bo‘yicha bitta to‘liq o‘tish"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Gradient bo‘yicha <b>yuqoriga</b> yurish: <code>w += lr * dw</code></td><td>Loss o‘sadi (gradient ascent)</td><td><code>w -= lr * dw</code></td></tr>
+    <tr><td>w ni yangilab, keyin b ning gradientini <b>yangi</b> w bilan hisoblash</td><td>Noto‘g‘ri (aralash) qadam</td><td>Avval ikkala gradient, keyin ikkala yangilanish</td></tr>
+    <tr><td>Masshtablanmagan belgilar bilan gradient descent</td><td>Juda sekin yaqinlashish yoki divergensiya</td><td><code>StandardScaler</code></td></tr>
+    <tr><td>Juda katta learning rate</td><td>Loss tebranadi va portlaydi (<code>nan</code>, <code>inf</code>)</td><td>α ni 3–10 marta kamaytirish, loss grafigini kuzatish</td></tr>
+    <tr><td><code>model.fit(x, y)</code> da x — bir o‘lchamli massiv</td><td>ValueError: Expected 2D array</td><td><code>X = df[["maydon"]]</code> (ikki qavs) yoki <code>x.reshape(-1, 1)</code></td></tr>
+    <tr><td>Train’dagi R² ni modelning yakuniy bahosi deb hisoblash</td><td>Overfitting ko‘rinmay qoladi</td><td>Yangi (test) ma’lumotda baholash (6-laboratoriya)</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: gradient descent ishlamayapti" data-desc="Dastur 3 nuqta (1,3), (2,5), (3,7) bo‘yicha y = 2x + 1 chizig‘ini topishi va «w = 2.0, b = 1.0» chiqarishi kerak. Kodda 3 ta xato bor.">
+  <script type="text/plain" class="kod">
+x = [1, 2, 3]
+y = [3, 5, 7]
+w, b, lr, n = 0.0, 0.0, 0.1, 3
+for _ in range(2000):
+    dw = 2 / n * sum((w * xi + b - yi) for xi, yi in zip(x, y))
+    w += lr * dw
+    db = 2 / n * sum((w * xi + b - yi) for xi, yi in zip(x, y))
+    b -= lr * db
+print(f"w = {round(w, 2)}, b = {round(b, 2)}")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"w = 2.0, b = 1.0","nom":"y = 2x + 1"}]</script>
+  <script type="text/plain" class="yechim">
+x = [1, 2, 3]
+y = [3, 5, 7]
+w, b, lr, n = 0.0, 0.0, 0.1, 3
+for _ in range(2000):
+    dw = 2 / n * sum((w * xi + b - yi) * xi for xi, yi in zip(x, y))
+    db = 2 / n * sum((w * xi + b - yi) for xi, yi in zip(x, y))
+    w -= lr * dw
+    b -= lr * db
+print(f"w = {round(w, 2)}, b = {round(b, 2)}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Regressiya — son bashorat qilish; chiziqli model: <code>ŷ = w·x + b</code>.</li>
+    <li>Qoldiq <code>e = y − ŷ</code>; MSE = qoldiq kvadratlarining o‘rtachasi; RMSE, MAE — target birligida.</li>
+    <li>Eng kichik kvadratlar: <code>w = Σ(x−x̄)(y−ȳ)/Σ(x−x̄)²</code>, <code>b = ȳ − w·x̄</code>; ko‘p o‘lchamda — normal tenglama.</li>
+    <li>Gradient descent: <code>w ← w − α·∂J/∂w</code>; α kichik — sekin, katta — divergensiya.</li>
+    <li>Masshtablash loss «kosasini» doiraviy qilib, GD ni keskin tezlashtiradi.</li>
+    <li>Batch — barcha namuna, SGD — bitta, mini-batch — kichik to‘plam.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-uy:</span><b>Uy-joy baholash</b>Banklar ipoteka berishda kvartira bahosini chiziqli modellar bilan tekshiradi — koeffitsientlarni tushuntirish oson.</div>
+    <div><span class="e">:ik-vaqt:</span><b>Yetkazib berish</b>«Buyurtmangiz ~35 daqiqada keladi» — masofa, soat va tirbandlik bo‘yicha regressiya bashorati.</div>
+    <div><span class="e">:ik-robot:</span><b>Neyron tarmoqlar</b>ChatGPT kabi modellar ham milliardlab parametrni aynan gradient descent (Adam) bilan o‘rganadi.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"MSE barcha qoldiqlar yig‘indisining modulidir.","a":false,"e":"MSE — qoldiqlar kvadratlarining o‘rtachasi. Modullar o‘rtachasi — MAE."},
+   {"s":"Eng kichik kvadratlar chizig‘i har doim (x̄, ȳ) nuqtadan o‘tadi.","a":true,"e":"b = ȳ − w·x̄ formulasidan kelib chiqadi."},
+   {"s":"Learning rate qancha katta bo‘lsa, gradient descent shuncha tez va ishonchli yaqinlashadi.","a":false,"e":"Chegaradan katta α da algoritm minimumni oshib o‘tib, uzoqlashadi (divergensiya)."},
+   {"s":"Stochastic GD har qadamda bitta tasodifiy namunadan foydalanadi.","a":true,"e":"Shuning uchun qadamlari tez, lekin yo‘li shovqinli."},
+   {"s":"Chiziqli regressiyada w = 0.8 «belgi 1 birlik oshsa, bashorat 0.8 ga oshadi» degani.","a":true,"e":"Boshqa belgilar o‘zgarmagan holda — koeffitsientning ma’nosi shu."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Kod topshiriqlari" data-sub="Amaliyot">
+  <h2>Kod topshiriqlari</h2>
+  <p class="lead-p">Birinchi to‘rttasi — kutubxonasiz Python: formulalarni o‘z qo‘lingiz bilan yozasiz. Sonlar bir qatorda bo‘sh joy bilan kiritiladi. <code>input()</code> taklif matnisiz.</p>
+  <div class="w-py" data-title="1. MSE, RMSE va MAE" data-desc="1-qatorda haqiqiy qiymatlar, 2-qatorda bashoratlar. Uch qatorda chiqaring: «MSE: …», «RMSE: …», «MAE: …» (hammasi round(..., 3))." data-stdin="3 5 7 9\n2.5 5 8 8">
+  <script type="text/plain" class="kod">
+y = list(map(float, input().split()))
+p = list(map(float, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3 5 7 9\n2.5 5 8 8","out":"MSE: 0.562\nRMSE: 0.75\nMAE: 0.625"},{"in":"10 20 30\n10 20 30","out":"MSE: 0.0\nRMSE: 0.0\nMAE: 0.0","nom":"mukammal model"},{"in":"1 2 3 4 5\n1 2 3 4 15","out":"MSE: 20.0\nRMSE: 4.472\nMAE: 2.0","nom":"bitta katta xato"},{"in":"92.5 72.5 77.6\n90 75 70","out":"MSE: 23.42\nRMSE: 4.839\nMAE: 4.2"}]</script>
+  <script type="text/plain" class="yechim">
+y = list(map(float, input().split()))
+p = list(map(float, input().split()))
+n = len(y)
+mse = sum((a - b) ** 2 for a, b in zip(y, p)) / n
+mae = sum(abs(a - b) for a, b in zip(y, p)) / n
+print("MSE:", round(mse, 3))
+print("RMSE:", round(mse ** 0.5, 3))
+print("MAE:", round(mae, 3))
+  </script></div>
+
+  <div class="w-py" data-title="2. Eng kichik kvadratlar chizig‘i" data-desc="1-qatorda x lar, 2-qatorda y lar. Formula bo‘yicha w va b ni toping va «w = …, b = …» (round(..., 3)) ko‘rinishida chiqaring." data-stdin="1 2 3 4 5\n2 4 5 4 5">
+  <script type="text/plain" class="kod">
+x = list(map(float, input().split()))
+y = list(map(float, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"1 2 3 4 5\n2 4 5 4 5","out":"w = 0.6, b = 2.2"},{"in":"1 2 3\n3 5 7","out":"w = 2.0, b = 1.0","nom":"aniq chiziq"},{"in":"38 77 116\n20.1 59.4 92.5","out":"w = 0.928, b = -14.138"},{"in":"0 1 2 3\n5 5 5 5","out":"w = 0.0, b = 5.0","nom":"gorizontal"}]</script>
+  <script type="text/plain" class="yechim">
+x = list(map(float, input().split()))
+y = list(map(float, input().split()))
+n = len(x)
+xm, ym = sum(x) / n, sum(y) / n
+w = sum((a - xm) * (b - ym) for a, b in zip(x, y)) / sum((a - xm) ** 2 for a in x)
+b = ym - w * xm
+print(f"w = {round(w, 3)}, b = {round(b, 3)}")
+  </script></div>
+
+  <div class="w-py" data-title="3. Bitta gradient descent qadami" data-desc="1-qatorda x lar, 2-qatorda y lar, 3-qatorda «w b lr». Bitta batch GD qadamidan keyingi w va b ni «w = …, b = …» (round(..., 4)) ko‘rinishida chiqaring." data-stdin="1 2 3\n3 5 7\n0 0 0.1">
+  <script type="text/plain" class="kod">
+x = list(map(float, input().split()))
+y = list(map(float, input().split()))
+w, b, lr = map(float, input().split())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"1 2 3\n3 5 7\n0 0 0.1","out":"w = 2.2667, b = 1.0"},{"in":"1 2 3\n3 5 7\n2 1 0.1","out":"w = 2.0, b = 1.0","nom":"allaqachon minimumda"},{"in":"1 2 3 4\n2 3 5 6\n1 0 0.05","out":"w = 1.425, b = 0.15"},{"in":"0.5 1.5\n1 2\n0 0 0.5","out":"w = 1.75, b = 1.5"}]</script>
+  <script type="text/plain" class="yechim">
+x = list(map(float, input().split()))
+y = list(map(float, input().split()))
+w, b, lr = map(float, input().split())
+n = len(x)
+dw = 2 / n * sum((w * xi + b - yi) * xi for xi, yi in zip(x, y))
+db = 2 / n * sum((w * xi + b - yi) for xi, yi in zip(x, y))
+w, b = w - lr * dw, b - lr * db
+print(f"w = {round(w, 4)}, b = {round(b, 4)}")
+  </script></div>
+
+  <div class="w-py" data-title="4. To‘liq gradient descent" data-desc="1-qatorda x lar, 2-qatorda y lar, 3-qatorda «lr epoxalar». w = b = 0 dan boshlab berilgan epoxa bajaring. Chiqaring: «w = …», «b = …», «MSE = …» (round(..., 3)). Agar biror epoxada MSE 1e6 dan oshsa, darhol «Divergensiya» deb chiqarib to‘xtang." data-stdin="1 2 3 4 5\n2 4 5 4 5\n0.05 1000">
+  <script type="text/plain" class="kod">
+x = list(map(float, input().split()))
+y = list(map(float, input().split()))
+lr, ep = input().split()
+lr, ep = float(lr), int(ep)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"1 2 3 4 5\n2 4 5 4 5\n0.05 1000","out":"w = 0.6, b = 2.2\nMSE = 0.48","nom":"yaqinlashadi"},{"in":"1 2 3\n3 5 7\n0.1 500","out":"w = 2.0, b = 1.0\nMSE = 0.0"},{"in":"1 2 3 4 5\n2 4 5 4 5\n0.2 100","out":"Divergensiya","nom":"katta lr"},{"in":"1 2 3 4 5\n2 4 5 4 5\n0.001 10","out":"w = 0.237, b = 0.073\nMSE = 11.08","nom":"juda kichik lr, kam epoxa"}]</script>
+  <script type="text/plain" class="yechim">
+x = list(map(float, input().split()))
+y = list(map(float, input().split()))
+lr, ep = input().split()
+lr, ep = float(lr), int(ep)
+n = len(x)
+w = b = 0.0
+div = False
+for _ in range(ep):
+    dw = 2 / n * sum((w * xi + b - yi) * xi for xi, yi in zip(x, y))
+    db = 2 / n * sum((w * xi + b - yi) for xi, yi in zip(x, y))
+    w, b = w - lr * dw, b - lr * db
+    mse = sum((w * xi + b - yi) ** 2 for xi, yi in zip(x, y)) / n
+    if mse > 1e6:
+        div = True
+        break
+if div:
+    print("Divergensiya")
+else:
+    print(f"w = {round(w, 3)}, b = {round(b, 3)}")
+    print(f"MSE = {round(mse, 3)}")
+  </script></div>
+
+  <div class="w-py" data-tez data-title="5. sklearn bilan narx bashorati" data-desc="30 ta kvartiradan narx ~ maydon modelini LinearRegression bilan o‘qiting. Uch qatorda chiqaring: «w = …» (round 3), «b = …» (round 3) va 60, 90, 120 m² uchun bashoratlarni bitta qatorda bo‘sh joy bilan (har biri round 1).">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.linear_model import LinearRegression
+
+maydon = np.array([116,101,77,75,76,120,107,38,105,77,97,106,115,98,93,40,69,85,83,69,36,91,117,51,118,67,83,62,113,91])
+narx = np.array([92.5,72.5,77.6,53.7,64.3,79.3,97.9,20.1,91.2,59.4,80.1,72.6,97.7,75.9,90.5,33.8,60.2,64.4,85.0,50.4,38.2,64.9,98.5,38.1,103.8,60.7,74.6,44.7,95.5,61.7])
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"w = 0.804\nb = 0.933\n49.2 73.3 97.4"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.linear_model import LinearRegression
+
+maydon = np.array([116,101,77,75,76,120,107,38,105,77,97,106,115,98,93,40,69,85,83,69,36,91,117,51,118,67,83,62,113,91])
+narx = np.array([92.5,72.5,77.6,53.7,64.3,79.3,97.9,20.1,91.2,59.4,80.1,72.6,97.7,75.9,90.5,33.8,60.2,64.4,85.0,50.4,38.2,64.9,98.5,38.1,103.8,60.7,74.6,44.7,95.5,61.7])
+m = LinearRegression().fit(maydon.reshape(-1, 1), narx)
+print("w =", round(m.coef_[0], 3))
+print("b =", round(m.intercept_, 3))
+p = m.predict(np.array([[60], [90], [120]]))
+print(" ".join(str(round(v, 1)) for v in p))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="5-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Qaysi masala regressiya masalasi?","o":["Kvartira narxini bashorat qilish","Xat spam yoki spam emasligini aniqlash","Rasmda mushuk yoki it borligini aniqlash","Mijozlarni guruhlarga ajratish"],"a":0,"e":"Natija uzluksiz son — narx."},
+   {"q":"<code>ŷ = 0.8x + 1</code> modelida x 10 ga oshsa, ŷ qanchaga oshadi?","o":["8 ga","0.8 ga","10 ga","9 ga"],"a":0,"e":"Har 1 birlik — 0.8; 10 birlik — 8."},
+   {"q":"Haqiqiy qiymatlar [2, 4], bashoratlar [3, 2]. MSE = ?","o":["2.5","1.5","5","3"],"a":0,"e":"Qoldiqlar −1 va 2; kvadratlar 1 va 4; o‘rtacha 2.5."},
+   {"q":"MAE ning MSE ga nisbatan afzalligi?","o":["Outlierlarga kamroq sezgir va target birligida","Har doim kichikroq","Hosilasi hamma joyda mavjud","Faqat klassifikatsiyada ishlaydi"],"a":0,"e":"Modul katta xatolarni kvadrat kabi kuchaytirmaydi."},
+   {"q":"Eng kichik kvadratlar usulida <code>b</code> qanday topiladi?","o":["b = ȳ − w·x̄","b = x̄ − w·ȳ","b = ȳ / x̄","b = Σy / n"],"a":0,"e":"Chiziq (x̄, ȳ) nuqtadan o‘tadi."},
+   {"q":"Gradient descent’da parametr qanday yangilanadi?","o":["w ← w − α·∂J/∂w","w ← w + α·∂J/∂w","w ← α·∂J/∂w","w ← w / α"],"a":0,"e":"Gradientga teskari tomonga — loss kamayadigan yo‘nalishda."},
+   {"q":"Learning rate juda katta bo‘lsa nima bo‘ladi?","o":["Loss tebranib o‘sadi (divergensiya)","Model darhol aniq yechimga keladi","Epoxalar soni kamayadi, natija o‘zgarmaydi","Hech narsa — α ta’sir qilmaydi"],"a":0,"e":"Har qadam minimumni oshib o‘tadi."},
+   {"q":"Mini-batch gradient descent nimani anglatadi?","o":["Har yangilanishda kichik to‘plam (masalan, 64 ta) namuna ishlatiladi","Har yangilanishda bitta namuna ishlatiladi","Har yangilanishda barcha namuna ishlatiladi","Faqat bitta epoxa bajariladi"],"a":0,"e":"Bu batch va stochastic GD o‘rtasidagi muvozanat."},
+   {"q":"Gradient descent’dan oldin belgilarni standartlash nimaga kerak?","o":["Loss sirti doiraviyroq bo‘lib, yaqinlashish tezlashadi","Model chiziqli bo‘lishi uchun","MSE ni nolga tenglash uchun","Bias ni yo‘qotish uchun"],"a":0,"e":"Turli shkaladagi belgilar loss sirtini cho‘zilgan ellipsga aylantiradi."},
+   {"q":"<code>LinearRegression().fit(x, y)</code> da x bir o‘lchamli massiv bo‘lsa?","o":["ValueError — X ikki o‘lchamli bo‘lishi kerak","Model avtomatik ishlaydi","Bashoratlar nol chiqadi","Faqat ogohlantirish chiqadi"],"a":0,"e":"x.reshape(-1, 1) yoki df[[\"maydon\"]] kerak."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Supervised learning nima? Regressiya klassifikatsiyadan nimasi bilan farq qiladi?</summary><p>Modelga belgilar va to‘g‘ri javoblar birga beriladigan o‘rganish. Regressiyada javob uzluksiz son (narx), klassifikatsiyada — toifa (spam/spam emas).</p></details>
+    <details class="qa"><summary>Chiziqli regressiya modelini yozing va koeffitsientlar ma’nosini tushuntiring.</summary><p><code>ŷ = w₁x₁ + … + wₙxₙ + b</code>. <code>wⱼ</code> — j-belgi 1 birlik oshganda (boshqalari o‘zgarmasa) bashorat o‘zgarishi; <code>b</code> — barcha belgilar 0 bo‘lgandagi bashorat.</p></details>
+    <details class="qa"><summary>Qoldiq nima? Nega qoldiqlarni shunchaki qo‘shib bo‘lmaydi?</summary><p><code>e = y − ŷ</code>. Musbat va manfiy qoldiqlar bir-birini yo‘qotadi; shuning uchun kvadrat (MSE) yoki modul (MAE) olinadi.</p></details>
+    <details class="qa"><summary>MSE, RMSE, MAE va R² ni solishtiring.</summary><p>MSE — kvadratlar o‘rtachasi (GD uchun qulay, outlierga sezgir); RMSE — uning ildizi (target birligida); MAE — modullar o‘rtachasi (chidamli); R² — modelning o‘rtachani aytishga nisbatan qancha yaxshi ekanini ko‘rsatadi: 1 — mukammal, 0 — o‘rtacha darajasida (test ma’lumotida manfiy ham bo‘lishi mumkin).</p></details>
+    <details class="qa"><summary>Eng kichik kvadratlar usulining bir o‘lchamli formulalarini yozing.</summary><p><code>w = Σ(x−x̄)(y−ȳ)/Σ(x−x̄)²</code>, <code>b = ȳ − w·x̄</code>. Ko‘p o‘lchamda: <code>w = (XᵀX)⁻¹Xᵀy</code>.</p></details>
+    <details class="qa"><summary>Analitik yechim bor bo‘lsa ham gradient descent nima uchun kerak?</summary><p>Normal tenglama belgilar soniga nisbatan kub murakkablikda; juda katta datasetlarda amalda ishlamaydi; ko‘p modellar (logistik regressiya, neyron tarmoqlar) uchun yopiq formula yo‘q.</p></details>
+    <details class="qa"><summary>Gradient descent qadamlarini sanab bering.</summary><p>Boshlang‘ich parametrlar → bashorat va xato → gradient hisoblash → <code>w ← w − α·gradient</code> → to‘xtash sharti bajarilguncha takrorlash.</p></details>
+    <details class="qa"><summary>Learning rate juda kichik va juda katta bo‘lsa nima bo‘ladi?</summary><p>Kichik — loss juda sekin kamayadi; katta — algoritm minimumni oshib o‘tib tebranadi yoki uzoqlashadi (divergensiya).</p></details>
+    <details class="qa"><summary>Batch, stochastic va mini-batch GD farqi nimada?</summary><p>Bitta yangilanishdagi namunalar soni: barchasi / bitta / kichik to‘plam. Barqarorlik va tezlik o‘rtasidagi muvozanat shunga bog‘liq.</p></details>
+    <details class="qa"><summary>Nima uchun masshtablash gradient descent’ni tezlashtiradi?</summary><p>Turli shkaladagi belgilar loss sirtini cho‘zilgan «vodiy»ga aylantiradi: gradient minimumga emas, devorga qaraydi. Standartlashdan keyin sirt doiraviyga yaqinlashadi va qadamlar to‘g‘ri markazga yo‘naladi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzulari: <b>«Linear Regression algoritmining matematik asoslari»</b> (4 soat) va <b>«Gradient Descent algoritmi va uning variantlari»</b> (4 soat). Variantingiz bo‘yicha: (1) 15–25 qatorli kichik dataset tuzing (real yoki mantiqan to‘g‘ri sun’iy); (2) eng kichik kvadratlar formulasi bilan w va b ni qo‘lda (Excel yoki Python) hisoblang; (3) gradient descent’ni noldan yozib, kamida 3 xil learning rate bilan loss egri chiziqlarini solishtiring (matplotlib, kompyuteringizda); (4) natijani <code>LinearRegression</code> bilan tekshiring; (5) yozma qismda batch, SGD, mini-batch va Momentum/Adam variantlarini qisqacha taqqoslang.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Kvartira maydoni (m²) → narx (ming $): Andijon shahri e’lonlari asosida.",
+   "Taksi safari masofasi (km) → narx (so‘m): Yandex Go cheklari asosida.",
+   "O‘qishga sarflangan soat → test bali (0–100): guruhdoshlaringiz so‘rovi asosida.",
+   "Havo harorati (°C) → muzqaymoq savdosi (dona): yozgi kunlar bo‘yicha.",
+   "Avtomobil yoshi (yil) → OLX dagi narxi (mln so‘m): bitta model bo‘yicha.",
+   "Telefon ekrani diagonali (dyuym) → narxi (mln so‘m): bitta brend bo‘yicha.",
+   "Reklamaga sarflangan summa (mln so‘m) → oylik sotuv (mln so‘m): kichik do‘kon.",
+   "Ish staji (yil) → oylik maosh (mln so‘m): hh.uz vakansiyalari asosida.",
+   "Yugurish masofasi (km) → sarflangan kaloriya: fitnes ilovasi ma’lumotlari.",
+   "Uydagi kishilar soni → oylik elektr to‘lovi (so‘m).",
+   "Telegram post uzunligi (so‘zlar) → ko‘rishlar soni (bitta kanal bo‘yicha).",
+   "Sug‘orish soni → paxta hosildorligi (s/ga): Andijon viloyati fermer xo‘jaliklari (sun’iy ma’lumot)."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Dataset tuzilgan, w va b formula bilan to‘g‘ri hisoblangan</td><td>1</td></tr>
+    <tr><td>Gradient descent noldan yozilgan va formula natijasiga yaqinlashgan</td><td>2</td></tr>
+    <tr><td>3 xil learning rate tajribasi va loss grafiklari izohlangan</td><td>1</td></tr>
+    <tr><td>GD variantlari taqqoslangan, sklearn bilan tekshirilgan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Supervised + son</b>Javob son bo‘lsa — regressiya; chiziqli model eng sodda boshlanish nuqtasi.</div>
+    <div><b>Model</b>ŷ = w·x + b; w — qiyalik (belgi ta’siri), b — ozod had.</div>
+    <div><b>Loss</b>MSE kvadratlar o‘rtachasi; RMSE, MAE — tushunarli birlikda; R² — sifat ko‘rsatkichi.</div>
+    <div><b>Formula</b>Eng kichik kvadratlar: w = Σ(x−x̄)(y−ȳ)/Σ(x−x̄)², b = ȳ − w·x̄; normal tenglama.</div>
+    <div><b>Gradient descent</b>w ← w − α·∂J/∂w — har qanday silliq loss uchun universal usul.</div>
+    <div><b>Learning rate</b>Kichik — sekin; katta — divergensiya; masshtablash yo‘lni qisqartiradi.</div>
+    <div><b>GD turlari</b>Batch, SGD, mini-batch; zamonaviy optimizatorlar — Momentum, Adam.</div>
+    <div><b>sklearn</b>LinearRegression (analitik), SGDRegressor (katta data, masshtablash shart).</div>
+  </div>
+</section>

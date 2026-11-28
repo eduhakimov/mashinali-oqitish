@@ -1,0 +1,797 @@
+<!--meta
+{
+  "lead": "Har qanday ML loyihasi to‘rtta kutubxonaga tayanadi: <b>NumPy</b> — sonlar massivlari, <b>Pandas</b> — jadvallar, <b>Matplotlib</b> — grafiklar, <b>scikit-learn</b> — modellar. Bu laboratoriya ishida ishchi muhitni tayyorlaysiz (o‘z kompyuteringizda va brauzerda), har bir kutubxonaning eng ko‘p ishlatiladigan amallarini qo‘lda bajarasiz va oxirida to‘rttasini bitta kichik loyihada birlashtirasiz.",
+  "goals": [
+    "o‘z kompyuteringizda virtual muhit yaratib, ML kutubxonalarini o‘rnata olasiz va versiyalarini tekshira olasiz",
+    "NumPy massivlarini yaratib, shape, dtype, vektorli amallar, mantiqiy niqob va axis bo‘yicha agregatsiyalarni qo‘llay olasiz",
+    "Pandas’da CSV ni o‘qib, ustunlarni tanlash, filtrlash, guruhlash va saralashni bajara olasiz",
+    "Matplotlib’da ustunli, chiziqli va nuqtali grafiklarni chiza olasiz",
+    "scikit-learn’ning fit / predict / score qolipi bilan oddiy model qura olasiz"
+  ],
+  "z": "To‘rt kutubxona — bitta jamoa",
+  "pyto": "Bu sahifadagi kod bloklari brauzerdagi Python’da ishlaydi. Birinchi marta pandas va scikit-learn yuklanayotganda 10–40 soniya kuting — keyin tez ishlaydi. Har bir topshiriqda <b>Tekshirish</b> tugmasi kodingizni bir nechta kiritish bilan sinaydi."
+}
+-->
+<div class="hook"><b class="q">10 000 talabaning o‘rtacha balini qanday hisoblaysiz?</b><p>Oddiy Python’da siz <code>for</code> sikl yozasiz, har bir balni qo‘shib, oxirida bo‘lasiz. Endi tasavvur qiling: 10 000 talaba, 40 ta fan, 8 ta semestr — 3 million qiymat. Sikl sekin, kod uzun, xato qilish oson. NumPy bilan bu bitta qator: <code>A.mean(axis=0)</code>. Pandas bilan esa «har bir guruh bo‘yicha o‘rtacha»: <code>df.groupby("guruh")["ball"].mean()</code>. Bugun aynan shu «super kuchlar»ni o‘zlashtirasiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Virtual muhit (venv)","d":"Loyiha uchun alohida «quti»: o‘z Python’i va kutubxonalari bor, boshqa loyihalarga xalaqit bermaydi."},
+   {"t":"pip","d":"Python paketlarini o‘rnatuvchi dastur: <code>pip install pandas</code>. Paket nomi va import nomi farq qilishi mumkin: <code>scikit-learn</code> → <code>import sklearn</code>."},
+   {"t":"ndarray (NumPy massivi)","d":"Bir xil turdagi sonlarning ko‘p o‘lchamli jadvali. Amallar butun massivga birdaniga qo‘llanadi va C tilida tez bajariladi."},
+   {"t":"shape va dtype","d":"shape — massiv o‘lchamlari, masalan (4, 3): 4 qator, 3 ustun. dtype — elementlar turi: int64, float64."},
+   {"t":"axis","d":"Agregatsiya yo‘nalishi: <code>axis=0</code> — ustunlar bo‘yicha (qatorlar «siqiladi»), <code>axis=1</code> — qatorlar bo‘yicha."},
+   {"t":"DataFrame va Series","d":"Pandas jadvali (DataFrame) va uning bitta ustuni (Series). Har bir ustunning nomi va turi bor."},
+   {"t":"Figure va Axes","d":"Matplotlib’da Figure — butun rasm, Axes — undagi bitta grafik maydoni. <code>fig, ax = plt.subplots()</code>."},
+   {"t":"Estimator","d":"scikit-learn’dagi o‘qitiladigan obyekt (model yoki o‘zgartirgich): <code>fit()</code>, <code>predict()</code> yoki <code>transform()</code> metodlariga ega."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Laboratoriya ishi haqida" data-sub="Kirish">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ishning maqsadi</h4><p>Mashinali o‘qitish uchun Python ishchi muhitini tayyorlash; NumPy, Pandas, Matplotlib va scikit-learn kutubxonalarining asosiy imkoniyatlarini amaliy topshiriqlarda o‘zlashtirish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p>Kompyuter (Windows, macOS yoki Linux), Python 3.10+, internet (paketlarni o‘rnatish uchun), VS Code yoki Jupyter Notebook. Muqobil: Google Colab yoki shu sahifadagi brauzer Python’i (o‘rnatish shart emas).</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>«Nazariy eslatma»ni o‘qing: to‘rt kutubxonaning vazifasini va brauzerda grafik ko‘rsatish usulini bilib oling.</li>
+    <li>1.1-qism: o‘z kompyuteringizda virtual muhit yarating, kutubxonalarni o‘rnating, versiyalarni yozib oling.</li>
+    <li>1.2-qism: har bir kutubxona bo‘yicha namunaviy kodni ishga tushiring va sinov ishlarida natijani avval bashorat qiling.</li>
+    <li>Mustaqil topshiriqlarni (1–7) bajaring va har birida <b>Tekshirish</b> tugmasini bosing.</li>
+    <li>Boss level’ni yeching, hisobotni tayyorlang.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: fan, laboratoriya ishi raqami va mavzusi, F.I.Sh., guruh</li>
+    <li data-pts="2">O‘z kompyuteringizdagi muhit: buyruqlar va versiyalar chiqqan terminal ekran rasmi</li>
+    <li data-pts="3">Mustaqil topshiriqlar 1–7: kod va «Barcha testlar o‘tdi» natijasining ekran rasmi</li>
+    <li data-pts="2">Boss level: kod, grafik va model natijasi</li>
+    <li data-pts="2">Xulosa: qaysi kutubxona qaysi vazifaga mos, qanday qiyinchiliklar bo‘ldi</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>1–3-ma’ruzalarda ML ish jarayonini ko‘rdik: ma’lumot → tozalash → model → baholash. Har bir bosqichda bitta yoki bir nechta kutubxona ishlaydi.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 200" role="img" aria-label="Python ML kutubxonalari steki">
+      <g font-family="Inter, sans-serif" font-size="13" fill="#F1EEFF" text-anchor="middle">
+        <rect x="20" y="150" width="640" height="38" rx="10" fill="rgba(255,255,255,.07)" stroke="#8580B0"/><text x="340" y="174" font-weight="700">Python 3 (til va standart kutubxona)</text>
+        <rect x="20" y="104" width="640" height="38" rx="10" fill="rgba(56,189,248,.18)" stroke="#38BDF8"/><text x="340" y="128" font-weight="700">NumPy — ndarray, vektorli hisoblash, chiziqli algebra</text>
+        <rect x="20" y="20" width="200" height="76" rx="10" fill="rgba(232,121,249,.16)" stroke="#E879F9"/><text x="120" y="52" font-weight="700">Pandas</text><text x="120" y="72" font-size="11.5" fill="#BDB6E2">jadvallar, CSV, guruhlash</text>
+        <rect x="240" y="20" width="200" height="76" rx="10" fill="rgba(251,191,36,.14)" stroke="#FBBF24"/><text x="340" y="52" font-weight="700">Matplotlib</text><text x="340" y="72" font-size="11.5" fill="#BDB6E2">grafiklar va diagrammalar</text>
+        <rect x="460" y="20" width="200" height="76" rx="10" fill="rgba(52,211,153,.16)" stroke="#34D399"/><text x="560" y="52" font-weight="700">scikit-learn</text><text x="560" y="72" font-size="11.5" fill="#BDB6E2">modellar, ishlov, metrikalar</text>
+      </g>
+    </svg>
+    <figcaption><b>1.1-rasm.</b> Pandas, Matplotlib va scikit-learn — barchasi NumPy ustiga qurilgan. DataFrame ustuni ichida ham, sklearn modeli ichida ham NumPy massivlari ishlaydi.</figcaption>
+  </figure>
+  <div class="table-wrap"><div class="cap">1.1-jadval. Qaysi ish uchun qaysi kutubxona?</div>
+  <table><thead><tr><th>Vazifa</th><th>Kutubxona</th><th>Tipik kod</th></tr></thead><tbody>
+    <tr><td>Sonlar massivi ustida tez hisob</td><td>NumPy</td><td><code>np.array(...)</code>, <code>A.mean(axis=0)</code></td></tr>
+    <tr><td>CSV/Excel o‘qish, jadvalni filtrlash va guruhlash</td><td>Pandas</td><td><code>pd.read_csv(...)</code>, <code>df.groupby(...)</code></td></tr>
+    <tr><td>Grafik chizish</td><td>Matplotlib</td><td><code>fig, ax = plt.subplots()</code>, <code>ax.bar(...)</code></td></tr>
+    <tr><td>Model o‘qitish va baholash</td><td>scikit-learn</td><td><code>model.fit(X, y)</code>, <code>model.score(X, y)</code></td></tr>
+  </tbody></table></div>
+  <div class="callout note"><span class="ct">Brauzerda grafik qanday ko‘rsatiladi?</span><p>Kompyuteringizda <code>plt.show()</code> alohida oyna ochadi. Bu sahifada esa grafikni rasmga (PNG) aylantirib, kod bloki ostiga joylaymiz. Buning uchun har bir grafikli kodda kichik yordamchi funksiya bor — <code>korsat(fig)</code>. Uni o‘zgartirmang, shunchaki <code>plt.show()</code> o‘rniga chaqiring. Kompyuteringizda ishlaganda <code>korsat(fig)</code> o‘rniga <code>plt.show()</code> yozasiz.</p></div>
+  <div class="callout info"><span class="ct">import warnings qatori nima uchun?</span><p>Pandas bilan ishlaydigan kod bloklarida <code>import pandas as pd</code> dan oldin <code>import warnings; warnings.filterwarnings("ignore")</code> qatori turadi. Brauzerdagi pandas birinchi yuklanganda kelajakdagi versiyalar haqida texnik ogohlantirish (DeprecationWarning) chiqaradi — u natijaga aralashib, testni buzmasligi uchun uni yashiramiz. Kompyuteringizda bu qator shart emas.</p></div>
+  <pre class="code"><span class="code-cap">korsat() — brauzer uchun plt.show() o‘rnini bosadi</span><span class="tk">import</span> matplotlib
+matplotlib.use(<span class="ts">"Agg"</span>)                    <span class="tc"># oynasiz «rassom»</span>
+<span class="tk">import</span> matplotlib.pyplot <span class="tk">as</span> plt
+<span class="tk">import</span> io, base64, js
+
+<span class="tk">def</span> korsat(fig):
+    b = io.BytesIO()
+    fig.savefig(b, format=<span class="ts">"png"</span>, dpi=<span class="tn">90</span>, bbox_inches=<span class="ts">"tight"</span>)
+    plt.close(fig)
+    img = js.document.createElement(<span class="ts">"img"</span>)
+    img.src = <span class="ts">"data:image/png;base64,"</span> + base64.b64encode(b.getvalue()).decode()
+    img.style.maxWidth = <span class="ts">"100%"</span>
+    js.daPyGui().appendChild(img)          <span class="tc"># rasm shu kod bloki ostida chiqadi</span></pre>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"scikit-learn paketi <code>pip install sklearn</code> buyrug‘i bilan o‘rnatiladi.","a":false,"e":"To‘g‘ri nomi — <code>pip install scikit-learn</code>. Kodda esa <code>import sklearn</code> deb chaqiriladi."},
+   {"s":"Pandas DataFrame’ning har bir ustuni o‘z turiga (dtype) ega bo‘lishi mumkin.","a":true,"e":"Masalan, ism — object (matn), ball — int64, GPA — float64."},
+   {"s":"NumPy massivida turli turdagi elementlar (son va matn) aralash saqlansa ham hisob tez bo‘ladi.","a":false,"e":"NumPy tezligi elementlar bir xil turda bo‘lishiga asoslangan. Aralash bo‘lsa, massiv object turiga o‘tadi va sekinlashadi."},
+   {"s":"scikit-learn modellarining aksariyati fit, predict va score metodlariga ega.","a":true,"e":"Bu yagona interfeys modellarni almashtirishni juda osonlashtiradi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Muhitni tayyorlash" data-sub="1.1-lab">
+  <h2>Python muhitini tayyorlash</h2>
+  <p class="lead-p">Ishchi muhitni tayyorlashning to‘rt yo‘li bor. Kurs davomida asosan shu sahifadagi brauzer Python’idan foydalanamiz, lekin kurs loyihasi va mustaqil ishlar uchun o‘z kompyuteringizda ham muhit bo‘lishi shart.</p>
+  <div class="table-wrap"><div class="cap">1.2-jadval. Muhit variantlari</div>
+  <table><thead><tr><th>Variant</th><th>Afzalligi</th><th>Kamchiligi</th></tr></thead><tbody>
+    <tr><td><b>python.org + venv + pip</b></td><td>yengil, professional standart, to‘liq nazorat</td><td>buyruqlarni o‘zingiz yozasiz</td></tr>
+    <tr><td><b>Anaconda / Miniconda</b></td><td>ko‘p ilmiy paketlar tayyor, conda muhitlari</td><td>katta hajm (Anaconda bir necha GB)</td></tr>
+    <tr><td><b>Google Colab</b></td><td>o‘rnatishsiz, bepul GPU bilan</td><td>internet va Google hisobi kerak, sessiya vaqti cheklangan</td></tr>
+    <tr><td><b>Shu sahifa (Pyodide)</b></td><td>hech narsa o‘rnatilmaydi, telefonda ham ishlaydi</td><td>katta ma’lumot va og‘ir modellar uchun sekin; internetdan fayl yuklab bo‘lmaydi</td></tr>
+  </tbody></table></div>
+
+  <h3>Namunaviy topshiriq 1. O‘z kompyuteringizda muhit yaratish</h3>
+  <ol class="steps">
+    <li><div class="st-title">Python’ni o‘rnating</div><p>python.org dan Python 3.10 yoki undan yangi versiyani yuklab oling. Windows’da o‘rnatuvchida <b>«Add python.exe to PATH»</b> belgisini qo‘yishni unutmang. Tekshirish: <code>python --version</code>.</p></li>
+    <li><div class="st-title">Loyiha papkasi va virtual muhit</div><p>Har bir loyiha uchun alohida papka va <code>.venv</code> muhiti yarating — boshqa loyihalardagi versiyalar bilan to‘qnashuv bo‘lmaydi.</p></li>
+    <li><div class="st-title">Muhitni faollashtiring va paketlarni o‘rnating</div><p>Faollashgan muhitda satr boshida <code>(.venv)</code> ko‘rinadi. Keyin to‘rt kutubxonani va Jupyter’ni o‘rnating.</p></li>
+    <li><div class="st-title">Versiyalarni yozib oling</div><p><code>pip freeze &gt; requirements.txt</code> — boshqa kompyuterda aynan shu muhitni <code>pip install -r requirements.txt</code> bilan tiklash mumkin. Bu — natijalarni takrorlash (reproducibility) asosi.</p></li>
+  </ol>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>cmd — Windows</span></div><pre>C:\&gt; mkdir ml-lab &amp;&amp; cd ml-lab
+C:\ml-lab&gt; python -m venv .venv
+C:\ml-lab&gt; .venv\Scripts\activate
+(.venv) C:\ml-lab&gt; python -m pip install --upgrade pip
+(.venv) C:\ml-lab&gt; pip install numpy pandas matplotlib scikit-learn jupyter
+(.venv) C:\ml-lab&gt; python -c "import numpy, pandas, sklearn; print(numpy.__version__, pandas.__version__, sklearn.__version__)"
+(.venv) C:\ml-lab&gt; pip freeze &gt; requirements.txt
+(.venv) C:\ml-lab&gt; jupyter notebook</pre></div>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>terminal — macOS / Linux</span></div><pre>$ mkdir ml-lab &amp;&amp; cd ml-lab
+$ python3 -m venv .venv
+$ source .venv/bin/activate
+(.venv) $ pip install numpy pandas matplotlib scikit-learn jupyter</pre></div>
+  <div class="callout warn"><span class="ct">Diqqat: PowerShell</span><p>Windows PowerShell’da <code>.venv\Scripts\activate</code> «skriptlarni ishga tushirish taqiqlangan» xatosini berishi mumkin. Bunda oddiy <b>cmd</b> oynasidan foydalaning yoki VS Code’da Python interpretatorini <code>.venv</code> dan tanlang — u muhitni o‘zi faollashtiradi.</p></div>
+
+  <h3>Namunaviy topshiriq 2. Brauzerdagi muhit diagnostikasi</h3>
+  <p>Endi shu sahifadagi Python’ni tekshiramiz. Ishga tushiring: versiyalar chiqsa, muhit tayyor. Bu qiymatlarni hisobotingizdagi o‘z kompyuteringiz versiyalari bilan solishtiring.</p>
+  <div class="w-py" data-tez data-title="Muhit diagnostikasi" data-desc="Birinchi ishga tushirish 10–40 soniya olishi mumkin: pandas, matplotlib va scikit-learn yuklanadi.">
+  <script type="text/plain" class="kod">
+import sys
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+import matplotlib
+import sklearn
+
+print("Python      :", sys.version.split()[0])
+print("NumPy       :", np.__version__)
+print("Pandas      :", pd.__version__)
+print("Matplotlib  :", matplotlib.__version__)
+print("scikit-learn:", sklearn.__version__)
+print("Platforma   :", sys.platform)   # brauzerda: emscripten (WebAssembly)
+  </script></div>
+  <div class="w-trials" data-title="Muhit bo‘yicha sinov ishlari"><script type="application/json">
+  [{"t":"Import nomi","task":"<pre class=\"code\">pip install scikit-learn\nimport scikit_learn</pre>","predict":{"q":"Nima bo‘ladi?","o":["Hammasi ishlaydi","ModuleNotFoundError","SyntaxError","pip xato beradi"],"a":1},"result":"<b>ModuleNotFoundError</b>: No module named 'scikit_learn'","why":"Paket nomi (PyPI’da) — <code>scikit-learn</code>, import qilinadigan modul nomi — <code>sklearn</code>.","more":"Xuddi shunday: <code>pip install opencv-python</code> → <code>import cv2</code>, <code>pip install pillow</code> → <code>import PIL</code>."},
+   {"t":"Muhit faollashtirilmagan","task":"<p>Talaba <code>.venv</code> yaratdi, lekin <code>activate</code> qilmay, <code>pip install pandas</code> yozdi. Keyin VS Code’da <code>.venv</code> interpretatorini tanlab, <code>import pandas</code> ni ishga tushirdi.</p>","predict":{"q":"Natija?","o":["Ishlaydi","ModuleNotFoundError","pandas ikki marta o‘rnatiladi","Kompyuter qayta yuklanadi"],"a":1},"result":"<b>ModuleNotFoundError</b>: No module named 'pandas'","why":"pandas global Python’ga o‘rnatildi, <code>.venv</code> esa bo‘sh qoldi. Har doim satr boshida <code>(.venv)</code> borligini tekshiring.","more":"Ishonch hosil qilish: <code>python -c \"import sys; print(sys.executable)\"</code> — yo‘l .venv ichida bo‘lishi kerak."},
+   {"t":"Platforma","task":"<p>Yuqoridagi diagnostika kodida oxirgi qator <code>sys.platform</code> ni chiqaradi.</p>","predict":{"q":"Brauzerda u nimani ko‘rsatadi?","o":["win32","linux","emscripten","darwin"],"a":2},"result":"<code>emscripten</code>","why":"Brauzerdagi Python (Pyodide) WebAssembly’ga Emscripten vositasi bilan kompilyatsiya qilingan. Windows’da natija <code>win32</code>, macOS’da <code>darwin</code> bo‘lardi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="To‘rt kutubxona" data-sub="1.2-lab">
+  <h2>NumPy, Pandas, Matplotlib va Scikit-learn bilan ishlash</h2>
+  <p class="lead-p">Har bir kutubxona bo‘yicha: qisqa namuna → interaktiv tajriba → avtomatik tekshiriladigan topshiriqlar. Oxirida to‘rttasini boss level’da birlashtirasiz.</p>
+
+  <h3>NumPy: massivlar va vektorli hisob</h3>
+  <p>NumPy’ning asosiy obyekti — <code>ndarray</code>. Uning ustida amal bajarilganda sikl yozilmaydi: <code>narx * 1.12</code> barcha elementni birdaniga o‘zgartiradi (vektorlashtirish). Mantiqiy niqob esa <code>A[A &gt;= 86]</code> ko‘rinishida filtr vazifasini bajaradi.</p>
+  <div class="w-py" data-tez data-title="NumPy asoslari" data-desc="Ishga tushiring. Keyin rng = np.random.default_rng(42) qatoridagi 42 ni o‘zgartirib ko‘ring: tasodifiy sonlar qanday o‘zgaradi?">
+  <script type="text/plain" class="kod">
+import numpy as np
+
+baholar = np.array([78, 92, 65, 88, 70, 95, 58, 81])
+print("Massiv:", baholar, "| shape:", baholar.shape, "| dtype:", baholar.dtype)
+print("O‘rtacha:", baholar.mean(), " Max:", baholar.max(), " Std:", round(baholar.std(), 2))
+print("+5 bonus:", baholar + 5)                     # vektorli amal — siklsiz
+print("86 va undan yuqori:", baholar[baholar >= 86]) # mantiqiy niqob
+
+A = np.array([[5, 3, 4],
+              [2, 5, 5],
+              [4, 4, 3],
+              [3, 2, 5]])                            # 4 talaba × 3 fan
+print("\nA.shape:", A.shape)
+print("Har fan bo‘yicha o‘rtacha (axis=0):", A.mean(axis=0))
+print("Har talaba bo‘yicha o‘rtacha (axis=1):", A.mean(axis=1).round(2))
+
+rng = np.random.default_rng(42)                      # takrorlanadigan tasodif
+print("\nTasodifiy 5 ta ball:", rng.integers(50, 101, size=5))
+print("0..11 ni 3×4 ga:\n", np.arange(12).reshape(3, 4))
+  </script></div>
+
+  <h4>Interaktiv: axis qanday ishlaydi?</h4>
+  <p>Ko‘pchilik <code>axis</code> ni adashtiradi. Qoida: <b>ko‘rsatilgan o‘q «yo‘qoladi»</b>. <code>axis=0</code> — qatorlar yo‘qoladi, har bir <i>ustun</i> uchun bitta natija qoladi. Funksiya va o‘qni tanlang.</p>
+  <div class="card" id="a01-ax">
+    <style>
+      #a01-ax .a01-g{display:grid;grid-template-columns:auto repeat(3,minmax(56px,1fr)) auto;gap:5px;align-items:center;max-width:520px;margin:10px 0}
+      #a01-ax .a01-c{padding:8px 4px;border-radius:8px;text-align:center;font:700 .95rem var(--f-mono);background:var(--surface-2);transition:background .25s}
+      #a01-ax .a01-h{font-size:.78rem;color:var(--text-2);text-align:center}
+      #a01-ax .a01-r{font:700 .9rem var(--f-mono);color:var(--accent);text-align:center;min-width:56px}
+      #a01-ax .a01-c.on0{background:rgba(56,189,248,.35)}
+      #a01-ax .a01-c.on1{background:rgba(232,121,249,.35)}
+      #a01-ax .a01-c.onA{background:rgba(251,191,36,.35)}
+      #a01-ax .a01-c.mk{background:rgba(52,211,153,.45)}
+      #a01-ax .a01-c.mo{opacity:.35}
+      #a01-ax .a01-bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+      #a01-ax .a01-bar .btn.on{outline:2px solid var(--accent);outline-offset:1px}
+      #a01-ax pre{margin:6px 0 0}
+    </style>
+    <h4 style="margin-top:0">:ik-kubik: NumPy axis vizualizatori</h4>
+    <div class="a01-bar"><b style="align-self:center;font-size:.85rem">Funksiya:</b>
+      <button class="btn sm on" data-f="sum" type="button">sum</button><button class="btn sm" data-f="mean" type="button">mean</button><button class="btn sm" data-f="max" type="button">max</button><button class="btn sm" data-f="mask" type="button">A &gt;= 5 (niqob)</button></div>
+    <div class="a01-bar"><b style="align-self:center;font-size:.85rem">axis:</b>
+      <button class="btn sm" data-a="n" type="button">None</button><button class="btn sm on" data-a="0" type="button">0</button><button class="btn sm" data-a="1" type="button">1</button></div>
+    <div class="a01-g"></div>
+    <pre class="code a01-code"></pre>
+    <p class="a01-m" style="margin:.5em 0 0;font-size:.9rem"></p>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a01-ax'); if(!w) return;
+    var A=[[5,3,4],[2,5,5],[4,4,3],[3,2,5]], F='sum', X='0', S=['Aziz','Malika','Bobur','Dilnoza'], C=['Mat','Fiz','Inf'];
+    function ag(a){ if(F==='sum') return a.reduce(function(x,y){return x+y;},0); if(F==='mean'){ var m=a.reduce(function(x,y){return x+y;},0)/a.length; return Math.round(m*100)/100; } return Math.max.apply(null,a); }
+    function draw(){
+      var g=w.querySelector('.a01-g'), h='<div></div>'+C.map(function(c){return '<div class="a01-h">'+c+'</div>';}).join('')+'<div class="a01-h">'+(X==='1'&&F!=='mask'?'natija':'')+'</div>';
+      var all=[]; A.forEach(function(r){ all=all.concat(r); });
+      A.forEach(function(r,i){ h+='<div class="a01-h">'+S[i]+'</div>'; r.forEach(function(v){ var cl=''; if(F==='mask') cl=v>=5?'mk':'mo'; else cl=X==='0'?'on0':X==='1'?'on1':'onA'; h+='<div class="a01-c '+cl+'">'+v+'</div>'; }); h+='<div class="a01-r">'+(X==='1'&&F!=='mask'?ag(r):'')+'</div>'; });
+      if(X==='0'&&F!=='mask'){ h+='<div class="a01-h">natija</div>'+[0,1,2].map(function(j){ return '<div class="a01-r">'+ag(A.map(function(r){return r[j];}))+'</div>'; }).join('')+'<div></div>'; }
+      g.innerHTML=h;
+      var code, res, msg;
+      if(F==='mask'){ var sel=all.filter(function(v){return v>=5;}); code='A >= 5        # mantiqiy massiv (True/False)\nA[A >= 5]     # -> array(['+sel.join(', ')+'])\n(A >= 5).sum() # -> '+sel.length; msg='Niqob har bir elementni shart bilan solishtiradi; <code>A[niqob]</code> faqat True bo‘lgan elementlarni bir o‘lchamli massiv qilib qaytaradi. axis bu yerda ishlatilmaydi.'; }
+      else if(X==='n'){ res=ag(all); code='A.'+F+'()          # axis=None\n# -> '+res; msg='axis berilmasa, barcha 12 ta element bitta songa «siqiladi».'; }
+      else if(X==='0'){ res=[0,1,2].map(function(j){ return ag(A.map(function(r){return r[j];})); }); code='A.'+F+'(axis=0)    # shape (4, 3) -> (3,)\n# -> array(['+res.join(', ')+'])'; msg='axis=0 — qatorlar o‘qi yo‘qoladi: har bir <b>fan</b> (ustun) uchun bitta natija. ML da bu odatda «har bir belgi bo‘yicha» degani (masalan, StandardScaler shunday hisoblaydi).'; }
+      else { res=A.map(ag); code='A.'+F+'(axis=1)    # shape (4, 3) -> (4,)\n# -> array(['+res.join(', ')+'])'; msg='axis=1 — ustunlar o‘qi yo‘qoladi: har bir <b>talaba</b> (qator) uchun bitta natija — «har bir obyekt bo‘yicha».'; }
+      w.querySelector('.a01-code').textContent=code; w.querySelector('.a01-m').innerHTML=msg;
+    }
+    w.querySelectorAll('[data-f]').forEach(function(b){ b.addEventListener('click',function(){ w.querySelectorAll('[data-f]').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); F=b.getAttribute('data-f'); draw(); }); });
+    w.querySelectorAll('[data-a]').forEach(function(b){ b.addEventListener('click',function(){ w.querySelectorAll('[data-a]').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); X=b.getAttribute('data-a'); draw(); }); });
+    draw();
+  })();
+  </script>
+
+  <h3>Pandas: jadvallar bilan ishlash</h3>
+  <p>Pandas’da jadval — <code>DataFrame</code>, uning ustuni — <code>Series</code>. Eng ko‘p ishlatiladigan amallar: o‘qish (<code>read_csv</code>), ko‘rish (<code>head</code>, <code>shape</code>, <code>describe</code>), tanlash (<code>df["ustun"]</code>, <code>df[["a", "b"]]</code>), filtrlash (<code>df[df.ball &gt; 80]</code>), yangi ustun, saralash va guruhlash.</p>
+  <div class="w-py" data-tez data-title="Pandas asoslari: talabalar jadvali" data-desc="Ishga tushiring. Keyin groupby qatorida mean() ni max() ga almashtiring.">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+
+csv = """ism,guruh,matematika,informatika
+Aziz,KI-21,78,91
+Malika,KI-21,92,88
+Bobur,KI-22,65,72
+Dilnoza,KI-22,88,95
+Sardor,KI-21,70,64
+Zarina,KI-23,95,90
+Jasur,KI-23,58,77
+Nilufar,KI-22,81,69
+Otabek,KI-23,73,85
+"""
+df = pd.read_csv(io.StringIO(csv))
+print(df.head(3))
+print("\nshape:", df.shape)
+print(df.describe().round(1))
+
+df["jami"] = df["matematika"] + df["informatika"]          # yangi ustun
+print("\nInformatikadan 85+:", df[df["informatika"] >= 85]["ism"].tolist())
+print("\nGuruhlar bo‘yicha o‘rtacha:\n", df.groupby("guruh")[["matematika", "informatika"]].mean().round(2))
+print("\nJami bo‘yicha TOP-3:\n", df.sort_values("jami", ascending=False).head(3)[["ism", "jami"]])
+  </script></div>
+
+  <h3>Matplotlib: grafik chizish</h3>
+  <p>Zamonaviy uslub: <code>fig, ax = plt.subplots()</code> — rasm va grafik maydonini yaratamiz, keyin <code>ax</code> ustida chizamiz: <code>ax.bar</code> (ustunli), <code>ax.plot</code> (chiziqli), <code>ax.scatter</code> (nuqtali), <code>ax.hist</code> (histogramma). Sarlavha va o‘q nomlarini doim yozing — nomsiz grafik «gapirmaydi».</p>
+  <div class="w-py" data-tez data-title="Matplotlib: ikki grafik yonma-yon" data-desc="Ishga tushiring (birinchi marta matplotlib yuklanadi). Keyin ax1.bar ni ax1.barh ga almashtirib ko‘ring.">
+  <script type="text/plain" class="kod">
+import numpy as np
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import io, base64, js
+
+def korsat(fig):
+    b = io.BytesIO()
+    fig.savefig(b, format="png", dpi=90, bbox_inches="tight")
+    plt.close(fig)
+    img = js.document.createElement("img")
+    img.src = "data:image/png;base64," + base64.b64encode(b.getvalue()).decode()
+    img.style.maxWidth = "100%"
+    js.daPyGui().appendChild(img)
+
+guruhlar = ["KI-21", "KI-22", "KI-23"]
+ortacha = [80.0, 78.0, 75.33]
+soat = np.array([1, 2, 3, 4, 5, 6])
+ball = np.array([50, 55, 65, 70, 80, 85])
+
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9, 3.4))
+ax1.bar(guruhlar, ortacha, color=["#E879F9", "#38BDF8", "#34D399"])
+ax1.set_title("Matematika: guruhlar o‘rtachasi")
+ax1.set_ylabel("ball")
+ax2.scatter(soat, ball, color="#38BDF8", s=60, label="talabalar")
+ax2.plot(soat, 7.29 * soat + 42, color="#E879F9", label="trend chizig‘i")
+ax2.set_xlabel("tayyorgarlik, soat")
+ax2.set_ylabel("ball")
+ax2.legend()
+ax2.grid(alpha=0.3)
+korsat(fig)
+print("Grafik tayyor: ustunlar soni =", len(ax1.patches))
+  </script></div>
+
+  <h3>scikit-learn: fit → predict → score</h3>
+  <p>Har bir model — bir xil qolipdagi obyekt. Quyida chiziqli regressiya: tayyorgarlik soatidan imtihon balini bashorat qilamiz. Model to‘g‘ri chiziq <code>ball = a · soat + b</code> ning <code>a</code> va <code>b</code> koeffitsiyentlarini ma’lumotdan o‘zi topadi (5-ma’ruza).</p>
+  <div class="w-py" data-tez data-title="Birinchi regressiya modeli" data-desc="Ishga tushiring. X ning shakli (6, 1) ekaniga e’tibor bering: scikit-learn har doim 2 o‘lchamli X kutadi.">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.linear_model import LinearRegression
+
+X = np.array([[1], [2], [3], [4], [5], [6]])     # soat — 2 o‘lchamli (n, 1)
+y = np.array([50, 55, 65, 70, 80, 85])           # ball
+
+model = LinearRegression()
+model.fit(X, y)                                  # o‘qitish
+print("Qiyalik a =", round(model.coef_[0], 3), "| ozod had b =", round(model.intercept_, 3))
+print("7 soat uchun bashorat:", model.predict([[7]]).round(1))
+print("R² (train):", round(model.score(X, y), 3))
+  </script></div>
+  <div class="w-trials" data-title="Sinov ishlari: avval bashorat"><script type="application/json">
+  [{"t":"shape","task":"<pre class=\"code\">import numpy as np\nA = np.arange(12).reshape(3, 4)\nprint(A.sum(axis=0).shape)</pre>","predict":{"q":"Nima chiqadi?","o":["(3,)","(4,)","(3, 4)","12"],"a":1},"result":"<code>(4,)</code>","why":"axis=0 yo‘qoladi: 3 qator siqilib, har bir 4 ta ustun uchun bitta yig‘indi qoladi."},
+   {"t":"Vektorli amal","task":"<pre class=\"code\">import numpy as np\na = np.array([1, 2, 3])\nprint(a * 2, [1, 2, 3] * 2)</pre>","predict":{"q":"Natija?","o":["[2 4 6] [2, 4, 6]","[2 4 6] [1, 2, 3, 1, 2, 3]","[1 2 3 1 2 3] [2, 4, 6]","Xato"],"a":1},"result":"<code>[2 4 6] [1, 2, 3, 1, 2, 3]</code>","why":"NumPy massivini songa ko‘paytirish — har elementni ko‘paytiradi. Oddiy ro‘yxatni ko‘paytirish esa uni takrorlaydi."},
+   {"t":"Bitta yoki ikkita qavs","task":"<pre class=\"code\">print(type(df[\"ball\"]).__name__, type(df[[\"ball\"]]).__name__)</pre>","predict":{"q":"Nima chiqadi?","o":["Series DataFrame","DataFrame Series","Series Series","list DataFrame"],"a":0},"result":"<code>Series DataFrame</code>","why":"Bitta qavs — bitta ustun (Series, 1 o‘lchamli). Ustunlar ro‘yxati (ikkita qavs) — DataFrame (2 o‘lchamli).","more":"Shuning uchun sklearn uchun X ni <code>df[[\"soat\"]]</code> ko‘rinishida olamiz, y ni esa <code>df[\"ball\"]</code>."},
+   {"t":"X ning shakli","task":"<pre class=\"code\">model.fit(np.array([1, 2, 3]), np.array([5, 7, 9]))</pre>","predict":{"q":"Nima bo‘ladi?","o":["Ishlaydi","ValueError: Expected 2D array","TypeError","Model 0 qaytaradi"],"a":1},"result":"<b>ValueError</b>: Expected 2D array, got 1D array instead","why":"scikit-learn X ni (obyektlar, belgilar) shaklida kutadi. Bitta belgi bo‘lsa ham: <code>X.reshape(-1, 1)</code>."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Oson → qiyin tartibida 7 ta topshiriq. <code>input()</code> ni taklif matnisiz yozing. Chiqish formati namunadagidek bo‘lishi shart.</p>
+
+  <div class="w-py" data-tez data-title="1. NumPy: chegaradan yuqori baholar" data-desc="Chegara t (butun son) kiritiladi. baholar massivida t dan kichik bo‘lmagan baholar sonini va ularning o‘rtachasini «Soni: 4, o‘rtacha: 90.25» ko‘rinishida chiqaring (o‘rtacha — 2 xona). Bunday baho bo‘lmasa — «Bunday baho yo‘q». Mantiqiy niqobdan foydalaning, sikl yozmang." data-stdin="86">
+  <script type="text/plain" class="kod">
+import numpy as np
+baholar = np.array([78, 92, 65, 88, 70, 95, 58, 81, 73, 86])
+t = int(input())
+# shu yerdan davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"86","out":"Soni: 4, o‘rtacha: 90.25"},{"in":"75","out":"Soni: 6, o‘rtacha: 86.67"},{"in":"50","out":"Soni: 10, o‘rtacha: 78.60"},{"in":"99","out":"Bunday baho yo‘q"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+baholar = np.array([78, 92, 65, 88, 70, 95, 58, 81, 73, 86])
+t = int(input())
+tanlangan = baholar[baholar >= t]
+if len(tanlangan) == 0:
+    print("Bunday baho yo‘q")
+else:
+    print(f"Soni: {len(tanlangan)}, o‘rtacha: {tanlangan.mean():.2f}")
+  </script></div>
+
+  <div class="w-py" data-tez data-title="2. NumPy: axis bo‘yicha agregatsiya" data-desc="A — 4 talabaning 3 fandan baholari. axis (0 yoki 1) kiritiladi. Shu o‘q bo‘yicha yig‘indi va o‘rtachani (2 xona, round(2)) ro‘yxat ko‘rinishida ikki qatorda chiqaring: «Yig‘indi: [...]», «O‘rtacha: [...]». Maslahat: .tolist()." data-stdin="0">
+  <script type="text/plain" class="kod">
+import numpy as np
+A = np.array([[5, 3, 4],
+              [2, 5, 5],
+              [4, 4, 3],
+              [3, 2, 5]])
+ax = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"0","out":"Yig‘indi: [14, 14, 17]\nO‘rtacha: [3.5, 3.5, 4.25]","nom":"fanlar bo‘yicha"},{"in":"1","out":"Yig‘indi: [12, 12, 11, 10]\nO‘rtacha: [4.0, 4.0, 3.67, 3.33]","nom":"talabalar bo‘yicha"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+A = np.array([[5, 3, 4],
+              [2, 5, 5],
+              [4, 4, 3],
+              [3, 2, 5]])
+ax = int(input())
+print("Yig‘indi:", A.sum(axis=ax).tolist())
+print("O‘rtacha:", A.mean(axis=ax).round(2).tolist())
+  </script></div>
+
+  <div class="w-py" data-tez data-title="3. NumPy: valyuta konvertori" data-desc="Narxlar dollarda berilgan. Dollar kursi (butun son) kiritiladi. Barcha narxlarni so‘mga o‘tkazing (butun songa yaxlitlang: .round().astype(int)) va chiqaring: «So‘mda: [...]», «Jami: X», «1 000 000 so‘mdan qimmat: N ta». Sikl ishlatmang." data-stdin="12800">
+  <script type="text/plain" class="kod">
+import numpy as np
+narx_usd = np.array([12.5, 40.0, 7.2, 150.0, 95.5])
+kurs = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"12800","out":"So‘mda: [160000, 512000, 92160, 1920000, 1222400]\nJami: 3906560\n1 000 000 so‘mdan qimmat: 2 ta"},{"in":"10000","out":"So‘mda: [125000, 400000, 72000, 1500000, 955000]\nJami: 3052000\n1 000 000 so‘mdan qimmat: 1 ta"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+narx_usd = np.array([12.5, 40.0, 7.2, 150.0, 95.5])
+kurs = int(input())
+som = (narx_usd * kurs).round().astype(int)
+print("So‘mda:", som.tolist())
+print("Jami:", som.sum())
+print("1 000 000 so‘mdan qimmat:", (som > 1000000).sum(), "ta")
+  </script></div>
+
+  <div class="w-py" data-tez data-title="4. Pandas: guruh hisoboti" data-desc="Guruh nomi kiritiladi (masalan, KI-21). Shu guruhning matematika bo‘yicha o‘rtacha balini (2 xona) va informatikadan eng yuqori ball olgan talabani chiqaring: «KI-21: o‘rtacha matematika 80.00, informatika lideri — Aziz». Maslahat: idxmax()." data-stdin="KI-21">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """ism,guruh,matematika,informatika
+Aziz,KI-21,78,91
+Malika,KI-21,92,88
+Bobur,KI-22,65,72
+Dilnoza,KI-22,88,95
+Sardor,KI-21,70,64
+Zarina,KI-23,95,90
+Jasur,KI-23,58,77
+Nilufar,KI-22,81,69
+Otabek,KI-23,73,85
+"""
+df = pd.read_csv(io.StringIO(csv))
+g = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"KI-21","out":"KI-21: o‘rtacha matematika 80.00, informatika lideri — Aziz"},{"in":"KI-22","out":"KI-22: o‘rtacha matematika 78.00, informatika lideri — Dilnoza"},{"in":"KI-23","out":"KI-23: o‘rtacha matematika 75.33, informatika lideri — Zarina"}]</script>
+  <script type="text/plain" class="yechim">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """ism,guruh,matematika,informatika
+Aziz,KI-21,78,91
+Malika,KI-21,92,88
+Bobur,KI-22,65,72
+Dilnoza,KI-22,88,95
+Sardor,KI-21,70,64
+Zarina,KI-23,95,90
+Jasur,KI-23,58,77
+Nilufar,KI-22,81,69
+Otabek,KI-23,73,85
+"""
+df = pd.read_csv(io.StringIO(csv))
+g = input()
+q = df[df["guruh"] == g]
+lider = q.loc[q["informatika"].idxmax(), "ism"]
+print(f"{g}: o‘rtacha matematika {q['matematika'].mean():.2f}, informatika lideri — {lider}")
+  </script></div>
+
+  <div class="w-py" data-tez data-title="5. Pandas: reyting" data-desc="n kiritiladi. «jami» = matematika + informatika ustunini yarating va jami bo‘yicha eng yuqori n ta talabani «1. Zarina — 185» ko‘rinishida, har birini alohida qatorda chiqaring." data-stdin="3">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """ism,guruh,matematika,informatika
+Aziz,KI-21,78,91
+Malika,KI-21,92,88
+Bobur,KI-22,65,72
+Dilnoza,KI-22,88,95
+Sardor,KI-21,70,64
+Zarina,KI-23,95,90
+Jasur,KI-23,58,77
+Nilufar,KI-22,81,69
+Otabek,KI-23,73,85
+"""
+df = pd.read_csv(io.StringIO(csv))
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3","out":"1. Zarina — 185\n2. Dilnoza — 183\n3. Malika — 180"},{"in":"1","out":"1. Zarina — 185"},{"in":"5","out":"1. Zarina — 185\n2. Dilnoza — 183\n3. Malika — 180\n4. Aziz — 169\n5. Otabek — 158"}]</script>
+  <script type="text/plain" class="yechim">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """ism,guruh,matematika,informatika
+Aziz,KI-21,78,91
+Malika,KI-21,92,88
+Bobur,KI-22,65,72
+Dilnoza,KI-22,88,95
+Sardor,KI-21,70,64
+Zarina,KI-23,95,90
+Jasur,KI-23,58,77
+Nilufar,KI-22,81,69
+Otabek,KI-23,73,85
+"""
+df = pd.read_csv(io.StringIO(csv))
+n = int(input())
+df["jami"] = df["matematika"] + df["informatika"]
+top = df.sort_values("jami", ascending=False).head(n)
+for i, (ism, jami) in enumerate(zip(top["ism"], top["jami"]), start=1):
+    print(f"{i}. {ism} — {jami}")
+  </script></div>
+
+  <div class="w-py" data-tez data-title="6. Matplotlib: guruhlar diagrammasi" data-desc="Fan nomi kiritiladi (matematika yoki informatika). Shu fan bo‘yicha guruhlar o‘rtachasining ustunli diagrammasini chizing (sarlavha: fan nomi), korsat(fig) bilan ko‘rsating va ikki qator chiqaring: «Ustunlar: 3», «Eng baland: KI-21»." data-stdin="matematika">
+  <script type="text/plain" class="kod">
+import io, base64, js
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+def korsat(fig):
+    b = io.BytesIO()
+    fig.savefig(b, format="png", dpi=90, bbox_inches="tight")
+    plt.close(fig)
+    img = js.document.createElement("img")
+    img.src = "data:image/png;base64," + base64.b64encode(b.getvalue()).decode()
+    img.style.maxWidth = "100%"
+    js.daPyGui().appendChild(img)
+
+csv = """ism,guruh,matematika,informatika
+Aziz,KI-21,78,91
+Malika,KI-21,92,88
+Bobur,KI-22,65,72
+Dilnoza,KI-22,88,95
+Sardor,KI-21,70,64
+Zarina,KI-23,95,90
+Jasur,KI-23,58,77
+Nilufar,KI-22,81,69
+Otabek,KI-23,73,85
+"""
+df = pd.read_csv(io.StringIO(csv))
+fan = input()
+ort = df.groupby("guruh")[fan].mean()
+# fig, ax = plt.subplots() ... ax.bar(...) ... korsat(fig)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"matematika","out":"Ustunlar: 3\nEng baland: KI-21"},{"in":"informatika","out":"Ustunlar: 3\nEng baland: KI-23"}]</script>
+  <script type="text/plain" class="yechim">
+import io, base64, js
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+def korsat(fig):
+    b = io.BytesIO()
+    fig.savefig(b, format="png", dpi=90, bbox_inches="tight")
+    plt.close(fig)
+    img = js.document.createElement("img")
+    img.src = "data:image/png;base64," + base64.b64encode(b.getvalue()).decode()
+    img.style.maxWidth = "100%"
+    js.daPyGui().appendChild(img)
+
+csv = """ism,guruh,matematika,informatika
+Aziz,KI-21,78,91
+Malika,KI-21,92,88
+Bobur,KI-22,65,72
+Dilnoza,KI-22,88,95
+Sardor,KI-21,70,64
+Zarina,KI-23,95,90
+Jasur,KI-23,58,77
+Nilufar,KI-22,81,69
+Otabek,KI-23,73,85
+"""
+df = pd.read_csv(io.StringIO(csv))
+fan = input()
+ort = df.groupby("guruh")[fan].mean()
+fig, ax = plt.subplots(figsize=(5, 3))
+ax.bar(ort.index, ort.values, color="#38BDF8")
+ax.set_title(fan)
+ax.set_ylabel("o‘rtacha ball")
+korsat(fig)
+print("Ustunlar:", len(ax.patches))
+print("Eng baland:", ort.idxmax())
+  </script></div>
+
+  <div class="w-py" data-tez data-title="7. scikit-learn: ball bashorati" data-desc="Tayyorgarlik soati x (kasr bo‘lishi mumkin) kiritiladi. LinearRegression modelini berilgan ma’lumotda o‘qiting va x soat uchun bashorat qilingan ballni bir xona aniqlikda chiqaring: «Bashorat: 93.0»." data-stdin="7">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.linear_model import LinearRegression
+X = np.array([[1], [2], [3], [4], [5], [6]])
+y = np.array([50, 55, 65, 70, 80, 85])
+x = float(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"7","out":"Bashorat: 93.0"},{"in":"0","out":"Bashorat: 42.0"},{"in":"2.5","out":"Bashorat: 60.2"},{"in":"10","out":"Bashorat: 114.9"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.linear_model import LinearRegression
+X = np.array([[1], [2], [3], [4], [5], [6]])
+y = np.array([50, 55, 65, 70, 80, 85])
+x = float(input())
+model = LinearRegression().fit(X, y)
+print(f"Bashorat: {model.predict([[x]])[0]:.1f}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>pip install sklearn</code></td><td>eskirgan nom, xato yoki noto‘g‘ri paket</td><td><code>pip install scikit-learn</code></td></tr>
+    <tr><td><code>df[df.ball &gt; 80 and df.guruh == "KI-21"]</code></td><td>ValueError: truth value of a Series is ambiguous</td><td><code>df[(df.ball &gt; 80) &amp; (df.guruh == "KI-21")]</code> — qavs va <code>&amp;</code></td></tr>
+    <tr><td><code>model.fit(df["soat"], y)</code></td><td>Expected 2D array</td><td><code>df[["soat"]]</code> yoki <code>.reshape(-1, 1)</code></td></tr>
+    <tr><td><code>A.mean(axis=1)</code> o‘rniga <code>axis=0</code></td><td>talabalar o‘rniga fanlar bo‘yicha natija</td><td>qoida: ko‘rsatilgan o‘q yo‘qoladi</td></tr>
+    <tr><td>Grafikda sarlavha va o‘q nomlari yo‘q</td><td>grafikni hech kim tushunmaydi</td><td><code>ax.set_title</code>, <code>set_xlabel</code>, <code>set_ylabel</code></td></tr>
+    <tr><td><code>np.random.rand</code> urug‘siz</td><td>natijalar har safar boshqacha</td><td><code>rng = np.random.default_rng(42)</code></td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-tez data-title="Bug hunt: filtr va model" data-desc="Dastur KI-21 guruhida matematikadan 75 dan yuqori ball olganlarni («Tanlanganlar: ['Aziz', 'Malika']») va 7 soat uchun bashoratni («Bashorat: 93.0») chiqarishi kerak. 3 ta xatoni toping.">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+csv = """ism,guruh,matematika
+Aziz,KI-21,78
+Malika,KI-21,92
+Bobur,KI-22,65
+Sardor,KI-21,70
+"""
+df = pd.read_csv(io.StringIO(csv))
+t = df[df["guruh"] == "KI-21" and df["matematika"] > 75]
+print("Tanlanganlar:", t["ism"].tolist())
+
+X = np.array([1, 2, 3, 4, 5, 6])
+y = np.array([50, 55, 65, 70, 80, 85])
+model = LinearRegression().fit(X, y)
+print(f"Bashorat: {model.predict(7):.1f}")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"Tanlanganlar: ['Aziz', 'Malika']\nBashorat: 93.0"}]</script>
+  <script type="text/plain" class="yechim">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+csv = """ism,guruh,matematika
+Aziz,KI-21,78
+Malika,KI-21,92
+Bobur,KI-22,65
+Sardor,KI-21,70
+"""
+df = pd.read_csv(io.StringIO(csv))
+t = df[(df["guruh"] == "KI-21") & (df["matematika"] > 75)]
+print("Tanlanganlar:", t["ism"].tolist())
+
+X = np.array([1, 2, 3, 4, 5, 6]).reshape(-1, 1)
+y = np.array([50, 55, 65, 70, 80, 85])
+model = LinearRegression().fit(X, y)
+print(f"Bashorat: {model.predict([[7]])[0]:.1f}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: to‘rt kutubxona bitta loyihada</h3>
+    <p>Kichik datasetda 12 talabaning haftalik tayyorgarlik soati va imtihon bali berilgan. Dastur: (1) CSV ni <b>Pandas</b> bilan o‘qisin; (2) <b>NumPy</b> bilan ballar o‘rtachasini hisoblasin; (3) <b>scikit-learn</b> <code>LinearRegression</code> modelini o‘qitsin; (4) <b>Matplotlib</b> bilan nuqtalar va regressiya chizig‘ini chizsin (<code>korsat(fig)</code>). Kiritiladi: yangi talabaning tayyorgarlik soati. Chiqariladi (aynan shu tartibda):</p>
+    <pre class="code">O‘rtacha ball: 67.25
+Qiyalik: 2.78
+Bashorat: 70.5</pre>
+    <p>O‘rtacha — 2 xona, qiyalik (<code>coef_[0]</code>) — 2 xona, bashorat — 1 xona aniqlikda. <span class="xp">+50 XP</span></p>
+    <div class="w-py" data-tez data-title="Boss: mini ML loyiha" data-stdin="8" data-rows="18">
+    <script type="text/plain" class="kod">
+import io, base64, js
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LinearRegression
+
+def korsat(fig):
+    b = io.BytesIO()
+    fig.savefig(b, format="png", dpi=90, bbox_inches="tight")
+    plt.close(fig)
+    img = js.document.createElement("img")
+    img.src = "data:image/png;base64," + base64.b64encode(b.getvalue()).decode()
+    img.style.maxWidth = "100%"
+    js.daPyGui().appendChild(img)
+
+csv = """soat,ball
+2,52
+3,55
+4,58
+5,61
+5,66
+6,64
+7,70
+8,73
+9,74
+10,80
+11,77
+12,77
+"""
+yangi = float(input())
+# 1) df = pd.read_csv(...)  2) o‘rtacha  3) model  4) grafik  5) bashorat
+    </script>
+    <script type="application/json" class="testlar">[{"in":"8","out":"O‘rtacha ball: 67.25\nQiyalik: 2.78\nBashorat: 70.5","nom":"8 soat"},{"in":"0","out":"O‘rtacha ball: 67.25\nQiyalik: 2.78\nBashorat: 48.2","nom":"0 soat"},{"in":"15","out":"O‘rtacha ball: 67.25\nQiyalik: 2.78\nBashorat: 90.0","nom":"15 soat (ma’lumotdan tashqarida)"},{"in":"6.5","out":"O‘rtacha ball: 67.25\nQiyalik: 2.78\nBashorat: 66.3","nom":"6.5 soat"}]</script>
+    <script type="text/plain" class="yechim">
+import io, base64, js
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LinearRegression
+
+def korsat(fig):
+    b = io.BytesIO()
+    fig.savefig(b, format="png", dpi=90, bbox_inches="tight")
+    plt.close(fig)
+    img = js.document.createElement("img")
+    img.src = "data:image/png;base64," + base64.b64encode(b.getvalue()).decode()
+    img.style.maxWidth = "100%"
+    js.daPyGui().appendChild(img)
+
+csv = """soat,ball
+2,52
+3,55
+4,58
+5,61
+5,66
+6,64
+7,70
+8,73
+9,74
+10,80
+11,77
+12,77
+"""
+yangi = float(input())
+df = pd.read_csv(io.StringIO(csv))
+ballar = df["ball"].to_numpy()
+print(f"O‘rtacha ball: {np.mean(ballar):.2f}")
+
+X = df[["soat"]]
+y = df["ball"]
+model = LinearRegression().fit(X, y)
+print(f"Qiyalik: {model.coef_[0]:.2f}")
+
+fig, ax = plt.subplots(figsize=(5.5, 3.4))
+ax.scatter(df["soat"], df["ball"], color="#38BDF8", label="talabalar")
+xs = np.linspace(df["soat"].min(), df["soat"].max(), 50).reshape(-1, 1)
+ax.plot(xs, model.predict(pd.DataFrame(xs, columns=["soat"])), color="#E879F9", label="model")
+ax.set_xlabel("soat")
+ax.set_ylabel("ball")
+ax.set_title("Tayyorgarlik va natija")
+ax.legend()
+korsat(fig)
+
+bashorat = model.predict(pd.DataFrame([[yangi]], columns=["soat"]))[0]
+print(f"Bashorat: {bashorat:.1f}")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"<code>A</code> ning shakli (100, 5). <code>A.mean(axis=0).shape</code> qanday?","o":["(5,)","(100,)","(100, 5)","()"],"a":0,"e":"axis=0 (100 ta qator) yo‘qoladi — har bir 5 ta ustun uchun bitta o‘rtacha."},
+   {"q":"Pandas’da ikki shartli filtrning to‘g‘ri yozuvi:","o":["<code>df[(df.a &gt; 1) &amp; (df.b == 2)]</code>","<code>df[df.a &gt; 1 and df.b == 2]</code>","<code>df[df.a &gt; 1, df.b == 2]</code>","<code>df.filter(a &gt; 1 and b == 2)</code>"],"a":0,"e":"Series uchun <code>&amp;</code>, <code>|</code>, <code>~</code> operatorlari va har bir shart qavsda."},
+   {"q":"Matplotlib’da sarlavha qo‘yish (ax uslubida):","o":["<code>ax.set_title(\"…\")</code>","<code>ax.title = \"…\"</code>","<code>plt.header(\"…\")</code>","<code>fig.name(\"…\")</code>"],"a":0,"e":"ax metodlari: set_title, set_xlabel, set_ylabel, legend, grid."},
+   {"q":"scikit-learn’da model ma’lumotdan o‘rganadigan metod:","o":["fit","predict","score","transform"],"a":0,"e":"fit(X, y) — o‘qitish; predict — bashorat; score — baho."},
+   {"q":"Virtual muhit nima uchun kerak?","o":["Har bir loyiha kutubxonalari va versiyalarini alohida saqlash uchun","Python’ni tezlashtirish uchun","Internetdan himoya qilish uchun","Grafik chizish uchun"],"a":0,"e":"Loyihalar orasidagi versiya to‘qnashuvlarining oldini oladi va muhitni takrorlashni osonlashtiradi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Virtual muhit qanday yaratiladi va faollashtiriladi?</summary><p><code>python -m venv .venv</code>; Windows: <code>.venv\Scripts\activate</code>, macOS/Linux: <code>source .venv/bin/activate</code>. Faol muhitda satr boshida <code>(.venv)</code> ko‘rinadi.</p></details>
+    <details class="qa"><summary>requirements.txt nima uchun kerak?</summary><p>Loyiha kutubxonalari va ularning aniq versiyalari ro‘yxati; <code>pip install -r requirements.txt</code> bilan muhitni boshqa kompyuterda aynan tiklash mumkin.</p></details>
+    <details class="qa"><summary>NumPy massivi oddiy Python ro‘yxatidan nimasi bilan farq qiladi?</summary><p>Elementlar bir xil turda, xotirada zich joylashgan; amallar vektorli (siklsiz) va C tezligida bajariladi; ko‘p o‘lchamli shape mavjud.</p></details>
+    <details class="qa"><summary>axis=0 va axis=1 farqini misol bilan tushuntiring.</summary><p>(4 talaba × 3 fan) matritsada <code>mean(axis=0)</code> — har fan bo‘yicha o‘rtacha (3 ta son), <code>mean(axis=1)</code> — har talaba bo‘yicha (4 ta son).</p></details>
+    <details class="qa"><summary>Series va DataFrame farqi nimada?</summary><p>Series — bitta nomlangan ustun (1 o‘lchamli), DataFrame — ustunlar jadvali (2 o‘lchamli). <code>df["a"]</code> — Series, <code>df[["a"]]</code> — DataFrame.</p></details>
+    <details class="qa"><summary>groupby qanday ishlaydi?</summary><p>Jadvalni ustun qiymatlari bo‘yicha guruhlarga ajratadi va har bir guruhga agregatsiya funksiyasini (mean, sum, max, count) qo‘llaydi.</p></details>
+    <details class="qa"><summary>Matplotlib’da Figure va Axes nima?</summary><p>Figure — butun rasm (bir nechta grafikni sig‘diradi), Axes — bitta grafik maydoni; chizish ax metodlari bilan bajariladi.</p></details>
+    <details class="qa"><summary>scikit-learn estimator qolipini tushuntiring.</summary><p>Model obyekti yaratiladi, <code>fit(X, y)</code> bilan o‘qitiladi, <code>predict(X)</code> bilan bashorat qilinadi, <code>score(X, y)</code> bilan baholanadi; X — 2 o‘lchamli.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Datasetlarni shakllantirish va ma’lumotlar sifati»</b> (4 soat).</p>
+  <ol class="num-list">
+    <li>O‘z kompyuteringizda (yoki Colab’da) variantingiz bo‘yicha kamida 20 qatorli, 5 ta ustunli dataset shakllantiring: qiymatlarni NumPy’ning <code>default_rng(guruh_raqamingiz)</code> generatori bilan yarating va Pandas’da CSV faylga saqlang.</li>
+    <li>Datasetga ataylab 3 xil sifat muammosini kiriting (bo‘shliq, takroriy qator, imkonsiz qiymat) va ularni Pandas bilan topadigan kod yozing.</li>
+    <li>Kamida 2 ta grafik chizing (histogramma va nuqtali diagramma) va bitta oddiy scikit-learn modelini o‘qiting.</li>
+    <li>Hisobotda dataset tuzilishini (obyekt, belgilar, target) va sifat muammolarini tavsiflang.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq (dataset mavzusi)"><script type="application/json">
+  ["Talabalar: davomat, uy vazifasi bali, oraliq nazorat, yakuniy ball","Kvartiralar: tuman, maydon, xonalar, qavat, narx","Kafe: kun, ob-havo, tashrif buyuruvchilar, tushum","Avtomobillar: yil, probeg, dvigatel hajmi, narx","Smartfonlar: xotira, kamera MP, batareya, narx","Fermer xo‘jaligi: maydon, o‘g‘it, sug‘orish, hosil","Mobil operator: daqiqalar, GB, SMS, oylik to‘lov","Kutubxona: kitob janri, sahifalar, o‘qilgan marta, reyting","Sport zali: yosh, vazn, mashg‘ulot soati, yo‘qotilgan kg","Taksi: masofa, vaqt, soat, narx","Elektr iste’moli: xonadon maydoni, aholi, oy, kVt·soat","Onlayn do‘kon: mahsulot toifasi, narx, chegirma, sotuvlar soni"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Dataset NumPy + Pandas bilan takrorlanadigan qilib yaratilgan va CSV ga saqlangan</td><td>2</td></tr>
+    <tr><td>Sifat muammolari kiritilgan va kod bilan topilgan</td><td>1</td></tr>
+    <tr><td>Grafiklar (sarlavha, o‘q nomlari bilan) va model natijasi</td><td>1</td></tr>
+    <tr><td>Hisobot: tuzilma va muammolar tavsifi</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Muhit</b>venv + pip install numpy pandas matplotlib scikit-learn; requirements.txt.</div>
+    <div><b>NumPy</b>ndarray, shape, dtype, vektorli amallar, A[A &gt;= t], axis — «yo‘qoladigan o‘q».</div>
+    <div><b>Pandas</b>read_csv, head, describe, df[[…]], filtr (&amp;, |), groupby, sort_values.</div>
+    <div><b>Matplotlib</b>fig, ax = plt.subplots(); bar, plot, scatter, hist; sarlavha va o‘q nomlari.</div>
+    <div><b>Brauzerda</b>plt.show() o‘rniga korsat(fig).</div>
+    <div><b>scikit-learn</b>fit → predict → score; X har doim 2 o‘lchamli.</div>
+    <div><b>Takrorlanuvchanlik</b>default_rng(42), random_state, requirements.txt.</div>
+  </div>
+</section>

@@ -1,0 +1,519 @@
+<!--meta
+{
+  "lead": "Model 99% aniqlik ko‘rsatdi — bayram qilamizmi? Agar bu firibgarlikni aniqlovchi model bo‘lsa va to‘lovlarning atigi 1% i firibgarlik bo‘lsa, «hech kim firibgar emas» deb javob beradigan dangasa model ham 99% oladi! Bu darsda modelni <b>to‘g‘ri</b> baholashni o‘rganasiz: <b>confusion matrix</b>, <b>accuracy</b>, <b>precision</b>, <b>recall</b>, <b>F1-score</b> va <b>ROC-AUC</b>. Har bir metrikani qo‘lda hisoblaysiz, chegara (threshold) slayderini surib, ular qanday «tortishishini» ko‘rasiz.",
+  "goals": [
+    "confusion matrix ning to‘rt katagini (TP, FP, FN, TN) aniq misolda to‘ldira olasiz",
+    "accuracy, precision, recall, specificity va F1-score ni formulalar bo‘yicha hisoblay olasiz",
+    "nomutanosib (imbalanced) ma’lumotda accuracy nima uchun aldashini tushuntira olasiz",
+    "masala mazmuniga qarab precision yoki recall ustuvorligini asoslay olasiz",
+    "klassifikatsiya chegarasi (threshold) o‘zgarganda metrikalar qanday o‘zgarishini, ROC egri chizig‘i va AUC ma’nosini izohlay olasiz",
+    "scikit-learn’da confusion_matrix, classification_report va roc_auc_score dan foydalana olasiz"
+  ],
+  "z": "Aniqlik — hali hammasi emas",
+  "pyto": "Metrikalarni yodlashning eng oson yo‘li — har biriga savol sifatida qarash. <b>Precision</b>: «Model ‘ha’ degan holatlarning qanchasi rostdan ‘ha’?» <b>Recall</b>: «Rostdan ‘ha’ bo‘lganlarning qanchasini model topdi?» Ikki savol, ikki xil maxraj."
+}
+-->
+<div class="hook"><b class="q">Qaysi xato qimmatroq: sog‘ odamga «kasalsiz» deyishmi yoki kasalga «sog‘siz» deyishmi?</b><p>Klinikada skrining testi bemorni o‘tkazib yuborsa (FN), kasallik kech aniqlanadi. Sog‘ odamni «shubhali» deb topsa (FP), u qo‘shimcha tahlil topshiradi va biroz xavotirlanadi. Ikki xato <b>narxi bir xil emas</b> — demak, modelni bitta «foiz» bilan baholash yetarli emas. Bugun har bir xato turini alohida o‘lchashni o‘rganamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Confusion matrix (chalkashlik matritsasi)","d":"Haqiqiy va bashorat qilingan sinflar jadvali. Ikki sinfda 4 katak: TP, FP, FN, TN. Rus tilida: матрица ошибок."},
+   {"t":"TP / TN","d":"True Positive — ijobiy holat to‘g‘ri topildi; True Negative — salbiy holat to‘g‘ri rad etildi."},
+   {"t":"FP (I tur xato)","d":"False Positive — «yolg‘on signal»: model «ha» dedi, aslida «yo‘q». Masalan, oddiy xat spam deb topildi."},
+   {"t":"FN (II tur xato)","d":"False Negative — «o‘tkazib yuborish»: model «yo‘q» dedi, aslida «ha». Masalan, firibgar to‘lov o‘tib ketdi."},
+   {"t":"Accuracy (aniqlik)","d":"(TP + TN) / hammasi — to‘g‘ri javoblar ulushi. Nomutanosib sinflarda aldamchi."},
+   {"t":"Precision (aniqlik darajasi)","d":"TP / (TP + FP) — model «ha» deganlarning qanchasi rostdan «ha»."},
+   {"t":"Recall (to‘liqlik, sensitivity, TPR)","d":"TP / (TP + FN) — haqiqiy «ha» larning qanchasini model topdi."},
+   {"t":"F1-score","d":"Precision va recall ning garmonik o‘rtachasi: 2·P·R / (P + R). Ikkalasi ham yuqori bo‘lsagina yuqori."},
+   {"t":"Threshold (chegara)","d":"Ehtimol shu qiymatdan katta bo‘lsa «ha» deyiladi. Sukut bo‘yicha 0.5; o‘zgartirib precision va recall muvozanati boshqariladi."},
+   {"t":"ROC-AUC","d":"ROC — barcha chegaralar uchun (FPR, TPR) nuqtalari egri chizig‘i. AUC — uning ostidagi yuza: 0.5 — tasodifiy, 1 — ideal."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Baholash metrikalari" data-sub="9.1-mavzu">
+  <h2>Confusion matrix, accuracy, precision, recall, F1-score, ROC-AUC</h2>
+  <p class="lead-p">6–8-ma’ruzalarda modellarni <code>score()</code> bilan, ya’ni faqat accuracy bilan solishtirdik. Bu boshlanish uchun yaxshi, lekin real masalalarda yetarli emas. Endi to‘liq «baholash asboblar qutisi»ni yig‘amiz.</p>
+
+  <h3>1. Confusion matrix: barcha javoblarning to‘liq hisoboti</h3>
+  <p>Misol: Telegram kanalidagi <b>spam filtri</b>. 1000 ta xatdan 100 tasi aslida spam. Model ularni quyidagicha tasnifladi:</p>
+  <figure class="fig">
+    <svg viewBox="0 0 640 270" role="img" aria-label="Confusion matrix sxemasi">
+      <g font-family="Inter, sans-serif">
+        <text x="390" y="28" text-anchor="middle" fill="#BDB6E2" font-size="14" font-weight="700">BASHORAT</text>
+        <text x="300" y="56" text-anchor="middle" fill="#F1EEFF" font-size="13">spam (+)</text>
+        <text x="480" y="56" text-anchor="middle" fill="#F1EEFF" font-size="13">spam emas (−)</text>
+        <text x="40" y="160" fill="#BDB6E2" font-size="14" font-weight="700" transform="rotate(-90 40 160)" text-anchor="middle">HAQIQAT</text>
+        <text x="150" y="118" text-anchor="end" fill="#F1EEFF" font-size="13">spam (+)</text>
+        <text x="150" y="208" text-anchor="end" fill="#F1EEFF" font-size="13">spam emas (−)</text>
+        <rect x="210" y="70" width="180" height="85" rx="10" fill="#34D399" fill-opacity=".2" stroke="#34D399"/>
+        <rect x="390" y="70" width="180" height="85" rx="10" fill="#FB7185" fill-opacity=".14" stroke="#FB7185"/>
+        <rect x="210" y="160" width="180" height="85" rx="10" fill="#FBBF24" fill-opacity=".14" stroke="#FBBF24"/>
+        <rect x="390" y="160" width="180" height="85" rx="10" fill="#34D399" fill-opacity=".2" stroke="#34D399"/>
+        <text x="300" y="108" text-anchor="middle" fill="#34D399" font-size="22" font-weight="700">TP = 80</text>
+        <text x="300" y="132" text-anchor="middle" fill="#BDB6E2" font-size="12">spam to‘g‘ri ushlandi</text>
+        <text x="480" y="108" text-anchor="middle" fill="#FB7185" font-size="22" font-weight="700">FN = 20</text>
+        <text x="480" y="132" text-anchor="middle" fill="#BDB6E2" font-size="12">spam o‘tib ketdi (II tur)</text>
+        <text x="300" y="198" text-anchor="middle" fill="#FBBF24" font-size="22" font-weight="700">FP = 30</text>
+        <text x="300" y="222" text-anchor="middle" fill="#BDB6E2" font-size="12">oddiy xat spamga tushdi (I tur)</text>
+        <text x="480" y="198" text-anchor="middle" fill="#34D399" font-size="22" font-weight="700">TN = 870</text>
+        <text x="480" y="222" text-anchor="middle" fill="#BDB6E2" font-size="12">oddiy xat to‘g‘ri o‘tdi</text>
+      </g>
+    </svg>
+    <figcaption><b>9.1-rasm.</b> Confusion matrix: qatorlar — haqiqiy sinf, ustunlar — bashorat. Diagonal (yashil) — to‘g‘ri javoblar.</figcaption>
+  </figure>
+  <div class="callout warn"><span class="ct">Diqqat: sklearn tartibi</span><p><code>sklearn.metrics.confusion_matrix(y_true, y_pred)</code> ikki sinfda (0 va 1) natijani <code>[[TN, FP], [FN, TP]]</code> tartibida qaytaradi — ya’ni birinchi qator <b>salbiy</b> sinf (0). Darsliklardagi rasmlar ko‘pincha teskari tartibda chiziladi. Har doim qaysi qator qaysi sinf ekanini tekshiring!</p></div>
+  <p>Nomlarni eslab qolish sxemasi: ikkinchi so‘z (Positive / Negative) — <b>model nima dedi</b>; birinchi so‘z (True / False) — <b>model haq bo‘ldimi</b>. «False Negative» = model «yo‘q» dedi va adashdi.</p>
+
+  <h3>2. Asosiy metrikalar</h3>
+  <div class="table-wrap"><div class="cap">9.1-jadval. Metrikalar va spam filtri misolida hisob</div>
+  <table><thead><tr><th>Metrika</th><th>Formula</th><th>Savol</th><th>Spam filtri</th></tr></thead><tbody>
+    <tr><td>Accuracy</td><td>(TP + TN) / N</td><td>Jami javoblarning qanchasi to‘g‘ri?</td><td>(80 + 870) / 1000 = <b>0.950</b></td></tr>
+    <tr><td>Precision</td><td>TP / (TP + FP)</td><td>«Spam» deganlarimizning qanchasi rostdan spam?</td><td>80 / 110 = <b>0.727</b></td></tr>
+    <tr><td>Recall (TPR, sensitivity)</td><td>TP / (TP + FN)</td><td>Barcha spamning qanchasini ushladik?</td><td>80 / 100 = <b>0.800</b></td></tr>
+    <tr><td>Specificity (TNR)</td><td>TN / (TN + FP)</td><td>Oddiy xatlarning qanchasi to‘g‘ri o‘tdi?</td><td>870 / 900 = <b>0.967</b></td></tr>
+    <tr><td>FPR (yolg‘on signal ulushi)</td><td>FP / (FP + TN) = 1 − specificity</td><td>Oddiy xatlarning qanchasi spamga tushdi?</td><td>30 / 900 = <b>0.033</b></td></tr>
+    <tr><td>F1-score</td><td>2·P·R / (P + R)</td><td>Precision va recall muvozanati</td><td>2·0.727·0.8 / 1.527 = <b>0.762</b></td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-title="Metrikalarni qo‘lda hisoblash" data-desc="TP, FP, FN, TN ni o‘zgartiring. Masalan, FP = 300 qilsangiz precision qanday tushadi?">
+  <script type="text/plain" class="kod">
+TP, FP, FN, TN = 80, 30, 20, 870
+
+N = TP + FP + FN + TN
+accuracy = (TP + TN) / N
+precision = TP / (TP + FP)
+recall = TP / (TP + FN)
+specificity = TN / (TN + FP)
+f1 = 2 * precision * recall / (precision + recall)
+
+print(f"Accuracy:    {accuracy:.3f}")
+print(f"Precision:   {precision:.3f}")
+print(f"Recall:      {recall:.3f}")
+print(f"Specificity: {specificity:.3f}")
+print(f"F1-score:    {f1:.3f}")
+  </script></div>
+
+  <h3>3. Accuracy paradoksi: nomutanosib sinflar</h3>
+  <p>Endi «dangasa» modelni ko‘raylik: u hech qanday tahlil qilmay, <b>barcha</b> xatlarni «spam emas» deydi. Natija: TP = 0, FN = 100, FP = 0, TN = 900.</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--warn)">:ik-ogoh: Dangasa model</h4><p style="margin:0">Accuracy = 900 / 1000 = <b>0.90</b><br>Recall = 0 / 100 = <b>0</b><br>Birorta ham spam ushlanmadi!</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">:ik-ok: Bizning model</h4><p style="margin:0">Accuracy = <b>0.95</b><br>Recall = <b>0.80</b><br>Farq accuracy’da 5 punkt, recall’da esa 80 punkt.</p></div>
+  </div>
+  <p>Firibgar to‘lovlar 0.5% bo‘lgan bank tizimida dangasa model 99.5% «aniqlik» beradi. Shuning uchun nomutanosib (imbalanced) ma’lumotda accuracy o‘rniga <b>precision, recall, F1</b>, shuningdek <b>balanced accuracy</b> (har bir sinf recall’larining o‘rtachasi) ishlatiladi.</p>
+
+  <h3>4. Precision yoki recall: qaysi biri muhimroq?</h3>
+  <p>Ikkalasini bir vaqtda maksimal qilish odatda mumkin emas: biri oshsa, ikkinchisi tushadi. Tanlov <b>xato narxiga</b> bog‘liq.</p>
+  <div class="table-wrap"><div class="cap">9.2-jadval. Masalaga qarab ustuvor metrika</div>
+  <table><thead><tr><th>Masala</th><th>Qimmatroq xato</th><th>Ustuvor metrika</th></tr></thead><tbody>
+    <tr><td>Kasallik skriningi</td><td>FN — kasalni o‘tkazib yuborish</td><td><b>Recall</b> (keyin aniqlovchi tahlil bilan tekshiriladi)</td></tr>
+    <tr><td>Bank firibgarligi</td><td>FN — firibgarlik o‘tib ketadi</td><td><b>Recall</b>, lekin FP ham mijozni bezovta qiladi</td></tr>
+    <tr><td>Spam filtri</td><td>FP — muhim xat (masalan, ishga taklif) spamga tushadi</td><td><b>Precision</b></td></tr>
+    <tr><td>YouTube’da bolalar uchun video tavsiyasi</td><td>FP — nomaqbul video ko‘rsatiladi</td><td><b>Precision</b></td></tr>
+    <tr><td>Aeroportda xavfli buyumni aniqlash</td><td>FN — xavfli buyum o‘tadi</td><td><b>Recall</b></td></tr>
+  </tbody></table></div>
+  <div class="callout def"><span class="ct">F-beta</span><p>Agar recall precision’dan β marta muhimroq bo‘lsa: <code>F_β = (1 + β²)·P·R / (β²·P + R)</code>. β = 2 — recall ustuvor (F2), β = 0.5 — precision ustuvor. β = 1 da oddiy F1 chiqadi. sklearn: <code>fbeta_score(y, p, beta=2)</code>.</p></div>
+  <div class="callout info"><span class="ct">Nega garmonik o‘rtacha?</span><p>Precision = 1.0 va recall = 0.01 bo‘lsa, oddiy o‘rtacha 0.505 — «yomon emas»dek ko‘rinadi. Garmonik o‘rtacha (F1) esa ≈ 0.02 — haqiqiy holatni ko‘rsatadi. F1 kichik qiymatga «tortiladi», shuning uchun ikkalasi ham yuqori bo‘lsagina yuqori bo‘ladi.</p></div>
+
+  <h3>5. Threshold: bitta model — ko‘p confusion matrix</h3>
+  <p>Logistik regressiya, Random Forest va boshqa ko‘p modellar aslida <b>ehtimol</b> (yoki ball) beradi: <code>predict_proba</code>. Sinf esa chegara orqali olinadi: <code>p ≥ t → «ha»</code>. Chegarani pasaytirsak — model ko‘proq «ha» deydi: recall oshadi, precision tushadi. Ko‘tarsak — aksincha.</p>
+  <p>Quyidagi simulyatorda ikki sinf modeli bergan ballar taqsimoti ko‘rsatilgan: pushti — haqiqiy ijobiy (masalan, firibgarlik), moviy — salbiy. Chegara slayderini suring va confusion matrix, metrikalar hamda ROC egri chizig‘idagi nuqta qanday o‘zgarishini kuzating. <b>Ajralish</b> slayderi model sifatini (sinflar qanchalik farqlanishini), <b>ijobiylar ulushi</b> esa nomutanosiblikni boshqaradi.</p>
+  <div class="card" id="m09-roc">
+    <style>
+      #m09-roc .m09-g{display:grid;grid-template-columns:1.35fr 1fr;gap:12px}
+      @media (max-width:700px){#m09-roc .m09-g{grid-template-columns:1fr}}
+      #m09-roc svg{width:100%;height:auto;display:block;background:var(--code-bg);border-radius:12px}
+      #m09-roc .m09-bar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:10px 0}
+      #m09-roc label{display:inline-flex;gap:6px;align-items:center;font-size:.92rem}
+      #m09-roc input[type=range]{accent-color:var(--accent);width:170px}
+      #m09-roc .m09-cm{display:grid;grid-template-columns:auto 1fr 1fr;gap:4px;font:600 .9rem var(--f-mono);margin-top:6px}
+      #m09-roc .m09-cm div{padding:8px;border-radius:8px;text-align:center;background:var(--surface-2)}
+      #m09-roc .m09-cm .h{background:none;color:var(--muted);font-size:.78rem}
+      #m09-roc .m09-cm .tp,#m09-roc .m09-cm .tn{background:rgba(52,211,153,.18)}
+      #m09-roc .m09-cm .fp{background:rgba(251,191,36,.18)}
+      #m09-roc .m09-cm .fn{background:rgba(251,113,133,.18)}
+      #m09-roc .m09-m{font:600 .9rem var(--f-mono);background:var(--surface-2);border-radius:12px;padding:10px 14px;white-space:pre-wrap;margin-top:8px}
+    </style>
+    <h4 style="margin-top:0">:ik-grafik: Threshold va ROC laboratoriyasi</h4>
+    <div class="m09-bar">
+      <label>Chegara t = <b class="m09-tv">0.50</b> <input type="range" class="m09-t" min="0" max="1" step="0.01" value="0.5"></label>
+      <label>Ajralish <input type="range" class="m09-s" min="0" max="0.6" step="0.01" value="0.3"></label>
+      <label>Ijobiylar ulushi <select class="m09-u"><option value="0.5">50%</option><option value="0.2" selected>20%</option><option value="0.05">5%</option><option value="0.01">1%</option></select></label>
+    </div>
+    <div class="m09-g">
+      <svg viewBox="0 0 420 230" class="m09-h" aria-label="Ballar taqsimoti"></svg>
+      <svg viewBox="0 0 230 230" class="m09-r" aria-label="ROC egri chizig‘i"></svg>
+    </div>
+    <div class="m09-g">
+      <div><div class="m09-cm"></div></div>
+      <div class="m09-m">…</div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m09-roc'); if(!w) return;
+    var tS=w.querySelector('.m09-t'), sS=w.querySelector('.m09-s'), uS=w.querySelector('.m09-u');
+    var N=2000, base=[];
+    (function(){ var s=5; function r(){ s=(s*16807)%2147483647; return s/2147483647; }
+      for(var i=0;i<N;i++){ var u1=r()||1e-9, u2=r(); base.push({z:Math.sqrt(-2*Math.log(u1))*Math.cos(6.2831853*u2),u:r()}); } })();
+    function sigm(v){ return 1/(1+Math.exp(-v)); }
+    function ballar(){
+      var sep=+sS.value, ul=+uS.value, P=[], Nn=[];
+      base.forEach(function(b,i){ var pos=b.u<ul; var m=pos?0.5+sep/2:0.5-sep/2; var sc=Math.max(0,Math.min(1,m+0.14*b.z)); (pos?P:Nn).push(sc); });
+      return {P:P,N:Nn};
+    }
+    function cm(d,t){ var tp=0,fn=0,fp=0,tn=0; d.P.forEach(function(s){ if(s>=t) tp++; else fn++; }); d.N.forEach(function(s){ if(s>=t) fp++; else tn++; }); return {tp:tp,fn:fn,fp:fp,tn:tn}; }
+    function auc(d){ var a=d.P.slice().sort(function(x,y){return x-y;}), b=d.N.slice().sort(function(x,y){return x-y;}), j=0, k=0, s=0;
+      for(var i=0;i<a.length;i++){ while(j<b.length&&b[j]<a[i]) j++; k=j; while(k<b.length&&b[k]===a[i]) k++; s+=j+(k-j)/2; }
+      return s/(a.length*b.length||1); }
+    function draw(){
+      var t=+tS.value, d=ballar(); w.querySelector('.m09-tv').textContent=t.toFixed(2);
+      var B=40, hp=new Array(B).fill(0), hn=new Array(B).fill(0);
+      d.P.forEach(function(s){ hp[Math.min(B-1,Math.floor(s*B))]++; }); d.N.forEach(function(s){ hn[Math.min(B-1,Math.floor(s*B))]++; });
+      var mx=Math.max.apply(null,hp.map(function(v,i){ return Math.max(v,hn[i]); }))||1;
+      var X=function(v){ return 20+v*380; }, h='';
+      for(var i=0;i<B;i++){ var x=X(i/B), bw=380/B-1;
+        var a=hn[i]/mx*170, b=hp[i]/mx*170;
+        h+='<rect x="'+x+'" y="'+(200-a)+'" width="'+bw+'" height="'+a+'" fill="#38BDF8" fill-opacity=".55"/>';
+        h+='<rect x="'+x+'" y="'+(200-b)+'" width="'+bw+'" height="'+b+'" fill="#FB7185" fill-opacity=".55"/>'; }
+      h+='<line x1="20" y1="200" x2="400" y2="200" stroke="#8580B0"/>';
+      h+='<line x1="'+X(t)+'" y1="18" x2="'+X(t)+'" y2="205" stroke="#FBBF24" stroke-width="2.5"/>';
+      h+='<text x="'+(X(t)+5)+'" y="28" fill="#FBBF24" font-size="11" font-family="JetBrains Mono">t</text>';
+      h+='<text x="24" y="222" fill="#8580B0" font-size="11">0</text><text x="396" y="222" fill="#8580B0" font-size="11" text-anchor="end">1  (model bali)</text>';
+      h+='<text x="24" y="16" fill="#FB7185" font-size="11">• ijobiy ('+d.P.length+')</text><text x="150" y="16" fill="#38BDF8" font-size="11">• salbiy ('+d.N.length+')</text>';
+      w.querySelector('.m09-h').innerHTML=h;
+      var R=function(fpr,tpr){ return [25+fpr*190, 205-tpr*190]; }, path='', pts=[];
+      for(var k=0;k<=100;k++){ var c=cm(d,1-k/100), tpr=c.tp/(c.tp+c.fn||1), fpr=c.fp/(c.fp+c.tn||1), q=R(fpr,tpr); path+=(k?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)+' '; }
+      var c0=cm(d,t), tpr0=c0.tp/(c0.tp+c0.fn||1), fpr0=c0.fp/(c0.fp+c0.tn||1), q0=R(fpr0,tpr0), A=auc(d);
+      var r='<rect x="25" y="15" width="190" height="190" fill="none" stroke="#8580B0" stroke-opacity=".5"/>';
+      r+='<line x1="25" y1="205" x2="215" y2="15" stroke="#8580B0" stroke-dasharray="5 4"/>';
+      r+='<path d="'+path+'" fill="none" stroke="#E879F9" stroke-width="3"/>';
+      r+='<circle cx="'+q0[0]+'" cy="'+q0[1]+'" r="6" fill="#FBBF24"/>';
+      r+='<text x="120" y="225" fill="#8580B0" font-size="10" text-anchor="middle">FPR</text><text x="12" y="110" fill="#8580B0" font-size="10" transform="rotate(-90 12 110)" text-anchor="middle">TPR (recall)</text>';
+      r+='<text x="205" y="195" fill="#E879F9" font-size="12" text-anchor="end" font-family="JetBrains Mono">AUC = '+A.toFixed(3)+'</text>';
+      w.querySelector('.m09-r').innerHTML=r;
+      w.querySelector('.m09-cm').innerHTML='<div class="h"></div><div class="h">bashorat +</div><div class="h">bashorat −</div><div class="h">haqiqat +</div><div class="tp">TP '+c0.tp+'</div><div class="fn">FN '+c0.fn+'</div><div class="h">haqiqat −</div><div class="fp">FP '+c0.fp+'</div><div class="tn">TN '+c0.tn+'</div>';
+      var acc=(c0.tp+c0.tn)/N, pr=c0.tp+c0.fp?c0.tp/(c0.tp+c0.fp):0, rc=tpr0, f1=pr+rc?2*pr*rc/(pr+rc):0;
+      w.querySelector('.m09-m').textContent='Accuracy  = '+acc.toFixed(3)+'\nPrecision = '+(c0.tp+c0.fp?pr.toFixed(3):'— (hech kim «+» emas)')+'\nRecall    = '+rc.toFixed(3)+'\nF1-score  = '+f1.toFixed(3)+'\nFPR       = '+fpr0.toFixed(3);
+    }
+    [tS,sS].forEach(function(s){ s.addEventListener('input',draw); }); uS.addEventListener('change',draw); draw();
+  })();
+  </script>
+  <div class="callout note"><span class="ct">Uchta tajriba</span><p>1) Chegarani 0 ga tushiring: recall = 1, lekin precision ijobiylar ulushiga teng bo‘lib qoladi. 2) Ijobiylar ulushini 1% qiling va chegarani 1 ga yaqinlashtiring: accuracy 0.99 atrofida, recall esa nolga yaqin — accuracy paradoksi! 3) Ulushni o‘zgartirganda <b>ROC egri chizig‘i va AUC deyarli o‘zgarmaydi</b>, precision esa keskin o‘zgaradi. ROC sinflar nisbatiga sezgir emas — bu ham afzallik, ham kamchilik.</p></div>
+
+  <h3>6. ROC egri chizig‘i va AUC</h3>
+  <p><b>ROC</b> (Receiver Operating Characteristic) egri chizig‘i — chegara t ni 1 dan 0 gacha o‘zgartirganda hosil bo‘ladigan (FPR, TPR) nuqtalar. Uning ostidagi yuza — <b>AUC</b> (Area Under the Curve).</p>
+  <div class="table-wrap"><div class="cap">9.3-jadval. AUC qiymatini talqin qilish (taxminiy amaliy shkala)</div>
+  <table><thead><tr><th>AUC</th><th>Ma’nosi</th></tr></thead><tbody>
+    <tr><td>1.0</td><td>ideal: shunday chegara borki, barcha ijobiylar salbiylardan yuqori</td></tr>
+    <tr><td>0.9 – 1.0</td><td>a’lo ajratish</td></tr>
+    <tr><td>0.8 – 0.9</td><td>yaxshi</td></tr>
+    <tr><td>0.7 – 0.8</td><td>qoniqarli</td></tr>
+    <tr><td>0.5</td><td>tanga tashlashdek tasodifiy (diagonal chiziq)</td></tr>
+    <tr><td>&lt; 0.5</td><td>model «teskari» ishlaydi — bashoratni almashtirsa yaxshilanadi (ko‘pincha yorliqlar chalkashgan)</td></tr>
+  </tbody></table></div>
+  <div class="callout def"><span class="ct">AUC ning ehtimollik ma’nosi</span><p>AUC — tasodifan olingan <b>bitta ijobiy</b> va <b>bitta salbiy</b> obyekt uchun model ijobiyga <b>yuqoriroq ball</b> berish ehtimoli. Shuning uchun AUC ni barcha (ijobiy, salbiy) juftliklarni sanab ham hisoblash mumkin: ijobiy yuqori bo‘lsa 1, teng bo‘lsa 0.5, past bo‘lsa 0.</p></div>
+  <div class="w-py" data-title="AUC ni juftliklar orqali hisoblash" data-desc="Kutubxonasiz AUC. Ballarni o‘zgartirib ko‘ring: barcha ijobiylar yuqori bo‘lsa AUC = 1.">
+  <script type="text/plain" class="kod">
+ballar = [0.9, 0.8, 0.7, 0.6, 0.55, 0.4, 0.3, 0.2]
+haqiqat = [1,   1,   0,   1,   0,    1,   0,   0]
+
+ijobiy = [s for s, y in zip(ballar, haqiqat) if y == 1]
+salbiy = [s for s, y in zip(ballar, haqiqat) if y == 0]
+jami = 0
+for a in ijobiy:
+    for b in salbiy:
+        jami += 1 if a > b else (0.5 if a == b else 0)
+print("Juftliklar soni:", len(ijobiy) * len(salbiy))
+print(f"AUC = {jami / (len(ijobiy) * len(salbiy)):.3f}")
+  </script></div>
+  <div class="callout tip"><span class="ct">Precision-Recall egri chizig‘i</span><p>Ijobiy sinf juda kam (1% va undan kam) bo‘lganda ROC-AUC haddan tashqari «optimist» ko‘rinishi mumkin. Bunday holatda <b>PR egri chizig‘i</b> va uning yuzasi (<code>average_precision_score</code>) ko‘proq ma’lumot beradi, chunki precision nomutanosiblikni bevosita aks ettiradi.</p></div>
+
+  <h3>7. Ko‘p sinfli metrikalar: macro, weighted, micro</h3>
+  <p>3 va undan ortiq sinfda har bir sinf uchun precision/recall/F1 alohida hisoblanadi («bu sinf — ijobiy, qolgani — salbiy»), so‘ng o‘rtachalanadi:</p>
+  <div class="table-wrap"><div class="cap">9.4-jadval. O‘rtachalash usullari</div>
+  <table><thead><tr><th>Usul</th><th>Qanday</th><th>Qachon</th></tr></thead><tbody>
+    <tr><td><b>macro</b></td><td>sinflar metrikasining oddiy o‘rtachasi</td><td>har bir sinf teng muhim (kichik sinflar ham)</td></tr>
+    <tr><td><b>weighted</b></td><td>sinf hajmi (support) bilan vaznli o‘rtacha</td><td>umumiy sifat, nomutanosiblik hisobga olinadi</td></tr>
+    <tr><td><b>micro</b></td><td>barcha TP, FP, FN yig‘ib, bitta hisob</td><td>bir yorliqli ko‘p sinfda accuracy ga teng</td></tr>
+  </tbody></table></div>
+
+  <h3>8. scikit-learn’da hammasi birga</h3>
+  <p>Endi real ma’lumot: <code>load_breast_cancer</code> (569 bemor, 212 xavfli, 357 xavfsiz). Bu to‘plamda <b>0 — xavfli (malignant)</b>, 1 — xavfsiz (benign). Biz «xavfli» ni ijobiy sinf qilish uchun yorliqlarni almashtiramiz — real tibbiy masalada aynan shuni topish muhim.</p>
+  <div class="w-py" data-tez data-title="classification_report va ROC-AUC" data-desc="Birinchi ishga tushirishda scikit-learn yuklanadi. Oxiridagi chegara qiymatini 0.3 va 0.7 qilib ko‘ring.">
+  <script type="text/plain" class="kod">
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import confusion_matrix, classification_report, roc_auc_score, precision_score, recall_score
+
+X, y = load_breast_cancer(return_X_y=True)
+y = 1 - y                                  # endi 1 = xavfli (ijobiy sinf)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)
+
+model = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)).fit(X_tr, y_tr)
+y_pred = model.predict(X_te)
+proba = model.predict_proba(X_te)[:, 1]
+
+print("Confusion matrix [[TN FP] [FN TP]]:")
+print(confusion_matrix(y_te, y_pred))
+print(classification_report(y_te, y_pred, target_names=["xavfsiz", "xavfli"], digits=3))
+print(f"ROC-AUC: {roc_auc_score(y_te, proba):.3f}")
+
+t = 0.3                                   # chegarani o‘zgartiramiz
+y_t = (proba >= t).astype(int)
+print(f"t = {t}: precision = {precision_score(y_te, y_t):.3f}, recall = {recall_score(y_te, y_t):.3f}")
+  </script></div>
+  <div class="callout warn"><span class="ct">Muhim</span><p>Chegarani <b>test</b> to‘plamiga qarab tanlash — yana bir «sizib chiqish». To‘g‘ri yo‘l: chegarani validatsiya to‘plamida (yoki cross-validation bilan) tanlab, testda faqat bir marta yakuniy tekshirish.</p></div>
+
+  <div class="hayot">
+    <div><span class="e">:ik-qalqon:</span><b>Bank kartasi firibgarligi</b>Tizim har bir to‘lovga xavf bali beradi. Chegara past bo‘lsa — ko‘p mijozning kartasi «shubhali» deb vaqtincha bloklanadi (FP), baland bo‘lsa — firibgarlik o‘tib ketadi (FN).</div>
+    <div><span class="e">:ik-yurak:</span><b>Tibbiy skrining</b>Birinchi bosqich testlari odatda yuqori recall bilan sozlanadi, ikkinchi bosqich esa aniqlovchi (yuqori precision) tahlil bilan.</div>
+    <div><span class="e">:ik-xat:</span><b>Pochta filtrlari</b>Muhim xatni yo‘qotmaslik uchun spam filtri ko‘pincha yuqori precision bilan ishlaydi: shubhali xat «Spam» emas, oddiy papkada qolgani ma’qul.</div>
+  </div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: metrikalar"><script type="application/json">
+  [{"s":"Recall = TP / (TP + FP).","a":false,"e":"Bu precision formulasi. Recall = TP / (TP + FN)."},
+   {"s":"Chegara (threshold) pasaytirilsa, recall odatda oshadi yoki o‘zgarmaydi.","a":true,"e":"Model ko‘proq obyektga «ha» deydi — topilgan ijobiylar kamaymaydi."},
+   {"s":"AUC = 0.5 bo‘lgan model tasodifiy taxmin bilan teng.","a":true,"e":"ROC egri chizig‘i diagonal bilan ustma-ust tushadi."},
+   {"s":"Nomutanosib ma’lumotda yuqori accuracy model yaxshi ekanini kafolatlaydi.","a":false,"e":"Accuracy paradoksi: ko‘pchilik sinfni aytuvchi model ham yuqori accuracy oladi."},
+   {"s":"F1-score precision va recall ning oddiy arifmetik o‘rtachasi.","a":false,"e":"Garmonik o‘rtacha: 2PR / (P + R)."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Nomutanosib ma’lumotda faqat accuracy ni ko‘rsatish</td><td>yomon model «zo‘r» ko‘rinadi</td><td>precision, recall, F1, balanced accuracy, PR-AUC</td></tr>
+    <tr><td>sklearn confusion_matrix tartibini teskari o‘qish</td><td>FP va FN chalkashadi</td><td>ikki sinfda: <code>[[TN, FP], [FN, TP]]</code>; <code>labels=</code> parametri bilan aniq ko‘rsatish</td></tr>
+    <tr><td><code>roc_auc_score</code> ga sinflarni (predict) berish</td><td>AUC faqat bitta chegara bo‘yicha — noto‘g‘ri qiymat</td><td>ehtimollarni bering: <code>predict_proba(X)[:, 1]</code></td></tr>
+    <tr><td>Ijobiy sinfni noto‘g‘ri tanlash</td><td>precision/recall «boshqa» sinf uchun hisoblanadi</td><td><code>pos_label=</code> yoki yorliqlarni 0/1 qilib tekshirish</td></tr>
+    <tr><td>Chegarani test to‘plamida tanlash</td><td>optimistik baho</td><td>validatsiya yoki cross-validation</td></tr>
+    <tr><td>Precision = 0/0 holatini e’tiborsiz qoldirish</td><td>ogohlantirish yoki xato</td><td><code>zero_division=0</code> parametri</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Xato ovchisi: chalkash metrikalar" data-desc="Dasturda 3 ta xato bor (formulalar). Kiritish: bitta qatorda TP FP FN TN. To‘g‘ri natija: Precision, Recall, F1 (3 xona)." data-stdin="80 30 20 870">
+  <script type="text/plain" class="kod">
+TP, FP, FN, TN = map(int, input().split())
+precision = TP / (TP + FN)
+recall = TP / (TP + TN)
+f1 = (precision + recall) / 2
+print(f"Precision: {precision:.3f}")
+print(f"Recall: {recall:.3f}")
+print(f"F1: {f1:.3f}")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"80 30 20 870","out":"Precision: 0.727\nRecall: 0.800\nF1: 0.762"},{"in":"50 50 0 900","out":"Precision: 0.500\nRecall: 1.000\nF1: 0.667"},{"in":"9 1 91 899","out":"Precision: 0.900\nRecall: 0.090\nF1: 0.164"}]</script>
+  <script type="text/plain" class="yechim">
+TP, FP, FN, TN = map(int, input().split())
+precision = TP / (TP + FP)
+recall = TP / (TP + FN)
+f1 = 2 * precision * recall / (precision + recall)
+print(f"Precision: {precision:.3f}")
+print(f"Recall: {recall:.3f}")
+print(f"F1: {f1:.3f}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Confusion matrix: TP, FP (I tur), FN (II tur), TN. sklearn: <code>[[TN, FP], [FN, TP]]</code>.</li>
+    <li>Accuracy = (TP+TN)/N — nomutanosib sinflarda aldaydi.</li>
+    <li>Precision = TP/(TP+FP) — «ha» deganlarimiz qanchalik ishonchli; Recall = TP/(TP+FN) — qanchasini topdik.</li>
+    <li>F1 = 2PR/(P+R) — garmonik o‘rtacha; F_β — ustuvorlikni sozlash.</li>
+    <li>Threshold ↓ → recall ↑, precision ↓ (odatda).</li>
+    <li>ROC: (FPR, TPR) egri chizig‘i; AUC — ijobiy salbiydan yuqori baholanish ehtimoli; 0.5 — tasodif.</li>
+  </ol></div>
+  <div class="w-match" data-title="Vaziyat va ustuvor metrika"><script type="application/json">
+  [["Kasallik skriningi — hech kimni o‘tkazib yubormaslik","Recall"],["Muhim xat spamga tushmasin","Precision"],["Precision va recall muvozanati","F1-score"],["Model chegaradan qat’i nazar qanchalik ajratadi","ROC-AUC"],["Oddiy xatlarning qanchasi spamga tushdi","FPR"],["Har bir sinf recall’i o‘rtachasi","Balanced accuracy"]]
+  </script></div>
+  <div class="w-trials" data-title="Bashorat qiling, keyin tekshiring"><script type="application/json">
+  [{"t":"Hammaga «ha»","task":"<p>Model barcha obyektlarga «ijobiy» deydi. Ma’lumotda ijobiylar 10%.</p>","predict":{"q":"Recall va precision qancha?","o":["Recall = 1, precision = 0.1","Recall = 0.1, precision = 1","Ikkalasi 0.5","Ikkalasi 1"],"a":0},"result":"Recall = 1.0, precision = 0.1","why":"Hech bir ijobiy o‘tkazib yuborilmaydi (FN = 0), lekin «ha» deganlarning faqat 10% i rost.","more":"Shuning uchun recall ni yolg‘iz o‘zi ko‘rsatish ham aldamchi."},
+   {"t":"Teskari model","task":"<p>Modelning ROC-AUC qiymati 0.2 chiqdi.</p>","predict":{"q":"Nima qilish kerak?","o":["Modelni tashlab yuborish","Bashoratlarni teskari qilish — AUC 0.8 bo‘ladi","Chegarani 0.5 qilish","Hech narsa — bu yaxshi natija"],"a":1},"result":"Teskari qilsa AUC = 1 − 0.2 = 0.8","why":"Model ijobiy va salbiyni yaxshi ajratadi, lekin teskari yo‘nalishda. Ko‘pincha bu yorliqlar (0/1) chalkashganining belgisi.","more":"Avval ma’lumot va pos_label ni tekshiring."},
+   {"t":"Chegara ko‘tarildi","task":"<p>Chegara 0.5 dan 0.9 ga ko‘tarildi.</p>","predict":{"q":"FP soni qanday o‘zgaradi?","o":["Kamayadi yoki o‘zgarmaydi","Oshadi","Har doim nolga tushadi","Recall bilan teng bo‘ladi"],"a":0},"result":"FP kamayadi (yoki o‘zgarmaydi)","why":"Model faqat juda ishonchli holatlarda «ha» deydi — yolg‘on signallar kamayadi, lekin FN ko‘payadi.","more":"Precision odatda oshadi, recall tushadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Kod topshiriqlari" data-sub="Amaliyot">
+  <h2>Kod topshiriqlari</h2>
+  <p class="lead-p">Barcha metrikalarni kutubxonasiz yozamiz — keyin sklearn’ning qora qutisi siz uchun shaffof bo‘ladi. <code>input()</code> ni taklif matnisiz ishlating; sonlarni 3 xona aniqlikda chiqaring.</p>
+  <div class="w-py" data-title="1. Confusion matrix" data-desc="Ikki qator: haqiqiy yorliqlar va bashoratlar (0/1, bo‘sh joy bilan). «TP=… FP=… FN=… TN=…» ko‘rinishida chiqaring." data-stdin="1 0 1 1 0 0 1 0\n1 0 0 1 0 1 1 0">
+  <script type="text/plain" class="kod">
+y = list(map(int, input().split()))
+p = list(map(int, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"1 0 1 1 0 0 1 0\n1 0 0 1 0 1 1 0","out":"TP=3 FP=1 FN=1 TN=3"},{"in":"1 1 1 1\n0 0 0 0","out":"TP=0 FP=0 FN=4 TN=0","nom":"hammasi o‘tkazib yuborildi"},{"in":"0 0 1 0 1\n0 0 1 0 1","out":"TP=2 FP=0 FN=0 TN=3","nom":"ideal model"}]</script>
+  <script type="text/plain" class="yechim">
+y = list(map(int, input().split()))
+p = list(map(int, input().split()))
+TP = sum(1 for a, b in zip(y, p) if a == 1 and b == 1)
+FP = sum(1 for a, b in zip(y, p) if a == 0 and b == 1)
+FN = sum(1 for a, b in zip(y, p) if a == 1 and b == 0)
+TN = sum(1 for a, b in zip(y, p) if a == 0 and b == 0)
+print(f"TP={TP} FP={FP} FN={FN} TN={TN}")
+  </script></div>
+
+  <div class="w-py" data-title="2. To‘liq hisobot" data-desc="Bir qatorda TP FP FN TN. To‘rt qatorda chiqaring: Accuracy, Precision, Recall, F1. Maxraj 0 bo‘lsa, metrika 0 deb olinadi (zero_division=0)." data-stdin="80 30 20 870">
+  <script type="text/plain" class="kod">
+TP, FP, FN, TN = map(int, input().split())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"80 30 20 870","out":"Accuracy: 0.950\nPrecision: 0.727\nRecall: 0.800\nF1: 0.762"},{"in":"0 0 100 900","out":"Accuracy: 0.900\nPrecision: 0.000\nRecall: 0.000\nF1: 0.000","nom":"dangasa model"},{"in":"45 5 15 35","out":"Accuracy: 0.800\nPrecision: 0.900\nRecall: 0.750\nF1: 0.818"}]</script>
+  <script type="text/plain" class="yechim">
+TP, FP, FN, TN = map(int, input().split())
+acc = (TP + TN) / (TP + FP + FN + TN)
+p = TP / (TP + FP) if TP + FP else 0
+r = TP / (TP + FN) if TP + FN else 0
+f1 = 2 * p * r / (p + r) if p + r else 0
+print(f"Accuracy: {acc:.3f}")
+print(f"Precision: {p:.3f}")
+print(f"Recall: {r:.3f}")
+print(f"F1: {f1:.3f}")
+  </script></div>
+
+  <div class="w-py" data-title="3. Chegarani qo‘llash" data-desc="Uch qator: model ballari, haqiqiy yorliqlar (0/1), chegara t. Ball ≥ t bo‘lsa — 1. «Precision: … Recall: …» bir qatorda chiqaring (zero_division=0)." data-stdin="0.9 0.8 0.7 0.6 0.55 0.4 0.3 0.2\n1 1 0 1 0 1 0 0\n0.5">
+  <script type="text/plain" class="kod">
+ball = list(map(float, input().split()))
+y = list(map(int, input().split()))
+t = float(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"0.9 0.8 0.7 0.6 0.55 0.4 0.3 0.2\n1 1 0 1 0 1 0 0\n0.5","out":"Precision: 0.600 Recall: 0.750"},{"in":"0.9 0.8 0.7 0.6 0.55 0.4 0.3 0.2\n1 1 0 1 0 1 0 0\n0.75","out":"Precision: 1.000 Recall: 0.500"},{"in":"0.9 0.8 0.7 0.6 0.55 0.4 0.3 0.2\n1 1 0 1 0 1 0 0\n0.1","out":"Precision: 0.500 Recall: 1.000","nom":"past chegara"},{"in":"0.9 0.8 0.7\n1 0 1\n0.95","out":"Precision: 0.000 Recall: 0.000","nom":"hech kim «+» emas"}]</script>
+  <script type="text/plain" class="yechim">
+ball = list(map(float, input().split()))
+y = list(map(int, input().split()))
+t = float(input())
+p = [1 if s >= t else 0 for s in ball]
+TP = sum(1 for a, b in zip(y, p) if a == b == 1)
+FP = sum(1 for a, b in zip(y, p) if a == 0 and b == 1)
+FN = sum(1 for a, b in zip(y, p) if a == 1 and b == 0)
+pr = TP / (TP + FP) if TP + FP else 0
+rc = TP / (TP + FN) if TP + FN else 0
+print(f"Precision: {pr:.3f} Recall: {rc:.3f}")
+  </script></div>
+
+  <div class="w-py" data-title="4. ROC-AUC kutubxonasiz" data-desc="Ikki qator: ballar va yorliqlar (0/1). Juftliklar usuli bilan AUC ni hisoblang (teng ballar 0.5). 3 xona." data-stdin="0.9 0.8 0.7 0.6 0.55 0.4 0.3 0.2\n1 1 0 1 0 1 0 0">
+  <script type="text/plain" class="kod">
+ball = list(map(float, input().split()))
+y = list(map(int, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"0.9 0.8 0.7 0.6 0.55 0.4 0.3 0.2\n1 1 0 1 0 1 0 0","out":"0.812"},{"in":"0.9 0.8 0.3 0.1\n1 1 0 0","out":"1.000","nom":"ideal"},{"in":"0.1 0.2 0.8 0.9\n1 1 0 0","out":"0.000","nom":"teskari"},{"in":"0.5 0.5 0.5 0.5\n1 0 1 0","out":"0.500","nom":"hamma ball teng"}]</script>
+  <script type="text/plain" class="yechim">
+ball = list(map(float, input().split()))
+y = list(map(int, input().split()))
+ij = [s for s, c in zip(ball, y) if c == 1]
+sa = [s for s, c in zip(ball, y) if c == 0]
+jami = sum(1 if a > b else 0.5 if a == b else 0 for a in ij for b in sa)
+print(f"{jami / (len(ij) * len(sa)):.3f}")
+  </script></div>
+
+  <div class="w-py" data-title="5. F-beta" data-desc="Bir qatorda precision, recall va beta. F_β = (1+β²)·P·R / (β²·P + R) ni 3 xona aniqlikda chiqaring." data-stdin="0.727 0.8 2">
+  <script type="text/plain" class="kod">
+p, r, beta = map(float, input().split())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"0.727 0.8 2","out":"0.784","nom":"F2 — recall ustuvor"},{"in":"0.727 0.8 1","out":"0.762","nom":"F1"},{"in":"0.727 0.8 0.5","out":"0.741","nom":"F0.5 — precision ustuvor"},{"in":"0.9 0.3 2","out":"0.346"}]</script>
+  <script type="text/plain" class="yechim">
+p, r, beta = map(float, input().split())
+b2 = beta ** 2
+print(f"{(1 + b2) * p * r / (b2 * p + r):.3f}")
+  </script></div>
+
+  <div class="w-py" data-title="6. Macro F1 (ko‘p sinf)" data-desc="Ikki qator: haqiqiy va bashorat qilingan sinflar (so‘zlar). Har bir sinf uchun F1 ni hisoblab (zero_division=0), ularning oddiy o‘rtachasini (macro F1) 3 xona aniqlikda chiqaring." data-stdin="olma olma nok behi nok olma behi\nolma nok nok behi nok olma olma">
+  <script type="text/plain" class="kod">
+y = input().split()
+p = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"olma olma nok behi nok olma behi\nolma nok nok behi nok olma olma","out":"0.711"},{"in":"a b c\na b c","out":"1.000","nom":"ideal"},{"in":"a a a b\na a a a","out":"0.429","nom":"kichik sinf yo‘qoldi"}]</script>
+  <script type="text/plain" class="yechim">
+y = input().split()
+p = input().split()
+f1lar = []
+for s in sorted(set(y) | set(p)):
+    tp = sum(1 for a, b in zip(y, p) if a == s and b == s)
+    fp = sum(1 for a, b in zip(y, p) if a != s and b == s)
+    fn = sum(1 for a, b in zip(y, p) if a == s and b != s)
+    pr = tp / (tp + fp) if tp + fp else 0
+    rc = tp / (tp + fn) if tp + fn else 0
+    f1lar.append(2 * pr * rc / (pr + rc) if pr + rc else 0)
+print(f"{sum(f1lar) / len(f1lar):.3f}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="9-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Model «spam» dedi, lekin xat aslida spam emas edi. Bu qaysi katak?","o":["FP","FN","TP","TN"],"a":0,"e":"Model «ijobiy» dedi (Positive) va adashdi (False)."},
+   {"q":"TP = 40, FP = 10, FN = 20 bo‘lsa, precision nechaga teng?","o":["0.8","0.667","0.5","0.4"],"a":0,"e":"40 / (40 + 10) = 0.8."},
+   {"q":"Shu holatda (TP = 40, FN = 20) recall nechaga teng?","o":["0.667","0.8","0.333","0.5"],"a":0,"e":"40 / (40 + 20) ≈ 0.667."},
+   {"q":"Precision = 0.5, recall = 1.0 bo‘lsa, F1 = ?","o":["0.667","0.75","0.5","1.0"],"a":0,"e":"2·0.5·1 / 1.5 ≈ 0.667."},
+   {"q":"Ijobiylar 1% bo‘lgan ma’lumotda «hammasi salbiy» deydigan modelning accuracy si?","o":["0.99","0.01","0.5","0"],"a":0,"e":"Accuracy paradoksi: recall esa 0."},
+   {"q":"Kasallik skriningida qaysi metrika ustuvor bo‘lishi kerak?","o":["Recall","Precision","Accuracy","Specificity"],"a":0,"e":"Kasalni o‘tkazib yuborish (FN) eng qimmat xato."},
+   {"q":"sklearn confusion_matrix ikki sinfda (0/1) qaysi tartibda qaytaradi?","o":["[[TN, FP], [FN, TP]]","[[TP, FP], [FN, TN]]","[[TP, FN], [FP, TN]]","[[FP, TN], [TP, FN]]"],"a":0,"e":"Qatorlar — haqiqiy 0, 1; ustunlar — bashorat 0, 1."},
+   {"q":"ROC egri chizig‘ining o‘qlari qaysilar?","o":["X — FPR, Y — TPR","X — precision, Y — recall","X — threshold, Y — accuracy","X — TPR, Y — FPR"],"a":0,"e":"ROC: (FPR, TPR) nuqtalar barcha chegaralar uchun."},
+   {"q":"AUC = 0.9 ning ehtimollik ma’nosi qaysi?","o":["Tasodifiy ijobiy obyekt tasodifiy salbiydan 90% hollarda yuqori ball oladi","Model 90% hollarda to‘g‘ri javob beradi","Precision 0.9 ga teng","90% obyektlar ijobiy"],"a":0,"e":"AUC — juftliklar bo‘yicha to‘g‘ri tartiblash ehtimoli."},
+   {"q":"roc_auc_score funksiyasiga nima berish kerak?","o":["Ijobiy sinf ehtimollari (predict_proba[:, 1])","Faqat predict natijasi (0/1)","Confusion matrix","Accuracy qiymati"],"a":0,"e":"AUC barcha chegaralar bo‘yicha hisoblanadi — uzluksiz ball kerak."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Confusion matrix nima va uning kataklari qanday nomlanadi?</summary><p>Haqiqiy va bashorat qilingan sinflar bo‘yicha javoblar soni jadvali. Ikki sinfda: TP (ijobiy to‘g‘ri topildi), FP (salbiyga «ha» deyildi, I tur xato), FN (ijobiyga «yo‘q» deyildi, II tur xato), TN (salbiy to‘g‘ri rad etildi).</p></details>
+    <details class="qa"><summary>Accuracy qachon aldamchi bo‘ladi? Misol keltiring.</summary><p>Sinflar nomutanosib bo‘lganda. Firibgarlik 1% bo‘lsa, «hech kim firibgar emas» modeli 99% accuracy oladi, lekin birorta firibgarni topmaydi (recall = 0).</p></details>
+    <details class="qa"><summary>Precision va recall ning farqini o‘z so‘zlaringiz bilan tushuntiring.</summary><p>Precision — model «ha» degan holatlarning qanchasi to‘g‘ri (maxraj: TP + FP). Recall — haqiqiy «ha» larning qanchasini model topdi (maxraj: TP + FN).</p></details>
+    <details class="qa"><summary>Qaysi masalalarda recall, qaysilarida precision muhimroq?</summary><p>Recall: kasallik skriningi, firibgarlik, xavfsizlik nazorati — o‘tkazib yuborish qimmat. Precision: spam filtri, bolalar uchun kontent tavsiyasi — yolg‘on signal qimmat.</p></details>
+    <details class="qa"><summary>F1-score nima uchun garmonik o‘rtacha bilan hisoblanadi?</summary><p>Garmonik o‘rtacha kichik qiymatga tortiladi: precision yoki recall dan biri past bo‘lsa, F1 ham past bo‘ladi. Arifmetik o‘rtacha bu holatni yashirib qo‘yardi.</p></details>
+    <details class="qa"><summary>Klassifikatsiya chegarasi (threshold) metrikalarga qanday ta’sir qiladi?</summary><p>Chegara pasaysa model ko‘proq «ha» deydi: recall va FPR oshadi, precision odatda tushadi. Chegara ko‘tarilsa — aksincha. Chegara masalaning xato narxiga qarab validatsiyada tanlanadi.</p></details>
+    <details class="qa"><summary>ROC egri chizig‘i qanday quriladi va AUC nimani bildiradi?</summary><p>Chegarani 1 dan 0 gacha o‘zgartirib, har biri uchun (FPR, TPR) nuqta belgilanadi. AUC — egri chiziq ostidagi yuza: tasodifiy ijobiy obyekt tasodifiy salbiydan yuqori ball olish ehtimoli; 0.5 — tasodif, 1 — ideal.</p></details>
+    <details class="qa"><summary>Ko‘p sinfli masalada macro va weighted o‘rtacha farqi nimada?</summary><p>Macro — har bir sinf metrikasining oddiy o‘rtachasi (kichik sinflar teng muhim). Weighted — sinf hajmi (support) bilan vaznli o‘rtacha.</p></details>
+    <details class="qa"><summary>Nima uchun roc_auc_score ga predict emas, predict_proba berilishi kerak?</summary><p>AUC barcha mumkin bo‘lgan chegaralar bo‘yicha hisoblanadi; buning uchun uzluksiz ballar kerak. 0/1 bashoratlar faqat bitta nuqtani beradi.</p></details>
+    <details class="qa"><summary>Ijobiy sinf juda kam bo‘lganda ROC-AUC o‘rniga nimani ishlatish tavsiya etiladi?</summary><p>Precision-Recall egri chizig‘i va average precision (PR-AUC), chunki precision nomutanosiblikni bevosita aks ettiradi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Classification modelini baholash metrikalari»</b> (4 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi masala uchun qaysi xato (FP yoki FN) qimmatroq ekanini asoslang va ustuvor metrikani tanlang.</li>
+    <li>Berilgan confusion matrix (yoki o‘zingiz o‘qitgan model natijasi) uchun barcha metrikalarni <b>qo‘lda</b> hisoblang va <code>sklearn.metrics</code> bilan solishtiring.</li>
+    <li>Kamida 5 ta chegara (0.1, 0.3, 0.5, 0.7, 0.9) uchun precision, recall, F1 jadvalini tuzing; masalangiz uchun eng mos chegarani tanlang.</li>
+    <li>ROC egri chizig‘ini (Jupyter’da <code>RocCurveDisplay</code> yoki qo‘lda) chizing va AUC ni talqin qiling.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Bank kartasi firibgarligi: 10 000 to‘lov, 50 firibgarlik; model: TP = 35, FP = 120. Metrikalar va chegara tavsiyasi.",
+   "Telegram spam filtri: 2000 xat, 300 spam; model: TP = 270, FP = 60. Precision ustuvor bo‘lsa, nima o‘zgartirasiz?",
+   "Tibbiy skrining: 500 bemor, 40 kasal; model: TP = 36, FP = 70. F2-score bilan baholang.",
+   "load_breast_cancer + LogisticRegression: chegaralar jadvali va ROC-AUC.",
+   "load_breast_cancer + RandomForestClassifier: ROC-AUC va PR-AUC ni solishtiring.",
+   "make_classification(n_samples=2000, weights=[0.95, 0.05], random_state=0): accuracy paradoksini ko‘rsating.",
+   "load_iris + DecisionTreeClassifier: classification_report (macro va weighted) ni tahlil qiling.",
+   "load_wine + KNeighborsClassifier: 3 sinfli confusion matrix va har bir sinf recall’i.",
+   "Onlayn do‘kon: buyurtma qaytarilishini bashorat qilish (qaytarishlar 8%). Qaysi metrika va nima uchun?",
+   "Aeroport nazorati: xavfli buyum 0.1%. Recall = 0.99 talabida precision qanday bo‘lishi mumkinligini hisoblang (FPR = 2% deb oling).",
+   "Imtihon: talaba o‘tadimi (o‘tolmaganlar 15%). O‘zingiz 20 qatorli ma’lumot tuzib, metrikalarni qo‘lda va sklearn bilan hisoblang.",
+   "load_digits: «raqam 9 mi?» ikki sinfli masala; ROC-AUC va accuracy ni solishtiring."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Metrikalar qo‘lda to‘g‘ri hisoblangan va sklearn bilan mos</td><td>2</td></tr>
+    <tr><td>Ustuvor metrika va xato narxi asoslangan</td><td>1</td></tr>
+    <tr><td>Chegaralar jadvali va tanlangan chegara asoslangan</td><td>1</td></tr>
+    <tr><td>ROC/AUC to‘g‘ri talqin qilingan, kod izohlangan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Confusion matrix</b>TP, FP (I tur), FN (II tur), TN — barcha metrikalar shu to‘rt sondan.</div>
+    <div><b>Accuracy</b>(TP+TN)/N — muvozanatli sinflarda yaxshi, nomutanosiblarda aldaydi.</div>
+    <div><b>Precision</b>TP/(TP+FP): «ha» deganlarimiz qanchalik ishonchli.</div>
+    <div><b>Recall</b>TP/(TP+FN): haqiqiy «ha» larning qanchasi topildi.</div>
+    <div><b>F1</b>2PR/(P+R) — garmonik o‘rtacha; F_β bilan ustuvorlik sozlanadi.</div>
+    <div><b>Threshold</b>Chegara precision ↔ recall muvozanatini boshqaradi; validatsiyada tanlanadi.</div>
+    <div><b>ROC-AUC</b>(FPR, TPR) egri chizig‘i; AUC — to‘g‘ri tartiblash ehtimoli, 0.5 — tasodif.</div>
+    <div><b>Ko‘p sinf</b>macro, weighted, micro o‘rtacha; classification_report hammasini beradi.</div>
+  </div>
+</section>

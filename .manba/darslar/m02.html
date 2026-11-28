@@ -1,0 +1,592 @@
+<!--meta
+{
+  "lead": "Har qanday ML loyihasi bitta jadvaldan boshlanadi. Toshkentdagi kvartira e’lonlari, talabalarning baholari, bank mijozlari — barchasi qatorlar (obyektlar) va ustunlardan (belgilar) iborat. Bu darsda ML masalalarining turlarini, datasetning «anatomiyasini», feature, label va target farqini hamda nega model o‘zi ko‘rmagan ma’lumotda — test to‘plamida tekshirilishi shartligini o‘rganasiz.",
+  "goals": [
+    "masalani regression, classification yoki clustering turiga ajrata olasiz",
+    "datasetda obyekt (qator), feature (ustun) va target (bashorat qilinadigan ustun) ni aniqlay olasiz",
+    "belgilarni turlariga (sonli, kategorial, tartibli, matn, sana) ajrata olasiz",
+    "label va target tushunchalarining farqi va bog‘liqligini tushuntira olasiz",
+    "pandas’da X (belgilar matritsasi) va y (target vektori) ni ajrata olasiz",
+    "train_test_split bilan o‘quv va test to‘plamlarini to‘g‘ri shakllantira olasiz va data leakage xavfini ayta olasiz"
+  ],
+  "z": "Jadval — modelning ovqati",
+  "pyto": "Bu darsdan keyin har qanday jadvalga qaraganingizda o‘zingizdan uchta savol so‘raysiz: <b>qatorlar kim?</b> <b>nimani bashorat qilamiz?</b> <b>qaysi ustunlar bunga yordam beradi?</b>"
+}
+-->
+<div class="hook"><b class="q">Kvartira narxini «ko‘z bilan» aytib bera olasizmi?</b><p>Do‘stingiz Chilonzordagi 2 xonali, 54 m² li, metroga yaqin kvartirani sotmoqchi va «qancha so‘rasam bo‘ladi?» deb so‘rayapti. Siz beixtiyor xayolingizda o‘xshash e’lonlarni eslaysiz: «Yunusobodda 3 xonali — 1 milliard, Chilonzorda 2 xonali — 600 million…». Aynan shu ishni ML modeli ham qiladi — faqat minglab e’lonlar bilan va aniq hisob-kitob asosida. Buning uchun esa ma’lumotni to‘g‘ri tartibga solish kerak: <b>nima obyekt, nima belgi, nima javob</b>.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Dataset (ma’lumotlar to‘plami)","d":"Bir xil tuzilishdagi misollar jadvali: qatorlar — obyektlar, ustunlar — ularning xususiyatlari."},
+   {"t":"Obyekt (sample, instance, row)","d":"Datasetdagi bitta qator: bitta kvartira, bitta talaba, bitta bank mijozi."},
+   {"t":"Feature (belgi, xususiyat, atribut)","d":"Obyektni tavsiflovchi ustun: maydon, xonalar soni, tuman. Model aynan belgilarga qarab bashorat qiladi."},
+   {"t":"Target (maqsadli o‘zgaruvchi)","d":"Bashorat qilinishi kerak bo‘lgan ustun: narx, «kreditni qaytaradimi?», gul turi."},
+   {"t":"Label (yorliq)","d":"Muayyan obyekt uchun targetning ma’lum (to‘g‘ri) qiymati. Klassifikatsiyada ko‘proq ishlatiladi: «spam», «spam emas»."},
+   {"t":"X va y","d":"X — belgilar matritsasi (n_obyekt × n_belgi), y — target vektori (n_obyekt). scikit-learn’ning barcha modellari fit(X, y) ko‘rinishida o‘qitiladi."},
+   {"t":"Training set (o‘quv to‘plami)","d":"Model parametrlarini sozlash uchun ishlatiladigan qism — model «darsligi»."},
+   {"t":"Test set (test to‘plami)","d":"O‘qitishda umuman ishlatilmaydigan, modelning yakuniy sifatini baholash uchun ajratilgan qism — model «imtihoni»."},
+   {"t":"Validation set (validatsiya to‘plami)","d":"Model va uning sozlamalarini tanlash uchun ishlatiladigan qo‘shimcha qism; test to‘plamini «toza» saqlashga yordam beradi."},
+   {"t":"Data leakage (ma’lumot sizishi)","d":"Test yoki kelajak haqidagi ma’lumot o‘qitish jarayoniga yashirincha kirib qolishi. Natija «juda yaxshi» ko‘rinadi, lekin amalda model ishlamaydi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Dataset, feature, target" data-sub="2.1-mavzu">
+  <h2>Dataset, feature, label, target, training va testing tushunchalari</h2>
+  <p class="lead-p">Avval «nimani yechamiz?» degan savolga javob beramiz (masala turi), keyin «nimadan o‘rganamiz?» (dataset tuzilishi) va oxirida «qanday tekshiramiz?» (training va testing).</p>
+
+  <h3>1. Mashinali o‘qitish masalalarining asosiy turlari</h3>
+  <p>Masala turini targetga qarab aniqlaymiz. Bu qaror keyingi barcha qadamlarni — algoritmni, metrikani, hatto ma’lumot yig‘ish usulini belgilaydi.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 250" role="img" aria-label="Masala turini aniqlash sxemasi">
+      <defs><marker id="m02ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#BDB6E2"/></marker></defs>
+      <g font-family="Inter, sans-serif" font-size="13" fill="#F1EEFF">
+        <rect x="230" y="12" width="220" height="44" rx="22" fill="rgba(232,121,249,.15)" stroke="#E879F9"/>
+        <text x="340" y="39" text-anchor="middle" font-weight="700">Targetning javoblari bormi?</text>
+        <path d="M290 56 L170 100" stroke="#BDB6E2" stroke-width="2" marker-end="url(#m02ar)"/><text x="205" y="78" fill="#BDB6E2" font-size="12">ha</text>
+        <path d="M390 56 L520 100" stroke="#BDB6E2" stroke-width="2" marker-end="url(#m02ar)"/><text x="470" y="78" fill="#BDB6E2" font-size="12">yo‘q</text>
+        <rect x="60" y="104" width="230" height="44" rx="22" fill="rgba(56,189,248,.15)" stroke="#38BDF8"/>
+        <text x="175" y="125" text-anchor="middle" font-weight="700">Supervised: javob qanday?</text>
+        <text x="175" y="141" text-anchor="middle" font-size="11" fill="#BDB6E2">(son yoki sinf)</text>
+        <rect x="430" y="104" width="230" height="44" rx="10" fill="rgba(251,191,36,.12)" stroke="#FBBF24"/>
+        <text x="545" y="124" text-anchor="middle" font-weight="700">Unsupervised</text>
+        <text x="545" y="140" text-anchor="middle" font-size="11" fill="#BDB6E2">klasterlash, PCA, anomaliya</text>
+        <path d="M130 148 L80 190" stroke="#BDB6E2" stroke-width="2" marker-end="url(#m02ar)"/><text x="70" y="172" fill="#BDB6E2" font-size="12">uzluksiz son</text>
+        <path d="M220 148 L280 190" stroke="#BDB6E2" stroke-width="2" marker-end="url(#m02ar)"/><text x="262" y="172" fill="#BDB6E2" font-size="12">sinf</text>
+        <rect x="10" y="194" width="190" height="46" rx="10" fill="rgba(52,211,153,.14)" stroke="#34D399"/>
+        <text x="105" y="214" text-anchor="middle" font-weight="700">Regression</text>
+        <text x="105" y="231" text-anchor="middle" font-size="11" fill="#BDB6E2">narx, harorat, sotuv hajmi</text>
+        <rect x="215" y="194" width="210" height="46" rx="10" fill="rgba(52,211,153,.14)" stroke="#34D399"/>
+        <text x="320" y="214" text-anchor="middle" font-weight="700">Classification</text>
+        <text x="320" y="231" text-anchor="middle" font-size="11" fill="#BDB6E2">spam?, gul turi, kredit xavfi</text>
+      </g>
+    </svg>
+    <figcaption><b>2.1-rasm.</b> Masala turini tanlash: javob (label) bormi — supervised; javob son bo‘lsa — regressiya, sinf bo‘lsa — klassifikatsiya; javob yo‘q bo‘lsa — unsupervised.</figcaption>
+  </figure>
+  <div class="table-wrap"><div class="cap">2.1-jadval. Asosiy masala turlari</div>
+  <table><thead><tr><th>Masala</th><th>Target</th><th>Savol</th><th>Misollar</th></tr></thead><tbody>
+    <tr><td><b>Regression</b> (regressiya)</td><td>uzluksiz son</td><td>«Qancha?»</td><td>kvartira narxi, ertangi elektr iste’moli, taksi yetib kelish vaqti</td></tr>
+    <tr><td><b>Binary classification</b></td><td>2 ta sinf</td><td>«Ha yoki yo‘q?»</td><td>spam / spam emas, kredit qaytariladi / qaytarilmaydi, kasal / sog‘</td></tr>
+    <tr><td><b>Multiclass classification</b></td><td>3 va undan ko‘p sinf</td><td>«Qaysi biri?»</td><td>gul turi, qo‘lyozma raqam (0–9), murojaat mavzusi</td></tr>
+    <tr><td><b>Clustering</b> (klasterlash)</td><td>yo‘q</td><td>«Qanday guruhlar bor?»</td><td>mijoz segmentlari, o‘xshash yangiliklar, hududlarni guruhlash</td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">Diqqat: raqam — har doim ham regressiya emas</span><p>Target ustunida raqamlar bo‘lsa ham, ular <b>sinf</b> bo‘lishi mumkin: baho «2, 3, 4, 5», viloyat kodi, pochta indeksi. Savol bering: «ikki qiymat orasidagi o‘rtacha qiymat ma’noga egami?». 4.5 baho yo‘q, 12.5-viloyat ham yo‘q — demak, bu klassifikatsiya. Narx esa 612.4 million bo‘lishi mumkin — regressiya.</p></div>
+  <div class="w-quiz" data-title="Masala turini aniqlang"><script type="application/json">
+  [{"q":"Uzum ombori ertaga qancha buyurtma kelishini bashorat qilmoqchi.","o":["Regression","Binary classification","Multiclass classification","Clustering"],"a":0,"e":"Javob — son (buyurtmalar soni), uning oraliq qiymatlari ma’noli."},
+   {"q":"Telegram kanal admini sharhlarni «ijobiy», «salbiy», «neytral» ga ajratmoqchi; minglab belgilangan sharh bor.","o":["Multiclass classification","Regression","Clustering","Binary classification"],"a":0,"e":"Uchta sinf va label’lar mavjud."},
+   {"q":"Dekanat talabalarni dars qatnashishi va baholariga ko‘ra o‘xshash guruhlarga ajratmoqchi, guruhlar oldindan belgilanmagan.","o":["Clustering","Multiclass classification","Regression","Binary classification"],"a":0,"e":"Javoblar yo‘q — unsupervised klasterlash."},
+   {"q":"Klinika bemorning tahlillaridan diabet bor-yo‘qligini aniqlamoqchi.","o":["Binary classification","Regression","Clustering","Multiclass classification"],"a":0,"e":"Ikki sinf: bor / yo‘q."},
+   {"q":"Talabaning imtihondagi bahosini (2, 3, 4 yoki 5) bashorat qilish.","o":["Multiclass classification","Regression","Clustering","Bu ML masalasi emas"],"a":0,"e":"Baholar — chekli sinflar; ko‘pincha klassifikatsiya sifatida yechiladi (tartibli sinflar)."}]
+  </script></div>
+
+  <h3>2. Dataset anatomiyasi</h3>
+  <p>Quyidagi kichik dataset — Toshkentdagi kvartira e’lonlari (qiymatlar o‘quv maqsadida <b>o‘ylab topilgan</b>). Uni yaxshilab ko‘rib chiqing — keyingi ikki darsda ham shu ma’lumot bilan ishlaymiz.</p>
+  <div class="table-wrap"><div class="cap">2.2-jadval. «Toshkent kvartiralari» datasetining bir qismi (narx — mln so‘m)</div>
+  <table><thead><tr><th>id</th><th>tuman</th><th>xonalar</th><th>maydon</th><th>qavat</th><th>tamir</th><th>metro_m</th><th style="color:var(--accent)">narx</th></tr></thead><tbody>
+    <tr><td>1</td><td>Chilonzor</td><td>2</td><td>54</td><td>3</td><td>orta</td><td>600</td><td>620</td></tr>
+    <tr><td>2</td><td>Yunusobod</td><td>3</td><td>78</td><td>5</td><td>yevro</td><td>900</td><td>1050</td></tr>
+    <tr><td>3</td><td>Sergeli</td><td>1</td><td>38</td><td>2</td><td>yoq</td><td>2500</td><td>330</td></tr>
+    <tr><td>4</td><td>Mirzo Ulugbek</td><td>2</td><td>60</td><td>7</td><td>yevro</td><td>700</td><td>840</td></tr>
+    <tr><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td></tr>
+  </tbody></table></div>
+  <div class="grid c3">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-royxat: Qator = obyekt</h4><p>Har bir qator — bitta kvartira (sample, instance). Obyektlar soni odatda <code>n</code> bilan belgilanadi. Bu yerda <code>n = 12</code>.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent-2)">:ik-olcham: Ustun = belgi</h4><p><code>tuman</code>, <code>xonalar</code>, <code>maydon</code>, <code>qavat</code>, <code>tamir</code>, <code>metro_m</code> — narxga ta’sir qiluvchi belgilar (features). Ularning soni <code>d</code> yoki <code>m</code>.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">:ik-maqsad: Target</h4><p><code>narx</code> — biz bashorat qilmoqchi bo‘lgan ustun. <code>id</code> esa hech narsani tavsiflamaydi — bu shunchaki tartib raqami, uni modelga bermaymiz.</p></div>
+  </div>
+
+  <h3>3. Belgilar turlari</h3>
+  <p>Model faqat sonlar bilan ishlaydi. Shuning uchun har bir belgining turini bilish muhim: qaysilari to‘g‘ridan-to‘g‘ri ishlatiladi, qaysilarini songa aylantirish (encoding, 4-laboratoriya ishi) kerak.</p>
+  <div class="table-wrap"><div class="cap">2.3-jadval. Belgilar turlari</div>
+  <table><thead><tr><th>Tur</th><th>Ta’rif</th><th>Misol (bizning datasetda)</th><th>Modelga berish</th></tr></thead><tbody>
+    <tr><td>Sonli uzluksiz (continuous)</td><td>istalgan oraliq qiymat bo‘lishi mumkin</td><td><code>maydon</code>, <code>metro_m</code></td><td>to‘g‘ridan-to‘g‘ri (ko‘pincha masshtablab)</td></tr>
+    <tr><td>Sonli diskret (discrete)</td><td>butun sonlar, sanaladi</td><td><code>xonalar</code>, <code>qavat</code></td><td>to‘g‘ridan-to‘g‘ri</td></tr>
+    <tr><td>Kategorial nominal</td><td>tartibsiz toifalar</td><td><code>tuman</code></td><td>One-Hot Encoding</td></tr>
+    <tr><td>Kategorial tartibli (ordinal)</td><td>toifalar orasida tartib bor</td><td><code>tamir</code>: yoq &lt; orta &lt; yevro</td><td>tartib raqami (0, 1, 2)</td></tr>
+    <tr><td>Ikkilik (binary)</td><td>ikki qiymat</td><td>«lift bor/yo‘q»</td><td>0 / 1</td></tr>
+    <tr><td>Matn, sana, rasm</td><td>tuzilmasiz ma’lumot</td><td>e’lon matni, e’lon sanasi, surat</td><td>maxsus ishlov: so‘z sanash, kun/oy ajratish, neyron tarmoq</td></tr>
+  </tbody></table></div>
+
+  <h3>4. Label va target: farqi nimada?</h3>
+  <p>Ikki atama ko‘pincha bir ma’noda ishlatiladi, lekin nozik farq bor:</p>
+  <ul class="num-list">
+    <li><b>Target</b> — <i>ustun</i>, ya’ni bashorat qilinadigan o‘zgaruvchining o‘zi: «narx», «spam yoki yo‘q».</li>
+    <li><b>Label</b> — muayyan obyekt uchun shu ustunning <i>ma’lum qiymati</i>: 1-kvartira uchun «620», 7-xat uchun «spam». Label’larni kimdir yig‘adi yoki belgilaydi (annotatsiya) — bu ko‘pincha eng qimmat ish.</li>
+    <li>Klassifikatsiyada «label» so‘zi, regressiyada «target» so‘zi ko‘proq uchraydi. scikit-learn ikkalasini ham <code>y</code> deb ataydi.</li>
+  </ul>
+  <div class="callout tip"><span class="ct">Label sifati — model sifati</span><p>Agar 1000 ta xatning 100 tasi xato belgilangan bo‘lsa («spam» o‘rniga «spam emas»), model ham shu xatoni o‘rganadi. Shuning uchun katta kompaniyalar label’larni bir nechta odamga mustaqil belgilatib, kelishmovchilik bo‘lgan joylarni qayta tekshiradi.</p></div>
+
+  <h3>5. Interaktiv mashq: ustunlarga rol bering</h3>
+  <p>Ssenariyni tanlang va har bir ustun sarlavhasini bosib, uning rolini belgilang: <b>Belgi</b> (feature, X ga kiradi), <b>Target</b> (y) yoki <b>Keraksiz</b> (modelga berilmaydi). Keyin «Tekshirish»ni bosing.</p>
+  <div class="card" id="m02-rol">
+    <style>
+      #m02-rol select{padding:6px 10px;border-radius:9px;background:var(--surface);color:var(--text);border:1px solid var(--line-2);font:inherit;max-width:100%}
+      #m02-rol table{width:100%;border-collapse:collapse;font-size:.86rem;margin-top:10px}
+      #m02-rol th,#m02-rol td{border:1px solid var(--line);padding:6px 6px;text-align:center}
+      #m02-rol th{cursor:pointer;user-select:none;background:var(--surface-2)}
+      #m02-rol th small{display:block;font-weight:600;font-size:.72rem;margin-top:3px;padding:2px 4px;border-radius:6px}
+      #m02-rol th.f small{background:rgba(56,189,248,.2);color:var(--accent-2)}
+      #m02-rol th.t small{background:rgba(52,211,153,.22);color:var(--ok)}
+      #m02-rol th.k small{background:rgba(255,255,255,.08);color:var(--muted)}
+      #m02-rol th.ok{box-shadow:inset 0 -3px 0 var(--ok)}
+      #m02-rol th.no{box-shadow:inset 0 -3px 0 var(--bad)}
+      #m02-rol .m02-out{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--surface-2);font-size:.92rem}
+      #m02-rol .m02-wrap{overflow-x:auto}
+    </style>
+    <h4 style="margin-top:0">:ik-pazl: Rol taqsimlovchi</h4>
+    <label>Ssenariy: <select class="m02-sc"></select></label>
+    <p class="m02-desc" style="margin:.6em 0 0"></p>
+    <div class="m02-wrap"><table><thead><tr class="m02-h"></tr></thead><tbody class="m02-b"></tbody></table></div>
+    <div class="row" style="margin-top:10px"><button class="btn sm primary m02-chk" type="button">:ik-tekshir: Tekshirish</button><button class="btn sm m02-rs" type="button">:ik-takror: Qaytadan</button></div>
+    <div class="m02-out">Ustun sarlavhasini bosing: Belgi → Target → Keraksiz → Belgi …</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m02-rol'); if(!w) return;
+    var COLS=['id','tuman','xonalar','maydon','qavat','tamir','metro_m','narx','sotildi_kun'];
+    var ROWS=[[1,'Chilonzor',2,54,3,'orta',600,620,12],[2,'Yunusobod',3,78,5,'yevro',900,1050,30],[3,'Sergeli',1,38,2,'yoq',2500,330,45],[4,'Mirzo Ulugbek',2,60,7,'yevro',700,840,9]];
+    var SC=[
+      {n:'Kvartira narxini bashorat qilish',d:'E’lon joylashtirilayotganda narxni taklif qiluvchi model. <b>sotildi_kun</b> — kvartira necha kunda sotilgani (e’lon yopilgandan keyin ma’lum bo‘ladi).',ans:{id:'k',tuman:'f',xonalar:'f',maydon:'f',qavat:'f',tamir:'f',metro_m:'f',narx:'t',sotildi_kun:'k'},why:{id:'Tartib raqami kvartirani tavsiflamaydi — model unga «yopishib» qolishi mumkin.',sotildi_kun:'Bu — kelajak haqidagi ma’lumot! E’lon joylanayotganda u hali noma’lum. Uni belgi qilsak — data leakage.'},tur:'regressiya'},
+      {n:'Kvartira 14 kun ichida sotiladimi?',d:'Agentlik uchun model: e’lon tez sotiladimi yoki yo‘qmi (target: sotildi_kun ≤ 14 → «ha»). Narx e’londa ko‘rsatiladi, ya’ni oldindan ma’lum.',ans:{id:'k',tuman:'f',xonalar:'f',maydon:'f',qavat:'f',tamir:'f',metro_m:'f',narx:'f',sotildi_kun:'t'},why:{id:'Tartib raqami foydasiz.',narx:'Bu ssenariyda narx oldindan ma’lum va muhim belgi: arzon kvartira tezroq sotiladi.'},tur:'binary klassifikatsiya (sotildi_kun ni «ha/yo‘q» ga aylantirib)'},
+      {n:'Ta’mir turini rasm va ma’lumotdan aniqlash',d:'Sayt e’lonlarda ta’mir turini avtomatik to‘ldirmoqchi: yoq / orta / yevro.',ans:{id:'k',tuman:'f',xonalar:'f',maydon:'f',qavat:'f',tamir:'t',metro_m:'f',narx:'f',sotildi_kun:'k'},why:{id:'Tartib raqami foydasiz.',sotildi_kun:'E’lon joylanayotganda noma’lum — kelajak ma’lumoti.'},tur:'multiclass klassifikatsiya (3 ta sinf)'}
+    ];
+    var sel=w.querySelector('.m02-sc'), cur=0, role={};
+    SC.forEach(function(s,i){ var o=document.createElement('option'); o.value=i; o.textContent=(i+1)+'. '+s.n; sel.appendChild(o); });
+    var NM={f:'Belgi',t:'Target',k:'Keraksiz'}, NX={f:'t',t:'k',k:'f'};
+    function build(){
+      var s=SC[cur]; w.querySelector('.m02-desc').innerHTML=s.d;
+      role={}; COLS.forEach(function(c){ role[c]='f'; });
+      var h=w.querySelector('.m02-h'); h.innerHTML='';
+      COLS.forEach(function(c){ var th=document.createElement('th'); th.setAttribute('data-c',c); th.innerHTML=c+'<small></small>'; th.addEventListener('click',function(){ role[c]=NX[role[c]]; paint(); }); h.appendChild(th); });
+      var b=w.querySelector('.m02-b'); b.innerHTML=ROWS.map(function(r){ return '<tr>'+r.map(function(v){ return '<td>'+v+'</td>'; }).join('')+'</tr>'; }).join('')+'<tr>'+COLS.map(function(){ return '<td>…</td>'; }).join('')+'</tr>';
+      paint(); w.querySelector('.m02-out').innerHTML='Ustun sarlavhasini bosing: Belgi → Target → Keraksiz → Belgi …';
+    }
+    function paint(){ w.querySelectorAll('.m02-h th').forEach(function(th){ var c=th.getAttribute('data-c'); th.className=role[c]; th.querySelector('small').textContent=NM[role[c]]; }); }
+    w.querySelector('.m02-chk').addEventListener('click',function(){
+      var s=SC[cur], xato=[], nt=0, nf=0;
+      w.querySelectorAll('.m02-h th').forEach(function(th){ var c=th.getAttribute('data-c'), ok=role[c]===s.ans[c]; th.classList.add(ok?'ok':'no'); if(!ok) xato.push('<b>'+c+'</b>: to‘g‘risi — '+NM[s.ans[c]]+(s.why[c]?'. '+s.why[c]:'')); if(role[c]==='t') nt++; if(role[c]==='f') nf++; });
+      var o=w.querySelector('.m02-out');
+      if(nt!==1){ o.innerHTML=':ik-ogoh: Supervised masalada aynan <b>bitta</b> target bo‘lishi kerak (sizda: '+nt+').'+(xato.length?'<br>'+xato.join('<br>'):''); return; }
+      if(!xato.length){ o.innerHTML=':ik-tabrik: Barchasi to‘g‘ri! Masala turi: <b>'+s.tur+'</b>. X shakli: (n, '+nf+'), y shakli: (n,).'+(s.why.sotildi_kun?'<br>'+s.why.sotildi_kun:''); }
+      else { o.innerHTML=':ik-xato: '+xato.length+' ta ustunda xato:<br>'+xato.join('<br>'); }
+    });
+    w.querySelector('.m02-rs').addEventListener('click',build);
+    sel.addEventListener('change',function(){ cur=+sel.value; build(); });
+    build();
+  })();
+  </script>
+
+  <h3>6. X va y: pandas’da ajratish</h3>
+  <p>Amalda dataset CSV fayl ko‘rinishida keladi. Biz uni <b>pandas</b> kutubxonasi bilan <code>DataFrame</code> (jadval) ga o‘qiymiz. Kursda internetdan fayl yuklamaymiz — CSV matni kod ichida yoziladi va <code>io.StringIO</code> orqali «fayl» kabi o‘qiladi.</p>
+  <div class="w-py" data-tez data-title="Datasetni o‘qish, X va y ni ajratish" data-desc="Ishga tushiring. So‘ng X ga metro_m ustunini ham kiritmaslikni sinab ko‘ring: X ning shakli qanday o‘zgaradi?">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+
+csv = """id,tuman,xonalar,maydon,qavat,tamir,metro_m,narx
+1,Chilonzor,2,54,3,orta,600,620
+2,Yunusobod,3,78,5,yevro,900,1050
+3,Sergeli,1,38,2,yoq,2500,330
+4,Mirzo Ulugbek,2,60,7,yevro,700,840
+5,Chilonzor,3,72,4,orta,400,790
+6,Yakkasaroy,2,58,6,yevro,500,980
+7,Sergeli,2,52,1,orta,3000,450
+8,Yunusobod,1,40,9,orta,1200,500
+9,Olmazor,3,70,2,yoq,1800,610
+10,Mirzo Ulugbek,4,105,8,yevro,650,1480
+11,Chilonzor,1,35,5,yoq,800,360
+12,Yakkasaroy,3,80,3,orta,350,1190
+"""
+df = pd.read_csv(io.StringIO(csv))
+print("Dataset shakli:", df.shape)          # (qatorlar, ustunlar)
+print(df.head(3))
+
+y = df["narx"]                               # target
+X = df.drop(columns=["id", "narx"])          # belgilar (id va target olib tashlandi)
+print("\nX shakli:", X.shape, "| y shakli:", y.shape)
+print("Belgilar:", list(X.columns))
+  </script></div>
+
+  <div class="w-py" data-tez data-title="Topshiriq: o‘rtacha narx" data-desc="Tuman nomi kiritiladi (masalan, Chilonzor). Shu tumandagi kvartiralar sonini va o‘rtacha narxini chiqaring: «Chilonzor: 3 ta, o‘rtacha 590.0». O‘rtacha — bir xona aniqlikda (:.1f)." data-stdin="Chilonzor">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """id,tuman,xonalar,maydon,qavat,tamir,metro_m,narx
+1,Chilonzor,2,54,3,orta,600,620
+2,Yunusobod,3,78,5,yevro,900,1050
+3,Sergeli,1,38,2,yoq,2500,330
+4,Mirzo Ulugbek,2,60,7,yevro,700,840
+5,Chilonzor,3,72,4,orta,400,790
+6,Yakkasaroy,2,58,6,yevro,500,980
+7,Sergeli,2,52,1,orta,3000,450
+8,Yunusobod,1,40,9,orta,1200,500
+9,Olmazor,3,70,2,yoq,1800,610
+10,Mirzo Ulugbek,4,105,8,yevro,650,1480
+11,Chilonzor,1,35,5,yoq,800,360
+12,Yakkasaroy,3,80,3,orta,350,1190
+"""
+df = pd.read_csv(io.StringIO(csv))
+tuman = input()
+# shu yerdan davom ettiring: df[df["tuman"] == tuman]
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Chilonzor","out":"Chilonzor: 3 ta, o‘rtacha 590.0"},{"in":"Sergeli","out":"Sergeli: 2 ta, o‘rtacha 390.0"},{"in":"Yakkasaroy","out":"Yakkasaroy: 2 ta, o‘rtacha 1085.0"},{"in":"Olmazor","out":"Olmazor: 1 ta, o‘rtacha 610.0"}]</script>
+  <script type="text/plain" class="yechim">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """id,tuman,xonalar,maydon,qavat,tamir,metro_m,narx
+1,Chilonzor,2,54,3,orta,600,620
+2,Yunusobod,3,78,5,yevro,900,1050
+3,Sergeli,1,38,2,yoq,2500,330
+4,Mirzo Ulugbek,2,60,7,yevro,700,840
+5,Chilonzor,3,72,4,orta,400,790
+6,Yakkasaroy,2,58,6,yevro,500,980
+7,Sergeli,2,52,1,orta,3000,450
+8,Yunusobod,1,40,9,orta,1200,500
+9,Olmazor,3,70,2,yoq,1800,610
+10,Mirzo Ulugbek,4,105,8,yevro,650,1480
+11,Chilonzor,1,35,5,yoq,800,360
+12,Yakkasaroy,3,80,3,orta,350,1190
+"""
+df = pd.read_csv(io.StringIO(csv))
+tuman = input()
+qism = df[df["tuman"] == tuman]
+print(f"{tuman}: {len(qism)} ta, o‘rtacha {qism['narx'].mean():.1f}")
+  </script></div>
+
+  <h3>7. Training va testing: nega ma’lumotni bo‘lamiz?</h3>
+  <p>Tasavvur qiling, o‘qituvchi imtihonda aynan uy vazifasidagi masalalarni beradi. Javoblarni yod olgan talaba ham 100 ball oladi — lekin bu uning bilimini ko‘rsatmaydi. Model ham shunday: u o‘qitilgan misollarni «yodlab» olishi mumkin. Haqiqiy sifatni bilish uchun modelga u <b>hech qachon ko‘rmagan</b> misollarni berish kerak.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 170" role="img" aria-label="Datasetni o‘quv, validatsiya va test qismlariga bo‘lish">
+      <g font-family="Inter, sans-serif" font-size="13" fill="#F1EEFF">
+        <text x="20" y="22" fill="#BDB6E2">Butun dataset (100%)</text>
+        <rect x="20" y="30" width="640" height="34" rx="8" fill="rgba(255,255,255,.06)" stroke="#8580B0"/>
+        <rect x="20" y="30" width="512" height="34" rx="8" fill="rgba(56,189,248,.25)" stroke="#38BDF8"/>
+        <rect x="532" y="30" width="128" height="34" rx="8" fill="rgba(232,121,249,.3)" stroke="#E879F9"/>
+        <text x="276" y="52" text-anchor="middle" font-weight="700">Training — 80%</text>
+        <text x="596" y="52" text-anchor="middle" font-weight="700">Test — 20%</text>
+        <text x="20" y="98" fill="#BDB6E2">Model tanlash ham kerak bo‘lsa:</text>
+        <rect x="20" y="106" width="384" height="34" rx="8" fill="rgba(56,189,248,.25)" stroke="#38BDF8"/>
+        <rect x="404" y="106" width="128" height="34" rx="8" fill="rgba(251,191,36,.25)" stroke="#FBBF24"/>
+        <rect x="532" y="106" width="128" height="34" rx="8" fill="rgba(232,121,249,.3)" stroke="#E879F9"/>
+        <text x="212" y="128" text-anchor="middle" font-weight="700">Training — 60%</text>
+        <text x="468" y="128" text-anchor="middle" font-weight="700">Validation 20%</text>
+        <text x="596" y="128" text-anchor="middle" font-weight="700">Test 20%</text>
+        <text x="20" y="162" fill="#BDB6E2" font-size="12">Test to‘plami eng oxirida, bir marta ishlatiladi — «yakuniy imtihon».</text>
+      </g>
+    </svg>
+    <figcaption><b>2.2-rasm.</b> Odatiy nisbatlar: 80/20 yoki 70/30; model tanlash uchun 60/20/20. Kichik datasetlarda cross-validation (6-laboratoriya, 14-ma’ruza) qo‘llanadi.</figcaption>
+  </figure>
+  <div class="table-wrap"><div class="cap">2.4-jadval. Uch to‘plamning vazifasi</div>
+  <table><thead><tr><th>To‘plam</th><th>Nima uchun</th><th>Analogiya</th></tr></thead><tbody>
+    <tr><td>Training</td><td>model parametrlarini o‘rganadi (<code>fit</code>)</td><td>darslik va uy vazifalari</td></tr>
+    <tr><td>Validation</td><td>modellar yoki sozlamalar orasidan eng yaxshisini tanlash</td><td>oraliq nazorat, sinov testlari</td></tr>
+    <tr><td>Test</td><td>yakuniy, xolis baho — faqat bir marta</td><td>yakuniy imtihon (savollar oldindan noma’lum)</td></tr>
+  </tbody></table></div>
+
+  <h4>train_test_split: asosiy parametrlar</h4>
+  <pre class="code"><span class="code-cap">sklearn.model_selection</span><span class="tk">from</span> sklearn.model_selection <span class="tk">import</span> train_test_split
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y,
+    test_size=<span class="tn">0.25</span>,      <span class="tc"># test ulushi (yoki aniq son, masalan 30)</span>
+    random_state=<span class="tn">42</span>,    <span class="tc"># aralashtirish «urug‘i»: natija har safar bir xil bo‘ladi</span>
+    shuffle=<span class="tk">True</span>,       <span class="tc"># sukut bo‘yicha aralashtiradi</span>
+    stratify=y)         <span class="tc"># sinflar nisbatini ikkala qismda saqlash (klassifikatsiyada)</span></pre>
+  <ul class="num-list">
+    <li><b>test_size</b>: test qismidagi obyektlar soni yuqoriga yaxlitlanadi. 12 obyekt va <code>test_size=0.25</code> → 3 ta test, 9 ta train.</li>
+    <li><b>random_state</b>: aralashtirish tasodifiy, lekin bir xil son berilsa — har gal bir xil bo‘linadi. Natijani boshqalar takrorlay olishi (reproducibility) uchun <b>har doim</b> qo‘ying.</li>
+    <li><b>stratify</b>: agar 100 ta xatdan 10 tasi spam bo‘lsa, tasodifan barcha spamlar train’ga tushib, testda bittasi ham qolmasligi mumkin. <code>stratify=y</code> har ikki qismda ham ~10% spam bo‘lishini kafolatlaydi.</li>
+    <li><b>shuffle=False</b>: vaqt qatorlarida (kecha → bugun → ertaga) ma’lumot aralashtirilmaydi: o‘tmish bilan o‘qitib, kelajakda tekshiramiz.</li>
+  </ul>
+
+  <h4>Interaktiv tajriba: bo‘lish va stratifikatsiya</h4>
+  <p>40 ta xat: ulardan 8 tasi spam (qizil). Slayder bilan test ulushini o‘zgartiring, «Aralashtirish» bilan boshqa <code>random_state</code> ni sinang va <b>stratify</b> yoqilgan/o‘chirilgan holatda testdagi spam ulushini solishtiring.</p>
+  <div class="card" id="m02-sp">
+    <style>
+      #m02-sp .m02-grid{display:grid;grid-template-columns:repeat(20,1fr);gap:4px;margin:10px 0}
+      #m02-sp .m02-c{aspect-ratio:1;border-radius:5px;display:flex;align-items:center;justify-content:center;font:600 .62rem var(--f-mono);color:#0B1020;transition:transform .25s,opacity .25s}
+      #m02-sp .m02-c.s{background:#FB7185}
+      #m02-sp .m02-c.o{background:#38BDF8}
+      #m02-sp .m02-c.te{outline:3px solid #FDE68A;outline-offset:1px;transform:scale(.86)}
+      #m02-sp .m02-st{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+      #m02-sp .m02-st div{background:var(--surface-2);border-radius:10px;padding:8px 10px;font-size:.86rem}
+      #m02-sp .m02-st b{display:block;font:700 1rem var(--f-mono);color:var(--accent)}
+      #m02-sp input[type=range]{width:100%;accent-color:var(--accent)}
+      @media (max-width:560px){#m02-sp .m02-grid{grid-template-columns:repeat(10,1fr)}}
+    </style>
+    <h4 style="margin-top:0">:ik-aralash: train_test_split simulyatori</h4>
+    <div class="row">test_size = <b class="m02-ts" style="font-family:var(--f-mono);color:var(--accent)">0.25</b> &nbsp; random_state = <b class="m02-rs" style="font-family:var(--f-mono);color:var(--accent)">42</b></div>
+    <input type="range" min="10" max="50" step="5" value="25" aria-label="test_size">
+    <div class="row" style="margin-top:6px"><label><input type="checkbox" class="m02-str"> stratify=y</label> <button class="btn sm m02-sh" type="button">:ik-aralash: Aralashtirish (yangi random_state)</button></div>
+    <div class="m02-grid"></div>
+    <div class="m02-st">
+      <div>Train / Test<b class="m02-n">—</b></div>
+      <div>Butun datasetda spam<b>20.0%</b></div>
+      <div>Train’dagi spam<b class="m02-p1">—</b></div>
+      <div>Test’dagi spam<b class="m02-p2">—</b></div>
+    </div>
+    <p class="m02-msg" style="margin:.6em 0 0;font-size:.9rem;color:var(--text-2)">Sariq ramkadagi kataklar — test to‘plami.</p>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m02-sp'); if(!w) return;
+    var N=40, lab=[]; for(var i=0;i<N;i++) lab.push(i%5===2?1:0);
+    var seed=42, sl=w.querySelector('input[type=range]'), st=w.querySelector('.m02-str'), gr=w.querySelector('.m02-grid');
+    function rng(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; var t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+    function shuf(arr,r){ for(var i=arr.length-1;i>0;i--){ var j=Math.floor(r()*(i+1)); var t=arr[i]; arr[i]=arr[j]; arr[j]=t; } return arr; }
+    for(var k=0;k<N;k++){ var c=document.createElement('div'); c.className='m02-c '+(lab[k]?'s':'o'); c.textContent=k+1; gr.appendChild(c); }
+    function upd(){
+      var ts=+sl.value/100, nt=Math.ceil(N*ts), r=rng(seed), test={};
+      if(st.checked){ [0,1].forEach(function(cl){ var idx=[]; lab.forEach(function(v,i){ if(v===cl) idx.push(i); }); shuf(idx,r); var m=Math.round(idx.length*ts); if(cl===0) m=nt-Math.round(8*ts); idx.slice(0,m).forEach(function(i){ test[i]=1; }); }); }
+      else { var all=[]; for(var i=0;i<N;i++) all.push(i); shuf(all,r).slice(0,nt).forEach(function(i){ test[i]=1; }); }
+      var cells=gr.children, a=0,b=0,sa=0,sb=0;
+      for(var j=0;j<N;j++){ var t=!!test[j]; cells[j].classList.toggle('te',t); if(t){ b++; sb+=lab[j]; } else { a++; sa+=lab[j]; } }
+      w.querySelector('.m02-ts').textContent=ts.toFixed(2); w.querySelector('.m02-rs').textContent=seed;
+      w.querySelector('.m02-n').textContent=a+' / '+b;
+      w.querySelector('.m02-p1').textContent=(100*sa/a).toFixed(1)+'%  ('+sa+' ta)';
+      w.querySelector('.m02-p2').textContent=(100*sb/b).toFixed(1)+'%  ('+sb+' ta)';
+      var d=Math.abs(sb/b-0.2), m=w.querySelector('.m02-msg');
+      m.innerHTML=st.checked?':ik-ok: stratify yoqilgan: testdagi spam ulushi butun datasetdagiga (20%) juda yaqin — test «vakillik» qiladi.':(d>0.08?':ik-ogoh: Testdagi spam ulushi 20% dan ancha farq qildi ('+(100*sb/b).toFixed(1)+'%). Bunday test modelni noto‘g‘ri baholashi mumkin. stratify ni yoqib ko‘ring.':'Bu safar ulush tasodifan 20% ga yaqin chiqdi. «Aralashtirish»ni bir necha marta bosing — farq qanday o‘zgaradi?');
+    }
+    sl.addEventListener('input',upd); st.addEventListener('change',upd);
+    w.querySelector('.m02-sh').addEventListener('click',function(){ seed=Math.floor(Math.random()*1000); upd(); });
+    upd();
+  })();
+  </script>
+
+  <div class="w-py" data-tez data-title="train_test_split ni sinab ko‘ring" data-desc="test_size ni 0.25 dan 0.5 ga, random_state ni 42 dan 7 ga o‘zgartirib, qaysi kvartiralar test’ga tushganini kuzating.">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+from sklearn.model_selection import train_test_split
+
+csv = """id,xonalar,maydon,narx
+1,2,54,620
+2,3,78,1050
+3,1,38,330
+4,2,60,840
+5,3,72,790
+6,2,58,980
+7,2,52,450
+8,1,40,500
+9,3,70,610
+10,4,105,1480
+11,1,35,360
+12,3,80,1190
+"""
+df = pd.read_csv(io.StringIO(csv))
+X = df[["xonalar", "maydon"]]
+y = df["narx"]
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)
+print("Train:", X_train.shape, " Test:", X_test.shape)
+print("Testga tushgan kvartiralar id:", sorted(df.loc[X_test.index, "id"]))
+  </script></div>
+
+  <div class="w-py" data-tez data-title="Topshiriq: bo‘linish o‘lchamlari" data-desc="Obyektlar soni n va test ulushi p (masalan, 0.3) kiritiladi. n ta qatorli sun’iy dataset yarating va train_test_split(…, test_size=p, random_state=0) bilan bo‘ling. «Train: A, Test: B» ko‘rinishida chiqaring." data-stdin="20\n0.3">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.model_selection import train_test_split
+n = int(input())
+p = float(input())
+X = np.arange(n * 2).reshape(n, 2)   # n ta obyekt, 2 ta belgi
+y = np.arange(n)
+# shu yerdan davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"20\n0.3","out":"Train: 14, Test: 6"},{"in":"12\n0.25","out":"Train: 9, Test: 3"},{"in":"10\n0.33","out":"Train: 6, Test: 4","nom":"3.3 → 4 (yuqoriga yaxlitlanadi)"},{"in":"150\n0.2","out":"Train: 120, Test: 30"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.model_selection import train_test_split
+n = int(input())
+p = float(input())
+X = np.arange(n * 2).reshape(n, 2)
+y = np.arange(n)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=p, random_state=0)
+print(f"Train: {len(X_train)}, Test: {len(X_test)}")
+  </script></div>
+
+  <h3>8. Data leakage: eng xavfli xato</h3>
+  <p>Leakage — test ma’lumoti yoki bashorat paytida mavjud bo‘lmaydigan ma’lumot o‘qitishga «sizib» kirishi. Bunday model laboratoriyada a’lo natija ko‘rsatadi, real hayotda esa ishlamaydi.</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--bad)">:ik-xato: Leakage misollari</h4><ul>
+      <li>Kvartira narxini bashorat qilishda «sotilgan kunlar soni» belgisini ishlatish (u e’lon yopilganda ma’lum bo‘ladi).</li>
+      <li>Kredit modelida «kechiktirilgan to‘lovlar soni» (kredit berilgandan <i>keyin</i> paydo bo‘ladi).</li>
+      <li>Butun datasetni avval normalizatsiya qilib, keyin bo‘lish (test statistikasi train’ga «sizadi», 3-ma’ruza).</li>
+      <li>Bir xil obyektning nusxalari ham train, ham test’ga tushishi.</li>
+    </ul></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">:ik-qalqon: Himoya qoidalari</h4><ul>
+      <li>Har bir belgi uchun so‘rang: «Bashorat qilish paytida bu qiymat <b>allaqachon ma’lummi</b>?»</li>
+      <li>Avval bo‘ling, keyin barcha ishlov (to‘ldirish, masshtablash)ni faqat train asosida <code>fit</code> qiling.</li>
+      <li>Takroriy qatorlarni bo‘lishdan oldin olib tashlang.</li>
+      <li>Natija «juda yaxshi» bo‘lsa (masalan, 99.9%) — xursand bo‘lishdan oldin leakage qidiring.</li>
+    </ul></div>
+  </div>
+
+  <h3>9. Umumlashtirish (generalization)</h3>
+  <p>ML ning asl maqsadi — o‘quv misollarida emas, <b>yangi</b> obyektlarda to‘g‘ri ishlash. Buni modelning <b>umumlashtirish qobiliyati</b> deymiz. Train va test natijalarini solishtirib, uchta holatni ajratamiz (10-ma’ruzada batafsil):</p>
+  <div class="table-wrap"><table><thead><tr><th>Train sifati</th><th>Test sifati</th><th>Tashxis</th></tr></thead><tbody>
+    <tr><td>past</td><td>past</td><td><b>Underfitting</b> — model juda sodda, qonuniyatni ham ilg‘amadi</td></tr>
+    <tr><td>juda yuqori</td><td>ancha past</td><td><b>Overfitting</b> — model misollarni yodladi</td></tr>
+    <tr><td>yuqori</td><td>yuqori (train’ga yaqin)</td><td><b>Yaxshi umumlashtirish</b></td></tr>
+  </tbody></table></div>
+  <div class="w-tf" data-title="Tez tekshiruv"><script type="application/json">
+  [{"s":"Test to‘plami modelni o‘qitishda ham, sozlashda ham bemalol ishlatiladi.","a":false,"e":"Test faqat yakuniy baho uchun. Sozlash uchun validation to‘plam yoki cross-validation ishlatiladi."},
+   {"s":"random_state bir xil bo‘lsa, train_test_split har gal bir xil bo‘linish beradi.","a":true,"e":"Shuning uchun natijalarni takrorlash mumkin bo‘ladi."},
+   {"s":"Vaqt qatori (masalan, kunlik sotuv) ma’lumotlarini bo‘lishda shuffle=False qilish maqsadga muvofiq.","a":true,"e":"O‘tmish bilan o‘qitib, kelajakda tekshirish kerak; aralashtirsak, kelajak ma’lumoti train’ga sizadi."},
+   {"s":"Target ustunini X ga ham qo‘shib qo‘ysak, model yaxshiroq o‘rganadi.","a":false,"e":"Bu — eng qo‘pol leakage: model javobni ko‘rib turadi, real bashoratda esa u yo‘q."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>X = df</code> (target ham X ichida)</td><td>leakage: model javobni «ko‘radi»</td><td><code>X = df.drop(columns=["narx"])</code></td></tr>
+    <tr><td>ID ustunini belgi sifatida qoldirish</td><td>model tasodifiy raqamga moslashadi</td><td>ID, telefon raqami, ism kabi ustunlarni olib tashlang</td></tr>
+    <tr><td><code>random_state</code> ko‘rsatilmagan</td><td>har ishga tushirishda boshqa natija, xatoni takrorlab bo‘lmaydi</td><td>har doim <code>random_state=…</code></td></tr>
+    <tr><td>Qaytarish tartibini adashtirish: <code>X_train, y_train, X_test, y_test = …</code></td><td>test va train aralashadi, xato natijalar</td><td>tartib: <code>X_train, X_test, y_train, y_test</code></td></tr>
+    <tr><td>Kam uchraydigan sinfda <code>stratify</code> siz bo‘lish</td><td>testda kichik sinf umuman bo‘lmasligi mumkin</td><td><code>stratify=y</code></td></tr>
+    <tr><td>Baho/viloyat kodi kabi sinflarni regressiya bilan yechish</td><td>«3.6-baho» kabi ma’nosiz javoblar</td><td>klassifikatsiya modelini tanlang</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-tez data-title="Bug hunt: X va y ni ajratish" data-desc="Dastur «X: (6, 2), y: (6,)» va «Belgilar: ['xonalar', 'maydon']» deb chiqarishi kerak. Kodda 3 ta xato bor.">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """id,xonalar,maydon,narx
+1,2,54,620
+2,3,78,1050
+3,1,38,330
+4,2,60,840
+5,3,72,790
+6,2,58,980
+"""
+df = pd.read_csv(io.StringIO(csv))
+y = df["Narx"]
+X = df.drop(columns=["narx"])
+print(f"X: {X.shape}, y: {y.shape}")
+print("Belgilar:", list(X.column))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"X: (6, 2), y: (6,)\nBelgilar: ['xonalar', 'maydon']"}]</script>
+  <script type="text/plain" class="yechim">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """id,xonalar,maydon,narx
+1,2,54,620
+2,3,78,1050
+3,1,38,330
+4,2,60,840
+5,3,72,790
+6,2,58,980
+"""
+df = pd.read_csv(io.StringIO(csv))
+y = df["narx"]
+X = df.drop(columns=["id", "narx"])
+print(f"X: {X.shape}, y: {y.shape}")
+print("Belgilar:", list(X.columns))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Masala turi targetga qarab: son → <b>regressiya</b>, sinf → <b>klassifikatsiya</b>, javob yo‘q → <b>klasterlash</b>.</li>
+    <li>Qator — <b>obyekt</b>, ustun — <b>belgi</b>, bashorat qilinadigan ustun — <b>target</b>, uning ma’lum qiymati — <b>label</b>.</li>
+    <li><code>X</code> — belgilar matritsasi (n × d), <code>y</code> — target vektori (n).</li>
+    <li>Train — o‘rganish, validation — tanlash, test — yakuniy imtihon (bir marta).</li>
+    <li><code>train_test_split(X, y, test_size, random_state, stratify)</code>; test soni yuqoriga yaxlitlanadi.</li>
+    <li>Leakage: bashorat paytida noma’lum ma’lumot o‘qitishga kirmasin.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-uy:</span><b>Ko‘chmas mulk</b>E’lon saytlari narx tavsiyasini aynan shunday jadvallardan o‘rganadi: tuman, maydon, qavat → narx.</div>
+    <div><span class="e">:ik-pul:</span><b>Bank</b>Har bir mijoz — obyekt; daromad, yosh, kredit tarixi — belgilar; «qaytardi/qaytarmadi» — label.</div>
+    <div><span class="e">:ik-talaba:</span><b>Universitet</b>Talabaning davomati va oraliq ballari — belgilar; yakuniy natija — target. Erta ogohlantirish tizimi.</div>
+  </div>
+  <div class="w-match" data-title="Atama va misol"><script type="application/json">
+  [["Obyekt","Bitta kvartira e’loni"],["Belgi (feature)","Kvartiraning maydoni"],["Target","Bashorat qilinadigan narx ustuni"],["Label","3-kvartiraning narxi: 330 mln"],["Test to‘plami","O‘qitishda ishlatilmagan 25% e’lonlar"],["Data leakage","Narx modelida «necha kunda sotildi» belgisi"]]
+  </script></div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"Datasetdagi har bir ustun — belgi bo‘lishi shart.","a":false,"e":"ID kabi ustunlar va target belgilar emas; ba’zan leakage ustunlari ham olib tashlanadi."},
+   {"s":"«tamir» (yoq, orta, yevro) — tartibli kategorial belgi.","a":true,"e":"Toifalar orasida tabiiy tartib bor."},
+   {"s":"12 ta obyekt va test_size=0.25 bo‘lsa, test to‘plamida 3 ta obyekt bo‘ladi.","a":true,"e":"12 × 0.25 = 3."},
+   {"s":"stratify parametri regressiya masalalari uchun mo‘ljallangan.","a":false,"e":"U sinflar nisbatini saqlaydi — asosan klassifikatsiya uchun."},
+   {"s":"Clustering masalasida target ustuni bo‘lmaydi.","a":true,"e":"Bu unsupervised masala: guruhlarni algoritm o‘zi topadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="2-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Datasetdagi bitta qator nima deb ataladi?","o":["Obyekt (sample)","Belgi (feature)","Target","Label"],"a":0,"e":"Qator — obyekt, ustun — belgi."},
+   {"q":"Bashorat qilinadigan ustun qanday ataladi?","o":["Target","Feature","Index","Sample"],"a":0,"e":"Target — maqsadli o‘zgaruvchi; scikit-learn’da y."},
+   {"q":"Elektr iste’molini (kVt·soat) bashorat qilish qaysi turdagi masala?","o":["Regression","Classification","Clustering","Reinforcement"],"a":0,"e":"Javob — uzluksiz son."},
+   {"q":"«tuman» (Chilonzor, Sergeli, …) qanday belgi?","o":["Kategorial nominal","Sonli uzluksiz","Tartibli (ordinal)","Ikkilik (binary)"],"a":0,"e":"Toifalar orasida tabiiy tartib yo‘q."},
+   {"q":"train_test_split funksiyasi qiymatlarni qaysi tartibda qaytaradi?","o":["X_train, X_test, y_train, y_test","X_train, y_train, X_test, y_test","y_train, y_test, X_train, X_test","X_test, X_train, y_test, y_train"],"a":0,"e":"Avval X ning ikki qismi, keyin y ning ikki qismi."},
+   {"q":"random_state parametrining vazifasi:","o":["Bo‘linishni takrorlanadigan qilish","Test ulushini belgilash","Sinflar nisbatini saqlash","Modelni tezlashtirish"],"a":0,"e":"Bir xil urug‘ — bir xil aralashtirish."},
+   {"q":"Test to‘plami qachon ishlatiladi?","o":["Faqat eng oxirida, yakuniy baholash uchun","Har bir o‘qitish qadamida","Belgilarni tanlashda","Model parametrlarini sozlashda"],"a":0,"e":"Aks holda test «ko‘rilgan» ma’lumotga aylanadi va baho optimistik bo‘ladi."},
+   {"q":"Qaysi biri data leakage misoli?","o":["Kredit modelida berilgandan keyingi to‘lov kechikishlari sonini belgi qilish","Maydon ustunini belgi qilish","random_state=42 qo‘yish","Test ulushini 0.2 qilish"],"a":0,"e":"Bu ma’lumot bashorat paytida hali mavjud emas."},
+   {"q":"stratify=y qachon ayniqsa zarur?","o":["Sinflar nomutanosib bo‘lganda (masalan, 5% firibgarlik)","Regressiyada","Ma’lumot juda ko‘p bo‘lganda","Belgilar sonli bo‘lganda"],"a":0,"e":"Kichik sinf testda ham, train’da ham to‘g‘ri ulushda bo‘ladi."},
+   {"q":"Model train’da 99%, test’da 62% natija ko‘rsatdi. Bu qanday holat?","o":["Overfitting","Underfitting","Yaxshi umumlashtirish","Data cleaning"],"a":0,"e":"Model o‘quv misollarini yodlab olgan, yangilarida yomon."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Dataset nima? Uning qatorlari va ustunlari nimani bildiradi?</summary><p>Bir xil tuzilishdagi misollar jadvali: qatorlar — obyektlar (kvartiralar, mijozlar), ustunlar — ularning belgilari va target.</p></details>
+    <details class="qa"><summary>Feature, target va label farqini tushuntiring.</summary><p>Feature — modelga kirish beruvchi ustun; target — bashorat qilinadigan ustun; label — muayyan obyekt uchun targetning ma’lum qiymati.</p></details>
+    <details class="qa"><summary>Regressiya va klassifikatsiyani qanday farqlaysiz?</summary><p>Regressiyada javob uzluksiz son (oraliq qiymatlar ma’noli), klassifikatsiyada — chekli sinflardan biri.</p></details>
+    <details class="qa"><summary>Belgilarning qanday turlari bor? Har biriga misol keltiring.</summary><p>Sonli uzluksiz (maydon), sonli diskret (xonalar), nominal (tuman), tartibli (ta’mir turi), ikkilik (lift bor/yo‘q), matn/sana/rasm.</p></details>
+    <details class="qa"><summary>Nima uchun datasetni training va testing qismlariga bo‘lamiz?</summary><p>Model sifatini u ko‘rmagan obyektlarda xolis baholash uchun; train’dagi natija yodlab olishni ham «yaxshi» deb ko‘rsatadi.</p></details>
+    <details class="qa"><summary>Validation to‘plam test to‘plamdan nimasi bilan farq qiladi?</summary><p>Validation — model va sozlamalarni tanlash uchun ko‘p marta ishlatiladi; test esa oxirida bir marta, yakuniy baho uchun.</p></details>
+    <details class="qa"><summary>train_test_split ning test_size, random_state va stratify parametrlari nima qiladi?</summary><p>test_size — test ulushi yoki soni; random_state — takrorlanadigan aralashtirish; stratify — sinflar nisbatini ikki qismda saqlash.</p></details>
+    <details class="qa"><summary>Data leakage nima? Ikkita misol keltiring.</summary><p>Bashorat paytida mavjud bo‘lmagan yoki testga tegishli ma’lumotning o‘qitishga kirishi. Misollar: «sotilgan kunlar soni» belgisi; butun datasetni bo‘lishdan oldin normalizatsiya qilish.</p></details>
+    <details class="qa"><summary>Vaqt qatori ma’lumotini bo‘lishda nimaga e’tibor berish kerak?</summary><p>Aralashtirmaslik (shuffle=False): o‘tmish ma’lumotida o‘qitib, keyingi davrda test qilish.</p></details>
+    <details class="qa"><summary>Umumlashtirish qobiliyati nima va u qanday tekshiriladi?</summary><p>Modelning yangi obyektlarda to‘g‘ri ishlash qobiliyati; train va test natijalarini solishtirib tekshiriladi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Supervised, unsupervised va reinforcement learningni taqqoslash»</b> (4 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi soha uchun uchta masala o‘ylab toping: biri supervised (regressiya yoki klassifikatsiya), biri unsupervised, biri reinforcement learning bilan yechiladigan.</li>
+    <li>Supervised masala uchun kamida 10 qatorli, 5 ta belgili dataset namunasini (qiymatlarni o‘ylab toping) jadval ko‘rinishida tuzing: obyekt, belgilar (turlari bilan), target va label’lar.</li>
+    <li>Datasetni qanday bo‘lishingizni asoslang (nisbat, stratify kerakmi, vaqt omili bormi) va kamida bitta mumkin bo‘lgan leakage xavfini ko‘rsating.</li>
+    <li>Uchta o‘qitish turini jadvalda taqqoslang: ma’lumot, maqsad, natija, afzallik va kamchiliklar.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq (soha)"><script type="application/json">
+  ["Bank va mikromoliya: kredit arizalari","Marketpleys (Uzum kabi): buyurtmalar va mijozlar","Taksi xizmati: safarlar va haydovchilar","Universitet: talabalar o‘zlashtirishi","Shifoxona: bemorlar tahlillari","Paxtachilik klasteri: dalalar va hosildorlik","Telekom operatori: abonentlar va tariflar","Elektr tarmoqlari: iste’mol va uzilishlar","Onlayn kinoteatr: tomoshabinlar va filmlar","Avtosalon: ikkinchi qo‘l avtomobillar","Mehmonxona va turizm: bronlar","Kommunal xizmatlar: suv va gaz to‘lovlari"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Uchta masala to‘g‘ri turga ajratilgan va asoslangan</td><td>2</td></tr>
+    <tr><td>Dataset namunasi: obyekt, belgilar turlari, target va label’lar to‘g‘ri</td><td>1</td></tr>
+    <tr><td>Bo‘lish rejasi va leakage xavfi tahlil qilingan</td><td>1</td></tr>
+    <tr><td>Taqqoslash jadvali to‘liq va aniq</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Masala turi</b>Target son — regressiya, sinf — klassifikatsiya, yo‘q — klasterlash.</div>
+    <div><b>Dataset</b>Qator — obyekt, ustun — belgi; ID va leakage ustunlari modelga berilmaydi.</div>
+    <div><b>Belgi turlari</b>Sonli, nominal, tartibli, ikkilik, matn/sana — har biriga o‘z ishlovi.</div>
+    <div><b>Target va label</b>Target — ustun, label — uning muayyan obyektdagi ma’lum qiymati.</div>
+    <div><b>X va y</b>X = df.drop(columns=[...]), y = df["target"]; fit(X, y).</div>
+    <div><b>Train / test</b>Test — yakuniy imtihon, faqat bir marta; validation — tanlash uchun.</div>
+    <div><b>train_test_split</b>test_size, random_state (doim!), stratify (nomutanosib sinflarda).</div>
+    <div><b>Leakage</b>«Bashorat paytida bu ma’lum bo‘ladimi?» — har bir belgi uchun so‘rang.</div>
+  </div>
+</section>

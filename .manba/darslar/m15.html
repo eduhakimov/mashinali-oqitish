@@ -1,0 +1,855 @@
+<!--meta
+{
+  "lead": "Jupyter’da 95% aniqlik ko‘rsatgan model hali mahsulot emas. U haqiqiy foydalanuvchiga xizmat qilishi uchun qayta ishlanadigan <b>pipeline</b> bo‘lib yig‘ilishi, faylga <b>saqlanishi</b>, qarorlari <b>tushuntirilishi</b>, server yoki ilovaga <b>joriy etilishi</b> va doimiy <b>kuzatilishi</b> kerak. Bu — kursimizning yakuniy ma’ruzasi: mikromoliya tashkilotining kredit skoring loyihasi misolida ML loyihasining to‘liq hayot siklini — CRISP-DM bosqichlaridan monitoringgacha — bosib o‘tasiz.",
+  "goals": [
+    "ML loyihasining hayot siklini CRISP-DM bosqichlari orqali tushuntira olasiz",
+    "biznes masalasini ML masalasi, metrika va bazaviy modelga aylantira olasiz",
+    "Pipeline va ColumnTransformer bilan son va kategorial belgilarga ishlov beruvchi yaxlit model tuza olasiz",
+    "modelni joblib/pickle bilan saqlab, qayta yuklay olasiz va metama’lumotlarini hujjatlashtira olasiz",
+    "koeffitsiyentlar, feature_importances_ va permutation importance yordamida modelni izohlay olasiz",
+    "modelni REST API yoki boshqa usulda joriy etish sxemasini tuza olasiz",
+    "data drift’ni PSI bilan o‘lchab, qayta o‘qitish zaruratini baholay olasiz"
+  ],
+  "z": "Notebook’dan mahsulotgacha",
+  "pyto": "Haqiqiy loyihada vaqtning eng katta qismi model tanlashga emas, ma’lumotni tushunish, tozalash va modelni ishlab chiqarishda «tirik» saqlashga ketadi. Algoritm — muzning faqat ko‘rinadigan uchi."
+}
+-->
+<div class="hook"><b class="q">Nega laboratoriyada a’lo ishlagan model real hayotda «sinadi»?</b><p>Talaba bitiruv ishida kredit qaytarilishini 95% aniqlik bilan bashorat qiluvchi model qurdi. Bank uni ishga tushirdi — va uch oydan keyin model xatolari keskin ko‘paydi. Sabablari ko‘p bo‘lishi mumkin: ilova formasida daromad endi so‘mda emas, ming so‘mda yoziladigan bo‘ldi; yangi hududlar qo‘shildi; inflyatsiya tufayli kredit summalari oshdi; modeldagi masshtablash qadami esa serverga umuman ko‘chirilmagan edi. ML loyihasi faqat <code>fit()</code> va <code>score()</code> dan iborat emas. Bugun model qanday qilib <b>mahsulotga</b> aylanishini va unda qanday tuzoqlar borligini o‘rganamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"CRISP-DM","d":"Cross-Industry Standard Process for Data Mining: biznesni tushunish → ma’lumotni tushunish → tayyorlash → modellashtirish → baholash → joriy etish. Bosqichlar siklik takrorlanadi."},
+   {"t":"ML pipeline","d":"Xom ma’lumotdan bashoratgacha bo‘lgan barcha qadamlar (to‘ldirish, kodlash, masshtablash, model) bitta obyektga yig‘ilgan zanjir. sklearn’da — Pipeline."},
+   {"t":"ColumnTransformer","d":"Turli ustunlarga turli ishlov berish: sonlarga — imputer va scaler, matnli kategoriyalarga — OneHotEncoder."},
+   {"t":"Serializatsiya","d":"O‘qitilgan modelni faylga saqlash va keyin qayta yuklash: pickle, joblib, ONNX."},
+   {"t":"Model versiyasi va metama’lumot","d":"Qaysi ma’lumot, qaysi kod va kutubxona versiyasi bilan, qachon o‘qitilgani va qanday natija bergani haqidagi yozuv."},
+   {"t":"Interpretatsiya (explainability)","d":"Model qarorlarini inson tushunadigan tilda izohlash: global (qaysi belgilar umuman muhim) va lokal (aynan shu mijoz nega rad etildi)."},
+   {"t":"Permutation importance","d":"Belgi qiymatlari tasodifiy aralashtirilganda model sifati qanchalik tushishiga qarab muhimlikni o‘lchash. Har qanday modelga mos."},
+   {"t":"Deployment (joriy etish)","d":"Modelni foydalanuvchilar ishlatadigan tizimga ulash: REST API xizmati, paketli (batch) hisoblash, mobil ilova ichida."},
+   {"t":"Data drift","d":"Ishlab chiqarishdagi kiruvchi ma’lumotlar taqsimotining o‘qitish ma’lumotlaridan siljishi. Concept drift — belgi va javob o‘rtasidagi bog‘liqlikning o‘zgarishi."},
+   {"t":"MLOps","d":"ML modellarini ishlab chiqish, joriy etish, kuzatish va yangilashni avtomatlashtirish amaliyotlari (DevOps g‘oyalarining ML uchun shakli)."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="ML loyihasi: pipeline’dan monitoringgacha" data-sub="15.1-mavzu">
+  <h2>ML pipeline, modelni saqlash, interpretatsiya va real tizimga joriy etish</h2>
+  <p class="lead-p">Butun ma’ruza davomida bitta loyiha ustida ishlaymiz: <b>mikromoliya tashkiloti</b> onlayn ariza bergan mijozning krediti qaytarilmasligi (default) ehtimolini baholamoqchi. Ma’lumotlar — 60 ta arizadan iborat o‘quv (shartli) to‘plam.</p>
+
+  <h3>1. Loyiha hayot sikli: CRISP-DM</h3>
+  <p>1990-yillar oxirida sanoat kompaniyalari konsorsiumi tomonidan ishlab chiqilgan <b>CRISP-DM</b> hanuzgacha ma’lumotlar tahlili loyihalarining eng mashhur jarayon modeli. Uning asosiy g‘oyasi — loyiha <b>chiziqli emas</b>: baholashda muammo chiqsa, ma’lumotni tayyorlashga, hatto biznes maqsadini qayta muhokama qilishga qaytiladi.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 660 300" role="img" aria-label="CRISP-DM sikli">
+      <defs><marker id="m15ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#BDB6E2"/></marker></defs>
+      <g font-family="Inter, sans-serif" font-size="13" text-anchor="middle">
+        <ellipse cx="330" cy="150" rx="70" ry="42" fill="rgba(232,121,249,.15)" stroke="#E879F9"/><text x="330" y="146" fill="#F1EEFF" font-weight="700">Ma’lumot</text><text x="330" y="164" fill="#BDB6E2" font-size="11">markazda</text>
+        <rect x="80" y="20" width="160" height="44" rx="10" fill="none" stroke="#38BDF8"/><text x="160" y="40" fill="#F1EEFF">1. Biznesni</text><text x="160" y="56" fill="#F1EEFF">tushunish</text>
+        <rect x="420" y="20" width="160" height="44" rx="10" fill="none" stroke="#38BDF8"/><text x="500" y="40" fill="#F1EEFF">2. Ma’lumotni</text><text x="500" y="56" fill="#F1EEFF">tushunish</text>
+        <rect x="500" y="128" width="150" height="44" rx="10" fill="none" stroke="#38BDF8"/><text x="575" y="148" fill="#F1EEFF">3. Ma’lumotni</text><text x="575" y="164" fill="#F1EEFF">tayyorlash</text>
+        <rect x="420" y="236" width="160" height="44" rx="10" fill="none" stroke="#38BDF8"/><text x="500" y="263" fill="#F1EEFF">4. Modellashtirish</text>
+        <rect x="80" y="236" width="160" height="44" rx="10" fill="none" stroke="#38BDF8"/><text x="160" y="263" fill="#F1EEFF">5. Baholash</text>
+        <rect x="10" y="128" width="150" height="44" rx="10" fill="none" stroke="#FBBF24"/><text x="85" y="148" fill="#F1EEFF">6. Joriy etish</text><text x="85" y="164" fill="#BDB6E2" font-size="11">+ monitoring</text>
+        <path d="M240,42 L418,42" stroke="#BDB6E2" fill="none" marker-end="url(#m15ar)"/>
+        <path d="M418,52 L250,52" stroke="#BDB6E2" stroke-dasharray="4 3" fill="none" marker-end="url(#m15ar)"/>
+        <path d="M545,64 L572,126" stroke="#BDB6E2" fill="none" marker-end="url(#m15ar)"/>
+        <path d="M572,172 L545,234" stroke="#BDB6E2" fill="none" marker-end="url(#m15ar)"/>
+        <path d="M528,234 L548,174" stroke="#BDB6E2" stroke-dasharray="4 3" fill="none" marker-end="url(#m15ar)"/>
+        <path d="M418,258 L242,258" stroke="#BDB6E2" fill="none" marker-end="url(#m15ar)"/>
+        <path d="M115,234 L95,174" stroke="#BDB6E2" fill="none" marker-end="url(#m15ar)"/>
+        <path d="M140,234 L150,68" stroke="#FB7185" stroke-dasharray="5 4" fill="none" marker-end="url(#m15ar)"/>
+        <text x="200" y="160" fill="#FB7185" font-size="11">natija yetarli</text><text x="200" y="174" fill="#FB7185" font-size="11">bo‘lmasa — qayta</text>
+        <path d="M85,126 L120,66" stroke="#BDB6E2" fill="none" marker-end="url(#m15ar)"/>
+      </g>
+    </svg>
+    <figcaption><b>15.1-rasm.</b> CRISP-DM: oltita bosqich va qaytish yo‘llari (uzuq chiziqlar). Joriy etilgan model monitoringi yangi biznes savollarini tug‘diradi — sikl yana boshlanadi.</figcaption>
+  </figure>
+  <p>Quyidagi «loyiha doskasi»da kredit skoring loyihasining 14 ta vazifasi aralashib ketgan. Vazifani bosib tanlang, so‘ng u tegishli bo‘lgan bosqich ustunini bosing. Hammasini joylagach, <b>Tekshirish</b>ni bosing.</p>
+  <div class="card" id="m15-cr">
+    <style>
+      #m15-cr .m15-pool{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;min-height:40px;padding:8px;border:1px dashed var(--line-2);border-radius:12px}
+      #m15-cr .m15-k{padding:6px 10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line-2);font-size:.84rem;cursor:pointer;text-align:left;color:var(--text);max-width:100%}
+      #m15-cr .m15-k.sel{outline:2px solid var(--accent);background:rgba(var(--accent-rgb),.15)}
+      #m15-cr .m15-k.ok{border-color:var(--ok);background:rgba(52,211,153,.14)}
+      #m15-cr .m15-k.no{border-color:var(--bad);background:rgba(251,113,133,.14)}
+      #m15-cr .m15-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+      @media (max-width:760px){#m15-cr .m15-cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+      @media (max-width:480px){#m15-cr .m15-cols{grid-template-columns:1fr}}
+      #m15-cr .m15-col{border:1px solid var(--line);border-radius:12px;padding:8px;min-height:110px;cursor:pointer;background:var(--surface)}
+      #m15-cr .m15-col:hover{border-color:var(--accent)}
+      #m15-cr .m15-col h5{margin:0 0 6px;font:700 .86rem var(--f-display);color:var(--accent-2)}
+      #m15-cr .m15-col .m15-k{display:block;margin:4px 0;width:100%}
+      #m15-cr .m15-st{margin-top:8px;padding:9px 12px;border-radius:10px;background:var(--surface-2);font-size:.9rem}
+    </style>
+    <h4 style="margin-top:0">:ik-royxat: CRISP-DM loyiha doskasi: kredit skoring</h4>
+    <div class="m15-pool" aria-label="Joylashtirilmagan vazifalar"></div>
+    <div class="m15-cols"></div>
+    <div class="row" style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm primary m15-chk" type="button">Tekshirish</button><button class="btn sm m15-rs" type="button">:ik-takror: Qaytadan</button></div>
+    <div class="m15-st" aria-live="polite">Vazifani tanlang, so‘ng bosqichni bosing. Noto‘g‘ri joylagan bo‘lsangiz, vazifani qayta bosib, boshqa bosqichga ko‘chiring.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m15-cr'); if(!w) return;
+    var F=['1. Biznesni tushunish','2. Ma’lumotni tushunish','3. Ma’lumotni tayyorlash','4. Modellashtirish','5. Baholash','6. Joriy etish'];
+    var T=[['Kredit bo‘limi rahbari bilan muvaffaqiyat mezonini kelishish (masalan, qaytarilmagan kreditlarni 20% kamaytirish)',0],
+      ['Noto‘g‘ri rad etish va noto‘g‘ri tasdiqlashning narxini so‘mda baholash',0],
+      ['Arizalar tarixini bazadan yuklab, har bir ustun ma’nosini mutaxassisdan so‘rab yozish',1],
+      ['Ustunlar bo‘yicha bo‘sh qiymatlar, taqsimotlar va outlier’larni ko‘rish (EDA)',1],
+      ['Daromad ustunidagi bo‘sh qiymatlarni mediana bilan to‘ldirish',2],
+      ['Hudud va oilaviy holatni One-Hot encoding qilish',2],
+      ['Yangi belgi yaratish: oylik to‘lovning daromadga nisbati',2],
+      ['Logistik regressiya, Random Forest va Gradient Boosting’ni cross-validation bilan sinash',3],
+      ['GridSearchCV bilan giperparametrlarni tanlash',3],
+      ['Test to‘plamida recall, precision va ROC-AUC ni hisoblash',4],
+      ['Model hudud yoki oilaviy holat bo‘yicha adolatsiz qaror qilmayotganini tekshirish',4],
+      ['Pipeline’ni joblib bilan saqlab, REST API xizmatiga joylash',5],
+      ['Har oy kiruvchi arizalarda data drift’ni PSI bilan kuzatish',5],
+      ['Kredit mutaxassislari uchun yo‘riqnoma va model kartasini yozish',5]];
+    var pos={}, sel=null, sh=[];
+    function shuffle(){ sh=T.map(function(_,i){return i;}); for(var i=sh.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=sh[i]; sh[i]=sh[j]; sh[j]=t; } pos={}; sel=null; }
+    function card(i){ return '<button type="button" class="m15-k'+(sel===i?' sel':'')+'" data-i="'+i+'">'+T[i][0]+'</button>'; }
+    function render(){ var p=w.querySelector('.m15-pool'), c=w.querySelector('.m15-cols');
+      p.innerHTML=sh.filter(function(i){return pos[i]===undefined;}).map(card).join('')||'<span style="color:var(--muted);font-size:.85rem">Barcha vazifalar joylandi — «Tekshirish»ni bosing.</span>';
+      c.innerHTML=F.map(function(f,k){ return '<div class="m15-col" data-f="'+k+'"><h5>'+f+'</h5>'+sh.filter(function(i){return pos[i]===k;}).map(card).join('')+'</div>'; }).join(''); }
+    w.addEventListener('click',function(e){ var k=e.target.closest('.m15-k'); if(k){ var i=+k.dataset.i; sel=(sel===i)?null:i; render(); e.stopPropagation(); return; }
+      var col=e.target.closest('.m15-col'); if(col&&sel!==null){ pos[sel]=+col.dataset.f; sel=null; render(); } });
+    w.querySelector('.m15-chk').addEventListener('click',function(){ var ok=0, n=0, j;
+      w.querySelectorAll('.m15-col .m15-k').forEach(function(b){ var i=+b.dataset.i; n++; if(T[i][1]===pos[i]){ ok++; b.classList.add('ok'); } else b.classList.add('no'); });
+      var st=w.querySelector('.m15-st');
+      if(n<T.length) st.innerHTML='Hali '+(T.length-n)+' ta vazifa joylanmagan. Joylanganlardan '+ok+' tasi to‘g‘ri.';
+      else st.innerHTML=(ok===T.length?':ik-kubok: Ajoyib! Barcha 14 vazifa to‘g‘ri bosqichda. ':'To‘g‘ri: '+ok+' / '+T.length+'. Qizil vazifalarni boshqa bosqichga ko‘chirib, yana tekshiring. ')+'Eslatma: real loyihada bosqichlar orasida ko‘p marta oldinga-orqaga qaytiladi.';
+      if(window.KG&&n===T.length) window.KG.setScore('m15-cr',ok,T.length,'CRISP-DM doskasi'); });
+    w.querySelector('.m15-rs').addEventListener('click',function(){ shuffle(); render(); w.querySelector('.m15-st').textContent='Yangidan boshlang.'; });
+    shuffle(); render();
+  })();
+  </script>
+
+  <h3>2. Biznes masalasidan ML masalasiga</h3>
+  <p>Birinchi bosqichda kod yozilmaydi — savol beriladi. «Kredit qaytarilmasligini kamaytirish» degan biznes maqsadi quyidagicha aniqlashtiriladi:</p>
+  <div class="table-wrap"><div class="cap">15.1-jadval. Biznes maqsadini ML tiliga o‘girish</div>
+  <table><thead><tr><th>Savol</th><th>Kredit skoring loyihasidagi javob</th></tr></thead><tbody>
+    <tr><td>ML masalasi turi?</td><td>Binar klassifikatsiya: <code>qaytarmadi</code> = 1 (default) yoki 0</td></tr>
+    <tr><td>Qaysi xato qimmatroq?</td><td>Qaytarmaydigan mijozni tasdiqlash (FN) — butun summa yo‘qoladi; yaxshi mijozni rad etish (FP) — faqat foiz daromadi yo‘qoladi</td></tr>
+    <tr><td>Metrika?</td><td>Recall (defaultlarni ushlash) + precision; umumiy — ROC-AUC; qaror chegarasi xatolar narxiga qarab tanlanadi</td></tr>
+    <tr><td>Bazaviy yechim?</td><td>Hozirgi qo‘lda qoidalar yoki <code>DummyClassifier</code> — model undan yaxshi bo‘lishi shart</td></tr>
+    <tr><td>Cheklovlar?</td><td>Qaror mijozga tushuntirilishi kerak; javob 1 soniyadan tez; shaxsiy ma’lumotlar qonunchilik talablariga mos saqlanadi</td></tr>
+  </tbody></table></div>
+
+  <h3>3. ML pipeline: bitta obyektda butun zanjir</h3>
+  <p>Ma’lumotimizda son ustunlar (yosh, daromad, staj, summa, muddat) va matnli kategoriyalar (hudud, oila) bor, daromadda esa bo‘sh qiymatlar uchraydi. Har bir qadamni qo‘lda bajarsak, serverda ham aynan shu tartibni takrorlash kerak bo‘ladi — xato qilish ehtimoli katta. <b>Pipeline</b> barcha qadamlarni bitta obyektga yig‘adi: <code>fit</code> — hammasini o‘rganadi, <code>predict</code> — xom arizani to‘g‘ridan-to‘g‘ri qabul qiladi.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 660 170" role="img" aria-label="Pipeline sxemasi">
+      <defs><marker id="m15ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#BDB6E2"/></marker></defs>
+      <g font-family="Inter, sans-serif" font-size="12" text-anchor="middle">
+        <rect x="10" y="62" width="100" height="44" rx="8" fill="none" stroke="#BDB6E2"/><text x="60" y="82" fill="#F1EEFF">xom ariza</text><text x="60" y="97" fill="#BDB6E2" font-size="10">(DataFrame)</text>
+        <rect x="150" y="16" width="240" height="60" rx="10" fill="rgba(56,189,248,.12)" stroke="#38BDF8"/><text x="270" y="36" fill="#F1EEFF">son ustunlar:</text><text x="270" y="54" fill="#BDB6E2">SimpleImputer(median) → StandardScaler</text>
+        <rect x="150" y="94" width="240" height="60" rx="10" fill="rgba(232,121,249,.12)" stroke="#E879F9"/><text x="270" y="114" fill="#F1EEFF">kategorial ustunlar:</text><text x="270" y="132" fill="#BDB6E2">OneHotEncoder(handle_unknown)</text>
+        <text x="270" y="166" fill="#BDB6E2" font-size="11">ColumnTransformer</text>
+        <rect x="430" y="62" width="110" height="44" rx="8" fill="rgba(251,191,36,.14)" stroke="#FBBF24"/><text x="485" y="82" fill="#F1EEFF">Logistic</text><text x="485" y="97" fill="#F1EEFF">Regression</text>
+        <rect x="570" y="62" width="80" height="44" rx="8" fill="none" stroke="#34D399"/><text x="610" y="88" fill="#F1EEFF">ehtimol</text>
+        <path d="M110,78 L148,48" stroke="#BDB6E2" fill="none" marker-end="url(#m15ar2)"/><path d="M110,90 L148,120" stroke="#BDB6E2" fill="none" marker-end="url(#m15ar2)"/>
+        <path d="M390,48 L428,76" stroke="#BDB6E2" fill="none" marker-end="url(#m15ar2)"/><path d="M390,120 L428,92" stroke="#BDB6E2" fill="none" marker-end="url(#m15ar2)"/>
+        <path d="M540,84 L568,84" stroke="#BDB6E2" fill="none" marker-end="url(#m15ar2)"/>
+      </g>
+    </svg>
+    <figcaption><b>15.2-rasm.</b> Kredit skoring pipeline’i: ColumnTransformer ikki tarmog‘i va klassifikator bitta obyektda.</figcaption>
+  </figure>
+  <div class="w-py" data-tez data-title="Kredit skoring pipeline’i" data-desc="Birinchi ishga tushirishda pandas va scikit-learn yuklanadi. DummyClassifier — bazaviy model; pipeline undan yaxshi bo‘lishi kerak." data-rows="18">
+  <script type="text/plain" class="kod">
+import warnings
+warnings.filterwarnings("ignore")
+import io
+import numpy as np
+import pandas as pd
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline, make_pipeline
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
+from sklearn.linear_model import LogisticRegression
+from sklearn.dummy import DummyClassifier
+from sklearn.model_selection import train_test_split, cross_val_score
+from sklearn.metrics import classification_report
+
+CSV = """yosh,daromad,staj,summa,muddat,hudud,oila,qaytarmadi
+58,7.0,17,16,6,Namangan,yakka,0
+48,14.3,20,65,12,Namangan,yakka,0
+49,3.8,15,39,36,Andijon,oilali,1
+53,6.8,14,59,36,Andijon,oilali,0
+30,8.8,10,35,24,Namangan,oilali,0
+34,5.5,14,6,12,Andijon,yakka,0
+29,7.1,9,27,36,Namangan,oilali,0
+22,,2,68,36,Toshkent,yakka,1
+38,3.2,3,49,12,Andijon,oilali,1
+43,8.5,21,89,24,Namangan,yakka,1
+59,10.7,24,25,36,Andijon,oilali,0
+26,9.8,6,66,12,Andijon,oilali,0
+60,18.2,17,90,12,Toshkent,oilali,0
+49,4.1,7,54,12,Andijon,oilali,0
+39,13.4,19,60,6,Namangan,yakka,0
+34,8.6,13,37,12,Toshkent,oilali,0
+48,3.0,14,41,12,Toshkent,oilali,0
+39,16.0,12,100,24,Toshkent,yakka,0
+31,9.9,11,96,12,Andijon,yakka,1
+60,19.6,5,33,12,Toshkent,yakka,0
+29,16.1,0,96,12,Toshkent,yakka,0
+52,17.7,16,79,36,Toshkent,oilali,0
+24,12.4,4,37,36,Toshkent,yakka,0
+54,,18,52,6,Namangan,yakka,0
+26,17.5,3,71,24,Andijon,oilali,0
+43,9.7,6,59,24,Namangan,yakka,0
+41,17.7,16,40,24,Toshkent,oilali,0
+58,18.5,4,7,12,Namangan,yakka,0
+56,8.7,23,8,24,Toshkent,oilali,0
+21,15.2,1,82,24,Toshkent,oilali,0
+58,16.7,13,30,6,Namangan,oilali,0
+56,20.0,11,48,6,Namangan,oilali,0
+34,10.5,4,60,12,Andijon,yakka,0
+36,6.0,16,95,36,Toshkent,yakka,1
+38,7.0,18,25,36,Namangan,oilali,0
+30,9.2,10,96,12,Andijon,yakka,1
+29,3.7,9,82,24,Namangan,oilali,1
+42,14.6,0,91,36,Toshkent,oilali,0
+47,3.5,15,99,24,Andijon,oilali,1
+58,10.6,5,70,6,Toshkent,yakka,0
+58,20.0,12,40,6,Toshkent,yakka,0
+34,,14,22,12,Namangan,oilali,0
+30,6.2,10,65,6,Namangan,yakka,0
+57,9.7,16,24,24,Toshkent,oilali,0
+24,7.1,4,18,36,Namangan,oilali,0
+39,6.0,19,41,24,Namangan,yakka,0
+44,7.1,11,87,36,Toshkent,yakka,1
+59,7.9,18,21,36,Toshkent,oilali,0
+37,10.5,2,82,24,Toshkent,oilali,0
+51,7.5,14,95,6,Namangan,yakka,0
+57,13.7,3,16,6,Namangan,yakka,0
+52,17.5,8,47,12,Namangan,yakka,0
+52,2.9,14,74,6,Toshkent,yakka,1
+35,10.6,7,72,24,Andijon,yakka,0
+58,13.3,21,65,24,Andijon,yakka,0
+44,10.8,15,20,24,Toshkent,oilali,0
+39,14.1,0,87,24,Namangan,oilali,1
+30,6.1,10,60,24,Toshkent,oilali,1
+23,18.9,3,62,6,Toshkent,yakka,0
+53,19.9,22,14,12,Toshkent,oilali,0"""
+df = pd.read_csv(io.StringIO(CSV))
+X, y = df.drop(columns="qaytarmadi"), df["qaytarmadi"]
+print("Defaultlar ulushi:", round(y.mean(), 3), "| bo‘sh daromad:", X["daromad"].isna().sum())
+
+sonli = ["yosh", "daromad", "staj", "summa", "muddat"]
+kateg = ["hudud", "oila"]
+tayyorla = ColumnTransformer([
+    ("son", make_pipeline(SimpleImputer(strategy="median"), StandardScaler()), sonli),
+    ("kat", OneHotEncoder(handle_unknown="ignore"), kateg),
+])
+model = Pipeline([("tayyorla", tayyorla),
+                  ("lr", LogisticRegression(max_iter=1000, class_weight="balanced"))])
+
+Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.25, stratify=y, random_state=0)
+for nom, m in [("Dummy", DummyClassifier(strategy="most_frequent")), ("Pipeline", model)]:
+    print(f"{nom:9s} CV ROC-AUC = {cross_val_score(m, Xtr, ytr, cv=5, scoring='roc_auc').mean():.3f}")
+model.fit(Xtr, ytr)
+print(classification_report(yte, model.predict(Xte), digits=3))
+  </script></div>
+  <div class="callout tip"><span class="ct">E’tibor bering</span><p><code>OneHotEncoder(handle_unknown="ignore")</code> — ishlab chiqarishda o‘qitishda bo‘lmagan hudud (masalan, «Farg‘ona») kelsa, model xato bermaydi, shunchaki barcha hudud ustunlariga 0 qo‘yadi. <code>class_weight="balanced"</code> esa kam sinfga (defaultlar) ko‘proq og‘irlik beradi. 14-ma’ruzadagi GridSearchCV pipeline bilan bevosita ishlaydi: <code>{"lr__C": [0.01, 0.1, 1, 10]}</code>.</p></div>
+
+  <h3>4. Modelni saqlash: pickle, joblib va metama’lumot</h3>
+  <p>O‘qitilgan pipeline — oddiy Python obyekti. Uni faylga yozish (serializatsiya) uchun standart <code>pickle</code> yoki katta numpy massivlar uchun qulayroq <code>joblib</code> ishlatiladi. Asosiy qoidalar:</p>
+  <ul class="num-list">
+    <li><b>Butun pipeline’ni</b> saqlang, faqat modelni emas — aks holda serverda scaler va encoder yo‘qoladi.</li>
+    <li>Model fayli yoniga <b>metama’lumot</b> yozing: sana, versiya, belgilar ro‘yxati, metrikalar, sklearn versiyasi. Boshqa sklearn versiyasida yuklash ogohlantirish yoki xato berishi mumkin.</li>
+    <li><b>Xavfsizlik:</b> pickle faylini yuklash undagi kodni bajarishi mumkin. Hech qachon ishonchsiz manbadan olingan .pkl/.joblib faylni yuklamang.</li>
+    <li>Turli dasturlash tillari va qurilmalar uchun <b>ONNX</b> formati mavjud (skl2onnx kutubxonasi orqali).</li>
+  </ul>
+  <div class="w-py" data-tez data-title="joblib bilan saqlash va qayta yuklash" data-desc="Brauzerdagi Python virtual fayl tizimiga ega: model.joblib fayli shu yerda yaratiladi va o‘qiladi." data-rows="16">
+  <script type="text/plain" class="kod">
+import warnings
+warnings.filterwarnings("ignore")
+import json, os, datetime
+import numpy as np
+import joblib, sklearn
+from sklearn.datasets import load_breast_cancer
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+
+X, y = load_breast_cancer(return_X_y=True)
+model = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)).fit(X, y)
+
+joblib.dump(model, "model.joblib")                     # saqlash
+meta = {"model": "kredit_skoring_demo", "versiya": "1.0.0",
+        "sana": str(datetime.date.today()), "sklearn": sklearn.__version__,
+        "belgilar_soni": X.shape[1], "train_aniqlik": round(model.score(X, y), 4)}
+with open("model_meta.json", "w") as f:
+    json.dump(meta, f, ensure_ascii=False, indent=2)
+
+yuklangan = joblib.load("model.joblib")                # qayta yuklash
+print("Fayl hajmi:", os.path.getsize("model.joblib"), "bayt")
+print("Bashoratlar bir xilmi?", np.array_equal(model.predict(X), yuklangan.predict(X)))
+print(open("model_meta.json").read())
+  </script></div>
+
+  <h3>5. Interpretatsiya: model nega shunday qaror qildi?</h3>
+  <p>Kredit rad etilgan mijoz «nega?» deb so‘rash huquqiga ega, regulyator esa model kamsitmayotganini tekshirishni talab qiladi. Izohlash usullari ikki xil:</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent-2)">Global izoh</h4><p>Umuman qaysi belgilar muhim? Chiziqli modelda — <b>koeffitsiyentlar</b> (masshtablangan belgilarda solishtirish mumkin); daraxtlarda — <code>feature_importances_</code>; har qanday modelda — <b>permutation importance</b>: belgi ustunini aralashtiramiz, sifat qanchalik tushsa, belgi shunchalik muhim.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Lokal izoh</h4><p>Aynan shu mijoz uchun qaysi belgilar qarorni qaysi tomonga surdi? Chiziqli modelda — har belgi hissasi wᵢ·zᵢ (zᵢ — masshtablangan qiymat). Murakkab modellar uchun <b>SHAP</b> va <b>LIME</b> kutubxonalari shunga o‘xshash hissalarni hisoblaydi.</p></div>
+  </div>
+  <div class="w-py" data-tez data-title="Koeffitsiyentlar va permutation importance" data-rows="18">
+  <script type="text/plain" class="kod">
+import warnings
+warnings.filterwarnings("ignore")
+import io
+import numpy as np
+import pandas as pd
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline, make_pipeline
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
+from sklearn.linear_model import LogisticRegression
+from sklearn.inspection import permutation_importance
+
+CSV = """yosh,daromad,staj,summa,muddat,hudud,oila,qaytarmadi
+58,7.0,17,16,6,Namangan,yakka,0
+48,14.3,20,65,12,Namangan,yakka,0
+49,3.8,15,39,36,Andijon,oilali,1
+53,6.8,14,59,36,Andijon,oilali,0
+30,8.8,10,35,24,Namangan,oilali,0
+34,5.5,14,6,12,Andijon,yakka,0
+29,7.1,9,27,36,Namangan,oilali,0
+22,,2,68,36,Toshkent,yakka,1
+38,3.2,3,49,12,Andijon,oilali,1
+43,8.5,21,89,24,Namangan,yakka,1
+59,10.7,24,25,36,Andijon,oilali,0
+26,9.8,6,66,12,Andijon,oilali,0
+60,18.2,17,90,12,Toshkent,oilali,0
+49,4.1,7,54,12,Andijon,oilali,0
+39,13.4,19,60,6,Namangan,yakka,0
+34,8.6,13,37,12,Toshkent,oilali,0
+48,3.0,14,41,12,Toshkent,oilali,0
+39,16.0,12,100,24,Toshkent,yakka,0
+31,9.9,11,96,12,Andijon,yakka,1
+60,19.6,5,33,12,Toshkent,yakka,0
+29,16.1,0,96,12,Toshkent,yakka,0
+52,17.7,16,79,36,Toshkent,oilali,0
+24,12.4,4,37,36,Toshkent,yakka,0
+54,,18,52,6,Namangan,yakka,0
+26,17.5,3,71,24,Andijon,oilali,0
+43,9.7,6,59,24,Namangan,yakka,0
+41,17.7,16,40,24,Toshkent,oilali,0
+58,18.5,4,7,12,Namangan,yakka,0
+56,8.7,23,8,24,Toshkent,oilali,0
+21,15.2,1,82,24,Toshkent,oilali,0
+58,16.7,13,30,6,Namangan,oilali,0
+56,20.0,11,48,6,Namangan,oilali,0
+34,10.5,4,60,12,Andijon,yakka,0
+36,6.0,16,95,36,Toshkent,yakka,1
+38,7.0,18,25,36,Namangan,oilali,0
+30,9.2,10,96,12,Andijon,yakka,1
+29,3.7,9,82,24,Namangan,oilali,1
+42,14.6,0,91,36,Toshkent,oilali,0
+47,3.5,15,99,24,Andijon,oilali,1
+58,10.6,5,70,6,Toshkent,yakka,0
+58,20.0,12,40,6,Toshkent,yakka,0
+34,,14,22,12,Namangan,oilali,0
+30,6.2,10,65,6,Namangan,yakka,0
+57,9.7,16,24,24,Toshkent,oilali,0
+24,7.1,4,18,36,Namangan,oilali,0
+39,6.0,19,41,24,Namangan,yakka,0
+44,7.1,11,87,36,Toshkent,yakka,1
+59,7.9,18,21,36,Toshkent,oilali,0
+37,10.5,2,82,24,Toshkent,oilali,0
+51,7.5,14,95,6,Namangan,yakka,0
+57,13.7,3,16,6,Namangan,yakka,0
+52,17.5,8,47,12,Namangan,yakka,0
+52,2.9,14,74,6,Toshkent,yakka,1
+35,10.6,7,72,24,Andijon,yakka,0
+58,13.3,21,65,24,Andijon,yakka,0
+44,10.8,15,20,24,Toshkent,oilali,0
+39,14.1,0,87,24,Namangan,oilali,1
+30,6.1,10,60,24,Toshkent,oilali,1
+23,18.9,3,62,6,Toshkent,yakka,0
+53,19.9,22,14,12,Toshkent,oilali,0"""
+df = pd.read_csv(io.StringIO(CSV))
+X, y = df.drop(columns="qaytarmadi"), df["qaytarmadi"]
+sonli, kateg = ["yosh", "daromad", "staj", "summa", "muddat"], ["hudud", "oila"]
+model = Pipeline([
+    ("tayyorla", ColumnTransformer([
+        ("son", make_pipeline(SimpleImputer(strategy="median"), StandardScaler()), sonli),
+        ("kat", OneHotEncoder(handle_unknown="ignore"), kateg)])),
+    ("lr", LogisticRegression(max_iter=1000, class_weight="balanced"))]).fit(X, y)
+
+nomlar = model.named_steps["tayyorla"].get_feature_names_out()
+koef = model.named_steps["lr"].coef_[0]
+print("Koeffitsiyentlar (+ — default xavfini oshiradi):")
+for n, k in sorted(zip(nomlar, koef), key=lambda t: -abs(t[1])):
+    print(f"  {n:22s} {k:+.3f}")
+
+pi = permutation_importance(model, X, y, n_repeats=20, random_state=0, scoring="roc_auc")
+print("Permutation importance (ROC-AUC pasayishi):")
+for i in np.argsort(pi.importances_mean)[::-1]:
+    print(f"  {X.columns[i]:8s} {pi.importances_mean[i]:.3f} ± {pi.importances_std[i]:.3f}")
+  </script></div>
+  <div class="callout warn"><span class="ct">Natijani tanqidiy o‘qing</span><p>Daromad va summa — eng kuchli belgilar, bu mantiqan to‘g‘ri. Lekin <code>hudud_Andijon</code> ham musbat koeffitsiyent oldi, garchi o‘quv ma’lumotida hudud tasodifiy tanlangan bo‘lsa ham. 60 ta arizada bu — shovqin, lekin real loyihada xuddi shunday natija «bu hudud aholisi kamsitilmayaptimi?» degan savolni tug‘dirishi shart. Permutation importance esa hudud ta’sirini deyarli nol deb ko‘rsatadi — ikki usulni birga qarash shuning uchun foydali.</p></div>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p><b>SHAP</b> (SHapley Additive exPlanations) o‘yinlar nazariyasidagi Shapli qiymatlariga asoslanadi: har bir belgining bashoratga «adolatli hissasi»ni hisoblaydi va hissalar yig‘indisi aynan bashorat bilan bazaviy qiymat farqiga teng bo‘ladi. <b>LIME</b> esa mijoz atrofida oddiy chiziqli modelni moslab, lokal izoh beradi. Ikkalasi ham alohida kutubxona sifatida o‘rnatiladi (<code>pip install shap lime</code>).</p></div>
+
+  <h3>6. Real tizimga joriy etish</h3>
+  <p>Model foydalanuvchiga yetib borishining bir necha yo‘li bor:</p>
+  <div class="table-wrap"><div class="cap">15.2-jadval. Joriy etish shakllari</div>
+  <table><thead><tr><th>Shakl</th><th>Qanday ishlaydi</th><th>Misol</th></tr></thead><tbody>
+    <tr><td><b>Online (REST API)</b></td><td>Server so‘rov keladi — darhol javob qaytaradi (millisekundlar)</td><td>Onlayn kredit arizasi, firibgarlik tekshiruvi</td></tr>
+    <tr><td><b>Batch (paketli)</b></td><td>Jadval bo‘yicha (masalan, har tun) ko‘p obyekt birdaniga hisoblanadi</td><td>Ertangi sotuv prognozi, mijozlarni segmentlash</td></tr>
+    <tr><td><b>Ilova ichida (edge)</b></td><td>Model telefon yoki qurilmaning o‘zida ishlaydi</td><td>Kamera filtri, oflayn tarjima</td></tr>
+    <tr><td><b>Chat-bot</b></td><td>Telegram bot API xizmatiga murojaat qiladi va javobni xabar qilib yuboradi</td><td>«Kredit kalkulyatori» bot</td></tr>
+  </tbody></table></div>
+  <p>Eng keng tarqalgan yo‘l — modelni kichik veb-xizmatga o‘rash. Python’da buning uchun <b>FastAPI</b> yoki Flask ishlatiladi. Quyidagi kod kompyuteringizda ishlaydi (<code>pip install fastapi uvicorn</code>, so‘ng <code>uvicorn app:app</code>):</p>
+  <pre class="code"><span class="code-cap">app.py — kredit skoring API</span>from fastapi import FastAPI
+from pydantic import BaseModel
+import joblib, pandas as pd
+
+app = FastAPI()
+model = joblib.load("kredit_pipeline.joblib")        # server ishga tushganda bir marta
+
+class Ariza(BaseModel):                                # kiruvchi ma’lumot sxemasi = validatsiya
+    yosh: int
+    daromad: float | None = None
+    staj: int
+    summa: float
+    muddat: int
+    hudud: str
+    oila: str
+
+@app.post("/bashorat")
+def bashorat(a: Ariza):
+    X = pd.DataFrame([a.model_dump()])
+    p = float(model.predict_proba(X)[0, 1])
+    return {"default_ehtimoli": round(p, 3), "qaror": "rad" if p &gt;= 0.5 else "tasdiq",
+            "model_versiyasi": "1.0.0"}</pre>
+  <p>Mobil ilova yoki Telegram bot shu manzilga JSON yuboradi va javobni oladi. Keyin xizmat odatda <b>Docker</b> konteyneriga joylanadi — shunda u istalgan serverda bir xil muhitda ishlaydi. Yangi model versiyasi esa avval foydalanuvchilarning kichik qismida sinaladi (A/B test yoki «kanareyka» relizi).</p>
+  <p>Brauzerda server ishga tushira olmaymiz, lekin API mantig‘ini — JSON kirish, validatsiya, bashorat, JSON chiqish — xuddi shunday yozib ko‘ramiz:</p>
+  <div class="w-py" data-tez data-title="API simulyatsiyasi: JSON → bashorat → JSON" data-desc="data-stdin maydoniga boshqa JSON yozib ko‘ring: maydonni o‘chiring, noto‘g‘ri hudud yoki manfiy summa bering." data-stdin="{&quot;yosh&quot;: 27, &quot;daromad&quot;: 5.5, &quot;staj&quot;: 3, &quot;summa&quot;: 85, &quot;muddat&quot;: 36, &quot;hudud&quot;: &quot;Andijon&quot;, &quot;oila&quot;: &quot;yakka&quot;}" data-rows="16">
+  <script type="text/plain" class="kod">
+import warnings
+warnings.filterwarnings("ignore")
+import io, json
+import numpy as np
+import pandas as pd
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline, make_pipeline
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
+from sklearn.ensemble import RandomForestClassifier
+
+CSV = """yosh,daromad,staj,summa,muddat,hudud,oila,qaytarmadi
+58,7.0,17,16,6,Namangan,yakka,0
+48,14.3,20,65,12,Namangan,yakka,0
+49,3.8,15,39,36,Andijon,oilali,1
+53,6.8,14,59,36,Andijon,oilali,0
+30,8.8,10,35,24,Namangan,oilali,0
+34,5.5,14,6,12,Andijon,yakka,0
+29,7.1,9,27,36,Namangan,oilali,0
+22,,2,68,36,Toshkent,yakka,1
+38,3.2,3,49,12,Andijon,oilali,1
+43,8.5,21,89,24,Namangan,yakka,1
+59,10.7,24,25,36,Andijon,oilali,0
+26,9.8,6,66,12,Andijon,oilali,0
+60,18.2,17,90,12,Toshkent,oilali,0
+49,4.1,7,54,12,Andijon,oilali,0
+39,13.4,19,60,6,Namangan,yakka,0
+34,8.6,13,37,12,Toshkent,oilali,0
+48,3.0,14,41,12,Toshkent,oilali,0
+39,16.0,12,100,24,Toshkent,yakka,0
+31,9.9,11,96,12,Andijon,yakka,1
+60,19.6,5,33,12,Toshkent,yakka,0
+29,16.1,0,96,12,Toshkent,yakka,0
+52,17.7,16,79,36,Toshkent,oilali,0
+24,12.4,4,37,36,Toshkent,yakka,0
+54,,18,52,6,Namangan,yakka,0
+26,17.5,3,71,24,Andijon,oilali,0
+43,9.7,6,59,24,Namangan,yakka,0
+41,17.7,16,40,24,Toshkent,oilali,0
+58,18.5,4,7,12,Namangan,yakka,0
+56,8.7,23,8,24,Toshkent,oilali,0
+21,15.2,1,82,24,Toshkent,oilali,0
+58,16.7,13,30,6,Namangan,oilali,0
+56,20.0,11,48,6,Namangan,oilali,0
+34,10.5,4,60,12,Andijon,yakka,0
+36,6.0,16,95,36,Toshkent,yakka,1
+38,7.0,18,25,36,Namangan,oilali,0
+30,9.2,10,96,12,Andijon,yakka,1
+29,3.7,9,82,24,Namangan,oilali,1
+42,14.6,0,91,36,Toshkent,oilali,0
+47,3.5,15,99,24,Andijon,oilali,1
+58,10.6,5,70,6,Toshkent,yakka,0
+58,20.0,12,40,6,Toshkent,yakka,0
+34,,14,22,12,Namangan,oilali,0
+30,6.2,10,65,6,Namangan,yakka,0
+57,9.7,16,24,24,Toshkent,oilali,0
+24,7.1,4,18,36,Namangan,oilali,0
+39,6.0,19,41,24,Namangan,yakka,0
+44,7.1,11,87,36,Toshkent,yakka,1
+59,7.9,18,21,36,Toshkent,oilali,0
+37,10.5,2,82,24,Toshkent,oilali,0
+51,7.5,14,95,6,Namangan,yakka,0
+57,13.7,3,16,6,Namangan,yakka,0
+52,17.5,8,47,12,Namangan,yakka,0
+52,2.9,14,74,6,Toshkent,yakka,1
+35,10.6,7,72,24,Andijon,yakka,0
+58,13.3,21,65,24,Andijon,yakka,0
+44,10.8,15,20,24,Toshkent,oilali,0
+39,14.1,0,87,24,Namangan,oilali,1
+30,6.1,10,60,24,Toshkent,oilali,1
+23,18.9,3,62,6,Toshkent,yakka,0
+53,19.9,22,14,12,Toshkent,oilali,0"""
+df = pd.read_csv(io.StringIO(CSV))
+X, y = df.drop(columns="qaytarmadi"), df["qaytarmadi"]
+model = Pipeline([
+    ("tayyorla", ColumnTransformer([
+        ("son", make_pipeline(SimpleImputer(strategy="median"), StandardScaler()), ["yosh", "daromad", "staj", "summa", "muddat"]),
+        ("kat", OneHotEncoder(handle_unknown="ignore"), ["hudud", "oila"])])),
+    ("rf", RandomForestClassifier(n_estimators=200, random_state=0))]).fit(X, y)
+
+MAYDONLAR = {"yosh": (18, 80), "staj": (0, 60), "summa": (1, 200), "muddat": (1, 60)}
+
+def api(so_rov: str) -> str:
+    try:
+        a = json.loads(so_rov)
+    except json.JSONDecodeError:
+        return json.dumps({"xato": "JSON formati noto‘g‘ri"}, ensure_ascii=False)
+    for m, (lo, hi) in MAYDONLAR.items():
+        if m not in a or not isinstance(a[m], (int, float)) or not lo <= a[m] <= hi:
+            return json.dumps({"xato": f"{m} maydoni yo‘q yoki chegaradan tashqarida"}, ensure_ascii=False)
+    p = float(model.predict_proba(pd.DataFrame([a]))[0, 1])
+    return json.dumps({"default_ehtimoli": round(p, 3), "qaror": "rad" if p >= 0.5 else "tasdiq"}, ensure_ascii=False)
+
+print(api(input()))
+  </script></div>
+
+  <h3>7. Monitoring: model ham «qariydi»</h3>
+  <p>Joriy etilgan model atrofidagi dunyo o‘zgaradi. <b>Data drift</b> — kiruvchi ma’lumot taqsimoti o‘zgarishi (inflyatsiya tufayli daromadlar va summalar oshdi). <b>Concept drift</b> — bog‘liqlikning o‘zi o‘zgarishi (iqtisodiy inqirozda ilgari ishonchli mijozlar ham to‘lay olmay qoladi). Shuning uchun model ko‘rsatkichlari va kiruvchi belgilar taqsimoti doimiy kuzatiladi. Taqsimot siljishining mashhur o‘lchovi — <b>PSI</b> (Population Stability Index):</p>
+  <div class="callout def"><span class="ct">Formula</span><p>Belgi qiymatlari oraliqlarga (masalan, o‘qitish ma’lumotining 10 ta detsiliga) bo‘linadi. Har oraliqda o‘qitishdagi ulush eᵢ va hozirgi ulush aᵢ. <b>PSI = Σ (aᵢ − eᵢ) · ln(aᵢ / eᵢ)</b>. Amaliy qoida: PSI &lt; 0.1 — barqaror; 0.1–0.25 — kuzatish kerak; &gt; 0.25 — jiddiy siljish, modelni tekshirish va qayta o‘qitish.</p></div>
+  <div class="card" id="m15-dr">
+    <style>
+      #m15-dr .m15-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0}
+      #m15-dr input[type=range]{flex:1;min-width:150px;accent-color:var(--accent)}
+      #m15-dr .m15-v{font:700 1.05rem var(--f-mono);color:var(--accent);min-width:4.8em}
+      #m15-dr canvas{width:100%;max-width:660px;height:auto;display:block;border-radius:12px;background:var(--code-bg);margin-top:8px}
+      #m15-dr .m15-st{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--surface-2);font-family:var(--f-mono);font-size:.88rem;white-space:pre-wrap;border-left:4px solid var(--ok)}
+      #m15-dr .m15-st.o{border-left-color:var(--warn)}#m15-dr .m15-st.x{border-left-color:var(--bad)}
+    </style>
+    <h4 style="margin-top:0">:ik-koz: Data drift monitori: mijozlar daromadi</h4>
+    <div class="m15-row"><span>hozirgi o‘rtacha daromad:</span><input class="m15-m" type="range" min="60" max="180" value="100" aria-label="O‘rtacha daromad"><span class="m15-v m15-mv">10.0 mln</span></div>
+    <div class="m15-row"><span>tarqoqlik (std ko‘paytuvchisi):</span><input class="m15-s" type="range" min="50" max="180" value="100" aria-label="Tarqoqlik"><span class="m15-v m15-sv">×1.00</span></div>
+    <div class="m15-row"><button class="btn sm m15-p" data-m="100" data-s="100" type="button">O‘qitish davri</button><button class="btn sm m15-p" data-m="118" data-s="105" type="button">1 yildan keyin (inflyatsiya)</button><button class="btn sm m15-p" data-m="135" data-s="125" type="button">Yangi hudud qo‘shildi</button><button class="btn sm m15-p" data-m="75" data-s="80" type="button">Talabalar uchun aksiya</button></div>
+    <canvas width="660" height="240" aria-label="Taqsimotlar"></canvas>
+    <div class="m15-st" aria-live="polite"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m15-dr'); if(!w) return;
+    var M0=10, S0=4;
+    function erf(x){ var s=x<0?-1:1; x=Math.abs(x); var t=1/(1+0.3275911*x), y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x); return s*y; }
+    function cdf(x,m,s){ return 0.5*(1+erf((x-m)/(s*Math.SQRT2))); }
+    function inv(p){ var lo=-10, hi=30; for(var i=0;i<60;i++){ var mid=(lo+hi)/2; if(cdf(mid,M0,S0)<p) lo=mid; else hi=mid; } return (lo+hi)/2; }
+    var E=[]; for(var i=1;i<10;i++) E.push(inv(i/10));
+    function draw(){
+      var m=+w.querySelector('.m15-m').value/10, s=S0*(+w.querySelector('.m15-s').value/100);
+      w.querySelector('.m15-mv').textContent=m.toFixed(1)+' mln'; w.querySelector('.m15-sv').textContent='×'+(+w.querySelector('.m15-s').value/100).toFixed(2);
+      var edges=[-Infinity].concat(E).concat([Infinity]), psi=0, A=[];
+      for(var k=0;k<10;k++){ var a=cdf(edges[k+1],m,s)-cdf(edges[k],m,s); a=Math.max(a,1e-4); A.push(a); psi+=(a-0.1)*Math.log(a/0.1); }
+      var cv=w.querySelector('canvas'), cx=cv.getContext('2d'), W=660, H=240; cx.clearRect(0,0,W,H);
+      function X(v){ return 30+(v+5)/35*(W-50); } function pdf(x,mm,ss){ return Math.exp(-Math.pow((x-mm)/ss,2)/2)/(ss*Math.sqrt(2*Math.PI)); }
+      var mx=Math.max(pdf(M0,M0,S0),pdf(m,m,s))*1.1; function Y(v){ return H-28-v/mx*(H-50); }
+      cx.strokeStyle='rgba(255,255,255,.07)'; cx.fillStyle='#8580B0'; cx.font='10px JetBrains Mono, monospace';
+      for(var g=-5;g<=30;g+=5){ cx.beginPath(); cx.moveTo(X(g),12); cx.lineTo(X(g),H-28); cx.stroke(); cx.fillText(g,X(g)-6,H-12); }
+      E.forEach(function(e){ cx.strokeStyle='rgba(251,191,36,.35)'; cx.setLineDash([3,3]); cx.beginPath(); cx.moveTo(X(e),12); cx.lineTo(X(e),H-28); cx.stroke(); cx.setLineDash([]); });
+      [[M0,S0,'#38BDF8','rgba(56,189,248,.18)'],[m,s,'#E879F9','rgba(232,121,249,.18)']].forEach(function(o){ cx.beginPath(); cx.moveTo(X(-5),Y(0)); for(var x=-5;x<=30;x+=0.2) cx.lineTo(X(x),Y(pdf(x,o[0],o[1]))); cx.lineTo(X(30),Y(0)); cx.closePath(); cx.fillStyle=o[3]; cx.fill(); cx.strokeStyle=o[2]; cx.lineWidth=2; cx.stroke(); cx.lineWidth=1; });
+      cx.fillStyle='#F1EEFF'; cx.fillText('ko‘k — o‘qitish davri, pushti — hozirgi arizalar; sariq uzuq — o‘qitish detsillari (mln so‘m)',34,24);
+      var st=w.querySelector('.m15-st'), holat=psi<0.1?'Barqaror — model ishlashda davom etadi':(psi<0.25?'Kuzatish kerak — sifat ko‘rsatkichlarini tez-tez tekshiring':'Jiddiy siljish — modelni tekshirish va yangi ma’lumotda qayta o‘qitish kerak');
+      st.className='m15-st'+(psi<0.1?'':(psi<0.25?' o':' x'));
+      st.textContent='PSI = '+psi.toFixed(3)+'  →  '+holat+'\nDetsillardagi hozirgi ulushlar (har biri o‘qitishda 10%): '+A.map(function(a){return (100*a).toFixed(0)+'%';}).join(' ');
+    }
+    w.querySelectorAll('input').forEach(function(i){ i.addEventListener('input',draw); });
+    w.querySelectorAll('.m15-p').forEach(function(b){ b.addEventListener('click',function(){ w.querySelector('.m15-m').value=b.dataset.m; w.querySelector('.m15-s').value=b.dataset.s; draw(); }); });
+    draw();
+  })();
+  </script>
+  <p>Monitoring natijasiga qarab qayta o‘qitish jadval bo‘yicha (masalan, har chorakda) yoki trigger bo‘yicha (PSI &gt; 0.25, recall tushib ketdi) ishga tushiriladi. Bu jarayonlarni avtomatlashtirish — <b>MLOps</b>: ma’lumot va model versiyalari (DVC, MLflow), avtomatik testlar, CI/CD orqali joriy etish, monitoring panellari.</p>
+
+  <h3>8. Mas’uliyatli ML: adolat va shaxsiy ma’lumotlar</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">:ik-tarozi: Adolat (fairness)</h4><p>Model tarixiy ma’lumotdagi noto‘g‘ri munosabatni takrorlashi mumkin. Masalan, ilgari bir hudud aholisiga kam kredit berilgan bo‘lsa, model ham ularni «xavfli» deb o‘rganadi. Shuning uchun hudud, jins, yosh kabi belgilar bo‘yicha xatolar ulushi alohida tekshiriladi va kerak bo‘lsa bunday belgilar modeldan chiqariladi.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-qulf: Shaxsiy ma’lumotlar</h4><p>Mijoz ma’lumotlari O‘zbekistonning «Shaxsga doir ma’lumotlar to‘g‘risida»gi Qonuni talablariga muvofiq yig‘iladi va saqlanadi: rozilik, maqsadga muvofiqlik, himoya. O‘qitish uchun imkon qadar anonimlashtirilgan ma’lumot ishlatiladi; model fayllari va loglar ham himoyalanadi.</p></div>
+  </div>
+  <p>Yaxshi amaliyot — har bir model uchun <b>model kartasi</b> (model card) yozish: maqsad, ma’lumot manbai, metrikalar (shu jumladan guruhlar kesimida), cheklovlar va noto‘g‘ri foydalanish xavflari.</p>
+  <div class="w-tf" data-title="Tez tekshiruv: 15.1-mavzu"><script type="application/json">
+  [{"s":"Serverga faqat o‘qitilgan LogisticRegression’ni ko‘chirish yetarli, masshtablashni server kodi alohida bajaradi.","a":false,"e":"Bu xatolar manbai: qadamlar mos kelmay qoladi. Butun Pipeline saqlanadi va yuklanadi."},
+   {"s":"Internetdan topilgan .pkl model faylini yuklash xavfsiz, chunki u faqat sonlardan iborat.","a":false,"e":"pickle yuklanayotganda ixtiyoriy kod bajarilishi mumkin. Faqat ishonchli manbadan."},
+   {"s":"Permutation importance har qanday o‘qitilgan modelga qo‘llanishi mumkin.","a":true,"e":"U faqat bashorat va metrikaga tayanadi — model ichini bilish shart emas."},
+   {"s":"PSI = 0.4 bo‘lsa, kiruvchi ma’lumot taqsimoti deyarli o‘zgarmagan.","a":false,"e":"0.25 dan yuqori — jiddiy siljish."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Kod topshiriqlari" data-sub="Amaliyot">
+  <h2>Kod topshiriqlari</h2>
+  <p class="lead-p">Loyihaning «ishlab chiqarish» qismlarini yozamiz. 1–3 — sof Python, 4–5 — scikit-learn. Yozing va <b>Tekshirish</b>ni bosing.</p>
+  <div class="w-py" data-title="1. PSI kalkulyatori" data-desc="1-qatorda o‘qitish davridagi ulushlar, 2-qatorda hozirgi ulushlar (bir xil sondagi oraliqlar). PSI ni hisoblang. Chiqaring: «PSI = …» (4 xona) va holat: «Barqaror» (&lt; 0.1), «Kuzatish kerak» (&lt; 0.25) yoki «Qayta o‘qitish kerak»." data-stdin="0.2 0.3 0.3 0.2\n0.1 0.3 0.3 0.3">
+  <script type="text/plain" class="kod">
+import math
+e = list(map(float, input().split()))
+a = list(map(float, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in": "0.2 0.3 0.3 0.2\n0.1 0.3 0.3 0.3", "out": "PSI = 0.1099\nKuzatish kerak"}, {"in": "0.25 0.25 0.25 0.25\n0.25 0.25 0.25 0.25", "out": "PSI = 0.0000\nBarqaror", "nom": "o‘zgarishsiz"}, {"in": "0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1\n0.02 0.03 0.05 0.07 0.1 0.12 0.14 0.15 0.16 0.16", "out": "PSI = 0.3522\nQayta o‘qitish kerak", "nom": "10 detsil, kuchli siljish"}, {"in": "0.5 0.5\n0.45 0.55", "out": "PSI = 0.0100\nBarqaror", "nom": "kichik siljish"}]</script>
+  <script type="text/plain" class="yechim">
+import math
+e = list(map(float, input().split()))
+a = list(map(float, input().split()))
+psi = sum((ai - ei) * math.log(ai / ei) for ei, ai in zip(e, a))
+print(f"PSI = {psi:.4f}")
+if psi < 0.1:
+    print("Barqaror")
+elif psi < 0.25:
+    print("Kuzatish kerak")
+else:
+    print("Qayta o‘qitish kerak")
+  </script></div>
+
+  <div class="w-py" data-title="2. Kredit API: validatsiya va skoring" data-desc="Bir qatorda JSON ariza kiritiladi. Majburiy maydonlar: daromad (0 dan katta), summa (1…200), staj (0…50), muddat (6, 12, 24 yoki 36). Biror maydon yo‘q, son emas yoki chegaradan tashqarida bo‘lsa — {&quot;xato&quot;: &quot;maydon_nomi&quot;} (birinchi topilgan, shu tartibda). Aks holda eksport qilingan model: z = −0.6 + 0.045·summa − 0.30·daromad − 0.07·staj + 0.02·muddat, p = 1 / (1 + e^(−z)); chiqish: {&quot;ehtimol&quot;: p (3 xona), &quot;qaror&quot;: &quot;rad&quot; (p ≥ 0.3) yoki &quot;tasdiq&quot;}. json.dumps(..., ensure_ascii=False) bilan chiqaring." data-stdin="{&quot;daromad&quot;: 8.5, &quot;summa&quot;: 40, &quot;staj&quot;: 5, &quot;muddat&quot;: 12}">
+  <script type="text/plain" class="kod">
+import json, math
+a = json.loads(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in": "{\"daromad\": 8.5, \"summa\": 40, \"staj\": 5, \"muddat\": 12}", "out": "{\"ehtimol\": 0.188, \"qaror\": \"tasdiq\"}", "nom": "yaxshi ariza"}, {"in": "{\"daromad\": 3.0, \"summa\": 90, \"staj\": 2, \"muddat\": 36}", "out": "{\"ehtimol\": 0.958, \"qaror\": \"rad\"}", "nom": "xavfli ariza"}, {"in": "{\"daromad\": 8.5, \"summa\": 40, \"muddat\": 12}", "out": "{\"xato\": \"staj\"}", "nom": "staj yo‘q"}, {"in": "{\"daromad\": 8.5, \"summa\": 40, \"staj\": 5, \"muddat\": 10}", "out": "{\"xato\": \"muddat\"}", "nom": "noto‘g‘ri muddat"}, {"in": "{\"daromad\": \"ko‘p\", \"summa\": 40, \"staj\": 5, \"muddat\": 12}", "out": "{\"xato\": \"daromad\"}", "nom": "son emas"}]</script>
+  <script type="text/plain" class="yechim">
+import json, math
+a = json.loads(input())
+
+def son(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+def xato():
+    if not son(a.get("daromad")) or a["daromad"] <= 0:
+        return "daromad"
+    if not son(a.get("summa")) or not 1 <= a["summa"] <= 200:
+        return "summa"
+    if not son(a.get("staj")) or not 0 <= a["staj"] <= 50:
+        return "staj"
+    if a.get("muddat") not in (6, 12, 24, 36):
+        return "muddat"
+    return None
+
+x = xato()
+if x:
+    print(json.dumps({"xato": x}, ensure_ascii=False))
+else:
+    z = -0.6 + 0.045 * a["summa"] - 0.30 * a["daromad"] - 0.07 * a["staj"] + 0.02 * a["muddat"]
+    p = 1 / (1 + math.exp(-z))
+    print(json.dumps({"ehtimol": round(p, 3), "qaror": "rad" if p >= 0.3 else "tasdiq"}, ensure_ascii=False))
+  </script></div>
+
+  <div class="w-py" data-title="3. Lokal izoh: nega rad etildi?" data-desc="Chiziqli model uchun har belgi hissasi: wᵢ · (xᵢ − o‘rtachaᵢ) / stdᵢ. Qatorlar: belgilar nomlari; mijoz qiymatlari; o‘rtachalar; std’lar; koeffitsiyentlar; intercept. Hissalarni moduli bo‘yicha kamayish tartibida «nom: +0.123» (ishorasi bilan, 3 xona) chiqaring, so‘ng «Logit: …» va «Ehtimol: …» (3 xona)." data-stdin="daromad summa staj\n4 90 2\n10 55 10\n4.5 28 6\n-1.2 1.1 -0.4\n-1.5">
+  <script type="text/plain" class="kod">
+import math
+nom = input().split()
+x = list(map(float, input().split()))
+mu = list(map(float, input().split()))
+sd = list(map(float, input().split()))
+w = list(map(float, input().split()))
+b = float(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in": "daromad summa staj\n4 90 2\n10 55 10\n4.5 28 6\n-1.2 1.1 -0.4\n-1.5", "out": "daromad: +1.600\nsumma: +1.375\nstaj: +0.533\nLogit: 2.008\nEhtimol: 0.882", "nom": "rad etilgan mijoz"}, {"in": "daromad summa staj\n15 30 12\n10 55 10\n4.5 28 6\n-1.2 1.1 -0.4\n-1.5", "out": "daromad: -1.333\nsumma: -0.982\nstaj: -0.133\nLogit: -3.949\nEhtimol: 0.019", "nom": "tasdiqlangan mijoz"}]</script>
+  <script type="text/plain" class="yechim">
+import math
+nom = input().split()
+x = list(map(float, input().split()))
+mu = list(map(float, input().split()))
+sd = list(map(float, input().split()))
+w = list(map(float, input().split()))
+b = float(input())
+h = [(n, wi * (xi - m) / s) for n, xi, m, s, wi in zip(nom, x, mu, sd, w)]
+for n, c in sorted(h, key=lambda t: -abs(t[1])):
+    print(f"{n}: {c:+.3f}")
+z = b + sum(c for _, c in h)
+print(f"Logit: {z:.3f}")
+print(f"Ehtimol: {1 / (1 + math.exp(-z)):.3f}")
+  </script></div>
+
+  <div class="w-py" data-tez data-title="4. Pipeline’ni saqlash va qayta yuklash" data-desc="load_wine. Pipeline: StandardScaler + LogisticRegression(max_iter=1000). train_test_split(test_size=0.3, stratify=y, random_state=1). Modelni joblib bilan «vino.joblib» ga saqlang, qayta yuklang. Chiqaring: «Test aniqlik: …» (3 xona, yuklangan model bilan) va «Bir xil: True/False» (asl va yuklangan modelning test bashoratlari teng)." data-rows="14">
+  <script type="text/plain" class="kod">
+import numpy as np
+import joblib
+from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+
+X, y = load_wine(return_X_y=True)
+  </script>
+  <script type="application/json" class="testlar">[{"in": "", "out": "Test aniqlik: 0.981\nBir xil: True", "nom": "saqlash va yuklash"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+import joblib
+from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+
+X, y = load_wine(return_X_y=True)
+Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.3, stratify=y, random_state=1)
+model = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)).fit(Xtr, ytr)
+joblib.dump(model, "vino.joblib")
+m2 = joblib.load("vino.joblib")
+print(f"Test aniqlik: {m2.score(Xte, yte):.3f}")
+print("Bir xil:", bool(np.array_equal(model.predict(Xte), m2.predict(Xte))))
+  </script></div>
+
+  <div class="w-py" data-tez data-title="5. Eng muhim 3 belgi (permutation importance)" data-desc="load_wine (178 ta vino, 13 ta kimyoviy belgi). train_test_split(test_size=0.3, stratify=y, random_state=0). RandomForestClassifier(n_estimators=100, random_state=0) ni train’da o‘qiting. Test to‘plamida permutation_importance(n_repeats=10, random_state=0) hisoblang va eng muhim 3 ta belgini «nom: qiymat» (3 xona) ko‘rinishida kamayish tartibida chiqaring." data-rows="14">
+  <script type="text/plain" class="kod">
+import warnings
+warnings.filterwarnings("ignore")
+import numpy as np
+from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.inspection import permutation_importance
+
+d = load_wine()
+  </script>
+  <script type="application/json" class="testlar">[{"in": "", "out": "color_intensity: 0.120\nproline: 0.094\nflavanoids: 0.041", "nom": "top-3"}]</script>
+  <script type="text/plain" class="yechim">
+import warnings
+warnings.filterwarnings("ignore")
+import numpy as np
+from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.inspection import permutation_importance
+
+d = load_wine()
+Xtr, Xte, ytr, yte = train_test_split(d.data, d.target, test_size=0.3, stratify=d.target, random_state=0)
+rf = RandomForestClassifier(n_estimators=100, random_state=0).fit(Xtr, ytr)
+pi = permutation_importance(rf, Xte, yte, n_repeats=10, random_state=0)
+for i in np.argsort(pi.importances_mean)[::-1][:3]:
+    print(f"{d.feature_names[i]}: {pi.importances_mean[i]:.3f}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Biznes maqsadi va metrikani kelishmasdan model qurish</td><td>«Aniq», lekin foydasiz model</td><td>Avval xatolar narxi, metrika va bazaviy yechim</td></tr>
+    <tr><td>Notebook’dagi qadamlarni serverda qo‘lda qayta yozish</td><td>Train/serving nomuvofiqligi — jim xatolar</td><td>Bitta Pipeline’ni saqlash va yuklash</td></tr>
+    <tr><td>Model faylini metama’lumotsiz saqlash</td><td>Qaysi model, qaysi ma’lumot — hech kim bilmaydi</td><td>Versiya, sana, metrikalar, sklearn versiyasi — JSON yonida</td></tr>
+    <tr><td>Kiruvchi so‘rovni tekshirmaslik</td><td>Ming so‘m o‘rniga so‘m yozilsa — bema’ni bashorat</td><td>API’da sxema va chegaralar validatsiyasi</td></tr>
+    <tr><td>feature_importances_ ni «sabab» deb talqin qilish</td><td>Korrelyatsiya ≠ sabab; korrelyatsiyalangan belgilar muhimlikni bo‘lishadi</td><td>Ehtiyotkor so‘zlar, permutation importance, domen mutaxassisi bilan muhokama</td></tr>
+    <tr><td>Joriy etgach modelni «unutish»</td><td>Drift tufayli sifat sezilmasdan tushadi</td><td>Monitoring (PSI, metrikalar), qayta o‘qitish rejasi</td></tr>
+    <tr><td>Himoyalangan belgilar bo‘yicha xatolarni tekshirmaslik</td><td>Kamsituvchi qarorlar, huquqiy va obro‘ xavfi</td><td>Guruhlar kesimida metrikalar, model kartasi</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>CRISP-DM: biznes → ma’lumotni tushunish → tayyorlash → model → baholash → joriy etish (va qaytishlar).</li>
+    <li>Pipeline + ColumnTransformer — xom ma’lumotdan bashoratgacha bitta obyekt.</li>
+    <li>joblib.dump / joblib.load — butun pipeline + metama’lumot; begona pickle’ni yuklamang.</li>
+    <li>Izoh: koeffitsiyentlar, feature_importances_, permutation importance; lokal — wᵢ·zᵢ, SHAP, LIME.</li>
+    <li>Joriy etish: REST API (FastAPI), batch, edge; keyin monitoring: PSI &gt; 0.25 — qayta o‘qitish.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-karta:</span><b>Onlayn kredit</b>Ariza ilovada to‘ldiriladi, skoring API soniyalar ichida javob beradi, rad etilsa — asosiy sabablar ko‘rsatiladi.</div>
+    <div><span class="e">:ik-mashina:</span><b>Taksi narxi</b>Talab va masofaga qarab narxni bashorat qiluvchi model har kuni yangi ma’lumot bilan kuzatiladi: bayram kunlari drift kuchli bo‘ladi.</div>
+    <div><span class="e">:ik-robot:</span><b>Telegram bot</b>Bot foydalanuvchi xabarini API’ga yuboradi, model javobini esa chiroyli xabar qilib qaytaradi.</div>
+  </div>
+  <div class="w-order" data-title="Model hayotining tartibi" data-desc="Kredit skoring modelining yo‘lini to‘g‘ri tartibga keltiring."><script type="application/json">
+  ["Biznes maqsadi, xatolar narxi va metrikani kelishish","Ma’lumotni yig‘ish va EDA","Pipeline: to‘ldirish, kodlash, masshtablash, model","Cross-validation va giperparametr qidiruvi","Test’da yakuniy baho, adolat tekshiruvi, izohlash","Pipeline’ni metama’lumot bilan saqlash","API orqali joriy etish","Monitoring va kerak bo‘lsa qayta o‘qitish"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="15-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"CRISP-DM ning birinchi bosqichi qaysi?","o":["Biznesni tushunish","Modellashtirish","Ma’lumotni tayyorlash","Joriy etish"],"a":0,"e":"Avval maqsad va muvaffaqiyat mezoni aniqlanadi."},
+   {"q":"ColumnTransformer nima uchun kerak?","o":["Turli ustunlarga turli ishlov berish uchun","Modelni saqlash uchun","Giperparametr qidirish uchun","Drift’ni o‘lchash uchun"],"a":0,"e":"Masalan, sonlarga scaler, kategoriyalarga OneHotEncoder."},
+   {"q":"OneHotEncoder(handle_unknown=\"ignore\") nimani ta’minlaydi?","o":["O‘qitishda bo‘lmagan kategoriya kelsa xato bermaydi","Bo‘sh qiymatlarni to‘ldiradi","Kategoriyalarni saralaydi","Faqat ikki kategoriyani qoldiradi"],"a":0,"e":"Noma’lum kategoriya uchun barcha ustunlar 0 bo‘ladi."},
+   {"q":"Serverga nimani saqlab ko‘chirish to‘g‘ri?","o":["Butun Pipeline’ni (tayyorlash qadamlari + model)","Faqat klassifikatorni","Faqat koeffitsiyentlarni matn faylda","Train ma’lumotlarini"],"a":0,"e":"Train/serving nomuvofiqligining oldini oladi."},
+   {"q":"pickle bilan bog‘liq asosiy xavfsizlik qoidasi qaysi?","o":["Ishonchsiz manbadan olingan faylni yuklamaslik","Faylni har doim siqish","Faqat Linux’da yuklash","Faylni JSON’ga aylantirish"],"a":0,"e":"Yuklashda ixtiyoriy kod bajarilishi mumkin."},
+   {"q":"Permutation importance qanday hisoblanadi?","o":["Belgi qiymatlarini aralashtirib, sifat qanchalik tushishini o‘lchab","Koeffitsiyent modulini olib","Belgini o‘chirib, qayta o‘qitib","Belgi dispersiyasini hisoblab"],"a":0,"e":"Model qayta o‘qitilmaydi — faqat bashorat qilinadi."},
+   {"q":"Lokal izoh nimaga javob beradi?","o":["Aynan shu obyekt uchun qaror nega shunday bo‘ldi","Umuman qaysi belgilar muhim","Model qancha tez ishlaydi","Qaysi giperparametr yaxshi"],"a":0,"e":"Global izoh — butun model uchun."},
+   {"q":"Batch deployment qaysi holatga mos?","o":["Har tunda barcha mijozlar uchun ertangi prognozni hisoblash","Onlayn arizaga darhol javob","Telefonda oflayn tarjima","Real vaqtdagi firibgarlik tekshiruvi"],"a":0,"e":"Paketli hisoblash jadval bo‘yicha ishlaydi."},
+   {"q":"PSI = 0.18 bo‘lsa, amaliy qoida bo‘yicha nima qilinadi?","o":["Kuzatish kuchaytiriladi","Hech narsa — barqaror","Darhol modelni o‘chirish","Test to‘plamini o‘zgartirish"],"a":0,"e":"0.1–0.25 oralig‘i — kuzatish kerak."},
+   {"q":"Concept drift nima?","o":["Belgilar va javob o‘rtasidagi bog‘liqlikning o‘zgarishi","Belgilar sonining oshishi","Model faylining buzilishi","Server tezligining tushishi"],"a":0,"e":"Data drift — kirish taqsimoti, concept drift — bog‘liqlikning o‘zi o‘zgaradi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>CRISP-DM bosqichlarini va ular orasidagi qaytishlarni tushuntiring.</summary><p>Biznesni tushunish, ma’lumotni tushunish, tayyorlash, modellashtirish, baholash, joriy etish. Masalan, baholashda natija yetarli bo‘lmasa, biznes maqsadi yoki ma’lumotga qaytiladi; ma’lumotni tayyorlash va modellashtirish orasida ko‘p marta aylanish odatiy.</p></details>
+    <details class="qa"><summary>Biznes masalasi ML masalasiga qanday aylantiriladi?</summary><p>Masala turi, maqsad o‘zgaruvchi, xatolar narxi, metrika, bazaviy yechim va cheklovlar (tezlik, izohlanuvchanlik, qonunchilik) aniqlanadi.</p></details>
+    <details class="qa"><summary>Pipeline’ning afzalliklari nimada?</summary><p>Qadamlar tartibi kafolatlanadi, CV va grid search’da leakage bo‘lmaydi, bitta obyektni saqlab serverda xuddi shunday ishlatish mumkin.</p></details>
+    <details class="qa"><summary>Modelni saqlashda nimalarga e’tibor beriladi?</summary><p>Butun pipeline saqlanadi; metama’lumot (versiya, sana, metrikalar, belgilar, kutubxona versiyasi); faqat ishonchli fayllar yuklanadi; kerak bo‘lsa ONNX formatiga o‘tkaziladi.</p></details>
+    <details class="qa"><summary>Global va lokal interpretatsiya farqi nimada? Usullarni ayting.</summary><p>Global — umuman qaysi belgilar muhim (koeffitsiyentlar, feature_importances_, permutation importance); lokal — aniq bitta qaror izohi (chiziqli hissalar, SHAP, LIME).</p></details>
+    <details class="qa"><summary>Permutation importance’ning feature_importances_ dan afzalligi nimada?</summary><p>Har qanday modelga mos, test ma’lumotida hisoblanishi mumkin va ko‘p qiymatli belgilarga nisbatan noxolis emas.</p></details>
+    <details class="qa"><summary>REST API orqali modelni joriy etish sxemasini tushuntiring.</summary><p>Server ishga tushganda pipeline yuklanadi; mijoz JSON yuboradi; sxema validatsiyasi; DataFrame’ga aylantirish; predict_proba; javob JSON’da qaytadi; xizmat odatda Docker’da ishlaydi.</p></details>
+    <details class="qa"><summary>Data drift va concept drift qanday farqlanadi va qanday aniqlanadi?</summary><p>Data drift — kirish taqsimoti o‘zgarishi (PSI, statistik testlar); concept drift — bog‘liqlik o‘zgarishi (real javoblar kelgach metrikalarning tushishi).</p></details>
+    <details class="qa"><summary>PSI qanday hisoblanadi va qanday talqin qilinadi?</summary><p>PSI = Σ (aᵢ − eᵢ) ln(aᵢ/eᵢ) oraliqlar bo‘yicha; &lt; 0.1 barqaror, 0.1–0.25 kuzatish, &gt; 0.25 jiddiy siljish.</p></details>
+    <details class="qa"><summary>Mas’uliyatli ML deganda nimalar tushuniladi?</summary><p>Adolat (guruhlar kesimida xatolarni tekshirish), shaxsiy ma’lumotlarni himoya qilish va qonunchilikka rioya, qarorlarni izohlash, model kartasi orqali cheklovlarni ochiq yozish.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Machine learning modellarini interpretatsiya qilish»</b> (4 soat). Variantingiz bo‘yicha pipeline quring, modelni joblib bilan saqlang va qayta yuklang, global (koeffitsiyentlar yoki feature_importances_ va permutation importance) hamda kamida 3 ta obyekt uchun lokal izoh tayyorlang. Natijani 1–2 sahifalik «model kartasi» ko‘rinishida topshiring: maqsad, ma’lumot, metrikalar, muhim belgilar, cheklovlar.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Ushbu ma’ruzadagi kredit ma’lumoti: LogisticRegression va RandomForest izohlarini solishtirish.",
+   "load_breast_cancer: RandomForest — feature_importances_ va permutation importance farqi.",
+   "load_diabetes: Ridge regressiya — koeffitsiyentlar va 3 bemor uchun lokal hissalar.",
+   "load_wine: GradientBoosting — permutation importance va eng muhim 2 belgining partial dependence grafigi (PartialDependenceDisplay).",
+   "load_iris: DecisionTree — daraxt qoidalarini export_text bilan matn ko‘rinishida izohlash.",
+   "O‘zingiz tuzgan «talaba o‘zlashtirishi» ma’lumoti: imtihondan o‘tish modelini izohlash va adolat tekshiruvi (guruh bo‘yicha).",
+   "load_digits: LogisticRegression koeffitsiyentlarini 8×8 «issiqlik xaritasi» sifatida ko‘rsatish (kompyuterda).",
+   "Kredit ma’lumoti: hudud belgisini olib tashlash modelga va adolatga qanday ta’sir qiladi?",
+   "load_breast_cancer: korrelyatsiyalangan belgilar (radius, perimeter, area) muhimlikni qanday «bo‘lishishini» ko‘rsatish.",
+   "O‘zingiz tuzgan kvartira narxi ma’lumoti (30 qator, shartli): RandomForestRegressor va lokal izohlar.",
+   "load_wine: modelni saqlash, metama’lumot JSON, boshqa skriptda yuklab bashorat qilish.",
+   "Kredit ma’lumoti: daromad taqsimotidagi drift’ni sun’iy yaratib (×1.3), PSI va model sifati o‘zgarishini o‘lchash."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Pipeline to‘g‘ri, model saqlanib qayta yuklangan, natijalar bir xil</td><td>2</td></tr>
+    <tr><td>Global izoh: kamida ikki usul va ularning taqqoslanishi</td><td>1</td></tr>
+    <tr><td>Lokal izoh: 3 ta obyekt uchun tushunarli tushuntirish</td><td>1</td></tr>
+    <tr><td>Model kartasi: cheklovlar va mas’uliyatli foydalanish bo‘limi bilan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>CRISP-DM</b>Loyiha — sikl: biznes savoli bilan boshlanadi, monitoring bilan davom etadi.</div>
+    <div><b>Masala qo‘yish</b>Xatolar narxi, metrika va bazaviy yechim — kod yozishdan oldin.</div>
+    <div><b>Pipeline</b>ColumnTransformer + model = xom arizadan bashoratgacha bitta obyekt.</div>
+    <div><b>Saqlash</b>joblib + metama’lumot; begona pickle — xavfli.</div>
+    <div><b>Interpretatsiya</b>Global (koeffitsiyent, permutation) va lokal (hissalar, SHAP, LIME).</div>
+    <div><b>Joriy etish</b>REST API, batch yoki ilova ichida; validatsiya va versiyalash bilan.</div>
+    <div><b>Monitoring</b>Data va concept drift; PSI; qayta o‘qitish — MLOps.</div>
+    <div><b>Mas’uliyat</b>Adolat, shaxsiy ma’lumotlar himoyasi, model kartasi.</div>
+  </div>
+  <div class="card" style="margin-top:18px;border:1px solid rgba(var(--accent-rgb),.45)">
+    <h3 style="margin-top:0">:ik-bayroq: Ma’ruzalar kursi yakunlandi</h3>
+    <p>Tabriklaymiz — siz «Mashinali o‘qitishga kirish» fanining barcha 15 ta ma’ruzasini o‘tdingiz! Keling, bosib o‘tgan yo‘lni bir qarashda ko‘ramiz:</p>
+    <div class="table-wrap"><table><thead><tr><th>Bosqich</th><th>Ma’ruzalar</th><th>Asosiy natija</th></tr></thead><tbody>
+      <tr><td>Asoslar va ma’lumot</td><td>1–4</td><td>SI, ML va DL farqi; dataset, belgi, yorliq; tozalash, normalizatsiya, feature engineering</td></tr>
+      <tr><td>O‘qituvchili o‘qitish</td><td>5–8</td><td>Chiziqli va logistik regressiya, gradient tushish, k-NN, SVM, qaror daraxti</td></tr>
+      <tr><td>Baholash va umumlashtirish</td><td>9–10</td><td>Confusion matrix, precision/recall/F1, ROC-AUC; overfitting va regulyarizatsiya</td></tr>
+      <tr><td>O‘qituvchisiz o‘qitish</td><td>11–12</td><td>K-Means, ierarxik klasterlash, DBSCAN; PCA</td></tr>
+      <tr><td>Kuchli modellar va amaliyot</td><td>13–15</td><td>Ansambllar, cross-validation va giperparametr qidiruvi, pipeline, izohlash, joriy etish</td></tr>
+    </tbody></table></div>
+    <p><b>Keyingi qadamlar:</b> 19–21-laboratoriya ishlarida GridSearchCV, Gradient Boosting va AdaBoost’ni taqqoslaysiz va <b>yakuniy loyiha</b>da real ma’lumot asosida to‘liq ML pipeline yaratasiz — bugungi ma’ruza aynan shu loyihaning xaritasi. Fandan keyin o‘rganishni davom ettirish uchun: chuqur o‘qitish (neyron tarmoqlar, PyTorch yoki TensorFlow), MLOps vositalari va Kaggle musobaqalari — o‘z bilimingizni real masalalarda sinashning eng yaxshi yo‘li.</p>
+    <p style="margin-bottom:0">Eng muhimi: mashinali o‘qitish — sehr emas, balki <b>ma’lumot, matematika va halol baholash</b>ning uyg‘unligi. Har bir modelga savol bering: «Bu natijaga ishonsa bo‘ladimi? Kimga qanday ta’sir qiladi?» Shu savollarni bergan muhandis yaxshi modelni ham, yaxshi mahsulotni ham yaratadi. Omad tilaymiz!</p>
+  </div>
+</section>

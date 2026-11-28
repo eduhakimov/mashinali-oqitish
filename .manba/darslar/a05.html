@@ -1,0 +1,551 @@
+<!--meta
+{
+  "lead": "Yosh — 20 dan 60 gacha, oylik maosh — 4 000 000 dan 23 000 000 so‘mgacha. Masofani hisoblaydigan model uchun 1 yil yosh farqi va 1 so‘m maosh farqi «bir xil» — natijada maosh hamma narsani bosib ketadi. Bugun belgilarni bir xil o‘lchovga keltirishni — <b>feature scaling</b>ni o‘rganasiz: <b>MinMaxScaler</b> va <b>StandardScaler</b> formulalarini qo‘lda hisoblaysiz, sklearn’da qo‘llaysiz va k-NN aniqligi 72% dan 96% ga qanday ko‘tarilishini o‘z ko‘zingiz bilan ko‘rasiz.",
+  "goals": [
+    "masshtablash qaysi algoritmlar uchun shart, qaysilari uchun shart emasligini tushuntira olasiz",
+    "Min-Max normallashtirish va z-score standartlash formulalarini qo‘lda qo‘llay olasiz",
+    "MinMaxScaler va StandardScaler bilan fit, transform, fit_transform va inverse_transform amallarini bajara olasiz",
+    "scaler’ni faqat train’da o‘qitib, testga qo‘llash orqali ma’lumot sizib chiqishining oldini ola olasiz",
+    "outlierlar bor ma’lumotda RobustScaler’ni tanlay olasiz",
+    "masshtablashning k-NN va logistik regressiya natijasiga ta’sirini tajribada isbotlay olasiz"
+  ],
+  "z": "Hamma belgiga teng ovoz",
+  "pyto": "Esda tuting: scaler ham «model». U train’dan <b>min/max</b> yoki <b>o‘rtacha/std</b> ni o‘rganadi. Shuning uchun: <code>fit</code> — faqat train’da, <code>transform</code> — hamma joyda."
+}
+-->
+<div class="hook"><b class="q">Nega 26 yoshli talaba uchun eng «o‘xshash» mijoz 55 yoshli nafaqaxo‘r chiqdi?</b><p>Bank k-NN modeli bilan kredit so‘ragan 26 yoshli yigitga eng o‘xshash 3 ta mijozni qidirdi. Natijada 55, 58 va 24 yoshli mijozlar topildi — chunki ularning maoshi deyarli bir xil edi. Yosh farqi 30 yil bo‘lsa-da, model uchun bu «30 birlik», maoshdagi 500 000 so‘m farq esa «500 000 birlik»! Masofa formulasi katta sonli belgiga «quloq soladi». Yechim oddiy: hamma belgilarni <b>bir xil masshtabga</b> keltirish.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Feature scaling","d":"Belgilarni taqqoslanadigan bir xil o‘lchov oralig‘iga keltirish: har bir belgi modelga taxminan teng «ovoz» bilan kirsin."},
+   {"t":"Normalizatsiya (Min-Max)","d":"x′ = (x − min) / (max − min). Natija [0, 1] oralig‘ida (train ma’lumoti uchun)."},
+   {"t":"Standartlash (z-score)","d":"z = (x − μ) / σ. Natija o‘rtachasi 0, standart og‘ishi 1 bo‘lgan belgi."},
+   {"t":"MinMaxScaler","d":"sklearn’dagi Min-Max normalizator. data_min_, data_max_ ni eslab qoladi; feature_range bilan oraliqni o‘zgartirish mumkin."},
+   {"t":"StandardScaler","d":"sklearn’dagi z-score standartlovchi. mean_ (μ) va scale_ (σ, populyatsiya std) ni eslab qoladi."},
+   {"t":"RobustScaler","d":"(x − median) / IQR. Outlierlarga chidamli: median va kvartillararo oraliqdan foydalanadi."},
+   {"t":"fit / transform","d":"fit — parametrlarni (min, max, μ, σ) hisoblash; transform — ularni qo‘llash. fit_transform — ikkalasi birdan (faqat train’da!)."},
+   {"t":"inverse_transform","d":"Masshtablangan qiymatni asl birliklarga qaytarish: bashoratni yana so‘m yoki yilda ko‘rsatish uchun."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">Feature scaling usullarini (Min-Max, z-score, Robust) o‘rganish, ularni qo‘lda va scikit-learn yordamida qo‘llash hamda masshtablashning masofaga asoslangan modellar sifatiga ta’sirini tajribada aniqlash.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter yoki smartfon, shu sahifadagi brauzer Python’i (numpy, pandas, scikit-learn; <code>load_wine</code> dataseti kutubxona ichida). Ixtiyoriy: Jupyter Notebook, matplotlib bilan taqsimotlarni chizish.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmani o‘qing va «Masshtab ko‘zoynagi» simulyatorida uch rejimni solishtiring.</li>
+    <li>Namunaviy topshiriqlarni bajaring: formulalar qo‘lda → sklearn → train/test → k-NN tajribasi.</li>
+    <li>Sinov ishlarida natijani oldindan ayting, keyin tekshiring.</li>
+    <li>7 ta mustaqil topshiriqni bajaring va <b>Tekshirish</b> orqali testdan o‘tkazing.</li>
+    <li>Boss level: to‘rt xil masshtablashni ikki model bilan solishtiruvchi jadval.</li>
+    <li>Hisobotni Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: F.I.Sh., guruh, laboratoriya ishi nomi va sanasi</li>
+    <li data-pts="1">Min-Max va z-score formulalari bo‘yicha qo‘lda hisoblangan kichik misol (3–5 son)</li>
+    <li data-pts="2">Mustaqil topshiriqlar: kod va testlar natijasi (ekran rasmi)</li>
+    <li data-pts="2">Boss level jadvali va xulosa: qaysi model masshtabga sezgir, qaysi biri yo‘q</li>
+    <li data-pts="1">Data leakage nima ekanini o‘z so‘zingiz bilan tushuntiring</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>3-ma’ruzada <b>normalization</b> tushunchasi bilan tanishgan edik, 5-ma’ruzada esa standartlash gradient descent’ni qanday tezlashtirishini animatorda ko‘rdik. Bugun shu bilimni tizimga solamiz.</p>
+  <div class="table-wrap"><div class="cap">5.1-jadval. Uch asosiy masshtablash usuli</div>
+  <table><thead><tr><th>Usul</th><th>Formula</th><th>Natija</th><th>Qachon</th></tr></thead><tbody>
+    <tr><td><b>Min-Max</b> (<code>MinMaxScaler</code>)</td><td><code>x′ = (x − min)/(max − min)</code></td><td>[0, 1] (train uchun)</td><td>Chegaralari aniq belgilar (piksel 0–255, foiz), neyron tarmoqlar, outlier kam</td></tr>
+    <tr><td><b>Z-score</b> (<code>StandardScaler</code>)</td><td><code>z = (x − μ)/σ</code></td><td>μ = 0, σ = 1</td><td>Eng universal tanlov: chiziqli/logistik regressiya, SVM, PCA, k-NN</td></tr>
+    <tr><td><b>Robust</b> (<code>RobustScaler</code>)</td><td><code>x′ = (x − median)/IQR</code></td><td>median = 0</td><td>Outlierlar ko‘p bo‘lganda (daromad, narx)</td></tr>
+  </tbody></table></div>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">:ik-ok: Masshtablash SHART</h4><p style="margin:0">k-NN, K-Means (masofa); SVM; PCA; gradient descent bilan o‘qitiladigan modellar (logistik regressiya, SGD, neyron tarmoqlar); regularization (Ridge, Lasso — jarima barcha w ga teng ta’sir qilishi uchun).</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--muted)">:ik-yoq: Masshtablash shart EMAS</h4><p style="margin:0">Decision Tree, Random Forest, Gradient Boosting — ular faqat «x &lt; c?» deb bo‘ladi, bo‘linish nuqtasi masshtabga qarab o‘zi siljiydi. Oddiy <code>LinearRegression</code> ning bashoratlari ham o‘zgarmaydi (faqat koeffitsientlar o‘zgaradi).</p></div>
+  </div>
+  <div class="callout warn"><span class="ct">:ik-ogoh: Oltin qoida: fit faqat train’da</span><p>Scaler <code>min</code>, <code>max</code>, <code>μ</code>, <code>σ</code> ni ma’lumotdan o‘rganadi. Agar uni butun datasetda <code>fit</code> qilsangiz, test to‘plamining statistikasi train’ga «sizib» kiradi (data leakage) va test natijasi haqiqatdan yaxshiroq ko‘rinadi. To‘g‘ri tartib: <code>train_test_split</code> → <code>scaler.fit(X_train)</code> → <code>transform(X_train)</code> va <code>transform(X_test)</code>. Test qiymatlari [0, 1] dan chiqib ketishi mumkin — bu normal.</p></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"StandardScaler’dan keyin har bir belgining o‘rtachasi 0, standart og‘ishi 1 bo‘ladi (train ma’lumotida).","a":true,"e":"z = (x − μ)/σ ta’rifining o‘zi shu."},
+   {"s":"Random Forest uchun masshtablash aniqlikni sezilarli oshiradi.","a":false,"e":"Daraxtlar bo‘linish chegarasi bilan ishlaydi — monoton o‘zgartirish natijani o‘zgartirmaydi."},
+   {"s":"MinMaxScaler’dan keyin test to‘plamida 1.2 qiymati paydo bo‘lishi xato belgisi.","a":false,"e":"Test qiymati train’ning maksimumidan katta bo‘lishi mumkin — bu normal holat."},
+   {"s":"Outlierlar ko‘p bo‘lsa, RobustScaler odatda MinMaxScaler’dan yaxshiroq.","a":true,"e":"Bitta katta outlier max ni «cho‘zib», qolgan barcha qiymatlarni 0 atrofiga siqib qo‘yadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Feature scaling amalda" data-sub="5.1-mavzu">
+  <h2>Feature scaling: StandardScaler va MinMaxScaler</h2>
+  <p class="lead-p">Oltita namunaviy topshiriq: simulyator → formulalar qo‘lda → sklearn → train/test va leakage → outlier va RobustScaler → k-NN tajribasi.</p>
+
+  <h3>Namunaviy topshiriq 1. «Masshtab ko‘zoynagi» simulyatori</h3>
+  <p>14 ta bank mijozi: x — yosh, y — oylik maosh (ming so‘m). Yashil — kreditni qaytargan, qizil — qaytarmagan. Oq yulduz — yangi mijoz (26 yosh, 9 000 ming so‘m). Simulyator unga <b>eng yaqin 3 ta</b> mijozni (k-NN, k = 3) chiziq bilan ko‘rsatadi, punktir chegara esa «3-qo‘shnigacha bo‘lgan masofa doirasi». Rejimlarni almashtiring: masshtabsiz rejimda «doira» qanday shaklda? Qo‘shnilar va bashorat qanday o‘zgaradi?</p>
+  <div class="card" id="a05-scale">
+    <style>
+      #a05-scale .a05-bt{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+      #a05-scale .a05-bt button.on{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--bg);border-color:transparent}
+      #a05-scale .a05-g{display:grid;grid-template-columns:1.5fr 1fr;gap:12px}
+      @media (max-width:720px){#a05-scale .a05-g{grid-template-columns:1fr}}
+      #a05-scale canvas{width:100%;display:block;background:var(--surface-2);border-radius:12px}
+      #a05-scale .a05-nb{font:500 .86rem var(--f-mono);background:var(--surface-2);border-radius:12px;padding:10px}
+      #a05-scale .a05-nb div{padding:3px 0}
+      #a05-scale .a05-bar{display:flex;height:22px;border-radius:8px;overflow:hidden;margin:6px 0 2px}
+      #a05-scale .a05-bar i{display:block;height:100%;transition:width .4s}
+      #a05-scale .a05-msg{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--surface-2);font-size:.93rem}
+    </style>
+    <h4 style="margin-top:0">:ik-koz: Masshtab ko‘zoynagi: k-NN qo‘shnilari</h4>
+    <div class="a05-bt">
+      <button class="btn sm on" data-m="raw" type="button">Masshtabsiz (xom)</button>
+      <button class="btn sm" data-m="mm" type="button">MinMaxScaler</button>
+      <button class="btn sm" data-m="st" type="button">StandardScaler</button>
+    </div>
+    <div class="a05-g">
+      <canvas width="520" height="380" aria-label="mijozlar va qo‘shnilar"></canvas>
+      <div>
+        <div class="a05-nb"></div>
+        <div style="margin-top:10px;font-size:.88rem">Masofaga hissa (3 qo‘shni bo‘yicha o‘rtacha):</div>
+        <div class="a05-bar"><i class="a05-by" style="background:var(--accent-2)"></i><i class="a05-bm" style="background:var(--accent)"></i></div>
+        <div style="display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted)"><span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--accent-2)"></i> yosh <b class="a05-py"></b></span><span>maosh <b class="a05-pm"></b> <i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--accent)"></i></span></div>
+      </div>
+    </div>
+    <div class="a05-msg"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a05-scale'); if(!w) return;
+    var D=[[24,8500,1],[28,9800,1],[31,7600,1],[55,9200,0],[58,8800,0],[49,9500,0],[22,14000,1],[35,15000,1],[45,21000,0],[52,18000,0],[40,4000,0],[27,5000,1],[60,12000,0],[33,23000,1]];
+    var Q=[26,9000], cv=w.querySelector('canvas'), cx=cv.getContext('2d'), mode='raw', anim=0, prevR=null;
+    function css(v,d){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim()||d; }
+    var n=D.length, mn=[1e9,1e9], mxv=[-1e9,-1e9], mu=[0,0], sd=[0,0];
+    D.forEach(function(d){ for(var j=0;j<2;j++){ mn[j]=Math.min(mn[j],d[j]); mxv[j]=Math.max(mxv[j],d[j]); mu[j]+=d[j]/n; } });
+    D.forEach(function(d){ for(var j=0;j<2;j++) sd[j]+=(d[j]-mu[j])*(d[j]-mu[j])/n; }); sd=sd.map(Math.sqrt);
+    function tr(p,m){ return m==='raw'?[p[0],p[1]]:m==='mm'?[(p[0]-mn[0])/(mxv[0]-mn[0]),(p[1]-mn[1])/(mxv[1]-mn[1])]:[(p[0]-mu[0])/sd[0],(p[1]-mu[1])/sd[1]]; }
+    function nb(m){ var q=tr(Q,m); return D.map(function(d,i){ var t=tr(d,m), a=(t[0]-q[0]), b=(t[1]-q[1]); return {i:i,d:Math.sqrt(a*a+b*b),ay:a*a,am:b*b}; }).sort(function(x,y){ return x.d-y.d; }).slice(0,3); }
+    var L=50,R=15,T=15,B=40, W=cv.width, H=cv.height;
+    function X(v){ return L+(v-18)/(64-18)*(W-L-R); } function Y(v){ return H-B-(v-2000)/(25000-2000)*(H-T-B); }
+    function radPx(r,m){ // r - metrik birlikda; piksel radiuslar
+      var ux = m==='raw'?1:m==='mm'?1/(mxv[0]-mn[0]):1/sd[0], uy = m==='raw'?1:m==='mm'?1/(mxv[1]-mn[1]):1/sd[1];
+      return [r/ux*(W-L-R)/(64-18), r/uy*(H-T-B)/(25000-2000)]; }
+    function draw(rr){
+      var acc=css('--accent','#E879F9'), ok=css('--ok','#34D399'), bad=css('--bad','#FB7185'), tx=css('--text-2','#BDB6E2'), mu2=css('--muted','#8580B0');
+      cx.clearRect(0,0,W,H); cx.font='12px Inter, sans-serif'; cx.fillStyle=tx; cx.strokeStyle=mu2; cx.lineWidth=1;
+      for(var a=20;a<=60;a+=10){ cx.globalAlpha=.25; cx.beginPath(); cx.moveTo(X(a),T); cx.lineTo(X(a),H-B); cx.stroke(); cx.globalAlpha=1; cx.fillText(a,X(a)-7,H-B+16); }
+      for(var m=4000;m<=24000;m+=4000){ cx.globalAlpha=.25; cx.beginPath(); cx.moveTo(L,Y(m)); cx.lineTo(W-R,Y(m)); cx.stroke(); cx.globalAlpha=1; cx.fillText(m/1000+'k',L-34,Y(m)+4); }
+      cx.fillText('yosh',W-R-30,H-6); cx.fillText('maosh, ming so‘m',L+4,T+12);
+      var N=nb(mode);
+      cx.save(); cx.beginPath(); cx.rect(L,T,W-L-R,H-T-B); cx.clip();
+      cx.strokeStyle=acc; cx.setLineDash([6,5]); cx.lineWidth=2; cx.fillStyle='rgba('+css('--accent-rgb','232,121,249')+',.08)';
+      cx.beginPath(); cx.ellipse(X(Q[0]),Y(Q[1]),Math.max(1,Math.min(5000,rr[0])),Math.max(1,Math.min(5000,rr[1])),0,0,7); cx.fill(); cx.stroke(); cx.setLineDash([]);
+      N.forEach(function(k){ var d=D[k.i]; cx.strokeStyle=acc; cx.lineWidth=2; cx.beginPath(); cx.moveTo(X(Q[0]),Y(Q[1])); cx.lineTo(X(d[0]),Y(d[1])); cx.stroke(); });
+      cx.restore();
+      D.forEach(function(d,i){ var isN=N.some(function(k){return k.i===i;}); cx.fillStyle=d[2]?ok:bad; cx.strokeStyle=isN?'#fff':'rgba(0,0,0,0)'; cx.lineWidth=3; cx.beginPath(); if(d[2]) cx.arc(X(d[0]),Y(d[1]),7,0,7); else cx.rect(X(d[0])-6,Y(d[1])-6,12,12); cx.fill(); if(isN) cx.stroke(); });
+      cx.fillStyle='#fff'; cx.strokeStyle=acc; cx.lineWidth=2; cx.beginPath(); for(var s5=0;s5<10;s5++){ var rr5=s5%2?5:12, an=-Math.PI/2+s5*Math.PI/5; cx.lineTo(X(Q[0])+rr5*Math.cos(an),Y(Q[1])+rr5*Math.sin(an)); } cx.closePath(); cx.fill(); cx.stroke();
+      return N;
+    }
+    function upd(){
+      var N=nb(mode), r=N[2].d, tgt=radPx(r,mode), start=prevR||tgt, t0=performance.now();
+      cancelAnimationFrame(anim);
+      (function f(now){ var k=Math.min(1,(now-t0)/600), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2, lr=[Math.exp(Math.log(start[0])+(Math.log(tgt[0])-Math.log(start[0]))*e), Math.exp(Math.log(start[1])+(Math.log(tgt[1])-Math.log(start[1]))*e)]; draw(lr); if(k<1) anim=requestAnimationFrame(f); else prevR=tgt; })(t0);
+      var box=w.querySelector('.a05-nb'), q=tr(Q,mode), unit=mode==='raw'?'':' (masshtablangan)';
+      box.innerHTML='<b>Yangi mijoz:</b> 26 yosh, 9000 ming so‘m → '+(mode==='raw'?'xom':'['+q[0].toFixed(2)+', '+q[1].toFixed(2)+']')+'<br><b>3 ta eng yaqin'+unit+':</b>'+N.map(function(k,j){ var d=D[k.i]; return '<div>'+(j+1)+'. '+d[0]+' yosh, '+d[1]+' → '+(d[2]?'<span style="color:var(--ok)">qaytargan</span>':'<span style="color:var(--bad)">qaytarmagan</span>')+', masofa '+(mode==='raw'?k.d.toFixed(0):k.d.toFixed(3))+'</div>'; }).join('');
+      var ay=0, am=0; N.forEach(function(k){ ay+=k.ay; am+=k.am; }); var py=ay/(ay+am)*100;
+      w.querySelector('.a05-by').style.width=py+'%'; w.querySelector('.a05-bm').style.width=(100-py)+'%'; w.querySelector('.a05-py').textContent=py.toFixed(1)+'%'; w.querySelector('.a05-pm').textContent=(100-py).toFixed(1)+'%';
+      var v=N.filter(function(k){ return D[k.i][2]; }).length, msg=w.querySelector('.a05-msg');
+      msg.innerHTML='Bashorat (3 qo‘shnidan ko‘pchilik ovozi): <b>'+(v>=2?'<span style="color:var(--ok)">kreditni qaytaradi</span>':'<span style="color:var(--bad)">qaytarmaydi</span>')+'</b> ('+v+' / 3). '+
+        (mode==='raw'?':ik-ogoh: Masofaning deyarli 100% i maoshdan kelyapti! «Doira» aslida yotiq yo‘l-yo‘l chiziq: model faqat maoshi o‘xshashlarni qidiradi, yoshni umuman ko‘rmaydi.':':ik-ok: Endi ikkala belgi ham masofaga hissa qo‘shadi va «doira» haqiqatan doiraga o‘xshaydi. Qo‘shnilar — yoshi ham, maoshi ham yaqin mijozlar.');
+    }
+    w.querySelector('.a05-bt').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; mode=b.dataset.m; w.querySelectorAll('.a05-bt button').forEach(function(x){ x.classList.toggle('on',x===b); }); upd(); });
+    upd();
+  })();
+  </script>
+
+  <h3>Namunaviy topshiriq 2. Formulalarni qo‘lda tekshiramiz</h3>
+  <p><b>Shart:</b> 5 ta talabaning stipendiyasi (ming so‘m): 600, 750, 900, 1050, 1500. Min-Max va z-score ni qo‘lda hisoblang.</p>
+  <ol class="steps">
+    <li><div class="st-title">Min-Max</div><p>min = 600, max = 1500, oraliq = 900. 750 → (750 − 600)/900 = 0.167; 1500 → 1.0; 600 → 0.0.</p></li>
+    <li><div class="st-title">O‘rtacha va standart og‘ish</div><p>μ = (600 + 750 + 900 + 1050 + 1500)/5 = 960. σ = √(Σ(x − μ)²/n) = √(95 400) ≈ 308.87. sklearn <b>populyatsiya</b> std’sini oladi (n ga bo‘ladi, n − 1 ga emas).</p></li>
+    <li><div class="st-title">Z-score</div><p>600 → (600 − 960)/308.87 = −1.166; 1500 → +1.748. Musbat — o‘rtachadan yuqori, manfiy — past; birligi — «nechta σ».</p></li>
+  </ol>
+  <div class="w-py" data-trace data-title="Namuna 2: Min-Max va z-score qo‘lda" data-desc="Qadamma-qadam rejimda mu va sigma qanday hisoblanayotganini kuzating.">
+  <script type="text/plain" class="kod">
+x = [600, 750, 900, 1050, 1500]
+n = len(x)
+mn, mx = min(x), max(x)
+minmax = [round((v - mn) / (mx - mn), 3) for v in x]
+mu = sum(x) / n
+sigma = (sum((v - mu) ** 2 for v in x) / n) ** 0.5
+z = [round((v - mu) / sigma, 3) for v in x]
+print("Min-Max:", minmax)
+print("mu =", mu, " sigma =", round(sigma, 2))
+print("z-score:", z)
+  </script></div>
+
+  <h3>Namunaviy topshiriq 3. sklearn: MinMaxScaler va StandardScaler</h3>
+  <p>Endi xuddi shu hisobni kutubxona bajaradi. Har ikki scaler’ning <b>o‘rgangan parametrlarini</b> ko‘ring: ular keyinchalik yangi ma’lumotga aynan shu qiymatlar bilan qo‘llanadi.</p>
+  <div class="w-py" data-title="Namuna 3: ikki scaler, uch belgi" data-desc="Har ustun alohida masshtablanadi. inverse_transform asl qiymatlarni aniq qaytaradi.">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.preprocessing import MinMaxScaler, StandardScaler
+
+# yosh, maosh (ming so'm), ish staji (yil)
+X = np.array([[24, 8500, 1], [31, 7600, 6], [55, 9200, 30], [22, 14000, 0], [45, 21000, 20]], dtype=float)
+
+mm = MinMaxScaler().fit(X)
+print("data_min_:", mm.data_min_, " data_max_:", mm.data_max_)
+print(np.round(mm.transform(X), 3))
+
+st = StandardScaler().fit(X)
+print("\nmean_: ", np.round(st.mean_, 2))
+print("scale_:", np.round(st.scale_, 2))
+Z = st.transform(X)
+print(np.round(Z, 3))
+print("Ustunlar o'rtachasi:", np.round(Z.mean(axis=0), 6), " std:", np.round(Z.std(axis=0), 6))
+print("\ninverse_transform (1-qator):", st.inverse_transform(Z[:1]))
+  </script></div>
+
+  <h3>Namunaviy topshiriq 4. Train/test va ma’lumot sizib chiqishi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Avval bo‘lish</div><p><code>train_test_split</code> — scaler’dan <b>oldin</b>.</p></li>
+    <li><div class="st-title">fit faqat train’da</div><p><code>sc = MinMaxScaler().fit(X_train)</code>. Test qiymatlari train oralig‘idan chiqsa — [0, 1] dan tashqari son chiqadi, bu to‘g‘ri.</p></li>
+    <li><div class="st-title">Pipeline — xavfsiz yo‘l</div><p><code>make_pipeline(StandardScaler(), model)</code>: <code>fit</code> chaqirilganda scaler faqat berilgan train ma’lumotida o‘qitiladi; cross-validation’da har fold uchun alohida.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 4: to‘g‘ri va noto‘g‘ri yo‘l" data-desc="Noto‘g‘ri yo‘lda test maksimumi (30 000) ham «ma’lum» bo‘lib qoldi — train qiymatlari boshqacha masshtablandi.">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.preprocessing import MinMaxScaler
+
+train = np.array([[4000], [7600], [9200], [14000], [21000]], dtype=float)
+test = np.array([[3000], [12000], [30000]], dtype=float)
+
+sc = MinMaxScaler().fit(train)                       # TO'G'RI: faqat train
+print("To'g'ri: train ->", np.round(sc.transform(train).ravel(), 3))
+print("         test  ->", np.round(sc.transform(test).ravel(), 3), "(0 dan kichik va 1 dan katta - normal)")
+
+hamma = np.vstack([train, test])
+yomon = MinMaxScaler().fit(hamma)                    # NOTO'G'RI: test ham fit'ga kirdi
+print("Noto'g'ri: train ->", np.round(yomon.transform(train).ravel(), 3))
+  </script></div>
+
+  <h3>Namunaviy topshiriq 5. Outlier va RobustScaler</h3>
+  <p>Bitta mijozning maoshi 250 mln so‘m (masalan, tadbirkor). Min-Max’da u max bo‘ladi va qolgan barcha mijozlar 0–0.05 oralig‘iga «siqilib» qoladi — ular orasidagi farq yo‘qoladi. <code>RobustScaler</code> median va IQR (75- va 25-persentillar farqi) dan foydalanadi, shuning uchun outlier ta’siri kam.</p>
+  <div class="w-py" data-title="Namuna 5: uch scaler va bitta outlier" data-desc="Oxirgi qiymat (250000) — outlier. Qaysi scaler’da oddiy mijozlar o‘rtasidagi farq saqlanib qoldi?">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.preprocessing import MinMaxScaler, StandardScaler, RobustScaler
+
+maosh = np.array([[4000], [5500], [7600], [9200], [12000], [250000]], dtype=float)
+for sc in [MinMaxScaler(), StandardScaler(), RobustScaler()]:
+    print(f"{type(sc).__name__:15}", np.round(sc.fit_transform(maosh).ravel(), 3))
+  </script></div>
+
+  <h3>Namunaviy topshiriq 6. Asosiy tajriba: k-NN va Decision Tree</h3>
+  <p><b>load_wine</b> — 178 ta vino, 13 ta kimyoviy belgi, 3 ta nav. Belgilar masshtabi juda har xil: masalan, «proline» 278–1680, «hue» esa 0.48–1.71. k-NN (10-laboratoriya) va daraxt (11-laboratoriya) modellarini masshtablashsiz va masshtablash bilan solishtiramiz.</p>
+  <div class="w-py" data-tez data-title="Namuna 6: masshtab qaysi modelga ta’sir qiladi?" data-desc="Bir necha soniya ketishi mumkin. k-NN aniqligi keskin oshadi, daraxtniki esa umuman o‘zgarmaydi — nima uchun?">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.preprocessing import StandardScaler, MinMaxScaler
+from sklearn.pipeline import make_pipeline
+
+X, y = load_wine(return_X_y=True)
+print("Belgilar oralig'i: min", X.min(axis=0)[[4, 10, 12]], " max", X.max(axis=0)[[4, 10, 12]])
+Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)
+
+for nom, sc in [("masshtabsiz", None), ("MinMax", MinMaxScaler()), ("Standard", StandardScaler())]:
+    knn = KNeighborsClassifier(5) if sc is None else make_pipeline(sc, KNeighborsClassifier(5))
+    tree = DecisionTreeClassifier(random_state=0) if sc is None else make_pipeline(sc, DecisionTreeClassifier(random_state=0))
+    a = knn.fit(Xtr, ytr).score(Xte, yte)
+    b = tree.fit(Xtr, ytr).score(Xte, yte)
+    print(f"{nom:12} k-NN: {a:.3f}   Decision Tree: {b:.3f}")
+  </script></div>
+
+  <div class="w-trials" data-title="Sinov ishlari: avval bashorat qiling"><script type="application/json">
+  [{"t":"Bir xil qiymatli ustun","task":"<pre class=\"code\">X = np.array([[5], [5], [5]])\nprint(MinMaxScaler().fit_transform(X).ravel())</pre>","predict":{"q":"Nima chiqadi? (max − min = 0)","o":["[0. 0. 0.]","ZeroDivisionError","[nan nan nan]","[1. 1. 1.]"],"a":0},"result":"<code>[0. 0. 0.]</code>","why":"sklearn nolga bo‘lishdan himoyalangan: oraliq 0 bo‘lsa, uni 1 deb oladi.","more":"StandardScaler ham σ = 0 bo‘lsa scale_ ni 1 qiladi. Bunday ustunni baribir tashlash kerak (4-ma’ruza: VarianceThreshold)."},
+   {"t":"Masshtab va LinearRegression","task":"<p><code>LinearRegression</code> ni avval xom X da, keyin StandardScaler’dan o‘tgan X da o‘qitdik.</p>","predict":{"q":"Test R² qanday o‘zgaradi?","o":["Aynan o‘zgarmaydi","Albatta oshadi","Albatta kamayadi","Model ishlamay qoladi"],"a":0},"result":"R² bir xil, faqat <code>coef_</code> o‘zgaradi","why":"Chiziqli o‘zgartirish koeffitsientlarga «singib» ketadi: w′ = w·σ. Bashoratlar aynan bir xil.","more":"Lekin Ridge/Lasso (regularization) va gradient descent uchun masshtab natijaga ta’sir qiladi!"},
+   {"t":"feature_range","task":"<pre class=\"code\">sc = MinMaxScaler(feature_range=(-1, 1))\nprint(sc.fit_transform([[0], [5], [10]]).ravel())</pre>","predict":{"q":"Natija?","o":["[-1.  0.  1.]","[0.  0.5 1. ]","[-1. -0.5 0. ]","[0. 5. 10.]"],"a":0},"result":"<code>[-1.  0.  1.]</code>","why":"Avval [0, 1] ga, keyin [a, b] ga chiziqli cho‘ziladi: x′ = a + (x − min)(b − a)/(max − min).","more":"[-1, 1] oralig‘i ba’zi neyron tarmoq aktivatsiyalari (tanh) uchun qulay."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">7 ta topshiriq: 1–4 — kutubxonasiz Python (formulalar), 5–7 — scikit-learn. Sonlar bir qatorda bo‘sh joy bilan kiritiladi, <code>input()</code> taklif matnisiz. Standart og‘ish — <b>populyatsiya</b> std’si (n ga bo‘lish), sklearn kabi.</p>
+
+  <div class="w-py" data-title="1. Min-Max normalizatsiya" data-desc="Bir qatorda sonlar. Har birini Min-Max bilan [0, 1] ga o‘tkazib, bitta qatorda bo‘sh joy bilan chiqaring (round(..., 3)). Hamma son bir xil bo‘lsa — hammasi 0.0 (sklearn kabi)." data-stdin="600 750 900 1050 1500">
+  <script type="text/plain" class="kod">
+x = list(map(float, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"600 750 900 1050 1500","out":"0.0 0.167 0.333 0.5 1.0"},{"in":"-5 0 5","out":"0.0 0.5 1.0","nom":"manfiy sonlar"},{"in":"7 7 7","out":"0.0 0.0 0.0","nom":"o‘zgarmas ustun"},{"in":"18 22 35 60","out":"0.0 0.095 0.405 1.0"}]</script>
+  <script type="text/plain" class="yechim">
+x = list(map(float, input().split()))
+mn, mx = min(x), max(x)
+oraliq = mx - mn if mx != mn else 1
+print(" ".join(str(round((v - mn) / oraliq, 3)) for v in x))
+  </script></div>
+
+  <div class="w-py" data-title="2. Z-score standartlash" data-desc="Bir qatorda sonlar. 1-qatorda «mu = …, sigma = …» (round 3), 2-qatorda z-score qiymatlari (round 3) bo‘sh joy bilan." data-stdin="600 750 900 1050 1500">
+  <script type="text/plain" class="kod">
+x = list(map(float, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"600 750 900 1050 1500","out":"mu = 960.0, sigma = 308.869\n-1.166 -0.68 -0.194 0.291 1.748"},{"in":"2 4 4 4 5 5 7 9","out":"mu = 5.0, sigma = 2.0\n-1.5 -0.5 -0.5 -0.5 0.0 0.0 1.0 2.0","nom":"klassik misol: σ = 2"},{"in":"10 20","out":"mu = 15.0, sigma = 5.0\n-1.0 1.0"}]</script>
+  <script type="text/plain" class="yechim">
+x = list(map(float, input().split()))
+n = len(x)
+mu = sum(x) / n
+sigma = (sum((v - mu) ** 2 for v in x) / n) ** 0.5
+print(f"mu = {round(mu, 3)}, sigma = {round(sigma, 3)}")
+print(" ".join(str(round((v - mu) / sigma, 3)) for v in x))
+  </script></div>
+
+  <div class="w-py" data-title="3. Train’da fit, test’da transform" data-desc="1-qatorda train qiymatlari, 2-qatorda test qiymatlari. Min-Max parametrlarini FAQAT train’dan oling va test qiymatlarini masshtablang (round 3, bo‘sh joy bilan). 2-qatorda «Oraliqdan tashqari: k» — natijasi 0 dan kichik yoki 1 dan katta bo‘lgan test qiymatlari soni." data-stdin="4000 7600 9200 14000 21000\n3000 12000 30000">
+  <script type="text/plain" class="kod">
+train = list(map(float, input().split()))
+test = list(map(float, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4000 7600 9200 14000 21000\n3000 12000 30000","out":"-0.059 0.471 1.529\nOraliqdan tashqari: 2"},{"in":"0 10\n5 10 0","out":"0.5 1.0 0.0\nOraliqdan tashqari: 0","nom":"chegaralar ichida"},{"in":"20 40 60\n10 70","out":"-0.25 1.25\nOraliqdan tashqari: 2"}]</script>
+  <script type="text/plain" class="yechim">
+train = list(map(float, input().split()))
+test = list(map(float, input().split()))
+mn, mx = min(train), max(train)
+z = [(v - mn) / (mx - mn) for v in test]
+print(" ".join(str(round(v, 3)) for v in z))
+print("Oraliqdan tashqari:", sum(1 for v in z if v < 0 or v > 1))
+  </script></div>
+
+  <div class="w-py" data-title="4. inverse_transform qo‘lda" data-desc="1-qatorda «mu sigma» (StandardScaler parametrlari), 2-qatorda modelning masshtablangan bashoratlari (z). Ularni asl birliklarga qaytaring: x = z·sigma + mu. round(..., 1), bo‘sh joy bilan." data-stdin="70.0 21.7\n0 1 -1.5 2.2">
+  <script type="text/plain" class="kod">
+mu, sigma = map(float, input().split())
+z = list(map(float, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"70.0 21.7\n0 1 -1.5 2.2","out":"70.0 91.7 37.5 117.7"},{"in":"960 308.869\n-1.166 1.748","out":"599.9 1499.9"},{"in":"0 1\n0.5 -0.5","out":"0.5 -0.5","nom":"allaqachon standart"}]</script>
+  <script type="text/plain" class="yechim">
+mu, sigma = map(float, input().split())
+z = list(map(float, input().split()))
+print(" ".join(str(round(v * sigma + mu, 1)) for v in z))
+  </script></div>
+
+  <div class="w-py" data-tez data-title="5. StandardScaler parametrlari" data-desc="Berilgan X uchun StandardScaler’ni o‘qiting. Uch qatorda chiqaring: «mean: …» va «scale: …» (har biri np.round(..., 2) dan keyin ro‘yxat ko‘rinishida: .tolist()) hamda yangi mijoz [30, 10000] ning masshtablangan qiymatlari (round 3, ro‘yxat).">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.preprocessing import StandardScaler
+
+X = np.array([[24, 8500], [31, 7600], [55, 9200], [22, 14000], [45, 21000]], dtype=float)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"mean: [35.4, 12060.0]\nscale: [12.69, 4988.63]\n[-0.426, -0.413]"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.preprocessing import StandardScaler
+
+X = np.array([[24, 8500], [31, 7600], [55, 9200], [22, 14000], [45, 21000]], dtype=float)
+sc = StandardScaler().fit(X)
+print("mean:", np.round(sc.mean_, 2).tolist())
+print("scale:", np.round(sc.scale_, 2).tolist())
+print(np.round(sc.transform([[30, 10000]])[0], 3).tolist())
+  </script></div>
+
+  <div class="w-py" data-tez data-title="6. MinMaxScaler: train va test" data-desc="X_train da MinMaxScaler’ni o‘qiting, X_test ni transform qiling. Har bir test qatorini alohida qatorda ro‘yxat ko‘rinishida chiqaring (np.round(..., 3).tolist()).">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.preprocessing import MinMaxScaler
+
+X_train = np.array([[20, 3000], [35, 9000], [50, 15000], [60, 7000]], dtype=float)
+X_test = np.array([[30, 6000], [65, 18000]], dtype=float)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"[0.25, 0.25]\n[1.125, 1.25]"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.preprocessing import MinMaxScaler
+
+X_train = np.array([[20, 3000], [35, 9000], [50, 15000], [60, 7000]], dtype=float)
+X_test = np.array([[30, 6000], [65, 18000]], dtype=float)
+sc = MinMaxScaler().fit(X_train)
+for q in sc.transform(X_test):
+    print(np.round(q, 3).tolist())
+  </script></div>
+
+  <div class="w-py" data-tez data-title="7. k-NN: masshtab bilan va masshtabsiz" data-desc="load_wine ni train_test_split(test_size=0.3, random_state=42, stratify=y) bilan bo‘ling. KNeighborsClassifier(n_neighbors=5) ni masshtabsiz va make_pipeline(MinMaxScaler(), …) bilan o‘qiting. Ikki qatorda: «Masshtabsiz: …» va «MinMax: …» (test accuracy, round 3).">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.preprocessing import MinMaxScaler
+from sklearn.pipeline import make_pipeline
+
+X, y = load_wine(return_X_y=True)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"Masshtabsiz: 0.722\nMinMax: 0.963"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.preprocessing import MinMaxScaler
+from sklearn.pipeline import make_pipeline
+
+X, y = load_wine(return_X_y=True)
+Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)
+a = KNeighborsClassifier(n_neighbors=5).fit(Xtr, ytr).score(Xte, yte)
+b = make_pipeline(MinMaxScaler(), KNeighborsClassifier(n_neighbors=5)).fit(Xtr, ytr).score(Xte, yte)
+print("Masshtabsiz:", round(a, 3))
+print("MinMax:", round(b, 3))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>fit_transform(X_test)</code></td><td>Test o‘z min/max i bilan masshtablanadi — train bilan mos emas</td><td><code>transform(X_test)</code></td></tr>
+    <tr><td>Scaler’ni bo‘lishdan oldin butun datasetda fit qilish</td><td>Data leakage, sun’iy yuqori natija</td><td>Avval split yoki Pipeline</td></tr>
+    <tr><td>Target (y) ni ham masshtablab, natijani qaytarmaslik</td><td>Bashorat «0.37» — so‘mmi, dollarmi?</td><td><code>inverse_transform</code> yoki y ni masshtablamaslik</td></tr>
+    <tr><td>1D massivni scaler’ga berish</td><td>ValueError: Expected 2D array</td><td><code>x.reshape(-1, 1)</code></td></tr>
+    <tr><td>One-hot ustunlarni ham StandardScaler’dan o‘tkazish</td><td>0/1 ma’nosi yo‘qoladi (odatda zararsiz, lekin tushunish qiyin)</td><td>ColumnTransformer: faqat sonli ustunlarni masshtablash</td></tr>
+    <tr><td>Outlier ko‘p ma’lumotda MinMaxScaler</td><td>Oddiy qiymatlar 0 atrofiga siqiladi</td><td>RobustScaler yoki avval outlierni qayta ishlash (3-laboratoriya)</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-tez data-title="Bug hunt: masshtablash tartibi" data-desc="Dastur train’da StandardScaler’ni o‘qitib, train va test’ni masshtablashi va test ustunlarining o‘rtachasini «Test o‘rtachasi: [..]» (round 3, ro‘yxat) ko‘rinishida, keyin train ustunlarining o‘rtachasini «Train o‘rtachasi: [0.0, 0.0]» deb chiqarishi kerak. 2 ta xato bor.">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.preprocessing import StandardScaler
+
+X_train = np.array([[20, 3000], [35, 9000], [50, 15000], [60, 7000]], dtype=float)
+X_test = np.array([[30, 6000], [65, 18000]], dtype=float)
+sc = StandardScaler()
+Ztr = sc.fit_transform(X_train)
+Zte = sc.fit_transform(X_test)
+print("Test o'rtachasi:", np.round(Zte.mean(axis=1), 3).tolist())
+print("Train o'rtachasi:", (np.round(Ztr.mean(axis=0), 3) + 0.0).tolist())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"Test o'rtachasi: [0.412, 0.808]\nTrain o'rtachasi: [0.0, 0.0]","nom":"to‘g‘ri masshtablash"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.preprocessing import StandardScaler
+
+X_train = np.array([[20, 3000], [35, 9000], [50, 15000], [60, 7000]], dtype=float)
+X_test = np.array([[30, 6000], [65, 18000]], dtype=float)
+sc = StandardScaler()
+Ztr = sc.fit_transform(X_train)
+Zte = sc.transform(X_test)
+print("Test o'rtachasi:", np.round(Zte.mean(axis=0), 3).tolist())
+print("Train o'rtachasi:", (np.round(Ztr.mean(axis=0), 3) + 0.0).tolist())
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: masshtablash turnir jadvali</h3>
+    <p>load_wine datasetida to‘rtta variantni — <b>masshtabsiz</b>, <b>MinMax</b>, <b>Standard</b>, <b>Robust</b> — ikki model bilan solishtiring: <code>KNeighborsClassifier(n_neighbors=5)</code> va <code>DecisionTreeClassifier(random_state=0)</code>. Baholash: <code>cross_val_score(model, X, y, cv=5).mean()</code> (masshtab Pipeline ichida!). Har variant uchun bitta qator: <code>nom: knn=… tree=…</code> (round 3), nomlar: <code>yoq</code>, <code>minmax</code>, <code>standard</code>, <code>robust</code>. Oxirgi qatorda k-NN uchun eng yaxshi variant: <code>G‘olib: …</code> <span class="xp">+50 XP</span></p>
+    <div class="w-py" data-tez data-title="Masshtablash turniri" data-rows="18">
+    <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_wine
+from sklearn.model_selection import cross_val_score
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.preprocessing import MinMaxScaler, StandardScaler, RobustScaler
+from sklearn.pipeline import make_pipeline
+
+X, y = load_wine(return_X_y=True)
+variantlar = [("yoq", None), ("minmax", MinMaxScaler()), ("standard", StandardScaler()), ("robust", RobustScaler())]
+# har variant uchun ikki model, cross_val_score(cv=5)
+    </script>
+    <script type="application/json" class="testlar">[{"in":"","out":"yoq: knn=0.691 tree=0.888\nminmax: knn=0.95 tree=0.888\nstandard: knn=0.949 tree=0.888\nrobust: knn=0.938 tree=0.888\nG‘olib: minmax","nom":"turnir jadvali"}]</script>
+    <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import load_wine
+from sklearn.model_selection import cross_val_score
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.preprocessing import MinMaxScaler, StandardScaler, RobustScaler
+from sklearn.pipeline import make_pipeline
+
+X, y = load_wine(return_X_y=True)
+variantlar = [("yoq", None), ("minmax", MinMaxScaler()), ("standard", StandardScaler()), ("robust", RobustScaler())]
+eng, eng_nom = -1, ""
+for nom, sc in variantlar:
+    knn = KNeighborsClassifier(n_neighbors=5)
+    tree = DecisionTreeClassifier(random_state=0)
+    if sc is not None:
+        knn = make_pipeline(sc, knn)
+        tree = make_pipeline(sc, tree)
+    a = cross_val_score(knn, X, y, cv=5).mean()
+    b = cross_val_score(tree, X, y, cv=5).mean()
+    print(f"{nom}: knn={round(a, 3)} tree={round(b, 3)}")
+    if a > eng:
+        eng, eng_nom = a, nom
+print("G‘olib:", eng_nom)
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Qiymatlar 10, 20, 30. Min-Max bo‘yicha 20 nechaga aylanadi?","o":["0.5","0.2","1.0","0.67"],"a":0,"e":"(20 − 10)/(30 − 10) = 0.5."},
+   {"q":"μ = 50, σ = 10. x = 70 ning z-score i?","o":["2","0.7","20","−2"],"a":0,"e":"(70 − 50)/10 = 2 — o‘rtachadan 2 σ yuqori."},
+   {"q":"Qaysi model masshtablashga eng ko‘p sezgir?","o":["k-NN","Decision Tree","Random Forest","Gradient Boosting"],"a":0,"e":"k-NN to‘g‘ridan-to‘g‘ri masofaga tayanadi."},
+   {"q":"Test to‘plamini to‘g‘ri masshtablash yo‘li?","o":["scaler.transform(X_test) (scaler train’da fit qilingan)","scaler.fit_transform(X_test)","Test’ni masshtablamaslik","Train va test’ni birlashtirib fit qilish"],"a":0,"e":"Parametrlar faqat train’dan olinadi."},
+   {"q":"Maoshlar orasida bitta juda katta outlier bor. Qaysi scaler mos?","o":["RobustScaler","MinMaxScaler","Hech qaysi","feature_range=(0, 100) bilan MinMaxScaler"],"a":0,"e":"Median va IQR outlierga chidamli."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Feature scaling nima va nima uchun kerak?</summary><p>Belgilarni bir xil o‘lchov oralig‘iga keltirish. Masofaga va gradientga asoslangan modellarda katta sonli belgi boshqalarini «bosib» ketmasligi uchun.</p></details>
+    <details class="qa"><summary>Min-Max normalizatsiya formulasini yozing. Natija qaysi oraliqda?</summary><p><code>x′ = (x − min)/(max − min)</code>; train uchun [0, 1]; test qiymatlari bu oraliqdan chiqishi mumkin.</p></details>
+    <details class="qa"><summary>Z-score standartlash formulasi va natijaning xossalari?</summary><p><code>z = (x − μ)/σ</code>; o‘rtacha 0, standart og‘ish 1; birligi — «necha σ».</p></details>
+    <details class="qa"><summary>Normalization va standardization qachon qo‘llanadi?</summary><p>Min-Max — chegaralari aniq belgilar va neyron tarmoqlar; standartlash — umumiy holat (regressiyalar, SVM, PCA); outlier ko‘p bo‘lsa — RobustScaler.</p></details>
+    <details class="qa"><summary>Qaysi algoritmlar masshtablashni talab qilmaydi va nima uchun?</summary><p>Daraxt modellari (Decision Tree, Random Forest, Boosting) — ular faqat chegara bo‘yicha bo‘ladi, monoton o‘zgartirish bo‘linishlarni o‘zgartirmaydi.</p></details>
+    <details class="qa"><summary>fit, transform va fit_transform farqi?</summary><p>fit — parametrlarni o‘rganish; transform — qo‘llash; fit_transform — ikkalasi (faqat train’da ishlatiladi).</p></details>
+    <details class="qa"><summary>Masshtablashda data leakage qanday yuz beradi?</summary><p>Scaler test ma’lumotini ham ko‘rib fit qilinsa: test statistikasi train’ga ta’sir qiladi va baholash sun’iy yaxshilanadi.</p></details>
+    <details class="qa"><summary>inverse_transform qachon kerak?</summary><p>Masshtablangan qiymat yoki bashoratni foydalanuvchiga asl birliklarda (so‘m, yil, m²) ko‘rsatish uchun.</p></details>
+    <details class="qa"><summary>Nima uchun outlier MinMaxScaler’ni «buzadi»?</summary><p>Outlier max (yoki min) bo‘lib qoladi va qolgan barcha qiymatlar juda tor oraliqqa siqiladi — ular orasidagi farq deyarli yo‘qoladi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Normalization va standardization usullarini taqqoslash»</b> (4 soat). Variantingizdagi dataset (sklearn ichidagi yoki o‘zingiz tuzgan 30+ qatorli jadval) bo‘yicha: (1) har belgining min, max, o‘rtacha, std va outlierlar borligini jadvalda ko‘rsating; (2) MinMax, Standard va Robust masshtablashni qo‘llang; (3) kamida ikki model (biri masofaga asoslangan, biri daraxt) bilan cross-validation natijalarini solishtiring; (4) qaysi usul nima uchun yaxshi chiqqanini tushuntiring.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["sklearn load_breast_cancer: k-NN va logistik regressiya; 30 ta belgi orasidagi masshtab farqini tahlil qiling.",
+   "sklearn load_diabetes: Ridge regressiya va Decision Tree regressor; R² bo‘yicha solishtiring.",
+   "sklearn load_iris: k-NN (k = 1, 5, 15) — masshtabning ta’siri k ga bog‘liqmi?",
+   "sklearn load_wine: SVM (SVC) va Random Forest; StandardScaler va RobustScaler’ni solishtiring.",
+   "sklearn load_digits: piksel qiymatlari 0–16; MinMaxScaler kerakmi? k-NN bilan isbotlang.",
+   "O‘zingiz tuzgan: bank mijozlari (yosh, maosh, kredit summasi) — k-NN bilan kredit qaytarilishi.",
+   "O‘zingiz tuzgan: kvartiralar (maydon, qavat, metroga masofa m da) — k-NN regressor bilan narx.",
+   "O‘zingiz tuzgan: talabalar (davomat %, GPA, kutubxona soatlari) — k-NN bilan stipendiya oladimi.",
+   "O‘zingiz tuzgan: avtomobillar (yil, probeg km, dvigatel hajmi) — outlierli probeg bilan RobustScaler tajribasi.",
+   "make_classification(n_samples=300, random_state=0) natijasining bir ustunini 1000 ga ko‘paytirib, masshtab ta’sirini o‘rganing.",
+   "O‘zingiz tuzgan: smartfonlar (narx so‘mda, RAM GB, kamera MP) — K-Means klasterlari masshtabsiz va masshtab bilan.",
+   "sklearn load_breast_cancer: SGDClassifier yaqinlashish tezligini (n_iter_) masshtab bilan va masshtabsiz solishtiring."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Belgilar statistikasi jadvali va outlier tahlili</td><td>1</td></tr>
+    <tr><td>Uch masshtablash usuli to‘g‘ri qo‘llangan (fit faqat train’da / Pipeline)</td><td>2</td></tr>
+    <tr><td>Ikki model bilan cross-validation natijalari solishtirilgan</td><td>1</td></tr>
+    <tr><td>Asoslangan xulosa</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Nega masshtab</b>Masofa va gradient katta sonli belgiga «quloq soladi» — hamma belgiga teng ovoz kerak.</div>
+    <div><b>Min-Max</b>(x − min)/(max − min) → [0, 1]; outlierga sezgir.</div>
+    <div><b>Z-score</b>(x − μ)/σ → μ = 0, σ = 1; eng universal tanlov.</div>
+    <div><b>Robust</b>(x − median)/IQR — outlierlar ko‘p bo‘lganda.</div>
+    <div><b>Kimga kerak</b>k-NN, K-Means, SVM, PCA, GD-modellar, regularization; daraxtlarga — yo‘q.</div>
+    <div><b>fit faqat train’da</b>transform hamma joyda; test [0, 1] dan chiqishi normal.</div>
+    <div><b>Pipeline</b>make_pipeline(scaler, model) — leakage’siz va cross-validation bilan xavfsiz.</div>
+    <div><b>Raqamlarda</b>wine (test): k-NN 0.722 → 0.963; daraxt natijasi umuman o‘zgarmaydi.</div>
+  </div>
+</section>

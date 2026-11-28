@@ -1,0 +1,655 @@
+<!--meta
+{
+  "lead": "«Akinator» o‘yinini eslang: u bir nechta «ha/yo‘q» savoli bilan siz o‘ylagan qahramonni topadi. <b>Qaror daraxti (Decision Tree)</b> aynan shunday ishlaydi — eng foydali savolni birinchi beradi. Bitta daraxt adashishi mumkin, lekin yuzlab turli daraxtlarning «ovozi» ancha ishonchli. Bu — <b>Random Forest</b> va umuman <b>ensemble learning</b> g‘oyasi. Bugun daraxtni o‘z qo‘lingiz bilan bo‘lasiz, Gini indeksini hisoblaysiz va «o‘rmon» nima uchun yakka daraxtdan kuchli ekanini isbotlaysiz.",
+  "goals": [
+    "qaror daraxtining tuzilishini (ildiz, ichki tugun, shox, barg, chuqurlik) chizib tushuntira olasiz",
+    "Gini indeksi va entropiyani hisoblab, eng yaxshi bo‘linishni (split) tanlay olasiz",
+    "daraxtning overfitting ga moyilligini va uni cheklovchi parametrlarni (max_depth, min_samples_leaf, ccp_alpha) izohlay olasiz",
+    "ensemble learning g‘oyasini — «olomon donoligi»ni ehtimollar orqali asoslay olasiz",
+    "bagging, bootstrap tanlanma va Random Forest ning ikki tasodifiylik manbasini tushuntira olasiz",
+    "scikit-learn’da DecisionTreeClassifier va RandomForestClassifier ni o‘qitib, belgilar muhimligini tahlil qila olasiz"
+  ],
+  "z": "Savol ber, keyin o‘rmondan so‘ra",
+  "pyto": "Daraxtning har bir tuguni bitta oddiy savol: «yosh ≤ 25 mi?». Algoritm barcha mumkin bo‘lgan savollarni sinab ko‘radi va guruhlarni eng «toza» qiladiganini tanlaydi. «Toza» degani — bitta guruhda asosan bitta sinf qoladi. Pastdagi Gini quruvchida buni qo‘l bilan qilib ko‘ring!"
+}
+-->
+<div class="hook"><b class="q">Nega bank bitta mutaxassis emas, kredit qo‘mitasi orqali qaror qabul qiladi?</b><p>Bitta xodim charchagan, kayfiyati yomon yoki biror omilni e’tiborsiz qoldirgan bo‘lishi mumkin. Turli tajribali besh kishi <b>mustaqil</b> fikr bildirib, ko‘pchilik ovozi bilan qaror qilsa — xato ehtimoli keskin kamayadi. Mashinali o‘qitishda ham shunday: bitta <b>qaror daraxti</b> oson tushuniladi, lekin «injiq». Yuzlab daraxtdan iborat <b>o‘rmon</b> esa barqaror va aniq. Bugun ikkalasini ham ichidan ko‘ramiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Qaror daraxti (Decision Tree)","d":"Ma’lumotni «belgi ≤ chegara?» ko‘rinishidagi savollar bilan ketma-ket bo‘luvchi model. Klassifikatsiya va regressiyada ishlaydi."},
+   {"t":"Ildiz (root)","d":"Daraxtning eng yuqori tuguni — butun o‘quv to‘plami shu yerdan boshlanadi va birinchi (eng foydali) savol beriladi."},
+   {"t":"Barg (leaf)","d":"Savol berilmaydigan so‘nggi tugun. Unda bashorat turadi: ko‘pchilik sinf yoki (regressiyada) o‘rtacha qiymat."},
+   {"t":"Chuqurlik (depth)","d":"Ildizdan eng uzoq barggacha bo‘lgan savollar soni. sklearn: max_depth."},
+   {"t":"Gini indeksi (Gini impurity)","d":"G = 1 − Σ pᵢ². Tugundan tasodifan olingan ikki obyekt turli sinfda bo‘lish ehtimoli. Toza tugunda 0."},
+   {"t":"Entropiya (entropy)","d":"H = −Σ pᵢ·log₂pᵢ — tugundagi «noaniqlik» o‘lchovi. Ikki sinf teng bo‘lsa 1 bit, toza tugunda 0."},
+   {"t":"Axborot ortishi (Information Gain)","d":"Bo‘linishdan oldingi va keyingi (vaznli) aralashganlik farqi. Eng katta IG bergan savol tanlanadi."},
+   {"t":"Ensemble learning","d":"Bir nechta modelning bashoratlarini birlashtirib, yakka modeldan aniqroq natija olish usullari: bagging, boosting, stacking."},
+   {"t":"Bagging (Bootstrap AGGregatING)","d":"Har bir model o‘quv to‘plamidan qaytarib tanlangan (bootstrap) tasodifiy nusxada o‘qitiladi, keyin ovoz berish/o‘rtachalash."},
+   {"t":"Random Forest","d":"Ko‘plab qaror daraxtidan iborat bagging ansambli; har bir tugunda belgilarning ham tasodifiy qismi ko‘riladi (max_features)."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Daraxt va ensemble" data-sub="8.1-mavzu">
+  <h2>Daraxt modellarining tuzilishi va ensemble learning asoslari</h2>
+  <p class="lead-p">7-ma’ruzadagi k-NN masofaga, SVM esa geometrik chegaraga tayangan edi. Qaror daraxti uchinchi yo‘lni tanlaydi: u ma’lumotni <b>oddiy savollar</b> bilan to‘rtburchak bo‘laklarga ajratadi. Bu — inson fikrlashiga eng yaqin model.</p>
+
+  <h3>1. Daraxtning tuzilishi</h3>
+  <p>Mobil aloqa operatori qaysi abonentlar boshqa operatorga o‘tib ketishini (inglizcha <i>churn</i>) oldindan bilmoqchi. Sodda daraxt quyidagicha ko‘rinishi mumkin:</p>
+  <figure class="fig">
+    <svg viewBox="0 0 660 300" role="img" aria-label="Qaror daraxti tuzilishi">
+      <g font-family="Inter, sans-serif" font-size="13">
+        <line x1="330" y1="62" x2="170" y2="135" stroke="#8580B0" stroke-width="2"/>
+        <line x1="330" y1="62" x2="490" y2="135" stroke="#8580B0" stroke-width="2"/>
+        <line x1="170" y1="172" x2="85" y2="235" stroke="#8580B0" stroke-width="2"/>
+        <line x1="170" y1="172" x2="255" y2="235" stroke="#8580B0" stroke-width="2"/>
+        <line x1="490" y1="172" x2="405" y2="235" stroke="#8580B0" stroke-width="2"/>
+        <line x1="490" y1="172" x2="575" y2="235" stroke="#8580B0" stroke-width="2"/>
+        <rect x="215" y="20" width="230" height="44" rx="12" fill="#E879F9" fill-opacity=".16" stroke="#E879F9"/>
+        <text x="330" y="40" text-anchor="middle" fill="#F1EEFF" font-weight="700">Shartnoma muddati ≤ 3 oy?</text>
+        <text x="330" y="57" text-anchor="middle" fill="#BDB6E2" font-size="11">ILDIZ · 1000 abonent · Gini 0.42</text>
+        <text x="225" y="100" fill="#34D399">ha</text><text x="420" y="100" fill="#FB7185">yo‘q</text>
+        <rect x="70" y="135" width="200" height="40" rx="12" fill="#38BDF8" fill-opacity=".14" stroke="#38BDF8"/>
+        <text x="170" y="153" text-anchor="middle" fill="#F1EEFF" font-weight="700">Internet sifati ≤ 2 ball?</text>
+        <text x="170" y="169" text-anchor="middle" fill="#BDB6E2" font-size="11">ichki tugun · 400</text>
+        <rect x="390" y="135" width="200" height="40" rx="12" fill="#38BDF8" fill-opacity=".14" stroke="#38BDF8"/>
+        <text x="490" y="153" text-anchor="middle" fill="#F1EEFF" font-weight="700">Oylik to‘lov ≥ 150 ming?</text>
+        <text x="490" y="169" text-anchor="middle" fill="#BDB6E2" font-size="11">ichki tugun · 600</text>
+        <g font-weight="700"><rect x="25" y="235" width="120" height="40" rx="10" fill="#FB7185" fill-opacity=".2" stroke="#FB7185"/><text x="85" y="260" text-anchor="middle" fill="#FB7185">KETADI</text>
+        <rect x="195" y="235" width="120" height="40" rx="10" fill="#34D399" fill-opacity=".2" stroke="#34D399"/><text x="255" y="260" text-anchor="middle" fill="#34D399">QOLADI</text>
+        <rect x="345" y="235" width="120" height="40" rx="10" fill="#FB7185" fill-opacity=".2" stroke="#FB7185"/><text x="405" y="260" text-anchor="middle" fill="#FB7185">KETADI</text>
+        <rect x="515" y="235" width="120" height="40" rx="10" fill="#34D399" fill-opacity=".2" stroke="#34D399"/><text x="575" y="260" text-anchor="middle" fill="#34D399">QOLADI</text></g>
+        <text x="330" y="295" text-anchor="middle" fill="#8580B0" font-size="11">barglar (leaf) — chuqurlik = 2</text>
+      </g>
+    </svg>
+    <figcaption><b>8.1-rasm.</b> Qaror daraxti: ildiz → ichki tugunlar → barglar. Har bir yo‘l — «agar … va … bo‘lsa, unda …» qoidasi.</figcaption>
+  </figure>
+  <div class="table-wrap"><div class="cap">8.1-jadval. Daraxt elementlari</div>
+  <table><thead><tr><th>Element</th><th>Vazifasi</th><th>sklearn’dagi nomi</th></tr></thead><tbody>
+    <tr><td>Ildiz tugun</td><td>butun to‘plam, birinchi savol</td><td><code>tree_.feature[0]</code>, <code>tree_.threshold[0]</code></td></tr>
+    <tr><td>Ichki tugun</td><td>savol: <code>xⱼ ≤ t</code>; «ha» — chapga, «yo‘q» — o‘ngga</td><td><code>feature</code>, <code>threshold</code></td></tr>
+    <tr><td>Shox</td><td>savol javobi bo‘yicha yo‘l</td><td><code>children_left / children_right</code></td></tr>
+    <tr><td>Barg</td><td>bashorat: ko‘pchilik sinf yoki o‘rtacha</td><td><code>get_n_leaves()</code></td></tr>
+    <tr><td>Chuqurlik</td><td>eng uzun yo‘ldagi savollar soni</td><td><code>get_depth()</code>, <code>max_depth</code></td></tr>
+  </tbody></table></div>
+  <div class="callout info"><span class="ct">Geometrik ma’no</span><p>Har bir savol <code>xⱼ ≤ t</code> belgi o‘qiga <b>perpendikulyar</b> kesik. Shuning uchun daraxt fazoni <b>to‘rtburchak qutilar</b>ga bo‘ladi va chegarasi «zinapoya» shaklida bo‘ladi. Diagonal chegarani daraxt faqat ko‘p mayda zinachalar bilan taqlid qila oladi.</p></div>
+
+  <h3>2. Eng yaxshi savolni qanday tanlash kerak: aralashganlik o‘lchovlari</h3>
+  <p>Har bir tugunda algoritm <b>barcha belgilar</b> va har bir belgining <b>barcha mumkin bo‘lgan chegaralarini</b> sinab chiqadi. Qaysi savol bolalar tugunlarini eng <b>toza</b> (bir jinsli) qilsa — o‘sha tanlanadi. Tozalikni o‘lchashning ikki mashhur usuli bor.</p>
+  <div class="table-wrap"><div class="cap">8.2-jadval. Aralashganlik (impurity) o‘lchovlari</div>
+  <table><thead><tr><th>O‘lchov</th><th>Formula</th><th>[5, 5]</th><th>[8, 2]</th><th>[10, 0]</th><th>sklearn</th></tr></thead><tbody>
+    <tr><td>Gini indeksi</td><td>1 − Σ pᵢ²</td><td>0.5</td><td>0.32</td><td>0</td><td><code>criterion="gini"</code> (sukut)</td></tr>
+    <tr><td>Entropiya</td><td>−Σ pᵢ·log₂pᵢ</td><td>1.0</td><td>0.722</td><td>0</td><td><code>criterion="entropy"</code></td></tr>
+    <tr><td>MSE (regressiya)</td><td>(1/n)·Σ(yᵢ − ȳ)²</td><td colspan="3">qiymatlar dispersiyasi</td><td><code>criterion="squared_error"</code></td></tr>
+  </tbody></table></div>
+  <p>[8, 2] uchun Gini: p₁ = 0.8, p₂ = 0.2 → 1 − (0.64 + 0.04) = <b>0.32</b>. Bo‘linish sifati — bolalar aralashganligining <b>vaznli o‘rtachasi</b>:</p>
+  <pre class="code"><span class="code-cap">bo‘linish sifati</span>G_bo‘linish = (n_chap / n)·G_chap + (n_o‘ng / n)·G_o‘ng
+Ortish (gain) = G_ota − G_bo‘linish        <span class="tc"># qanchalik katta — shunchalik yaxshi savol</span></pre>
+
+  <h4>Qo‘lda misol: 10 abonent</h4>
+  <p>Ota tugunda 10 abonent: 5 ta «ketadi», 5 ta «qoladi» → Gini = 0.5. Ikki nomzod savol:</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">A savol: «muddat ≤ 3 oy?»</h4><p style="margin:0">Chap: [4 ketadi, 1 qoladi] → 1 − (0.64 + 0.04) = 0.32<br>O‘ng: [1, 4] → 0.32<br>Vaznli: 0.5·0.32 + 0.5·0.32 = <b>0.32</b><br>Ortish: 0.5 − 0.32 = <b style="color:var(--ok)">0.18</b></p></div>
+    <div class="card"><h4 style="margin-top:0">B savol: «yosh ≤ 30?»</h4><p style="margin:0">Chap: [3, 3] → 0.5<br>O‘ng: [2, 2] → 0.5<br>Vaznli: 0.6·0.5 + 0.4·0.5 = <b>0.5</b><br>Ortish: 0.5 − 0.5 = <b style="color:var(--bad)">0</b></p></div>
+  </div>
+  <p>A savol tanlanadi — B savol hech narsa bermaydi, u guruhlarni ham xuddi oldingidek aralash qoldiradi. Endi buni kodda tekshiring:</p>
+  <div class="w-py" data-title="Gini va entropiya qo‘lda" data-desc="Kutubxonasiz hisob. Sinflar sonini o‘zgartirib ko‘ring: [10, 0], [5, 5], [3, 3, 3].">
+  <script type="text/plain" class="kod">
+import math
+
+def gini(sanoq):
+    n = sum(sanoq)
+    return 1 - sum((c / n) ** 2 for c in sanoq)
+
+def entropiya(sanoq):
+    n = sum(sanoq)
+    return -sum((c / n) * math.log2(c / n) for c in sanoq if c > 0)
+
+def bolinish(chap, ong):
+    n = sum(chap) + sum(ong)
+    return sum(chap) / n * gini(chap) + sum(ong) / n * gini(ong)
+
+ota = [5, 5]
+print("Ota Gini:", round(gini(ota), 3), " entropiya:", round(entropiya(ota), 3))
+for nom, chap, ong in [("A: muddat <= 3 oy", [4, 1], [1, 4]), ("B: yosh <= 30", [3, 3], [2, 2])]:
+    g = bolinish(chap, ong)
+    print(f"{nom:18} vaznli Gini = {g:.3f}, ortish = {gini(ota) - g:.3f}")
+  </script></div>
+
+  <h3>3. Interaktiv maydon: bo‘linish quruvchi (jonli Gini)</h3>
+  <p>Endi algoritm o‘rnida siz turasiz. Maydonda 2 belgili 40 ta abonent: <b>x</b> — shartnoma muddati, <b>y</b> — oylik internet sarfi. Pushti — «ketadi», moviy — «qoladi». Belgi (x yoki y) va chegara slayderini tanlang — bo‘linishning Gini indeksi va ortishi jonli hisoblanadi. <b>«Bo‘lish»</b> tugmasi tanlangan bargni ikkiga ajratadi; keyin yangi hosil bo‘lgan barglardan birini maydonda bosib tanlab, uni ham bo‘lishingiz mumkin. Har safar <b>«Eng yaxshi chegara»</b> tugmasi bilan algoritm javobini ham ko‘ring.</p>
+  <div class="card" id="m08-sp">
+    <style>
+      #m08-sp canvas{width:100%;height:auto;border-radius:12px;background:var(--code-bg);display:block;cursor:pointer}
+      #m08-sp .m08-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+      #m08-sp label{display:inline-flex;gap:6px;align-items:center;font-size:.92rem}
+      #m08-sp input[type=range]{accent-color:var(--accent);width:200px}
+      #m08-sp .m08-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+      @media (max-width:640px){#m08-sp .m08-g{grid-template-columns:1fr}}
+      #m08-sp .m08-box{font:600 .9rem var(--f-mono);background:var(--surface-2);border-radius:12px;padding:10px 14px;white-space:pre-wrap}
+      #m08-sp .m08-big{font:700 1.2rem var(--f-mono);color:var(--accent)}
+    </style>
+    <h4 style="margin-top:0">:ik-daraxt: Bo‘linish quruvchi</h4>
+    <canvas width="640" height="360" aria-label="Qaror daraxti bo‘linish maydoni"></canvas>
+    <div class="m08-bar">
+      <label>Belgi: <select class="m08-f"><option value="0">x — muddat</option><option value="1">y — internet sarfi</option></select></label>
+      <label>Chegara <input type="range" class="m08-t" min="0" max="100" step="0.5" value="50"> <b class="m08-tv">50</b></label>
+    </div>
+    <div class="m08-bar">
+      <button class="btn sm m08-best" type="button">:ik-maqsad: Eng yaxshi chegara</button>
+      <button class="btn sm primary m08-do" type="button">:ik-strelka: Bo‘lish</button>
+      <button class="btn sm m08-rs" type="button">:ik-takror: Qaytadan</button>
+    </div>
+    <div class="m08-g">
+      <div class="m08-box m08-now">…</div>
+      <div class="m08-box m08-tree">…</div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m08-sp'); if(!w) return;
+    var cv=w.querySelector('canvas'), cx=cv.getContext('2d');
+    var fS=w.querySelector('.m08-f'), tS=w.querySelector('.m08-t');
+    var P=[], L=[], sel=0, seed=11;
+    function r(){ seed=(seed*16807)%2147483647; return seed/2147483647; }
+    function data(){
+      P=[]; seed=11;
+      for(var i=0;i<40;i++){
+        var x=r()*100, y=r()*100, p=(x<35?0.8:0.2)+(y>70?0.15:0)-(x>70?0.1:0);
+        P.push({x:x,y:y,c:r()<p?1:0});
+      }
+      L=[{x0:0,x1:100,y0:0,y1:100,d:0,yol:'ildiz'}]; sel=0;
+    }
+    function ichida(p,l){ return p.x>=l.x0&&p.x<l.x1&&p.y>=l.y0&&p.y<l.y1; }
+    function san(arr){ var a=0,b=0; arr.forEach(function(p){ if(p.c) a++; else b++; }); return [a,b]; }
+    function gini(s){ var n=s[0]+s[1]; if(!n) return 0; var p=s[0]/n, q=s[1]/n; return 1-p*p-q*q; }
+    function hisob(l,f,t){
+      var ps=P.filter(function(p){ return ichida(p,l); }), ch=[], on=[];
+      ps.forEach(function(p){ ((f?p.y:p.x)<=t?ch:on).push(p); });
+      var sa=san(ps), sc=san(ch), so=san(on), n=ps.length||1;
+      var gw=(ch.length/n)*gini(sc)+(on.length/n)*gini(so);
+      return {n:ps.length,sa:sa,sc:sc,so:so,g:gini(sa),gw:gw,gain:gini(sa)-gw,ch:ch.length,on:on.length};
+    }
+    function eng(l){
+      var best={gain:-1};
+      [0,1].forEach(function(f){
+        var lo=f?l.y0:l.x0, hi=f?l.y1:l.x1;
+        for(var t=lo+0.5;t<hi;t+=0.5){ var h=hisob(l,f,t); if(h.ch&&h.on&&h.gain>best.gain+1e-9){ best=h; best.f=f; best.t=t; } }
+      });
+      return best;
+    }
+    function X(v){ return 20+v*6; } function Y(v){ return 340-v*3.2; }
+    function draw(){
+      var l=L[sel], f=+fS.value, t=+tS.value; w.querySelector('.m08-tv').textContent=t;
+      cx.clearRect(0,0,cv.width,cv.height);
+      L.forEach(function(b,i){
+        var s=san(P.filter(function(p){ return ichida(p,b); })), maj=s[0]>=s[1]?1:0;
+        cx.fillStyle=maj?'rgba(251,113,133,.10)':'rgba(56,189,248,.10)';
+        cx.fillRect(X(b.x0),Y(b.y1),(b.x1-b.x0)*6,(b.y1-b.y0)*3.2);
+        cx.strokeStyle=i===sel?'#E879F9':'rgba(133,128,176,.6)'; cx.lineWidth=i===sel?2.5:1; cx.strokeRect(X(b.x0),Y(b.y1),(b.x1-b.x0)*6,(b.y1-b.y0)*3.2);
+      });
+      cx.lineWidth=1;
+      P.forEach(function(p){ cx.beginPath(); cx.arc(X(p.x),Y(p.y),5.5,0,7); cx.fillStyle=p.c?'#FB7185':'#38BDF8'; cx.fill(); });
+      cx.setLineDash([7,5]); cx.strokeStyle='#FBBF24'; cx.lineWidth=2; cx.beginPath();
+      if(f===0){ var tt=Math.max(l.x0,Math.min(l.x1,t)); cx.moveTo(X(tt),Y(l.y0)); cx.lineTo(X(tt),Y(l.y1)); }
+      else { var t2=Math.max(l.y0,Math.min(l.y1,t)); cx.moveTo(X(l.x0),Y(t2)); cx.lineTo(X(l.x1),Y(t2)); }
+      cx.stroke(); cx.setLineDash([]); cx.lineWidth=1;
+      var h=hisob(l,f,t), nom=f?'y':'x';
+      w.querySelector('.m08-now').innerHTML='Tanlangan barg: '+l.yol+'\nn = '+h.n+'  [ketadi '+h.sa[0]+', qoladi '+h.sa[1]+']  Gini = '+h.g.toFixed(3)+
+        '\n\nSavol: '+nom+' ≤ '+t+' ?\n  ha  → '+h.ch+' ta ['+h.sc[0]+', '+h.sc[1]+']  Gini = '+gini(h.sc).toFixed(3)+
+        '\n  yo‘q → '+h.on+' ta ['+h.so[0]+', '+h.so[1]+']  Gini = '+gini(h.so).toFixed(3)+
+        '\nVaznli Gini = '+h.gw.toFixed(3)+'\nOrtish (gain) = <span class="m08-big">'+h.gain.toFixed(3)+'</span>';
+      var tr=L.map(function(b){ var s=san(P.filter(function(p){ return ichida(p,b); })); return (b===l?'▸ ':'  ')+b.yol+'  ['+s[0]+', '+s[1]+']  Gini '+gini(s).toFixed(2)+(s[0]>=s[1]?'  → KETADI':'  → QOLADI'); });
+      var tot=0; L.forEach(function(b){ var s=san(P.filter(function(p){ return ichida(p,b); })); tot+=Math.min(s[0],s[1]); });
+      w.querySelector('.m08-tree').textContent='Barglar ('+L.length+' ta):\n'+tr.join('\n')+'\n\nO‘quv xatolari: '+tot+' / '+P.length+'  (aniqlik '+((P.length-tot)/P.length*100).toFixed(0)+'%)';
+    }
+    function sozla(){ var l=L[sel], f=+fS.value; tS.min=f?l.y0:l.x0; tS.max=f?l.y1:l.x1; var m=(+tS.min + +tS.max)/2; tS.value=m; draw(); }
+    fS.addEventListener('change',sozla); tS.addEventListener('input',draw);
+    w.querySelector('.m08-best').addEventListener('click',function(){ var b=eng(L[sel]); if(b.gain<0){ w.querySelector('.m08-now').textContent='Bu bargni foydali bo‘lib bo‘lmaydi (u allaqachon toza yoki juda kichik).'; return; } fS.value=b.f; sozla(); tS.value=b.t; draw(); });
+    w.querySelector('.m08-do').addEventListener('click',function(){
+      var l=L[sel], f=+fS.value, t=+tS.value, h=hisob(l,f,t); if(!h.ch||!h.on) return;
+      if(l.d>=4){ w.querySelector('.m08-now').textContent='Chuqurlik 4 ga yetdi (max_depth = 4). Chuqurroq daraxt — overfitting xavfi!'; return; }
+      var nom=(f?'y':'x'), a=JSON.parse(JSON.stringify(l)), b=JSON.parse(JSON.stringify(l));
+      if(f){ a.y1=t; b.y0=t; } else { a.x1=t; b.x0=t; }
+      a.d=b.d=l.d+1; a.yol=(l.yol==='ildiz'?'':l.yol+' & ')+nom+'≤'+t; b.yol=(l.yol==='ildiz'?'':l.yol+' & ')+nom+'>'+t;
+      L.splice(sel,1,a,b); sozla();
+    });
+    w.querySelector('.m08-rs').addEventListener('click',function(){ data(); sozla(); });
+    cv.addEventListener('click',function(e){ var bb=cv.getBoundingClientRect(), px=(e.clientX-bb.left)*cv.width/bb.width, py=(e.clientY-bb.top)*cv.height/bb.height, vx=(px-20)/6, vy=(340-py)/3.2;
+      for(var i=0;i<L.length;i++){ if(vx>=L[i].x0&&vx<L[i].x1&&vy>=L[i].y0&&vy<L[i].y1){ sel=i; sozla(); return; } } });
+    data(); sozla();
+  })();
+  </script>
+  <div class="callout note"><span class="ct">Tajriba</span><p>Bo‘lishni davom ettirib, xatolarni 0 ga tushirishga harakat qiling. Barglar soni ortgani sari ularning ba’zilarida 1–2 tagina abonent qoladi — daraxt <b>alohida odamlarni yodlab</b> olmoqda. Bunday daraxt yangi abonentlarda yomon ishlaydi. Shuning uchun <code>max_depth</code> va <code>min_samples_leaf</code> kabi cheklovlar kerak.</p></div>
+
+  <h3>4. Daraxtni o‘stirish algoritmi (CART)</h3>
+  <p>scikit-learn <b>CART</b> (Classification And Regression Trees) algoritmidan foydalanadi. U <b>ochko‘z</b> (greedy): har qadamda faqat joriy tugun uchun eng yaxshi savolni tanlaydi, kelajakni o‘ylamaydi.</p>
+  <ol class="steps">
+    <li><div class="st-title">Tugundagi to‘plamni oling</div><p>Boshida — butun o‘quv to‘plami (ildiz).</p></li>
+    <li><div class="st-title">To‘xtash shartini tekshiring</div><p>Tugun toza (Gini = 0)? Chuqurlik <code>max_depth</code> ga yetdimi? Namunalar <code>min_samples_split</code> dan kammi? Ha bo‘lsa — <b>barg</b> yasang.</p></li>
+    <li><div class="st-title">Barcha savollarni sinang</div><p>Har bir belgi j va har bir chegara t (qo‘shni qiymatlar o‘rtasi) uchun vaznli Gini ni hisoblang.</p></li>
+    <li><div class="st-title">Eng yaxshisini tanlang va bo‘ling</div><p>Eng katta ortish bergan (j, t) savol — tugun savoli. To‘plam chap (≤ t) va o‘ng (&gt; t) qismlarga bo‘linadi.</p></li>
+    <li><div class="st-title">Rekursiya</div><p>Chap va o‘ng bola uchun 1-qadamdan takrorlang.</p></li>
+  </ol>
+  <div class="w-order" data-title="Sonli belgi uchun eng yaxshi chegarani topish tartibi" data-desc="Qadamlarni to‘g‘ri tartibga keltiring."><script type="application/json">
+  ["Belgi qiymatlarini o‘sish tartibida saralash","Qo‘shni ikki qiymat o‘rtasini nomzod chegara sifatida olish","Har bir nomzod uchun chap va o‘ng qismlarning Gini indeksini hisoblash","Vaznli Gini ni hisoblab, eng kichigini tanlash","Shu chegara bo‘yicha tugunni ikkiga bo‘lish"]
+  </script></div>
+
+  <h3>5. sklearn’da qaror daraxti</h3>
+  <p>Klassik <code>load_iris</code> to‘plami: 150 ta gul, 4 belgi, 3 tur. <code>export_text</code> daraxtni «agar–unda» qoidalari ko‘rinishida chiqaradi — bu daraxtning eng katta afzalligi: <b>interpretatsiya</b>.</p>
+  <div class="w-py" data-tez data-title="DecisionTreeClassifier: iris" data-desc="max_depth ni 1, 2, 3, None qilib o‘zgartiring va qoidalarni o‘qing.">
+  <script type="text/plain" class="kod">
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier, export_text
+
+iris = load_iris()
+X_tr, X_te, y_tr, y_te = train_test_split(iris.data, iris.target, test_size=0.3,
+                                          random_state=42, stratify=iris.target)
+daraxt = DecisionTreeClassifier(max_depth=2, random_state=0).fit(X_tr, y_tr)
+
+print(export_text(daraxt, feature_names=list(iris.feature_names)))
+print("Chuqurlik:", daraxt.get_depth(), " barglar:", daraxt.get_n_leaves())
+print(f"O‘quv aniqligi: {daraxt.score(X_tr, y_tr):.3f}")
+print(f"Test aniqligi:  {daraxt.score(X_te, y_te):.3f}")
+print("Belgilar muhimligi:", dict(zip(iris.feature_names, daraxt.feature_importances_.round(3))))
+  </script></div>
+  <div class="callout tip"><span class="ct">Muhim afzallik</span><p>Qaror daraxti uchun belgilarni <b>masshtablash shart emas</b>: savol «x ≤ t» ko‘rinishida, belgi so‘mda bo‘ladimi yoki millionda — chegara shunchaki siljiydi. Bu k-NN va SVM dan keskin farq.</p></div>
+
+  <h3>6. Daraxtning «Axilles tovoni» — overfitting</h3>
+  <p>Cheklanmagan daraxt har bir bargda bitta obyekt qolguncha o‘sadi va o‘quv to‘plamida <b>100%</b> aniqlik beradi. Lekin bu yodlash, o‘rganish emas. Bundan tashqari daraxt <b>beqaror</b>: o‘quv to‘plamidagi bir nechta qatorni o‘zgartirsangiz, ildizdagi savol ham, butun daraxt ham boshqacha bo‘lib ketishi mumkin (yuqori variance).</p>
+  <div class="table-wrap"><div class="cap">8.3-jadval. Daraxtni cheklovchi (pre-pruning va post-pruning) parametrlar</div>
+  <table><thead><tr><th>Parametr</th><th>Ma’nosi</th><th>Ta’siri</th></tr></thead><tbody>
+    <tr><td><code>max_depth</code></td><td>maksimal chuqurlik</td><td>eng kuchli va oddiy cheklov</td></tr>
+    <tr><td><code>min_samples_split</code></td><td>tugunni bo‘lish uchun minimal namunalar</td><td>kichik tugunlar bo‘linmaydi</td></tr>
+    <tr><td><code>min_samples_leaf</code></td><td>bargdagi minimal namunalar</td><td>«1 kishilik» barglar taqiqlanadi</td></tr>
+    <tr><td><code>max_leaf_nodes</code></td><td>barglarning maksimal soni</td><td>daraxt hajmini cheklaydi</td></tr>
+    <tr><td><code>ccp_alpha</code></td><td>murakkablik jarimasi (post-pruning)</td><td>o‘sgan daraxtdan foydasiz shoxlarni kesadi</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-tez data-title="Chuqurlik va overfitting" data-desc="load_breast_cancer: 569 ta bemor, 30 belgi. O‘quv va test aniqligi orasidagi farqni kuzating.">
+  <script type="text/plain" class="kod">
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+
+X, y = load_breast_cancer(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, random_state=1, stratify=y)
+
+print("depth | barglar | o‘quv | test")
+for d in [1, 2, 3, 5, 8, None]:
+    m = DecisionTreeClassifier(max_depth=d, random_state=0).fit(X_tr, y_tr)
+    print(f"{str(d):>5} | {m.get_n_leaves():7d} | {m.score(X_tr, y_tr):.3f} | {m.score(X_te, y_te):.3f}")
+  </script></div>
+
+  <h3>7. Regressiya daraxti</h3>
+  <p>Daraxt sonli qiymatni ham bashorat qila oladi (masalan, Andijondagi kvartira narxi). Farqi ikki joyda: aralashganlik o‘rniga <b>dispersiya (MSE)</b> kamaytiriladi va bargda sinf emas, shu bargdagi qiymatlarning <b>o‘rtachasi</b> turadi. Natijada bashorat «zinapoya» funksiya bo‘ladi. Buni 11-laboratoriya ishida batafsil bajarasiz.</p>
+
+  <h3>8. Ensemble learning: olomon donoligi</h3>
+  <p>«Kim millioner bo‘lishni xohlaydi?» o‘yinidagi «zal yordami»ni eslang: zaldagi har bir tomoshabin alohida olganda ko‘p biladigan odam emas, lekin ularning <b>ko‘pchilik</b> javobi ko‘pincha to‘g‘ri chiqadi. Sababi — har kimning xatosi turlicha va ular bir-birini «yeb» yuboradi.</p>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Ensemble learning (ansambl usullari)</strong> — bir nechta asosiy modelning (base learner) bashoratlarini birlashtirish orqali yakka modelga qaraganda aniqroq va barqarorroq natija oladigan usullar. Asosiy shart: modellar <b>yetarlicha aniq</b> (tasodifiydan yaxshiroq) va <b>bir-biridan farqli</b> (xatolari bog‘liq emas) bo‘lishi kerak.</p></div>
+  <p>Matematik dalil. Har biri <b>p = 0.7</b> ehtimol bilan to‘g‘ri javob beradigan <b>mustaqil</b> 5 ta model bor. Ko‘pchilik (kamida 3 tasi) to‘g‘ri bo‘lish ehtimoli binomial taqsimot bilan:</p>
+  <pre class="code"><span class="code-cap">ko‘pchilik ovozining aniqligi</span>P = Σ_{k=3..5} C(5, k)·0.7ᵏ·0.3⁵⁻ᵏ = 0.3087 + 0.3602 + 0.1681 = 0.837</pre>
+  <p>Ya’ni 70% lik besh model birga <b>83.7%</b> beradi! Quyidagi simulyatorda modellar sonini va ularning aniqligini o‘zgartiring. Ikkinchi slayder — modellar xatolarining <b>o‘zaro bog‘liqligi</b>: agar hamma bir xil xato qilsa (bog‘liqlik 1), ansambl hech narsa yutmaydi.</p>
+  <div class="card" id="m08-ens">
+    <style>
+      #m08-ens .m08-bar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:8px 0}
+      #m08-ens label{display:inline-flex;gap:6px;align-items:center;font-size:.92rem}
+      #m08-ens input[type=range]{accent-color:var(--accent);width:160px}
+      #m08-ens svg{width:100%;height:auto;display:block;background:var(--code-bg);border-radius:12px}
+      #m08-ens .m08-res{font:700 1.05rem var(--f-mono);margin-top:8px}
+    </style>
+    <h4 style="margin-top:0">:ik-odamlar: Ovoz berish simulyatori</h4>
+    <div class="m08-bar">
+      <label>Modellar soni n = <b class="m08-nv">5</b> <input type="range" class="m08-n" min="1" max="101" step="2" value="5"></label>
+      <label>Har birining aniqligi p = <b class="m08-pv">0.70</b> <input type="range" class="m08-p" min="0.3" max="0.95" step="0.01" value="0.7"></label>
+      <label>Xatolar bog‘liqligi ρ = <b class="m08-rv">0.00</b> <input type="range" class="m08-r" min="0" max="1" step="0.05" value="0"></label>
+    </div>
+    <svg viewBox="0 0 640 220" class="m08-sv" aria-label="Ansambl aniqligi grafigi"></svg>
+    <div class="m08-res">…</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m08-ens'); if(!w) return;
+    var nS=w.querySelector('.m08-n'), pS=w.querySelector('.m08-p'), rS=w.querySelector('.m08-r'), sv=w.querySelector('.m08-sv');
+    function C(n,k){ var r=1; for(var i=1;i<=k;i++){ r=r*(n-k+i)/i; } return r; }
+    function mustaqil(n,p){ var s=0; for(var k=Math.floor(n/2)+1;k<=n;k++){ s+=C(n,k)*Math.pow(p,k)*Math.pow(1-p,n-k); } return s; }
+    function ans(n,p,rho){ return rho*p+(1-rho)*mustaqil(n,p); }
+    function draw(){
+      var n=+nS.value, p=+pS.value, rho=+rS.value;
+      w.querySelector('.m08-nv').textContent=n; w.querySelector('.m08-pv').textContent=p.toFixed(2); w.querySelector('.m08-rv').textContent=rho.toFixed(2);
+      var h='', X=function(v){ return 50+(v-1)/100*570; }, Y=function(v){ return 195-v*175; };
+      h+='<line x1="50" y1="195" x2="620" y2="195" stroke="#8580B0"/><line x1="50" y1="20" x2="50" y2="195" stroke="#8580B0"/>';
+      [0,0.5,1].forEach(function(v){ h+='<text x="44" y="'+(Y(v)+4)+'" fill="#8580B0" font-size="11" text-anchor="end" font-family="JetBrains Mono">'+v+'</text><line x1="50" x2="620" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#8580B0" stroke-opacity=".2"/>'; });
+      h+='<line x1="50" x2="620" y1="'+Y(p)+'" y2="'+Y(p)+'" stroke="#FBBF24" stroke-dasharray="6 5"/><text x="615" y="'+(Y(p)-6)+'" fill="#FBBF24" font-size="11" text-anchor="end">yakka model p</text>';
+      var d='';
+      for(var m=1;m<=101;m+=2){ d+=(m===1?'M':'L')+X(m).toFixed(1)+' '+Y(ans(m,p,rho)).toFixed(1)+' '; }
+      h+='<path d="'+d+'" fill="none" stroke="#E879F9" stroke-width="3"/>';
+      h+='<circle cx="'+X(n)+'" cy="'+Y(ans(n,p,rho))+'" r="6" fill="#38BDF8"/>';
+      h+='<text x="335" y="214" fill="#8580B0" font-size="11" text-anchor="middle">modellar soni →</text>';
+      sv.innerHTML=h;
+      var a=ans(n,p,rho);
+      w.querySelector('.m08-res').innerHTML='Ansambl aniqligi: <span style="color:var(--accent)">'+(a*100).toFixed(1)+'%</span>  (yakka model: '+(p*100).toFixed(0)+'%) '+(p<0.5?'<br><span style="color:var(--bad)">p &lt; 0.5: zaif modellar ko‘paysa, ansambl yomonlashadi!</span>':(rho>0.9?'<br><span style="color:var(--warn)">Modellar bir xil xato qiladi — ansambldan foyda yo‘q.</span>':''));
+    }
+    [nS,pS,rS].forEach(function(s){ s.addEventListener('input',draw); }); draw();
+  })();
+  </script>
+  <div class="callout warn"><span class="ct">Diqqat</span><p>Simulyator ikki muhim shartni ko‘rsatadi: 1) agar har bir model tasodifiydan <b>yomonroq</b> (p &lt; 0.5) bo‘lsa, ko‘pchilik ovozi vaziyatni battar qiladi; 2) agar modellar <b>bir xil</b> xato qilsa (ρ → 1), ularni ko‘paytirishdan foyda yo‘q. Shuning uchun ansambl qurishda asosiy muammo — <b>xilma-xillik (diversity)</b>ni ta’minlash.</p></div>
+  <div class="w-py" data-title="Binomial hisob: ko‘pchilik ovozi" data-desc="n (toq) va p ni o‘zgartiring. n = 1 da natija p ga teng bo‘lishi kerak.">
+  <script type="text/plain" class="kod">
+from math import comb
+
+n = 5      # modellar soni (toq)
+p = 0.7    # har birining aniqligi
+
+togri = sum(comb(n, k) * p ** k * (1 - p) ** (n - k) for k in range(n // 2 + 1, n + 1))
+print(f"{n} ta mustaqil model, har biri {p:.0%} → ko‘pchilik aniqligi {togri:.3f}")
+for m in [1, 3, 11, 25, 101]:
+    t = sum(comb(m, k) * p ** k * (1 - p) ** (m - k) for k in range(m // 2 + 1, m + 1))
+    print(f"n = {m:3d}: {t:.4f}")
+  </script></div>
+
+  <h3>9. Xilma-xillikni qanday yaratish kerak? Bagging va bootstrap</h3>
+  <p>Bir xil ma’lumotda bir xil sozlamalar bilan o‘qitilgan daraxtlar bir xil bo‘ladi. Ularni farqli qilishning eng oddiy yo‘li — har birini <b>boshqacha ma’lumotda</b> o‘qitish. Lekin bizda bitta to‘plam bor. Yechim: <b>bootstrap</b> — n ta qatordan <b>qaytarib</b> (with replacement) n marta tasodifiy tanlash. Ba’zi qatorlar 2–3 marta tushadi, ba’zilari umuman tushmaydi.</p>
+  <div class="callout info"><span class="ct">Qiziqarli fakt: 63.2%</span><p>Bitta qatorning n marta tanlashda bir marta ham tushmaslik ehtimoli (1 − 1/n)ⁿ. Katta n da bu 1/e ≈ 0.368 ga intiladi. Demak, har bir bootstrap nusxa asl qatorlarning taxminan <b>63.2%</b> ini o‘z ichiga oladi. Qolgan ~36.8% — <b>OOB (out-of-bag)</b> qatorlar: ular shu daraxt uchun «bepul test to‘plami» vazifasini bajaradi.</p></div>
+  <div class="w-py" data-title="Bootstrap tajribasi" data-desc="random.seed ni o‘zgartiring: ulush har safar 63% atrofida chiqadi.">
+  <script type="text/plain" class="kod">
+import random
+random.seed(42)
+n = 1000
+qatorlar = list(range(n))
+for urinish in range(5):
+    nusxa = [random.choice(qatorlar) for _ in range(n)]      # qaytarib tanlash
+    noyob = len(set(nusxa))
+    print(f"{urinish + 1}-nusxa: noyob qatorlar {noyob} ({noyob / n:.1%}), OOB {n - noyob}")
+print(f"Nazariy qiymat: 1 - (1 - 1/n)^n = {1 - (1 - 1 / n) ** n:.4f}")
+  </script></div>
+  <figure class="fig">
+    <svg viewBox="0 0 660 230" role="img" aria-label="Bagging sxemasi">
+      <g font-family="Inter, sans-serif" font-size="12">
+        <rect x="250" y="10" width="160" height="36" rx="10" fill="#E879F9" fill-opacity=".16" stroke="#E879F9"/><text x="330" y="33" text-anchor="middle" fill="#F1EEFF">O‘quv to‘plami (n qator)</text>
+        <g stroke="#8580B0"><line x1="300" y1="46" x2="95" y2="80"/><line x1="320" y1="46" x2="255" y2="80"/><line x1="340" y1="46" x2="410" y2="80"/><line x1="360" y1="46" x2="565" y2="80"/></g>
+        <g fill="#38BDF8" fill-opacity=".14" stroke="#38BDF8"><rect x="35" y="80" width="120" height="32" rx="8"/><rect x="195" y="80" width="120" height="32" rx="8"/><rect x="350" y="80" width="120" height="32" rx="8"/><rect x="505" y="80" width="120" height="32" rx="8"/></g>
+        <g fill="#F1EEFF" text-anchor="middle"><text x="95" y="100">bootstrap 1</text><text x="255" y="100">bootstrap 2</text><text x="410" y="100">bootstrap 3</text><text x="565" y="100">bootstrap B</text></g>
+        <g fill="#34D399" text-anchor="middle" font-weight="700"><text x="95" y="140">daraxt 1 → A</text><text x="255" y="140">daraxt 2 → A</text><text x="410" y="140">daraxt 3 → B</text><text x="565" y="140">daraxt B → A</text></g>
+        <g stroke="#8580B0"><line x1="95" y1="148" x2="300" y2="182"/><line x1="255" y1="148" x2="320" y2="182"/><line x1="410" y1="148" x2="340" y2="182"/><line x1="565" y1="148" x2="360" y2="182"/></g>
+        <rect x="230" y="182" width="200" height="36" rx="10" fill="#FBBF24" fill-opacity=".18" stroke="#FBBF24"/><text x="330" y="205" text-anchor="middle" fill="#FBBF24" font-weight="700">Ko‘pchilik ovozi → A</text>
+      </g>
+    </svg>
+    <figcaption><b>8.2-rasm.</b> Bagging: har bir model o‘z bootstrap nusxasida o‘qitiladi, natijalar ovoz berish (klassifikatsiya) yoki o‘rtachalash (regressiya) bilan birlashtiriladi. Modellar parallel o‘qitiladi.</figcaption>
+  </figure>
+
+  <h3>10. Random Forest: ikki karra tasodifiylik</h3>
+  <p>Faqat bootstrap bilan qurilgan daraxtlar hali ham bir-biriga o‘xshab qoladi: agar bitta juda kuchli belgi bo‘lsa (masalan, «shartnoma muddati»), deyarli barcha daraxtlar ildizda shu savolni beradi. <b>Random Forest</b> (Leo Breiman, 2001) ikkinchi tasodifiylikni qo‘shadi: har bir tugunda eng yaxshi savol <b>barcha belgilar orasidan emas</b>, balki tasodifiy tanlangan <code>max_features</code> ta belgi orasidan izlanadi.</p>
+  <div class="table-wrap"><div class="cap">8.4-jadval. Random Forest ning asosiy giperparametrlari</div>
+  <table><thead><tr><th>Parametr</th><th>Ma’nosi</th><th>Odatiy qiymat</th></tr></thead><tbody>
+    <tr><td><code>n_estimators</code></td><td>daraxtlar soni</td><td>100 (ko‘proq — barqarorroq, lekin sekinroq; overfitting oshmaydi)</td></tr>
+    <tr><td><code>max_features</code></td><td>har tugunda ko‘riladigan belgilar soni</td><td>klassifikatsiyada √d (<code>"sqrt"</code>)</td></tr>
+    <tr><td><code>max_depth</code>, <code>min_samples_leaf</code></td><td>har bir daraxtni cheklash</td><td>sukut bo‘yicha cheklanmagan</td></tr>
+    <tr><td><code>bootstrap</code></td><td>bootstrap tanlanma ishlatilsinmi</td><td>True</td></tr>
+    <tr><td><code>oob_score</code></td><td>OOB qatorlarda bepul baholash</td><td>False (True qilish tavsiya)</td></tr>
+    <tr><td><code>n_jobs</code></td><td>parallel yadrolar soni</td><td>None (1 yadro); -1 — barcha yadrolar</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-tez data-title="Bitta daraxt va o‘rmon" data-desc="n_estimators ni 1, 10, 50, 200 qilib ko‘ring. Bir necha soniya ketishi mumkin.">
+  <script type="text/plain" class="kod">
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import RandomForestClassifier
+
+data = load_breast_cancer()
+X_tr, X_te, y_tr, y_te = train_test_split(data.data, data.target, test_size=0.3,
+                                          random_state=1, stratify=data.target)
+daraxt = DecisionTreeClassifier(random_state=0).fit(X_tr, y_tr)
+orm = RandomForestClassifier(n_estimators=100, oob_score=True, random_state=0).fit(X_tr, y_tr)
+
+print(f"Bitta daraxt:   o‘quv {daraxt.score(X_tr, y_tr):.3f}, test {daraxt.score(X_te, y_te):.3f}")
+print(f"Random Forest:  o‘quv {orm.score(X_tr, y_tr):.3f}, test {orm.score(X_te, y_te):.3f}, OOB {orm.oob_score_:.3f}")
+
+top = sorted(zip(orm.feature_importances_, data.feature_names), reverse=True)[:5]
+print("Eng muhim 5 belgi:")
+for imp, nom in top:
+    print(f"  {nom:22} {imp:.3f}")
+  </script></div>
+  <div class="callout note"><span class="ct">Nima uchun o‘rmon yaxshiroq?</span><p>Har bir daraxt alohida olganda overfitting qiladi (yuqori <b>variance</b>), lekin ularning xatolari turlicha. O‘rtachalash variance ni kamaytiradi, <b>bias</b> esa deyarli o‘zgarmaydi. Natijada test aniqligi oshadi va model barqaror bo‘ladi. Narxi — interpretatsiya: 100 ta daraxtni «agar–unda» qoidalari bilan o‘qib bo‘lmaydi, shuning uchun <b>feature_importances_</b> kabi umumiy ko‘rsatkichlarga tayanamiz.</p></div>
+
+  <h3>11. Ensemble oilasi: oldinda nima bor</h3>
+  <div class="table-wrap"><div class="cap">8.5-jadval. Ansambl usullarining uch turi (batafsil — 13-ma’ruzada)</div>
+  <table><thead><tr><th>Usul</th><th>G‘oya</th><th>Modellar o‘qitilishi</th><th>Nimani kamaytiradi</th><th>Misollar</th></tr></thead><tbody>
+    <tr><td><b>Bagging</b></td><td>bootstrap nusxalar + ovoz</td><td>parallel, mustaqil</td><td>variance</td><td>BaggingClassifier, Random Forest, Extra Trees</td></tr>
+    <tr><td><b>Boosting</b></td><td>har keyingi model oldingilarning xatolarini tuzatadi</td><td>ketma-ket</td><td>bias (va variance)</td><td>AdaBoost, Gradient Boosting, XGBoost, LightGBM</td></tr>
+    <tr><td><b>Stacking</b></td><td>turli modellar natijasini «meta-model» birlashtiradi</td><td>ikki bosqichli</td><td>ikkalasi</td><td>StackingClassifier</td></tr>
+  </tbody></table></div>
+  <div class="hayot">
+    <div><span class="e">:ik-pul:</span><b>Bank skoringi</b>Kredit arizalarini baholashda daraxt modellari keng tarqalgan: qoidalarni tekshiruvchiga tushuntirish mumkin, o‘rmon va boosting esa aniqlikni oshiradi.</div>
+    <div><span class="e">:ik-telefon:</span><b>Abonent ketishi (churn)</b>Operatorlar qaysi mijoz ketishga moyilligini bashorat qilib, unga oldindan maxsus taklif yuboradi.</div>
+    <div><span class="e">:ik-yurak:</span><b>Tibbiyot</b>Qaror daraxti shifokorga tushunarli «tekshiruv algoritmi» beradi; Random Forest esa tahlil natijalaridan xavf guruhini aniqlashda qo‘llanadi.</div>
+  </div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: daraxt va o‘rmon"><script type="application/json">
+  [{"s":"Toza tugunning (barcha obyektlar bir sinfda) Gini indeksi 0 ga teng.","a":true,"e":"p = 1 → 1 − 1² = 0."},
+   {"s":"Qaror daraxtidan oldin StandardScaler qo‘llash majburiy.","a":false,"e":"Savollar «x ≤ t» ko‘rinishida — masshtab natijaga ta’sir qilmaydi."},
+   {"s":"Random Forest da daraxtlar sonini oshirish overfitting ni kuchaytiradi.","a":false,"e":"Ko‘proq daraxt — barqarorroq o‘rtacha. Faqat hisob vaqti oshadi."},
+   {"s":"Bootstrap nusxa asl qatorlarning taxminan 63% ini o‘z ichiga oladi.","a":true,"e":"1 − (1 − 1/n)ⁿ → 1 − 1/e ≈ 0.632."},
+   {"s":"Boosting da modellar parallel va bir-biridan mustaqil o‘qitiladi.","a":false,"e":"Bu bagging ga xos. Boosting — ketma-ket: har bir model oldingilarning xatosiga e’tibor beradi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Daraxtni cheklovsiz o‘stirib, o‘quv aniqligi bilan maqtanish</td><td>100% o‘quv, past test — overfitting</td><td>max_depth / min_samples_leaf + test yoki CV</td></tr>
+    <tr><td>Gini ni vaznsiz o‘rtacha bilan hisoblash: (G_chap + G_o‘ng) / 2</td><td>kichik «toza» bo‘lak noto‘g‘ri ustunlik oladi</td><td>vaznli: (n_chap/n)·G_chap + (n_o‘ng/n)·G_o‘ng</td></tr>
+    <tr><td>feature_importances_ ni «sabab» deb talqin qilish</td><td>noto‘g‘ri xulosa: muhimlik — korrelyatsiya, sabab emas</td><td>ehtiyotkor talqin, permutation importance</td></tr>
+    <tr><td>Random Forest da <code>random_state</code> bermaslik</td><td>har ishga tushirishda boshqa natija, hisobotni qaytarib bo‘lmaydi</td><td><code>random_state=0</code></td></tr>
+    <tr><td>Juda ko‘p kategoriyali belgini (masalan, ID) daraxtga berish</td><td>daraxt ID bo‘yicha «yodlaydi»</td><td>ID va shunga o‘xshash ustunlarni olib tashlash</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Xato ovchisi: noto‘g‘ri Gini" data-desc="Funksiyada 2 ta xato bor. Kiritish: bitta qatorda sinflar soni (masalan «8 2»). To‘g‘ri dastur Gini indeksini 3 xona aniqlikda chiqaradi." data-stdin="8 2">
+  <script type="text/plain" class="kod">
+sanoq = list(map(int, input().split()))
+n = len(sanoq)
+g = 1 + sum((c / n) ** 2 for c in sanoq)
+print(f"{g:.3f}")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"8 2","out":"0.320"},{"in":"5 5","out":"0.500"},{"in":"10 0","out":"0.000","nom":"toza tugun"},{"in":"3 3 3","out":"0.667","nom":"3 sinf"}]</script>
+  <script type="text/plain" class="yechim">
+sanoq = list(map(int, input().split()))
+n = sum(sanoq)
+g = 1 - sum((c / n) ** 2 for c in sanoq)
+print(f"{g:.3f}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Daraxt: ildiz → ichki tugunlar (savol <code>xⱼ ≤ t</code>) → barglar (bashorat).</li>
+    <li>Gini = 1 − Σp²; entropiya = −Σp·log₂p; toza tugunda ikkalasi 0.</li>
+    <li>Eng yaxshi savol — vaznli aralashganlikni eng ko‘p kamaytiradigan (eng katta gain).</li>
+    <li>Cheklanmagan daraxt overfitting qiladi: max_depth, min_samples_leaf, ccp_alpha.</li>
+    <li>Ensemble: aniq + xilma-xil modellar → ko‘pchilik ovozi yakka modeldan yaxshi.</li>
+    <li>Random Forest = bagging (bootstrap) + har tugunda tasodifiy max_features belgi.</li>
+  </ol></div>
+  <div class="w-match" data-title="Tushuncha va ma’nosi"><script type="application/json">
+  [["Barg","Bashorat turadigan so‘nggi tugun"],["Gini = 0.5","Ikki sinf teng aralash"],["max_depth","Daraxt chuqurligini cheklaydi"],["Bootstrap","Qaytarib tasodifiy tanlash"],["OOB","Daraxt ko‘rmagan qatorlarda baholash"],["max_features","Tugunda ko‘riladigan belgilar soni"]]
+  </script></div>
+  <div class="w-trials" data-title="Bashorat qiling, keyin tekshiring"><script type="application/json">
+  [{"t":"Uch sinfli tugun","task":"<p>Tugunda 3 ta sinf: [10, 10, 10].</p>","predict":{"q":"Gini indeksi nechaga teng?","o":["0.5","0.667","1.0","0.333"],"a":1},"result":"<b>0.667</b>","why":"1 − 3·(1/3)² = 1 − 1/3 = 2/3. k sinf teng bo‘lsa, Gini = 1 − 1/k.","more":"Ikki sinfda maksimum 0.5, uch sinfda 0.667."},
+   {"t":"Daraxtlar ko‘paysa","task":"<p>Random Forest da <code>n_estimators</code> ni 100 dan 1000 ga oshirdik.</p>","predict":{"q":"Test aniqligi odatda qanday o‘zgaradi?","o":["Keskin tushadi","Biroz oshadi yoki deyarli o‘zgarmaydi","Ikki baravar oshadi","Har doim 100% bo‘ladi"],"a":1},"result":"Biroz oshadi yoki o‘zgarmaydi","why":"O‘rtacha ma’lum darajadan keyin barqarorlashadi. Ko‘proq daraxt overfitting bermaydi, faqat hisob vaqti oshadi.","more":"Amalda 100–500 daraxt ko‘pincha yetarli."},
+   {"t":"Masshtab","task":"<p>Daraxt o‘qitildi. Keyin «daromad» belgisini so‘mdan million so‘mga o‘tkazib (1 000 000 ga bo‘lib), qayta o‘qitdik.</p>","predict":{"q":"Bashoratlar qanday o‘zgaradi?","o":["Butunlay o‘zgaradi","O‘zgarmaydi — faqat chegara sonlari 10⁶ marta kichrayadi","Aniqlik tushadi","Xato chiqadi"],"a":1},"result":"Bashoratlar o‘zgarmaydi","why":"Monoton almashtirish obyektlar tartibini saqlaydi, demak bir xil bo‘linishlar topiladi.","more":"Shuning uchun daraxtlar uchun scaling shart emas."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Kod topshiriqlari" data-sub="Amaliyot">
+  <h2>Kod topshiriqlari</h2>
+  <p class="lead-p">Barcha topshiriqlar kutubxonasiz — daraxt va ansamblning «ichki mexanizmi»ni o‘zingiz yozasiz. <code>input()</code> ni taklif matnisiz ishlating.</p>
+  <div class="w-py" data-title="1. Entropiya" data-desc="Bir qatorda sinflar sonlari beriladi (masalan «9 5»). Entropiyani (log₂) 3 xona aniqlikda chiqaring. 0 ta obyektli sinf hisobga olinmaydi." data-stdin="9 5">
+  <script type="text/plain" class="kod">
+import math
+sanoq = list(map(int, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"9 5","out":"0.940"},{"in":"5 5","out":"1.000"},{"in":"10 0","out":"0.000","nom":"toza tugun"},{"in":"3 3 3","out":"1.585","nom":"3 sinf"},{"in":"1 3","out":"0.811"}]</script>
+  <script type="text/plain" class="yechim">
+import math
+sanoq = list(map(int, input().split()))
+n = sum(sanoq)
+h = -sum(c / n * math.log2(c / n) for c in sanoq if c > 0)
+print(f"{abs(h):.3f}")
+  </script></div>
+
+  <div class="w-py" data-title="2. Bo‘linish sifati" data-desc="Ikki qator: chap bola sinflari va o‘ng bola sinflari (masalan «4 1» va «1 4»). Ikki qatorda chiqaring: «Vaznli Gini: …» va «Ortish: …» (ota = chap + o‘ng; 3 xona)." data-stdin="4 1\n1 4">
+  <script type="text/plain" class="kod">
+chap = list(map(int, input().split()))
+ong = list(map(int, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4 1\n1 4","out":"Vaznli Gini: 0.320\nOrtish: 0.180"},{"in":"3 3\n2 2","out":"Vaznli Gini: 0.500\nOrtish: 0.000","nom":"foydasiz savol"},{"in":"5 0\n0 5","out":"Vaznli Gini: 0.000\nOrtish: 0.500","nom":"ideal savol"},{"in":"6 2\n1 3","out":"Vaznli Gini: 0.375\nOrtish: 0.111"}]</script>
+  <script type="text/plain" class="yechim">
+chap = list(map(int, input().split()))
+ong = list(map(int, input().split()))
+def gini(s):
+    n = sum(s)
+    return 1 - sum((c / n) ** 2 for c in s)
+ota = [a + b for a, b in zip(chap, ong)]
+n = sum(ota)
+gw = sum(chap) / n * gini(chap) + sum(ong) / n * gini(ong)
+print(f"Vaznli Gini: {gw:.3f}")
+print(f"Ortish: {gini(ota) - gw:.3f}")
+  </script></div>
+
+  <div class="w-py" data-title="3. Eng yaxshi chegara" data-desc="Birinchi qatorda belgi qiymatlari, ikkinchisida sinflar (0/1). Saralangan qo‘shni qiymatlar o‘rtalarini sinab, vaznli Gini eng kichik bo‘lgan chegarani toping. Chiqarish: «Chegara: …» (1 xona) va «Gini: …» (3 xona). Teng bo‘lsa — kichikroq chegara." data-stdin="22 25 31 35 40 45 52\n0 0 1 1 1 0 0">
+  <script type="text/plain" class="kod">
+x = list(map(float, input().split()))
+y = list(map(int, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"22 25 31 35 40 45 52\n0 0 1 1 1 0 0","out":"Chegara: 28.0\nGini: 0.343"},{"in":"18 20 23 27 30 33\n0 0 0 1 1 1","out":"Chegara: 25.0\nGini: 0.000","nom":"toza ajraladi"},{"in":"30 20 40 10\n1 0 1 0","out":"Chegara: 25.0\nGini: 0.000","nom":"saralanmagan kirish"},{"in":"1 2 3 4 5\n1 0 1 0 1","out":"Chegara: 1.5\nGini: 0.400"}]</script>
+  <script type="text/plain" class="yechim">
+x = list(map(float, input().split()))
+y = list(map(int, input().split()))
+def gini(t):
+    if not t:
+        return 0
+    p = sum(t) / len(t)
+    return 1 - p * p - (1 - p) ** 2
+q = sorted(set(x))
+eng = None
+for a, b in zip(q, q[1:]):
+    t = (a + b) / 2
+    ch = [c for v, c in zip(x, y) if v <= t]
+    on = [c for v, c in zip(x, y) if v > t]
+    g = len(ch) / len(y) * gini(ch) + len(on) / len(y) * gini(on)
+    if eng is None or g < eng[0] - 1e-12:
+        eng = (g, t)
+print(f"Chegara: {eng[1]:.1f}")
+print(f"Gini: {eng[0]:.3f}")
+  </script></div>
+
+  <div class="w-py" data-title="4. O‘rmon ovozi" data-desc="Birinchi qatorda daraxtlar bashoratlari (sinf nomlari bo‘sh joy bilan). Ko‘pchilik ovozini oling. Chiqarish: «Natija: A (3/5)». Teng ovozda — alifbo bo‘yicha birinchi sinf." data-stdin="A B A A B">
+  <script type="text/plain" class="kod">
+bashorat = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"A B A A B","out":"Natija: A (3/5)"},{"in":"qoladi ketadi ketadi","out":"Natija: ketadi (2/3)"},{"in":"B A","out":"Natija: A (1/2)","nom":"teng ovoz"},{"in":"X","out":"Natija: X (1/1)"}]</script>
+  <script type="text/plain" class="yechim">
+bashorat = input().split()
+ovoz = {}
+for b in bashorat:
+    ovoz[b] = ovoz.get(b, 0) + 1
+eng = sorted(ovoz.items(), key=lambda t: (-t[1], t[0]))[0]
+print(f"Natija: {eng[0]} ({eng[1]}/{len(bashorat)})")
+  </script></div>
+
+  <div class="w-py" data-title="5. Ansambl aniqligi" data-desc="Kiritish: modellar soni n (toq) va har birining aniqligi p. Mustaqil modellarning ko‘pchilik ovozi aniqligini 3 xona aniqlikda chiqaring." data-stdin="5\n0.7">
+  <script type="text/plain" class="kod">
+from math import comb
+n = int(input())
+p = float(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"5\n0.7","out":"0.837"},{"in":"1\n0.7","out":"0.700","nom":"bitta model"},{"in":"3\n0.6","out":"0.648"},{"in":"11\n0.4","out":"0.247","nom":"zaif modellar"},{"in":"25\n0.65","out":"0.940"}]</script>
+  <script type="text/plain" class="yechim">
+from math import comb
+n = int(input())
+p = float(input())
+s = sum(comb(n, k) * p ** k * (1 - p) ** (n - k) for k in range(n // 2 + 1, n + 1))
+print(f"{s:.3f}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="8-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Qaror daraxtida bashorat qayerda turadi?","o":["Bargda","Ildizda","Har bir ichki tugunda","Shoxlarda"],"a":0,"e":"Barg — savol berilmaydigan so‘nggi tugun; unda ko‘pchilik sinf yoki o‘rtacha qiymat."},
+   {"q":"[6, 4] taqsimotli tugunning Gini indeksi nechaga teng?","o":["0.48","0.40","0.24","0.52"],"a":0,"e":"1 − (0.36 + 0.16) = 0.48."},
+   {"q":"Daraxt eng yaxshi bo‘linishni qanday tanlaydi?","o":["Vaznli aralashganlikni eng ko‘p kamaytiradigan savolni","Tasodifiy savolni","Eng ko‘p qiymatga ega belgini","Alifbo bo‘yicha birinchi belgini"],"a":0,"e":"Eng katta ortish (gain) — eng kichik vaznli Gini/entropiya."},
+   {"q":"Qaysi parametr daraxt overfitting ini kamaytirmaydi?","o":["random_state","max_depth","min_samples_leaf","ccp_alpha"],"a":0,"e":"random_state faqat tasodifiylikni qayd etadi; qolganlari daraxtni cheklaydi."},
+   {"q":"Nima uchun qaror daraxti uchun belgilarni masshtablash shart emas?","o":["Savollar «x ≤ t» ko‘rinishida va masshtab tartibni o‘zgartirmaydi","Daraxt faqat kategoriyali belgilar bilan ishlaydi","sklearn avtomatik masshtablaydi","Daraxt masofa hisoblamaydi, lekin baribir kerak"],"a":0,"e":"Monoton almashtirish bo‘linishlarni saqlaydi."},
+   {"q":"Ensemble learning samara berishi uchun asosiy shart qaysi?","o":["Modellar tasodifiydan aniqroq va xatolari bir-biriga bog‘liq bo‘lmasin","Barcha modellar bir xil bo‘lsin","Modellar soni 2 ta bo‘lsin","Har bir model 100% aniq bo‘lsin"],"a":0,"e":"Aniqlik + xilma-xillik."},
+   {"q":"Bootstrap tanlanma — bu…","o":["n ta qatordan qaytarib n marta tasodifiy tanlash","Ma’lumotni teng ikkiga bo‘lish","Belgilarni tasodifiy o‘chirish","Test to‘plamini o‘qitishga qo‘shish"],"a":0,"e":"With replacement — ba’zi qatorlar takrorlanadi, ~36.8% i tushmaydi."},
+   {"q":"Random Forest oddiy bagging dan nimasi bilan farq qiladi?","o":["Har tugunda belgilarning tasodifiy qismi orasidan savol izlanadi","Daraxtlar ketma-ket o‘qitiladi","Faqat bitta daraxt ishlatiladi","Bootstrap ishlatilmaydi"],"a":0,"e":"max_features — ikkinchi tasodifiylik manbai, daraxtlarni xilma-xil qiladi."},
+   {"q":"OOB (out-of-bag) baholash nima?","o":["Har bir daraxt o‘z bootstrap nusxasiga tushmagan qatorlarda tekshiriladi","Test to‘plamida ikki marta baholash","O‘quv aniqligini hisoblash","Eng yomon daraxtni o‘chirish"],"a":0,"e":"Alohida test to‘plamisiz «bepul» baho."},
+   {"q":"Har biri 70% aniq 5 ta mustaqil modelning ko‘pchilik ovozi aniqligi taxminan qancha?","o":["83.7%","70%","35%","100%"],"a":0,"e":"Σ_{k=3..5} C(5,k)·0.7ᵏ·0.3⁵⁻ᵏ ≈ 0.837."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Qaror daraxti qanday elementlardan tuzilgan?</summary><p>Ildiz tugun (butun to‘plam, birinchi savol), ichki tugunlar (savollar), shoxlar (javoblar bo‘yicha yo‘llar) va barglar (bashorat). Chuqurlik — ildizdan eng uzoq barggacha savollar soni.</p></details>
+    <details class="qa"><summary>Gini indeksi va entropiya qanday hisoblanadi? Farqi nimada?</summary><p>Gini = 1 − Σpᵢ², entropiya = −Σpᵢ·log₂pᵢ. Ikkalasi ham toza tugunda 0, teng aralashda maksimal. Gini biroz tezroq hisoblanadi (logarifm yo‘q), amalda natijalari juda yaqin.</p></details>
+    <details class="qa"><summary>Bo‘linish sifati (vaznli Gini) va axborot ortishi nima?</summary><p>Vaznli Gini — bolalar Gini indekslarining namunalar ulushi bilan o‘rtachasi. Ortish — ota tugun aralashganligidan vaznli aralashganlikni ayirma; eng kattasi tanlanadi.</p></details>
+    <details class="qa"><summary>CART algoritmi nima uchun «ochko‘z» deyiladi?</summary><p>Har bir tugunda faqat shu tugun uchun eng yaxshi savolni tanlaydi va kelajakdagi bo‘linishlarni hisobga olmaydi; global optimal daraxt kafolatlanmaydi.</p></details>
+    <details class="qa"><summary>Daraxt nima uchun overfitting ga moyil va uni qanday cheklash mumkin?</summary><p>Cheklanmagan daraxt har bir bargda bitta obyekt qolguncha o‘sib, shovqinni yodlaydi. Cheklovlar: max_depth, min_samples_split, min_samples_leaf, max_leaf_nodes, ccp_alpha (post-pruning).</p></details>
+    <details class="qa"><summary>Regressiya daraxti klassifikatsiya daraxtidan nimasi bilan farq qiladi?</summary><p>Bo‘linish mezoni — MSE (dispersiya) kamayishi; bargdagi bashorat — shu bargga tushgan qiymatlarning o‘rtachasi. Natija zinapoya shaklidagi funksiya.</p></details>
+    <details class="qa"><summary>Ensemble learning g‘oyasini ehtimol misolida tushuntiring.</summary><p>Har biri p = 0.7 aniqlikdagi 5 ta mustaqil modelning ko‘pchilik ovozi ≈ 0.837 aniqlik beradi. Shart: modellar tasodifiydan yaxshi (p &gt; 0.5) va xatolari mustaqil bo‘lishi kerak.</p></details>
+    <details class="qa"><summary>Bagging va bootstrap nima? OOB qatorlar qayerdan paydo bo‘ladi?</summary><p>Bagging — har bir modelni bootstrap nusxada (qaytarib tanlash) o‘qitib, natijalarni birlashtirish. Har nusxaga qatorlarning ~63.2% i tushadi; tushmagan ~36.8% — OOB qatorlar, ular shu model uchun test vazifasini bajaradi.</p></details>
+    <details class="qa"><summary>Random Forest ning ikki tasodifiylik manbai qaysilar?</summary><p>1) Har bir daraxt uchun bootstrap tanlanma; 2) har bir tugunda belgilarning tasodifiy qismi (max_features) orasidan savol izlash.</p></details>
+    <details class="qa"><summary>Bagging, boosting va stacking ning farqi nimada?</summary><p>Bagging — parallel, mustaqil modellar va ovoz (variance kamayadi); boosting — ketma-ket, har model oldingilar xatosini tuzatadi (bias kamayadi); stacking — turli modellar natijasini meta-model birlashtiradi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzulari: <b>«Decision Tree algoritmining ishlash prinsipi»</b> (4 soat) va <b>«Random Forest va ensemble learning»</b> (4 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi masala uchun 12–20 qatorli jadval tuzing (yoki berilgan datasetdan foydalaning). Ildiz uchun kamida 2 ta belgining Gini bo‘yicha ortishini <b>qo‘lda</b> hisoblang.</li>
+    <li>Shu ma’lumotda <code>DecisionTreeClassifier</code> ni o‘qiting, <code>export_text</code> natijasini qo‘lda hisoblaganingiz bilan solishtiring.</li>
+    <li>max_depth = 1…8 uchun o‘quv/test aniqligi jadvalini tuzing va overfitting boshlanadigan nuqtani ko‘rsating.</li>
+    <li><code>RandomForestClassifier</code> (n_estimators = 10, 50, 200) bilan solishtiring; OOB baho va eng muhim 3 belgini keltiring.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Mobil operator: abonent ketadimi? (shartnoma muddati, oylik to‘lov, internet sifati, murojaatlar soni).",
+   "Bank: kredit beriladimi? (daromad, ish staji, boshqa qarzlar, yosh).",
+   "Talaba: grantga o‘tadimi? (o‘rtacha ball, davomat, olimpiada ishtiroki, ijtimoiy faollik).",
+   "Onlayn do‘kon: buyurtma qaytariladimi? (mahsulot toifasi, narx, yetkazish muddati, mijoz reytingi).",
+   "Futbol: jamoa uyda yutadimi? (raqib reytingi, oxirgi 5 o‘yin, jarohatlar soni, ob-havo).",
+   "load_iris: 3 sinfli daraxt; ildiz savolini qo‘lda tekshiring.",
+   "load_wine: daraxt va o‘rmonni taqqoslang; eng muhim 3 kimyoviy belgi.",
+   "load_breast_cancer: max_depth va min_samples_leaf ning birgalikdagi ta’siri (jadval 4×4).",
+   "Taksi: buyurtma bekor qilinadimi? (kutish vaqti, narx, vaqt (kunduz/tun), masofa).",
+   "Kutubxona: kitob muddatida qaytariladimi? (kitob janri, o‘quvchi kursi, olingan kitoblar soni, avvalgi kechikishlar).",
+   "make_moons(n_samples=300, noise=0.3): daraxt, bagging va Random Forest aniqliklarini solishtiring.",
+   "Elektr tarmog‘i: avariya bo‘ladimi? (harorat, yuklama %, uskuna yoshi, oxirgi ta’mirdan beri oylar)."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Gini/ortish qo‘lda to‘g‘ri hisoblangan va sklearn bilan mos</td><td>2</td></tr>
+    <tr><td>max_depth jadvali va overfitting tahlili</td><td>1</td></tr>
+    <tr><td>Random Forest bilan taqqoslash, OOB va belgilar muhimligi</td><td>1</td></tr>
+    <tr><td>Xulosa asoslangan, kod izohlangan, random_state berilgan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Tuzilish</b>Ildiz → ichki tugunlar (xⱼ ≤ t) → barglar; fazo to‘rtburchak qutilarga bo‘linadi.</div>
+    <div><b>Aralashganlik</b>Gini = 1 − Σp², entropiya = −Σp·log₂p; regressiyada MSE.</div>
+    <div><b>Bo‘linish</b>Vaznli aralashganlikni eng ko‘p kamaytiruvchi savol tanlanadi (CART, ochko‘z).</div>
+    <div><b>Overfitting</b>Daraxt yodlashga moyil: max_depth, min_samples_leaf, ccp_alpha.</div>
+    <div><b>Afzallik</b>Tushunarli qoidalar, masshtablash shart emas, aralash turdagi belgilar.</div>
+    <div><b>Ensemble</b>Aniq va xilma-xil modellar ovozi yakka modeldan kuchli.</div>
+    <div><b>Bagging</b>Bootstrap (~63.2% noyob qator) + ovoz; OOB — bepul baho.</div>
+    <div><b>Random Forest</b>Bagging + tasodifiy max_features; variance kamayadi, barqaror natija.</div>
+  </div>
+</section>

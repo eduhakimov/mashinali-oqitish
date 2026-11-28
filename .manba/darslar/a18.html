@@ -1,0 +1,648 @@
+<!--meta
+{
+  "lead": "Qo‘lyozma raqamning har bir rasmi 8×8 = 64 ta pikseldan iborat — ya’ni 64 o‘lchovli nuqta. Uni ekranda qanday ko‘rsatamiz? Va 64 ta sonning hammasi rostdan ham kerakmi? Bugun Bosh komponentalar tahlili (PCA) bilan ishlaysiz: avval 2D nuqtalar bulutida «eng yaxshi o‘q»ni qo‘lda qidirasiz, keyin kovariatsiya matritsasi va xos qiymatlarni sof Python’da hisoblaysiz, so‘ng scikit-learn bilan 64 o‘lchovli raqamlarni siqib, qancha ma’lumot saqlanganini va model aniqligi qanday o‘zgarishini o‘lchaysiz.",
+  "goals": [
+    "PCA ning geometrik ma’nosini (eng katta dispersiya yo‘nalishi, eng kichik proyeksiya xatosi) tushuntira olasiz",
+    "ma’lumotni markazlab, kovariatsiya matritsasini qo‘lda va numpy bilan hisoblay olasiz",
+    "2×2 kovariatsiya matritsasining xos qiymatlari va tushuntirilgan dispersiya ulushini topa olasiz",
+    "sklearn PCA bilan o‘lchamni kamaytirib, explained_variance_ratio_ ni talqin qila olasiz",
+    "berilgan ulush (masalan, 95%) uchun kerakli komponentalar sonini aniqlay olasiz",
+    "inverse_transform bilan rekonstruksiya xatosini o‘lchay olasiz",
+    "PCA dan oldin standartlashtirish nima uchun muhimligini ko‘rsata olasiz"
+  ],
+  "z": "Ko‘p o‘lchamni kam o‘lchamga",
+  "pyto": "PCA — «soyani eng chiroyli tushiradigan chiroq» ni qidirish. 3D jismning devordagi soyasi 2D bo‘ladi; chiroqni to‘g‘ri burchakka qo‘ysangiz, soyadan jismni tanib olasiz. PCA ham ma’lumotni shunday burchakdan «yoritadi»ki, soyada eng ko‘p farq (dispersiya) saqlanadi."
+}
+-->
+<div class="hook"><b class="q">64 o‘lchovli nuqtani qanday ko‘rish mumkin?</b><p>Inson ko‘zi faqat 2–3 o‘lchamni ko‘ra oladi. Ammo ma’lumotlar odatda ko‘p o‘lchovli: talabaning 10 ta fandan baholari, smartfonning 20 ta texnik ko‘rsatkichi, rasmning minglab pikseli. Ko‘pincha bu belgilar bir-biri bilan bog‘liq: matematikadan yaxshi o‘qigan talaba odatda fizikadan ham yaxshi o‘qiydi — ikki ustun deyarli bitta ma’lumotni takrorlaydi. <b>PCA</b> (Principal Component Analysis — bosh komponentalar tahlili) shunday takrorlanishlarni topib, ma’lumotni eng muhim bir necha yangi o‘qqa «siqadi». Natijada 64 o‘lchovli raqamlarni ham 2D grafikda ko‘rish, modelni tezroq o‘qitish va shovqinni kamaytirish mumkin bo‘ladi.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Kartani bosishdan oldin ta’rifni o‘zingiz eslab ko‘ring.</p>
+  <div class="w-flip" data-title="8 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"O‘lchamni kamaytirish (dimensionality reduction)","d":"d ta belgili ma’lumotni k &lt; d ta yangi belgi bilan iloji boricha kam ma’lumot yo‘qotib ifodalash."},
+   {"t":"Bosh komponenta (principal component)","d":"Ma’lumot dispersiyasi eng katta bo‘lgan yo‘nalish (PC1); keyingilari oldingilariga perpendikulyar va qolgan dispersiyaning eng kattasini oladi."},
+   {"t":"Markazlash (centering)","d":"Har bir ustundan uning o‘rtachasini ayirish. PCA dan oldin majburiy qadam — sklearn PCA uni o‘zi bajaradi."},
+   {"t":"Kovariatsiya matritsasi","d":"d × d simmetrik matritsa: diagonalda har belgining dispersiyasi, qolgan kataklarda belgilar juftining kovariatsiyasi."},
+   {"t":"Xos vektor va xos qiymat","d":"Cv = λv. Kovariatsiya matritsasining xos vektorlari — bosh komponentalar yo‘nalishi, xos qiymatlari — shu yo‘nalishdagi dispersiya."},
+   {"t":"Tushuntirilgan dispersiya ulushi","d":"explained_variance_ratio_: har komponenta umumiy dispersiyaning qancha qismini saqlaydi. λᵢ / Σλ ga teng."},
+   {"t":"Rekonstruksiya xatosi","d":"Ma’lumotni k komponentaga siqib, inverse_transform bilan qaytarganda asl qiymatdan farq (o‘rtacha kvadrat xato)."},
+   {"t":"Scree grafik","d":"Komponentalar bo‘yicha dispersiya ulushlari ustunlari va yig‘indi (kumulyativ) chizig‘i — nechta komponenta olishni tanlash uchun."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish maqsadi va jihozlar" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishining maqsadi va jihozlari</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">:ik-maqsad: Ish maqsadi</h4><p>PCA algoritmini geometrik, qo‘lda va dasturiy jihatdan o‘zlashtirish; yuqori o‘lchamli ma’lumotlarni (iris — 4D, wine — 13D, digits — 64D) 2D ga tushirib vizuallashtirish; komponentalar sonini asoslab tanlash; o‘lchamni kamaytirishning model sifati va tezligiga ta’sirini baholash.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-asbob: Jihozlar va dasturlar</h4><ul class="clean">
+      <li>Brauzer Python’i (Pyodide): numpy, scikit-learn (<code>sklearn.decomposition.PCA</code>).</li>
+      <li>Ixtiyoriy: kompyuterda Jupyter va matplotlib — 2D proyeksiyalarni rangli nuqtalar bilan chizish uchun.</li>
+      <li>Ma’lumotlar: sklearn tarkibidagi <code>load_iris</code>, <code>load_wine</code>, <code>load_digits</code> (internetdan yuklab olinmaydi) va kichik qo‘lda tuzilgan to‘plamlar.</li>
+    </ul></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Interaktiv vidjetda o‘qni burab, proyeksiya dispersiyasi va xatosi qanday o‘zgarishini kuzating; PC1 ni toping.</li>
+    <li>5 nuqtali misolda markazlash, kovariatsiya va xos qiymatlarni daftarda hisoblang.</li>
+    <li>1–4-topshiriqlar: kovariatsiya, xos qiymatlar, komponentalar soni, proyeksiya — sof Python’da.</li>
+    <li>5–8-topshiriqlar: numpy va sklearn PCA, digits’ni siqish, rekonstruksiya va klassifikatsiya.</li>
+    <li>Boss: wine ma’lumotida standartlashtirishning PCA’ga ta’siri.</li>
+    <li>Hisobotni tayyorlab, Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Qo‘lda hisoblangan kovariatsiya matritsasi, xos qiymatlar va PC1 ulushi (rasm)</li>
+    <li data-pts="2">1–4-topshiriqlar — barcha testlar o‘tgani ko‘rinadigan skrinshot</li>
+    <li data-pts="2">5–8-topshiriqlar: 80/90/95% uchun komponentalar soni, rekonstruksiya xatosi va aniqlik jadvali</li>
+    <li data-pts="2">Boss: masshtabsiz va masshtabli PCA natijalari va izohi</li>
+    <li data-pts="1">Xulosa: PCA qachon foydali va qachon zararli bo‘lishi mumkin (3–5 gap)</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <pre class="code"><span class="code-cap">PCA — algoritm</span>Kirish: X (n × d), komponentalar soni k
+1. Markazlash:        Xc = X − o‘rtacha(X)          (kerak bo‘lsa — standartlashtirish ham)
+2. Kovariatsiya:      C = Xcᵀ · Xc / (n − 1)        (d × d)
+3. Xos yoyilma:       C · vᵢ = λᵢ · vᵢ,  λ₁ ≥ λ₂ ≥ … ≥ λ_d
+4. Proyeksiya:        Z = Xc · [v₁ … v_k]            (n × k) — yangi belgilar
+5. Ulush:             λᵢ / (λ₁ + … + λ_d)            — explained_variance_ratio_
+Qaytarish:            X̂ = Z · [v₁ … v_k]ᵀ + o‘rtacha  — inverse_transform</pre>
+  <div class="callout def"><span class="ct">2×2 holat uchun formula</span><p>C = [[a, b], [b, c]] bo‘lsa: λ₁,₂ = (a + c)/2 ± √(((a − c)/2)² + b²). PC1 yo‘nalishining burchagi: θ = ½·atan2(2b, a − c). Shu formulalar bilan 2D misollarni qo‘lda yechasiz.</p></div>
+  <div class="table-wrap"><div class="cap">18.1-jadval. PCA ning muhim xossalari</div>
+  <table><thead><tr><th>Xossa</th><th>Ma’nosi</th><th>Amaliy oqibat</th></tr></thead><tbody>
+    <tr><td>Chiziqli usul</td><td>Yangi belgilar — eski belgilarning chiziqli kombinatsiyasi</td><td>Egri (masalan, «rulon» shaklidagi) tuzilmalarni ocholmaydi — t-SNE, UMAP kerak bo‘ladi</td></tr>
+    <tr><td>Komponentalar ortogonal</td><td>PC lar o‘zaro korrelyatsiyasiz</td><td>Multikollinearlik muammosi yo‘qoladi</td></tr>
+    <tr><td>Masshtabga sezgir</td><td>Katta birlikdagi belgi dispersiyani «egallaydi»</td><td>Turli birliklarda — avval StandardScaler</td></tr>
+    <tr><td>O‘qituvchisiz</td><td>y (sinf) ishlatilmaydi</td><td>Eng katta dispersiya har doim ham sinflarni eng yaxshi ajratmaydi</td></tr>
+    <tr><td>Belgi ishorasi ixtiyoriy</td><td>v va −v ikkalasi ham xos vektor</td><td>Turli kutubxonalarda PC ishoralari teskari chiqishi normal</td></tr>
+  </tbody></table></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"PCA dan keyingi birinchi komponenta — asl belgilardan birining o‘zi (masalan, «matematika bali»).","a":false,"e":"PC1 — barcha belgilarning chiziqli kombinatsiyasi, masalan 0.70·matematika + 0.71·fizika."},
+   {"s":"Barcha komponentalarning explained_variance_ratio_ yig‘indisi 1 ga teng.","a":true,"e":"k = d bo‘lsa, ma’lumot to‘liq saqlanadi — ulushlar yig‘indisi 1."},
+   {"s":"PCA sinf yorliqlaridan (y) foydalanib, sinflarni eng yaxshi ajratuvchi o‘qni topadi.","a":false,"e":"Bu LDA ning ishi. PCA o‘qituvchisiz — faqat X dispersiyasiga qaraydi."},
+   {"s":"Yo‘nalish bo‘yicha proyeksiya dispersiyasi + proyeksiya xatosi (perpendikulyar masofalar) = umumiy dispersiya.","a":true,"e":"Pifagor teoremasi: shuning uchun dispersiyani maksimallashtirish xatoni minimallashtirish bilan bir xil."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="PCA amalda" data-sub="18.1-mavzu">
+  <h2>PCA: yuqori o‘lchamli ma’lumotlarni vizuallashtirish va o‘lchamni kamaytirish</h2>
+  <p class="lead-p">To‘rtta namunaviy topshiriq: (1) PC1 ni qo‘lda qidirish — interaktiv proyeksiya; (2) 5 nuqtali misolda PCA qadamlari; (3) numpy va sklearn: iris’ni 4D dan 2D ga; (4) digits: scree grafik, siqish va rekonstruksiya.</p>
+
+  <h3>Namunaviy topshiriq 1. Eng yaxshi o‘qni qidiring</h3>
+  <p><b>Shart:</b> har nuqta — bitta talaba: gorizontal o‘q — matematika, vertikal — fizika bali (o‘quv, shartli ma’lumot). Bu ikki belgini <b>bitta son</b> bilan almashtirmoqchimiz — ya’ni nuqtalarni bitta to‘g‘ri chiziqqa proyeksiyalaymiz. Burchak slayderini suring: qizil kesmalar — proyeksiya xatosi, chiziq ustidagi nuqtalar — yangi bitta belgi. Qaysi burchakda proyeksiya dispersiyasi eng katta, xato eng kichik bo‘ladi? Keyin «PC1 ni topish» tugmasi bilan tekshiring.</p>
+  <div class="card" id="a18-pc">
+    <style>
+      #a18-pc .a18-g{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px;margin-top:8px}
+      @media (max-width:720px){#a18-pc .a18-g{grid-template-columns:1fr}}
+      #a18-pc canvas{width:100%;height:auto;display:block;border-radius:12px;background:var(--code-bg)}
+      #a18-pc .a18-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+      #a18-pc select{background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:8px;padding:5px 8px}
+      #a18-pc input[type=range]{flex:1;min-width:160px;accent-color:var(--accent)}
+      #a18-pc .a18-v{font:700 1.15rem var(--f-mono);color:var(--accent);min-width:3.6em}
+      #a18-pc .a18-bar{height:16px;border-radius:8px;background:var(--surface-2);overflow:hidden;display:flex;margin:4px 0 10px}
+      #a18-pc .a18-bar i{display:block;height:100%}
+      #a18-pc .a18-st{padding:9px 12px;border-radius:10px;background:var(--surface-2);font-family:var(--f-mono);font-size:.86rem;white-space:pre-wrap}
+      #a18-pc label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+    </style>
+    <h4 style="margin-top:0">:ik-kompas: Proyeksiya laboratoriyasi: o‘qni burang</h4>
+    <div class="a18-row">
+      <select class="a18-ds" aria-label="Ma’lumot to‘plami"><option value="k">Kuchli bog‘liqlik</option><option value="s">Kuchsiz bog‘liqlik</option><option value="d">Doira (bog‘liqliksiz)</option></select>
+      <button class="btn sm primary a18-pc1" type="button">PC1 ni topish</button>
+      <button class="btn sm a18-an" type="button">▶ 0° → 180° aylantirish</button>
+      <label><input type="checkbox" class="a18-ln" checked> xato kesmalari</label>
+    </div>
+    <div class="a18-row"><span>burchak θ:</span><input class="a18-a" type="range" min="0" max="179" value="10" aria-label="Burchak"><span class="a18-v">10°</span></div>
+    <div class="a18-g"><canvas class="a18-cv" width="460" height="380" aria-label="Nuqtalar va o‘q"></canvas>
+      <div><canvas class="a18-cu" width="340" height="200" aria-label="Dispersiya va burchak grafigi"></canvas>
+        <div style="margin-top:8px;font-size:.85rem;color:var(--text-2)">Umumiy dispersiya taqsimoti: <span style="color:#E879F9">• proyeksiya</span> · <span style="color:#FB7185">• xato</span></div>
+        <div class="a18-bar"><i class="a18-b1" style="background:#E879F9"></i><i class="a18-b2" style="background:#FB7185"></i></div>
+        <div class="a18-st" aria-live="polite"></div></div></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a18-pc'); if(!w) return;
+    function $(s){ return w.querySelector(s); }
+    var seed=1; function rnd(){ seed=(seed*16807)%2147483647; return (seed-1)/2147483646; }
+    function gs(){ var u=rnd()||1e-9, v=rnd(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+    var P=[], mx=0, my=0, A=0, B=0, Cc=0, tot=0;
+    function data(){ seed=12; P=[]; var t=$('.a18-ds').value, i;
+      for(i=0;i<40;i++){ var x, y;
+        if(t==='k'){ x=65+12*gs(); y=65+0.85*(x-65)+5*gs(); }
+        else if(t==='s'){ x=65+12*gs(); y=65+0.35*(x-65)+10*gs(); }
+        else { var a=i*2.39996, r=18*Math.sqrt((i+0.5)/40); x=65+r*Math.cos(a); y=65+r*Math.sin(a); }
+        P.push([Math.max(25,Math.min(100,x)),Math.max(25,Math.min(100,y))]); }
+      var n=P.length; mx=0; my=0; P.forEach(function(p){mx+=p[0];my+=p[1];}); mx/=n; my/=n;
+      A=0;B=0;Cc=0; P.forEach(function(p){ var dx=p[0]-mx, dy=p[1]-my; A+=dx*dx; B+=dx*dy; Cc+=dy*dy; }); A/=n-1; B/=n-1; Cc/=n-1; tot=A+Cc; }
+    function proj(th){ var c=Math.cos(th), s=Math.sin(th); return A*c*c+2*B*c*s+Cc*s*s; }
+    function th1(){ var t=0.5*Math.atan2(2*B,A-Cc); if(t<0) t+=Math.PI; return t; }
+    var W=460,H=380; function X(v){ return 30+(v-25)/80*(W-50); } function Y(v){ return H-30-(v-25)/80*(H-50); }
+    function draw(){
+      var deg=+$('.a18-a').value, th=deg*Math.PI/180, c=Math.cos(th), s=Math.sin(th);
+      $('.a18-v').textContent=deg+'°';
+      var cv=$('.a18-cv'), cx=cv.getContext('2d'); cx.clearRect(0,0,W,H); cx.font='11px JetBrains Mono, monospace'; cx.fillStyle='#8580B0'; cx.strokeStyle='rgba(255,255,255,.08)';
+      for(var g=30;g<=100;g+=10){ cx.beginPath(); cx.moveTo(X(g),Y(25)); cx.lineTo(X(g),Y(105)); cx.stroke(); cx.beginPath(); cx.moveTo(X(25),Y(g)); cx.lineTo(X(105),Y(g)); cx.stroke(); cx.fillText(g,X(g)-8,H-14); cx.fillText(g,4,Y(g)+4); }
+      cx.fillText('matematika →',W-110,H-2); cx.fillText('fizika ↑',8,14);
+      cx.strokeStyle='#38BDF8'; cx.lineWidth=2; cx.beginPath(); cx.moveTo(X(mx-60*c),Y(my-60*s)); cx.lineTo(X(mx+60*c),Y(my+60*s)); cx.stroke(); cx.lineWidth=1;
+      P.forEach(function(p){ var t=(p[0]-mx)*c+(p[1]-my)*s, qx=mx+t*c, qy=my+t*s;
+        if($('.a18-ln').checked){ cx.strokeStyle='rgba(251,113,133,.7)'; cx.beginPath(); cx.moveTo(X(p[0]),Y(p[1])); cx.lineTo(X(qx),Y(qy)); cx.stroke(); }
+        cx.fillStyle='#E879F9'; cx.beginPath(); cx.arc(X(qx),Y(qy),3,0,7); cx.fill();
+        cx.fillStyle='#F1EEFF'; cx.beginPath(); cx.arc(X(p[0]),Y(p[1]),4,0,7); cx.fill(); });
+      cx.fillStyle='#FBBF24'; cx.beginPath(); cx.arc(X(mx),Y(my),5,0,7); cx.fill();
+      var cu=$('.a18-cu'), ux=cu.getContext('2d'), Wc=340, Hc=200; ux.clearRect(0,0,Wc,Hc); ux.font='10px JetBrains Mono, monospace';
+      var mxv=Math.max(A,Cc,proj(th1()))*1.05; ux.strokeStyle='#E879F9'; ux.lineWidth=2; ux.beginPath();
+      for(var d=0;d<=180;d+=2){ var vx=24+d/180*(Wc-34), vy=Hc-22-proj(d*Math.PI/180)/mxv*(Hc-40); if(!d) ux.moveTo(vx,vy); else ux.lineTo(vx,vy); } ux.stroke();
+      ux.strokeStyle='#FB7185'; ux.beginPath(); for(d=0;d<=180;d+=2){ vx=24+d/180*(Wc-34); vy=Hc-22-(tot-proj(d*Math.PI/180))/mxv*(Hc-40); if(!d) ux.moveTo(vx,vy); else ux.lineTo(vx,vy); } ux.stroke(); ux.lineWidth=1;
+      ux.fillStyle='#8580B0'; ux.fillText('0°',18,Hc-6); ux.fillText('90°',Wc/2-6,Hc-6); ux.fillText('180°',Wc-34,Hc-6); ux.fillText('dispersiya (pushti) va xato (qizil) — burchakka qarab',6,12);
+      var px=24+deg/180*(Wc-34); ux.strokeStyle='#FBBF24'; ux.setLineDash([4,3]); ux.beginPath(); ux.moveTo(px,18); ux.lineTo(px,Hc-22); ux.stroke(); ux.setLineDash([]);
+      var v=proj(th), e=tot-v, best=proj(th1());
+      $('.a18-b1').style.width=(100*v/tot)+'%'; $('.a18-b2').style.width=(100*e/tot)+'%';
+      $('.a18-st').textContent='Proyeksiya dispersiyasi: '+v.toFixed(1)+'\nProyeksiya xatosi:      '+e.toFixed(1)+'\nUmumiy dispersiya:      '+tot.toFixed(1)+' (= '+A.toFixed(1)+' + '+Cc.toFixed(1)+')\nSaqlangan ulush: '+(100*v/tot).toFixed(1)+'%  (PC1 da: '+(100*best/tot).toFixed(1)+'%)';
+    }
+    var tm=null;
+    $('.a18-a').addEventListener('input',draw); $('.a18-ln').addEventListener('change',draw);
+    $('.a18-ds').addEventListener('change',function(){ data(); draw(); });
+    $('.a18-pc1').addEventListener('click',function(){ var d=Math.round(th1()*180/Math.PI)%180; $('.a18-a').value=d; draw();
+      $('.a18-st').textContent+='\nPC1: θ = '+(th1()*180/Math.PI).toFixed(1)+'° (formula: ½·atan2(2b, a − c)). Bu yo‘nalishda dispersiya maksimal, xato minimal.'; });
+    $('.a18-an').addEventListener('click',function(){ if(tm) return; var d=0; tm=setInterval(function(){ $('.a18-a').value=d; draw(); d+=3; if(d>179){ clearInterval(tm); tm=null; } },60); });
+    data(); draw();
+  })();
+  </script>
+  <div class="callout note"><span class="ct">Kuzating</span><p>(1) «Kuchli bog‘liqlik»da PC1 taxminan 40° atrofida va u umumiy dispersiyaning 90% dan ko‘pini saqlaydi — ikki ustun o‘rniga bitta son deyarli yetarli. (2) «Kuchsiz bog‘liqlik»da ulush kamayadi — ikkinchi komponentadan voz kechish qimmatga tushadi. (3) «Doira»da hamma burchak deyarli teng: bog‘liqlik yo‘q bo‘lsa, PCA hech narsani siqa olmaydi. (4) Pushti va qizil egri chiziqlar yig‘indisi doim o‘zgarmas — dispersiyani maksimallashtirish xatoni minimallashtirishning aynan o‘zi.</p></div>
+
+  <h3>Namunaviy topshiriq 2. PCA qadamlari qo‘lda</h3>
+  <p><b>Shart:</b> 5 ta nuqta: (2, 1), (3, 3), (4, 3), (5, 5), (6, 8). PC1 yo‘nalishini va u saqlaydigan dispersiya ulushini toping.</p>
+  <ol class="steps">
+    <li><div class="st-title">Markazlash</div><p>O‘rtacha: x̄ = 20/5 = 4, ȳ = 20/5 = 4. Markazlangan nuqtalar: (−2, −3), (−1, −1), (0, −1), (1, 1), (2, 4).</p></li>
+    <li><div class="st-title">Kovariatsiya matritsasi (n − 1 = 4 ga bo‘lamiz)</div><p>a = Var(x) = (4+1+0+1+4)/4 = <b>2.5</b>; c = Var(y) = (9+1+1+1+16)/4 = <b>7</b>; b = Cov = (6+1+0+1+8)/4 = <b>4</b>. C = [[2.5, 4], [4, 7]].</p></li>
+    <li><div class="st-title">Xos qiymatlar</div><p>(a + c)/2 = 4.75; √(((a − c)/2)² + b²) = √(5.0625 + 16) = 4.589. λ₁ = 9.339, λ₂ = 0.161. Yig‘indi 9.5 = a + c (iz saqlanadi!).</p></li>
+    <li><div class="st-title">Ulush va yo‘nalish</div><p>PC1 ulushi = 9.339 / 9.5 ≈ <b>0.983</b> — ikki belgi o‘rniga bitta komponenta ma’lumotning 98% ini saqlaydi. Burchak θ = ½·atan2(8, −4.5) ≈ 59.7°, yo‘nalish v₁ ≈ (0.505, 0.863).</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 2: PCA kutubxonasiz" data-trace data-desc="Har qadamni kuzating: markazlash → kovariatsiya → xos qiymatlar → proyeksiya.">
+  <script type="text/plain" class="kod">
+import math
+P = [(2, 1), (3, 3), (4, 3), (5, 5), (6, 8)]
+n = len(P)
+mx = sum(p[0] for p in P) / n
+my = sum(p[1] for p in P) / n
+Q = [(x - mx, y - my) for x, y in P]                 # markazlash
+a = sum(x * x for x, y in Q) / (n - 1)
+b = sum(x * y for x, y in Q) / (n - 1)
+c = sum(y * y for x, y in Q) / (n - 1)
+r = math.sqrt(((a - c) / 2) ** 2 + b ** 2)
+l1, l2 = (a + c) / 2 + r, (a + c) / 2 - r
+th = 0.5 * math.atan2(2 * b, a - c)
+v = (math.cos(th), math.sin(th))
+z = [round(x * v[0] + y * v[1], 2) for x, y in Q]    # yangi 1 o‘lchamli belgi
+print("C =", [[a, b], [b, c]])
+print("lambda:", round(l1, 3), round(l2, 3), "ulush:", round(l1 / (l1 + l2), 3))
+print("PC1 yo‘nalishi:", round(v[0], 3), round(v[1], 3))
+print("Yangi belgi (PC1):", z)
+  </script></div>
+
+  <h3>Namunaviy topshiriq 3. numpy va sklearn: iris’ni 4D dan 2D ga</h3>
+  <ol class="steps">
+    <li><div class="st-title">Standartlashtirish</div><p>Iris’ning 4 belgisi (gulbarg va kosachabarg uzunligi/eni) sm da, lekin dispersiyalari turlicha. <code>StandardScaler</code> har birini teng hissaga keltiradi.</p></li>
+    <li><div class="st-title">numpy bilan</div><p><code>C = np.cov(Xs, rowvar=False)</code>, <code>vals, vecs = np.linalg.eigh(C)</code> — <code>eigh</code> simmetrik matritsalar uchun, xos qiymatlarni <b>o‘sish</b> tartibida qaytaradi, shuning uchun teskari tartiblaymiz.</p></li>
+    <li><div class="st-title">sklearn bilan</div><p><code>pca = PCA(n_components=2)</code>, <code>Z = pca.fit_transform(Xs)</code>. <code>pca.components_</code> — yo‘nalishlar (qatorlar), <code>pca.explained_variance_ratio_</code> — ulushlar.</p></li>
+    <li><div class="st-title">Taqqoslash</div><p>Ikkala usulda ulushlar bir xil bo‘lishi kerak; yo‘nalishlar ishorasi farq qilishi mumkin — bu normal.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 3: iris PCA — numpy va sklearn" data-desc="Birinchi ishga tushirishda numpy va scikit-learn yuklanadi." data-rows="16">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_iris
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+
+iris = load_iris()
+Xs = StandardScaler().fit_transform(iris.data)
+
+C = np.cov(Xs, rowvar=False)
+vals, vecs = np.linalg.eigh(C)
+vals = vals[::-1]
+print("Xos qiymatlar:", np.round(vals, 3))
+print("Ulushlar (numpy):  ", np.round(vals / vals.sum(), 4))
+
+pca = PCA(n_components=2)
+Z = pca.fit_transform(Xs)
+print("Ulushlar (sklearn):", np.round(pca.explained_variance_ratio_, 4))
+print("2 komponenta jami:", round(pca.explained_variance_ratio_.sum(), 4))
+for nom, w in zip(iris.feature_names, pca.components_[0]):
+    print(f"PC1 dagi hissa  {nom:20s} {abs(w):.3f}")
+# har bir tur uchun PC1 o‘rtachasi — turlar PC1 bo‘yicha ajraladimi?
+for k, tur in enumerate(iris.target_names):
+    print(tur, round(Z[iris.target == k, 0].mean(), 2))
+  </script></div>
+  <div class="callout tip"><span class="ct">Kompyuterda chizing</span><p><code>plt.scatter(Z[:, 0], Z[:, 1], c=iris.target)</code> — uchta tur 2D tekislikda ajralib turadi: setosa alohida, versicolor va virginica bir-biriga yaqin. 4 o‘lchovli ma’lumotni shu tarzda «ko‘z bilan» ko‘rasiz.</p></div>
+
+  <h3>Namunaviy topshiriq 4. Digits: nechta komponenta kerak?</h3>
+  <p><b>Shart:</b> <code>load_digits</code> — 1797 ta 8×8 qo‘lyozma raqam, har biri 64 o‘lchovli. Pastdagi scree grafik ushbu ma’lumot uchun sklearn PCA hisoblagan haqiqiy ulushlarni ko‘rsatadi. Saqlanadigan ulush (chegara) slayderini suring: nechta komponenta kerak bo‘ladi va ma’lumot necha marta siqiladi?</p>
+  <div class="card" id="a18-sc">
+    <style>
+      #a18-sc canvas{width:100%;max-width:660px;height:auto;display:block;border-radius:12px;background:var(--code-bg);margin-top:8px}
+      #a18-sc .a18-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+      #a18-sc input[type=range]{flex:1;min-width:160px;accent-color:var(--accent)}
+      #a18-sc .a18-v{font:700 1.15rem var(--f-mono);color:var(--accent);min-width:3.4em}
+      #a18-sc .a18-st{margin-top:8px;padding:9px 12px;border-radius:10px;background:var(--surface-2);font-family:var(--f-mono);font-size:.86rem;white-space:pre-wrap}
+    </style>
+    <h4 style="margin-top:0">:ik-grafik: Scree grafik: load_digits (64 o‘lcham)</h4>
+    <div class="a18-row"><span>saqlanadigan ulush:</span><input class="a18-t" type="range" min="50" max="99" value="95" aria-label="Chegara"><span class="a18-v">95%</span>
+      <button class="btn sm a18-q" data-t="80" type="button">80%</button><button class="btn sm a18-q" data-t="90" type="button">90%</button><button class="btn sm a18-q" data-t="95" type="button">95%</button><button class="btn sm a18-q" data-t="99" type="button">99%</button></div>
+    <canvas width="660" height="260" aria-label="Scree grafik"></canvas>
+    <div class="a18-st" aria-live="polite"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a18-sc'); if(!w) return;
+    var R=[0.14891,0.13619,0.11795,0.0841,0.05782,0.04917,0.04316,0.03661,0.03353,0.03079,0.02372,0.02273,0.01822,0.01774,0.01467,0.0141,0.01319,0.01248,0.01018,0.00906,0.0089,0.00797,0.00767,0.00723,0.00696,0.00596,0.00576,0.00515,0.0049,0.00429,0.00374,0.00353,0.00337,0.00328,0.00308,0.00294,0.00257,0.00228,0.00222,0.00211,0.0019,0.00159,0.00151,0.00141,0.00117,0.00107,0.00096,0.00077,0.00056,0.0004,0.00021,0.00008,0.00005,0.00005,0.00003,0.00001,0.00001,0,0,0,0,0,0,0];
+    var cum=[], s=0; R.forEach(function(r){ s+=r; cum.push(s); });
+    var cv=w.querySelector('canvas'), cx=cv.getContext('2d'), W=660, H=260, N=50;
+    function draw(){ var t=+w.querySelector('.a18-t').value/100, k=1; while(k<64&&cum[k-1]<t) k++;
+      w.querySelector('.a18-v').textContent=Math.round(t*100)+'%';
+      cx.clearRect(0,0,W,H); cx.font='10px JetBrains Mono, monospace'; var bw=(W-60)/N;
+      function Y(v){ return H-24-v*(H-44); }
+      cx.strokeStyle='rgba(255,255,255,.08)'; cx.fillStyle='#8580B0';
+      for(var g=0;g<=4;g++){ var v=g/4; cx.beginPath(); cx.moveTo(40,Y(v)); cx.lineTo(W-10,Y(v)); cx.stroke(); cx.fillText((v*100)+'%',4,Y(v)+3); }
+      for(var i=0;i<N;i++){ cx.fillStyle=i<k?'#E879F9':'rgba(232,121,249,.25)'; var h=R[i]/0.15*(H-44)*0.3; cx.fillRect(40+i*bw+1,H-24-h,bw-2,h); if(i%5===4) { cx.fillStyle='#8580B0'; cx.fillText(i+1,40+i*bw,H-10); } }
+      cx.strokeStyle='#38BDF8'; cx.lineWidth=2; cx.beginPath(); for(i=0;i<N;i++){ var x=40+i*bw+bw/2; if(!i) cx.moveTo(x,Y(cum[i])); else cx.lineTo(x,Y(cum[i])); } cx.stroke(); cx.lineWidth=1;
+      cx.setLineDash([5,4]); cx.strokeStyle='#FBBF24'; cx.beginPath(); cx.moveTo(40,Y(t)); cx.lineTo(W-10,Y(t)); cx.stroke(); cx.beginPath(); cx.moveTo(40+(k-0.5)*bw,Y(0)); cx.lineTo(40+(k-0.5)*bw,Y(1)); cx.stroke(); cx.setLineDash([]);
+      cx.fillStyle='#F1EEFF'; cx.fillText('ustunlar — har komponenta ulushi (masshtab ×3); ko‘k chiziq — yig‘indi',44,14);
+      w.querySelector('.a18-st').textContent='Kerakli komponentalar: k = '+k+' (yig‘indi '+(100*cum[k-1]).toFixed(1)+'%)\nSiqish: 64 → '+k+' belgi, ya’ni '+(64/k).toFixed(1)+' marta kamroq son saqlanadi\nPC1 + PC2: '+(100*cum[1]).toFixed(1)+'% — 2D grafikda raqamlar faqat qisman ajraladi';
+    }
+    w.querySelector('.a18-t').addEventListener('input',draw);
+    w.querySelectorAll('.a18-q').forEach(function(b){ b.addEventListener('click',function(){ w.querySelector('.a18-t').value=b.dataset.t; draw(); }); });
+    draw();
+  })();
+  </script>
+  <div class="w-py" data-tez data-title="Namuna 4: digits — siqish va rekonstruksiya" data-desc="64 o‘lchovli raqamlarni 95% ulush bilan siqamiz, keyin qaytaramiz va bitta raqamni «ASCII rasm» sifatida asl va tiklangan ko‘rinishda chop etamiz." data-rows="16">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_digits
+from sklearn.decomposition import PCA
+
+d = load_digits()
+X = d.data                                   # (1797, 64), piksel qiymatlari 0..16
+pca = PCA(n_components=0.95).fit(X)          # 95% dispersiyani saqlaydigan k
+print("k =", pca.n_components_, " jami ulush =", round(pca.explained_variance_ratio_.sum(), 3))
+Z = pca.transform(X)
+Xr = pca.inverse_transform(Z)
+print("O‘rtacha kvadrat xato:", round(np.mean((X - Xr) ** 2), 3))
+
+def chiz(v):
+    belgi = " .:-=+*#%@"
+    for q in v.reshape(8, 8):
+        print("".join(belgi[min(9, int(max(0, x)) * 10 // 17)] * 2 for x in q))
+
+print("Asl raqam:", d.target[0]); chiz(X[0])
+print("PCA dan tiklangan:"); chiz(Xr[0])
+  </script></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Masshtabsiz PCA","task":"<p>Ikki belgi: yillik daromad (so‘mda, millionlab) va yosh (yilda). Masshtablashsiz <code>PCA(n_components=1)</code> o‘qitildi.</p>","predict":{"q":"PC1 qaysi belgiga deyarli teng bo‘ladi?","o":["Yoshga","Daromadga","Ikkalasining yarmiga","Hech biriga"],"a":1},"result":"PC1 ≈ daromad (yo‘nalish ≈ (1, 0)), ulush ≈ 1.0.","why":"Dispersiya birliklarga bog‘liq: so‘mdagi dispersiya yoshnikidan milliardlab marta katta. PCA «eng katta dispersiya»ni qidiradi va shuni topadi.","more":"Boss topshirig‘ida wine ma’lumotida buni o‘z ko‘zingiz bilan ko‘rasiz."},
+   {"t":"k = d bo‘lsa","task":"<p>iris (4 belgi) uchun <code>PCA(n_components=4)</code>, so‘ng <code>inverse_transform(transform(X))</code>.</p>","predict":{"q":"Rekonstruksiya xatosi qanday?","o":["Katta","Amalda nol (yaxlitlash xatosi darajasida)","Aynan 1","Xato beradi"],"a":1},"result":"≈ 1e-30 atrofida — amalda nol.","why":"Barcha komponentalar saqlansa, bu shunchaki koordinatalar tizimini burish — hech qanday ma’lumot yo‘qolmaydi.","more":"Siqish faqat k &lt; d bo‘lganda sodir bo‘ladi."},
+   {"t":"Ishora","task":"<p>Bir xil ma’lumotda numpy <code>eigh</code> va sklearn <code>PCA</code> bilan PC1 vektori olindi: (0.52, −0.27, 0.58, 0.56) va (−0.52, 0.27, −0.58, −0.56).</p>","predict":{"q":"Qaysi biri xato?","o":["numpy","sklearn","Ikkalasi ham to‘g‘ri","Ikkalasi ham xato"],"a":2},"result":"Ikkalasi ham to‘g‘ri.","why":"Agar v xos vektor bo‘lsa, −v ham xos vektor. Yo‘nalish (o‘q) bir xil, faqat strelka teskari.","more":"Shuning uchun testlarda komponentalarni emas, ulushlar yoki |hissa| ni solishtiramiz."},
+   {"t":"Komponentalar soni","task":"<p><code>PCA(n_components=0.9).fit(X)</code> — butun son emas, 0 va 1 orasidagi son berildi.</p>","predict":{"q":"Nima bo‘ladi?","o":["Xato: komponentalar soni butun bo‘lishi kerak","90% dispersiyani saqlaydigan eng kichik k avtomatik tanlanadi","9 ta komponenta olinadi","Faqat PC1 olinadi"],"a":1},"result":"k avtomatik tanlanadi; uni <code>pca.n_components_</code> dan o‘qiysiz.","why":"sklearn’da 0 &lt; n_components &lt; 1 — saqlanadigan dispersiya ulushi sifatida tushuniladi.","more":"digits uchun 0.9 → 21 ta komponenta."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">1–4 — sof Python (<code>math</code> modulidan foydalanish mumkin), 5–8 — numpy va scikit-learn. Nuqtalar <code>x,y</code> ko‘rinishida, bo‘sh joy bilan beriladi. Dispersiya va kovariatsiyada <b>n − 1</b> ga bo‘ling (namuna statistikasi — numpy <code>np.cov</code> va sklearn kabi).</p>
+
+  <div class="w-py" data-title="1. Markazlash va kovariatsiya" data-desc="Nuqtalar kiritiladi. Chiqaring: «O‘rtacha: (x, y)» (2 xona), so‘ng kovariatsiya matritsasining ikki qatori — har biri ikki son, 3 xona, bo‘sh joy bilan." data-stdin="2,1 3,3 4,3 5,5 6,8">
+  <script type="text/plain" class="kod">
+P = [tuple(map(float, p.split(","))) for p in input().split()]
+n = len(P)
+  </script>
+  <script type="application/json" class="testlar">[{"in": "2,1 3,3 4,3 5,5 6,8", "out": "O‘rtacha: (4.00, 4.00)\n2.500 4.000\n4.000 7.000", "nom": "namuna"}, {"in": "1,2 2,1 3,4 4,3", "out": "O‘rtacha: (2.50, 2.50)\n1.667 1.000\n1.000 1.667"}, {"in": "0,0 1,-1 2,-2", "out": "O‘rtacha: (1.00, -1.00)\n1.000 -1.000\n-1.000 1.000", "nom": "manfiy bog‘liqlik"}]</script>
+  <script type="text/plain" class="yechim">
+P = [tuple(map(float, p.split(","))) for p in input().split()]
+n = len(P)
+mx = sum(p[0] for p in P) / n
+my = sum(p[1] for p in P) / n
+a = sum((x - mx) ** 2 for x, y in P) / (n - 1)
+b = sum((x - mx) * (y - my) for x, y in P) / (n - 1)
+c = sum((y - my) ** 2 for x, y in P) / (n - 1)
+print(f"O‘rtacha: ({mx:.2f}, {my:.2f})")
+print(f"{a:.3f} {b:.3f}")
+print(f"{b:.3f} {c:.3f}")
+  </script></div>
+
+  <div class="w-py" data-title="2. 2×2 xos qiymatlar va PC1 ulushi" data-desc="Kovariatsiya matritsasi [[a, b], [b, c]] ning a b c qiymatlari bitta qatorda kiritiladi. Chiqaring: λ₁ va λ₂ (3 xona, bo‘sh joy bilan; λ₁ ≥ λ₂) va «PC1 ulushi: …» (3 xona)." data-stdin="2.5 4 7">
+  <script type="text/plain" class="kod">
+import math
+a, b, c = map(float, input().split())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"2.5 4 7","out":"9.339 0.161\nPC1 ulushi: 0.983","nom":"namuna"},{"in":"4 0 1","out":"4.000 1.000\nPC1 ulushi: 0.800","nom":"diagonal matritsa"},{"in":"1 0 1","out":"1.000 1.000\nPC1 ulushi: 0.500","nom":"doira"},{"in":"3 2 3","out":"5.000 1.000\nPC1 ulushi: 0.833"}]</script>
+  <script type="text/plain" class="yechim">
+import math
+a, b, c = map(float, input().split())
+r = math.sqrt(((a - c) / 2) ** 2 + b ** 2)
+l1, l2 = (a + c) / 2 + r, (a + c) / 2 - r
+print(f"{l1:.3f} {l2:.3f}")
+print(f"PC1 ulushi: {l1 / (l1 + l2):.3f}")
+  </script></div>
+
+  <div class="w-py" data-title="3. Nechta komponenta kerak?" data-desc="1-qatorda xos qiymatlar (kamayish tartibida), 2-qatorda chegara (masalan, 0.9). Har k uchun «k: yig‘indi_ulush» (3 xona) chiqaring, oxirida «Komponentalar: k» — yig‘indi ulushi chegaradan kichik bo‘lmagan eng kichik k." data-stdin="4.2 2.1 1.0 0.4 0.2 0.1\n0.9">
+  <script type="text/plain" class="kod">
+L = list(map(float, input().split()))
+chegara = float(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in": "4.2 2.1 1.0 0.4 0.2 0.1\n0.9", "out": "1: 0.525\n2: 0.788\n3: 0.913\n4: 0.963\n5: 0.988\n6: 1.000\nKomponentalar: 3", "nom": "90%"}, {"in": "4.2 2.1 1.0 0.4 0.2 0.1\n0.6", "out": "1: 0.525\n2: 0.788\n3: 0.913\n4: 0.963\n5: 0.988\n6: 1.000\nKomponentalar: 2", "nom": "60%"}, {"in": "2.918 0.914 0.147 0.021\n0.95", "out": "1: 0.730\n2: 0.958\n3: 0.995\n4: 1.000\nKomponentalar: 2", "nom": "4 ta xos qiymat, 95%"}]</script>
+  <script type="text/plain" class="yechim">
+L = list(map(float, input().split()))
+chegara = float(input())
+jami = sum(L)
+s = 0
+javob = None
+for k, l in enumerate(L, 1):
+    s += l
+    print(f"{k}: {s / jami:.3f}")
+    if javob is None and s / jami >= chegara:
+        javob = k
+print("Komponentalar:", javob)
+  </script></div>
+
+  <div class="w-py" data-title="4. Yo‘nalishga proyeksiya" data-desc="1-qatorda nuqtalar, 2-qatorda burchak (gradusda). Nuqtalarni markazlab, (cos θ, sin θ) yo‘nalishiga proyeksiyalang. Chiqaring: proyeksiyalar (2 xona, bo‘sh joy bilan) va «Dispersiya: …» (3 xona, n − 1 ga bo‘lib)." data-stdin="2,1 3,3 4,3 5,5 6,8\n59.68">
+  <script type="text/plain" class="kod">
+import math
+P = [tuple(map(float, p.split(","))) for p in input().split()]
+t = math.radians(float(input()))
+  </script>
+  <script type="application/json" class="testlar">[{"in": "2,1 3,3 4,3 5,5 6,8\n59.68", "out": "-3.60 -1.37 -0.86 1.37 4.46\nDispersiya: 9.339", "nom": "PC1 yo‘nalishi"}, {"in": "2,1 3,3 4,3 5,5 6,8\n0", "out": "-2.00 -1.00 0.00 1.00 2.00\nDispersiya: 2.500", "nom": "faqat x o‘qi"}, {"in": "2,1 3,3 4,3 5,5 6,8\n149.68", "out": "0.21 0.36 -0.50 -0.36 0.29\nDispersiya: 0.161", "nom": "PC2 yo‘nalishi"}]</script>
+  <script type="text/plain" class="yechim">
+import math
+P = [tuple(map(float, p.split(","))) for p in input().split()]
+t = math.radians(float(input()))
+n = len(P)
+mx = sum(p[0] for p in P) / n
+my = sum(p[1] for p in P) / n
+z = [(x - mx) * math.cos(t) + (y - my) * math.sin(t) for x, y in P]
+print(" ".join(f"{v:.2f}" for v in z))
+o = sum(z) / n
+print(f"Dispersiya: {sum((v - o) ** 2 for v in z) / (n - 1):.3f}")
+  </script></div>
+
+  <div class="w-py" data-title="5. numpy eigh va sklearn PCA" data-desc="wine ma’lumotini (13 belgi) StandardScaler bilan standartlashtiring. numpy (np.cov + np.linalg.eigh) va sklearn PCA bo‘yicha birinchi 3 ta ulushni chiqaring: «numpy: …» va «sklearn: …» (har biri round 4, bo‘sh joy bilan), oxirida «Teng: True/False» (np.allclose barcha ulushlar uchun)." data-rows="12">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_wine
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+
+Xs = StandardScaler().fit_transform(load_wine().data)
+  </script>
+  <script type="application/json" class="testlar">[{"in": "", "out": "numpy: 0.362 0.1921 0.1112\nsklearn: 0.362 0.1921 0.1112\nTeng: True", "nom": "wine, 13 belgi"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import load_wine
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+
+Xs = StandardScaler().fit_transform(load_wine().data)
+vals = np.linalg.eigh(np.cov(Xs, rowvar=False))[0][::-1]
+u_np = vals / vals.sum()
+u_sk = PCA().fit(Xs).explained_variance_ratio_
+print("numpy:", *[round(float(v), 4) for v in u_np[:3]])
+print("sklearn:", *[round(float(v), 4) for v in u_sk[:3]])
+print("Teng:", np.allclose(u_np, u_sk))
+  </script></div>
+
+  <div class="w-py" data-title="6. Ulush bo‘yicha komponentalar soni" data-desc="Chegara (masalan, 0.95) kiritiladi. load_digits uchun PCA(n_components=chegara) o‘qiting. Chiqaring: «Komponentalar: k» va «Ulush: …» (saqlangan ulushlar yig‘indisi, 3 xona)." data-stdin="0.95" data-rows="10">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_digits
+from sklearn.decomposition import PCA
+
+X = load_digits().data
+chegara = float(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in": "0.95", "out": "Komponentalar: 29\nUlush: 0.955", "nom": "95%"}, {"in": "0.9", "out": "Komponentalar: 21\nUlush: 0.903", "nom": "90%"}, {"in": "0.8", "out": "Komponentalar: 13\nUlush: 0.803", "nom": "80%"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import load_digits
+from sklearn.decomposition import PCA
+
+X = load_digits().data
+chegara = float(input())
+pca = PCA(n_components=chegara).fit(X)
+print("Komponentalar:", pca.n_components_)
+print("Ulush:", round(float(pca.explained_variance_ratio_.sum()), 3))
+  </script></div>
+
+  <div class="w-py" data-title="7. Rekonstruksiya xatosi" data-desc="k kiritiladi. load_digits ni PCA(n_components=k, svd_solver="full") bilan siqing va inverse_transform bilan qaytaring. Chiqaring: «Siqish: 64 -> k» va «MSE: …» (np.mean((X − X̂)²), 3 xona)." data-stdin="10" data-rows="10">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_digits
+from sklearn.decomposition import PCA
+
+X = load_digits().data
+k = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in": "10", "out": "Siqish: 64 -> 10\nMSE: 4.914", "nom": "k = 10"}, {"in": "2", "out": "Siqish: 64 -> 2\nMSE: 13.421", "nom": "k = 2"}, {"in": "40", "out": "Siqish: 64 -> 40\nMSE: 0.221", "nom": "k = 40"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import load_digits
+from sklearn.decomposition import PCA
+
+X = load_digits().data
+k = int(input())
+pca = PCA(n_components=k, svd_solver="full").fit(X)
+Xr = pca.inverse_transform(pca.transform(X))
+print("Siqish: 64 ->", k)
+print("MSE:", round(float(np.mean((X - Xr) ** 2)), 3))
+  </script></div>
+
+  <div class="w-py" data-tez data-title="8. PCA + klassifikatsiya" data-desc="k kiritiladi (0 — PCA’siz). load_digits’ni train_test_split(test_size=0.25, random_state=0, stratify=y) bilan bo‘ling. Model: make_pipeline(StandardScaler(), PCA(n_components=k, svd_solver="full"), LogisticRegression(max_iter=5000)); k = 0 bo‘lsa PCA qadami bo‘lmaydi. Chiqaring: «Belgilar: …» (modelga kiradigan belgilar soni) va «Aniqlik: …» (test, 3 xona)." data-stdin="20" data-rows="14">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_digits
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+from sklearn.linear_model import LogisticRegression
+
+X, y = load_digits(return_X_y=True)
+k = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in": "20", "out": "Belgilar: 20\nAniqlik: 0.956", "nom": "k = 20"}, {"in": "5", "out": "Belgilar: 5\nAniqlik: 0.82", "nom": "k = 5"}, {"in": "0", "out": "Belgilar: 64\nAniqlik: 0.969", "nom": "PCA’siz (64 belgi)"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import load_digits
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+from sklearn.linear_model import LogisticRegression
+
+X, y = load_digits(return_X_y=True)
+k = int(input())
+Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.25, random_state=0, stratify=y)
+qadamlar = [StandardScaler()]
+if k > 0:
+    qadamlar.append(PCA(n_components=k, svd_solver="full"))
+qadamlar.append(LogisticRegression(max_iter=5000))
+model = make_pipeline(*qadamlar).fit(Xtr, ytr)
+print("Belgilar:", k if k > 0 else X.shape[1])
+print("Aniqlik:", round(float(model.score(Xte, yte)), 3))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Turli birlikdagi belgilarni masshtablashsiz PCA’ga berish</td><td>PC1 = eng katta birlikdagi belgi; «siqish» ma’nosiz</td><td>Avval <code>StandardScaler</code> (bir xil birlikda — masalan, piksellar — shart emas)</td></tr>
+    <tr><td>PCA’ni butun ma’lumotga (test bilan birga) fit qilish</td><td>Ma’lumot sizib chiqishi (data leakage): test natijasi haddan tashqari yaxshi</td><td>Pipeline ichida, faqat train’da <code>fit</code></td></tr>
+    <tr><td><code>np.linalg.eigh</code> natijasini tartiblamaslik</td><td>PC1 deb eng kichik xos qiymatli yo‘nalish olinadi</td><td><code>vals[::-1]</code>, <code>vecs[:, ::-1]</code></td></tr>
+    <tr><td>Komponentalar ishorasini «xato» deb o‘ylash</td><td>Behuda qidiruv; testlar mos kelmaydi</td><td>Ulushlar yoki <code>abs()</code> bilan solishtiring</td></tr>
+    <tr><td>PC’larni asl belgilar kabi izohlash</td><td>«PC1 = matematika» degan noto‘g‘ri xulosa</td><td><code>components_</code> dagi hissalarga qarab izohlang</td></tr>
+    <tr><td>Kovariatsiyada n ga bo‘lish, numpy esa n − 1 ga bo‘ladi</td><td>Xos qiymatlar biroz farq qiladi (ulushlar esa bir xil)</td><td>Qaysi formula ishlatilganini aniq yozing</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: PC1 ulushida 2 ta xato" data-desc="Dastur nuqtalar uchun PC1 ulushini chiqarishi kerak. (2,1) (3,3) (4,3) (5,5) (6,8) uchun to‘g‘ri javob — 0.983. 2 ta xatoni toping." data-stdin="2,1 3,3 4,3 5,5 6,8">
+  <script type="text/plain" class="kod">
+import math
+P = [tuple(map(float, p.split(","))) for p in input().split()]
+n = len(P)
+mx = sum(p[0] for p in P) / n
+my = sum(p[1] for p in P) / n
+a = sum(x ** 2 for x, y in P) / (n - 1)
+b = sum((x - mx) * (y - my) for x, y in P) / (n - 1)
+c = sum((y - my) ** 2 for x, y in P) / (n - 1)
+r = math.sqrt(((a - c) / 2) ** 2 + b ** 2)
+l1, l2 = (a + c) / 2 + r, (a + c) / 2 - r
+print(f"PC1 ulushi: {l2 / (l1 + l2):.3f}")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"2,1 3,3 4,3 5,5 6,8","out":"PC1 ulushi: 0.983"},{"in":"10,10 11,10 12,10 13,10","out":"PC1 ulushi: 1.000","nom":"gorizontal chiziq"}]</script>
+  <script type="text/plain" class="yechim">
+import math
+P = [tuple(map(float, p.split(","))) for p in input().split()]
+n = len(P)
+mx = sum(p[0] for p in P) / n
+my = sum(p[1] for p in P) / n
+a = sum((x - mx) ** 2 for x, y in P) / (n - 1)
+b = sum((x - mx) * (y - my) for x, y in P) / (n - 1)
+c = sum((y - my) ** 2 for x, y in P) / (n - 1)
+r = math.sqrt(((a - c) / 2) ** 2 + b ** 2)
+l1, l2 = (a + c) / 2 + r, (a + c) / 2 - r
+print(f"PC1 ulushi: {l1 / (l1 + l2):.3f}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>:ik-toj: Boss level: masshtab PCA’ni qanday «aldaydi»?</h3>
+    <p><code>load_wine()</code> — 178 ta vino namunasi, 13 ta kimyoviy belgi (spirt foizi, magniy, prolin va boshqalar — birliklari turlicha). Ikki holatda <code>PCA(n_components=2)</code> o‘qiting: (1) xom ma’lumot, (2) <code>StandardScaler</code>dan keyin. Har holat uchun shu qatorni chiqaring:<br><code>Masshtabsiz: PC1 = 0.998, PC1+PC2 = 1.000, eng katta hissa: proline</code><br><code>Masshtabli: PC1 = …, PC1+PC2 = …, eng katta hissa: …</code><br>Ulushlar — 3 xona; «eng katta hissa» — <code>components_[0]</code> da <b>moduli</b> eng katta bo‘lgan belgi nomi (<code>feature_names</code> dan). <span class="xp">+60 XP</span></p>
+    <p><b>Maslahat:</b> <code>np.argmax(np.abs(pca.components_[0]))</code>. Natijani o‘ylab ko‘ring: prolin qiymatlari yuzlab-minglab, qolganlari asosan birlar-o‘nlar — masshtabsiz PCA aslida «prolin o‘qi»ni topadi xolos.</p>
+    <div class="w-py" data-title="Masshtab va PCA" data-rows="14">
+    <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_wine
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+
+wine = load_wine()
+X = wine.data
+nomlar = wine.feature_names
+# ikki holatni hisoblang
+    </script>
+    <script type="application/json" class="testlar">[{"in": "", "out": "Masshtabsiz: PC1 = 0.998, PC1+PC2 = 1.000, eng katta hissa: proline\nMasshtabli: PC1 = 0.362, PC1+PC2 = 0.554, eng katta hissa: flavanoids", "nom": "wine: xom va standartlashtirilgan"}]</script>
+    <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import load_wine
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+
+wine = load_wine()
+X = wine.data
+nomlar = wine.feature_names
+for sarlavha, M in [("Masshtabsiz", X), ("Masshtabli", StandardScaler().fit_transform(X))]:
+    pca = PCA(n_components=2).fit(M)
+    u = pca.explained_variance_ratio_
+    i = int(np.argmax(np.abs(pca.components_[0])))
+    print(f"{sarlavha}: PC1 = {u[0]:.3f}, PC1+PC2 = {u.sum():.3f}, eng katta hissa: {nomlar[i]}")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>PCA = markazlash → kovariatsiya → xos yoyilma → eng katta λ li yo‘nalishlarga proyeksiya.</li>
+    <li>PC1 — eng katta dispersiya va bir vaqtda eng kichik proyeksiya xatosi yo‘nalishi.</li>
+    <li>Ulush = λᵢ / Σλ; <code>PCA(n_components=0.95)</code> — k ni avtomatik tanlaydi.</li>
+    <li>Turli birliklar → avval StandardScaler; fit faqat train’da (Pipeline).</li>
+    <li>Komponenta ishorasi ixtiyoriy; <code>inverse_transform</code> — qaytarish va xatoni o‘lchash.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-kamera:</span><b>Rasm va yuzlarni tanish</b>«Eigenfaces» — yuz rasmlarini bir necha o‘nlab bosh komponenta bilan ifodalashning klassik usuli.</div>
+    <div><span class="e">:ik-pul:</span><b>Moliya</b>Ko‘plab aksiyalar narxi harakatini bir necha «bozor omili»ga keltirish.</div>
+    <div><span class="e">:ik-tarmoq:</span><b>Sensorlar</b>Zavoddagi yuzlab datchik signallarini bir necha komponentaga siqib, nosozlikni erta aniqlash.</div>
+  </div>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"PCA da birinchi bosh komponenta qanday yo‘nalish?","o":["Proyeksiya dispersiyasi eng katta bo‘lgan yo‘nalish","Eng katta belgi ustuni","Sinflarni eng yaxshi ajratadigan yo‘nalish","Eng kichik dispersiyali yo‘nalish"],"a":0,"e":"Sinflarni ajratuvchi yo‘nalish — LDA; PCA yorliqlarga qaramaydi."},
+   {"q":"Xos qiymatlar 6, 3, 1 bo‘lsa, PC1 va PC2 birgalikda qancha dispersiyani saqlaydi?","o":["90%","60%","30%","100%"],"a":0,"e":"(6 + 3) / (6 + 3 + 1) = 0.9."},
+   {"q":"PCA dan oldin StandardScaler qachon ayniqsa zarur?","o":["Belgilar turli birlikda va masshtabda bo‘lsa","Belgilar soni 2 dan kam bo‘lsa","Ma’lumotda sinf yorliqlari bo‘lsa","Har doim zararli"],"a":0,"e":"Aks holda katta masshtabli belgi dispersiyani egallaydi."},
+   {"q":"Siqilgan ma’lumotni asl fazoga qaytaruvchi metod qaysi?","o":["inverse_transform","fit_transform","predict","components_"],"a":0,"e":"X̂ = Z · Vᵀ + o‘rtacha."},
+   {"q":"PCA ni test ma’lumotlarini ham qo‘shib fit qilish nimaga olib keladi?","o":["Ma’lumot sizib chiqishi — baho haddan tashqari optimistik","Model tezlashadi, boshqa ta’sir yo‘q","Komponentalar soni kamayadi","Xato beradi"],"a":0,"e":"Test ma’lumoti modelni o‘qitishga ta’sir qilmasligi kerak — Pipeline ishlating."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>O‘lchamni kamaytirish nima uchun kerak?</summary><p>Vizuallashtirish (2D/3D), modelni tezlashtirish, shovqinni kamaytirish, o‘zaro bog‘liq belgilarni birlashtirish va «o‘lchamlar la’nati» ta’sirini kamaytirish uchun.</p></details>
+    <details class="qa"><summary>PCA algoritmining qadamlarini ayting.</summary><p>Markazlash (kerak bo‘lsa standartlashtirish), kovariatsiya matritsasi, xos qiymat va xos vektorlarni topish, kamayish tartibida saralash, birinchi k ta vektorga proyeksiya.</p></details>
+    <details class="qa"><summary>Xos qiymat va tushuntirilgan dispersiya ulushi qanday bog‘langan?</summary><p>Har xos qiymat — tegishli komponenta bo‘yicha dispersiya; ulush = λᵢ / Σλ.</p></details>
+    <details class="qa"><summary>Nega dispersiyani maksimallashtirish proyeksiya xatosini minimallashtirish bilan teng kuchli?</summary><p>Har nuqta uchun markazgacha masofa kvadrati = proyeksiya kvadrati + perpendikulyar masofa kvadrati (Pifagor). Yig‘indi o‘zgarmas, demak birini oshirish ikkinchisini kamaytiradi.</p></details>
+    <details class="qa"><summary>Komponentalar sonini qanday tanlaysiz?</summary><p>Kumulyativ ulush chegarasi (80–95%), scree grafikdagi tirsak, keyingi model sifatiga ta’siri (cross-validation) bo‘yicha.</p></details>
+    <details class="qa"><summary>Masshtablash PCA natijasiga qanday ta’sir qiladi?</summary><p>Masshtabsizda katta birlikdagi belgilar komponentalarni egallaydi; StandardScaler’dan keyin har belgi teng hissa bilan boshlaydi.</p></details>
+    <details class="qa"><summary>PCA ning cheklovlari nimalar?</summary><p>Faqat chiziqli tuzilmalar; komponentalarni izohlash qiyin; masshtabga sezgir; sinf ma’lumotini hisobga olmaydi; outlier’larga sezgir.</p></details>
+    <details class="qa"><summary>inverse_transform nima beradi va rekonstruksiya xatosi nimani ko‘rsatadi?</summary><p>Siqilgan ma’lumotni asl o‘lchamga qaytaradi; xato — siqishda yo‘qolgan ma’lumot miqdori. Anomaliyalarni aniqlashda ham ishlatiladi: «tiklanishi qiyin» obyektlar shubhali.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«PCA va dimensionality reduction»</b> (4 soat). Variantingizdagi ma’lumot bilan PCA bajaring: standartlashtiring, scree grafik chizing, 90% va 95% uchun komponentalar sonini toping, 2D proyeksiyani rasm qiling va PC1, PC2 ni asl belgilar orqali izohlang. Qo‘shimcha: <code>sklearn.manifold.TSNE</code> bilan olingan 2D rasm bilan solishtiring.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["load_iris: 4 belgi, 3 tur — PC1, PC2 izohi va turlarning ajralishi.",
+   "load_wine: 13 belgi — standartlashtirish bilan va usiz taqqoslash.",
+   "load_breast_cancer: 30 belgi — 95% uchun komponentalar soni va PCA + LogisticRegression aniqligi.",
+   "load_digits: 64 piksel — 2, 10, 30 komponentada rekonstruksiya qilingan raqamlar rasmi.",
+   "load_diabetes: 10 belgi — PCA + LinearRegression, komponentalar soniga qarab R² o‘zgarishi.",
+   "O‘zingiz tuzgan: 30 talabaning 6 fan bo‘yicha baholari — «umumiy o‘zlashtirish» komponentasi bormi?",
+   "O‘zingiz tuzgan: 25 smartfonning 8 ta texnik ko‘rsatkichi — narx segmentlari 2D tekislikda.",
+   "O‘zingiz tuzgan: 20 shahar uchun 12 oylik o‘rtacha harorat (shartli) — iqlim turlari.",
+   "make_classification(n_features=20, n_informative=4, random_state=0) — nechta komponenta «foydali»?",
+   "load_digits: faqat 0 va 1 raqamlari — PC1 bo‘yicha ular qanchalik ajraladi?",
+   "make_blobs(n_features=10, centers=4, random_state=1) — PCA 2D va K-Means klasterlari solishtirish.",
+   "load_breast_cancer: PCA dan keyin K-Means (k = 2) va haqiqiy sinflar mosligi (adjusted_rand_score)."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>PCA to‘g‘ri bajarilgan: standartlashtirish, explained_variance_ratio_, komponentalar soni</td><td>2</td></tr>
+    <tr><td>Scree grafik va 2D proyeksiya rasmi</td><td>1</td></tr>
+    <tr><td>PC1 va PC2 ning asl belgilar orqali izohi</td><td>1</td></tr>
+    <tr><td>Xulosa: siqish foydasi/zarari, t-SNE bilan solishtirish</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>G‘oya</b>Ma’lumotni dispersiyasi eng katta yangi o‘qlarga proyeksiyalash.</div>
+    <div><b>Geometriya</b>Maksimal dispersiya = minimal proyeksiya xatosi (Pifagor).</div>
+    <div><b>Algebra</b>Kovariatsiya matritsasining xos vektorlari — komponentalar, xos qiymatlari — dispersiyalar.</div>
+    <div><b>Ulush</b>explained_variance_ratio_ va kumulyativ yig‘indi — k ni tanlash vositasi.</div>
+    <div><b>Masshtab</b>Turli birliklarda StandardScaler shart — aks holda «prolin o‘qi».</div>
+    <div><b>Siqish</b>digits: 64 → 29 komponenta 95% dispersiyani saqlaydi.</div>
+    <div><b>Pipeline</b>PCA faqat train’da fit qilinadi — leakage’dan saqlaning.</div>
+    <div><b>Cheklov</b>Chiziqli usul; egri tuzilmalar uchun t-SNE, UMAP.</div>
+  </div>
+</section>

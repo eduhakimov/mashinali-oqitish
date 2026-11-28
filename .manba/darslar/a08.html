@@ -1,0 +1,647 @@
+<!--meta
+{
+  "lead": "Nega shaharlararo yo‘lda 130 km/soat tezlikda benzin tez tugaydi, 20 km/soatdagi tirbandlikda ham shunday, 60–70 km/soatda esa eng kam sarflanadi? Bog‘lanish to‘g‘ri chiziq emas — u <b>parabola</b>. Bugun 7-laboratoriya ishidagi chiziqli regressiyani <b>polinomial regressiya</b>ga kengaytirasiz: PolynomialFeatures bilan yangi belgilar yasaysiz, daraja tanlaysiz va <b>underfitting</b> hamda <b>overfitting</b>ni o‘z ko‘zingiz bilan ko‘rasiz.",
+  "goals": [
+    "polinomial regressiya nima uchun «chiziqli model» bo‘lib qolishini tushuntira olasiz",
+    "PolynomialFeatures yordamida belgilarni darajalarga kengaytirib, Pipeline bilan model qura olasiz",
+    "MSE, RMSE, MAE va R² metrikalarini qo‘lda va sklearn bilan hisoblay olasiz",
+    "o‘quv va test xatolarini solishtirib, underfitting va overfitting ni aniqlay olasiz",
+    "polinom darajasini test to‘plami va cross-validation yordamida asosli tanlay olasiz",
+    "qurilgan model bo‘yicha bashorat qilib, natijani (masalan, optimal tezlikni) talqin qila olasiz"
+  ],
+  "z": "Egri chiziq ham — chiziqli model",
+  "pyto": "Laboratoriya qoidasi: daraja tanlashda hech qachon faqat o‘quv xatosiga qaramang — u daraja oshgani sari doim kamayadi. Hakam — <b>test</b> (yoki cross-validation) xatosi."
+}
+-->
+<div class="hook"><b class="q">Nega 130 km/soatda benzin «uchib» ketadi?</b><p>Past tezlikda dvigatel samarasiz ishlaydi (tez-tez to‘xtash, past uzatma), yuqori tezlikda esa havo qarshiligi tezlik kvadratiga proporsional o‘sadi. Natijada «tezlik → yoqilg‘i sarfi» grafigi <b>U harfi</b>ga o‘xshaydi. To‘g‘ri chiziq bu shaklni hech qachon ifodalay olmaydi. Lekin bitta hiyla bor: modelga <b>x²</b> belgisini ham bersak, u egri chiziq chiza boshlaydi. Bugun shu hiylani to‘liq o‘zlashtiramiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Polinomial regressiya","d":"y = w₀ + w₁x + w₂x² + … + w_d·xᵈ ko‘rinishidagi model. Parametrlarga nisbatan chiziqli, x ga nisbatan — egri."},
+   {"t":"Polinom darajasi (degree)","d":"Modeldagi x ning eng yuqori darajasi d. d = 1 — to‘g‘ri chiziq, d = 2 — parabola. Asosiy giperparametr."},
+   {"t":"PolynomialFeatures","d":"sklearn transformeri: [x] → [1, x, x², …, xᵈ]. Bir nechta belgi bo‘lsa, ularning ko‘paytmalarini ham qo‘shadi (x₁·x₂)."},
+   {"t":"Pipeline","d":"Ketma-ket qadamlarni (masshtablash → kengaytirish → model) bitta obyektga birlashtirish: make_pipeline(...)."},
+   {"t":"Underfitting","d":"Model juda sodda: o‘quv va test xatolari ikkalasi ham katta. Masalan, U shaklga to‘g‘ri chiziq."},
+   {"t":"Overfitting","d":"Model shovqinni yodlaydi: o‘quv xatosi juda kichik, test xatosi katta. Masalan, 12 nuqtaga 11-darajali polinom."},
+   {"t":"R² (determinatsiya koeffitsienti)","d":"1 − SS_res / SS_tot. 1 — ideal, 0 — o‘rtacha qiymat darajasida, manfiy — o‘rtachadan ham yomon."},
+   {"t":"RMSE","d":"√MSE — o‘rtacha kvadratik xatoning ildizi; y bilan bir xil birlikda (masalan, litr/100 km)."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Laboratoriya pasporti" data-sub="Tartib">
+  <h2>Laboratoriya ishi pasporti</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">:ik-maqsad: Ishning maqsadi</h4><p style="margin:0">Nochiziqli bog‘lanishni polinomial regressiya bilan modellashtirish, polinom darajasini asosli tanlash va modelning umumlashtirish qobiliyatini regressiya metrikalari bilan baholash.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-asbob: Jihozlar va dasturlar</h4><ul style="margin:0"><li>Shu sahifa (brauzerdagi Python: numpy, pandas, scikit-learn)</li><li>Ixtiyoriy: Python 3.10+, Jupyter Notebook yoki Google Colab, matplotlib</li><li>Ma’lumot: avtomobil yoqilg‘i sarfi (16 o‘lchov) va bir sutkalik harorat (24 o‘lchov) — kod ichida</li></ul></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Ma’lumotni yuklang va ko‘ring</div><p>CSV ni pandas bilan o‘qing, <code>describe()</code> va nuqtalar shaklini tahlil qiling.</p></li>
+    <li><div class="st-title">Chiziqli modeldan boshlang</div><p>d = 1 modelning R² ini «boshlang‘ich chiziq» (baseline) sifatida yozib qo‘ying.</p></li>
+    <li><div class="st-title">Belgilarni kengaytiring</div><p>PolynomialFeatures bilan d = 2 modelini quring, koeffitsientlarni talqin qiling.</p></li>
+    <li><div class="st-title">Darajalarni solishtiring</div><p>d = 1…8 uchun o‘quv va test xatolari jadvalini tuzing.</p></li>
+    <li><div class="st-title">Darajani tanlang</div><p>Cross-validation bilan eng yaxshi d ni toping va yakuniy model bilan bashorat qiling.</p></li>
+    <li><div class="st-title">Hisobot</div><p>Quyidagi ro‘yxat bo‘yicha natijalarni rasmiylashtiring va Discord’dagi dars postiga yuboring.</p></li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Ma’lumot tavsifi: o‘zgaruvchilar, hajmi, nuqtalar shakli (so‘z bilan yoki grafik)</li>
+    <li data-pts="1">Chiziqli (d = 1) va kvadratik (d = 2) model: koeffitsientlar, R², RMSE</li>
+    <li data-pts="2">d = 1…8 jadvali: o‘quv va test MSE, underfitting/overfitting hududlari belgilangan</li>
+    <li data-pts="1">Cross-validation bilan tanlangan daraja va asoslash</li>
+    <li data-pts="1">Bashorat va talqin (masalan, optimal tezlik), mustaqil topshiriqlar skrinshotlari</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>5-ma’ruza va 7-laboratoriya ishida chiziqli regressiya <code>ŷ = w₀ + w₁x</code> ni o‘rgandik. Polinomial regressiyada belgilar ro‘yxatini kengaytiramiz:</p>
+  <pre class="code"><span class="code-cap">polinomial regressiya</span>ŷ = w₀ + w₁·x + w₂·x² + … + w_d·xᵈ
+<span class="tc"># yangi belgilar: z₁ = x, z₂ = x², …, z_d = xᵈ  →  ŷ = w₀ + w₁z₁ + … + w_d·z_d</span></pre>
+  <div class="callout def"><span class="ct">Asosiy g‘oya</span><p>Model <b>parametrlarga (w) nisbatan chiziqli</b> bo‘lib qoladi — shuning uchun uni o‘sha <code>LinearRegression</code> (eng kichik kvadratlar usuli) bilan o‘qitamiz. Egri chiziq faqat <b>yangi belgilar</b> (x², x³, …) hisobiga paydo bo‘ladi. Bu «belgilarni yaratish» (feature engineering, 4-ma’ruza) ning klassik misoli.</p></div>
+  <div class="table-wrap"><div class="cap">8.1-jadval. PolynomialFeatures nima yasaydi</div>
+  <table><thead><tr><th>Kirish</th><th>degree</th><th>Chiqish belgilari</th><th>Soni</th></tr></thead><tbody>
+    <tr><td>[x]</td><td>2</td><td>1, x, x²</td><td>3</td></tr>
+    <tr><td>[x]</td><td>3</td><td>1, x, x², x³</td><td>4</td></tr>
+    <tr><td>[x₁, x₂]</td><td>2</td><td>1, x₁, x₂, x₁², x₁·x₂, x₂²</td><td>6</td></tr>
+    <tr><td>[x₁, x₂, x₃]</td><td>3</td><td>barcha ≤ 3 darajali ko‘paytmalar</td><td>20</td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">Diqqat</span><p>Belgilar soni n ta va daraja d bo‘lsa, yangi belgilar soni C(n + d, d) ga teng va juda tez o‘sadi (10 belgi, d = 3 → 286 ta). Bundan tashqari, x = 130 bo‘lsa x⁶ ≈ 4.8·10¹² — sonlar kattaligi hisoblashni beqaror qiladi. Shuning uchun yuqori darajalarda avval <b>StandardScaler</b> qo‘llanadi va regularizatsiya (Ridge, 10-ma’ruza va 15-laboratoriya ishi) ishlatiladi.</p></div>
+  <div class="table-wrap"><div class="cap">8.2-jadval. Regressiya metrikalari (mustaqil ish mavzusi bilan bog‘liq)</div>
+  <table><thead><tr><th>Metrika</th><th>Formula</th><th>Birligi</th><th>Xususiyati</th></tr></thead><tbody>
+    <tr><td>MAE</td><td>(1/n)·Σ|yᵢ − ŷᵢ|</td><td>y birligi</td><td>chetlanishlarga (outlier) chidamli</td></tr>
+    <tr><td>MSE</td><td>(1/n)·Σ(yᵢ − ŷᵢ)²</td><td>y birligi²</td><td>katta xatolarni kuchli jazolaydi</td></tr>
+    <tr><td>RMSE</td><td>√MSE</td><td>y birligi</td><td>talqin qilish oson</td></tr>
+    <tr><td>R²</td><td>1 − Σ(yᵢ − ŷᵢ)² / Σ(yᵢ − ȳ)²</td><td>birliksiz</td><td>«dispersiyaning qancha ulushi tushuntirildi»</td></tr>
+  </tbody></table></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"Polinomial regressiyani o‘qitish uchun maxsus «PolynomialRegression» klassi kerak.","a":false,"e":"PolynomialFeatures + oddiy LinearRegression yetarli — model parametrlarga nisbatan chiziqli."},
+   {"s":"Daraja oshgani sari o‘quv to‘plamidagi xato kamayadi yoki o‘zgarmaydi.","a":true,"e":"Yuqori darajali model quyi darajalilarni o‘z ichiga oladi (ortiqcha koeffitsientlar 0 bo‘lishi mumkin)."},
+   {"s":"Test xatosi ham daraja bilan har doim kamayadi.","a":false,"e":"Ma’lum darajadan keyin test xatosi o‘sa boshlaydi — overfitting."},
+   {"s":"R² manfiy bo‘lishi mumkin.","a":true,"e":"Agar model shunchaki o‘rtacha qiymatdan ham yomon bashorat qilsa (masalan, testda), R² &lt; 0."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Polinomial regressiya" data-sub="8.1-mavzu">
+  <h2>Polynomial Regression: nochiziqli bog‘lanishni modellashtirish</h2>
+  <p class="lead-p">Beshta namunaviy topshiriqni qadamma-qadam bajaramiz. Kodlarni ishga tushiring, sonlarni o‘zgartiring, natijalarni hisobotingizga yozib boring. Birinchi ishga tushirishda scikit-learn yuklanadi (10–30 soniya).</p>
+
+  <h3>Namunaviy topshiriq 1. Ma’lumot va chiziqli «boshlang‘ich nuqta»</h3>
+  <ol class="steps">
+    <li><div class="st-title">Ma’lumot</div><p>Bir avtomobilning turli doimiy tezliklardagi yoqilg‘i sarfi (litr / 100 km). O‘quv maqsadida tuzilgan, lekin shakli real o‘lchovlarga o‘xshash.</p></li>
+    <li><div class="st-title">X ikki o‘lchamli bo‘lishi shart</div><p>sklearn belgilarni <code>(n, 1)</code> shaklida kutadi: <code>df[["tezlik"]]</code> (ikki qavs!), <code>df["sarf"]</code> esa bir o‘lchamli.</p></li>
+    <li><div class="st-title">Chiziqli model</div><p>Natija: R² juda past chiqadi — to‘g‘ri chiziq U shaklni «ko‘rmaydi». Bu — <b>underfitting</b>.</p></li>
+  </ol>
+  <div class="w-py" data-tez data-title="Namuna 1: chiziqli model" data-desc="R² va koeffitsientga e’tibor bering: chiziq deyarli gorizontal.">
+  <script type="text/plain" class="kod">
+import io
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+
+csv = """tezlik,sarf
+20,8.3
+25,7.8
+30,7.2
+40,6.6
+45,6.2
+50,6.0
+60,5.9
+70,5.8
+80,6.1
+85,6.3
+90,6.5
+100,7.4
+110,8.1
+115,8.7
+120,9.5
+130,10.9"""
+df = pd.read_csv(io.StringIO(csv))
+print(df.describe().round(2))
+
+X, y = df[["tezlik"]], df["sarf"]
+lin = LinearRegression().fit(X, y)
+print(f"\nChiziqli model: sarf = {lin.intercept_:.3f} + {lin.coef_[0]:.4f}·tezlik")
+print(f"R² = {lin.score(X, y):.3f}")
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2. PolynomialFeatures ichiga qaraymiz</h3>
+  <p>Transformer nima yasashini bir necha son misolida ko‘ramiz. <code>include_bias=False</code> — birlik ustunini qo‘shmaslik (uni LinearRegression o‘zi <code>intercept_</code> sifatida qo‘shadi).</p>
+  <div class="w-py" data-title="Namuna 2: belgilarni kengaytirish" data-desc="degree ni 3 ga, kirishni ikki belgili [[2, 3]] ga o‘zgartirib ko‘ring.">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.preprocessing import PolynomialFeatures
+
+X = np.array([[2], [3], [10]])
+pf = PolynomialFeatures(degree=2, include_bias=False)
+Z = pf.fit_transform(X)
+print("Belgilar:", pf.get_feature_names_out(["x"]))
+print(Z)
+
+X2 = np.array([[2, 3]])
+pf2 = PolynomialFeatures(degree=2)
+Z2 = pf2.fit_transform(X2)
+print("\nIkki belgi:", pf2.get_feature_names_out(["x1", "x2"]))
+print(Z2)
+  </script></div>
+
+  <h3>Namunaviy topshiriq 3. Kvadratik model va optimal tezlik</h3>
+  <ol class="steps">
+    <li><div class="st-title">Pipeline</div><p><code>make_pipeline(PolynomialFeatures(2, include_bias=False), LinearRegression())</code> — kengaytirish va o‘qitish bitta obyektda; <code>predict</code> ham avtomatik kengaytiradi.</p></li>
+    <li><div class="st-title">Koeffitsientlar</div><p>Model: <code>sarf = w₀ + w₁·v + w₂·v²</code>. w₂ &gt; 0 — parabola shoxlari yuqoriga (U shakli).</p></li>
+    <li><div class="st-title">Optimal tezlik</div><p>Parabola uchi: <code>v* = −w₁ / (2·w₂)</code> — sarf eng kam bo‘lgan tezlik.</p></li>
+  </ol>
+  <div class="w-py" data-tez data-title="Namuna 3: d = 2 va optimal tezlik" data-desc="75 o‘rniga boshqa tezlik yozib, bashoratni tekshiring.">
+  <script type="text/plain" class="kod">
+import io
+import pandas as pd
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error, r2_score
+
+csv = "tezlik,sarf\n20,8.3\n25,7.8\n30,7.2\n40,6.6\n45,6.2\n50,6.0\n60,5.9\n70,5.8\n80,6.1\n85,6.3\n90,6.5\n100,7.4\n110,8.1\n115,8.7\n120,9.5\n130,10.9"
+df = pd.read_csv(io.StringIO(csv))
+X, y = df[["tezlik"]], df["sarf"]
+
+model = make_pipeline(PolynomialFeatures(degree=2, include_bias=False), LinearRegression())
+model.fit(X, y)
+lr = model.named_steps["linearregression"]
+w0, (w1, w2) = lr.intercept_, lr.coef_
+print(f"sarf = {w0:.3f} + ({w1:.4f})·v + {w2:.6f}·v²")
+
+pred = model.predict(X)
+print(f"R² = {r2_score(y, pred):.3f},  RMSE = {mean_squared_error(y, pred) ** 0.5:.3f} l/100km")
+print(f"Optimal tezlik v* = {-w1 / (2 * w2):.1f} km/soat")
+yangi = pd.DataFrame({"tezlik": [75]})
+print(f"75 km/soatda bashorat: {model.predict(yangi)[0]:.2f} l/100km")
+  </script></div>
+  <div class="callout tip"><span class="ct">Talqin</span><p>Chiziqli modeldagi R² ≈ 0.26 kvadratik modelda ≈ 0.997 ga ko‘tarildi — bitta qo‘shimcha belgi (v²) hammasini hal qildi. Lekin bu <b>o‘quv</b> to‘plamidagi baho. Model yangi ma’lumotda ham shunday yaxshimi? Buni keyingi topshiriqda tekshiramiz.</p></div>
+
+  <h3>Namunaviy topshiriq 4. Daraja oshsa nima bo‘ladi? (o‘quv va test)</h3>
+  <p>Ma’lumotni 75% o‘quv / 25% test qismlarga ajratamiz va d = 1…8 uchun ikkala xatoni solishtiramiz. Yuqori darajalarda sonlar kattalashib ketmasligi uchun pipeline boshiga <code>StandardScaler</code> qo‘shamiz.</p>
+  <div class="w-py" data-tez data-title="Namuna 4: daraja jadvali" data-desc="Qaysi darajadan boshlab test MSE o‘sa boshlaydi? random_state ni o‘zgartirib, xulosa barqarorligini tekshiring.">
+  <script type="text/plain" class="kod">
+import io
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import PolynomialFeatures, StandardScaler
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error
+
+csv = "tezlik,sarf\n20,8.3\n25,7.8\n30,7.2\n40,6.6\n45,6.2\n50,6.0\n60,5.9\n70,5.8\n80,6.1\n85,6.3\n90,6.5\n100,7.4\n110,8.1\n115,8.7\n120,9.5\n130,10.9"
+df = pd.read_csv(io.StringIO(csv))
+X_tr, X_te, y_tr, y_te = train_test_split(df[["tezlik"]], df["sarf"], test_size=0.25, random_state=1)
+
+print(" d | o‘quv MSE | test MSE")
+for d in range(1, 9):
+    m = make_pipeline(StandardScaler(), PolynomialFeatures(d), LinearRegression()).fit(X_tr, y_tr)
+    tr = mean_squared_error(y_tr, m.predict(X_tr))
+    te = mean_squared_error(y_te, m.predict(X_te))
+    print(f"{d:2d} | {tr:9.4f} | {te:8.4f}")
+  </script></div>
+
+  <h3>Namunaviy topshiriq 5. Interaktiv: daraja slayderi</h3>
+  <p>Endi buni ko‘z bilan ko‘ramiz. Pushti nuqtalar — o‘quv to‘plami (model faqat ularni ko‘radi), moviy halqalar — test to‘plami. Daraja slayderini 0 dan 11 gacha suring: egri chiziq va pastdagi xatolar grafigi qanday o‘zgaradi? <b>«Ko‘proq ma’lumot»</b> katakchasini belgilasangiz, o‘quv nuqtalari 12 tadan 40 taga oshadi — yuqori darajadagi overfitting qanday «yumshashini» kuzating.</p>
+  <div class="card" id="a08-poly">
+    <style>
+      #a08-poly .a08-g{display:grid;grid-template-columns:1.5fr 1fr;gap:12px}
+      @media (max-width:700px){#a08-poly .a08-g{grid-template-columns:1fr}}
+      #a08-poly svg{width:100%;height:auto;display:block;background:var(--code-bg);border-radius:12px}
+      #a08-poly .a08-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 0}
+      #a08-poly label{display:inline-flex;gap:6px;align-items:center;font-size:.92rem}
+      #a08-poly input[type=range]{accent-color:var(--accent);width:220px}
+      #a08-poly .a08-d{font:700 1.5rem var(--f-mono);color:var(--accent)}
+      #a08-poly .a08-o{font:600 .9rem var(--f-mono);background:var(--surface-2);border-radius:12px;padding:10px 14px;white-space:pre-wrap;margin-top:8px}
+    </style>
+    <h4 style="margin-top:0">:ik-grafik: Daraja slayderi: underfitting ↔ overfitting</h4>
+    <div class="a08-bar">
+      <label>Daraja d = <span class="a08-d">1</span> <input type="range" class="a08-s" min="0" max="11" step="1" value="1"></label>
+      <label><input type="checkbox" class="a08-k"> Ko‘proq ma’lumot (40 nuqta)</label>
+      <button class="btn sm a08-n" type="button">:ik-aralash: Yangi shovqin</button>
+    </div>
+    <div class="a08-g">
+      <svg viewBox="0 0 420 260" class="a08-f" aria-label="Polinom egri chizig‘i"></svg>
+      <svg viewBox="0 0 260 260" class="a08-e" aria-label="Xato va daraja grafigi"></svg>
+    </div>
+    <div class="a08-o">…</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a08-poly'); if(!w) return;
+    var sl=w.querySelector('.a08-s'), kb=w.querySelector('.a08-k'), seed=21, TR=[], TE=[];
+    function r(){ seed=(seed*16807)%2147483647; return seed/2147483647; }
+    function g(){ var u=r()||1e-9, v=r(); return Math.sqrt(-2*Math.log(u))*Math.cos(6.2831853*v); }
+    function f(x){ return 0.6*Math.sin(2.6*x)+0.35*x; }
+    function yarat(){
+      var n=kb.checked?40:12; TR=[]; TE=[];
+      for(var i=0;i<n;i++){ var x=-1+2*(i+0.5)/n+(r()-0.5)*0.08; TR.push([x,f(x)+0.18*g()]); }
+      for(var j=0;j<40;j++){ var x2=-0.98+1.96*r(); TE.push([x2,f(x2)+0.18*g()]); }
+    }
+    function fit(P,d){
+      var m=d+1, A=[], b=[];
+      for(var i=0;i<m;i++){ A.push(new Array(m).fill(0)); b.push(0); }
+      P.forEach(function(p){ var xs=[]; for(var k=0;k<m;k++) xs.push(Math.pow(p[0],k)); for(var i=0;i<m;i++){ b[i]+=xs[i]*p[1]; for(var j=0;j<m;j++) A[i][j]+=xs[i]*xs[j]; } });
+      for(var i2=0;i2<m;i2++) A[i2][i2]+=1e-10;
+      for(var c=0;c<m;c++){ var piv=c; for(var rr=c+1;rr<m;rr++) if(Math.abs(A[rr][c])>Math.abs(A[piv][c])) piv=rr;
+        var t=A[c]; A[c]=A[piv]; A[piv]=t; var tb=b[c]; b[c]=b[piv]; b[piv]=tb;
+        for(var rr2=c+1;rr2<m;rr2++){ var k2=A[rr2][c]/A[c][c]; for(var cc=c;cc<m;cc++) A[rr2][cc]-=k2*A[c][cc]; b[rr2]-=k2*b[c]; } }
+      var wv=new Array(m).fill(0);
+      for(var i3=m-1;i3>=0;i3--){ var s=b[i3]; for(var j3=i3+1;j3<m;j3++) s-=A[i3][j3]*wv[j3]; wv[i3]=s/A[i3][i3]; }
+      return wv;
+    }
+    function ev(wv,x){ var s=0; for(var k=wv.length-1;k>=0;k--) s=s*x+wv[k]; return s; }
+    function mse(wv,P){ var s=0; P.forEach(function(p){ var e=ev(wv,p[0])-p[1]; s+=e*e; }); return s/P.length; }
+    function draw(){
+      var d=+sl.value; w.querySelector('.a08-d').textContent=d;
+      var dmax=Math.min(11,TR.length-1), wv=fit(TR,Math.min(d,dmax));
+      var X=function(x){ return 20+(x+1)/2*380; }, Y=function(y){ return 130-y*95; };
+      var h='<line x1="20" y1="130" x2="400" y2="130" stroke="#8580B0" stroke-opacity=".3"/>';
+      var pth='', ok=true;
+      for(var i=0;i<=200;i++){ var x=-1+2*i/200, y=ev(wv,x), yy=Math.max(-20,Math.min(280,Y(y))); pth+=(i?'L':'M')+X(x).toFixed(1)+' '+yy.toFixed(1)+' '; }
+      var tp=''; for(var i2=0;i2<=100;i2++){ var x2=-1+2*i2/100; tp+=(i2?'L':'M')+X(x2).toFixed(1)+' '+Y(f(x2)).toFixed(1)+' '; }
+      h+='<path d="'+tp+'" fill="none" stroke="#34D399" stroke-opacity=".45" stroke-dasharray="5 5" stroke-width="1.5"/>';
+      TE.forEach(function(p){ h+='<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="4" fill="none" stroke="#38BDF8" stroke-width="1.5"/>'; });
+      TR.forEach(function(p){ h+='<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="5" fill="#FB7185"/>'; });
+      h+='<path d="'+pth+'" fill="none" stroke="#E879F9" stroke-width="3"/>';
+      h+='<text x="24" y="250" fill="#34D399" font-size="11">- - haqiqiy bog‘lanish</text><text x="190" y="250" fill="#FB7185" font-size="11">• o‘quv</text><text x="260" y="250" fill="#38BDF8" font-size="11">halqa — test</text>';
+      w.querySelector('.a08-f').innerHTML=h;
+      var tr=[], te=[], mx=0;
+      for(var k=0;k<=dmax;k++){ var wk=fit(TR,k); tr.push(mse(wk,TR)); te.push(mse(wk,TE)); }
+      var cap=Math.max(0.3,te[0]*1.2);
+      var E=function(k){ return 30+k/11*215; }, V=function(v){ return 225-Math.min(v,cap)/cap*195; };
+      var e='<line x1="30" y1="225" x2="248" y2="225" stroke="#8580B0"/><line x1="30" y1="25" x2="30" y2="225" stroke="#8580B0"/>';
+      var p1='', p2='';
+      for(var k2=0;k2<=dmax;k2++){ p1+=(k2?'L':'M')+E(k2)+' '+V(tr[k2])+' '; p2+=(k2?'L':'M')+E(k2)+' '+V(te[k2])+' '; }
+      e+='<path d="'+p1+'" fill="none" stroke="#FB7185" stroke-width="2.5"/><path d="'+p2+'" fill="none" stroke="#38BDF8" stroke-width="2.5"/>';
+      e+='<line x1="'+E(Math.min(d,dmax))+'" x2="'+E(Math.min(d,dmax))+'" y1="25" y2="225" stroke="#FBBF24" stroke-dasharray="4 4"/>';
+      e+='<text x="140" y="245" fill="#8580B0" font-size="11" text-anchor="middle">daraja d (0–11)</text><text x="40" y="20" fill="#FB7185" font-size="11">o‘quv MSE</text><text x="140" y="20" fill="#38BDF8" font-size="11">test MSE</text>';
+      w.querySelector('.a08-e').innerHTML=e;
+      var best=0; te.forEach(function(v,i){ if(v<te[best]) best=i; });
+      var dd=Math.min(d,dmax), holat = dd<best-1&&te[dd]>te[best]*1.3 ? 'UNDERFITTING: model juda sodda, ikkala xato ham katta.' : (dd>best+2&&te[dd]>te[best]*1.3 ? 'OVERFITTING: o‘quv xatosi kichik, test xatosi o‘syapti — model shovqinni yodlamoqda.' : 'Muvozanat hududi: test xatosi minimumga yaqin.');
+      w.querySelector('.a08-o').textContent='d = '+dd+': o‘quv MSE = '+tr[dd].toFixed(4)+', test MSE = '+te[dd].toFixed(4)+'\nTest bo‘yicha eng yaxshi daraja: d = '+best+'\n'+holat;
+    }
+    sl.addEventListener('input',draw);
+    kb.addEventListener('change',function(){ yarat(); draw(); });
+    w.querySelector('.a08-n').addEventListener('click',function(){ seed=Math.floor(Math.random()*1e6)+1; yarat(); draw(); });
+    yarat(); draw();
+  })();
+  </script>
+  <div class="callout note"><span class="ct">Nimani ko‘rdingiz?</span><p>d = 0–1 da egri chiziq to‘lqinni «sezmaydi» — <b>underfitting</b> (yuqori bias). d = 3–5 atrofida test xatosi eng kichik. d = 10–11 da chiziq har bir pushti nuqtadan o‘tadi, ular orasida esa vahshiyona tebranadi — <b>overfitting</b> (yuqori variance). Ma’lumot ko‘payganda xuddi shu daraja ancha «tinchroq» bo‘ladi: ko‘proq ma’lumot — overfittingga qarshi eng ishonchli dori.</p></div>
+
+  <h3>Namunaviy topshiriq 6. Darajani cross-validation bilan tanlash</h3>
+  <p>16 ta nuqtadan 4 tasini test qilib qoldirish — juda kam va natija tasodifga bog‘liq (random_state ni o‘zgartirib ko‘rgan bo‘lsangiz, buni sezdingiz). Ishonchliroq yo‘l — <b>K-fold cross-validation</b> (6-laboratoriya ishi): ma’lumot K bo‘lakka bo‘linadi, har bir bo‘lak navbat bilan test bo‘ladi, xatolar o‘rtachalanadi.</p>
+  <div class="w-py" data-tez data-title="Namuna 6: 5-fold CV bilan daraja tanlash" data-desc="scoring=neg_mean_squared_error — sklearn «katta — yaxshi» qoidasi uchun MSE ni manfiy qaytaradi, shuning uchun minus qo‘yamiz.">
+  <script type="text/plain" class="kod">
+import io
+import pandas as pd
+from sklearn.model_selection import KFold, cross_val_score
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import PolynomialFeatures, StandardScaler
+from sklearn.linear_model import LinearRegression
+
+csv = "tezlik,sarf\n20,8.3\n25,7.8\n30,7.2\n40,6.6\n45,6.2\n50,6.0\n60,5.9\n70,5.8\n80,6.1\n85,6.3\n90,6.5\n100,7.4\n110,8.1\n115,8.7\n120,9.5\n130,10.9"
+df = pd.read_csv(io.StringIO(csv))
+X, y = df[["tezlik"]], df["sarf"]
+cv = KFold(n_splits=5, shuffle=True, random_state=0)
+
+natija = {}
+for d in range(1, 7):
+    m = make_pipeline(StandardScaler(), PolynomialFeatures(d), LinearRegression())
+    mse = -cross_val_score(m, X, y, cv=cv, scoring="neg_mean_squared_error").mean()
+    natija[d] = mse
+    print(f"d = {d}: CV MSE = {mse:.4f}")
+eng = min(natija, key=natija.get)
+print("Tanlangan daraja:", eng)
+  </script></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"n nuqta, n − 1 daraja","task":"<p>10 ta (turli x li) o‘quv nuqtasiga 9-darajali polinom o‘qitildi.</p>","predict":{"q":"O‘quv MSE qancha bo‘ladi?","o":["Taxminan 0 — chiziq barcha nuqtalardan o‘tadi","Juda katta","Test MSE bilan teng","Hisoblab bo‘lmaydi"],"a":0},"result":"O‘quv MSE ≈ 0","why":"10 nuqtadan aynan bitta 9-darajali polinom o‘tadi (interpolyatsiya). Bu — overfittingning chekka holati: test xatosi odatda juda katta.","more":"Shuning uchun o‘quv xatosi daraja tanlash uchun yaramaydi."},
+   {"t":"Ikki belgi, daraja 3","task":"<p><code>PolynomialFeatures(degree=3, include_bias=False)</code> ikki belgili [x₁, x₂] ga qo‘llandi.</p>","predict":{"q":"Nechta belgi hosil bo‘ladi?","o":["6","9","10","5"],"a":1},"result":"<b>9</b>","why":"Bias bilan C(2+3, 3) = 10 ta; include_bias=False birlikni olib tashlaydi → 9: x₁, x₂, x₁², x₁x₂, x₂², x₁³, x₁²x₂, x₁x₂², x₂³.","more":"Pastdagi 2-topshiriqda sonini o‘zingiz hisoblaysiz."},
+   {"t":"Ekstrapolyatsiya","task":"<p>Yoqilg‘i modeli 20–130 km/soat oralig‘ida o‘qitilgan (d = 6). Undan 200 km/soat uchun bashorat so‘raldi.</p>","predict":{"q":"Bashoratga ishonsa bo‘ladimi?","o":["Ha, polinom hamma joyda aniq","Yo‘q — o‘quv oralig‘idan tashqarida yuqori darajali polinom keskin «uchib» ketadi","Faqat d = 6 bo‘lgani uchun ha","R² yuqori bo‘lsa ha"],"a":1},"result":"Ishonib bo‘lmaydi","why":"Polinom oraliq chetlarida va undan tashqarida xᵈ hadi hisobiga tez o‘sadi yoki tushadi. Har qanday model faqat o‘zi ko‘rgan oraliqda ishonchli.","more":"Ekstrapolyatsiya — regressiyaning eng xavfli ishlatilishi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Oson → qiyin tartibida 8 ta topshiriq. Har birida <b>Tekshirish</b> tugmasi kodingizni bir nechta test bilan sinaydi. <code>input()</code> ni taklif matnisiz yozing, sonlarni topshiriqda aytilgandek yaxlitlang.</p>
+
+  <div class="w-py" data-title="1. Polinom qiymati (Horner sxemasi)" data-desc="1-qatorda koeffitsientlar w₀ w₁ … w_d, 2-qatorda x. ŷ = w₀ + w₁x + … + w_d·xᵈ ni 3 xona aniqlikda chiqaring. ** darajadan foydalanmasdan, Horner usuli bilan yozishga harakat qiling." data-stdin="1 2 3\n2">
+  <script type="text/plain" class="kod">
+w = list(map(float, input().split()))
+x = float(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"1 2 3\n2","out":"17.000","nom":"1 + 2·2 + 3·4"},{"in":"5\n100","out":"5.000","nom":"d = 0"},{"in":"0 0 0 1\n-2","out":"-8.000","nom":"x³"},{"in":"9.91 -0.1311 0.00102\n75","out":"5.815","nom":"kvadratik model"}]</script>
+  <script type="text/plain" class="yechim">
+w = list(map(float, input().split()))
+x = float(input())
+y = 0
+for c in reversed(w):
+    y = y * x + c
+print(f"{y:.3f}")
+  </script></div>
+
+  <div class="w-py" data-title="2. Nechta yangi belgi?" data-desc="Kiritish: belgilar soni n va daraja d. PolynomialFeatures(degree=d, include_bias=True) nechta ustun yasashini chiqaring: C(n + d, d)." data-stdin="2\n2">
+  <script type="text/plain" class="kod">
+n = int(input())
+d = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"2\n2","out":"6"},{"in":"1\n5","out":"6","nom":"bitta belgi"},{"in":"2\n3","out":"10"},{"in":"10\n3","out":"286"},{"in":"13\n2","out":"105","nom":"load_wine kabi"}]</script>
+  <script type="text/plain" class="yechim">
+from math import comb
+n = int(input())
+d = int(input())
+print(comb(n + d, d))
+  </script></div>
+
+  <div class="w-py" data-title="3. Regressiya metrikalari qo‘lda" data-desc="Ikki qator: haqiqiy qiymatlar y va bashoratlar ŷ. To‘rt qatorda chiqaring: «MAE: …», «MSE: …», «RMSE: …», «R2: …» (3 xona)." data-stdin="3 5 7 9\n2.5 5.5 7 8">
+  <script type="text/plain" class="kod">
+y = list(map(float, input().split()))
+p = list(map(float, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3 5 7 9\n2.5 5.5 7 8","out":"MAE: 0.500\nMSE: 0.375\nRMSE: 0.612\nR2: 0.925"},{"in":"1 2 3\n1 2 3","out":"MAE: 0.000\nMSE: 0.000\nRMSE: 0.000\nR2: 1.000","nom":"ideal"},{"in":"1 2 3\n2 2 2","out":"MAE: 0.667\nMSE: 0.667\nRMSE: 0.816\nR2: 0.000","nom":"o‘rtacha bashorat"},{"in":"1 2 3\n3 2 1","out":"MAE: 1.333\nMSE: 2.667\nRMSE: 1.633\nR2: -3.000","nom":"manfiy R²"}]</script>
+  <script type="text/plain" class="yechim">
+y = list(map(float, input().split()))
+p = list(map(float, input().split()))
+n = len(y)
+mae = sum(abs(a - b) for a, b in zip(y, p)) / n
+mse = sum((a - b) ** 2 for a, b in zip(y, p)) / n
+ort = sum(y) / n
+r2 = 1 - sum((a - b) ** 2 for a, b in zip(y, p)) / sum((a - ort) ** 2 for a in y)
+print(f"MAE: {mae:.3f}")
+print(f"MSE: {mse:.3f}")
+print(f"RMSE: {mse ** 0.5:.3f}")
+print(f"R2: {r2:.3f}")
+  </script></div>
+
+  <div class="w-py" data-title="4. numpy.polyfit bilan parabola" data-desc="1-qatorda x lar, 2-qatorda y lar, 3-qatorda daraja d. np.polyfit(x, y, d) koeffitsientlarini (yuqori darajadan boshlab!) 4 xona aniqlikda, bo‘sh joy bilan bir qatorda chiqaring." data-stdin="0 1 2 3 4\n1 2 5 10 17\n2">
+  <script type="text/plain" class="kod">
+import numpy as np
+x = list(map(float, input().split()))
+y = list(map(float, input().split()))
+d = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"0 1 2 3 4\n1 2 5 10 17\n2","out":"1.0000 0.0000 1.0000","nom":"y = x² + 1"},{"in":"0 1 2 3\n1 3 5 7\n1","out":"2.0000 1.0000","nom":"to‘g‘ri chiziq"},{"in":"-1 0 1 2\n-1 0 1 8\n3","out":"1.0000 0.0000 0.0000 0.0000","nom":"y = x³"},{"in":"1 2 3 4 5\n2.1 3.9 9.2 15.8 25.1\n2","out":"1.1643 -1.1957 2.0000"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+x = list(map(float, input().split()))
+y = list(map(float, input().split()))
+d = int(input())
+c = np.polyfit(x, y, d)
+print(" ".join(f"{v + 0.0:.4f}" for v in np.round(c, 4)))
+  </script></div>
+
+  <div class="w-py" data-title="5. Daraja va R²" data-desc="Yoqilg‘i ma’lumoti kodda berilgan. Kiritish: daraja d. Pipeline(StandardScaler, PolynomialFeatures(d), LinearRegression) ni train_test_split(test_size=0.25, random_state=1) bo‘yicha o‘quv qismida o‘qiting. Chiqarish: «train R2: …» va «test R2: …» (3 xona)." data-stdin="2">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import PolynomialFeatures, StandardScaler
+from sklearn.linear_model import LinearRegression
+
+csv = "tezlik,sarf\n20,8.3\n25,7.8\n30,7.2\n40,6.6\n45,6.2\n50,6.0\n60,5.9\n70,5.8\n80,6.1\n85,6.3\n90,6.5\n100,7.4\n110,8.1\n115,8.7\n120,9.5\n130,10.9"
+df = pd.read_csv(io.StringIO(csv))
+d = int(input())
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in": "1", "nom": "d = 1", "out": "train R2: 0.232\ntest R2: 0.335"}, {"in": "2", "nom": "d = 2", "out": "train R2: 0.998\ntest R2: 0.994"}, {"in": "5", "nom": "d = 5", "out": "train R2: 0.998\ntest R2: 0.995"}]</script>
+  <script type="text/plain" class="yechim">
+import io
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import PolynomialFeatures, StandardScaler
+from sklearn.linear_model import LinearRegression
+
+csv = "tezlik,sarf\n20,8.3\n25,7.8\n30,7.2\n40,6.6\n45,6.2\n50,6.0\n60,5.9\n70,5.8\n80,6.1\n85,6.3\n90,6.5\n100,7.4\n110,8.1\n115,8.7\n120,9.5\n130,10.9"
+df = pd.read_csv(io.StringIO(csv))
+d = int(input())
+X_tr, X_te, y_tr, y_te = train_test_split(df[["tezlik"]], df["sarf"], test_size=0.25, random_state=1)
+m = make_pipeline(StandardScaler(), PolynomialFeatures(d), LinearRegression()).fit(X_tr, y_tr)
+print(f"train R2: {m.score(X_tr, y_tr):.3f}")
+print(f"test R2: {m.score(X_te, y_te):.3f}")
+  </script></div>
+
+  <div class="w-py" data-title="6. Yoqilg‘i sarfini bashorat qilish" data-desc="Butun yoqilg‘i ma’lumotida d = 2 modelini (PolynomialFeatures(2, include_bias=False) + LinearRegression) o‘qiting. Kiritish: tezlik. «Sarf: … l/100km» ko‘rinishida 2 xona aniqlikda chiqaring." data-stdin="75">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import pandas as pd
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.linear_model import LinearRegression
+
+csv = "tezlik,sarf\n20,8.3\n25,7.8\n30,7.2\n40,6.6\n45,6.2\n50,6.0\n60,5.9\n70,5.8\n80,6.1\n85,6.3\n90,6.5\n100,7.4\n110,8.1\n115,8.7\n120,9.5\n130,10.9"
+df = pd.read_csv(io.StringIO(csv))
+v = float(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in": "75", "nom": "75 km/soat", "out": "Sarf: 5.91 l/100km"}, {"in": "30", "nom": "30 km/soat", "out": "Sarf: 7.29 l/100km"}, {"in": "125", "nom": "125 km/soat", "out": "Sarf: 10.13 l/100km"}]</script>
+  <script type="text/plain" class="yechim">
+import io
+import numpy as np
+import pandas as pd
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.linear_model import LinearRegression
+
+csv = "tezlik,sarf\n20,8.3\n25,7.8\n30,7.2\n40,6.6\n45,6.2\n50,6.0\n60,5.9\n70,5.8\n80,6.1\n85,6.3\n90,6.5\n100,7.4\n110,8.1\n115,8.7\n120,9.5\n130,10.9"
+df = pd.read_csv(io.StringIO(csv))
+v = float(input())
+m = make_pipeline(PolynomialFeatures(2, include_bias=False), LinearRegression()).fit(df[["tezlik"]], df["sarf"])
+print(f"Sarf: {m.predict(pd.DataFrame({'tezlik': [v]}))[0]:.2f} l/100km")
+  </script></div>
+
+  <div class="w-py" data-title="7. Parabola uchi" data-desc="Kiritish: x lar va y lar (ikki qator). np.polyfit(x, y, 2) bilan a, b, c ni toping. a &gt; 0 bo‘lsa «Minimum: x* = …», a &lt; 0 bo‘lsa «Maksimum: x* = …» ni chiqaring, x* = −b/(2a), 2 xona aniqlik." data-stdin="20 25 30 40 45 50 60 70 80 85 90 100 110 115 120 130\n8.3 7.8 7.2 6.6 6.2 6.0 5.9 5.8 6.1 6.3 6.5 7.4 8.1 8.7 9.5 10.9">
+  <script type="text/plain" class="kod">
+import numpy as np
+x = list(map(float, input().split()))
+y = list(map(float, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in": "20 25 30 40 45 50 60 70 80 85 90 100 110 115 120 130\n8.3 7.8 7.2 6.6 6.2 6.0 5.9 5.8 6.1 6.3 6.5 7.4 8.1 8.7 9.5 10.9", "nom": "yoqilg‘i ma’lumoti", "out": "Minimum: x* = 65.17"}, {"in": "0 1 2 3 4\n5 8 9 8 5", "out": "Maksimum: x* = 2.00", "nom": "tepalik"}, {"in": "-2 -1 0 1 2\n4 1 0 1 4", "out": "Minimum: x* = 0.00", "nom": "y = x²"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+x = list(map(float, input().split()))
+y = list(map(float, input().split()))
+a, b, c = np.polyfit(x, y, 2)
+xs = -b / (2 * a) + 0.0
+print(f"{'Minimum' if a > 0 else 'Maksimum'}: x* = {xs:.2f}")
+  </script></div>
+
+  <div class="w-py" data-title="8. Overfitting detektori" data-desc="Kiritish: bir qatorda o‘quv MSE va test MSE. Qoida: test &gt; 2·o‘quv bo‘lsa «Overfitting», aks holda o‘quv MSE &gt; 1.0 bo‘lsa «Underfitting», qolgan holatda «Muvozanat»." data-stdin="0.01 0.9">
+  <script type="text/plain" class="kod">
+tr, te = map(float, input().split())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"0.01 0.9","out":"Overfitting"},{"in":"2.5 2.8","out":"Underfitting"},{"in":"0.12 0.15","out":"Muvozanat"},{"in":"0.5 1.0","out":"Muvozanat","nom":"chegara: test = 2·o‘quv"},{"in":"1.5 3.2","out":"Overfitting","nom":"overfitting birinchi tekshiriladi"}]</script>
+  <script type="text/plain" class="yechim">
+tr, te = map(float, input().split())
+if te > 2 * tr:
+    print("Overfitting")
+elif tr > 1.0:
+    print("Underfitting")
+else:
+    print("Muvozanat")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>X = df["tezlik"]</code> (bir qavs)</td><td>ValueError: Expected 2D array</td><td><code>df[["tezlik"]]</code> yoki <code>x.reshape(-1, 1)</code></td></tr>
+    <tr><td>Test uchun <code>pf.fit_transform(X_te)</code></td><td>bir belgili holatda sezilmaydi, lekin noto‘g‘ri odat (scaler bilan — data leakage)</td><td>test uchun faqat <code>transform</code>; eng yaxshisi — Pipeline</td></tr>
+    <tr><td>Darajani o‘quv R² bo‘yicha tanlash</td><td>har doim eng katta daraja «g‘olib» — overfitting</td><td>test yoki cross-validation</td></tr>
+    <tr><td>Yuqori darajada masshtablamaslik</td><td>x⁸ ulkan sonlar, beqaror koeffitsientlar</td><td><code>StandardScaler</code> → <code>PolynomialFeatures</code></td></tr>
+    <tr><td><code>np.polyfit</code> koeffitsientlari tartibini adashtirish</td><td>w₀ va w_d joyi almashadi</td><td>polyfit — <b>yuqori darajadan</b> boshlab: [a, b, c]</td></tr>
+    <tr><td>O‘quv oralig‘idan tashqarida bashorat</td><td>polinom «uchib ketadi»</td><td>bashoratni ma’lumot oralig‘i bilan cheklash</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Xato ovchisi: buzilgan pipeline" data-desc="Dasturda 3 ta xato bor: X ning shakli, darajaning o‘rni va baholash. Kiritish yo‘q. To‘g‘ri dastur kvadratik modelning butun ma’lumotdagi R² ini 3 xona aniqlikda chiqaradi: «R2: …».">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import pandas as pd
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.linear_model import LinearRegression
+
+csv = "tezlik,sarf\n20,8.3\n25,7.8\n30,7.2\n40,6.6\n45,6.2\n50,6.0\n60,5.9\n70,5.8\n80,6.1\n85,6.3\n90,6.5\n100,7.4\n110,8.1\n115,8.7\n120,9.5\n130,10.9"
+df = pd.read_csv(io.StringIO(csv))
+X, y = df["tezlik"], df["sarf"]
+m = make_pipeline(LinearRegression(), PolynomialFeatures(2)).fit(X, y)
+print(f"R2: {m.score(y, X):.3f}")
+  </script>
+  <script type="application/json" class="testlar">[{"in": "", "nom": "kvadratik model R²", "out": "R2: 0.997"}]</script>
+  <script type="text/plain" class="yechim">
+import io
+import numpy as np
+import pandas as pd
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.linear_model import LinearRegression
+
+csv = "tezlik,sarf\n20,8.3\n25,7.8\n30,7.2\n40,6.6\n45,6.2\n50,6.0\n60,5.9\n70,5.8\n80,6.1\n85,6.3\n90,6.5\n100,7.4\n110,8.1\n115,8.7\n120,9.5\n130,10.9"
+df = pd.read_csv(io.StringIO(csv))
+X, y = df[["tezlik"]], df["sarf"]
+m = make_pipeline(PolynomialFeatures(2), LinearRegression()).fit(X, y)
+print(f"R2: {m.score(X, y):.3f}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: Andijonning bir kunlik harorati</h3>
+    <p>Iyul oyidagi bir sutka davomida har soatda havo harorati o‘lchandi (24 ta qiymat, kodda berilgan; o‘quv ma’lumoti). Kiritish: sinaladigan maksimal daraja <code>D</code>. Har bir d = 1…D uchun <code>make_pipeline(StandardScaler(), PolynomialFeatures(d), LinearRegression())</code> modelini <b>5-fold cross-validation</b> (<code>KFold(n_splits=5, shuffle=True, random_state=0)</code>) bilan baholang va CV MSE eng kichik bo‘lgan darajani tanlang. So‘ng shu darajadagi modelni butun ma’lumotda o‘qitib, soat 15:30 uchun haroratni bashorat qiling. <span class="xp">+50 XP</span></p>
+    <p>Chiqarish (uch qator): <code>Eng yaxshi daraja: N</code>, <code>CV MSE: …</code> (3 xona), <code>15:30 harorat: …</code> (1 xona).</p>
+    <div class="w-py" data-tez data-title="Sutkalik harorat modeli" data-stdin="6" data-rows="16">
+    <script type="text/plain" class="kod">
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import KFold, cross_val_score
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import PolynomialFeatures, StandardScaler
+from sklearn.linear_model import LinearRegression
+
+harorat = [25.3, 23.8, 23.4, 22.8, 23.1, 24.2, 25.0, 26.8, 28.0, 30.2, 31.6, 33.7,
+           34.8, 36.3, 36.6, 37.2, 36.5, 36.2, 34.7, 33.6, 31.5, 30.3, 28.0, 26.7]
+df = pd.DataFrame({"soat": range(24), "t": harorat})
+D = int(input())
+# davom ettiring
+    </script>
+    <script type="application/json" class="testlar">[{"in": "6", "nom": "D = 6", "out": "Eng yaxshi daraja: 5\nCV MSE: 0.068\n15:30 harorat: 36.9"}, {"in": "3", "nom": "D = 3", "out": "Eng yaxshi daraja: 3\nCV MSE: 1.948\n15:30 harorat: 36.5"}, {"in": "2", "nom": "D = 2", "out": "Eng yaxshi daraja: 2\nCV MSE: 10.540\n15:30 harorat: 33.9"}]</script>
+    <script type="text/plain" class="yechim">
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import KFold, cross_val_score
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import PolynomialFeatures, StandardScaler
+from sklearn.linear_model import LinearRegression
+
+harorat = [25.3, 23.8, 23.4, 22.8, 23.1, 24.2, 25.0, 26.8, 28.0, 30.2, 31.6, 33.7,
+           34.8, 36.3, 36.6, 37.2, 36.5, 36.2, 34.7, 33.6, 31.5, 30.3, 28.0, 26.7]
+df = pd.DataFrame({"soat": range(24), "t": harorat})
+D = int(input())
+X, y = df[["soat"]], df["t"]
+cv = KFold(n_splits=5, shuffle=True, random_state=0)
+eng_d, eng_mse = None, None
+for d in range(1, D + 1):
+    m = make_pipeline(StandardScaler(), PolynomialFeatures(d), LinearRegression())
+    mse = -cross_val_score(m, X, y, cv=cv, scoring="neg_mean_squared_error").mean()
+    if eng_mse is None or mse < eng_mse:
+        eng_d, eng_mse = d, mse
+m = make_pipeline(StandardScaler(), PolynomialFeatures(eng_d), LinearRegression()).fit(X, y)
+print("Eng yaxshi daraja:", eng_d)
+print(f"CV MSE: {eng_mse:.3f}")
+print(f"15:30 harorat: {m.predict(pd.DataFrame({'soat': [15.5]}))[0]:.1f}")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Polinomial regressiya nima uchun LinearRegression bilan o‘qitiladi?","o":["Model w parametrlarga nisbatan chiziqli","x ga nisbatan chiziqli","sklearn’da boshqa model yo‘q","Polinom aslida to‘g‘ri chiziq"],"a":0,"e":"Yangi belgilar x², x³ … kiritilgach, ŷ — ularning chiziqli kombinatsiyasi."},
+   {"q":"PolynomialFeatures(degree=2) bir belgili [x] ga qo‘llansa (include_bias=True)?","o":["[1, x, x²]","[x, x²]","[x²]","[1, x]"],"a":0,"e":"Sukut bo‘yicha birlik ustuni ham qo‘shiladi."},
+   {"q":"O‘quv MSE juda kichik, test MSE katta. Bu…","o":["Overfitting","Underfitting","Ideal model","Ma’lumot yetarli"],"a":0,"e":"Model o‘quv shovqinini yodlagan."},
+   {"q":"Polinom darajasini tanlashning eng ishonchli usuli?","o":["Cross-validation xatosining minimumi","O‘quv R² ning maksimumi","Har doim d = 2","Eng katta daraja"],"a":0,"e":"CV — bir nechta bo‘lak bo‘yicha o‘rtacha test xatosi."},
+   {"q":"np.polyfit(x, y, 2) natijasi [0.5, −3, 7]. Parabola uchi x* = ?","o":["3","−3","7","0.5"],"a":0,"e":"x* = −b/(2a) = 3/1 = 3."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Polinomial regressiya chiziqli regressiyadan nimasi bilan farq qiladi?</summary><p>Belgilar ro‘yxatiga x², x³, … va ko‘paytmalar qo‘shiladi; model parametrlarga nisbatan chiziqli qoladi, lekin x ga nisbatan egri chiziq hosil qiladi.</p></details>
+    <details class="qa"><summary>PolynomialFeatures qanday ishlaydi? include_bias nimani boshqaradi?</summary><p>Har bir obyekt uchun belgilarning d gacha darajali barcha ko‘paytmalarini hisoblaydi. include_bias=True birlik ustunini qo‘shadi; LinearRegression o‘zi intercept qo‘shgani uchun ko‘pincha False qilinadi.</p></details>
+    <details class="qa"><summary>Nima uchun Pipeline ishlatish tavsiya etiladi?</summary><p>Transformatsiyalar (scaler, poly) o‘quv va test uchun bir xil, to‘g‘ri tartibda qo‘llanadi; test ma’lumoti fit ga aralashmaydi (leakage yo‘q); cross-validation bilan oson ishlaydi.</p></details>
+    <details class="qa"><summary>Underfitting va overfitting ni o‘quv/test xatolari orqali qanday aniqlaysiz?</summary><p>Underfitting: ikkala xato ham katta va bir-biriga yaqin. Overfitting: o‘quv xatosi kichik, test xatosi undan ancha katta.</p></details>
+    <details class="qa"><summary>MAE, MSE, RMSE va R² ning farqi nimada?</summary><p>MAE — xatolar modullarining o‘rtachasi (outlierlarga chidamli); MSE — kvadratlar o‘rtachasi (katta xatoni kuchli jazolaydi); RMSE — MSE ildizi (y birligida); R² — tushuntirilgan dispersiya ulushi (birliksiz).</p></details>
+    <details class="qa"><summary>R² manfiy chiqishi nimani bildiradi?</summary><p>Model o‘rtacha qiymatni bashorat qilishdan ham yomonroq; ko‘pincha testda kuchli overfitting yoki noto‘g‘ri model belgisi.</p></details>
+    <details class="qa"><summary>Yuqori darajali polinomlarda qanday hisoblash muammolari bor va ular qanday hal qilinadi?</summary><p>xᵈ juda katta sonlar beradi, matritsa yomon shartlanadi, koeffitsientlar beqaror. Yechim: StandardScaler, past daraja, Ridge/Lasso regularizatsiyasi.</p></details>
+    <details class="qa"><summary>Nega polinom modeli bilan ekstrapolyatsiya xavfli?</summary><p>O‘quv oralig‘idan tashqarida eng yuqori darajali had ustunlik qilib, bashorat keskin o‘sadi yoki tushadi; model u yerdagi bog‘lanishni «ko‘rmagan».</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Regression modelini baholash metrikalari»</b> (4 soat). Variantingiz bo‘yicha 15–30 nuqtali ma’lumot tuzing (yoki toping), polinomial regressiya modelini quring va uni MAE, MSE, RMSE, R² bilan baholang. d = 1…6 uchun o‘quv/test metrikalari jadvalini tuzib, darajani cross-validation bilan tanlang.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Muzqaymoq savdosi va havo harorati (−5…40 °C): sovuqda ham, jaziramada ham savdo pasayadi.",
+   "Telefon batareyasi: ekran yorqinligi (%) va bir zaryadda ishlash vaqti.",
+   "Paxta hosildorligi va sug‘orish me’yori: ortiqcha suv ham zarar.",
+   "Futbolchining yoshi va o‘yin reytingi (18–38 yosh): cho‘qqi o‘rta yoshda.",
+   "Velosipedchi tezligi va yurak urishi chastotasi.",
+   "Avtomobil yoshi (yil) va bozor narxi: dastlab tez, keyin sekin arzonlashadi.",
+   "Sutka davomida metro yo‘lovchilari soni (soat bo‘yicha, ikki cho‘qqi).",
+   "Kompyuter protsessori chastotasi (GGs) va quvvat sarfi.",
+   "O‘quv soatlari va imtihon natijasi: haddan ortiq tayyorgarlikda charchoq ta’siri.",
+   "Narx va talab: mahsulot narxi oshganda sotuvlar soni (nochiziqli egri).",
+   "Uzum Market buyurtmasi: masofa (km) va yetkazish vaqti (daqiqa).",
+   "Quyosh panelining quvvati va kun soati (6:00–20:00)."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Ma’lumot to‘g‘ri tayyorlangan, d = 1 va tanlangan d modellari ishlaydi</td><td>2</td></tr>
+    <tr><td>MAE, MSE, RMSE, R² qo‘lda (kamida bitta model uchun) va sklearn bilan hisoblangan</td><td>1</td></tr>
+    <tr><td>O‘quv/test jadvali va cross-validation bilan daraja tanlovi asoslangan</td><td>1</td></tr>
+    <tr><td>Natijalar talqini (underfitting/overfitting, bashorat), kod izohlangan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>G‘oya</b>Polinomial regressiya = PolynomialFeatures + LinearRegression; parametrlarga nisbatan chiziqli.</div>
+    <div><b>Pipeline</b>Scaler → PolynomialFeatures → LinearRegression bitta obyektda; leakage yo‘q.</div>
+    <div><b>Daraja</b>Asosiy giperparametr: kichik d — underfitting, katta d — overfitting.</div>
+    <div><b>Tanlash</b>O‘quv xatosi emas — test yoki cross-validation xatosi hal qiladi.</div>
+    <div><b>Metrikalar</b>MAE, MSE, RMSE (y birligida), R² (tushuntirilgan dispersiya ulushi).</div>
+    <div><b>Masshtab</b>Yuqori darajalarda StandardScaler va regularizatsiya zarur.</div>
+    <div><b>Ekstrapolyatsiya</b>O‘quv oralig‘idan tashqarida polinomga ishonmang.</div>
+  </div>
+</section>

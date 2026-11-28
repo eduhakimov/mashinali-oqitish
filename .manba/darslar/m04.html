@@ -1,0 +1,663 @@
+<!--meta
+{
+  "lead": "Model qanchalik «aqlli» bo‘lmasin, u faqat siz bergan ustunlarni ko‘radi. Uzum buyurtmasidagi sana — bu shunchaki satr, lekin undan «dam olish kuni», «oy», «bayramga necha kun qoldi» kabi kuchli belgilar chiqadi. Bu darsda yangi belgilarni <b>yaratish</b>, keraksizlarini <b>tanlab tashlash</b> va o‘lchamlar sonini <b>kamaytirish</b>ni o‘rganasiz — hammasi shu sahifaning o‘zida, pandas va scikit-learn bilan.",
+  "goals": [
+    "feature (belgi), feature engineering va feature selection tushunchalarini farqlab, ularning model sifatiga ta’sirini tushuntira olasiz",
+    "sana, matn, nisbat, guruh-agregat, binning va o‘zaro ta’sir (interaction) usullari bilan yangi belgilar yarata olasiz",
+    "filter (dispersiya, korrelyatsiya, SelectKBest), wrapper (RFE) va embedded (Lasso, daraxt muhimligi) tanlash usullarini qo‘llay olasiz",
+    "«o‘lchamlar la’nati» (curse of dimensionality) va shovqinli belgilar overfittingga qanday olib kelishini isbotlay olasiz",
+    "belgi tanlash (selection) va belgi chiqarish (extraction, PCA) o‘rtasidagi farqni misol bilan ko‘rsata olasiz",
+    "belgilarni tanlashda ma’lumot sizib chiqishi (data leakage) xavfini taniy olasiz"
+  ],
+  "z": "Yaxshi belgi — yarim model",
+  "pyto": "Ustozlar orasida mashhur gap bor: «Ma’lumot va belgilar modelning yuqori chegarasini belgilaydi, algoritm esa faqat shu chegaraga yaqinlashtiradi». Bugun ana shu chegarani ko‘taramiz."
+}
+-->
+<div class="hook"><b class="q">Nega bir xil algoritm bir talabada 60%, boshqasida 90% aniqlik beradi?</b><p>Ikki talaba Toshkentdagi kvartiralar narxini bashorat qilyapti. Biri jadvalni «boricha» modelga berdi. Ikkinchisi esa avval o‘ylab ko‘rdi: «Bitta xonaga necha m² to‘g‘ri keladi? Bino necha yoshda? Qaysi tumanda?» — va shu savollardan <b>yangi ustunlar</b> yasadi, keraksiz ustunlarni olib tashladi. Algoritm bir xil — <code>LinearRegression</code>. Farq faqat <b>belgilarda</b>. Mashinali o‘qitish amaliyotida vaqtning katta qismi aynan shu ishga ketadi.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Belgi (feature)","d":"Obyektni tavsiflovchi bitta o‘lchanadigan xususiyat — jadvaldagi bitta ustun: maydon, xonalar soni, tuman."},
+   {"t":"Feature engineering","d":"Xom ma’lumotdan model uchun foydali yangi belgilar yaratish va mavjudlarini o‘zgartirish san’ati."},
+   {"t":"Feature selection","d":"Mavjud belgilar ichidan eng foydalilarini tanlab, qolganlarini tashlash (ustunlar o‘zgarmaydi, faqat soni kamayadi)."},
+   {"t":"Feature extraction","d":"Bir nechta belgidan butunlay yangi, kamroq sondagi belgilar hosil qilish (masalan, PCA komponentalari)."},
+   {"t":"O‘lchamlar la’nati","d":"Curse of dimensionality: belgilar soni ortgani sari ma’lumot fazoda «siyraklashadi», masofalar ma’nosini yo‘qotadi, overfitting kuchayadi."},
+   {"t":"Binning (diskretlash)","d":"Uzluksiz sonni oraliqlarga bo‘lish: yosh → «18–24», «25–34», … Shovqinni kamaytiradi, nochiziqlilikni ushlaydi."},
+   {"t":"Interaction belgisi","d":"Ikki belgining ko‘paytmasi yoki nisbati: maydon × qavat, narx / soni. Birgalikdagi ta’sirni ifodalaydi."},
+   {"t":"Filter usuli","d":"Belgilarni modelsiz, statistik ko‘rsatkich bo‘yicha baholash: dispersiya, korrelyatsiya, F-test, mutual information."},
+   {"t":"Wrapper usuli","d":"Belgilar to‘plamini model natijasiga qarab tanlash: RFE, forward/backward selection. Aniq, lekin sekin."},
+   {"t":"Embedded usul","d":"Tanlash modelni o‘qitish jarayonining o‘zida bo‘ladi: Lasso (L1) koeffitsientlarni nolga tushiradi, daraxtlar muhimlik beradi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Belgilar bilan ishlash" data-sub="4.1-mavzu">
+  <h2>Belgilarni yaratish, tanlash va o‘lchamlarni kamaytirish</h2>
+  <p class="lead-p">2-ma’ruzada dataset ustunlarini <b>feature</b> va <b>target</b> deb ajratdik, 3-ma’ruzada ularni tozaladik. Endi navbatdagi qadam: tozalangan ustunlardan modelga eng ko‘p «gapiradigan» belgilar to‘plamini yig‘ish. Bu ish uch qismdan iborat — <b>yaratish</b>, <b>tanlash</b> va <b>o‘lchamni kamaytirish</b>.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 760 190" role="img" aria-label="Feature engineering jarayoni">
+      <defs>
+        <linearGradient id="m04g1" x1="0" x2="1"><stop offset="0" stop-color="#E879F9"/><stop offset="1" stop-color="#38BDF8"/></linearGradient>
+        <marker id="m04ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#BDB6E2"/></marker>
+      </defs>
+      <g font-family="Inter, sans-serif" font-size="13" text-anchor="middle">
+        <rect x="10" y="55" width="130" height="80" rx="14" fill="rgba(255,255,255,.05)" stroke="#8580B0"/>
+        <text x="75" y="85" fill="#F1EEFF" font-weight="700">Xom ma’lumot</text>
+        <text x="75" y="105" fill="#BDB6E2" font-size="11">sana, matn, son,</text>
+        <text x="75" y="120" fill="#BDB6E2" font-size="11">kategoriya</text>
+        <rect x="185" y="55" width="130" height="80" rx="14" fill="rgba(232,121,249,.12)" stroke="#E879F9"/>
+        <text x="250" y="85" fill="#F1EEFF" font-weight="700">1. Yaratish</text>
+        <text x="250" y="105" fill="#BDB6E2" font-size="11">nisbat, sana qismlari,</text>
+        <text x="250" y="120" fill="#BDB6E2" font-size="11">binning, interaction</text>
+        <rect x="360" y="55" width="130" height="80" rx="14" fill="rgba(167,139,250,.12)" stroke="#A78BFA"/>
+        <text x="425" y="85" fill="#F1EEFF" font-weight="700">2. Tanlash</text>
+        <text x="425" y="105" fill="#BDB6E2" font-size="11">filter, wrapper,</text>
+        <text x="425" y="120" fill="#BDB6E2" font-size="11">embedded</text>
+        <rect x="535" y="55" width="130" height="80" rx="14" fill="rgba(56,189,248,.12)" stroke="#38BDF8"/>
+        <text x="600" y="85" fill="#F1EEFF" font-weight="700">3. Kamaytirish</text>
+        <text x="600" y="105" fill="#BDB6E2" font-size="11">PCA, ixcham</text>
+        <text x="600" y="120" fill="#BDB6E2" font-size="11">tasvir</text>
+        <circle cx="725" cy="95" r="26" fill="url(#m04g1)"/>
+        <text x="725" y="100" fill="#13112E" font-weight="700">Model</text>
+        <path d="M142 95 H180" stroke="#BDB6E2" stroke-width="2" marker-end="url(#m04ar)"/>
+        <path d="M317 95 H355" stroke="#BDB6E2" stroke-width="2" marker-end="url(#m04ar)"/>
+        <path d="M492 95 H530" stroke="#BDB6E2" stroke-width="2" marker-end="url(#m04ar)"/>
+        <path d="M667 95 H696" stroke="#BDB6E2" stroke-width="2" marker-end="url(#m04ar)"/>
+        <text x="425" y="30" fill="#E879F9" font-size="12">ustunlar soni:  ko‘payadi  →  kamayadi  →  ixchamlashadi</text>
+        <text x="425" y="172" fill="#8580B0" font-size="11">Har bir qadam faqat o‘qitish (train) qismida «o‘rganiladi» — test qismi oxirgi imtihon uchun saqlanadi</text>
+      </g>
+    </svg>
+    <figcaption><b>4.1-rasm.</b> Belgilar bilan ishlashning uch bosqichi</figcaption>
+  </figure>
+
+  <h3>:ik-maqsad: Belgi nima va nega u algoritmdan muhimroq?</h3>
+  <p>Model dunyoni faqat <b>belgilar</b> orqali ko‘radi. Agar kvartira narxiga eng kuchli ta’sir qiladigan narsa — «metroga yaqinlik» bo‘lsa-yu, jadvalda bunday ustun bo‘lmasa, eng zo‘r algoritm ham uni «topa olmaydi». Aksincha, to‘g‘ri tanlangan bitta belgi oddiy chiziqli modelni murakkab neyron tarmoqdan ham yaxshiroq qilib qo‘yishi mumkin.</p>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Feature engineering</strong> (belgilar muhandisligi) — soha bilimi va ma’lumotlarni tahlil qilish asosida xom ma’lumotdan model uchun foydali belgilarni yaratish, o‘zgartirish va tanlash jarayoni. U ikki katta qismdan iborat: <b>yaratish</b> (construction) va <b>tanlash</b> (selection); o‘lchamlarni kamaytirish (dimensionality reduction) esa ularni to‘ldiradi.</p></div>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">:ik-qalam:</div><h4>Yaratish</h4><p>Mavjud ustunlardan yangisini hosil qilish: <code>narx / maydon</code>, sanadan <code>oy</code>, matndan <code>so‘zlar soni</code>.</p></div>
+    <div class="feature"><div class="ic">:ik-qidiruv:</div><h4>Tanlash</h4><p>Ustunlarni o‘zgartirmasdan, eng foydalilarini qoldirish: 10 tadan 3 tasi.</p></div>
+    <div class="feature"><div class="ic">:ik-olcham:</div><h4>Kamaytirish</h4><p>Ko‘p ustunni kam sonli yangi ustunlarga «siqish»: 13 ta → 2 ta PCA komponentasi.</p></div>
+  </div>
+
+  <h3>:ik-qalam: 1-qism. Belgilarni yaratish</h3>
+  <p>Yangi belgi yaratishda asosiy savol: <b>«Bu sohani biladigan odam narxni (yoki natijani) baholashda nimaga qaraydi?»</b> Rieltor faqat umumiy maydonga emas, <b>bitta xonaga to‘g‘ri keladigan maydonga</b> ham qaraydi. Bank kredit berishda daromadning o‘ziga emas, <b>oylik to‘lovning daromadga nisbatiga</b> qaraydi. Mana shu «inson mulohazasi» belgiga aylanadi.</p>
+  <div class="table-wrap"><div class="cap">4.1-jadval. Belgi yaratishning asosiy usullari</div>
+  <table><thead><tr><th>Usul</th><th>Misol (xom → yangi)</th><th>Qachon foydali</th></tr></thead><tbody>
+    <tr><td>Arifmetik / nisbat</td><td><code>maydon / xonalar</code> → «xona maydoni»; <code>narx / maydon</code> → «1 m² narxi»</td><td>Nisbat mutlaq qiymatdan ko‘proq ma’no berganda</td></tr>
+    <tr><td>Sana va vaqt qismlari</td><td><code>"2026-03-08 19:40"</code> → oy=3, hafta_kuni=7, soat=19, dam_olish=1</td><td>Mavsumiylik, haftalik va kunlik ritm bo‘lganda (Uzum, taksi, Click)</td></tr>
+    <tr><td>Matndan belgilar</td><td>sharh matni → uzunlik, «!» soni, «zo‘r», «yomon» so‘zlari bor-yo‘qligi</td><td>Sharhlar, SMS, Telegram xabarlari</td></tr>
+    <tr><td>Guruh-agregat</td><td>mijoz → o‘rtacha chek, oxirgi 30 kundagi buyurtmalar soni</td><td>Bir obyektga ko‘p yozuv to‘g‘ri kelganda (tranzaksiyalar)</td></tr>
+    <tr><td>Binning (diskretlash)</td><td>yosh 19 → «18–24» guruhi</td><td>Bog‘lanish pog‘onali bo‘lganda, shovqinni kamaytirishda</td></tr>
+    <tr><td>Interaction / polinom</td><td><code>maydon × qavat</code>, <code>maydon²</code></td><td>Ikki belgining birgalikdagi ta’siri yoki egri bog‘lanish bo‘lganda</td></tr>
+    <tr><td>Matematik o‘zgartirish</td><td><code>log(daromad)</code>, <code>√masofa</code></td><td>Taqsimot juda qiyshiq bo‘lganda (daromad, narx, obunachilar)</td></tr>
+    <tr><td>Kategoriyani kodlash</td><td>tuman → one-hot ustunlar</td><td>Matnli kategoriyalar (4-laboratoriyada batafsil)</td></tr>
+  </tbody></table></div>
+
+  <p>Pastdagi kodda Uzum’dagi kichik buyurtmalar jadvalidan to‘rtta yangi belgi yasaymiz. Ishga tushiring va har bir yangi ustun qanday hisoblanganini kod bilan solishtiring. Birinchi ishga tushirishda pandas yuklanadi (bir necha soniya).</p>
+  <div class="w-py" data-title="Uzum buyurtmalaridan yangi belgilar" data-desc="pd.to_datetime sanani tushunadi, .dt orqali uning qismlari olinadi. Oxiriga o‘zingiz yana bitta belgi qo‘shib ko‘ring: masalan, kechki buyurtma (soat >= 18).">
+  <script type="text/plain" class="kod">
+import io
+import pandas as pd
+
+csv = """buyurtma,sana,summa,soni,sharh
+1,2026-03-06 10:15,185000,3,Tez yetkazildi
+2,2026-03-07 21:40,92000,1,Zo'r! Rahmat!
+3,2026-03-08 13:05,460000,4,Qadog'i yirtilgan edi
+4,2026-03-09 09:30,61000,2,Yaxshi
+5,2026-03-14 22:10,1250000,5,Juda zo'r do'kon yana buyurtma beraman!
+"""
+df = pd.read_csv(io.StringIO(csv), parse_dates=["sana"])
+
+df["birlik_narx"] = df["summa"] / df["soni"]          # nisbat
+df["hafta_kuni"] = df["sana"].dt.dayofweek + 1         # 1 = dushanba, 7 = yakshanba
+df["dam_olish"] = (df["hafta_kuni"] >= 6).astype(int)  # shanba/yakshanba
+df["sharh_uzunligi"] = df["sharh"].str.len()           # matndan belgi
+df["undov"] = df["sharh"].str.count("!")
+
+print(df.drop(columns=["sana", "sharh"]).to_string(index=False))
+  </script></div>
+
+  <h4>Binning va log-o‘zgartirish</h4>
+  <p>Ba’zan sonning aniq qiymati emas, u <b>qaysi oraliqqa tushishi</b> muhim. Masalan, sug‘urta narxi yoshga chiziqli emas, pog‘onali bog‘liq. Pandas’da buning uchun <code>pd.cut</code> (o‘zingiz bergan chegaralar) va <code>pd.qcut</code> (teng sonli guruhlar, kvantillar) bor. Daromad yoki obunachilar soni kabi juda «qiyshiq» taqsimotlarni esa <code>np.log1p</code> bilan siqish foydali: 1 000 va 1 000 000 orasidagi farq «3 va 6» ga aylanadi.</p>
+  <div class="w-py" data-title="pd.cut, pd.qcut va log1p" data-desc="bins ro‘yxatini o‘zgartirib ko‘ring. qcut har guruhga taxminan teng sondagi odam tushishiga harakat qiladi.">
+  <script type="text/plain" class="kod">
+import numpy as np
+import pandas as pd
+
+yosh = pd.Series([17, 19, 21, 24, 29, 33, 41, 55, 63, 70])
+guruh = pd.cut(yosh, bins=[0, 18, 25, 35, 60, 120],
+               labels=["<18", "18-24", "25-34", "35-59", "60+"], right=False)
+print(pd.DataFrame({"yosh": yosh, "guruh": guruh}).T.to_string(header=False))
+
+print("\nKvartillar bo'yicha:", pd.qcut(yosh, 4, labels=["Q1", "Q2", "Q3", "Q4"]).tolist())
+
+obunachi = np.array([120, 950, 4300, 18000, 250000, 3200000])
+print("\nlog1p:", np.round(np.log1p(obunachi), 2))
+  </script></div>
+
+  <h4>O‘zaro ta’sir (interaction) va polinom belgilar</h4>
+  <p>Chiziqli model har bir belgining ta’sirini <b>alohida</b> qo‘shadi. Lekin hayotda ta’sirlar ko‘pincha <b>birgalikda</b> ishlaydi: katta maydonli kvartira yuqori qavatda bo‘lsa, manzara uchun narx yana oshadi. Buni model «ko‘rishi» uchun <code>maydon × qavat</code> ustunini qo‘shamiz. scikit-learn’dagi <code>PolynomialFeatures</code> barcha kvadrat va juft ko‘paytmalarni avtomatik yasaydi — 8-laboratoriyada (Polynomial Regression) undan to‘liq foydalanasiz.</p>
+  <div class="w-py" data-title="PolynomialFeatures: 2 ta belgidan 5 ta" data-desc="degree=3 qilib ko‘ring: belgilar soni qanchaga oshadi? Bu — o‘lchamlar soni tez «portlashi»ning birinchi belgisi.">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.preprocessing import PolynomialFeatures
+
+X = np.array([[65, 3], [90, 7], [120, 12]])   # maydon, qavat
+pf = PolynomialFeatures(degree=2, include_bias=False)
+X2 = pf.fit_transform(X)
+print(pf.get_feature_names_out(["maydon", "qavat"]))
+print(X2)
+  </script></div>
+
+  <div class="callout tip"><span class="ct">:ik-miya: Soha bilimi — eng kuchli qurol</span><p>Eng yaxshi belgilar odatda formuladan emas, <b>savoldan</b> tug‘iladi. Taksi narxi uchun — «tirbandlik soati», kredit uchun — «to‘lov/daromad nisbati», futbol o‘yini natijasi uchun — «oxirgi 5 o‘yindagi ochkolar». Biror sohada model qurishdan oldin shu soha mutaxassisi bilan 15 daqiqa gaplashing.</p></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: belgilar yaratish"><script type="application/json">
+  [{"s":"Sanani <code>\"2026-03-08\"</code> satri ko‘rinishida qoldirsak, chiziqli model undan mavsumiylikni o‘zi topadi.","a":false,"e":"Model satrni ko‘ra olmaydi. Sanadan oy, hafta kuni, dam olish belgisi kabi sonli belgilarni o‘zimiz yasashimiz kerak."},
+   {"s":"<code>maydon / xonalar</code> — yaratilgan (engineered) belgiga misol.","a":true,"e":"Ikki mavjud ustundan yangi, ma’noli nisbat hosil qilindi."},
+   {"s":"<code>PolynomialFeatures(degree=2)</code> 2 ta belgidan (bias’siz) 5 ta belgi yasaydi.","a":true,"e":"a, b, a², ab, b² — jami 5 ta."},
+   {"s":"Juda qiyshiq taqsimotli belgilarga (daromad, obunachilar) log-o‘zgartirish ko‘pincha foydali.","a":true,"e":"log katta qiymatlarni siqadi, taqsimotni normalga yaqinlashtiradi va chiziqli modelga yordam beradi."}]
+  </script></div>
+
+  <h3>:ik-qidiruv: 2-qism. Belgilarni tanlash</h3>
+  <p>Belgi qancha ko‘p bo‘lsa, shuncha yaxshi emasmi? Yo‘q. Har bir keraksiz belgi modelga <b>shovqin</b> qo‘shadi: model tasodifiy moslikni «qonuniyat» deb eslab qoladi (overfitting), o‘qitish sekinlashadi, natijani tushuntirish qiyinlashadi. Shuning uchun yaratishdan keyin <b>tanlash</b> keladi. Usullar uch oilaga bo‘linadi.</p>
+  <div class="table-wrap"><div class="cap">4.2-jadval. Belgi tanlash usullarining uch oilasi</div>
+  <table><thead><tr><th>Oila</th><th>Qanday ishlaydi</th><th>scikit-learn’da</th><th>Afzallik / kamchilik</th></tr></thead><tbody>
+    <tr><td><b>Filter</b></td><td>Har bir belgini modelsiz, statistik ko‘rsatkich bilan baholaydi</td><td><code>VarianceThreshold</code>, <code>SelectKBest(f_regression | chi2 | mutual_info_…)</code></td><td>Juda tez; lekin belgilar o‘zaro ta’sirini ko‘rmaydi</td></tr>
+    <tr><td><b>Wrapper</b></td><td>Belgilar to‘plamlarini modelni qayta-qayta o‘qitib solishtiradi</td><td><code>RFE</code>, <code>SequentialFeatureSelector</code></td><td>Aniq; lekin sekin, kichik datasetda overfittingga moyil</td></tr>
+    <tr><td><b>Embedded</b></td><td>Tanlash o‘qitish jarayonining ichida bo‘ladi</td><td><code>Lasso</code> (L1), daraxtlarning <code>feature_importances_</code>, <code>SelectFromModel</code></td><td>Tezlik va aniqlik o‘rtasida muvozanat</td></tr>
+  </tbody></table></div>
+
+  <h4>Filter: dispersiya va korrelyatsiya</h4>
+  <p>Eng oddiy filtr — <b>deyarli o‘zgarmaydigan</b> ustunlarni tashlash. Agar 1000 talabaning 998 tasida «shahar = Andijon» bo‘lsa, bu ustun deyarli hech narsa aytmaydi. <code>VarianceThreshold</code> dispersiyasi berilgan chegaradan kichik belgilarni olib tashlaydi. Keyingi qadam — har bir belgining <b>target bilan bog‘liqligi</b>ni o‘lchash: regressiyada Pirson korrelyatsiyasi yoki F-test (<code>f_regression</code>), klassifikatsiyada <code>chi2</code> yoki <code>f_classif</code>, nochiziqli bog‘lanishlar uchun <code>mutual_info_regression</code>.</p>
+  <p>Quyida scikit-learn bilan birga keladigan <b>diabetes</b> datasetidan foydalanamiz (442 bemor, 10 ta belgi: yosh, jins, tana massasi indeksi <code>bmi</code>, qon bosimi <code>bp</code>, qon tahlillari <code>s1…s6</code>; target — bir yildan keyingi kasallik rivojlanishi ko‘rsatkichi). U internetdan yuklanmaydi — kutubxona ichida turadi.</p>
+  <div class="w-py" data-tez data-title="SelectKBest: 10 tadan eng kuchli 3 ta belgi" data-desc="k ni 5 ga o‘zgartirib ko‘ring. scores_ — har bir belgining F-statistikasi: qancha katta bo‘lsa, target bilan chiziqli bog‘liqlik shuncha kuchli.">
+  <script type="text/plain" class="kod">
+import pandas as pd
+from sklearn.datasets import load_diabetes
+from sklearn.feature_selection import SelectKBest, f_regression
+
+X, y = load_diabetes(return_X_y=True, as_frame=True)
+print("Belgilar:", list(X.columns))
+
+tanlov = SelectKBest(score_func=f_regression, k=3).fit(X, y)
+for nom, ball in sorted(zip(X.columns, tanlov.scores_), key=lambda t: -t[1]):
+    print(f"{nom:>4}: {ball:7.1f}")
+print("Tanlandi:", list(X.columns[tanlov.get_support()]))
+  </script></div>
+
+  <h4>Wrapper: RFE — orqaga qadam-baqadam yo‘q qilish</h4>
+  <p><b>RFE</b> (Recursive Feature Elimination) shunday ishlaydi: modelni barcha belgilar bilan o‘qitadi → eng kichik ahamiyatli (koeffitsienti eng kichik) belgini tashlaydi → qolganlari bilan qayta o‘qitadi → … kerakli songa yetguncha. Bu xuddi «Kim millioner bo‘lmoqchi?» o‘yinidagi «50 ga 50» ga o‘xshaydi, faqat har safar bittadan variantni olib tashlaydi.</p>
+  <div class="w-order" data-title="RFE qadamlarini tartiblang" data-desc="Qadamlarni to‘g‘ri tartibga keltiring (sudrang yoki ↑ ↓ bosing)."><script type="application/json">
+  ["Barcha belgilar bilan modelni o‘qitish","Har bir belgining ahamiyatini (|koeffitsient| yoki muhimlik) hisoblash","Eng kam ahamiyatli belgini to‘plamdan olib tashlash","Qolgan belgilar bilan modelni qayta o‘qitish","Belgilar soni kerakli songa yetganda to‘xtash"]
+  </script></div>
+  <div class="w-py" data-tez data-title="RFE va Lasso: ikki xil yo‘l" data-desc="Lasso’da alpha oshgani sari ko‘proq koeffitsient aynan 0 ga tushadi — bu belgilar avtomatik «tashlanadi». alpha qiymatlarini o‘zgartirib kuzating.">
+  <script type="text/plain" class="kod">
+import pandas as pd
+from sklearn.datasets import load_diabetes
+from sklearn.feature_selection import RFE
+from sklearn.linear_model import LinearRegression, Lasso
+
+X, y = load_diabetes(return_X_y=True, as_frame=True)
+
+rfe = RFE(LinearRegression(), n_features_to_select=4).fit(X, y)
+print("RFE tanladi:", list(X.columns[rfe.support_]))
+print("RFE reytingi (1 = tanlangan):", dict(zip(X.columns, rfe.ranking_)))
+
+for alpha in [0.1, 0.5, 1.0]:
+    lasso = Lasso(alpha=alpha).fit(X, y)
+    qoldi = list(X.columns[lasso.coef_ != 0])
+    print(f"Lasso alpha={alpha}: {len(qoldi)} ta belgi qoldi -> {qoldi}")
+  </script></div>
+  <div class="callout info"><span class="ct">:ik-info: Bilasizmi?</span><p>Uchala usul — <code>SelectKBest</code>, <code>RFE</code> va <code>Lasso</code> — diabetes datasetida <code>bmi</code> va <code>s5</code> belgilarini albatta tanlaydi. Turli usullar bir xil belgiga «ovoz bersa», unga ishonsa bo‘ladi. Ular kelishmagan joyda esa belgilar bir-biri bilan korrelyatsiyalangan bo‘lishi mumkin (masalan, <code>s1</code> va <code>s2</code> — ikkalasi ham xolesterin bilan bog‘liq).</p></div>
+
+  <h4>Embedded: daraxt modellari belgilarni o‘zi baholaydi</h4>
+  <p>Decision Tree va Random Forest (8-ma’ruza) o‘qitish davomida har bir belgi qanchalik «foydali bo‘linish» berganini hisoblab boradi. Natija — <code>feature_importances_</code>: yig‘indisi 1 ga teng bo‘lgan muhimlik ulushlari. Undan <code>SelectFromModel</code> orqali tanlashda foydalanish mumkin.</p>
+  <div class="w-py" data-tez data-title="Random Forest belgilar muhimligi" data-desc="Hisoblash brauzerda 2–5 soniya olishi mumkin. Natijani SelectKBest bilan solishtiring.">
+  <script type="text/plain" class="kod">
+import pandas as pd
+from sklearn.datasets import load_diabetes
+from sklearn.ensemble import RandomForestRegressor
+
+X, y = load_diabetes(return_X_y=True, as_frame=True)
+rf = RandomForestRegressor(n_estimators=100, random_state=0).fit(X, y)
+for nom, m in sorted(zip(X.columns, rf.feature_importances_), key=lambda t: -t[1]):
+    print(f"{nom:>4} {m:.3f} " + "#" * int(m * 100))
+  </script></div>
+
+  <h4>Laboratoriya: belgilar ustaxonasi</h4>
+  <p>Endi o‘zingiz «feature engineer» bo‘ling. Quyida Toshkentdagi 30 ta kvartira bor (20 tasida model o‘qitiladi, 10 tasida tekshiriladi). Belgilarni yoqib-o‘chiring, yangi belgilar yarating va <b>shovqin</b> qo‘shing. Har o‘zgarishda chiziqli regressiya qaytadan o‘qitiladi va ikki ko‘rsatkich chiqadi: <b>o‘qitishdagi R²</b> va <b>testdagi R²</b> (1 ga qancha yaqin — shuncha yaxshi). Vazifa: (1) testdagi R² ni iloji boricha ko‘taring; (2) so‘ng faqat «maydon» ni qoldirib, shovqinni 10, 15, 18 ga oshiring — train R² qanday o‘sadi, test R² nima bo‘ladi?</p>
+  <div class="card" id="m04-lab">
+    <style>
+      #m04-lab .m04-g{display:grid;grid-template-columns:1.1fr 1fr;gap:16px}
+      @media (max-width:720px){#m04-lab .m04-g{grid-template-columns:1fr}}
+      #m04-lab label{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:9px;cursor:pointer;font-size:.93rem}
+      #m04-lab label:hover{background:var(--surface-2)}
+      #m04-lab .m04-grp{font:700 .78rem var(--f-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:10px 0 2px}
+      #m04-lab input[type=range]{width:100%;accent-color:var(--accent)}
+      #m04-lab .m04-bar{height:26px;border-radius:8px;background:var(--surface-2);position:relative;overflow:hidden;margin:4px 0 12px}
+      #m04-lab .m04-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:8px;transition:width .35s}
+      #m04-lab .m04-bar span{position:absolute;right:10px;top:3px;font:700 .9rem var(--f-mono)}
+      #m04-lab .m04-msg{padding:10px 14px;border-radius:12px;background:var(--surface-2);font-size:.93rem;min-height:3em}
+      #m04-lab .m04-n{font:700 1.4rem var(--f-mono);color:var(--accent)}
+    </style>
+    <h4 style="margin-top:0">:ik-asbob: Belgilar ustaxonasi (chiziqli regressiya, 20 ta o‘qitish + 10 ta test kvartira)</h4>
+    <div class="m04-g">
+      <div>
+        <div class="m04-grp">Xom belgilar</div>
+        <label><input type="checkbox" data-f="maydon" checked> maydon (m²)</label>
+        <label><input type="checkbox" data-f="xonalar"> xonalar soni</label>
+        <label><input type="checkbox" data-f="qavat"> qavat</label>
+        <label><input type="checkbox" data-f="yosh"> bino yoshi (yil)</label>
+        <label><input type="checkbox" data-f="tuman"> tuman (one-hot, 3 ustun)</label>
+        <div class="m04-grp">Yaratilgan belgilar</div>
+        <label><input type="checkbox" data-f="xm"> xona maydoni = maydon / xonalar</label>
+        <label><input type="checkbox" data-f="m2"> maydon² (egri bog‘lanish)</label>
+        <div class="m04-grp">Shovqin (tasodifiy, ma’nosiz ustunlar): <b class="m04-nz">0</b> ta</div>
+        <input type="range" min="0" max="20" value="0" class="m04-noise" aria-label="shovqin ustunlari soni">
+      </div>
+      <div>
+        <div>Belgilar soni: <span class="m04-n m04-p">1</span></div>
+        <div style="margin-top:8px">O‘qitishdagi R² (train)</div>
+        <div class="m04-bar"><i class="m04-tr" style="background:linear-gradient(90deg,var(--accent-2),var(--accent))"></i><span class="m04-trv">—</span></div>
+        <div>Testdagi R² (yangi kvartiralar)</div>
+        <div class="m04-bar"><i class="m04-te" style="background:linear-gradient(90deg,var(--ok),var(--accent-2))"></i><span class="m04-tev">—</span></div>
+        <div>Testdagi o‘rtacha xato (MAE): <b class="m04-mae">—</b> ming $</div>
+        <div class="m04-msg" style="margin-top:10px"></div>
+        <div class="row" style="margin-top:10px"><button class="btn sm m04-best" type="button">:ik-kalit: Mening tavsiyam</button> <button class="btn sm m04-rst" type="button">:ik-takror: Boshidan</button></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m04-lab'); if(!w) return;
+    var D=[["Yunusobod",116,4,6,21,92.5],["Chilonzor",101,3,3,31,72.5],["Olmazor",77,3,8,5,77.6],["Sergeli",75,3,7,9,53.7],["Yunusobod",76,3,5,18,64.3],["Chilonzor",120,4,4,35,79.3],["Olmazor",107,3,2,5,97.9],["Sergeli",38,1,9,17,20.1],["Yunusobod",105,4,6,10,91.2],["Chilonzor",77,2,9,25,59.4],["Olmazor",97,3,4,22,80.1],["Sergeli",106,4,9,31,72.6],["Yunusobod",115,4,8,2,97.7],["Chilonzor",98,4,7,18,75.9],["Olmazor",93,4,4,4,90.5],["Sergeli",40,2,3,6,33.8],["Yunusobod",69,3,4,14,60.2],["Chilonzor",85,3,5,24,64.4],["Olmazor",83,3,4,2,85.0],["Sergeli",69,3,9,8,50.4],["Yunusobod",36,1,3,4,38.2],["Chilonzor",91,4,5,34,64.9],["Olmazor",117,4,6,20,98.5],["Sergeli",51,2,1,7,38.1],["Yunusobod",118,4,6,3,103.8],["Chilonzor",67,3,7,2,60.7],["Olmazor",83,3,5,17,74.6],["Sergeli",62,2,7,14,44.7],["Yunusobod",113,3,2,4,95.5],["Chilonzor",91,3,4,31,61.7]];
+    var seed=12345; function rnd(){ seed=(seed*1103515245+12345)%2147483648; return seed/2147483648; }
+    function gauss(){ var u=rnd()||1e-9, v=rnd(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+    var NOISE=D.map(function(){ var r=[]; for(var j=0;j<20;j++) r.push(gauss()); return r; });
+    function cols(){
+      var on={}; w.querySelectorAll('input[type=checkbox]').forEach(function(c){ on[c.dataset.f]=c.checked; });
+      var nz=+w.querySelector('.m04-noise').value;
+      return D.map(function(r,i){
+        var x=[];
+        if(on.maydon) x.push(r[1]); if(on.xonalar) x.push(r[2]); if(on.qavat) x.push(r[3]); if(on.yosh) x.push(r[4]);
+        if(on.tuman){ x.push(r[0]==="Olmazor"?1:0); x.push(r[0]==="Sergeli"?1:0); x.push(r[0]==="Yunusobod"?1:0); }
+        if(on.xm) x.push(r[1]/r[2]); if(on.m2) x.push(r[1]*r[1]);
+        for(var j=0;j<nz;j++) x.push(NOISE[i][j]);
+        return x;
+      });
+    }
+    function solve(A,b){ var n=b.length,M=A.map(function(r,i){return r.concat([b[i]]);});
+      for(var c=0;c<n;c++){ var p=c; for(var r=c+1;r<n;r++) if(Math.abs(M[r][c])>Math.abs(M[p][c])) p=r;
+        var t=M[c]; M[c]=M[p]; M[p]=t; var d=M[c][c]||1e-12;
+        for(var r2=0;r2<n;r2++){ if(r2===c) continue; var f=M[r2][c]/d; if(!f) continue; for(var k=c;k<=n;k++) M[r2][k]-=f*M[c][k]; } }
+      return M.map(function(r,i){ return r[n]/(r[i]||1e-12); }); }
+    function r2(y,p){ var m=y.reduce(function(a,b){return a+b;},0)/y.length, ss=0, st=0; for(var i=0;i<y.length;i++){ ss+=(y[i]-p[i])*(y[i]-p[i]); st+=(y[i]-m)*(y[i]-m);} return 1-ss/st; }
+    function run(){
+      var X=cols(), p=X[0].length, tr=[], te=[];
+      D.forEach(function(r,i){ (i%3===0?te:tr).push(i); });
+      w.querySelector('.m04-p').textContent=p; w.querySelector('.m04-nz').textContent=w.querySelector('.m04-noise').value;
+      var ytr=tr.map(function(i){return D[i][5];}), yte=te.map(function(i){return D[i][5];});
+      var my=ytr.reduce(function(a,b){return a+b;},0)/ytr.length, ptr, pte;
+      if(p===0){ ptr=ytr.map(function(){return my;}); pte=yte.map(function(){return my;}); }
+      else{
+        var mu=[],sd=[];
+        for(var j=0;j<p;j++){ var s=0,q=0; tr.forEach(function(i){ s+=X[i][j]; }); s/=tr.length; tr.forEach(function(i){ q+=(X[i][j]-s)*(X[i][j]-s); }); mu.push(s); sd.push(Math.sqrt(q/tr.length)||1); }
+        function z(i){ return X[i].map(function(v,j){ return (v-mu[j])/sd[j]; }); }
+        var Z=tr.map(z), A=[], b=[];
+        for(var a=0;a<p;a++){ A.push([]); var sb=0; for(var c=0;c<p;c++){ var s2=0; for(var r=0;r<Z.length;r++) s2+=Z[r][a]*Z[r][c]; A[a].push(s2+(a===c?1e-4:0)); } for(var r3=0;r3<Z.length;r3++) sb+=Z[r3][a]*(ytr[r3]-my); b.push(sb); }
+        var wv=solve(A,b);
+        function pr(zr){ var s=my; for(var j=0;j<p;j++) s+=wv[j]*zr[j]; return s; }
+        ptr=Z.map(pr); pte=te.map(function(i){ return pr(z(i)); });
+      }
+      var a=r2(ytr,ptr), c=r2(yte,pte), mae=0; for(var i=0;i<yte.length;i++) mae+=Math.abs(yte[i]-pte[i]); mae/=yte.length;
+      function bar(cls,v){ w.querySelector('.'+cls).style.width=(Math.max(0,Math.min(1,v))*100)+'%'; }
+      bar('m04-tr',a); bar('m04-te',c);
+      w.querySelector('.m04-trv').textContent=a.toFixed(3); w.querySelector('.m04-tev').textContent=c.toFixed(3);
+      w.querySelector('.m04-mae').textContent=mae.toFixed(1);
+      var msg=w.querySelector('.m04-msg'), nz=+w.querySelector('.m04-noise').value;
+      if(p>=tr.length) msg.innerHTML=':ik-ogoh: Belgilar soni ('+p+') o‘qitish namunalari sonidan ('+tr.length+') kam emas! Model har bir kvartirani «yodlab oldi»: train R² ≈ 1, lekin yangi kvartiralarda u ishonchsiz. Bu — o‘lchamlar la’natining eng yaqqol ko‘rinishi.';
+      else if(nz>=5 && a-c>0.08) msg.innerHTML=':ik-ogoh: Shovqin qo‘shildi: train R² o‘sdi, test R² esa tushdi. Model tasodifiy sonlardagi «qonuniyatni» eslab qoldi — bu overfitting.';
+      else if(c>0.95) msg.innerHTML=':ik-kubok: Ajoyib! Test R² = '+c.toFixed(3)+'. Siz kuchli belgilar to‘plamini topdingiz.';
+      else if(c>0.85) msg.innerHTML=':ik-ok: Yaxshi natija. Yana qaysi belgi narxga ta’sir qiladi? Tumanni ham sinab ko‘ring.';
+      else msg.innerHTML=':ik-info: Narxga eng ko‘p nima ta’sir qiladi? Belgilarni birma-bir qo‘shib, test R² qanday o‘zgarishini kuzating.';
+    }
+    w.addEventListener('change',run); w.querySelector('.m04-noise').addEventListener('input',run);
+    w.querySelector('.m04-best').addEventListener('click',function(){ w.querySelectorAll('input[type=checkbox]').forEach(function(c){ c.checked=['maydon','xonalar','yosh','tuman'].indexOf(c.dataset.f)>=0; }); w.querySelector('.m04-noise').value=0; run(); });
+    w.querySelector('.m04-rst').addEventListener('click',function(){ w.querySelectorAll('input[type=checkbox]').forEach(function(c){ c.checked=c.dataset.f==='maydon'; }); w.querySelector('.m04-noise').value=0; run(); });
+    run();
+  })();
+  </script>
+
+  <h3>:ik-olcham: 3-qism. O‘lchamlarni kamaytirish</h3>
+  <p>Ustaxonada ko‘rdingiz: 20 ta kvartiraga 20 dan ortiq belgi berilsa, model har bir kvartirani «yodlab» oladi. Bu hodisaning ilmiy nomi — <b>o‘lchamlar la’nati</b> (curse of dimensionality, R. Bellman atamasi). Uning ikki yuzi bor:</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-joy: Fazo siyraklashadi</h4><p style="margin:0">1 o‘lchamda [0, 1] kesmani 10 ta nuqta bilan zich qoplash mumkin. 2 o‘lchamda shu zichlik uchun 100 ta, 10 o‘lchamda — 10 milliard nuqta kerak! Ma’lumot qancha bo‘lmasin, yuqori o‘lchamda u «bo‘m-bo‘sh» fazoda tarqalib ketadi.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-kompas: Masofalar ma’nosini yo‘qotadi</h4><p style="margin:0">Yuqori o‘lchamda eng yaqin va eng uzoq qo‘shni deyarli bir xil masofada bo‘lib qoladi. Masofaga tayanadigan algoritmlar (k-NN, K-Means) «kim yaqin» ekanini ajrata olmay qoladi.</p></div>
+  </div>
+  <p>Ikkinchi hodisani o‘z ko‘zingiz bilan ko‘ring. Simulyator [0, 1]<sup>d</sup> kubda 300 ta tasodifiy nuqta yaratadi va bitta nuqtadan qolganlarigacha masofalarni o‘lchaydi. O‘lchamni oshiring va «eng yaqin / eng uzoq» nisbatini kuzating.</p>
+  <div class="card" id="m04-dim">
+    <style>
+      #m04-dim input[type=range]{width:100%;accent-color:var(--accent-2)}
+      #m04-dim canvas{width:100%;height:170px;display:block;background:var(--surface-2);border-radius:12px;margin-top:10px}
+      #m04-dim .m04-st{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px;text-align:center}
+      #m04-dim .m04-st div{background:var(--surface-2);border-radius:12px;padding:8px}
+      #m04-dim .m04-st b{display:block;font:700 1.2rem var(--f-mono);color:var(--accent-2)}
+    </style>
+    <h4 style="margin-top:0">:ik-kubik: O‘lchamlar la’nati simulyatori</h4>
+    <div>O‘lcham d = <b class="m04-d" style="font:700 1.3rem var(--f-mono);color:var(--accent)">2</b></div>
+    <input type="range" min="0" max="10" value="1" aria-label="o‘lcham">
+    <canvas width="700" height="170"></canvas>
+    <div class="m04-st"><div>Eng yaqin<b class="m04-mn">—</b></div><div>Eng uzoq<b class="m04-mx">—</b></div><div>Uzoq / yaqin<b class="m04-rt">—</b></div></div>
+    <p class="m04-tx" style="margin:10px 0 0;font-size:.93rem"></p>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m04-dim'); if(!w) return;
+    var DS=[1,2,3,5,10,20,50,100,200,500,1000], sl=w.querySelector('input'), cv=w.querySelector('canvas'), cx=cv.getContext('2d');
+    var s=7; function r(){ s=(s*16807)%2147483647; return s/2147483647; }
+    function css(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim()||'#E879F9'; }
+    function run(){
+      var d=DS[+sl.value], N=300, q=[], i, j; s=7;
+      for(j=0;j<d;j++) q.push(r());
+      var ds=[];
+      for(i=0;i<N;i++){ var t=0; for(j=0;j<d;j++){ var v=r()-q[j]; t+=v*v; } ds.push(Math.sqrt(t)); }
+      var mn=Math.min.apply(null,ds), mx=Math.max.apply(null,ds);
+      w.querySelector('.m04-d').textContent=d; w.querySelector('.m04-mn').textContent=mn.toFixed(2); w.querySelector('.m04-mx').textContent=mx.toFixed(2); w.querySelector('.m04-rt').textContent=(mx/mn).toFixed(mx/mn>100?0:2);
+      var W=cv.width,H=cv.height,B=40,h=new Array(B).fill(0); ds.forEach(function(v){ h[Math.min(B-1,Math.floor(v/mx*B))]++; });
+      var hm=Math.max.apply(null,h); cx.clearRect(0,0,W,H);
+      for(i=0;i<B;i++){ var bh=(H-30)*h[i]/hm; cx.fillStyle=css('--accent-2'); cx.globalAlpha=.85; cx.fillRect(10+i*(W-20)/B,H-20-bh,(W-20)/B-2,bh); }
+      cx.globalAlpha=1; cx.fillStyle=css('--muted'); cx.font='12px Inter, sans-serif'; cx.fillText('0',10,H-5); cx.fillText('eng uzoq masofa',W-110,H-5); cx.fillText('masofalar taqsimoti',10,14);
+      var tx=w.querySelector('.m04-tx');
+      tx.innerHTML = d<=3 ? 'Kichik o‘lchamda masofalar 0 dan maksimumgacha keng tarqalgan: yaqin va uzoq qo‘shnilar aniq farq qiladi.'
+        : d<=50 ? 'Masofalar o‘ng tomonga «to‘planyapti»: eng yaqin nuqta ham ancha uzoqlashdi.'
+        : ':ik-ogoh: Deyarli barcha nuqtalar bir xil masofada! Bu holatda «eng yaqin qo‘shni» tushunchasi deyarli ma’nosiz — shuning uchun yuqori o‘lchamli ma’lumotda o‘lcham kamaytiriladi.';
+    }
+    sl.addEventListener('input',run); run();
+  })();
+  </script>
+
+  <h4>Tanlash va chiqarish: ikki yo‘l</h4>
+  <p>O‘lchamni kamaytirishning ikki yo‘li bor. <b>Belgi tanlash</b> (feature selection) — yuqorida ko‘rganimiz: ustunlarning bir qismini qoldiramiz, ular o‘z ma’nosini saqlaydi («bmi» — baribir «bmi»). <b>Belgi chiqarish</b> (feature extraction) — barcha ustunlarni aralashtirib, kam sonli <b>yangi</b> o‘qlar yasaymiz. Eng mashhuri — <b>PCA</b> (Principal Component Analysis, bosh komponentalar tahlili): u ma’lumot eng ko‘p tarqalgan yo‘nalishlarni topadi. Batafsil — 12-ma’ruzada; hozir faqat g‘oyasini ko‘ramiz.</p>
+  <div class="table-wrap"><div class="cap">4.3-jadval. Selection va extraction farqi</div>
+  <table><thead><tr><th></th><th>Feature selection</th><th>Feature extraction (PCA)</th></tr></thead><tbody>
+    <tr><td>Natija</td><td>asl ustunlarning bir qismi</td><td>asl ustunlar kombinatsiyasidan yangi ustunlar</td></tr>
+    <tr><td>Tushunarlilik</td><td>yuqori: «narxga maydon ta’sir qiladi»</td><td>past: «1-komponenta = 0.4·maydon + 0.3·xona − …»</td></tr>
+    <tr><td>Axborot</td><td>tashlangan ustunlar axboroti yo‘qoladi</td><td>barcha ustunlardan oz-ozdan saqlanadi</td></tr>
+    <tr><td>Misol</td><td>SelectKBest, RFE, Lasso</td><td>PCA, LDA, t-SNE, avtoenkoder</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-tez data-title="PCA: 13 ta belgidan 2 ta komponenta" data-desc="load_wine — 178 ta vino namunasi, 13 ta kimyoviy belgi. PCA oldidan StandardScaler shart (5-laboratoriya). Birinchi 2 komponenta axborotning qancha qismini saqlaydi?">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_wine
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+
+X, y = load_wine(return_X_y=True)
+Xs = StandardScaler().fit_transform(X)
+pca = PCA(n_components=5).fit(Xs)
+print("Asl o'lcham:", X.shape)
+print("Har komponenta ulushi:", np.round(pca.explained_variance_ratio_, 3))
+print("Jamlanma ulush:     ", np.round(np.cumsum(pca.explained_variance_ratio_), 3))
+X2 = PCA(n_components=2).fit_transform(Xs)
+print("Yangi o'lcham:", X2.shape)
+print("Birinchi 3 vino yangi koordinatalarda:\n", np.round(X2[:3], 2))
+  </script></div>
+
+  <h4>Shovqinli belgilar tajribasi: isbot raqamlarda</h4>
+  <p>Ustaxonadagi kuzatishni endi qat’iy tekshiramiz. diabetes datasetidan 100 ta bemorni olib, 10 ta haqiqiy belgiga 0, 20, 50, 80 ta tasodifiy shovqin ustunini qo‘shamiz. O‘qitishdagi R² va 5-fold <b>cross-validation</b> (6-laboratoriyada o‘rganasiz) natijasini solishtiring.</p>
+  <div class="w-py" data-tez data-title="Ko‘proq belgi = yaxshiroq model?" data-desc="Train R² o‘sib boradi, CV R² esa qulaydi (manfiy R² — model o‘rtacha qiymatni aytishdan ham yomon degani).">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_diabetes
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import cross_val_score
+
+X, y = load_diabetes(return_X_y=True)
+X, y = X[:100], y[:100]
+rng = np.random.default_rng(0)
+print("shovqin | belgilar | train R2 | CV R2")
+for k in [0, 20, 50, 80]:
+    Xk = np.hstack([X, rng.normal(size=(100, k))])
+    train = LinearRegression().fit(Xk, y).score(Xk, y)
+    cv = cross_val_score(LinearRegression(), Xk, y, cv=5).mean()
+    print(f"{k:7} | {Xk.shape[1]:8} | {train:8.3f} | {cv:7.3f}")
+  </script></div>
+
+  <div class="callout warn"><span class="ct">:ik-ogoh: Diqqat: ma’lumot sizib chiqishi (data leakage)</span><p>Belgilarni <b>butun dataset</b> bo‘yicha tanlab, keyin train/test ga bo‘lsangiz, test to‘plami tanlovga «ovoz bergan» bo‘ladi va natija haqiqatdan yaxshiroq ko‘rinadi. To‘g‘ri yo‘l: tanlash (va masshtablash, PCA) <b>faqat o‘qitish qismida</b> <code>fit</code> qilinadi, test esa faqat <code>transform</code> qilinadi. Buni avtomatlashtiradigan vosita — <code>Pipeline</code> (15-ma’ruza).</p></div>
+
+  <div class="w-match" data-title="Usul va uning oilasi"><script type="application/json">
+  [["<code>VarianceThreshold</code>","Filter"],["<code>RFE</code>","Wrapper"],["<code>Lasso</code> (L1)","Embedded"],["<code>PCA</code>","Feature extraction"],["<code>pd.cut</code>","Belgi yaratish (binning)"],["<code>PolynomialFeatures</code>","Belgi yaratish (interaction)"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Belgilarni butun dataset bo‘yicha tanlash, keyin bo‘lish</td><td>Test natijasi sun’iy yuqori (data leakage)</td><td>Avval <code>train_test_split</code>, tanlash faqat train’da</td></tr>
+    <tr><td>Target’dan hisoblangan belgi qo‘shish (masalan, «1 m² narxi» narxni bashorat qilishda)</td><td>R² ≈ 1, lekin real hayotda bunday ustun bo‘lmaydi</td><td>Belgi bashorat paytida ma’lum bo‘lishi shartligini tekshiring</td></tr>
+    <tr><td>Sana yoki ID ni son sifatida qoldirish</td><td>Model «buyurtma № 1050 qimmatroq» kabi ma’nosiz bog‘lanish topadi</td><td>ID ni tashlang; sanadan ma’noli qismlar oling</td></tr>
+    <tr><td>«Qancha ko‘p belgi — shuncha yaxshi» deb o‘ylash</td><td>Overfitting, sekin o‘qitish</td><td>Tanlash usullari va cross-validation bilan tekshirish</td></tr>
+    <tr><td>Korrelyatsiya 0 ≈ «belgi foydasiz» deb tashlash</td><td>Nochiziqli bog‘lanish yo‘qoladi (masalan, U-shakl)</td><td><code>mutual_info_regression</code> yoki daraxt muhimligini ham ko‘ring</td></tr>
+    <tr><td>PCA dan oldin masshtablamaslik</td><td>Katta birlikdagi ustun (so‘mdagi maosh) komponentalarni «egallab» oladi</td><td>Avval <code>StandardScaler</code></td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: yaroqsiz belgilar" data-desc="Dastur kvartiralar jadvalidan yangi belgilar yasab, ularni chiqarishi kerak edi: «xona_maydoni» (maydon/xonalar, 1 xonagacha yaxlitlangan) va «yangi_bino» (yosh &lt; 10 bo‘lsa 1, aks holda 0). 3 ta xato bor. To‘g‘ri natija: 4 qator, ustunlar: maydon xonalar yosh xona_maydoni yangi_bino.">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import pandas as pd
+
+csv = """id,maydon,xonalar,yosh
+101,116,4,21
+102,77,3,5
+103,38,1,17
+104,93,4,4
+"""
+df = pd.read_csv(io.StringIO(csv))
+df["xona_maydoni"] = round(df["maydon"] / df["xonalar"])
+df["yangi_bino"] = df["yosh"] < 10
+print(df.to_string(index=False))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":" maydon  xonalar  yosh  xona_maydoni  yangi_bino\n    116        4    21          29.0           0\n     77        3     5          25.7           1\n     38        1    17          38.0           0\n     93        4     4          23.2           1","nom":"to‘g‘ri jadval"}]</script>
+  <script type="text/plain" class="yechim">
+import io
+import numpy as np
+import pandas as pd
+
+csv = """id,maydon,xonalar,yosh
+101,116,4,21
+102,77,3,5
+103,38,1,17
+104,93,4,4
+"""
+df = pd.read_csv(io.StringIO(csv))
+df = df.drop(columns=["id"])
+df["xona_maydoni"] = (df["maydon"] / df["xonalar"]).round(1)
+df["yangi_bino"] = (df["yosh"] < 10).astype(int)
+print(df.to_string(index=False))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Belgi — jadvalning bir ustuni; model dunyoni faqat belgilar orqali ko‘radi.</li>
+    <li>Yaratish: nisbat, sana qismlari, matn statistikasi, guruh-agregat, binning, interaction, log.</li>
+    <li>Tanlash: <b>filter</b> (tez, modelsiz), <b>wrapper</b> (RFE, aniq, sekin), <b>embedded</b> (Lasso, daraxt muhimligi).</li>
+    <li>O‘lchamlar la’nati: belgi ko‘p, namuna kam → fazo siyrak, masofalar teng, overfitting.</li>
+    <li>Selection ustunlarni saqlaydi; extraction (PCA) yangi ustunlar yasaydi.</li>
+    <li>Har qanday tanlash/o‘zgartirish faqat train’da <code>fit</code> qilinadi.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-savat:</span><b>Uzum Market</b>Buyurtma sanasidan «dam olish kuni», «oylik maoshdan keyingi hafta» belgilari — savdo prognozining asosi.</div>
+    <div><span class="e">:ik-karta:</span><b>Bank skoringi</b>«Oylik to‘lov / daromad» nisbati xom daromaddan ko‘ra kredit qaytarilishini yaxshiroq bashorat qiladi.</div>
+    <div><span class="e">:ik-mashina:</span><b>Yandex Go</b>Soat, hafta kuni, ob-havo va tirbandlik — narxni hisoblovchi model belgilarining bir qismi.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"Filter usullari belgilar to‘plamini baholash uchun modelni ko‘p marta qayta o‘qitadi.","a":false,"e":"Bu wrapper usullarining xususiyati. Filter modelsiz, statistik ko‘rsatkichlar bilan ishlaydi."},
+   {"s":"Lasso regressiyasi ba’zi koeffitsientlarni aynan nolga tushirib, belgi tanlashni o‘zi bajaradi.","a":true,"e":"L1 jarimasi tufayli — shuning uchun Lasso embedded usul hisoblanadi."},
+   {"s":"PCA natijasidagi komponentalar asl ustunlardan biri bilan bir xil bo‘ladi.","a":false,"e":"Komponenta — barcha asl ustunlarning chiziqli kombinatsiyasi."},
+   {"s":"Belgilar soni namunalar sonidan oshsa, chiziqli regressiya train’da deyarli mukammal natija ko‘rsatishi mumkin.","a":true,"e":"Model har bir namunani «yodlaydi» — bu overfitting, testda natija yomon bo‘ladi."},
+   {"s":"Bashorat paytida mavjud bo‘lmaydigan ma’lumotdan belgi yasash xavfsiz.","a":false,"e":"Bu data leakage: model faqat o‘qitishda «yaxshi» ko‘rinadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Kod topshiriqlari" data-sub="Amaliyot">
+  <h2>Kod topshiriqlari</h2>
+  <p class="lead-p">Har bir topshiriqni yozing va <b>Tekshirish</b> tugmasini bosing. <code>input()</code> ni taklif matnisiz ishlating. Birinchi uchtasi — kutubxonasiz Python (feature engineering’ning «qo‘l mehnati»), to‘rtinchisi — scikit-learn.</p>
+  <div class="w-py" data-title="1. Tana massasi indeksi (BMI)" data-desc="Vazn (kg, kasr bo‘lishi mumkin) va bo‘y (sm) kiritiladi. BMI = vazn / (bo‘y_metrda)². «BMI: X» (round(..., 1)) va keyingi qatorda toifa: 18.5 dan kichik — «Kam vazn», 25 dan kichik — «Me’yor», 30 dan kichik — «Ortiqcha vazn», aks holda — «Semizlik»." data-stdin="70\n175">
+  <script type="text/plain" class="kod">
+vazn = float(input())
+boy = float(input())
+# yangi belgi: BMI
+  </script>
+  <script type="application/json" class="testlar">[{"in":"70\n175","out":"BMI: 22.9\nMe’yor"},{"in":"50\n180","out":"BMI: 15.4\nKam vazn"},{"in":"85\n172","out":"BMI: 28.7\nOrtiqcha vazn"},{"in":"110.5\n170","out":"BMI: 38.2\nSemizlik"},{"in":"75\n150","out":"BMI: 33.3\nSemizlik"}]</script>
+  <script type="text/plain" class="yechim">
+vazn = float(input())
+boy = float(input())
+bmi = vazn / (boy / 100) ** 2
+print("BMI:", round(bmi, 1))
+if bmi < 18.5:
+    print("Kam vazn")
+elif bmi < 25:
+    print("Me’yor")
+elif bmi < 30:
+    print("Ortiqcha vazn")
+else:
+    print("Semizlik")
+  </script></div>
+
+  <div class="w-py" data-title="2. Sanadan belgilar" data-desc="Sana «YYYY-MM-DD» ko‘rinishida kiritiladi. Uch qatorda chiqaring: «oy: M», «hafta_kuni: K» (1 = dushanba … 7 = yakshanba) va «dam_olish: 1» (shanba yoki yakshanba bo‘lsa) yoki «dam_olish: 0». Maslahat: datetime.date.fromisoformat(...).isoweekday()." data-stdin="2026-03-08">
+  <script type="text/plain" class="kod">
+from datetime import date
+s = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"2026-03-08","out":"oy: 3\nhafta_kuni: 7\ndam_olish: 1","nom":"8-mart"},{"in":"2026-09-01","out":"oy: 9\nhafta_kuni: 2\ndam_olish: 0","nom":"1-sentabr (seshanba; bayram jadvali hisobga olinmaydi)"},{"in":"2026-11-28","out":"oy: 11\nhafta_kuni: 6\ndam_olish: 1"},{"in":"2027-01-01","out":"oy: 1\nhafta_kuni: 5\ndam_olish: 0"}]</script>
+  <script type="text/plain" class="yechim">
+from datetime import date
+s = input()
+d = date.fromisoformat(s)
+k = d.isoweekday()
+print("oy:", d.month)
+print("hafta_kuni:", k)
+print("dam_olish:", 1 if k >= 6 else 0)
+  </script></div>
+
+  <div class="w-py" data-title="3. Dispersiya filtri (VarianceThreshold qo‘lda)" data-desc="1-qatorda belgilar soni k. Keyingi k qatorda: belgi nomi va uning qiymatlari (bo‘sh joy bilan). Oxirgi qatorda chegara t. Dispersiyasi (populyatsiya dispersiyasi: o‘rtachadan farqlar kvadratining o‘rtachasi) t dan katta bo‘lgan belgilar nomlarini kiritilgan tartibda bitta qatorda bo‘sh joy bilan chiqaring. Hech biri qolmasa — «yo‘q»." data-stdin="3\nshahar 1 1 1 1 0\nmaydon 65 90 38 116 77\nlift 1 1 1 1 1\n0.1">
+  <script type="text/plain" class="kod">
+k = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\nshahar 1 1 1 1 0\nmaydon 65 90 38 116 77\nlift 1 1 1 1 1\n0.1","out":"shahar maydon"},{"in":"3\nshahar 1 1 1 1 0\nmaydon 65 90 38 116 77\nlift 1 1 1 1 1\n0.2","out":"maydon","nom":"chegara 0.2"},{"in":"2\na 5 5 5\nb 2 2 2\n0","out":"yo‘q","nom":"hammasi o‘zgarmas"},{"in":"2\nx 0 1\ny 0 2\n0.25","out":"y","nom":"aynan chegarada (0.25) — tashlanadi"}]</script>
+  <script type="text/plain" class="yechim">
+k = int(input())
+qatorlar = [input().split() for _ in range(k)]
+t = float(input())
+qoldi = []
+for q in qatorlar:
+    v = list(map(float, q[1:]))
+    m = sum(v) / len(v)
+    disp = sum((x - m) ** 2 for x in v) / len(v)
+    if disp > t:
+        qoldi.append(q[0])
+print(" ".join(qoldi) if qoldi else "yo‘q")
+  </script></div>
+
+  <div class="w-py" data-tez data-title="4. SelectKBest: eng kuchli 4 ta belgi" data-desc="diabetes datasetida f_regression bilan k=4 eng kuchli belgini tanlang. Ikki qatorda chiqaring: tanlangan belgilar nomlarini (datasetdagi tartibda) vergul va bo‘sh joy bilan, keyin tanlangan belgilar ballarining yig‘indisini round(..., 1) bilan: «Yig‘indi: X».">
+  <script type="text/plain" class="kod">
+import pandas as pd
+import numpy as np
+from sklearn.datasets import load_diabetes
+from sklearn.feature_selection import SelectKBest, f_regression
+
+X, y = load_diabetes(return_X_y=True, as_frame=True)
+# shu yerdan davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"bmi, bp, s4, s5\nYig‘indi: 644.5","nom":"k = 4"}]</script>
+  <script type="text/plain" class="yechim">
+import pandas as pd
+import numpy as np
+from sklearn.datasets import load_diabetes
+from sklearn.feature_selection import SelectKBest, f_regression
+
+X, y = load_diabetes(return_X_y=True, as_frame=True)
+s = SelectKBest(f_regression, k=4).fit(X, y)
+mask = s.get_support()
+print(", ".join(X.columns[mask]))
+print("Yig‘indi:", round(float(np.sum(s.scores_[mask])), 1))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="4-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Feature engineering nima?","o":["Xom ma’lumotdan model uchun foydali belgilarni yaratish, o‘zgartirish va tanlash","Modelning giperparametrlarini tanlash","Datasetni train va test ga bo‘lish","Modelni serverga joylash"],"a":0,"e":"Bu — belgilar bilan ishlash san’ati; giperparametrlar 14-ma’ruza mavzusi."},
+   {"q":"Qaysi biri <b>yaratilgan</b> (engineered) belgi?","o":["maydon / xonalar","maydon","xonalar","narx"],"a":0,"e":"Ikki mavjud ustundan yangi nisbat hosil qilindi."},
+   {"q":"RFE qaysi oilaga kiradi?","o":["Wrapper","Filter","Embedded","Feature extraction"],"a":0,"e":"RFE modelni qayta-qayta o‘qitib, belgilar to‘plamini model natijasiga qarab qisqartiradi."},
+   {"q":"Lasso nima uchun belgi tanlashda ishlatiladi?","o":["L1 jarimasi ba’zi koeffitsientlarni aynan 0 ga tushiradi","U barcha koeffitsientlarni bir xil qiladi","U yangi belgilar yasaydi","U ma’lumotni masshtablaydi"],"a":0,"e":"Koeffitsienti 0 bo‘lgan belgi modelda ishtirok etmaydi."},
+   {"q":"<code>VarianceThreshold(threshold=0)</code> qaysi ustunlarni olib tashlaydi?","o":["Barcha qatorlarda bir xil qiymatli (o‘zgarmas) ustunlarni","Target bilan korrelyatsiyasi past ustunlarni","Bo‘sh qiymatli ustunlarni","Matnli ustunlarni"],"a":0,"e":"Dispersiyasi 0 — ustun hech qanday axborot bermaydi."},
+   {"q":"O‘lchamlar la’natining oqibati qaysi?","o":["Masofalar bir-biriga yaqinlashib, «eng yaqin qo‘shni» ma’nosini yo‘qotadi","Model har doim tezroq o‘qitiladi","Belgilar soni avtomatik kamayadi","Testdagi aniqlik albatta oshadi"],"a":0,"e":"Yuqori o‘lchamda fazo siyrak, masofalar konsentratsiyalanadi, overfitting kuchayadi."},
+   {"q":"Feature selection va feature extraction farqi?","o":["Selection asl ustunlarning bir qismini qoldiradi, extraction ulardan yangi ustunlar yasaydi","Ikkalasi bir xil","Extraction faqat matn uchun","Selection faqat PCA bilan bajariladi"],"a":0,"e":"PCA — extraction; SelectKBest, RFE — selection."},
+   {"q":"2 ta belgiga <code>PolynomialFeatures(degree=2, include_bias=False)</code> qo‘llansa, nechta belgi hosil bo‘ladi?","o":["5","4","3","6"],"a":0,"e":"a, b, a², ab, b²."},
+   {"q":"Data leakage’ning to‘g‘ri oldini olish yo‘li?","o":["Tanlash va masshtablashni faqat train’da fit qilib, testga faqat transform qo‘llash","Tanlashni butun datasetda bajarish","Test to‘plamini kattaroq qilish","Belgilarni ko‘paytirish"],"a":0,"e":"Test ma’lumoti hech qanday «o‘rganish» bosqichida qatnashmasligi kerak."},
+   {"q":"Juda qiyshiq taqsimotli (obunachilar soni) belgiga qaysi o‘zgartirish odatda foydali?","o":["log1p","kvadratga oshirish","teskari ishorani olish","o‘zgartirish shart emas"],"a":0,"e":"Logarifm katta qiymatlarni siqib, taqsimotni tekislaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Belgi (feature) nima va nima uchun u algoritm tanlovidan muhimroq bo‘lishi mumkin?</summary><p>Obyektni tavsiflovchi o‘lchanadigan xususiyat (jadval ustuni). Model faqat berilgan belgilarni ko‘radi: kerakli axborot belgilarda bo‘lmasa, hech qanday algoritm uni topa olmaydi; yaxshi belgi esa oddiy modelni ham kuchli qiladi.</p></details>
+    <details class="qa"><summary>Sanadan qanday belgilar yaratish mumkin? Uchta misol keltiring.</summary><p>Oy, hafta kuni, soat, dam olish kuni belgisi, bayramga qolgan kunlar, mavsum. Masalan, Uzum buyurtmalarida dam olish kunlari va maosh kunlaridan keyingi savdo farq qiladi.</p></details>
+    <details class="qa"><summary>Binning nima va qachon foydali?</summary><p>Uzluksiz sonni oraliqlarga bo‘lish (pd.cut, pd.qcut). Bog‘lanish pog‘onali bo‘lganda, shovqin va outlierlar ta’sirini kamaytirishda foydali.</p></details>
+    <details class="qa"><summary>Filter, wrapper va embedded usullarining farqi nimada?</summary><p>Filter — modelsiz statistik baho (tez); wrapper — model natijasiga qarab to‘plam tanlash (RFE, aniq, sekin); embedded — tanlash o‘qitish ichida (Lasso, daraxt muhimligi).</p></details>
+    <details class="qa"><summary>RFE qanday ishlaydi?</summary><p>Modelni barcha belgilar bilan o‘qitadi, eng kam ahamiyatli belgini tashlaydi va qolganlari bilan qayta o‘qitadi; kerakli songa yetguncha takrorlanadi.</p></details>
+    <details class="qa"><summary>Nega Lasso belgi tanlaydi, Ridge esa tanlamaydi?</summary><p>L1 jarimasi (|w| yig‘indisi) optimal yechimni koordinata o‘qlariga «tortadi» va ba’zi koeffitsientlar aynan 0 bo‘ladi; L2 (w² yig‘indisi) ularni faqat kichraytiradi (10-ma’ruzada batafsil).</p></details>
+    <details class="qa"><summary>O‘lchamlar la’nati nima? Ikkita oqibatini ayting.</summary><p>Belgilar soni ortishi bilan yuzaga keladigan muammolar: ma’lumot fazoda siyraklashadi (zichlik uchun eksponensial ko‘p namuna kerak) va masofalar konsentratsiyalanib, yaqin/uzoq farqi yo‘qoladi; natijada overfitting kuchayadi.</p></details>
+    <details class="qa"><summary>Feature selection va feature extraction’ni solishtiring.</summary><p>Selection asl ustunlarning bir qismini saqlaydi (tushunarli); extraction (PCA) barcha ustunlardan yangi kombinatsiyalar yasaydi (axborotni ko‘proq saqlaydi, lekin tushuntirish qiyin).</p></details>
+    <details class="qa"><summary>Belgi tanlashda data leakage qanday yuz beradi va undan qanday saqlaniladi?</summary><p>Tanlash butun datasetda bajarilsa, test ma’lumoti tanlovga ta’sir qiladi. Saqlanish: avval bo‘lish, tanlash faqat train’da fit, test faqat transform; Pipeline va cross-validation ichida bajarish.</p></details>
+    <details class="qa"><summary>Korrelyatsiyasi 0 ga yaqin belgi har doim foydasizmi?</summary><p>Yo‘q. Pirson korrelyatsiyasi faqat chiziqli bog‘lanishni o‘lchaydi; U-shakldagi bog‘lanishda u 0 bo‘lishi mumkin. Mutual information yoki daraxt muhimligi bunday bog‘lanishni ko‘radi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzulari: <b>«Feature engineering usullari»</b> (4 soat) va <b>«Feature selection algoritmlari»</b> (4 soat). Variantingizdagi masala uchun: (1) xom ustunlar ro‘yxatini tuzing; (2) kamida <b>5 ta yangi belgi</b> o‘ylab toping va har birini nega foydali ekanini bir gap bilan asoslang; (3) kichik sun’iy jadval (15–30 qator) yaratib, pandas’da shu belgilarni hisoblang; (4) kamida ikki xil tanlash usuli (masalan, korrelyatsiya filtri va RFE yoki Lasso) natijalarini solishtiring.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Uzum Market: buyurtma yetkazib berish vaqtini (soat) bashorat qilish. Xom ustunlar: buyurtma sanasi va vaqti, shahar, ombor masofasi, mahsulotlar soni, og‘irlik.",
+   "Yandex Go: taksi safari narxini bashorat qilish. Xom ustunlar: jo‘nash va yetib borish koordinatalari, sana-vaqt, ob-havo, tarif.",
+   "Bank: mijoz kreditni o‘z vaqtida qaytarishini bashorat qilish. Xom ustunlar: yosh, oylik daromad, kredit summasi, muddat, ish staji, oldingi kreditlar soni.",
+   "Universitet: talabaning semestr GPA sini bashorat qilish. Xom ustunlar: davomat, uy vazifalari ballari, kutubxonaga tashriflar, yotoqxonada yashashi, ishlashi.",
+   "Telegram kanal: postning ko‘rishlar sonini bashorat qilish. Xom ustunlar: post vaqti, matn, rasm/video bor-yo‘qligi, obunachilar soni, havolalar.",
+   "Futbol: «Paxtakor» o‘yinidagi gollar sonini bashorat qilish. Xom ustunlar: sana, raqib, uy/mehmon, oxirgi o‘yinlar natijalari, jarohatlanganlar soni.",
+   "Elektr tarmog‘i: Andijon shahri bo‘yicha soatlik elektr iste’molini bashorat qilish. Xom ustunlar: sana-vaqt, harorat, namlik, bayram kuni.",
+   "OLX: avtomobil e’loni narxini bashorat qilish. Xom ustunlar: marka, model, ishlab chiqarilgan yil, probeg, rang, e’lon matni.",
+   "Restoran: kunlik mijozlar sonini bashorat qilish. Xom ustunlar: sana, ob-havo, aksiya bor-yo‘qligi, yaqin atrofdagi tadbirlar.",
+   "Onlayn kurs: talaba kursni oxirigacha tugatishini bashorat qilish. Xom ustunlar: ro‘yxatdan o‘tgan sana, ko‘rilgan videolar, topshirilgan testlar, forumdagi xabarlar.",
+   "Payme/Click: tranzaksiya firibgarlik ekanini aniqlash. Xom ustunlar: summa, vaqt, qurilma, shahar, oldingi tranzaksiyalar.",
+   "Qishloq xo‘jaligi: Farg‘ona vodiysidagi paxta hosildorligini bashorat qilish. Xom ustunlar: ekin maydoni, sug‘orish soni, o‘g‘it miqdori, harorat, yog‘ingarchilik."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Kamida 5 ta yangi belgi, har biri asoslangan va bashorat paytida mavjud (leakage yo‘q)</td><td>2</td></tr>
+    <tr><td>Belgilar pandas’da to‘g‘ri hisoblangan, kod toza va izohlangan</td><td>1</td></tr>
+    <tr><td>Ikki xil tanlash usuli qo‘llangan va natijalari solishtirilgan</td><td>1</td></tr>
+    <tr><td>Xulosa: qaysi belgilar eng foydali chiqdi va nega</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Belgi — model ko‘zi</b>Model faqat siz bergan ustunlarni ko‘radi; yaxshi belgi algoritmdan ko‘ra ko‘proq foyda beradi.</div>
+    <div><b>Yaratish</b>Nisbat, sana qismlari, matn statistikasi, guruh-agregat, binning, interaction, log-o‘zgartirish.</div>
+    <div><b>Soha bilimi</b>Eng kuchli belgilar «mutaxassis nimaga qaraydi?» degan savoldan tug‘iladi.</div>
+    <div><b>Filter</b>VarianceThreshold, korrelyatsiya, SelectKBest — tez va modelsiz.</div>
+    <div><b>Wrapper va embedded</b>RFE modelni qayta-qayta o‘qitadi; Lasso va daraxtlar tanlashni o‘qitish ichida bajaradi.</div>
+    <div><b>O‘lchamlar la’nati</b>Belgi ko‘p, namuna kam — overfitting; shovqinli ustunlar train’ni yaxshilab, testni buzadi.</div>
+    <div><b>Selection va extraction</b>Ustunlarni qoldirish yoki PCA bilan yangi, ixcham ustunlar yasash.</div>
+    <div><b>Leakage yo‘q</b>Har qanday tanlash va o‘zgartirish faqat train’da fit qilinadi.</div>
+  </div>
+</section>

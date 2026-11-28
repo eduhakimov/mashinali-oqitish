@@ -1,0 +1,542 @@
+<!--meta
+{
+  "lead": "11-laboratoriya ishida bitta qaror daraxtini o‘stirdingiz va uning «injiqligini» ko‘rdingiz: ma’lumot biroz o‘zgarsa, daraxt butunlay boshqacha bo‘lib chiqadi. Bugun yuzlab daraxtdan iborat <b>o‘rmon</b> yaratamiz. Har bir daraxt ma’lumotning tasodifiy nusxasida va belgilarning tasodifiy qismida o‘qitiladi, yakuniy javobni esa <b>ovoz berish</b> hal qiladi. Natija — barqarorroq, aniqroq va overfittingga chidamliroq model. Uni yaratish, sozlash va to‘g‘ri baholashni o‘rganasiz.",
+  "goals": [
+    "bagging, bootstrap va random subspace g‘oyalarini tushuntirib, Random Forest qanday qurilishini izohlay olasiz",
+    "RandomForestClassifier va RandomForestRegressor modellarini scikit-learn’da yarata va o‘qita olasiz",
+    "bitta qaror daraxti bilan o‘rmonni test aniqligi va cross-validation bo‘yicha solishtira olasiz",
+    "n_estimators, max_depth, max_features giperparametrlarining ta’sirini tajribada aniqlay olasiz",
+    "OOB (out-of-bag) bahoni hisoblab, uni test natijasi bilan taqqoslay olasiz",
+    "feature_importances_ orqali eng muhim belgilarni aniqlay olasiz"
+  ],
+  "z": "Ko‘pchilik ovozi — kuch",
+  "pyto": "Random Forest — «yaxshi sukut bo‘yicha» model: ko‘pincha sozlamasdan ham yaxshi ishlaydi. Lekin baribir <b>random_state</b> ni qayd eting, aks holda har ishga tushirishda natija biroz boshqacha chiqadi va testlar o‘tmaydi."
+}
+-->
+<div class="hook"><b class="q">Nega 100 ta «o‘rtacha» daraxt bitta «aqlli» daraxtdan kuchliroq?</b><p>«Kim millioner bo‘lmoqchi?» o‘yinida «zaldan yordam» eng ishonchli yordamlardan biri hisoblanadi: zaldagi har bir tomoshabin alohida xato qilishi mumkin, lekin ko‘pchilikning ovozi ko‘pincha to‘g‘ri chiqadi. Shart bitta: tomoshabinlar bir-biridan <b>mustaqil</b> o‘ylashi kerak. Random Forest aynan shu g‘oyani daraxtlarga qo‘llaydi — va ularni «mustaqil o‘ylashga» majburlash uchun ikki xil tasodifiylikdan foydalanadi.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Ensemble (ansambl)","d":"Bir nechta modelning bashoratlarini birlashtirib, yakuniy bashorat chiqarish usuli."},
+   {"t":"Bootstrap tanlanma","d":"n ta qatordan <b>qaytarib</b> (takrorlanishi mumkin) n ta tasodifiy qator olish. O‘rtacha 63.2% noyob qator tushadi."},
+   {"t":"Bagging (bootstrap aggregating)","d":"Har bir model alohida bootstrap tanlanmada o‘qitiladi, natijalar ovoz berish (klassifikatsiya) yoki o‘rtacha (regressiya) bilan birlashtiriladi."},
+   {"t":"Random subspace (max_features)","d":"Daraxtning har bir tugunida bo‘linish faqat tasodifiy tanlangan belgilar ichidan izlanadi. Daraxtlarni bir-biriga kamroq o‘xshatadi."},
+   {"t":"OOB (out-of-bag)","d":"Daraxtning bootstrap tanlanmasiga tushmagan (~36.8%) qatorlar. Ular bo‘yicha o‘rmonni alohida test to‘plamsiz baholash mumkin."},
+   {"t":"n_estimators","d":"O‘rmondagi daraxtlar soni. Ko‘paysa aniqlik barqarorlashadi, lekin hisoblash vaqti oshadi; overfittingga olib kelmaydi."},
+   {"t":"feature_importances_","d":"Har bir belgining barcha daraxtlardagi tugunlarda Gini nopokligini qanchalik kamaytirganining o‘rtacha ulushi."},
+   {"t":"Majority voting","d":"Ko‘pchilik ovozi: har bir daraxt sinf tanlaydi, eng ko‘p ovoz olgan sinf yakuniy javob. sklearn esa ehtimolliklarni o‘rtachalaydi (soft voting)."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi tartibi</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">:ik-maqsad: Ishning maqsadi</h4><p>Random Forest ansambl modelini yaratish, uning giperparametrlarini tajribada tadqiq qilish va natijani bitta qaror daraxti bilan solishtirib, test, cross-validation va OOB baholar asosida baholash.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-asbob: Jihozlar va dasturlar</h4><p>Kompyuter, brauzer (shu sahifadagi Python — Pyodide: NumPy, pandas, scikit-learn) yoki Python 3.10+ va Jupyter Notebook. Datasetlar: <code>load_breast_cancer</code>, <code>load_wine</code>, <code>load_diabetes</code>, <code>make_moons</code> (internet kerak emas).</p></div>
+  </div>
+  <ol class="steps">
+    <li><div class="st-title">Nazariyani takrorlash</div><p>Bagging, bootstrap, max_features, OOB tushunchalari (pastdagi eslatma).</p></li>
+    <li><div class="st-title">Namunaviy topshiriqlar</div><p>4 ta namunani ishga tushirib, natijalarni hisobot jadvaliga yozing.</p></li>
+    <li><div class="st-title">Simulyator va sinovlar</div><p>«Daraxtlar kengashi» simulyatorida ansambl qonuniyatlarini tekshiring.</p></li>
+    <li><div class="st-title">Mustaqil topshiriqlar</div><p>7 ta topshiriqni bajarib, «Tekshirish» bilan tasdiqlang.</p></li>
+    <li><div class="st-title">Boss level va hisobot</div><p>Model tanlash loyihasini bajaring va hisobotni topshiring.</p></li>
+  </ol>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>Random Forest (L. Breiman, 2001) = <b>bagging</b> + <b>tasodifiy belgilar</b>. Har bir daraxt uchun:</p>
+  <ol class="num-list">
+    <li>Train to‘plamdan bootstrap tanlanma olinadi (n ta qator, qaytarib).</li>
+    <li>Daraxt shu tanlanmada o‘stiriladi; har bir tugunda bo‘linish faqat tasodifiy <code>max_features</code> ta belgi ichidan izlanadi (klassifikatsiyada sukut bo‘yicha <code>√d</code>).</li>
+    <li>Daraxt odatda kesilmaydi (chuqur) — alohida daraxtning variance’i yuqori, lekin o‘rtachalash uni kamaytiradi.</li>
+    <li>Bashorat: klassifikatsiyada ovoz berish (sklearn’da ehtimolliklar o‘rtachasi), regressiyada o‘rtacha.</li>
+  </ol>
+  <div class="callout def"><span class="ct">Nega ishlaydi?</span><p>Har birining dispersiyasi σ², o‘zaro korrelyatsiyasi ρ bo‘lgan B ta model o‘rtachasining dispersiyasi: <code>ρσ² + (1 − ρ)σ²/B</code>. B oshgan sari ikkinchi had yo‘qoladi, birinchisi esa qoladi. Shuning uchun daraxtlarni <b>kamroq korrelyatsiyali</b> qilish (max_features) muhim — bu oddiy bagging’dan ustunlik.</p></div>
+  <div class="table-wrap"><div class="cap">12.1-jadval. RandomForestClassifier asosiy giperparametrlari</div>
+  <table><thead><tr><th>Parametr</th><th>Sukut</th><th>Ta’siri</th></tr></thead><tbody>
+    <tr><td><code>n_estimators</code></td><td>100</td><td>daraxtlar soni; ko‘p — barqaror, lekin sekin</td></tr>
+    <tr><td><code>max_features</code></td><td><code>"sqrt"</code></td><td>tugundagi belgilar soni; kichik — daraxtlar xilma-xil, katta — kuchli, lekin o‘xshash</td></tr>
+    <tr><td><code>max_depth</code></td><td>None</td><td>chuqurlik chegarasi; kichik — underfitting xavfi</td></tr>
+    <tr><td><code>min_samples_leaf</code></td><td>1</td><td>bargdagi minimal qatorlar; oshirsa — silliqroq model</td></tr>
+    <tr><td><code>bootstrap</code>, <code>oob_score</code></td><td>True, False</td><td>OOB baho uchun <code>oob_score=True</code></td></tr>
+    <tr><td><code>class_weight</code></td><td>None</td><td>muvozanatsiz sinflar uchun <code>"balanced"</code></td></tr>
+    <tr><td><code>n_jobs</code>, <code>random_state</code></td><td>None</td><td>parallel hisoblash; natijani qayta tiklash</td></tr>
+  </tbody></table></div>
+  <div class="w-tf" data-title="Isinish"><script type="application/json">
+  [{"s":"n_estimators ni oshirish Random Forest’ni overfittingga olib keladi.","a":false,"e":"Daraxtlar ko‘paysa test xatosi barqarorlashadi; faqat hisoblash vaqti oshadi."},
+   {"s":"Bootstrap tanlanmada ba’zi qatorlar bir necha marta uchrashi mumkin.","a":true,"e":"Tanlash qaytarib amalga oshiriladi."},
+   {"s":"max_features = barcha belgilar bo‘lsa, Random Forest oddiy bagging’ga aylanadi.","a":true,"e":"Unda tasodifiy belgilar tanlovi yo‘qoladi, faqat bootstrap qoladi."},
+   {"s":"OOB baho uchun alohida test to‘plami albatta kerak.","a":false,"e":"OOB — har bir daraxt ko‘rmagan qatorlar bo‘yicha ichki baho."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Random Forest amaliyoti" data-sub="12-laboratoriya">
+  <h2>Random Forest: ensemble modelini yaratish va baholash</h2>
+  <p class="lead-p">To‘rtta namunaviy topshiriq: (1) daraxt va o‘rmonni solishtirish, (2) daraxtlar soni va OOB, (3) belgilar muhimligi, (4) giperparametrlar. Har birini ishga tushiring va natijalarni hisobotga yozing.</p>
+
+  <h3>Namunaviy topshiriq 1. Bitta daraxt va o‘rmon</h3>
+  <p><b>Shart:</b> ko‘krak bezi o‘smasi diagnostikasi ma’lumoti (<code>load_breast_cancer</code>, 569 bemor, 30 belgi). Bitta qaror daraxti va 200 daraxtli o‘rmonni bir xil train/test bo‘linishida o‘qitib, train va test aniqligini solishtiring.</p>
+  <ol class="steps">
+    <li><div class="st-title">Ma’lumot va bo‘linish</div><p><code>train_test_split(..., test_size=0.25, stratify=y, random_state=42)</code> — sinflar nisbati saqlanadi.</p></li>
+    <li><div class="st-title">Ikki model</div><p><code>DecisionTreeClassifier(random_state=0)</code> va <code>RandomForestClassifier(n_estimators=200, random_state=0)</code>. Daraxtlar uchun masshtablash shart emas.</p></li>
+    <li><div class="st-title">Baholash</div><p>Train va test aniqligi; farqiga qarab overfittingni baholang (10-ma’ruza).</p></li>
+    <li><div class="st-title">Barqarorlik</div><p>5-fold cross-validation o‘rtachasi va standart chetlanishi — qaysi model barqarorroq?</p></li>
+  </ol>
+  <div class="w-py" data-tez data-title="Namuna 1: daraxt va o‘rmon" data-desc="Ikkala model ham train’da 1.0 ga yaqin. Testda-chi? CV std ga ham e’tibor bering.">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split, cross_val_score
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import RandomForestClassifier
+
+X, y = load_breast_cancer(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)
+
+modellar = {"Daraxt": DecisionTreeClassifier(random_state=0),
+            "O‘rmon": RandomForestClassifier(n_estimators=200, random_state=0)}
+for nom, m in modellar.items():
+    m.fit(X_tr, y_tr)
+    cv = cross_val_score(m, X, y, cv=5)
+    print(f"{nom:7} train={m.score(X_tr, y_tr):.3f}  test={m.score(X_te, y_te):.3f}  "
+          f"CV={cv.mean():.3f} ± {cv.std():.3f}")
+  </script></div>
+
+  <h3>Simulyator: daraxtlar kengashi</h3>
+  <p>Ansambl qachon kuchli bo‘ladi? Har bir daraxt binar masalada <b>p</b> ehtimollik bilan to‘g‘ri javob beradi, daraxtlar orasidagi «o‘xshashlik» (korrelyatsiya) — <b>ρ</b>. Simulyator 4 000 ta tasodifiy obyekt ustida ko‘pchilik ovozining aniqligini hisoblaydi. Pastda esa bitta daraxt uchun bootstrap tanlanma qanday olinishini ko‘rasiz.</p>
+  <div class="card" id="a12-vote">
+    <style>
+      #a12-vote .a12-row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:8px 0}
+      #a12-vote label{font-size:.9rem;color:var(--text-2);display:flex;align-items:center;gap:8px}
+      #a12-vote input[type=range]{accent-color:var(--accent);width:150px}
+      #a12-vote b.v{font-family:var(--f-mono);color:var(--accent);min-width:2.8em;display:inline-block}
+      #a12-vote canvas{width:100%;height:auto;background:var(--code-bg);border-radius:12px;border:1px solid var(--line);display:block}
+      #a12-vote .a12-st{font:600 .9rem var(--f-mono);padding:10px 14px;border-radius:12px;background:var(--surface-2);margin-top:10px;white-space:pre-wrap;border:1px solid var(--line)}
+      #a12-vote .a12-bs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+      #a12-vote .a12-bs span{width:38px;height:38px;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 .75rem var(--f-mono);border:1px solid var(--line);background:var(--surface)}
+      #a12-vote .a12-bs span.in{background:rgba(var(--accent-rgb),.22);border-color:var(--accent)}
+      #a12-vote .a12-bs span small{font-size:.65rem;color:var(--muted)}
+    </style>
+    <h4 style="margin-top:0">:ik-daraxt: Daraxtlar kengashi</h4>
+    <div class="a12-row">
+      <label>Bitta daraxt aniqligi p <input type="range" class="a12-p" min="50" max="90" value="65"><b class="v a12-pv">0.65</b></label>
+      <label>Korrelyatsiya ρ <input type="range" class="a12-r" min="0" max="100" value="10"><b class="v a12-rv">0.10</b></label>
+      <label>Daraxtlar soni <input type="range" class="a12-n" min="1" max="101" step="2" value="25"><b class="v a12-nv">25</b></label>
+    </div>
+    <canvas class="a12-c" width="760" height="300"></canvas>
+    <div class="a12-st">…</div>
+    <div class="a12-row" style="margin-top:14px"><button class="btn sm primary a12-boot" type="button">:ik-aralash: Bootstrap tanlanma olish (n = 20)</button><span class="a12-bi" style="font:600 .9rem var(--f-mono);color:var(--text-2)"></span></div>
+    <div class="a12-bs"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a12-vote'); if(!w) return;
+    function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+    function sim(p,rho,N,r){var ok=0,M=4000;for(var i=0;i<M;i++){var shared=r()<p,v=0;for(var t=0;t<N;t++){var c=r()<rho?shared:(r()<p);if(c)v++;}if(v*2>N)ok++;}return ok/M;}
+    function draw(){var p=+w.querySelector('.a12-p').value/100,rho=+w.querySelector('.a12-r').value/100,N=+w.querySelector('.a12-n').value;
+      w.querySelector('.a12-pv').textContent=p.toFixed(2);w.querySelector('.a12-rv').textContent=rho.toFixed(2);w.querySelector('.a12-nv').textContent=N;
+      var r=rng(12345),xs=[1,3,5,9,15,25,41,61,81,101],acc=xs.map(function(n){return sim(p,rho,n,r);}),cur=sim(p,rho,N,rng(777)),ind=sim(p,0,N,rng(778));
+      var cv=w.querySelector('.a12-c'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
+      function X(n){return 50+(n-1)/100*(W-80);}function Y(a){return H-30-(a-0.4)/0.6*(H-50);}
+      g.strokeStyle='rgba(255,255,255,.12)';g.fillStyle='#BDB6E2';g.font='12px Inter, sans-serif';
+      [0.5,0.6,0.7,0.8,0.9,1.0].forEach(function(a){g.beginPath();g.moveTo(45,Y(a));g.lineTo(W-20,Y(a));g.stroke();g.fillText(a.toFixed(1),12,Y(a)+4);});
+      [1,25,51,75,101].forEach(function(n){g.fillText(n,X(n)-6,H-10);});
+      g.strokeStyle='#FBBF24';g.setLineDash([5,5]);g.beginPath();g.moveTo(45,Y(p));g.lineTo(W-20,Y(p));g.stroke();g.setLineDash([]);g.fillStyle='#FBBF24';g.fillText('bitta daraxt: '+p.toFixed(2),W-150,Y(p)-6);
+      g.strokeStyle='#34D399';g.lineWidth=3;g.beginPath();xs.forEach(function(n,i){i?g.lineTo(X(n),Y(acc[i])):g.moveTo(X(n),Y(acc[i]));});g.stroke();
+      g.fillStyle='#E879F9';g.beginPath();g.arc(X(N),Y(cur),7,0,7);g.fill();
+      g.fillStyle='#BDB6E2';g.fillText('daraxtlar soni →',W-130,H-10);g.fillText('ansambl aniqligi',50,16);
+      var msg=p<=0.5?'p = 0.5: daraxtlar tanga tashlashdan yaxshi emas — ovoz berish ham yordam bermaydi.':rho>0.7?'Daraxtlar juda o‘xshash: ko‘pchilik ham bitta daraxt kabi adashadi. max_features ni kamaytirish shu uchun kerak.':'Daraxtlar xilma-xil: ovoz berish aniqlikni bitta daraxtdan ancha yuqoriga ko‘taradi.';
+      w.querySelector('.a12-st').textContent='Bitta daraxt:              '+p.toFixed(3)+'\n'+N+' ta daraxt, ρ = '+rho.toFixed(2)+':   '+cur.toFixed(3)+'\nAgar mustaqil bo‘lsa (ρ=0): '+ind.toFixed(3)+'\n'+msg;}
+    ['.a12-p','.a12-r','.a12-n'].forEach(function(s){w.querySelector(s).addEventListener('input',draw);});
+    w.querySelector('.a12-boot').addEventListener('click',function(){var c=new Array(20).fill(0),i;for(i=0;i<20;i++)c[Math.floor(Math.random()*20)]++;
+      var box=w.querySelector('.a12-bs');box.innerHTML='';var oob=0;c.forEach(function(k,j){var s=document.createElement('span');if(k)s.className='in';else oob++;s.innerHTML='#'+(j+1)+'<small>'+(k?'×'+k:'OOB')+'</small>';box.appendChild(s);});
+      w.querySelector('.a12-bi').textContent='noyob qatorlar: '+(20-oob)+' / 20 · OOB: '+oob+' ('+(oob*5)+'%) — nazariy ≈ 36.8%';});
+    draw();
+  })();
+  </script>
+  <div class="w-trials" data-title="Simulyatorda bashorat qiling"><script type="application/json">
+  [{"t":"Kuchsiz, lekin mustaqil daraxtlar","task":"<p>p = 0.60, ρ = 0, daraxtlar soni 101.</p>","predict":{"q":"Ansambl aniqligi taxminan qancha bo‘ladi?","o":["0.60","≈ 0.98","0.50","1.00 aniq"],"a":1},"result":"≈ 0.98 atrofida.","why":"Mustaqil xatolar ovoz berishda bir-birini «yeydi» (Kondorse teoremasi).","more":"Amalda daraxtlar to‘liq mustaqil bo‘lmaydi, shuning uchun real o‘sish kamroq."},
+   {"t":"O‘xshash daraxtlar","task":"<p>p = 0.65, ρ = 0.9, daraxtlar soni 101.</p>","predict":{"q":"Ansambl qanchalik yaxshilanadi?","o":["Juda kuchli, ≈ 0.99","Juda kam, bitta daraxtga yaqin","Yomonlashadi","0.5 ga tushadi"],"a":1},"result":"≈ 0.66–0.68 atrofida.","why":"Daraxtlar bir xil xato qilsa, ko‘pchilik ham xato qiladi.","more":"Random Forest max_features orqali aynan ρ ni kamaytiradi."},
+   {"t":"Bootstrap","task":"<p>«Bootstrap tanlanma olish» tugmasini 5 marta bosing va OOB ulushini yozib boring.</p>","predict":{"q":"OOB ulushi o‘rtacha qancha?","o":["0%","≈ 37%","50%","≈ 63%"],"a":1},"result":"Taxminan 30–45% atrofida tebranadi, o‘rtacha ≈ 37%.","why":"Bitta qatorning n ta urinishda bir marta ham tanlanmaslik ehtimoli (1 − 1/n)ⁿ → 1/e ≈ 0.368.","more":"Shu OOB qatorlar har bir daraxt uchun bepul «test to‘plam» bo‘ladi."}]
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2. Daraxtlar soni va OOB baho</h3>
+  <p><b>Shart:</b> <code>n_estimators</code> = 1, 5, 10, 25, 50, 100, 200, 400 da o‘rmonni o‘qitib, OOB va test aniqligini jadvalga yozing. <code>oob_score=True</code> berilsa, o‘qitilgan modelda <code>oob_score_</code> atributi paydo bo‘ladi.</p>
+  <div class="w-py" data-tez data-title="Namuna 2: n_estimators va OOB" data-desc="Kam daraxtda OOB baho beqaror (sklearn ogohlantirishi chiqishi mumkin). Qaysi n dan keyin natija deyarli o‘zgarmaydi?">
+  <script type="text/plain" class="kod">
+import numpy as np
+import warnings
+warnings.filterwarnings("ignore")
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+
+X, y = load_breast_cancer(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)
+print("  n    OOB    test")
+for n in [5, 10, 25, 50, 100, 200, 400]:
+    rf = RandomForestClassifier(n_estimators=n, oob_score=True, random_state=0, n_jobs=-1)
+    rf.fit(X_tr, y_tr)
+    print(f"{n:4}  {rf.oob_score_:.3f}  {rf.score(X_te, y_te):.3f}")
+  </script></div>
+  <div class="callout tip"><span class="ct">OOB qachon foydali?</span><p>Ma’lumot kam bo‘lsa va test uchun qator ajratish «qimmat» bo‘lsa, OOB baho deyarli tekin cross-validation o‘rnini bosadi. Lekin yakuniy hisobotda baribir mustaqil test natijasini keltiring.</p></div>
+
+  <h3>Namunaviy topshiriq 3. Belgilar muhimligi</h3>
+  <p><b>Shart:</b> o‘rmon qaysi tibbiy ko‘rsatkichlarga eng ko‘p tayanadi? <code>feature_importances_</code> ni kamayish tartibida saralab, eng muhim 8 tasini «ustunli diagramma» ko‘rinishida chiqaring.</p>
+  <div class="w-py" data-tez data-title="Namuna 3: feature_importances_" data-desc="Muhimliklar yig‘indisi 1 ga teng. pandas Series bilan saralash qulay.">
+  <script type="text/plain" class="kod">
+import numpy as np
+import pandas as pd
+from sklearn.datasets import load_breast_cancer
+from sklearn.ensemble import RandomForestClassifier
+
+data = load_breast_cancer()
+rf = RandomForestClassifier(n_estimators=300, random_state=0, n_jobs=-1)
+rf.fit(data.data, data.target)
+imp = pd.Series(rf.feature_importances_, index=data.feature_names).sort_values(ascending=False)
+for nom, v in imp.head(8).items():
+    print(f"{nom:22} {v:.3f} " + "#" * int(v * 200))
+print("Yig‘indi:", round(imp.sum(), 3))
+  </script></div>
+  <div class="callout warn"><span class="ct">Ehtiyot bo‘ling</span><p>Gini asosidagi muhimlik ko‘p qiymatli (uzluksiz yoki ko‘p kategoriyali) belgilarni ortiqcha baholashi mumkin; o‘zaro bog‘liq belgilar esa muhimlikni «bo‘lishib» oladi. Ishonchliroq muqobil — <code>sklearn.inspection.permutation_importance</code>: belgi qiymatlarini aralashtirib, test aniqligi qanchalik tushishini o‘lchaydi.</p></div>
+
+  <h3>Namunaviy topshiriq 4. Giperparametrlar ta’siri</h3>
+  <p><b>Shart:</b> «oy»simon shovqinli ma’lumotda <code>max_depth</code> va <code>max_features</code> ni o‘zgartirib, train/test aniqligini kuzating. Qaysi sozlama overfitting, qaysi biri underfitting beradi?</p>
+  <div class="w-py" data-tez data-title="Namuna 4: max_depth va max_features" data-desc="make_moons ikki belgidan iborat, shuning uchun max_features faqat 1 yoki 2 bo‘lishi mumkin.">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import make_moons
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+
+X, y = make_moons(n_samples=500, noise=0.35, random_state=1)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, random_state=1)
+print("max_depth max_features  train  test")
+for d in [1, 2, 4, 8, None]:
+    for mf in [1, 2]:
+        rf = RandomForestClassifier(n_estimators=150, max_depth=d, max_features=mf,
+                                    random_state=0, n_jobs=-1).fit(X_tr, y_tr)
+        print(f"{str(d):>9} {mf:>12}  {rf.score(X_tr, y_tr):.3f}  {rf.score(X_te, y_te):.3f}")
+  </script></div>
+  <div class="callout info"><span class="ct">Regressiya ham shunday</span><p><code>RandomForestRegressor</code> bir xil interfeysga ega; farqi — daraxtlar bashoratlari <b>o‘rtachalanadi</b> va baholash R², MAE, RMSE bilan qilinadi. Mustaqil topshiriqlarning birida uni qo‘llaysiz.</p></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">1–3-topshiriqlar — ansambl mexanikasini sof Python’da yozish; 4–7 — scikit-learn. Har birini yozib, <b>Tekshirish</b> tugmasini bosing.</p>
+  <div class="w-py" data-title="1. Bootstrap va OOB" data-desc="1-qatorda n (qatorlar soni), 2-qatorda bootstrap’da tanlangan indekslar (0…n−1, takrorlanishi mumkin) kiritiladi. Chiqaring: «Noyob: K» — tanlanmadagi turli indekslar soni, «OOB: …» — tanlanmagan indekslar o‘sish tartibida bo‘sh joy bilan (bo‘lmasa «yo‘q»), «Ulush: …» — OOB ulushi (3 xonagacha)." data-stdin="10\n3 7 7 0 2 9 3 3 5 1">
+  <script type="text/plain" class="kod">
+n = int(input())
+idx = list(map(int, input().split()))
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"10\n3 7 7 0 2 9 3 3 5 1","out":"Noyob: 7\nOOB: 4 6 8\nUlush: 0.3"},{"in":"5\n0 1 2 3 4","out":"Noyob: 5\nOOB: yo‘q\nUlush: 0.0","nom":"hammasi tanlangan"},{"in":"6\n2 2 2 2 2 2","out":"Noyob: 1\nOOB: 0 1 3 4 5\nUlush: 0.833","nom":"bitta qator takrorlangan"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+idx = list(map(int, input().split()))
+tanlangan = set(idx)
+oob = [i for i in range(n) if i not in tanlangan]
+print("Noyob:", len(tanlangan))
+print("OOB:", " ".join(map(str, oob)) if oob else "yo‘q")
+print("Ulush:", round(len(oob) / n, 3))
+  </script></div>
+
+  <div class="w-py" data-title="2. Ko‘pchilik ovozi" data-desc="1-qatorda daraxtlar soni T, keyingi T qatorda har bir daraxtning m ta obyekt uchun bashorati (sinf raqamlari) kiritiladi. Har bir obyekt uchun eng ko‘p ovoz olgan sinfni chiqaring (bo‘sh joy bilan). Ovozlar teng bo‘lsa — kichik sinf raqami." data-stdin="3\n0 1 1 2\n0 1 0 2\n1 1 0 0">
+  <script type="text/plain" class="kod">
+T = int(input())
+P = [list(map(int, input().split())) for _ in range(T)]
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\n0 1 1 2\n0 1 0 2\n1 1 0 0","out":"0 1 0 2"},{"in":"2\n0 1\n1 0","out":"0 0","nom":"teng ovoz — kichik sinf"},{"in":"5\n2 0\n2 1\n1 1\n2 1\n0 0","out":"2 1","nom":"5 ta daraxt"},{"in":"1\n3 3 1","out":"3 3 1","nom":"bitta daraxt"}]</script>
+  <script type="text/plain" class="yechim">
+T = int(input())
+P = [list(map(int, input().split())) for _ in range(T)]
+natija = []
+for j in range(len(P[0])):
+    ovoz = {}
+    for t in range(T):
+        ovoz[P[t][j]] = ovoz.get(P[t][j], 0) + 1
+    eng = max(ovoz.values())
+    natija.append(min(k for k, v in ovoz.items() if v == eng))
+print(" ".join(map(str, natija)))
+  </script></div>
+
+  <div class="w-py" data-title="3. Daraxtlar va ansambl aniqligi" data-desc="1-qatorda haqiqiy sinflar (0/1), 2-qatorda T, keyingi T qatorda har bir daraxt bashorati. Har bir daraxt uchun «Daraxt i: a» (i — 1 dan), so‘ng ko‘pchilik ovozi bo‘yicha «Ansambl: a» chiqaring (a — 2 xonagacha; teng ovozda 0 sinf)." data-stdin="1 0 1 1 0 1\n3\n1 0 0 1 0 1\n1 1 1 1 0 0\n0 0 1 1 1 1">
+  <script type="text/plain" class="kod">
+y = list(map(int, input().split()))
+T = int(input())
+P = [list(map(int, input().split())) for _ in range(T)]
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"1 0 1 1 0 1\n3\n1 0 0 1 0 1\n1 1 1 1 0 0\n0 0 1 1 1 1","out":"Daraxt 1: 0.83\nDaraxt 2: 0.67\nDaraxt 3: 0.67\nAnsambl: 1.0"},{"in":"1 1 0 0\n2\n1 0 0 0\n0 1 0 0","out":"Daraxt 1: 0.75\nDaraxt 2: 0.75\nAnsambl: 0.5","nom":"juft T, teng ovoz"},{"in":"0 1\n3\n1 0\n1 0\n0 1","out":"Daraxt 1: 0.0\nDaraxt 2: 0.0\nDaraxt 3: 1.0\nAnsambl: 0.0","nom":"o‘xshash xatolar"}]</script>
+  <script type="text/plain" class="yechim">
+y = list(map(int, input().split()))
+T = int(input())
+P = [list(map(int, input().split())) for _ in range(T)]
+m = len(y)
+for t in range(T):
+    a = sum(1 for j in range(m) if P[t][j] == y[j]) / m
+    print(f"Daraxt {t + 1}:", round(a, 2))
+ans = []
+for j in range(m):
+    birlar = sum(P[t][j] for t in range(T))
+    ans.append(1 if birlar * 2 > T else 0)
+print("Ansambl:", round(sum(1 for j in range(m) if ans[j] == y[j]) / m, 2))
+  </script></div>
+
+  <div class="w-py" data-tez data-title="4. Vino navlari: Random Forest" data-desc="load_wine ni test_size=0.3, stratify=y, random_state=7 bilan bo‘ling. RandomForestClassifier(n_estimators=150, random_state=7) o‘qiting. Chiqaring: «Train: …» va «Test: …» (aniqliklar, 3 xonagacha).">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+
+X, y = load_wine(return_X_y=True)
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","bor":["Train: 1.0","Test: 0.981"],"nom":"wine"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+
+X, y = load_wine(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, stratify=y, random_state=7)
+rf = RandomForestClassifier(n_estimators=150, random_state=7).fit(X_tr, y_tr)
+print("Train:", round(rf.score(X_tr, y_tr), 3))
+print("Test:", round(rf.score(X_te, y_te), 3))
+  </script></div>
+
+  <div class="w-py" data-tez data-title="5. OOB va test bahosini solishtiring" data-desc="load_breast_cancer, test_size=0.25, stratify=y, random_state=0. RandomForestClassifier(n_estimators=250, oob_score=True, random_state=1). Chiqaring: «OOB: …», «Test: …» va «Farq: …» (|OOB − Test|), hammasi 3 xonagacha.">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+
+X, y = load_breast_cancer(return_X_y=True)
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","bor":["OOB: 0.96","Test: 0.944","Farq: 0.016"],"nom":"breast_cancer"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+
+X, y = load_breast_cancer(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=0)
+rf = RandomForestClassifier(n_estimators=250, oob_score=True, random_state=1).fit(X_tr, y_tr)
+oob, te = rf.oob_score_, rf.score(X_te, y_te)
+print("OOB:", round(oob, 3))
+print("Test:", round(te, 3))
+print("Farq:", round(abs(oob - te), 3))
+  </script></div>
+
+  <div class="w-py" data-tez data-title="6. Eng muhim 3 belgi" data-desc="load_wine to‘liq ma’lumotida RandomForestClassifier(n_estimators=300, random_state=0) o‘qiting. Muhimligi bo‘yicha eng katta 3 belgini «nom: qiymat» ko‘rinishida (qiymat 3 xonagacha) kamayish tartibida chiqaring.">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_wine
+from sklearn.ensemble import RandomForestClassifier
+
+data = load_wine()
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","bor":["proline: 0.","flavanoids: 0.","color_intensity: 0."],"nom":"top-3 nomlari"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import load_wine
+from sklearn.ensemble import RandomForestClassifier
+
+data = load_wine()
+rf = RandomForestClassifier(n_estimators=300, random_state=0).fit(data.data, data.target)
+tartib = np.argsort(rf.feature_importances_)[::-1][:3]
+for i in tartib:
+    print(f"{data.feature_names[i]}: {rf.feature_importances_[i]:.3f}")
+  </script></div>
+
+  <div class="w-py" data-tez data-title="7. Random Forest regressiyada" data-desc="load_diabetes, test_size=0.25, random_state=0. LinearRegression va RandomForestRegressor(n_estimators=200, min_samples_leaf=5, random_state=0) test R² ini solishtiring. Chiqaring: «LR R2: …», «RF R2: …» (3 xonagacha) va «G‘olib: LR» yoki «G‘olib: RF».">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_diabetes
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.ensemble import RandomForestRegressor
+
+X, y = load_diabetes(return_X_y=True)
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","bor":["LR R2: 0.359","RF R2: 0.266","G‘olib: LR"],"nom":"diabetes"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import load_diabetes
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.ensemble import RandomForestRegressor
+
+X, y = load_diabetes(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=0)
+lr = LinearRegression().fit(X_tr, y_tr)
+rf = RandomForestRegressor(n_estimators=200, min_samples_leaf=5, random_state=0).fit(X_tr, y_tr)
+a, b = lr.score(X_te, y_te), rf.score(X_te, y_te)
+print("LR R2:", round(a, 3))
+print("RF R2:", round(b, 3))
+print("G‘olib:", "LR" if a >= b else "RF")
+  </script></div>
+  <div class="callout note"><span class="ct">7-topshiriqdan saboq</span><p>Random Forest har doim ham g‘olib emas: kichik, deyarli chiziqli ma’lumotda oddiy chiziqli regressiya teng yoki yaxshiroq bo‘lishi mumkin. Modelni «mashhurligi» uchun emas, <b>baho</b> uchun tanlang.</p></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>random_state</code> siz o‘rmon</td><td>Har safar boshqa natija; solishtirib bo‘lmaydi</td><td>Tajribada <code>random_state</code> ni qayd eting</td></tr>
+    <tr><td><code>oob_score=True</code> bermasdan <code>oob_score_</code> ga murojaat</td><td><code>AttributeError</code></td><td>Konstruktorda <code>oob_score=True</code></td></tr>
+    <tr><td>Train aniqligi 1.0 ni «zo‘r natija» deb hisoblash</td><td>Chuqur daraxtlar train’ni yodlaydi; bu hech narsa demaydi</td><td>Test, CV yoki OOB bilan baholang</td></tr>
+    <tr><td>Daraxtlar uchun StandardScaler majburiy deb o‘ylash</td><td>Vaqt behuda ketadi (xato emas)</td><td>Daraxtlar masshtabga befarq — bo‘linish chegarasi tartibga bog‘liq</td></tr>
+    <tr><td>Muvozanatsiz sinflarda faqat accuracy</td><td>Kichik sinf e’tibordan chetda qoladi</td><td><code>class_weight="balanced"</code>, recall/F1 (14-laboratoriya)</td></tr>
+    <tr><td><code>feature_importances_</code> ni sabab-oqibat deb talqin qilish</td><td>Noto‘g‘ri xulosa: «belgi muhim — demak sabab»</td><td>Muhimlik — model uchun foydalilik, sababiyat emas</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-tez data-bug data-title="Bug hunt: o‘rmonni baholash" data-desc="Dastur o‘rmonni o‘qitib, test aniqligi va OOB bahoni chiqarishi kerak. 3 ta xato: OOB yoqilmagan, test aniqligi train’da hisoblangan, natija qayta tiklanmaydi (random_state yo‘q).">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+
+X, y = load_breast_cancer(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.2, stratify=y, random_state=3)
+rf = RandomForestClassifier(n_estimators=120)
+rf.fit(X_tr, y_tr)
+print("Test:", round(rf.score(X_tr, y_tr), 3))
+print("OOB:", round(rf.oob_score_, 3))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","bor":["Test: 0.974","OOB: 0.956"],"nom":"random_state=0"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+
+X, y = load_breast_cancer(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.2, stratify=y, random_state=3)
+rf = RandomForestClassifier(n_estimators=120, oob_score=True, random_state=0)
+rf.fit(X_tr, y_tr)
+print("Test:", round(rf.score(X_te, y_te), 3))
+print("OOB:", round(rf.oob_score_, 3))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: eng yaxshi max_features ni toping</h3>
+    <p><code>load_breast_cancer</code> ni <code>test_size=0.25, stratify=y, random_state=42</code> bilan bo‘ling. Train qismida <code>max_features</code> ∈ {1, 3, 5, "sqrt", 10, 20, None} uchun <code>RandomForestClassifier(n_estimators=100, max_features=mf, random_state=0)</code> ni 5-fold cross-validation bilan baholang (<code>cross_val_score(..., cv=5)</code>, faqat train’da!). CV o‘rtachasi eng katta qiymatni tanlang (teng bo‘lsa — ro‘yxatda birinchisi), shu sozlama bilan train’da o‘qitib, testda baholang. <span class="xp">+60 XP</span></p>
+    <p>Chiqish aynan 3 qator: <code>Eng yaxshi max_features: …</code>, <code>CV: …</code> (3 xonagacha), <code>Test: …</code> (3 xonagacha).</p>
+    <div class="w-py" data-tez data-title="Boss: max_features tanlovi" data-rows="16">
+    <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split, cross_val_score
+from sklearn.ensemble import RandomForestClassifier
+
+X, y = load_breast_cancer(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)
+variantlar = [1, 3, 5, "sqrt", 10, 20, None]
+# CV bilan tanlang, keyin testda baholang
+    </script>
+    <script type="application/json" class="testlar">[{"in":"","bor":["Eng yaxshi max_features: 5","CV: 0.962","Test: 0.958"],"nom":"CV bo‘yicha tanlov"}]</script>
+    <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split, cross_val_score
+from sklearn.ensemble import RandomForestClassifier
+
+X, y = load_breast_cancer(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)
+variantlar = [1, 3, 5, "sqrt", 10, 20, None]
+eng, eng_cv = None, -1
+for mf in variantlar:
+    m = RandomForestClassifier(n_estimators=100, max_features=mf, random_state=0)
+    s = cross_val_score(m, X_tr, y_tr, cv=5).mean()
+    if s > eng_cv:
+        eng, eng_cv = mf, s
+m = RandomForestClassifier(n_estimators=100, max_features=eng, random_state=0).fit(X_tr, y_tr)
+print("Eng yaxshi max_features:", eng)
+print("CV:", round(eng_cv, 3))
+print("Test:", round(m.score(X_te, y_te), 3))
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Random Forest daraxtlarini bir-biridan farqli qiladigan ikki manba qaysi?","o":["Bootstrap tanlanma va tugunda tasodifiy belgilar to‘plami","Turli algoritmlar va turli metrikalar","Masshtablash va normalizatsiya","Turli test to‘plamlari"],"a":0,"e":"Bagging + random subspace."},
+   {"q":"Bootstrap tanlanmaga taxminan qancha qator tushmaydi (OOB)?","o":["≈ 36.8%","≈ 10%","≈ 50%","0%"],"a":0,"e":"(1 − 1/n)ⁿ → 1/e ≈ 0.368."},
+   {"q":"Klassifikatsiyada max_features sukut bo‘yicha qanday?","o":["√d (sqrt)","d (hamma belgilar)","log₂d","1"],"a":0,"e":"scikit-learn’da max_features=\"sqrt\"."},
+   {"q":"n_estimators ni 100 dan 1000 ga oshirsak, nima bo‘ladi?","o":["Natija biroz barqarorlashadi, vaqt oshadi, overfitting kuchaymaydi","Kuchli overfitting","Aniqlik doim 10 marta oshadi","Model underfitting qiladi"],"a":0,"e":"Daraxtlar sonining asosiy narxi — hisoblash vaqti."},
+   {"q":"Random Forest asosan qaysi xato tarkibiy qismini kamaytiradi?","o":["Variance","Bias","Shovqin σ²","Hech birini"],"a":0,"e":"O‘rtachalash chuqur daraxtlarning yuqori variance’ini pasaytiradi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Hisobot" data-sub="Topshirish">
+  <h2>Hisobot shakli</h2>
+  <p>Hisobot (PDF yoki Notebook) quyidagi bandlardan iborat bo‘lsin. Bajarilgan bandlarni belgilang:</p>
+  <ul class="checklist">
+    <li data-pts="10">Titul: ish nomi, talaba F.I.Sh., guruh, sana</li>
+    <li data-pts="15">Namuna 1: daraxt va o‘rmon natijalari jadvali (train, test, CV ± std) va xulosa</li>
+    <li data-pts="15">Namuna 2: n_estimators — OOB — test jadvali; barqarorlashish nuqtasi</li>
+    <li data-pts="15">Namuna 3: eng muhim 8 belgi va ularning izohi</li>
+    <li data-pts="15">Namuna 4: max_depth × max_features jadvali, overfitting/underfitting sohalari</li>
+    <li data-pts="20">Mustaqil topshiriqlar (1–7) va Boss level natijalari ekran rasmlari</li>
+    <li data-pts="10">Umumiy xulosa: Random Forest afzalliklari va cheklovlari</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Ensemble learning nima va u nima uchun yakka modeldan yaxshiroq bo‘lishi mumkin?</summary><p>Bir nechta model bashoratlarini birlashtirish. Modellar xatolari qisman mustaqil bo‘lsa, ovoz berish yoki o‘rtachalashda xatolar bir-birini kompensatsiya qiladi va variance kamayadi.</p></details>
+    <details class="qa"><summary>Bagging qanday ishlaydi?</summary><p>Har bir model train’dan olingan alohida bootstrap tanlanmada o‘qitiladi; bashoratlar ovoz berish yoki o‘rtacha bilan birlashtiriladi.</p></details>
+    <details class="qa"><summary>Random Forest oddiy bagging’dan nimasi bilan farq qiladi?</summary><p>Har bir tugunda bo‘linish faqat tasodifiy max_features ta belgi ichidan izlanadi — daraxtlar o‘zaro kamroq korrelyatsiyali bo‘ladi.</p></details>
+    <details class="qa"><summary>OOB baho nima va qanday hisoblanadi?</summary><p>Har bir qator uchun u bootstrap’ga tushmagan daraxtlarning bashoratlari birlashtiriladi va haqiqiy javob bilan solishtiriladi. Natija — alohida test to‘plamsiz ichki baho.</p></details>
+    <details class="qa"><summary>n_estimators, max_depth va max_features ning ta’sirini tushuntiring.</summary><p>n_estimators — barqarorlik va vaqt; max_depth — har bir daraxt murakkabligi (kichik — underfitting); max_features — daraxtlar xilma-xilligi va kuchi o‘rtasidagi muvozanat.</p></details>
+    <details class="qa"><summary>feature_importances_ qanday hisoblanadi va qanday cheklovi bor?</summary><p>Belgi bo‘yicha bo‘linishlarda Gini nopokligining o‘rtacha kamayishi (normallangan). Ko‘p qiymatli belgilarni ortiqcha baholashi, bog‘liq belgilarda muhimlikni bo‘lib yuborishi mumkin; muqobil — permutation importance.</p></details>
+    <details class="qa"><summary>Nima uchun Random Forest uchun masshtablash shart emas?</summary><p>Daraxt bo‘linishlari belgining qiymatlari tartibiga bog‘liq (x ≤ c), masshtab o‘zgarsa tartib saqlanadi.</p></details>
+    <details class="qa"><summary>Random Forest’ning kamchiliklari qanday?</summary><p>Yakka daraxtga nisbatan talqin qilish qiyin, xotira va bashorat vaqti katta, ekstrapolyatsiya qila olmaydi (regressiyada train oralig‘idan tashqariga chiqolmaydi), juda siyrak yuqori o‘lchamli ma’lumotda chiziqli modellar yaxshiroq bo‘lishi mumkin.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Random Forest va ensemble learning»</b> (4 soat). Variantingizdagi ma’lumotda Random Forest’ni yarating, kamida ikkita boshqa model bilan solishtiring va giperparametrlardan birini tadqiq qiling.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["load_iris: RandomForest va DecisionTree; n_estimators = 1…200 bo‘yicha test aniqligi grafigi.","load_wine: RandomForest, max_features = 1…13; CV aniqlik jadvali.","load_breast_cancer: RandomForest va LogisticRegression; permutation_importance bilan top-5 belgi.","load_digits: RandomForest, n_estimators = 10, 50, 200; aniqlik va o‘qitish vaqti jadvali.","load_diabetes: RandomForestRegressor, min_samples_leaf = 1…30; R² va MAE.","make_moons(n_samples=600, noise=0.3): RandomForest, max_depth = 1…15; train/test grafigi.","make_classification(n_samples=1000, n_features=20, n_informative=5, weights=[0.9]): class_weight=\"balanced\" va oddiy o‘rmon; recall solishtirmasi.","Internetdan yuklamasdan: o‘zingiz tuzgan 40 qatorli talabalar jadvali (davomat, uy vazifasi, oraliq ball → imtihondan o‘tdi/yo‘q).","load_wine: BaggingClassifier(DecisionTree) va RandomForest; OOB baholarini solishtiring.","load_breast_cancer: RandomForest, max_samples = 0.3, 0.5, 0.8, 1.0; OOB va test.","make_regression(n_samples=300, n_features=10, noise=20): RandomForestRegressor va LinearRegression; x oralig‘idan tashqaridagi nuqtalarda ekstrapolyatsiya muammosini ko‘rsating.","load_digits: ExtraTreesClassifier va RandomForest; aniqlik va vaqt."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Model to‘g‘ri yaratilgan, kod xatosiz, random_state qayd etilgan</td><td>1</td></tr>
+    <tr><td>Kamida ikki model bilan halol solishtirma (test yoki CV)</td><td>1</td></tr>
+    <tr><td>Giperparametr tadqiqoti jadvali yoki grafigi</td><td>1</td></tr>
+    <tr><td>OOB yoki belgilar muhimligi tahlili</td><td>1</td></tr>
+    <tr><td>Asoslangan xulosa</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>G‘oya</b>Random Forest = bagging (bootstrap) + har tugunda tasodifiy belgilar; ovoz berish yoki o‘rtacha.</div>
+    <div><b>Nega kuchli</b>Ko‘p xilma-xil daraxtning o‘rtachasi variance’ni kamaytiradi; korrelyatsiya qancha past — shuncha yaxshi.</div>
+    <div><b>OOB</b>Har bir daraxt ~36.8% qatorni ko‘rmaydi — ular bepul ichki baho beradi.</div>
+    <div><b>Giperparametrlar</b>n_estimators — barqarorlik, max_features — xilma-xillik, max_depth/min_samples_leaf — murakkablik.</div>
+    <div><b>Muhimlik</b>feature_importances_ tez, lekin taxminiy; permutation importance ishonchliroq.</div>
+    <div><b>Baholash</b>Train 1.0 hech narsa demaydi: test, CV va OOB; random_state ni qayd eting.</div>
+    <div><b>Universal emas</b>Ba’zan oddiy chiziqli model teng yoki yaxshiroq — tanlovni baho hal qiladi.</div>
+  </div>
+</section>

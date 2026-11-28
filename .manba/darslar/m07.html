@@ -1,0 +1,741 @@
+<!--meta
+{
+  "lead": "«Do‘stingni ayt — kimligingni aytaman» degan maqolni bilasizmi? <b>k-Nearest Neighbors (k-NN)</b> aynan shu g‘oya bilan ishlaydi: yangi obyektning sinfini unga eng yaqin qo‘shnilar ovozi hal qiladi. <b>Support Vector Machine (SVM)</b> esa boshqacha yo‘l tutadi: ikki sinf orasidan iloji boricha <b>keng «ko‘cha»</b> o‘tkazadi. Bu darsda ikkala algoritmni qo‘lda hisoblaysiz, interaktiv tajriba maydonida sinab ko‘rasiz va scikit-learn’da ishga tushirasiz.",
+  "goals": [
+    "klassifikatsiya algoritmlarini masofaga asoslangan (k-NN) va chegaraga asoslangan (SVM) turlarga ajrata olasiz",
+    "Evklid, Manxetten va Minkowski masofalarini hisoblab, k-NN bashoratini qo‘lda chiqara olasiz",
+    "k qiymati va belgilarni masshtablash (scaling) k-NN natijasiga qanday ta’sir qilishini tushuntira olasiz",
+    "SVM dagi giper-tekislik, margin va tayanch vektorlar (support vectors) tushunchalarini izohlay olasiz",
+    "soft margin (C parametri) va kernel trick (linear, poly, rbf) g‘oyasini misollar bilan tushuntira olasiz",
+    "scikit-learn’da KNeighborsClassifier va SVC modellarini o‘qitib, natijasini baholay olasiz"
+  ],
+  "z": "Qo‘shnidan so‘ra yoki keng ko‘cha o‘tkaz",
+  "pyto": "Bugungi ikki algoritm bir-biriga qarama-qarshi «xarakter»ga ega. k-NN — dangasa talaba: hech narsa o‘rganmaydi, imtihonda konspektni varaqlaydi. SVM — tirishqoq talaba: chegarani bir marta puxta o‘rganib oladi, keyin faqat unga qaraydi. Ikkalasini ham interaktiv maydonda o‘zingiz «boshqarib» ko‘ring."
+}
+-->
+<div class="hook"><b class="q">Uzum Market sizga qaysi telefon g‘ilofini taklif qilishni qanday biladi?</b><p>Bir usul — <b>sizga o‘xshash xaridorlarni</b> topish: yoshi, qiziqishlari, oldingi xaridlari yaqin bo‘lgan 5 kishi nima olgan bo‘lsa, sizga ham o‘shani taklif qilish. Bu — <b>k-NN</b> g‘oyasi. Ikkinchi usul — xaridorlarni ikki guruhga ajratuvchi eng ishonchli <b>chegara chizig‘ini</b> bir marta topib qo‘yish va har bir yangi xaridorni «chiziqning qaysi tomonida?» degan savol bilan baholash. Bu — <b>SVM</b> g‘oyasi. Bugun ikkala yo‘lni ham bosib o‘tamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Klassifikatsiya (classification)","d":"Obyektni oldindan ma’lum sinflardan biriga kiritish: «spam / spam emas», «olma / nok / behi». O‘qituvchili (supervised) o‘qitish masalasi."},
+   {"t":"k-NN (k-Nearest Neighbors)","d":"Yangi obyektga eng yaqin <b>k</b> ta o‘quv misolini topib, ularning ko‘pchilik ovozi bilan sinf beradigan algoritm."},
+   {"t":"Dangasa o‘qitish (lazy learning)","d":"Model o‘qitish bosqichida hech narsa hisoblamaydi, faqat ma’lumotni eslab qoladi. Barcha hisob bashorat paytida bajariladi. k-NN — shunday."},
+   {"t":"Masofa funksiyasi (distance metric)","d":"Ikki obyekt qanchalik «uzoq» ekanini o‘lchaydi: Evklid, Manxetten, Minkowski, Chebyshev."},
+   {"t":"Masshtablash (feature scaling)","d":"Belgilarni bir xil o‘lchamga keltirish (StandardScaler, MinMaxScaler). Masofaga asoslangan algoritmlar uchun majburiy."},
+   {"t":"SVM (Support Vector Machine)","d":"Ikki sinf orasidan <b>eng katta oraliq (margin)</b> bilan o‘tuvchi ajratuvchi chegarani topadigan algoritm. Rus tilida: метод опорных векторов."},
+   {"t":"Giper-tekislik (hyperplane)","d":"n o‘lchamli fazoni ikkiga bo‘luvchi «tekislik»: w·x + b = 0. 2D da — to‘g‘ri chiziq, 3D da — tekislik."},
+   {"t":"Margin (oraliq)","d":"Ajratuvchi chegaradan har ikki sinfning eng yaqin nuqtalarigacha bo‘lgan «ko‘cha» kengligi: 2 / ‖w‖."},
+   {"t":"Tayanch vektorlar (support vectors)","d":"Margin chegarasida yoki uning ichida yotgan o‘quv nuqtalari. Faqat ular chegarani belgilaydi — qolganlarini o‘chirsangiz ham model o‘zgarmaydi."},
+   {"t":"Kernel trick (yadro hiylasi)","d":"Ma’lumotni yuqori o‘lchamli fazoga «ko‘chirmasdan» turib, u yerdagi skalyar ko‘paytmani hisoblash usuli. Nochiziqli chegaralar uchun: poly, rbf."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ishlash prinsiplari" data-sub="7.1-mavzu">
+  <h2>Klassifikatsiya algoritmlarining ishlash prinsiplari</h2>
+  <p class="lead-p">6-ma’ruzada logistik regressiya bilan tanishdingiz: u har bir obyekt uchun ehtimol hisoblab, chiziqli chegara bo‘yicha qaror qiladi. Bugungi ikki algoritm klassifikatsiyaga <b>butunlay boshqa</b> tomondan yondashadi. Avval umumiy manzarani ko‘rib olaylik.</p>
+
+  <div class="grid c2">
+    <div class="feature"><div class="ic">:ik-odamlar:</div><h4>Masofaga asoslangan (instance-based)</h4><p>Model alohida formulaga ega emas — u <b>o‘quv misollarining o‘zi</b>. Yangi obyekt kelganda «unga kim o‘xshaydi?» deb so‘raladi. Vakili: <b>k-NN</b>.</p></div>
+    <div class="feature"><div class="ic">:ik-tarozi:</div><h4>Chegaraga asoslangan (margin-based)</h4><p>O‘qitishda sinflar orasidagi <b>ajratuvchi chegara</b> topiladi. Bashoratda faqat «chegaraning qaysi tomonida?» deb tekshiriladi. Vakili: <b>SVM</b>.</p></div>
+  </div>
+
+  <div class="table-wrap"><div class="cap">7.1-jadval. Klassifikatorlar «oilasi»: bugungi ikki algoritm qayerda turadi</div>
+  <table><thead><tr><th>Algoritm</th><th>Qaror qanday chiqadi</th><th>O‘qitish</th><th>Bashorat</th><th>Darsimiz</th></tr></thead><tbody>
+    <tr><td>Logistik regressiya</td><td>ehtimol σ(w·x + b) ≥ 0.5</td><td>tez</td><td>juda tez</td><td>6-ma’ruza</td></tr>
+    <tr><td><b>k-NN</b></td><td>k ta eng yaqin qo‘shni ovozi</td><td><b>yo‘q</b> (faqat eslab qoladi)</td><td>sekin (hamma bilan masofa)</td><td>bugun</td></tr>
+    <tr><td><b>SVM</b></td><td>sign(w·x + b), eng keng margin</td><td>o‘rtacha / sekin</td><td>tez (faqat tayanch vektorlar)</td><td>bugun</td></tr>
+    <tr><td>Qaror daraxti</td><td>«ha/yo‘q» savollar zanjiri</td><td>tez</td><td>juda tez</td><td>8-ma’ruza</td></tr>
+  </tbody></table></div>
+
+  <h3>1. k-NN g‘oyasi: «ko‘pchilik nima desa — shu»</h3>
+  <p>Tasavvur qiling, universitetga yangi talaba keldi. U <b>sport</b> to‘garagiga boradimi yoki <b>kitobxonlar</b> klubigami? Bizda oldingi talabalar haqida ma’lumot bor: haftasiga necha soat sport bilan shug‘ullanadi (x) va necha soat kitob o‘qiydi (y). Yangi talabaning ikki belgisini bilsak, unga <b>eng o‘xshash</b> bir nechta talabani topamiz va ular ko‘pchilik qaysi to‘garakni tanlagan bo‘lsa, yangi talabaga ham shuni bashorat qilamiz.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>k-NN algoritmi</strong> — yangi obyekt <code>x</code> uchun o‘quv to‘plamidagi barcha obyektlargacha masofani hisoblab, eng yaqin <code>k</code> tasini tanlaydigan va ularning sinflari bo‘yicha <b>ko‘pchilik ovozi</b> (majority vote) bilan <code>x</code> ning sinfini aniqlaydigan algoritm. Regressiya masalasida esa qo‘shnilar qiymatlarining o‘rtachasi olinadi.</p></div>
+
+  <ol class="steps">
+    <li><div class="st-title">O‘qitish = eslab qolish</div><p><code>fit(X, y)</code> faqat ma’lumotni saqlaydi. Hech qanday parametr hisoblanmaydi — shuning uchun k-NN «dangasa» (lazy) deyiladi.</p></li>
+    <li><div class="st-title">Masofalarni hisoblang</div><p>Yangi nuqtadan har bir o‘quv nuqtasigacha masofa: odatda Evklid masofasi.</p></li>
+    <li><div class="st-title">Saralang va k tasini oling</div><p>Masofalar o‘sish tartibida saralanadi, birinchi <code>k</code> tasi — «qo‘shnilar».</p></li>
+    <li><div class="st-title">Ovoz bering</div><p>Qo‘shnilar orasida eng ko‘p uchragan sinf — bashorat. Teng ovoz bo‘lsa, eng yaqin qo‘shnining sinfi olinadi (yoki k toq tanlanadi).</p></li>
+  </ol>
+
+  <figure class="fig">
+    <svg viewBox="0 0 640 260" role="img" aria-label="k-NN: k=3 va k=7 doiralari">
+      <defs><radialGradient id="m07g1"><stop offset="0" stop-color="#E879F9" stop-opacity=".18"/><stop offset="1" stop-color="#E879F9" stop-opacity="0"/></radialGradient></defs>
+      <rect x="10" y="10" width="620" height="240" rx="14" fill="none" stroke="#8580B0" stroke-opacity=".35"/>
+      <circle cx="320" cy="130" r="118" fill="url(#m07g1)" stroke="#E879F9" stroke-dasharray="6 5"/>
+      <circle cx="320" cy="130" r="56" fill="none" stroke="#38BDF8" stroke-width="2"/>
+      <g fill="#FB7185"><circle cx="290" cy="105" r="8"/><circle cx="350" cy="160" r="8"/><circle cx="410" cy="70" r="8"/><circle cx="455" cy="150" r="8"/><circle cx="520" cy="95" r="8"/></g>
+      <g fill="#38BDF8"><rect x="335" y="88" width="15" height="15"/><rect x="215" y="160" width="15" height="15"/><rect x="230" y="60" width="15" height="15"/><rect x="250" y="205" width="15" height="15"/><rect x="380" y="200" width="15" height="15"/><rect x="120" y="120" width="15" height="15"/><rect x="95" y="60" width="15" height="15"/></g>
+      <polygon points="320,118 331,138 309,138" fill="#FBBF24"/>
+      <g font-family="Inter, sans-serif" font-size="13" fill="#BDB6E2">
+        <text x="380" y="122" fill="#38BDF8">k = 3: 2 doira, 1 kvadrat → doira</text>
+        <text x="20" y="240" fill="#E879F9">k = 7: 3 doira, 4 kvadrat → kvadrat</text>
+        <text x="330" y="112" fill="#FBBF24" font-size="12">?</text>
+      </g>
+    </svg>
+    <figcaption><b>7.1-rasm.</b> Bir xil yangi nuqta (sariq uchburchak) k = 3 da «doira», k = 7 da «kvadrat» sinfiga tushadi. k — natijaga bevosita ta’sir qiluvchi <b>giperparametr</b>.</figcaption>
+  </figure>
+
+  <h3>2. Masofa funksiyalari</h3>
+  <p>«Yaqin» so‘zining ma’nosini masofa funksiyasi belgilaydi. Toshkent metrosida ikki bekat orasidagi masofani to‘g‘ri chiziq bo‘yicha (qush uchib o‘tadigan yo‘l) yoki ko‘chalar bo‘ylab (taksi yo‘li) o‘lchash mumkin — natijalar turlicha bo‘ladi.</p>
+  <div class="table-wrap"><div class="cap">7.2-jadval. Asosiy masofa funksiyalari (a va b — n o‘lchamli vektorlar)</div>
+  <table><thead><tr><th>Nomi</th><th>Formula</th><th>(1, 2) va (4, 6) uchun</th><th>Hayotdan</th></tr></thead><tbody>
+    <tr><td>Evklid (Euclidean, L2)</td><td>√Σ(aᵢ − bᵢ)²</td><td>√(9 + 16) = <b>5</b></td><td>qush uchib o‘tadigan yo‘l</td></tr>
+    <tr><td>Manxetten (Manhattan, L1)</td><td>Σ|aᵢ − bᵢ|</td><td>3 + 4 = <b>7</b></td><td>to‘g‘ri burchakli ko‘chalarda taksi yo‘li</td></tr>
+    <tr><td>Chebyshev (L∞)</td><td>max|aᵢ − bᵢ|</td><td>max(3, 4) = <b>4</b></td><td>shaxmatda shoh yurishlari soni</td></tr>
+    <tr><td>Minkowski (Lp)</td><td>(Σ|aᵢ − bᵢ|ᵖ)<sup>1/p</sup></td><td>p = 1 → 7, p = 2 → 5</td><td>umumiy formula; sklearn’da <code>p</code> parametri</td></tr>
+  </tbody></table></div>
+  <div class="callout tip"><span class="ct">Maslahat</span><p>scikit-learn’da <code>KNeighborsClassifier(metric="minkowski", p=2)</code> — sukut bo‘yicha Evklid masofasi. <code>p=1</code> bersangiz — Manxetten. Matnlar uchun ko‘pincha <b>kosinus</b> masofasi (<code>metric="cosine"</code>) ishlatiladi.</p></div>
+
+  <h3>3. Qo‘lda hisoblash: yangi talaba qaysi to‘garakka boradi?</h3>
+  <p>8 ta talaba haqida ma’lumot (x — sport soati, y — kitob soati haftasiga). Yangi talaba: <b>(4.6; 5)</b>. Har bir talabagacha Evklid masofasini hisoblab, saralaymiz.</p>
+  <div class="table-wrap"><div class="cap">7.3-jadval. Masofalar (o‘sish tartibida saralangan)</div>
+  <table><thead><tr><th>O‘rin</th><th>Talaba (x; y)</th><th>Sinf</th><th>Masofa</th><th>k = 1</th><th>k = 3</th><th>k = 5</th><th>k = 7</th></tr></thead><tbody>
+    <tr><td>1</td><td>(5; 5)</td><td>Sport</td><td>0.400</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+    <tr><td>2</td><td>(4; 6)</td><td>Kitob</td><td>1.166</td><td></td><td>✓</td><td>✓</td><td>✓</td></tr>
+    <tr><td>3</td><td>(6; 3)</td><td>Sport</td><td>2.441</td><td></td><td>✓</td><td>✓</td><td>✓</td></tr>
+    <tr><td>4</td><td>(3; 7)</td><td>Kitob</td><td>2.561</td><td></td><td></td><td>✓</td><td>✓</td></tr>
+    <tr><td>5</td><td>(1; 6)</td><td>Kitob</td><td>3.736</td><td></td><td></td><td>✓</td><td>✓</td></tr>
+    <tr><td>6</td><td>(7; 2)</td><td>Sport</td><td>3.842</td><td></td><td></td><td></td><td>✓</td></tr>
+    <tr><td>7</td><td>(8; 3)</td><td>Sport</td><td>3.945</td><td></td><td></td><td></td><td>✓</td></tr>
+    <tr><td>8</td><td>(2; 8)</td><td>Kitob</td><td>3.970</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td colspan="4"><b>Bashorat</b></td><td><b>Sport</b></td><td><b>Sport</b> (2:1)</td><td><b>Kitob</b> (3:2)</td><td><b>Sport</b> (4:3)</td></tr>
+  </tbody></table></div>
+  <p>Ko‘rinib turibdiki, k o‘zgarishi bilan javob ham «sakraydi». Yangi talaba ikki guruh <b>chegarasida</b> turibdi — bunday nuqtalar uchun k tanlovi ayniqsa muhim. Endi shu hisobni Python’da takrorlang:</p>
+  <div class="w-py" data-title="k-NN qo‘lda: Python’da" data-desc="Kutubxonasiz k-NN. k ni 1, 3, 5, 7 ga o‘zgartirib, jadval bilan solishtiring." data-rows="16">
+  <script type="text/plain" class="kod">
+import math
+
+talabalar = [((2, 8), "Kitob"), ((3, 7), "Kitob"), ((1, 6), "Kitob"), ((4, 6), "Kitob"),
+             ((7, 2), "Sport"), ((8, 3), "Sport"), ((6, 3), "Sport"), ((5, 5), "Sport")]
+yangi = (4.6, 5)
+k = 5
+
+masofalar = []
+for (x, y), sinf in talabalar:
+    d = math.sqrt((x - yangi[0]) ** 2 + (y - yangi[1]) ** 2)
+    masofalar.append((d, sinf))
+masofalar.sort()                      # o‘sish tartibida
+
+qoshnilar = masofalar[:k]
+for d, sinf in qoshnilar:
+    print(f"{sinf:6} masofa = {d:.3f}")
+
+ovozlar = {}
+for d, sinf in qoshnilar:
+    ovozlar[sinf] = ovozlar.get(sinf, 0) + 1
+print("Ovozlar:", ovozlar)
+print("Bashorat:", max(ovozlar, key=ovozlar.get))
+  </script></div>
+
+  <h3>4. Interaktiv maydon: k-NN qo‘shnilar tadqiqotchisi</h3>
+  <p>Quyidagi maydonda o‘zingiz «ma’lumot yig‘asiz». Sinfni tanlang va maydonga bosib nuqta qo‘shing. <b>«So‘rov nuqtasi»</b> rejimida bossangiz — yangi obyekt joylashadi va uning k ta qo‘shnisi chiziqlar bilan ko‘rsatiladi. <b>Qaror hududlari</b>ni yoqsangiz, maydonning har bir nuqtasi qaysi sinfga bashorat qilinishi rang bilan bo‘yaladi. k = 1 va k = 15 dagi hududlar chegarasini solishtiring.</p>
+  <div class="card" id="m07-knn">
+    <style>
+      #m07-knn canvas{width:100%;height:auto;border-radius:12px;background:var(--code-bg);cursor:crosshair;display:block;touch-action:manipulation}
+      #m07-knn .m07-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+      #m07-knn .m07-bar label{display:inline-flex;gap:6px;align-items:center;font-size:.92rem}
+      #m07-knn input[type=range]{accent-color:var(--accent);width:160px}
+      #m07-knn .m07-out{font:600 .92rem var(--f-mono);background:var(--surface-2);border-radius:12px;padding:10px 14px;white-space:pre-wrap;margin-top:8px}
+      #m07-knn .m07-sel button.on{outline:2px solid var(--accent)}
+      #m07-knn .m07-dot{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:middle}
+    </style>
+    <h4 style="margin-top:0">:ik-qidiruv: k-NN qo‘shnilar tadqiqotchisi</h4>
+    <div class="m07-bar m07-sel">
+      <button class="btn sm on" type="button" data-m="0"><span class="m07-dot" style="background:#FB7185"></span> Sinf A</button>
+      <button class="btn sm" type="button" data-m="1"><span class="m07-dot" style="background:#38BDF8"></span> Sinf B</button>
+      <button class="btn sm" type="button" data-m="2"><span class="m07-dot" style="background:#FBBF24"></span> Sinf C</button>
+      <button class="btn sm" type="button" data-m="q">:ik-maqsad: So‘rov nuqtasi</button>
+    </div>
+    <canvas width="640" height="380" aria-label="k-NN tajriba maydoni"></canvas>
+    <div class="m07-bar">
+      <label>k = <b class="m07-kv">3</b> <input type="range" class="m07-k" min="1" max="15" value="3"></label>
+      <label>Masofa: <select class="m07-met"><option value="e">Evklid</option><option value="m">Manxetten</option></select></label>
+      <label><input type="checkbox" class="m07-reg"> Qaror hududlari</label>
+      <button class="btn sm m07-demo" type="button">:ik-takror: Namuna ma’lumot</button>
+      <button class="btn sm m07-clr" type="button">:ik-axlat: Tozalash</button>
+    </div>
+    <div class="m07-out">Maydonga bosing…</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m07-knn'); if(!w) return;
+    var cv=w.querySelector('canvas'), cx=cv.getContext('2d'), out=w.querySelector('.m07-out');
+    var COL=['#FB7185','#38BDF8','#FBBF24'], NOM=['A','B','C'];
+    var pts=[], q={x:330,y:185}, mode='0';
+    function demo(){
+      pts=[]; var s=7;
+      function r(){ s=(s*9301+49297)%233280; return s/233280; }
+      for(var i=0;i<18;i++){ pts.push({x:90+r()*200,y:60+r()*150,c:0}); }
+      for(var j=0;j<18;j++){ pts.push({x:360+r()*220,y:180+r()*170,c:1}); }
+      for(var t=0;t<10;t++){ pts.push({x:380+r()*200,y:40+r()*110,c:2}); }
+      pts.push({x:300,y:200,c:0}); pts.push({x:270,y:140,c:1});
+    }
+    function dist(a,b){ var dx=a.x-b.x, dy=a.y-b.y; return w.querySelector('.m07-met').value==='e'?Math.sqrt(dx*dx+dy*dy):Math.abs(dx)+Math.abs(dy); }
+    function tasnif(p,k){
+      var d=pts.map(function(o){ return {d:dist(p,o),c:o.c,o:o}; }).sort(function(a,b){ return a.d-b.d; });
+      var nb=d.slice(0,k), v=[0,0,0];
+      nb.forEach(function(n){ v[n.c]++; });
+      var best=-1, bc=-1;
+      for(var c=0;c<3;c++){ if(v[c]>best){ best=v[c]; bc=c; } }
+      var teng=v.filter(function(x){ return x===best; }).length>1;
+      if(teng){ for(var i=0;i<nb.length;i++){ if(v[nb[i].c]===best){ bc=nb[i].c; break; } } }
+      return {c:bc,nb:nb,v:v,teng:teng};
+    }
+    function draw(){
+      var k=+w.querySelector('.m07-k').value; w.querySelector('.m07-kv').textContent=k;
+      cx.clearRect(0,0,cv.width,cv.height);
+      if(w.querySelector('.m07-reg').checked && pts.length){
+        var st=12;
+        for(var gx=0;gx<cv.width;gx+=st){ for(var gy=0;gy<cv.height;gy+=st){
+          var r=tasnif({x:gx+st/2,y:gy+st/2},Math.min(k,pts.length));
+          cx.fillStyle=COL[r.c]; cx.globalAlpha=.16; cx.fillRect(gx,gy,st,st);
+        } }
+        cx.globalAlpha=1;
+      }
+      pts.forEach(function(p){ cx.beginPath(); cx.arc(p.x,p.y,6,0,7); cx.fillStyle=COL[p.c]; cx.fill(); cx.strokeStyle='rgba(0,0,0,.45)'; cx.stroke(); });
+      if(!pts.length){ out.textContent='Avval A/B/C sinflaridan bir nechta nuqta qo‘shing.'; return; }
+      var kk=Math.min(k,pts.length), r=tasnif(q,kk);
+      var R=r.nb[r.nb.length-1].d;
+      cx.setLineDash([6,5]); cx.strokeStyle='#E879F9'; cx.lineWidth=1.5; cx.beginPath();
+      if(w.querySelector('.m07-met').value==='e'){ cx.arc(q.x,q.y,R,0,7); }
+      else { cx.moveTo(q.x,q.y-R); cx.lineTo(q.x+R,q.y); cx.lineTo(q.x,q.y+R); cx.lineTo(q.x-R,q.y); cx.closePath(); }
+      cx.stroke(); cx.setLineDash([]);
+      r.nb.forEach(function(n){ cx.beginPath(); cx.moveTo(q.x,q.y); cx.lineTo(n.o.x,n.o.y); cx.strokeStyle=COL[n.c]; cx.lineWidth=1.3; cx.stroke(); });
+      cx.beginPath(); cx.moveTo(q.x,q.y-11); cx.lineTo(q.x+10,q.y+8); cx.lineTo(q.x-10,q.y+8); cx.closePath();
+      cx.fillStyle=COL[r.c]; cx.fill(); cx.lineWidth=2.5; cx.strokeStyle='#fff'; cx.stroke(); cx.lineWidth=1;
+      var t='k = '+kk+' ta qo‘shni · ovozlar: A = '+r.v[0]+', B = '+r.v[1]+', C = '+r.v[2]+'\nBashorat: sinf '+NOM[r.c]+(r.teng?'  (ovozlar teng — eng yaqin qo‘shni hal qildi)':'');
+      t+='\nEng yaqin 3 tasi: '+r.nb.slice(0,3).map(function(n){ return NOM[n.c]+' ('+n.d.toFixed(0)+' px)'; }).join(', ');
+      if(k>pts.length) t+='\n:ik-ogoh: k nuqtalar sonidan katta — barcha nuqtalar qo‘shni bo‘lib qoldi.';
+      out.innerHTML=t.replace(/:ik-ogoh:/,'<b style="color:var(--warn)">Diqqat:</b>');
+    }
+    function pos(e){ var b=cv.getBoundingClientRect(); return {x:(e.clientX-b.left)*cv.width/b.width,y:(e.clientY-b.top)*cv.height/b.height}; }
+    cv.addEventListener('click',function(e){ var p=pos(e); if(mode==='q'){ q=p; } else { pts.push({x:p.x,y:p.y,c:+mode}); } draw(); });
+    w.querySelectorAll('.m07-sel button').forEach(function(b){ b.addEventListener('click',function(){ mode=b.getAttribute('data-m'); w.querySelectorAll('.m07-sel button').forEach(function(x){ x.classList.toggle('on',x===b); }); }); });
+    w.querySelector('.m07-k').addEventListener('input',draw);
+    w.querySelector('.m07-met').addEventListener('change',draw);
+    w.querySelector('.m07-reg').addEventListener('change',draw);
+    w.querySelector('.m07-demo').addEventListener('click',function(){ demo(); draw(); });
+    w.querySelector('.m07-clr').addEventListener('click',function(){ pts=[]; draw(); });
+    demo(); draw();
+  })();
+  </script>
+  <div class="callout note"><span class="ct">Kuzating</span><p>«Qaror hududlari»ni yoqing. <b>k = 1</b> da chegara juda «tishli»: har bir begona nuqta atrofida o‘z «oroli» paydo bo‘ladi — model shovqinni yodlab oladi (overfitting). <b>k = 15</b> da chegara silliq, lekin kichik sinf (C) yutqazib qo‘yiladi — model haddan tashqari soddalashadi (underfitting). Bu mavzuni 10-ma’ruzada «bias-variance» nuqtai nazaridan chuqurroq o‘rganasiz.</p></div>
+
+  <h3>5. k ni qanday tanlash kerak?</h3>
+  <div class="table-wrap"><div class="cap">7.4-jadval. k qiymatining ta’siri</div>
+  <table><thead><tr><th>k</th><th>Chegara</th><th>Xavf</th><th>Qachon</th></tr></thead><tbody>
+    <tr><td>kichik (1–3)</td><td>notekis, «orolchalar»</td><td>shovqinga sezgir, overfitting</td><td>ma’lumot toza, sinflar aniq ajralgan</td></tr>
+    <tr><td>o‘rtacha (5–15)</td><td>muvozanatli</td><td>—</td><td>ko‘p amaliy masalalar</td></tr>
+    <tr><td>katta (≈ n)</td><td>juda silliq</td><td>underfitting: hamma narsa eng ko‘p sinfga tushadi</td><td>deyarli hech qachon</td></tr>
+  </tbody></table></div>
+  <ul>
+    <li>Ikki sinfli masalada <b>toq k</b> tanlang — teng ovoz bo‘lmaydi.</li>
+    <li>Amaliy qoida (taxminiy boshlang‘ich nuqta): k ≈ √n, bu yerda n — o‘quv misollari soni.</li>
+    <li>Eng ishonchli usul — <b>cross-validation</b>: bir necha k ni sinab, validatsiyada eng yaxshisini olish (14-ma’ruza va 6-laboratoriya ishi).</li>
+    <li><b>Vaznli ovoz</b> (<code>weights="distance"</code>): yaqinroq qo‘shni ko‘proq vazn oladi (wᵢ = 1/dᵢ). Bu k tanlovini «yumshatadi».</li>
+  </ul>
+
+  <h3>6. Masshtablash — k-NN ning eng katta tuzog‘i</h3>
+  <p>Bank mijozlarini ikki belgi bilan solishtiramiz: <b>yosh</b> (18–70 yil) va <b>oylik daromad</b> (2 000 000 – 30 000 000 so‘m). Ikki mijoz yoshi 40 yilga farq qilsa ham, daromadi 100 000 so‘m farq qilsa — Evklid masofasida daromad farqi <b>2500 baravar</b> «og‘irroq» chiqadi. Natijada yosh umuman hisobga olinmay qoladi!</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--bad)">✕ Masshtablamasdan</h4><p style="margin:0">Masofani deyarli faqat daromad belgilaydi. Kichik birlikdagi belgilar (yosh, reyting, soat) «ko‘rinmay» qoladi.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">✓ StandardScaler bilan</h4><p style="margin:0">Har bir belgi z = (x − μ) / σ ko‘rinishiga keltiriladi: o‘rtacha 0, standart og‘ish 1. Endi barcha belgilar teng huquqli.</p></div>
+  </div>
+  <p>Buni real ma’lumotda tekshiramiz. <code>load_wine</code> — 178 ta vino namunasi, 13 ta kimyoviy belgi; ularning ba’zilari 0.1–1 oralig‘ida, «proline» belgisi esa 300–1700 oralig‘ida. Kodni ishga tushiring va ikki aniqlikni solishtiring:</p>
+  <div class="w-py" data-tez data-title="Masshtablash ta’siri: load_wine" data-desc="Birinchi ishga tushirishda scikit-learn yuklanadi (10–30 soniya). Keyin k ni o‘zgartirib ko‘ring.">
+  <script type="text/plain" class="kod">
+from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
+
+X, y = load_wine(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)
+
+k = 5
+xom = KNeighborsClassifier(n_neighbors=k).fit(X_tr, y_tr)
+masht = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=k)).fit(X_tr, y_tr)
+
+print("Belgilar oralig‘i: min =", X.min(axis=0).round(2)[:4], "... max =", X.max(axis=0).round(0)[-3:])
+print(f"Masshtablamasdan aniqlik: {xom.score(X_te, y_te):.3f}")
+print(f"StandardScaler bilan:      {masht.score(X_te, y_te):.3f}")
+  </script></div>
+  <div class="callout warn"><span class="ct">Diqqat</span><p>Scaler faqat <b>o‘quv</b> to‘plamida o‘qitiladi (<code>fit</code>), test to‘plamiga esa faqat <code>transform</code> qilinadi. <code>make_pipeline</code> buni avtomatik to‘g‘ri bajaradi. Aks holda test haqidagi ma’lumot modelga «sizib» kiradi (data leakage) — 3-ma’ruzadagi ogohlantirishni eslang.</p></div>
+
+  <h3>7. k-NN ning kuchli va zaif tomonlari</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">:ik-ok: Afzalliklari</h4><ul style="margin:0"><li>G‘oyasi juda sodda, tushuntirish oson.</li><li>O‘qitish vaqti — nol; yangi ma’lumotni qo‘shish oson.</li><li>Ixtiyoriy shakldagi (nochiziqli) chegaralarni topadi.</li><li>Ko‘p sinfli masalaga o‘z-o‘zidan mos.</li></ul></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--bad)">:ik-xato: Kamchiliklari</h4><ul style="margin:0"><li>Bashorat sekin: har safar n ta masofa (O(n·d)).</li><li>Barcha ma’lumot xotirada saqlanadi.</li><li>Masshtablashga va keraksiz belgilarga juda sezgir.</li><li>O‘lchamlar ko‘payganda masofalar «ma’nosini yo‘qotadi».</li></ul></div>
+  </div>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p><b>O‘lchamlar la’nati</b> (curse of dimensionality): belgilar soni yuzlab bo‘lganda, tasodifiy nuqtalarning eng yaqin va eng uzoq qo‘shnisigacha masofalar deyarli tenglashib qoladi — «eng yaqin» degan tushuncha xiralashadi. Shuning uchun k-NN dan oldin ko‘pincha belgilar tanlanadi yoki PCA qo‘llanadi (4- va 12-ma’ruzalar). Katta bazalarda qidiruvni tezlatish uchun KD-tree va Ball-tree tuzilmalari ishlatiladi: sklearn’da <code>algorithm="auto"</code> ularni o‘zi tanlaydi.</p></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: k-NN"><script type="application/json">
+  [{"s":"k-NN da <code>fit()</code> chaqirilganda model og‘irliklari gradient tushish bilan hisoblanadi.","a":false,"e":"k-NN «dangasa»: fit faqat ma’lumotni saqlaydi (ko‘pi bilan qidiruv daraxtini quradi). Hech qanday og‘irlik yo‘q."},
+   {"s":"k = 1 bo‘lganda k-NN o‘quv to‘plamida 100% aniqlik beradi (takroriy nuqtalar bo‘lmasa).","a":true,"e":"Har bir o‘quv nuqtasining eng yaqin qo‘shnisi — o‘zi. Shuning uchun o‘quv aniqligi aldamchi, testda tekshirish shart."},
+   {"s":"Masofaga asoslangan algoritmlarda belgilarni masshtablash shart emas.","a":false,"e":"Aksincha — majburiy. Katta birlikdagi belgi masofani to‘liq «egallab» oladi."},
+   {"s":"Manxetten masofasi Evklid masofasidan hech qachon kichik bo‘lmaydi.","a":true,"e":"|a|+|b| ≥ √(a²+b²) har doim bajariladi (uchburchak tengsizligi)."}]
+  </script></div>
+
+  <h3>8. SVM g‘oyasi: ikki mahalla orasidagi eng keng ko‘cha</h3>
+  <p>Endi boshqa savol: ikki sinfni ajratuvchi chiziqlar cheksiz ko‘p bo‘lishi mumkin. Qaysi biri <b>eng yaxshi</b>? Tasavvur qiling, ikki mahalla orasidan avtomobil yo‘li o‘tkazish kerak. Yo‘l iloji boricha <b>keng</b> bo‘lsin, uylarga tegmasin. Yo‘lning o‘rta chizig‘i — ajratuvchi chegara, yo‘l chetlari esa eng yaqin uylarga tegib turadi. Ana shu eng yaqin «uylar» — <b>tayanch vektorlar</b>.</p>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Support Vector Machine (SVM)</strong> — ikki sinfni ajratuvchi giper-tekisliklar ichidan <b>margin</b>i (eng yaqin nuqtalargacha masofasi) eng katta bo‘lganini topadigan algoritm. Giper-tekislik: <code>w·x + b = 0</code>; bashorat: <code>sign(w·x + b)</code>; margin kengligi: <code>2 / ‖w‖</code>.</p></div>
+
+  <figure class="fig">
+    <svg viewBox="0 0 640 300" role="img" aria-label="SVM: giper-tekislik, margin va tayanch vektorlar">
+      <rect x="10" y="10" width="620" height="280" rx="14" fill="none" stroke="#8580B0" stroke-opacity=".35"/>
+      <polygon points="190,290 330,10 410,10 270,290" fill="#E879F9" fill-opacity=".10"/>
+      <line x1="190" y1="290" x2="330" y2="10" stroke="#38BDF8" stroke-dasharray="7 5" stroke-width="1.6"/>
+      <line x1="270" y1="290" x2="410" y2="10" stroke="#FB7185" stroke-dasharray="7 5" stroke-width="1.6"/>
+      <line x1="230" y1="290" x2="370" y2="10" stroke="#E879F9" stroke-width="3"/>
+      <g fill="#38BDF8"><circle cx="90" cy="80" r="8"/><circle cx="130" cy="170" r="8"/><circle cx="70" cy="230" r="8"/><circle cx="160" cy="90" r="8"/><circle cx="215" cy="240" r="8"/><circle cx="280" cy="90" r="8"/><circle cx="120" cy="260" r="8"/></g>
+      <g fill="#FB7185"><circle cx="400" cy="160" r="8"/><circle cx="470" cy="90" r="8"/><circle cx="520" cy="200" r="8"/><circle cx="560" cy="120" r="8"/><circle cx="345" cy="250" r="8"/><circle cx="480" cy="260" r="8"/><circle cx="390" cy="60" r="8"/></g>
+      <g fill="none" stroke="#FBBF24" stroke-width="2.5"><circle cx="215" cy="240" r="13"/><circle cx="280" cy="90" r="13"/><circle cx="345" cy="250" r="13"/><circle cx="390" cy="60" r="13"/></g>
+      <g font-family="Inter, sans-serif" font-size="13">
+        <text x="385" y="30" fill="#E879F9">w·x + b = 0</text>
+        <text x="420" y="300" fill="#FB7185" font-size="12" dy="-16">w·x + b = +1</text>
+        <text x="60" y="30" fill="#38BDF8" font-size="12">w·x + b = −1</text>
+        <text x="480" y="40" fill="#FBBF24">sariq halqa — tayanch vektor</text>
+        <text x="40" y="285" fill="#BDB6E2">margin = 2 / ‖w‖</text>
+      </g>
+    </svg>
+    <figcaption><b>7.2-rasm.</b> SVM: binafsha chiziq — ajratuvchi giper-tekislik, punktir chiziqlar — margin chegaralari. Faqat sariq halqadagi 4 ta nuqta (tayanch vektorlar) chegarani belgilaydi.</figcaption>
+  </figure>
+
+  <h3>9. Interaktiv maydon: SVM margin vizualizatori</h3>
+  <p>Ajratuvchi chiziqni o‘zingiz boshqaring: <b>burchak</b> va <b>siljish</b> slayderlarini suring. Chiziq sinflarni to‘g‘ri ajratsa, binafsha «ko‘cha» (margin) va uning kengligi ko‘rinadi, tayanch vektorlar sariq halqa bilan belgilanadi. Iloji boricha keng ko‘cha topishga harakat qiling, keyin <b>«Optimal (SVM)»</b> tugmasini bosib, natijangizni algoritm bilan solishtiring. So‘ng maydonga bosib yangi nuqta qo‘shing: uzoqdagi nuqta chegarani o‘zgartirmaydi, ko‘cha ichiga tushgan nuqta esa hammasini o‘zgartiradi!</p>
+  <div class="card" id="m07-svm">
+    <style>
+      #m07-svm canvas{width:100%;height:auto;border-radius:12px;background:var(--code-bg);display:block;cursor:crosshair}
+      #m07-svm .m07-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+      #m07-svm label{display:inline-flex;gap:6px;align-items:center;font-size:.92rem}
+      #m07-svm input[type=range]{accent-color:var(--accent);width:170px}
+      #m07-svm .m07-o{font:600 .92rem var(--f-mono);background:var(--surface-2);border-radius:12px;padding:10px 14px;white-space:pre-wrap}
+      #m07-svm .m07-rek{font:700 1.05rem var(--f-mono);color:var(--accent)}
+    </style>
+    <h4 style="margin-top:0">:ik-olcham: SVM margin vizualizatori</h4>
+    <canvas width="640" height="360" aria-label="SVM tajriba maydoni"></canvas>
+    <div class="m07-bar">
+      <label>Burchak <input type="range" class="m07-th" min="0" max="179.5" step="0.5" value="60"></label>
+      <label>Siljish <input type="range" class="m07-of" min="-220" max="220" step="1" value="0"></label>
+      <label>Bosilganda: <select class="m07-cl"><option value="1">pushti nuqta (+1)</option><option value="-1">moviy nuqta (−1)</option></select></label>
+    </div>
+    <div class="m07-bar">
+      <button class="btn sm primary m07-opt" type="button">:ik-maqsad: Optimal (SVM)</button>
+      <button class="btn sm m07-new" type="button">:ik-aralash: Yangi ma’lumot</button>
+      <span>Rekord: <span class="m07-rek">—</span></span>
+    </div>
+    <div class="m07-o">…</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m07-svm'); if(!w) return;
+    var cv=w.querySelector('canvas'), cx=cv.getContext('2d'), o=w.querySelector('.m07-o');
+    var th=w.querySelector('.m07-th'), of=w.querySelector('.m07-of');
+    var P=[], seed=3, rekord=0, C={x:320,y:180};
+    function rnd(){ seed=(seed*16807)%2147483647; return seed/2147483647; }
+    function yangi(){
+      P=[]; var a=rnd()*Math.PI, ux=Math.cos(a), uy=Math.sin(a);
+      while(P.length<28){
+        var x=40+rnd()*560, y=30+rnd()*300, s=(x-C.x)*ux+(y-C.y)*uy;
+        if(Math.abs(s)<38) continue;
+        P.push({x:x,y:y,c:s>0?1:-1});
+      }
+      rekord=0; w.querySelector('.m07-rek').textContent='—';
+    }
+    function baho(t,off){
+      var ux=Math.cos(t), uy=Math.sin(t), c=C.x*ux+C.y*uy+off, xato=0, m=1e9;
+      P.forEach(function(p){ var s=p.x*ux+p.y*uy-c; if(s*p.c<=0) xato++; m=Math.min(m,Math.abs(s)); });
+      return {ux:ux,uy:uy,c:c,xato:xato,m:m};
+    }
+    function optimal(){
+      var best=-1e9, bt=0, bc=0;
+      for(var d=0; d<360; d+=0.25){
+        var t=d*Math.PI/180, ux=Math.cos(t), uy=Math.sin(t), mnP=1e9, mxN=-1e9;
+        P.forEach(function(p){ var s=p.x*ux+p.y*uy; if(p.c>0) mnP=Math.min(mnP,s); else mxN=Math.max(mxN,s); });
+        var gap=mnP-mxN; if(gap>best){ best=gap; bt=d; bc=(mnP+mxN)/2; }
+      }
+      if(best<=0){ o.textContent='Sinflar chiziq bilan ajralmaydi (to‘q qorishiq). Haqiqiy SVM bunday holatda soft margin (C) dan foydalanadi.'; return; }
+      var t=bt%180, flip=bt>=180;
+      var ux=Math.cos(t*Math.PI/180), uy=Math.sin(t*Math.PI/180), c=flip?-bc:bc;
+      th.value=t; of.value=Math.round(c-(C.x*ux+C.y*uy)); draw(true, t, c-(C.x*ux+C.y*uy));
+    }
+    function draw(aniq, tq, offq){
+      var t=(aniq?tq:+th.value)*Math.PI/180, off=aniq?offq:+of.value, r=baho(t,off);
+      if(r.xato>P.length/2){ /* yo‘nalish teskari bo‘lsa — almashtiramiz */ P.forEach(function(p){ p.c=-p.c; }); r=baho(t,off); P.forEach(function(p){ p.c=-p.c; }); r.flip=true; }
+      cx.clearRect(0,0,cv.width,cv.height);
+      var ux=r.ux, uy=r.uy, vx=-uy, vy=ux, L=900;
+      function chiz(cc,col,dash,lw){ var px=ux*cc, py=uy*cc; cx.beginPath(); cx.moveTo(px-vx*L,py-vy*L); cx.lineTo(px+vx*L,py+vy*L); cx.strokeStyle=col; cx.setLineDash(dash); cx.lineWidth=lw; cx.stroke(); cx.setLineDash([]); }
+      if(r.xato===0){
+        var m=r.m;
+        cx.beginPath(); var a1=r.c-m, a2=r.c+m;
+        cx.moveTo(ux*a1-vx*L,uy*a1-vy*L); cx.lineTo(ux*a1+vx*L,uy*a1+vy*L); cx.lineTo(ux*a2+vx*L,uy*a2+vy*L); cx.lineTo(ux*a2-vx*L,uy*a2-vy*L); cx.closePath();
+        cx.fillStyle='rgba(232,121,249,.13)'; cx.fill();
+        chiz(a1,'#8580B0',[6,5],1.4); chiz(a2,'#8580B0',[6,5],1.4);
+      }
+      chiz(r.c,r.xato?'#FB7185':'#E879F9',[],3);
+      var sv=0;
+      P.forEach(function(p){
+        var s=p.x*ux+p.y*uy-r.c, yom=(r.flip?-s:s)*p.c<=0;
+        cx.beginPath(); cx.arc(p.x,p.y,7,0,7); cx.fillStyle=p.c>0?'#FB7185':'#38BDF8'; cx.fill();
+        if(yom){ cx.lineWidth=3; cx.strokeStyle='#fff'; cx.stroke(); cx.lineWidth=1; }
+        if(r.xato===0 && Math.abs(Math.abs(s)-r.m)<0.8){ sv++; cx.beginPath(); cx.arc(p.x,p.y,12,0,7); cx.strokeStyle='#FBBF24'; cx.lineWidth=2.5; cx.stroke(); cx.lineWidth=1; }
+      });
+      if(r.xato){ o.textContent='Noto‘g‘ri tomonda: '+r.xato+' ta nuqta (oq halqa). Chiziq sinflarni ajratmayapti — burchak va siljishni o‘zgartiring.'; return; }
+      var kenglik=2*r.m;
+      if(kenglik>rekord+0.05){ rekord=kenglik; w.querySelector('.m07-rek').textContent=rekord.toFixed(1)+' px'; }
+      o.textContent='Barcha nuqtalar to‘g‘ri ajratildi ✓\nKo‘cha (margin) kengligi: '+kenglik.toFixed(1)+' px\nTayanch vektorlar: '+sv+' ta (sariq halqa)'+(aniq?'\nBu — SVM topgan eng keng ko‘cha (qattiq margin).':'');
+    }
+    cv.addEventListener('click',function(e){ var b=cv.getBoundingClientRect(); P.push({x:(e.clientX-b.left)*cv.width/b.width,y:(e.clientY-b.top)*cv.height/b.height,c:+w.querySelector('.m07-cl').value}); rekord=0; w.querySelector('.m07-rek').textContent='—'; draw(); });
+    th.addEventListener('input',function(){ draw(); }); of.addEventListener('input',function(){ draw(); });
+    w.querySelector('.m07-opt').addEventListener('click',optimal);
+    w.querySelector('.m07-new').addEventListener('click',function(){ yangi(); draw(); });
+    yangi(); draw();
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">Nimani sezdingiz?</span><p>Ko‘chani belgilovchi nuqtalar odatda bor-yo‘g‘i <b>2–3 ta</b>. Qolgan o‘nlab nuqtalarni o‘chirib tashlasangiz ham optimal chegara o‘zgarmaydi. SVM nomi shundan: model faqat «tayanch» nuqtalarga suyanadi. Bu k-NN dan keskin farq qiladi — k-NN butun ma’lumotni saqlashi shart.</p></div>
+
+  <h3>10. Matematik ifoda: nima uchun margin = 2 / ‖w‖?</h3>
+  <p>Nuqtadan giper-tekislikkacha masofa: <code>|w·x + b| / ‖w‖</code>. SVM w va b ni shunday masshtablaydiki, eng yaqin nuqtalar uchun <code>|w·x + b| = 1</code> bo‘ladi. U holda bu nuqtalargacha masofa <code>1/‖w‖</code>, ikki tomondagi ko‘cha kengligi esa <code>2/‖w‖</code>. Marginni <b>maksimallashtirish</b> = <code>‖w‖</code> ni <b>minimallashtirish</b>:</p>
+  <pre class="code"><span class="code-cap">qattiq margin (hard margin) SVM</span>minimallashtir:  ½·‖w‖²
+shart:           yᵢ·(w·xᵢ + b) ≥ 1   barcha i uchun   (yᵢ ∈ {−1, +1})</pre>
+  <p>Bu — <b>qavariq kvadratik optimallashtirish</b> masalasi: uning yagona global yechimi bor (gradient tushishdagi kabi «lokal minimumga tiqilib qolish» muammosi yo‘q). Pastdagi kodda w = (2, −1), b = −3 bo‘lgan chegara uchun nuqtaning sinfi va chegaragacha masofasi hisoblanadi:</p>
+  <div class="w-py" data-title="Chegaraning qaysi tomonida?" data-desc="x va y ni o‘zgartirib, sinf va masofa qanday o‘zgarishini kuzating.">
+  <script type="text/plain" class="kod">
+import math
+w = (2, -1)
+b = -3
+x = (3, 1)
+
+f = w[0] * x[0] + w[1] * x[1] + b         # w·x + b
+norma = math.sqrt(w[0] ** 2 + w[1] ** 2)    # ‖w‖
+print("w·x + b =", f)
+print("Sinf:", "+1" if f > 0 else ("-1" if f < 0 else "chegarada"))
+print(f"Chegaragacha masofa: {abs(f) / norma:.3f}")
+print(f"Margin kengligi 2/‖w‖ = {2 / norma:.3f}")
+  </script></div>
+
+  <h3>11. Soft margin: C parametri</h3>
+  <p>Haqiqiy ma’lumotda sinflar deyarli hech qachon toza ajralmaydi: bitta «g‘alati» mijoz, xato kiritilgan qator… Qattiq talab bilan SVM umuman yechim topa olmaydi. Shuning uchun <b>soft margin</b> ishlatiladi: ba’zi nuqtalarga ko‘cha ichiga yoki noto‘g‘ri tomonga o‘tishga ruxsat beriladi, lekin har bir buzilish uchun <b>jarima</b> to‘lanadi. Jarima og‘irligini <code>C</code> parametri belgilaydi.</p>
+  <pre class="code"><span class="code-cap">soft margin SVM</span>minimallashtir:  ½·‖w‖²  +  C · Σ ξᵢ        <span class="tc"># ξᵢ ≥ 0 — i-nuqtaning «buzilishi»</span>
+shart:           yᵢ·(w·xᵢ + b) ≥ 1 − ξᵢ</pre>
+  <div class="table-wrap"><div class="cap">7.5-jadval. C parametrining ta’siri</div>
+  <table><thead><tr><th>C</th><th>Margin</th><th>O‘quv xatolari</th><th>Tayanch vektorlar</th><th>Xavf</th></tr></thead><tbody>
+    <tr><td>kichik (0.01)</td><td>keng</td><td>ko‘proq ruxsat</td><td>ko‘p</td><td>underfitting</td></tr>
+    <tr><td>o‘rtacha (1 — sukut)</td><td>muvozanat</td><td>—</td><td>o‘rtacha</td><td>—</td></tr>
+    <tr><td>katta (1000)</td><td>tor</td><td>deyarli nol</td><td>kam</td><td>overfitting, shovqinni yodlash</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-tez data-title="C o‘zgarganda tayanch vektorlar soni" data-desc="make_blobs bilan bir-biriga biroz kirishgan ikki guruh yaratiladi. C qiymatlarini o‘zgartirib ko‘ring.">
+  <script type="text/plain" class="kod">
+from sklearn.datasets import make_blobs
+from sklearn.svm import SVC
+
+X, y = make_blobs(n_samples=120, centers=2, cluster_std=2.2, random_state=7)
+for C in [0.01, 0.1, 1, 10, 100]:
+    m = SVC(kernel="linear", C=C).fit(X, y)
+    w = m.coef_[0]
+    print(f"C = {C:>6}: tayanch vektorlar = {m.n_support_.sum():3d}, "
+          f"margin = {2 / (w @ w) ** 0.5:.3f}, o‘quv aniqligi = {m.score(X, y):.3f}")
+  </script></div>
+
+  <h3>12. Kernel trick: chiziq yetmaganda</h3>
+  <p>Agar bir sinf ikkinchisini <b>halqa</b> bo‘lib o‘rab olsa-chi (masalan, nishon markazi va uning atrofi)? Hech qanday to‘g‘ri chiziq ularni ajratolmaydi. Hiyla: yangi belgi qo‘shamiz — <code>z = x² + y²</code> (markazgacha masofa kvadrati). Endi 3D fazoda ichki doira «pastda», tashqi halqa «yuqorida» qoladi va ularni oddiy <b>tekislik</b> bilan kesish mumkin!</p>
+  <figure class="fig">
+    <svg viewBox="0 0 640 240" role="img" aria-label="Kernel trick: 2D halqadan 3D ga ko‘tarish">
+      <rect x="10" y="10" width="290" height="220" rx="14" fill="none" stroke="#8580B0" stroke-opacity=".35"/>
+      <rect x="340" y="10" width="290" height="220" rx="14" fill="none" stroke="#8580B0" stroke-opacity=".35"/>
+      <g fill="#38BDF8"><circle cx="155" cy="120" r="6"/><circle cx="135" cy="105" r="6"/><circle cx="172" cy="135" r="6"/><circle cx="145" cy="140" r="6"/><circle cx="168" cy="100" r="6"/></g>
+      <g fill="#FB7185"><circle cx="155" cy="40" r="6"/><circle cx="230" cy="80" r="6"/><circle cx="245" cy="150" r="6"/><circle cx="190" cy="205" r="6"/><circle cx="105" cy="200" r="6"/><circle cx="60" cy="150" r="6"/><circle cx="70" cy="70" r="6"/><circle cx="115" cy="45" r="6"/></g>
+      <text x="30" y="32" font-family="Inter, sans-serif" font-size="12" fill="#BDB6E2">2D: chiziq bilan ajralmaydi</text>
+      <path d="M305 120 h28" stroke="#E879F9" stroke-width="2"/><polygon points="333,114 343,120 333,126" fill="#E879F9"/>
+      <text x="292" y="108" font-family="JetBrains Mono, monospace" font-size="11" fill="#E879F9">φ</text>
+      <line x1="360" y1="140" x2="610" y2="120" stroke="#E879F9" stroke-width="3"/>
+      <g fill="#38BDF8"><circle cx="420" cy="185" r="6"/><circle cx="450" cy="195" r="6"/><circle cx="480" cy="180" r="6"/><circle cx="510" cy="190" r="6"/><circle cx="545" cy="178" r="6"/></g>
+      <g fill="#FB7185"><circle cx="380" cy="60" r="6"/><circle cx="410" cy="80" r="6"/><circle cx="445" cy="50" r="6"/><circle cx="480" cy="72" r="6"/><circle cx="520" cy="55" r="6"/><circle cx="555" cy="85" r="6"/><circle cx="590" cy="62" r="6"/><circle cx="600" cy="92" r="6"/></g>
+      <text x="360" y="32" font-family="Inter, sans-serif" font-size="12" fill="#BDB6E2">3D: z = x² + y² — tekislik ajratadi</text>
+    </svg>
+    <figcaption><b>7.3-rasm.</b> Kernel g‘oyasi: φ(x, y) = (x, y, x² + y²) almashtirishi halqasimon ma’lumotni chiziqli ajraladigan qiladi.</figcaption>
+  </figure>
+  <p>SVM ning ajoyib xususiyati: uning formulalarida nuqtalar faqat <b>skalyar ko‘paytma</b> <code>xᵢ·xⱼ</code> ko‘rinishida qatnashadi. Shuning uchun φ ni aniq hisoblash shart emas — skalyar ko‘paytmani to‘g‘ridan-to‘g‘ri beradigan <b>yadro funksiyasi</b> <code>K(xᵢ, xⱼ) = φ(xᵢ)·φ(xⱼ)</code> yetarli. Bu — <b>kernel trick</b>. RBF yadrosi hatto cheksiz o‘lchamli fazoga mos keladi, lekin hisoblash arzonligicha qoladi.</p>
+  <div class="table-wrap"><div class="cap">7.6-jadval. scikit-learn’dagi asosiy yadrolar</div>
+  <table><thead><tr><th>kernel</th><th>K(a, b)</th><th>Parametrlar</th><th>Qachon</th></tr></thead><tbody>
+    <tr><td><code>"linear"</code></td><td>a·b</td><td>C</td><td>belgilar ko‘p (matnlar), ma’lumot chiziqli ajraladi</td></tr>
+    <tr><td><code>"poly"</code></td><td>(γ·a·b + r)<sup>d</sup></td><td>C, degree, gamma, coef0</td><td>belgilar o‘zaro ko‘paytmalari muhim bo‘lganda</td></tr>
+    <tr><td><code>"rbf"</code> (sukut)</td><td>exp(−γ·‖a − b‖²)</td><td>C, gamma</td><td>universal tanlov, nochiziqli chegara</td></tr>
+    <tr><td><code>"sigmoid"</code></td><td>tanh(γ·a·b + r)</td><td>C, gamma, coef0</td><td>kam ishlatiladi</td></tr>
+  </tbody></table></div>
+  <p><b>gamma</b> (γ) — RBF da bitta nuqtaning «ta’sir radiusi»ga teskari: katta γ — har bir nuqta atrofida kichik «orolcha», chegara juda egri (overfitting); kichik γ — silliq, deyarli chiziqli chegara. C bilan birga u eng muhim giperparametr; ularni GridSearchCV bilan tanlash 19-laboratoriya ishida o‘rganiladi.</p>
+  <div class="w-py" data-tez data-title="Halqa ma’lumoti: linear va rbf" data-desc="make_circles — ichki doira va tashqi halqa. Qaysi yadro yengadi? gamma ni 0.1, 1, 50 qilib ko‘ring.">
+  <script type="text/plain" class="kod">
+from sklearn.datasets import make_circles
+from sklearn.model_selection import train_test_split
+from sklearn.svm import SVC
+
+X, y = make_circles(n_samples=300, factor=0.4, noise=0.1, random_state=0)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, random_state=0)
+
+for kernel in ["linear", "poly", "rbf"]:
+    m = SVC(kernel=kernel, degree=2, gamma=1, C=1).fit(X_tr, y_tr)
+    print(f"{kernel:7}: test aniqligi = {m.score(X_te, y_te):.3f}, tayanch vektorlar = {m.n_support_.sum()}")
+
+# o‘zingiz qo‘shgan belgi bilan — «qo‘lda kernel»
+import numpy as np
+Z_tr = np.c_[X_tr, (X_tr ** 2).sum(axis=1)]
+Z_te = np.c_[X_te, (X_te ** 2).sum(axis=1)]
+m = SVC(kernel="linear").fit(Z_tr, y_tr)
+print(f"linear + z=x²+y² belgisi: test aniqligi = {m.score(Z_te, y_te):.3f}")
+  </script></div>
+
+  <h3>13. k-NN va SVM: yonma-yon</h3>
+  <div class="table-wrap"><div class="cap">7.7-jadval. Ikki algoritmni taqqoslash</div>
+  <table><thead><tr><th>Mezon</th><th>k-NN</th><th>SVM</th></tr></thead><tbody>
+    <tr><td>Modelda nima saqlanadi</td><td>butun o‘quv to‘plami</td><td>faqat tayanch vektorlar va koeffitsientlar</td></tr>
+    <tr><td>O‘qitish</td><td>bir zumda</td><td>katta n da sekin (taxminan n² … n³)</td></tr>
+    <tr><td>Bashorat</td><td>sekin (n ta masofa)</td><td>tez</td></tr>
+    <tr><td>Asosiy giperparametrlar</td><td>k, metric, weights</td><td>C, kernel, gamma</td></tr>
+    <tr><td>Masshtablash</td><td>majburiy</td><td>majburiy</td></tr>
+    <tr><td>Ehtimol beradimi</td><td>ha (ovozlar ulushi)</td><td>sukut bo‘yicha yo‘q (<code>probability=True</code> qo‘shimcha hisob bilan)</td></tr>
+    <tr><td>Ko‘p sinf</td><td>tabiiy</td><td>bir-biriga qarshi (one-vs-one) sxemasi orqali</td></tr>
+    <tr><td>Qayerda yaxshi</td><td>kichik va o‘rta hajmli, kam o‘lchamli ma’lumot, tavsiya tizimlari</td><td>o‘rta hajmli, ko‘p o‘lchamli ma’lumot: matn, bioinformatika, tasvir belgilari</td></tr>
+  </tbody></table></div>
+  <div class="hayot">
+    <div><span class="e">:ik-savat:</span><b>Tavsiya tizimlari</b>«Sizga o‘xshash xaridorlar buni ham olishgan» — onlayn do‘konlardagi eng sodda tavsiya mantig‘i k-NN g‘oyasiga asoslanadi.</div>
+    <div><span class="e">:ik-xat:</span><b>Spam filtri</b>Xatlar so‘zlar chastotasi vektoriga aylantiriladi (minglab belgi). Bunday ma’lumotda chiziqli SVM klassik va kuchli yechim.</div>
+    <div><span class="e">:ik-qalam:</span><b>Qo‘lyozma raqamlar</b>Pochta indekslari va bank cheklaridagi raqamlarni tanish — k-NN va RBF-SVM tarixiy jihatdan eng ko‘p sinalgan usullar (MNIST to‘plami).</div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>k-NN yoki SVM dan oldin masshtablamaslik</td><td>katta birlikdagi belgi masofani «yutib» yuboradi, aniqlik keskin tushadi</td><td><code>make_pipeline(StandardScaler(), model)</code></td></tr>
+    <tr><td>Scaler’ni butun ma’lumotga (test bilan birga) <code>fit</code> qilish</td><td>data leakage — test natijasi haqiqatdan yaxshi ko‘rinadi</td><td>scaler faqat o‘quv to‘plamida o‘qitiladi</td></tr>
+    <tr><td>k-NN ni o‘quv to‘plamida baholash (k = 1)</td><td>100% aniqlik — o‘zini aldash</td><td>alohida test yoki cross-validation</td></tr>
+    <tr><td>Ikki sinfda juft k (2, 4, …)</td><td>teng ovozlar, tasodifiy natija</td><td>toq k yoki <code>weights="distance"</code></td></tr>
+    <tr><td>RBF da juda katta <code>gamma</code> va <code>C</code></td><td>o‘quvda 100%, testda yomon — overfitting</td><td>C va gamma ni cross-validation bilan tanlash</td></tr>
+    <tr><td>Katta ma’lumotda (millionlab qator) SVC</td><td>o‘qitish soatlab davom etadi</td><td><code>LinearSVC</code> yoki <code>SGDClassifier</code></td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Xato ovchisi: buzilgan k-NN" data-desc="Funksiyada 2 ta mantiqiy xato bor: masofa noto‘g‘ri hisoblanadi va qo‘shnilar noto‘g‘ri tanlanadi. Kiritish: so‘rov nuqtasi «x y» va k. Natija: bashorat qilingan sinf." data-stdin="4.6 5\n5">
+  <script type="text/plain" class="kod">
+import math
+talabalar = [((2, 8), "Kitob"), ((3, 7), "Kitob"), ((1, 6), "Kitob"), ((4, 6), "Kitob"),
+             ((7, 2), "Sport"), ((8, 3), "Sport"), ((6, 3), "Sport"), ((5, 5), "Sport")]
+qx, qy = map(float, input().split())
+k = int(input())
+m = []
+for (x, y), s in talabalar:
+    m.append((math.sqrt((x - qx) + (y - qy) ** 2), s))
+m.sort(reverse=True)
+qoshni = [s for d, s in m[:k]]
+print(max(set(qoshni), key=qoshni.count))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4.6 5\n5","out":"Kitob","nom":"(4.6; 5), k = 5"},{"in":"4.6 5\n7","out":"Sport","nom":"(4.6; 5), k = 7"},{"in":"2 7\n3","out":"Kitob"},{"in":"7 3\n3","out":"Sport"}]</script>
+  <script type="text/plain" class="yechim">
+import math
+talabalar = [((2, 8), "Kitob"), ((3, 7), "Kitob"), ((1, 6), "Kitob"), ((4, 6), "Kitob"),
+             ((7, 2), "Sport"), ((8, 3), "Sport"), ((6, 3), "Sport"), ((5, 5), "Sport")]
+qx, qy = map(float, input().split())
+k = int(input())
+m = []
+for (x, y), s in talabalar:
+    m.append((math.sqrt((x - qx) ** 2 + (y - qy) ** 2), s))
+m.sort()
+qoshni = [s for d, s in m[:k]]
+print(max(set(qoshni), key=qoshni.count))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li><b>k-NN</b>: masofa → saralash → k ta qo‘shni → ko‘pchilik ovozi. O‘qitish yo‘q, bashorat sekin.</li>
+    <li>Masofalar: Evklid √Σd², Manxetten Σ|d|, Chebyshev max|d|; Minkowski p = 1, 2.</li>
+    <li>Kichik k — overfitting, katta k — underfitting; ikki sinfda toq k.</li>
+    <li>Masofaga asoslangan modellar oldidan <b>masshtablash majburiy</b>.</li>
+    <li><b>SVM</b>: eng keng margin = 2/‖w‖; chegarani faqat tayanch vektorlar belgilaydi.</li>
+    <li>C — xatolik jarimasi (katta C → tor margin); kernel trick — nochiziqli chegara (rbf, poly), gamma — ta’sir radiusi.</li>
+  </ol></div>
+  <div class="w-match" data-title="Tushuncha va uning ma’nosi"><script type="application/json">
+  [["k = 1","Shovqinga juda sezgir, o‘quvda 100%"],["weights=\"distance\"","Yaqin qo‘shni ko‘proq ovoz oladi"],["Tayanch vektor","Margin chegarasidagi nuqta"],["Katta C","Tor margin, kam o‘quv xatosi"],["kernel=\"rbf\"","Nochiziqli (egri) chegara"],["StandardScaler","O‘rtacha 0, standart og‘ish 1"]]
+  </script></div>
+  <div class="w-trials" data-title="Bashorat qiling, keyin tekshiring"><script type="application/json">
+  [{"t":"k = n bo‘lsa","task":"<p>O‘quv to‘plamida 60 ta «A» va 40 ta «B» bor (n = 100). k-NN ni <code>k = 100</code> bilan ishlatdik.</p>","predict":{"q":"Ixtiyoriy yangi nuqta uchun bashorat qanday bo‘ladi?","o":["Har doim A","Har doim B","Nuqta joyiga bog‘liq","Xato chiqadi"],"a":0},"result":"Har doim <b>A</b>","why":"Barcha 100 ta nuqta qo‘shni bo‘ladi, ovozlar har doim 60:40. Model eng ko‘p uchraydigan sinfni qaytaradigan «dummy» klassifikatorga aylanadi.","more":"Bu — underfittingning eng chekka holati."},
+   {"t":"Uzoqdagi nuqtani o‘chirish","task":"<p>Chiziqli SVM o‘qitildi. Margin chegarasidan ancha uzoqda, to‘g‘ri tomonda turgan 10 ta nuqtani o‘quv to‘plamidan o‘chirib, modelni qayta o‘qitdik.</p>","predict":{"q":"Ajratuvchi chegara qanday o‘zgaradi?","o":["Umuman o‘zgarmaydi","Biroz siljiydi","Butunlay o‘zgaradi","Margin ikki baravar kengayadi"],"a":0},"result":"O‘zgarmaydi","why":"Chegara faqat tayanch vektorlar bilan aniqlanadi. Uzoqdagi nuqtalar optimallashtirish shartlarida «faol» emas.","more":"Interaktiv vizualizatorda buni o‘zingiz tekshirgan edingiz."},
+   {"t":"Daromad va yosh","task":"<p>k-NN da ikki belgi: yosh (18–70) va oylik daromad (so‘mda, millionlab). Masshtablash qilinmadi.</p>","predict":{"q":"Masofani asosan qaysi belgi belgilaydi?","o":["Yosh","Daromad","Ikkalasi teng","Hech biri"],"a":1},"result":"<b>Daromad</b>","why":"Daromad farqlari millionlab, yosh farqlari o‘nlab. Kvadratlar yig‘indisida yosh hissasi deyarli nolga teng.","more":"Yechim — StandardScaler yoki MinMaxScaler."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Kod topshiriqlari" data-sub="Amaliyot">
+  <h2>Kod topshiriqlari</h2>
+  <p class="lead-p">Har bir topshiriqni yozing va <b>Tekshirish</b> tugmasini bosing. <code>input()</code> ni taklif matnisiz yozing. Sonlarni namunadagidek yaxlitlang (<code>f"{x:.3f}"</code>).</p>
+  <div class="w-py" data-title="1. Evklid masofasi" data-desc="Ikki qatorda ikki nuqta beriladi: «x1 y1» va «x2 y2». Ular orasidagi Evklid masofasini 3 xona aniqlikda chiqaring." data-stdin="1 2\n4 6">
+  <script type="text/plain" class="kod">
+x1, y1 = map(float, input().split())
+x2, y2 = map(float, input().split())
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"1 2\n4 6","out":"5.000"},{"in":"0 0\n1 1","out":"1.414"},{"in":"-2 3\n2 0","out":"5.000"},{"in":"2.5 2.5\n2.5 2.5","out":"0.000","nom":"bir xil nuqta"}]</script>
+  <script type="text/plain" class="yechim">
+import math
+x1, y1 = map(float, input().split())
+x2, y2 = map(float, input().split())
+d = math.sqrt((x1 - x2) ** 2 + (y1 - y2) ** 2)
+print(f"{d:.3f}")
+  </script></div>
+
+  <div class="w-py" data-title="2. Uch xil masofa" data-desc="Bir qatorda n o‘lchamli vektor a, ikkinchi qatorda b (sonlar bo‘sh joy bilan). Uch qatorda chiqaring: «Evklid: …», «Manxetten: …», «Chebyshev: …» (3 xona aniqlik)." data-stdin="1 2 3\n4 0 3">
+  <script type="text/plain" class="kod">
+a = list(map(float, input().split()))
+b = list(map(float, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"1 2 3\n4 0 3","out":"Evklid: 3.606\nManxetten: 5.000\nChebyshev: 3.000"},{"in":"1 2\n4 6","out":"Evklid: 5.000\nManxetten: 7.000\nChebyshev: 4.000"},{"in":"0 0 0 0\n1 1 1 1","out":"Evklid: 2.000\nManxetten: 4.000\nChebyshev: 1.000","nom":"4 o‘lcham"}]</script>
+  <script type="text/plain" class="yechim">
+a = list(map(float, input().split()))
+b = list(map(float, input().split()))
+farq = [abs(p - q) for p, q in zip(a, b)]
+print(f"Evklid: {sum(d * d for d in farq) ** 0.5:.3f}")
+print(f"Manxetten: {sum(farq):.3f}")
+print(f"Chebyshev: {max(farq):.3f}")
+  </script></div>
+
+  <div class="w-py" data-title="3. k-NN bashorati" data-desc="Kodda 8 talabalik o‘quv to‘plami bor. Kiritish: so‘rov nuqtasi «x y» va k. Evklid masofasi bo‘yicha k ta qo‘shnining ko‘pchilik ovozini chiqaring (teng bo‘lmaydi deb hisoblang)." data-stdin="4.6 5\n3">
+  <script type="text/plain" class="kod">
+talabalar = [((2, 8), "Kitob"), ((3, 7), "Kitob"), ((1, 6), "Kitob"), ((4, 6), "Kitob"),
+             ((7, 2), "Sport"), ((8, 3), "Sport"), ((6, 3), "Sport"), ((5, 5), "Sport")]
+qx, qy = map(float, input().split())
+k = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4.6 5\n1","out":"Sport","nom":"k = 1"},{"in":"4.6 5\n5","out":"Kitob","nom":"k = 5"},{"in":"4.6 5\n7","out":"Sport","nom":"k = 7"},{"in":"2 7\n3","out":"Kitob"},{"in":"7 3\n3","out":"Sport"},{"in":"3.5 4\n5","out":"Kitob"}]</script>
+  <script type="text/plain" class="yechim">
+talabalar = [((2, 8), "Kitob"), ((3, 7), "Kitob"), ((1, 6), "Kitob"), ((4, 6), "Kitob"),
+             ((7, 2), "Sport"), ((8, 3), "Sport"), ((6, 3), "Sport"), ((5, 5), "Sport")]
+qx, qy = map(float, input().split())
+k = int(input())
+masofa = sorted(((x - qx) ** 2 + (y - qy) ** 2, s) for (x, y), s in talabalar)
+ovoz = {}
+for d, s in masofa[:k]:
+    ovoz[s] = ovoz.get(s, 0) + 1
+print(max(ovoz, key=ovoz.get))
+  </script></div>
+
+  <div class="w-py" data-title="4. SVM qarori" data-desc="Chiziqli SVM o‘qitilgan: w = (2, −1), b = −3. Kiritish: nuqta «x y». Ikki qatorda chiqaring: «Sinf: +1» (w·x+b &gt; 0), «Sinf: -1» (&lt; 0) yoki «Sinf: chegarada» (= 0); keyin «Masofa: …» (3 xona)." data-stdin="3 1">
+  <script type="text/plain" class="kod">
+w = (2, -1)
+b = -3
+x, y = map(float, input().split())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3 1","out":"Sinf: +1\nMasofa: 0.894"},{"in":"0 0","out":"Sinf: -1\nMasofa: 1.342"},{"in":"1 -1","out":"Sinf: chegarada\nMasofa: 0.000","nom":"chegaradagi nuqta"},{"in":"5 2","out":"Sinf: +1\nMasofa: 2.236"}]</script>
+  <script type="text/plain" class="yechim">
+w = (2, -1)
+b = -3
+x, y = map(float, input().split())
+f = w[0] * x + w[1] * y + b
+if f > 0:
+    print("Sinf: +1")
+elif f < 0:
+    print("Sinf: -1")
+else:
+    print("Sinf: chegarada")
+print(f"Masofa: {abs(f) / (w[0] ** 2 + w[1] ** 2) ** 0.5:.3f}")
+  </script></div>
+
+  <div class="w-py" data-title="5. Vaznli ovoz" data-desc="Kiritish: birinchi qatorda qo‘shnilar sinflari (masalan «A B B»), ikkinchi qatorda ularning masofalari. Har bir qo‘shni 1/d vazn bilan ovoz beradi. Eng katta vaznli sinfni va uning vaznini chiqaring: «A 2.500» (3 xona)." data-stdin="A B B\n0.5 2 4">
+  <script type="text/plain" class="kod">
+sinflar = input().split()
+d = list(map(float, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"A B B\n0.5 2 4","out":"A 2.000","nom":"yaqin A ko‘pchilikni yengadi"},{"in":"A B B\n2 1 1","out":"B 2.000"},{"in":"K S S K S\n1 2 4 5 10","out":"K 1.200"},{"in":"X\n0.25","out":"X 4.000","nom":"bitta qo‘shni"}]</script>
+  <script type="text/plain" class="yechim">
+sinflar = input().split()
+d = list(map(float, input().split()))
+vazn = {}
+for s, m in zip(sinflar, d):
+    vazn[s] = vazn.get(s, 0) + 1 / m
+eng = max(vazn, key=vazn.get)
+print(f"{eng} {vazn[eng]:.3f}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="7-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"k-NN algoritmi o‘qitish (fit) bosqichida nima qiladi?","o":["O‘quv ma’lumotini saqlaydi, xolos","Og‘irliklarni gradient tushish bilan topadi","Ajratuvchi giper-tekislik quradi","Daraxt o‘stiradi"],"a":0,"e":"k-NN — dangasa (lazy) algoritm: barcha hisoblar bashorat paytida."},
+   {"q":"(0, 0) va (3, 4) nuqtalar orasidagi Manxetten masofasi nechaga teng?","o":["7","5","4","12"],"a":0,"e":"|3 − 0| + |4 − 0| = 7. Evklid masofasi esa 5 bo‘lardi."},
+   {"q":"k juda kichik (k = 1) bo‘lsa, k-NN da qanday muammo yuzaga keladi?","o":["Overfitting: shovqinga haddan tashqari sezgirlik","Underfitting: model haddan tashqari sodda","Model o‘qitilmaydi","Masofa hisoblanmaydi"],"a":0,"e":"Har bir tasodifiy nuqta atrofida o‘z hududi paydo bo‘ladi."},
+   {"q":"Nima uchun k-NN dan oldin belgilarni masshtablash kerak?","o":["Katta birlikdagi belgi masofani to‘liq belgilab qo‘ymasligi uchun","Model tezroq o‘qitilishi uchun","k ni avtomatik tanlash uchun","Sinflar sonini kamaytirish uchun"],"a":0,"e":"Masofa formulasida barcha belgilar teng huquqli bo‘lishi kerak."},
+   {"q":"SVM qaysi chegarani tanlaydi?","o":["Sinflar orasidagi margini eng katta bo‘lgan","Eng ko‘p nuqtadan o‘tadigan","Koordinata boshidan o‘tadigan","Tasodifiy ajratuvchi"],"a":0,"e":"Maximum margin classifier — SVM ning asosiy g‘oyasi."},
+   {"q":"SVM da tayanch vektorlar (support vectors) — bu…","o":["margin chegarasida yoki ichida yotgan o‘quv nuqtalari","barcha o‘quv nuqtalari","faqat noto‘g‘ri tasniflangan nuqtalar","w vektorining koordinatalari"],"a":0,"e":"Chegarani faqat shu nuqtalar belgilaydi."},
+   {"q":"w = (3, 4) bo‘lsa, margin kengligi 2/‖w‖ nechaga teng?","o":["0.4","0.2","2.5","5"],"a":0,"e":"‖w‖ = √(9 + 16) = 5; 2/5 = 0.4."},
+   {"q":"SVM da C parametrini juda katta qilsak nima bo‘ladi?","o":["Margin torayadi, model o‘quv xatolariga yo‘l qo‘ymaslikka intiladi","Margin kengayadi","Yadro avtomatik rbf ga almashadi","Tayanch vektorlar soni har doim ortadi"],"a":0,"e":"Katta C — xatolik uchun katta jarima → tor margin, overfitting xavfi."},
+   {"q":"Kernel trick ning mohiyati nima?","o":["Yuqori o‘lchamli fazodagi skalyar ko‘paytmani φ ni hisoblamasdan topish","Ma’lumotni kichraytirish","Belgilarni o‘chirish","k ni avtomatik tanlash"],"a":0,"e":"K(a, b) = φ(a)·φ(b) — φ aniq hisoblanmaydi."},
+   {"q":"Bir sinf ikkinchisini halqa bo‘lib o‘rab olgan. Qaysi model eng mos?","o":["SVC(kernel=\"rbf\")","SVC(kernel=\"linear\")","Faqat logistik regressiya","Hech qaysi model ajrata olmaydi"],"a":0,"e":"Nochiziqli chegara kerak — RBF yadrosi buni beradi (k-NN ham yaxshi ishlaydi)."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>k-NN algoritmining ishlash qadamlarini ayting.</summary><p>1) O‘quv ma’lumotini saqlash; 2) yangi nuqtadan barcha nuqtalargacha masofa hisoblash; 3) masofalarni saralab, eng yaqin k tasini olish; 4) ularning sinflari bo‘yicha ko‘pchilik ovozi (regressiyada — o‘rtacha qiymat).</p></details>
+    <details class="qa"><summary>Nima uchun k-NN «dangasa» algoritm deyiladi?</summary><p>U o‘qitish bosqichida hech qanday model qurmaydi, faqat ma’lumotni eslab qoladi; barcha hisoblash bashorat paytiga qoldiriladi.</p></details>
+    <details class="qa"><summary>Evklid, Manxetten va Chebyshev masofalarining farqi nimada?</summary><p>Evklid — koordinata farqlari kvadratlari yig‘indisining ildizi (to‘g‘ri chiziq); Manxetten — farqlar modullari yig‘indisi (ko‘chalar bo‘ylab); Chebyshev — eng katta farq moduli. Minkowski formulasi p = 1 da Manxetten, p = 2 da Evklidni beradi.</p></details>
+    <details class="qa"><summary>k qiymati model sifatiga qanday ta’sir qiladi va uni qanday tanlash kerak?</summary><p>Kichik k — shovqinga sezgir (overfitting), katta k — haddan tashqari silliq (underfitting). Ikki sinfda toq k olinadi; eng to‘g‘ri tanlov cross-validation bilan qilinadi, boshlang‘ich taxmin k ≈ √n.</p></details>
+    <details class="qa"><summary>Nega masofaga asoslangan algoritmlarda masshtablash majburiy?</summary><p>Belgilar turli birliklarda (so‘m, yil, kg) bo‘lsa, eng katta sonli belgi masofani to‘liq belgilaydi va boshqalar hisobga olinmay qoladi.</p></details>
+    <details class="qa"><summary>SVM da margin va tayanch vektorlar nima?</summary><p>Margin — ajratuvchi giper-tekislikdan har ikki sinfning eng yaqin nuqtalarigacha bo‘lgan «ko‘cha» kengligi (2/‖w‖). Tayanch vektorlar — shu ko‘cha chegarasida (yoki ichida) yotgan nuqtalar; chegarani faqat ular belgilaydi.</p></details>
+    <details class="qa"><summary>Qattiq va yumshoq (soft) margin farqi nimada? C nimani boshqaradi?</summary><p>Qattiq margin hech qanday buzilishga yo‘l qo‘ymaydi va faqat toza ajraladigan ma’lumotda ishlaydi. Soft margin buzilishlarga jarima evaziga ruxsat beradi; C — jarima og‘irligi: katta C tor margin va kam o‘quv xatosi, kichik C keng margin beradi.</p></details>
+    <details class="qa"><summary>Kernel trick nima va qaysi yadrolarni bilasiz?</summary><p>Ma’lumotni yuqori o‘lchamli fazoga aniq ko‘chirmasdan, u yerdagi skalyar ko‘paytmani K(a, b) funksiyasi bilan hisoblash. Yadrolar: linear, poly, rbf (Gauss), sigmoid.</p></details>
+    <details class="qa"><summary>RBF yadrosidagi gamma parametrining ma’nosi nima?</summary><p>Bitta o‘quv nuqtasi ta’sirining radiusiga teskari kattalik: katta gamma — juda egri chegara (overfitting), kichik gamma — silliq, deyarli chiziqli chegara.</p></details>
+    <details class="qa"><summary>Qaysi holatda k-NN, qaysi holatda SVM ni tanlaysiz?</summary><p>k-NN — kichik, kam o‘lchamli ma’lumot, tez-tez yangilanadigan baza, tushuntirish muhim bo‘lsa. SVM — o‘rta hajmli, ko‘p o‘lchamli ma’lumot (matn, tasvir belgilari), bashorat tezligi muhim bo‘lsa.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzulari: <b>«k-NN algoritmi va masofa funksiyalari»</b> (4 soat) va <b>«Support Vector Machine va kernel funksiyalari»</b> (4 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi ma’lumot uchun k-NN ni <b>kutubxonasiz</b> yozing (masofa funksiyasi — alohida <code>def</code>), so‘ng natijani <code>KNeighborsClassifier</code> bilan solishtiring.</li>
+    <li>k = 1, 3, 5, …, 15 uchun test aniqligi jadvalini tuzing; masshtablash bilan va masshtablashsiz.</li>
+    <li>Shu ma’lumotda <code>SVC</code> ni uchta yadro (linear, poly, rbf) bilan o‘qiting; C ∈ {0.1, 1, 10} uchun tayanch vektorlar soni va test aniqligini jadvalga yozing.</li>
+    <li>1 sahifalik xulosa: qaysi model, qaysi parametr bilan yaxshi va nima uchun.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["load_iris: gul turlarini tasniflash (4 belgi, 3 sinf). k-NN va SVM ni taqqoslang.",
+   "load_wine: vino navlari (13 belgi). Masshtablash ta’sirini ham k-NN, ham SVM uchun ko‘rsating.",
+   "load_breast_cancer: o‘smani tasniflash (30 belgi). RBF-SVM uchun gamma ∈ {0.001, 0.01, 0.1} ni sinang.",
+   "load_digits: qo‘lyozma raqamlar (64 belgi). k-NN da Evklid va Manxetten masofalarini solishtiring.",
+   "make_moons(n_samples=300, noise=0.25): yarim oylar. Linear va rbf yadrolarini taqqoslang.",
+   "make_circles(n_samples=300, factor=0.5, noise=0.1): halqalar. z = x² + y² belgisini qo‘lda qo‘shib, linear SVM bilan sinang.",
+   "O‘zingiz tuzgan 30 qatorli jadval: talabalar (davomat %, o‘rtacha ball) → «grant / kontrakt». k-NN bilan.",
+   "O‘zingiz tuzgan 30 qatorli jadval: mevalar (og‘irlik g, diametr sm) → «olma / nok / behi». k-NN va SVM.",
+   "make_blobs(centers=3, cluster_std=1.5, random_state=1): 3 sinfli SVM (one-vs-one) va k-NN.",
+   "load_iris faqat 2 belgisi (petal length, petal width): k = 1, 5, 25 uchun qaror chegarasini so‘z bilan tasvirlang va aniqliklarni solishtiring.",
+   "load_breast_cancer: C ∈ {0.01, 0.1, 1, 10, 100} uchun chiziqli SVM tayanch vektorlar sonini jadvalga yozing va tahlil qiling.",
+   "load_digits: k-NN da weights=\"uniform\" va weights=\"distance\" ni k = 1…10 da solishtiring."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Kutubxonasiz k-NN to‘g‘ri ishlaydi va sklearn bilan bir xil natija beradi</td><td>2</td></tr>
+    <tr><td>k va masshtablash bo‘yicha jadval to‘liq, test to‘plami to‘g‘ri ajratilgan (random_state)</td><td>1</td></tr>
+    <tr><td>SVM yadrolari va C bo‘yicha tajriba natijalari jadvalda</td><td>1</td></tr>
+    <tr><td>Xulosa asoslangan, kod izohlangan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Ikki yondashuv</b>k-NN — o‘xshashlik (masofa) orqali, SVM — ajratuvchi chegara orqali qaror qiladi.</div>
+    <div><b>k-NN</b>Masofa → saralash → k ta qo‘shni → ovoz. O‘qitish nol, bashorat O(n·d).</div>
+    <div><b>Masofa</b>Evklid (L2), Manxetten (L1), Chebyshev (L∞), Minkowski (Lp).</div>
+    <div><b>k tanlash</b>Kichik k — overfitting, katta k — underfitting; toq k, cross-validation.</div>
+    <div><b>Masshtablash</b>k-NN va SVM uchun majburiy; scaler faqat o‘quv to‘plamida fit qilinadi.</div>
+    <div><b>SVM</b>Maksimal margin 2/‖w‖; chegarani faqat tayanch vektorlar belgilaydi.</div>
+    <div><b>C</b>Soft margin jarimasi: katta C — tor margin, kichik C — keng margin.</div>
+    <div><b>Kernel trick</b>Nochiziqli chegara: poly, rbf; gamma — nuqta ta’sir radiusi.</div>
+  </div>
+</section>

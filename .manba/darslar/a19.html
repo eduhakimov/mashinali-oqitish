@@ -1,0 +1,769 @@
+<!--meta
+{
+  "lead": "Model tanlandi, ma’lumot tayyor — lekin <code>C=1</code>, <code>max_depth=None</code>, <code>n_neighbors=5</code> kabi standart sozlamalar sizning masalangiz uchun eng yaxshisimi? Bugun «sozlash murvatlarini» taxmin bilan emas, <b>tizimli qidiruv</b> bilan buraymiz: qo‘lda sikl → <code>GridSearchCV</code> → <code>Pipeline</code> ichida qidiruv → <code>cv_results_</code> tahlili → <code>RandomizedSearchCV</code>. Hammasi brauzerdagi scikit-learn’da.",
+  "goals": [
+    "parametr (model o‘rganadi) va giperparametr (siz tanlaysiz) farqini aniq tushuntira olasiz",
+    "param_grid ni tuzib, kombinatsiyalar va o‘qitishlar (fit) sonini oldindan hisoblay olasiz",
+    "GridSearchCV ni Pipeline bilan birga ishlatib, best_params_, best_score_ va test natijasini to‘g‘ri talqin qila olasiz",
+    "cv_results_ jadvalidan train va CV natijalarini solishtirib, overfitting/underfitting zonalarini topa olasiz",
+    "scoring parametrini masala maqsadiga (accuracy, recall, f1) moslab tanlay olasiz",
+    "RandomizedSearchCV bilan hisoblash byudjetini tejash va natijani GridSearchCV bilan taqqoslay olasiz",
+    "test to‘plamini giperparametr tanlashga «sarflamaslik» qoidasiga amal qila olasiz"
+  ],
+  "z": "Taxmin emas — qidiruv",
+  "pyto": "Giperparametrni tanlashda <b>test to‘plami — imtihon</b>, cross-validation esa — mashg‘ulot. Imtihon savollarini oldindan ko‘rib tayyorlangan talaba «a’lochi» bo‘lib ko‘rinadi, lekin bu baho hech narsani anglatmaydi. Test bitta marta, eng oxirida!"
+}
+-->
+<div class="hook"><b class="q">Nega bir xil SVM modeli bir guruhda 63%, boshqasida 98% aniqlik berdi?</b><p>Ikki talaba ko‘krak bezi o‘smalari datasetida (scikit-learn’dagi <code>load_breast_cancer</code>) bir xil <code>SVC</code> modelini o‘qitdi. Biri <code>C=0.01</code> qo‘ydi — model hamma bemorni «xavfsiz» deb e’lon qildi va 63% «aniqlik» oldi. Ikkinchisi <code>C=1000, gamma=1</code> qo‘ydi — train’da 100%, testda yana 63%: model ma’lumotni yodlab oldi. Uchinchi talaba esa 36 ta kombinatsiyani <b>avtomatik sinab</b>, <code>C=10, gamma=0.01</code> ni topdi va 98% ga yaqin natija oldi. Farq algoritmda emas — <b>giperparametrlarda</b>. Bugun uchinchi talaba bo‘lamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Giperparametr (hyperparameter)","d":"O‘qitishdan <b>oldin</b> siz tanlaydigan sozlama: <code>C</code>, <code>gamma</code>, <code>max_depth</code>, <code>n_neighbors</code>. Model uni ma’lumotdan o‘rganmaydi."},
+   {"t":"Parametr (parameter)","d":"Model <code>fit()</code> paytida ma’lumotdan o‘rganadigan qiymatlar: chiziqli modelda <code>coef_</code>, <code>intercept_</code>; daraxtda bo‘linish chegaralari."},
+   {"t":"Panjara (param_grid)","d":"Sinaladigan qiymatlar lug‘ati: <code>{\"C\": [0.1, 1, 10], \"gamma\": [0.01, 0.1]}</code> → 3 × 2 = 6 ta kombinatsiya."},
+   {"t":"GridSearchCV","d":"Panjaradagi <b>har bir</b> kombinatsiyani k-fold cross-validation bilan baholab, eng yaxshisini tanlaydigan va butun train’da qayta o‘qitadigan (refit) vosita."},
+   {"t":"RandomizedSearchCV","d":"Barcha kombinatsiyalar o‘rniga <code>n_iter</code> tasini tasodifiy tanlab sinaydi. Katta panjarada vaqtni keskin tejaydi."},
+   {"t":"best_params_ / best_score_","d":"Eng yaxshi kombinatsiya va uning <b>o‘rtacha CV natijasi</b> (test natijasi emas!)."},
+   {"t":"cv_results_","d":"Har bir kombinatsiya bo‘yicha batafsil hisobot: <code>mean_test_score</code>, <code>std_test_score</code>, <code>rank_test_score</code>, vaqtlar. <code>pd.DataFrame</code> ga aylantirib tahlil qilinadi."},
+   {"t":"Ma’lumot sizishi (data leakage)","d":"Test yoki validatsiya ma’lumoti haqidagi axborotning o‘qitishga «sizib» o‘tishi. Natija soxta yuqori chiqadi, real hayotda esa model yiqiladi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>14-ma’ruzada cross-validation, grid search va random search g‘oyasini ko‘rdik. Eslatib o‘tamiz: <b>giperparametr</b> modelning «murakkablik murvati». Uni juda past bursangiz — model sodda bo‘lib qoladi (<i>underfitting</i>), juda baland bursangiz — train ma’lumotini yodlaydi (<i>overfitting</i>, 15-laboratoriya). Oradagi «oltin o‘rta»ni topish uchun har bir qiymatni <b>ko‘rilmagan ma’lumotda</b> baholash kerak — va bu ma’lumot test to‘plami <b>bo‘lmasligi</b> kerak.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 760 250" role="img" aria-label="GridSearchCV ishlash sxemasi">
+      <defs><marker id="a19ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E879F9"/></marker></defs>
+      <g font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">
+        <rect x="10" y="95" width="120" height="60" rx="10" fill="rgba(56,189,248,.12)" stroke="#38BDF8"/><text x="70" y="120" fill="#38BDF8">Butun dataset</text><text x="70" y="138" fill="#BDB6E2" font-size="10">X, y</text>
+        <rect x="170" y="40" width="130" height="50" rx="10" fill="rgba(232,121,249,.14)" stroke="#E879F9"/><text x="235" y="62" fill="#E879F9">Train (75%)</text><text x="235" y="78" fill="#BDB6E2" font-size="10">qidiruv shu yerda</text>
+        <rect x="170" y="170" width="130" height="50" rx="10" fill="rgba(251,113,133,.12)" stroke="#FB7185"/><text x="235" y="192" fill="#FB7185">Test (25%)</text><text x="235" y="208" fill="#BDB6E2" font-size="10">qulflangan seyf</text>
+        <rect x="340" y="20" width="170" height="90" rx="10" fill="rgba(232,121,249,.08)" stroke="#E879F9" stroke-dasharray="4 3"/>
+        <text x="425" y="40" fill="#E879F9">har bir kombinatsiya</text>
+        <g font-size="9"><rect x="352" y="52" width="26" height="16" fill="#FBBF24" opacity=".8"/><rect x="380" y="52" width="26" height="16" fill="#38BDF8" opacity=".5"/><rect x="408" y="52" width="26" height="16" fill="#38BDF8" opacity=".5"/><rect x="436" y="52" width="26" height="16" fill="#38BDF8" opacity=".5"/><rect x="464" y="52" width="26" height="16" fill="#38BDF8" opacity=".5"/>
+        <rect x="352" y="72" width="26" height="16" fill="#38BDF8" opacity=".5"/><rect x="380" y="72" width="26" height="16" fill="#FBBF24" opacity=".8"/><rect x="408" y="72" width="26" height="16" fill="#38BDF8" opacity=".5"/><rect x="436" y="72" width="26" height="16" fill="#38BDF8" opacity=".5"/><rect x="464" y="72" width="26" height="16" fill="#38BDF8" opacity=".5"/></g>
+        <text x="425" y="104" fill="#BDB6E2" font-size="10">5-fold CV → o‘rtacha ball</text>
+        <rect x="550" y="35" width="90" height="60" rx="10" fill="rgba(52,211,153,.12)" stroke="#34D399"/><text x="595" y="60" fill="#34D399">eng yaxshi</text><text x="595" y="78" fill="#BDB6E2" font-size="10">best_params_</text>
+        <rect x="660" y="35" width="90" height="60" rx="10" fill="rgba(52,211,153,.2)" stroke="#34D399" stroke-width="2"/><text x="705" y="60" fill="#34D399">refit</text><text x="705" y="78" fill="#BDB6E2" font-size="10">butun train</text>
+        <rect x="560" y="170" width="190" height="50" rx="10" fill="rgba(251,113,133,.12)" stroke="#FB7185"/><text x="655" y="192" fill="#FB7185">grid.score(X_test)</text><text x="655" y="208" fill="#BDB6E2" font-size="10">BIR MARTA, eng oxirida</text>
+        <path d="M130 115L166 70M130 135L166 190M300 65H336M510 65H546M640 65H656M705 95L680 166M300 195H556" stroke="#E879F9" stroke-width="1.8" fill="none" marker-end="url(#a19ar)"/>
+      </g>
+      <g font-family="JetBrains Mono, monospace" font-size="9" fill="#BDB6E2"><rect x="352" y="118" width="12" height="10" fill="#FBBF24" opacity=".8"/><text x="370" y="127">validatsiya fold</text><rect x="452" y="118" width="12" height="10" fill="#38BDF8" opacity=".5"/><text x="470" y="127">o‘qitish fold</text></g>
+    </svg>
+    <figcaption><b>19.1-rasm.</b> GridSearchCV: qidiruv faqat train ichida (k-fold CV), g‘olib butun train’da qayta o‘qitiladi, test esa bir marta ochiladi</figcaption>
+  </figure>
+  <div class="table-wrap"><div class="cap">19.1-jadval. Mashhur modellarning asosiy giperparametrlari</div>
+  <table><thead><tr><th>Model</th><th>Giperparametr</th><th>Kichik qiymat</th><th>Katta qiymat</th><th>Odatiy panjara</th></tr></thead><tbody>
+    <tr><td><code>KNeighborsClassifier</code></td><td><code>n_neighbors</code></td><td>shovqinga sezgir (overfit)</td><td>chegara silliq (underfit)</td><td>1, 3, 5, …, 31</td></tr>
+    <tr><td><code>SVC</code> (rbf)</td><td><code>C</code></td><td>kuchli regularizatsiya</td><td>xatoga toqatsiz (overfit)</td><td>0.01 … 1000 (log shkala)</td></tr>
+    <tr><td><code>SVC</code> (rbf)</td><td><code>gamma</code></td><td>juda silliq chegara</td><td>har nuqta atrofida «orolcha»</td><td>0.0001 … 10, "scale"</td></tr>
+    <tr><td><code>DecisionTreeClassifier</code></td><td><code>max_depth</code>, <code>min_samples_leaf</code></td><td>sayoz daraxt / katta barg</td><td>chuqur daraxt / mayda barg</td><td>2–10, None; 1, 2, 5, 10</td></tr>
+    <tr><td><code>LogisticRegression</code></td><td><code>C</code> (= 1/λ)</td><td>kuchli L2 jarima</td><td>deyarli jarimasiz</td><td>0.001 … 100</td></tr>
+    <tr><td><code>RandomForestClassifier</code></td><td><code>n_estimators</code>, <code>max_features</code></td><td>kam daraxt — beqaror</td><td>ko‘p daraxt — sekin, lekin barqaror</td><td>100–500; "sqrt", 0.5</td></tr>
+  </tbody></table></div>
+  <div class="callout tip"><b>Log shkala qoidasi.</b> <code>C</code>, <code>gamma</code>, <code>alpha</code>, <code>learning_rate</code> kabi giperparametrlarni 0.1, 0.2, 0.3 … emas, <b>10 marta qadam</b> bilan sinang: 0.001, 0.01, 0.1, 1, 10. Avval keng «qo‘pol» panjara, keyin g‘olib atrofida «mayin» panjara.</div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"<code>LogisticRegression</code> ning <code>coef_</code> qiymatlari — giperparametr.","a":false,"e":"coef_ — model fit() paytida o‘rganadigan parametr. Giperparametr — masalan, C, penalty."},
+   {"s":"3 × 4 panjara va <code>cv=5</code> bo‘lsa, GridSearchCV jami 60 marta CV o‘qitishini bajaradi (refit’dan tashqari).","a":true,"e":"12 kombinatsiya × 5 fold = 60. refit=True bo‘lsa, yana 1 marta butun train’da: 61."},
+   {"s":"<code>best_score_</code> — eng yaxshi modelning test to‘plamidagi aniqligi.","a":false,"e":"best_score_ — train ichidagi cross-validation o‘rtachasi. Test natijasi uchun grid.score(X_test, y_test)."},
+   {"s":"Giperparametrni test to‘plamidagi natija bo‘yicha tanlasak, test bahosi optimistik (soxta yuqori) bo‘lib qoladi.","a":true,"e":"Test «ko‘rilgan» bo‘ladi: biz unga moslashtirib tanlagan bo‘lamiz. Shuning uchun tanlov — CV’da, test — oxirida bir marta."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish maqsadi va tartibi" data-sub="Laboratoriya">
+  <h2>Ish maqsadi va tartibi</h2>
+  <div class="grid c2">
+    <div class="card"><h4>:ik-maqsad: Ishning maqsadi</h4><p>GridSearchCV va RandomizedSearchCV yordamida klassifikatsiya modellarining giperparametrlarini tizimli optimallashtirish, natijalarni cross-validation va alohida test to‘plamida to‘g‘ri baholash ko‘nikmasini egallash.</p></div>
+    <div class="card"><h4>:ik-asbob: Jihozlar va dasturlar</h4><p>Shu sahifadagi brauzer Python’i (Pyodide: numpy, pandas, scikit-learn avtomatik yuklanadi) yoki kompyuteringizda Python 3.10+, <code>pip install scikit-learn pandas matplotlib</code>, Jupyter Notebook / VS Code. Datasetlar: <code>load_breast_cancer</code>, <code>load_wine</code>, <code>load_iris</code> (internet shart emas).</p></div>
+  </div>
+  <ol class="steps">
+    <li><div class="st-title">Ma’lumotni bo‘lish</div><p><code>train_test_split(..., stratify=y, random_state=42)</code> — test to‘plamini darhol «seyfga» qo‘ying.</p></li>
+    <li><div class="st-title">Bazaviy model</div><p>Standart sozlamali model bilan CV natijasini yozib qo‘ying — keyin yaxshilanishni shu bilan solishtirasiz.</p></li>
+    <li><div class="st-title">Panjara va pipeline</div><p>Masshtablash kerak bo‘lsa — <code>Pipeline</code> ichiga; panjarada <code>qadam__parametr</code> nomlaridan foydalaning.</p></li>
+    <li><div class="st-title">Qidiruv va tahlil</div><p><code>GridSearchCV(..., cv=5)</code>, keyin <code>cv_results_</code> ni jadval/heatmap ko‘rinishida tahlil qiling.</p></li>
+    <li><div class="st-title">Yakuniy baho</div><p>Faqat oxirida: <code>grid.score(X_test, y_test)</code>. Natijalarni hisobotga yozing.</p></li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Dataset, model va bazaviy (default) CV natijasi</li>
+    <li data-pts="1">param_grid, kombinatsiyalar va fit soni hisob-kitobi</li>
+    <li data-pts="1">best_params_, best_score_ va test natijasi; bazaviy bilan farq</li>
+    <li data-pts="1">cv_results_ dan top-5 jadval yoki heatmap, underfit/overfit zonalari izohi</li>
+    <li data-pts="1">Grid va Random search taqqoslamasi (vaqt/fit soni va natija), xulosa</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="GridSearchCV" data-sub="19.1-mavzu">
+  <h2>GridSearchCV yordamida hyperparameter optimization</h2>
+  <p class="lead-p">To‘rtta namunaviy topshiriqni ketma-ket bajaramiz: avval qidiruvni qo‘lda yozib, «ichida nima bo‘layotganini» tushunamiz, keyin xuddi shuni bitta <code>GridSearchCV</code> bilan qilamiz, natijalar jadvalini o‘qiymiz va oxirida tezkor <code>RandomizedSearchCV</code> ni sinaymiz. Birinchi ishga tushirishda kutubxona yuklanadi (bir necha soniya) — keyingilari tez.</p>
+
+  <h3>Namunaviy topshiriq 1. «Murvatni» qo‘lda burab ko‘rish</h3>
+  <p><b>Shart:</b> <code>load_breast_cancer</code> (569 bemor, 30 ta belgi; 0 — xavfli, 1 — xavfsiz o‘sma) datasetida <code>SVC</code> ni 9 xil <code>(C, gamma)</code> juftligi bilan o‘qiting va har birining train hamda test aniqligini chiqaring.</p>
+  <ol class="steps">
+    <li><div class="st-title">Masshtablash majburiy</div><p>SVM masofaga asoslangan: <code>mean area</code> (yuzlab) va <code>mean smoothness</code> (0.1 atrofida) bir xil shkalada bo‘lishi kerak — <code>make_pipeline(StandardScaler(), SVC(...))</code>.</p></li>
+    <li><div class="st-title">Ikki ichma-ich sikl</div><p>Tashqi sikl — <code>C</code>, ichki — <code>gamma</code>. Bu aynan «panjara» (grid).</p></li>
+    <li><div class="st-title">Natijani o‘qing</div><p><code>C=0.01</code> — hamma qatorlar 0.627: model faqat ko‘pchilik sinfni aytadi (underfit). <code>gamma=1</code> — train 1.000, test ~0.63: yodlash (overfit).</p></li>
+    <li><div class="st-title">Tuzoqni sezing</div><p>Eng yaxshi <b>test</b> natijasini tanlash vasvasasi kuchli. Lekin bunday qilsak, test endi «yangi ma’lumot» emas. To‘g‘ri yo‘l — keyingi namunada.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 1: 3 × 3 qo‘lda panjara" data-desc="C va gamma qiymatlarini o‘zgartirib ko‘ring. Qaysi juftlik underfit, qaysi biri overfit?">
+  <script type="text/plain" class="kod">
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+
+X, y = load_breast_cancer(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)
+
+for C in [0.01, 1, 1000]:
+    for g in [0.0001, 0.01, 1]:
+        m = make_pipeline(StandardScaler(), SVC(C=C, gamma=g)).fit(X_tr, y_tr)
+        print(f"C={C:<6} gamma={g:<6} train={m.score(X_tr, y_tr):.3f} test={m.score(X_te, y_te):.3f}")
+  </script></div>
+  <div class="callout warn"><b>Diqqat:</b> natijada <code>C=1000, gamma=0.0001</code> testda 0.986 berdi. Uni tanlasak, «98.6%» deb hisobot yozamiz — lekin bu raqam test to‘plamiga moslab tanlangan, ya’ni optimistik. Yangi bemorlarda natija pastroq bo‘lishi mumkin. Shu sababli tanlov <b>cross-validation</b> bilan, faqat train ichida qilinadi.</div>
+
+  <h3>Namunaviy topshiriq 2. Xuddi shu ish — bitta GridSearchCV bilan</h3>
+  <p><b>Shart:</b> train to‘plamida <code>Pipeline</code> + <code>GridSearchCV</code> bilan <code>C ∈ {0.1, 1, 10, 100}</code> va <code>gamma ∈ {"scale", 0.01, 0.001}</code> ni 5-fold CV bilan sinang. Eng yaxshi parametrlar, CV va test natijasini chiqaring.</p>
+  <ol class="steps">
+    <li><div class="st-title">Qadam nomi + ikki pastki chiziq</div><p>Pipeline’dagi qadam <code>("svc", SVC())</code> deb nomlangan bo‘lsa, panjarada <code>"svc__C"</code> yoziladi. Shunchaki <code>"C"</code> — <code>ValueError: Invalid parameter 'C' for estimator Pipeline</code>.</p></li>
+    <li><div class="st-title">Hisob-kitob</div><p>4 × 3 = 12 kombinatsiya, × 5 fold = 60 o‘qitish, + 1 refit = 61.</p></li>
+    <li><div class="st-title">Nega scaler pipeline ichida?</div><p>Har bir CV fold’ida <code>StandardScaler</code> faqat o‘sha fold’ning o‘qitish qismida <code>fit</code> qilinadi. Validatsiya fold’i o‘rtacha va dispersiyaga «sizib» o‘tmaydi.</p></li>
+    <li><div class="st-title">refit = tayyor model</div><p><code>grid</code> ning o‘zi endi eng yaxshi model: <code>grid.predict(...)</code>, <code>grid.score(...)</code>, <code>grid.best_estimator_</code>.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 2: Pipeline + GridSearchCV">
+  <script type="text/plain" class="kod">
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split, GridSearchCV
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+
+X, y = load_breast_cancer(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)
+
+pipe = Pipeline([("scaler", StandardScaler()), ("svc", SVC())])
+param_grid = {"svc__C": [0.1, 1, 10, 100], "svc__gamma": ["scale", 0.01, 0.001]}
+
+grid = GridSearchCV(pipe, param_grid, cv=5)
+grid.fit(X_tr, y_tr)                       # 12 x 5 = 60 fit + 1 refit
+
+print("Eng yaxshi:", grid.best_params_)
+print(f"CV (train ichida): {grid.best_score_:.3f}")
+print(f"Test (bir marta): {grid.score(X_te, y_te):.3f}")
+  </script></div>
+  <p>Natija: <code>{'svc__C': 10, 'svc__gamma': 0.001}</code>, CV ≈ 0.977, test ≈ 0.979. CV va test bir-biriga yaqin — demak, CV bahosi ishonchli edi. Agar test CV’dan sezilarli past chiqsa, bu ma’lumotlar sizishi yoki juda kichik dataset belgisi.</p>
+
+  <h3>Laboratoriya: giperparametrlar xaritasi (heatmap)</h3>
+  <p>Quyidagi xarita <code>load_breast_cancer</code> uchun <b>haqiqiy</b> hisoblangan: 6 × 6 = 36 kombinatsiya, har biri 5-fold CV (jami 180 o‘qitish). Katakni bosing — CV, train va tashxis chiqadi. «Grid search» tugmasi barcha kataklarni birma-bir tekshiradi, «Random search» esa faqat 8 tasini. «O‘yin» rejimida esa kataklar yopiq: 6 ta urinishda eng yaxshisini topa olasizmi?</p>
+  <div class="card" id="a19-hm">
+    <style>
+      #a19-hm .a19-top{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+      #a19-hm .a19-top .btn.on{background:rgba(var(--accent-rgb),.25);border-color:var(--accent)}
+      #a19-hm .a19-wrap{overflow-x:auto}
+      #a19-hm table.a19-t{border-collapse:separate;border-spacing:3px;margin:0 auto;font-family:var(--f-mono);font-size:.8rem}
+      #a19-hm .a19-t th{color:var(--text-2);font-weight:600;padding:2px 6px;white-space:nowrap}
+      #a19-hm .a19-t td{width:58px;height:38px;text-align:center;border-radius:7px;cursor:pointer;color:#fff;font-weight:700;border:2px solid transparent;transition:transform .12s,border-color .12s}
+      #a19-hm .a19-t td:hover{transform:scale(1.06)}
+      #a19-hm .a19-t td.sel{border-color:#fff}
+      #a19-hm .a19-t td.scan{border-color:var(--warn)}
+      #a19-hm .a19-t td.best{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok)}
+      #a19-hm .a19-t td.hid{background:var(--surface-2)!important;color:var(--muted)}
+      #a19-hm .a19-info{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--surface-2);font-family:var(--f-mono);font-size:.88rem;white-space:pre-wrap;min-height:3.2em}
+      #a19-hm .a19-cnt{font-family:var(--f-mono);font-size:.85rem;color:var(--text-2);margin-top:6px}
+      #a19-hm .a19-leg{display:flex;align-items:center;gap:8px;justify-content:center;font-size:.75rem;color:var(--text-2);margin-top:6px}
+      #a19-hm .a19-bar{width:160px;height:10px;border-radius:5px;background:linear-gradient(90deg,#2B1F5C,#7C3AED,#E879F9,#FDE68A)}
+      #a19-hm input[type=range]{accent-color:var(--accent);vertical-align:middle}
+    </style>
+    <h4 style="margin-top:0">:ik-grafik: SVC: C × gamma xaritasi (5-fold CV)</h4>
+    <div class="a19-top">
+      <button class="btn sm on" type="button" data-m="cv">CV aniqligi</button>
+      <button class="btn sm" type="button" data-m="tr">Train aniqligi</button>
+      <button class="btn sm" type="button" data-m="gap">Farq: train − CV</button>
+      <button class="btn sm" type="button" data-m="game">O‘yin: 6 urinish</button>
+    </div>
+    <div class="a19-wrap"><table class="a19-t"></table></div>
+    <div class="a19-leg"><span>0.60</span><span class="a19-bar"></span><span>1.00</span></div>
+    <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">
+      <button class="btn sm primary a19-grid" type="button">:ik-ijro: Grid search (36 katak)</button>
+      <button class="btn sm a19-rnd" type="button">:ik-aralash: Random search (n_iter=8)</button>
+      <label style="font-size:.85rem">cv = <b class="a19-kv">5</b> <input type="range" min="2" max="10" value="5" class="a19-k" aria-label="fold soni"></label>
+    </div>
+    <div class="a19-cnt">Fit hisoblagichi: —</div>
+    <div class="a19-info">Katakni bosing…</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a19-hm'); if(!w) return;
+    var Cs=["0.01","0.1","1","10","100","1000"], Gs=["0.0001","0.001","0.01","0.1","1","10"];
+    var CV=[[0.627,0.627,0.627,0.627,0.627,0.627],[0.627,0.798,0.951,0.937,0.627,0.627],[0.796,0.947,0.968,0.96,0.631,0.627],[0.947,0.97,0.979,0.947,0.634,0.627],[0.972,0.97,0.968,0.949,0.634,0.627],[0.972,0.974,0.965,0.949,0.634,0.627]];
+    var TR=[[0.627,0.627,0.627,0.627,0.627,0.627],[0.627,0.794,0.952,0.968,0.627,0.627],[0.794,0.951,0.978,0.99,1.0,1.0],[0.951,0.978,0.988,1.0,1.0,1.0],[0.978,0.986,0.994,1.0,1.0,1.0],[0.986,0.991,1.0,1.0,1.0,1.0]];
+    var SD=[[0.004,0.004,0.004,0.004,0.004,0.004],[0.004,0.043,0.018,0.024,0.004,0.004],[0.038,0.012,0.009,0.009,0.006,0.004],[0.012,0.009,0.007,0.022,0.009,0.004],[0.007,0.007,0.009,0.021,0.009,0.004],[0.007,0.012,0.008,0.021,0.009,0.004]];
+    var tab=w.querySelector('.a19-t'), info=w.querySelector('.a19-info'), cnt=w.querySelector('.a19-cnt'), kS=w.querySelector('.a19-k');
+    var mode='cv', busy=false, opened=0, found=-1, seed=7;
+    function rnd(){ seed=(seed*16807)%2147483647; return seed/2147483647; }
+    function col(v){ var t=Math.max(0,Math.min(1,(v-0.6)/0.4)); var st=[[43,31,92],[124,58,237],[232,121,249],[253,230,138]];
+      var p=t*3, i=Math.min(2,Math.floor(p)), f=p-i, a=st[i], b=st[i+1];
+      return 'rgb('+Math.round(a[0]+(b[0]-a[0])*f)+','+Math.round(a[1]+(b[1]-a[1])*f)+','+Math.round(a[2]+(b[2]-a[2])*f)+')'; }
+    function gcol(d){ var t=Math.max(0,Math.min(1,d/0.4)); return 'rgb('+Math.round(40+215*t)+','+Math.round(110-60*t)+','+Math.round(90+20*t)+')'; }
+    function diag(i,j){ var c=CV[i][j], t=TR[i][j];
+      if(t<0.9 && c<0.9) return 'UNDERFIT: train ham, CV ham past — model juda sodda (kuchli regularizatsiya).';
+      if(t-c>0.05) return 'OVERFIT: train '+t.toFixed(3)+' ga yaqin, CV esa '+c.toFixed(3)+' — model train’ni yodlab olgan.';
+      return 'YAXSHI ZONA: train va CV yaqin va yuqori — umumlashtirish yaxshi.'; }
+    var best=[0,0]; for(var i=0;i<6;i++) for(var j=0;j<6;j++) if(CV[i][j]>CV[best[0]][best[1]]) best=[i,j];
+    function build(){
+      var h='<tr><th>C \\ gamma</th>'+Gs.map(function(g){return '<th>'+g+'</th>';}).join('')+'</tr>';
+      for(var i=0;i<6;i++){ h+='<tr><th>'+Cs[i]+'</th>'; for(var j=0;j<6;j++) h+='<td data-i="'+i+'" data-j="'+j+'"></td>'; h+='</tr>'; }
+      tab.innerHTML=h; paint();
+    }
+    function paint(){
+      tab.querySelectorAll('td').forEach(function(td){ var i=+td.dataset.i, j=+td.dataset.j, v;
+        if(mode==='game' && !td.classList.contains('op')){ td.classList.add('hid'); td.textContent='?'; td.style.background=''; return; }
+        td.classList.remove('hid');
+        if(mode==='gap'){ v=TR[i][j]-CV[i][j]; td.style.background=gcol(v); td.textContent=(v>=0?'+':'')+v.toFixed(2); }
+        else { var M=mode==='tr'?TR:CV; v=M[i][j]; td.style.background=col(v); td.textContent=v.toFixed(3); }
+        td.style.color=(mode!=='gap' && v>0.93)?'#1B1840':'#fff';
+      });
+    }
+    function fits(n){ var k=+kS.value; return n+' kombinatsiya × '+k+' fold = '+(n*k)+' fit, + 1 refit = '+(n*k+1); }
+    function clear(){ tab.querySelectorAll('td').forEach(function(td){ td.classList.remove('scan','best','sel'); }); }
+    function cell(i,j){ return tab.querySelector('td[data-i="'+i+'"][data-j="'+j+'"]'); }
+    tab.addEventListener('click',function(e){ var td=e.target.closest('td'); if(!td||busy) return; var i=+td.dataset.i, j=+td.dataset.j;
+      if(mode==='game'){
+        if(td.classList.contains('op')) return;
+        if(opened>=6){ info.textContent='Urinishlar tugadi. «O‘yin» tugmasini qayta bosib yangidan boshlang.'; return; }
+        td.classList.add('op'); opened++; if(found<0||CV[i][j]>CV[found[0]][found[1]]) found=[i,j]; paint();
+        cnt.textContent='Ochilgan: '+opened+' / 6 · fit sarfi: '+(opened*(+kS.value))+' (grid search 36 tasini ochardi)';
+        if(opened===6){ var fv=CV[found[0]][found[1]], bv=CV[best[0]][best[1]];
+          info.innerHTML=(fv>=bv?':ik-kubok: Ajoyib! Siz global eng yaxshi katakni topdingiz: ':':ik-info: Sizning eng yaxshingiz: ')+'C='+Cs[found[0]]+', gamma='+Gs[found[1]]+' → '+fv.toFixed(3)+'\nGrid search g‘olibi: C='+Cs[best[0]]+', gamma='+Gs[best[1]]+' → '+bv.toFixed(3)+'\nFarq: '+(bv-fv).toFixed(3)+'. Bilimli «taxmin» (log shkala, o‘rta zona) random search’dan ham tezroq topishi mumkin!';
+          cell(best[0],best[1]).classList.add('best'); }
+        else info.textContent='C='+Cs[i]+', gamma='+Gs[j]+' → CV '+CV[i][j].toFixed(3)+'. Yana '+(6-opened)+' ta urinish.';
+        return; }
+      clear(); td.classList.add('sel');
+      info.textContent='C = '+Cs[i]+', gamma = '+Gs[j]+'\nCV: '+CV[i][j].toFixed(3)+' ± '+SD[i][j].toFixed(3)+'   train: '+TR[i][j].toFixed(3)+'\n'+diag(i,j);
+    });
+    w.querySelectorAll('.a19-top .btn').forEach(function(b){ b.addEventListener('click',function(){ if(busy) return;
+      w.querySelectorAll('.a19-top .btn').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); mode=b.dataset.m; clear();
+      if(mode==='game'){ opened=0; found=-1; tab.querySelectorAll('td').forEach(function(td){ td.classList.remove('op'); }); info.textContent='Kataklar yopiq. 6 ta katakni tanlab oching — eng yuqori CV natijasini toping.'; cnt.textContent='Ochilgan: 0 / 6'; }
+      else if(mode==='gap') info.textContent='Yashil — farq kichik (yaxshi umumlashtirish). Qizg‘ish — train CV’dan ancha yuqori: overfitting zonasi (katta gamma).';
+      else if(mode==='tr') info.textContent='Train aniqligi o‘ng-pastga qarab 1.000 ga intiladi — lekin bu yaxshilik belgisi emas! CV bilan solishtiring.';
+      else info.textContent='Katakni bosing…';
+      if(mode!=='game') cnt.textContent='Fit hisoblagichi: —';
+      paint(); }); });
+    kS.addEventListener('input',function(){ w.querySelector('.a19-kv').textContent=kS.value; cnt.textContent='Grid search narxi: '+fits(36)+'.  Random search: '+fits(8)+'.'; });
+    function runSeq(list,label){ if(busy) return; if(mode==='game'){ w.querySelector('.a19-top .btn[data-m="cv"]').click(); }
+      busy=true; clear(); var k=0, bi=-1, bj=-1, k5=+kS.value;
+      (function step(){ if(k>0){ var p=list[k-1]; cell(p[0],p[1]).classList.remove('scan'); }
+        if(k>=list.length){ busy=false; cell(bi,bj).classList.add('best');
+          var gb=CV[best[0]][best[1]], fb=CV[bi][bj];
+          info.textContent=label+' tugadi.\nG‘olib: C='+Cs[bi]+', gamma='+Gs[bj]+' → CV '+fb.toFixed(3)+(label==='Random search'?('\nGlobal eng yaxshi (grid): '+gb.toFixed(3)+' · farq '+(gb-fb).toFixed(3)+' · fit tejaldi: '+((36-list.length)*k5)):'\nbest_params_ = {"svc__C": '+Cs[bi]+', "svc__gamma": '+Gs[bj]+'}\nKeyin refit: g‘olib butun train’da yana 1 marta o‘qitiladi.');
+          return; }
+        var q=list[k]; cell(q[0],q[1]).classList.add('scan'); if(bi<0||CV[q[0]][q[1]]>CV[bi][bj]){ bi=q[0]; bj=q[1]; }
+        k++; cnt.textContent=label+': '+k+' / '+list.length+' kombinatsiya · '+(k*k5)+' fit bajarildi'; setTimeout(step,list.length>10?70:220); })();
+    }
+    w.querySelector('.a19-grid').addEventListener('click',function(){ var L=[]; for(var i=0;i<6;i++) for(var j=0;j<6;j++) L.push([i,j]); runSeq(L,'Grid search'); });
+    w.querySelector('.a19-rnd').addEventListener('click',function(){ var all=[]; for(var i=0;i<6;i++) for(var j=0;j<6;j++) all.push([i,j]);
+      for(var a=all.length-1;a>0;a--){ var b=Math.floor(rnd()*(a+1)); var t=all[a]; all[a]=all[b]; all[b]=t; } runSeq(all.slice(0,8),'Random search'); });
+    build();
+  })();
+  </script>
+  <p>Xaritadan uchta saboq: <b>(1)</b> chap-yuqori burchak — underfit (C kichik: model «hech narsaga jur’at etmaydi»); <b>(2)</b> o‘ng ustunlar — overfit (gamma katta: train 1.000, CV 0.63); <b>(3)</b> eng yaxshi natijalar <b>diagonal</b> bo‘ylab yotadi — C oshsa, gamma kamayishi kerak. Bu bog‘liqlikni bitta parametrni alohida sozlab topib bo‘lmaydi — shuning uchun ikkalasi <b>birgalikda</b> qidiriladi.</p>
+  <div class="w-py" data-title="Xaritani o‘zingiz hisoblang (180 fit)" data-tez data-desc="Yuqoridagi heatmap raqamlari aynan shu koddan olingan. Ishga tushiring va solishtiring (bir necha soniya).">
+  <script type="text/plain" class="kod">
+import numpy as np
+import pandas as pd
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import GridSearchCV
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+
+X, y = load_breast_cancer(return_X_y=True)
+pipe = Pipeline([("sc", StandardScaler()), ("svc", SVC())])
+Cs = [0.01, 0.1, 1, 10, 100, 1000]
+gs = [0.0001, 0.001, 0.01, 0.1, 1, 10]
+grid = GridSearchCV(pipe, {"svc__C": Cs, "svc__gamma": gs}, cv=5, return_train_score=True)
+grid.fit(X, y)
+
+cv = grid.cv_results_["mean_test_score"].reshape(len(Cs), len(gs))
+jadval = pd.DataFrame(np.round(cv, 3), index=[f"C={c}" for c in Cs], columns=[f"g={g}" for g in gs])
+print(jadval.to_string())
+print("Eng yaxshi:", grid.best_params_, round(grid.best_score_, 3))
+  </script></div>
+
+  <h3>Namunaviy topshiriq 3. cv_results_ jadvalini o‘qish</h3>
+  <p><b>Shart:</b> <code>load_iris</code> da <code>LogisticRegression</code> uchun <code>C</code> ni qidiring va <code>cv_results_</code> dan eng yaxshi 3 ta natijani reyting bo‘yicha chiqaring.</p>
+  <ol class="steps">
+    <li><div class="st-title">DataFrame’ga aylantirish</div><p><code>pd.DataFrame(grid.cv_results_)</code> — har bir qator bitta kombinatsiya. Ustunlar: <code>param_lr__C</code>, <code>mean_test_score</code>, <code>std_test_score</code>, <code>rank_test_score</code>, <code>mean_fit_time</code>…</p></li>
+    <li><div class="st-title">Teng reyting</div><p>Ikki kombinatsiya bir xil o‘rtacha ballga ega bo‘lsa, ikkalasi ham <b>1</b>-o‘rinni oladi, keyingisi esa <b>3</b>-o‘rin (2 tushib qoladi). <code>best_params_</code> — ulardan birinchisi.</p></li>
+    <li><div class="st-title">std ni ham o‘qing</div><p>0.973 ± 0.033 — fold’lar orasida ±3% tebranish. 0.960 va 0.973 orasidagi farq shu tebranishdan kichik — amalda ular deyarli teng.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 3: top-3 natija">
+  <script type="text/plain" class="kod">
+import pandas as pd
+from sklearn.datasets import load_iris
+from sklearn.model_selection import GridSearchCV
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+
+X, y = load_iris(return_X_y=True)
+pipe = Pipeline([("sc", StandardScaler()), ("lr", LogisticRegression(max_iter=1000))])
+grid = GridSearchCV(pipe, {"lr__C": [0.01, 0.1, 1, 10, 100]}, cv=5)
+grid.fit(X, y)
+
+df = pd.DataFrame(grid.cv_results_)
+print(df[["param_lr__C", "mean_test_score", "std_test_score", "rank_test_score"]].round(3).to_string(index=False))
+print()
+top = df.sort_values("rank_test_score", kind="stable").head(3)
+for _, r in top.iterrows():
+    print(f"{r['rank_test_score']}. C={r['param_lr__C']}: {r['mean_test_score']:.3f} ± {r['std_test_score']:.3f}")
+  </script></div>
+
+  <h3>Namunaviy topshiriq 4. RandomizedSearchCV — byudjetni tejash</h3>
+  <p><b>Shart:</b> k-NN uchun 30 × 2 × 2 = 120 kombinatsiyali panjarani GridSearchCV (600 fit) va RandomizedSearchCV (<code>n_iter=10</code> → 50 fit) bilan qidiring va natijalarni solishtiring.</p>
+  <div class="w-py" data-title="Namuna 4: Grid va Random" data-tez data-desc="Ikkala qidiruv vaqtini ham chiqaradi. n_iter ni 5, 20, 40 qilib ko‘ring.">
+  <script type="text/plain" class="kod">
+import time
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import GridSearchCV, RandomizedSearchCV
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+
+X, y = load_breast_cancer(return_X_y=True)
+pipe = make_pipeline(StandardScaler(), KNeighborsClassifier())
+# make_pipeline qadamlarni avtomatik nomlaydi: klass nomi kichik harflarda
+p = {"kneighborsclassifier__n_neighbors": list(range(1, 31)),
+     "kneighborsclassifier__weights": ["uniform", "distance"],
+     "kneighborsclassifier__p": [1, 2]}
+
+t = time.time()
+g = GridSearchCV(pipe, p, cv=5).fit(X, y)
+print(f"Grid:   {len(g.cv_results_['params'])} nomzod, eng yaxshi {g.best_score_:.3f}, {time.time() - t:.1f} s")
+t = time.time()
+r = RandomizedSearchCV(pipe, p, n_iter=10, cv=5, random_state=0).fit(X, y)
+print(f"Random: {len(r.cv_results_['params'])} nomzod, eng yaxshi {r.best_score_:.3f}, {time.time() - t:.1f} s")
+print("Grid g‘olibi:  ", g.best_params_)
+print("Random g‘olibi:", r.best_params_)
+  </script></div>
+  <p>Random search 12 barobar kam ishlab, 0.968 ni topdi (grid: 0.972). Farq — standart og‘ishdan ham kichik. Giperparametrlar ko‘p va ularning faqat bir-ikkitasi muhim bo‘lsa, random search odatda ancha samarali: u har bir muhim o‘q bo‘ylab ko‘proq <b>turli</b> qiymatlarni sinaydi.</p>
+  <div class="callout info"><b>Bilasizmi?</b> Agar <code>n_iter</code> panjaradagi barcha kombinatsiyalardan ko‘p bo‘lsa, sklearn ogohlantiradi va hammasini sinaydi. Uzluksiz taqsimotlar (masalan, <code>scipy.stats.loguniform(1e-3, 1e2)</code>) bilan esa har safar yangi qiymat olinadi — panjaraning «oralig‘idagi» nuqtalar ham sinaladi. Undan ham «aqlliroq» usullar (Bayes optimizatsiyasi, Optuna, <code>HalvingGridSearchCV</code>) — oldingi natijalardan o‘rganib, keyingi nuqtani tanlaydi.</div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Fit soni","task":"<pre class=\"code\">param_grid = {\"max_depth\": [2, 4, 6, None],\n              \"min_samples_leaf\": [1, 5, 10]}\nGridSearchCV(tree, param_grid, cv=5).fit(X, y)</pre>","predict":{"q":"Jami nechta fit bajariladi (refit=True)?","o":["61","12","60","17"],"a":0,"e":""},"result":"<b>61</b> = 4 × 3 × 5 + 1","why":"12 kombinatsiyaning har biri 5 fold’da o‘qitiladi (60), keyin g‘olib butun ma’lumotda yana bir marta (refit).","more":"refit=False bersangiz, 60 bo‘ladi, lekin grid.predict() ishlamaydi."},
+   {"t":"Prefikssiz kalit","task":"<pre class=\"code\">pipe = Pipeline([(\"sc\", StandardScaler()), (\"svc\", SVC())])\nGridSearchCV(pipe, {\"C\": [1, 10]}, cv=5).fit(X, y)</pre>","predict":{"q":"Nima bo‘ladi?","o":["Ishlaydi, C sozlanadi","ValueError: Invalid parameter 'C'","StandardScaler’ning C si sozlanadi","Ogohlantirish va default C"],"a":1},"result":"<b>ValueError</b>: Invalid parameter 'C' for estimator Pipeline","why":"Pipeline’da parametr nomi <code>qadam__parametr</code> shaklida: <code>\"svc__C\"</code>.","more":"Mavjud nomlarni ko‘rish: <code>pipe.get_params().keys()</code>."},
+   {"t":"best_score_ nima?","task":"<pre class=\"code\">grid.fit(X_train, y_train)\nprint(grid.best_score_)   # 0.977\nprint(grid.score(X_test, y_test))</pre>","predict":{"q":"best_score_ qaysi ma’lumotda hisoblangan?","o":["train ichidagi CV validatsiya fold’larida (o‘rtacha)","test to‘plamida","butun train’da (refit modeli)","train + test birgalikda"],"a":0},"result":"<b>CV validatsiya fold’larining o‘rtachasi</b>","why":"GridSearchCV testni umuman ko‘rmaydi. best_score_ — g‘olib kombinatsiyaning 5 ta validatsiya bahosining o‘rtachasi.","more":"Shuning uchun hisobotda ikkala raqamni ham alohida yozing: «CV: 0.977, test: 0.979»."},
+   {"t":"Chiziqli yadro va gamma","task":"<pre class=\"code\">param_grid = {\"svc__kernel\": [\"linear\"],\n              \"svc__C\": [0.1, 1, 10],\n              \"svc__gamma\": [0.001, 0.01, 0.1, 1]}</pre>","predict":{"q":"Bu panjarada nima noto‘g‘ri?","o":["gamma linear yadroda ishlatilmaydi — 12 kombinatsiyaning 9 tasi behuda","Hech narsa, hammasi to‘g‘ri","kernel ro‘yxat bo‘lmasligi kerak","C manfiy bo‘lishi kerak"],"a":0},"result":"<b>Behuda hisob</b>: natijalar har bir C uchun 4 marta takrorlanadi","why":"gamma faqat rbf, poly, sigmoid yadrolarida ma’noga ega.","more":"Yechim — lug‘atlar ro‘yxati: <code>[{\"svc__kernel\": [\"linear\"], \"svc__C\": [...]}, {\"svc__kernel\": [\"rbf\"], \"svc__C\": [...], \"svc__gamma\": [...]}]</code>."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">8 ta topshiriq: oson → qiyin. 1 va 7 — sof Python (algoritm mantiqi), qolganlari — scikit-learn. Natijalar barcha joyda <code>random_state</code> va bir xil bo‘lish bilan qayd etilgan, shuning uchun raqamlar har safar bir xil chiqadi. Chiqish formatiga aniq rioya qiling.</p>
+
+  <div class="w-py" data-title="1. Grid hajmi kalkulyatori" data-desc="1-qatorda giperparametrlar soni m, 2-qatorda fold soni k, keyin m ta qator «nom: qiymat1 qiymat2 …». Chiqaring: «Kombinatsiyalar: N», «CV o‘qitishlari: N*k», «refit bilan jami: N*k+1»." data-stdin="3\n5\nC: 0.1 1 10 100\ngamma: scale 0.01 0.001\nkernel: rbf">
+  <script type="text/plain" class="kod">
+m = int(input())
+k = int(input())
+# har bir qatorda nechta qiymat borligini sanang
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\n5\nC: 0.1 1 10 100\ngamma: scale 0.01 0.001\nkernel: rbf","out":"Kombinatsiyalar: 12\nCV o‘qitishlari: 60\nrefit bilan jami: 61"},{"in":"2\n10\nn_neighbors: 1 3 5 7 9 11 13\nweights: uniform distance","out":"Kombinatsiyalar: 14\nCV o‘qitishlari: 140\nrefit bilan jami: 141"},{"in":"4\n3\nmax_depth: 2 4 6 None\nmin_samples_leaf: 1 5\ncriterion: gini entropy\nmax_features: sqrt log2 None","out":"Kombinatsiyalar: 48\nCV o‘qitishlari: 144\nrefit bilan jami: 145","nom":"4 ta giperparametr"},{"in":"1\n5\nalpha: 0.1","out":"Kombinatsiyalar: 1\nCV o‘qitishlari: 5\nrefit bilan jami: 6","nom":"bitta qiymat"}]</script>
+  <script type="text/plain" class="yechim">
+m = int(input())
+k = int(input())
+n = 1
+for _ in range(m):
+    qator = input()
+    qiymatlar = qator.split(":", 1)[1].split()
+    n *= len(qiymatlar)
+print("Kombinatsiyalar:", n)
+print("CV o‘qitishlari:", n * k)
+print("refit bilan jami:", n * k + 1)
+  </script></div>
+
+  <div class="w-py" data-title="2. Qo‘lda grid search: eng yaxshi k" data-desc="load_wine da make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=k)) ni k = 1, 3, 5, …, 15 uchun cross_val_score(..., cv=5) bilan baholang. Har bir k uchun «k=K: 0.xxx», oxirida «Eng yaxshi k: K (0.xxx)» chiqaring (teng bo‘lsa — kichik k).">
+  <script type="text/plain" class="kod">
+from sklearn.datasets import load_wine
+from sklearn.model_selection import cross_val_score
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+
+X, y = load_wine(return_X_y=True)
+# for k in range(1, 16, 2): ...
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"k=1: 0.950\nk=3: 0.944\nk=5: 0.949\nk=7: 0.967\nk=9: 0.966\nk=11: 0.955\nk=13: 0.955\nk=15: 0.955\nEng yaxshi k: 7 (0.967)","nom":"wine, 8 ta k"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import load_wine
+from sklearn.model_selection import cross_val_score
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+
+X, y = load_wine(return_X_y=True)
+eng_k, eng = None, -1
+for k in range(1, 16, 2):
+    model = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=k))
+    s = cross_val_score(model, X, y, cv=5).mean()
+    print(f"k={k}: {s:.3f}")
+    if s > eng:
+        eng_k, eng = k, s
+print(f"Eng yaxshi k: {eng_k} ({eng:.3f})")
+  </script></div>
+
+  <div class="w-py" data-title="3. Daraxt uchun GridSearchCV" data-desc="load_wine da DecisionTreeClassifier(random_state=0) uchun max_depth ∈ [2, 3, 4, 5, None] va min_samples_leaf ∈ [1, 2, 4] ni GridSearchCV(cv=5) bilan qidiring. 3 qator chiqaring: best_params_ (lug‘at ko‘rinishida), round(best_score_, 3), sinalgan kombinatsiyalar soni.">
+  <script type="text/plain" class="kod">
+from sklearn.datasets import load_wine
+from sklearn.model_selection import GridSearchCV
+from sklearn.tree import DecisionTreeClassifier
+
+X, y = load_wine(return_X_y=True)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"{'max_depth': 4, 'min_samples_leaf': 1}\n0.916\n15"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import load_wine
+from sklearn.model_selection import GridSearchCV
+from sklearn.tree import DecisionTreeClassifier
+
+X, y = load_wine(return_X_y=True)
+param_grid = {"max_depth": [2, 3, 4, 5, None], "min_samples_leaf": [1, 2, 4]}
+grid = GridSearchCV(DecisionTreeClassifier(random_state=0), param_grid, cv=5)
+grid.fit(X, y)
+print(grid.best_params_)
+print(round(grid.best_score_, 3))
+print(len(grid.cv_results_["params"]))
+  </script></div>
+
+  <div class="w-py" data-title="4. Pipeline ichida qidiruv va test" data-desc="load_breast_cancer ni train_test_split(test_size=0.25, stratify=y, random_state=42) bilan bo‘ling. Pipeline([(&quot;scaler&quot;, StandardScaler()), (&quot;svc&quot;, SVC())]) uchun svc__C ∈ [0.1, 1, 10, 100], svc__gamma ∈ [&quot;scale&quot;, 0.01, 0.001], cv=5. Chiqaring: best_params_, «CV: 0.xxx», «Test: 0.xxx».">
+  <script type="text/plain" class="kod">
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split, GridSearchCV
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+
+X, y = load_breast_cancer(return_X_y=True)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"{'svc__C': 10, 'svc__gamma': 0.001}\nCV: 0.977\nTest: 0.979"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split, GridSearchCV
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+
+X, y = load_breast_cancer(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)
+pipe = Pipeline([("scaler", StandardScaler()), ("svc", SVC())])
+grid = GridSearchCV(pipe, {"svc__C": [0.1, 1, 10, 100], "svc__gamma": ["scale", 0.01, 0.001]}, cv=5)
+grid.fit(X_tr, y_tr)
+print(grid.best_params_)
+print(f"CV: {grid.best_score_:.3f}")
+print(f"Test: {grid.score(X_te, y_te):.3f}")
+  </script></div>
+
+  <div class="w-py" data-title="5. cv_results_: top-3 reyting" data-desc="load_iris da Pipeline([(&quot;sc&quot;, StandardScaler()), (&quot;lr&quot;, LogisticRegression(max_iter=1000))]) uchun lr__C ∈ [0.01, 0.1, 1, 10, 100], cv=5. cv_results_ ni DataFrame qiling, rank_test_score bo‘yicha barqaror (kind=&quot;stable&quot;) saralab, 3 qator chiqaring: «RANK. C=QIYMAT: O‘RTACHA ± STD» (3 xona).">
+  <script type="text/plain" class="kod">
+import pandas as pd
+from sklearn.datasets import load_iris
+from sklearn.model_selection import GridSearchCV
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+
+X, y = load_iris(return_X_y=True)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"1. C=10: 0.973 ± 0.033\n1. C=100: 0.973 ± 0.033\n3. C=1: 0.960 ± 0.039","nom":"teng reytinglar bilan"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+import pandas as pd
+from sklearn.datasets import load_iris
+from sklearn.model_selection import GridSearchCV
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+
+X, y = load_iris(return_X_y=True)
+pipe = Pipeline([("sc", StandardScaler()), ("lr", LogisticRegression(max_iter=1000))])
+grid = GridSearchCV(pipe, {"lr__C": [0.01, 0.1, 1, 10, 100]}, cv=5)
+grid.fit(X, y)
+df = pd.DataFrame(grid.cv_results_)
+top = df.sort_values("rank_test_score", kind="stable").head(3)
+for _, r in top.iterrows():
+    print(f"{r['rank_test_score']}. C={r['param_lr__C']}: {r['mean_test_score']:.3f} ± {r['std_test_score']:.3f}")
+  </script></div>
+
+  <div class="w-py" data-title="6. Metrika tanlovni o‘zgartiradi" data-desc="load_breast_cancer da y = (y == 0).astype(int) qiling (1 — xavfli o‘sma). make_pipeline(StandardScaler(), LogisticRegression(max_iter=5000)) uchun logisticregression__C ∈ [0.001, 0.01, 0.1, 1, 10], logisticregression__class_weight ∈ [None, &quot;balanced&quot;], cv=5. scoring=&quot;accuracy&quot; va scoring=&quot;recall&quot; uchun alohida qidiring va har biriga «SCORING: best_params_ BALL» chiqaring (ball 3 xona)." data-tez>
+  <script type="text/plain" class="kod">
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import GridSearchCV
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+
+X, y = load_breast_cancer(return_X_y=True)
+y = (y == 0).astype(int)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"accuracy: {'logisticregression__C': 1, 'logisticregression__class_weight': None} 0.981\nrecall: {'logisticregression__C': 0.1, 'logisticregression__class_weight': 'balanced'} 0.967"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import GridSearchCV
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+
+X, y = load_breast_cancer(return_X_y=True)
+y = (y == 0).astype(int)
+pipe = make_pipeline(StandardScaler(), LogisticRegression(max_iter=5000))
+p = {"logisticregression__C": [0.001, 0.01, 0.1, 1, 10],
+     "logisticregression__class_weight": [None, "balanced"]}
+for sc in ["accuracy", "recall"]:
+    g = GridSearchCV(pipe, p, cv=5, scoring=sc).fit(X, y)
+    print(f"{sc}: {g.best_params_} {g.best_score_:.3f}")
+  </script></div>
+  <p>Xulosa: «eng yaxshi» model — <b>qaysi maqsad uchun</b> ekaniga bog‘liq. Tibbiy skriningda xavfli o‘smani o‘tkazib yubormaslik (recall) muhimroq: bu yerda <code>class_weight="balanced"</code> va kuchliroq regularizatsiya (<code>C=0.1</code>) g‘olib bo‘ldi.</p>
+
+  <div class="w-py" data-title="7. «Bir standart xato» qoidasi" data-desc="1-qatorda n, keyin n ta qator «nom o‘rtacha std» — soddadan murakkabga tartibda. Eng yuqori o‘rtachali nomzodni toping (teng bo‘lsa — birinchisi). Chegara = uning o‘rtachasi − uning std si. O‘rtachasi chegaradan kichik bo‘lmagan ENG SODDA (birinchi) nomzodni tanlang. Chiqaring: «Eng yuqori: NOM (0.xxx)», «Chegara: 0.xxx», «1-SE tanlov: NOM»." data-stdin="5\ndepth=1 0.880 0.030\ndepth=2 0.925 0.020\ndepth=3 0.941 0.018\ndepth=5 0.948 0.015\ndepth=10 0.944 0.022">
+  <script type="text/plain" class="kod">
+n = int(input())
+# har qatorni split() qiling: nom, float(o‘rtacha), float(std)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"5\ndepth=1 0.880 0.030\ndepth=2 0.925 0.020\ndepth=3 0.941 0.018\ndepth=5 0.948 0.015\ndepth=10 0.944 0.022","out":"Eng yuqori: depth=5 (0.948)\nChegara: 0.933\n1-SE tanlov: depth=3"},{"in":"4\nC=0.01 0.700 0.050\nC=0.1 0.910 0.040\nC=1 0.950 0.040\nC=10 0.952 0.010","out":"Eng yuqori: C=10 (0.952)\nChegara: 0.942\n1-SE tanlov: C=1","nom":"std kichik"},{"in":"3\nk=15 0.900 0.020\nk=7 0.920 0.020\nk=1 0.880 0.050","out":"Eng yuqori: k=7 (0.920)\nChegara: 0.900\n1-SE tanlov: k=15","nom":"aynan chegarada"},{"in":"2\nd=2 0.950 0.010\nd=8 0.950 0.030","out":"Eng yuqori: d=2 (0.950)\nChegara: 0.940\n1-SE tanlov: d=2","nom":"teng o‘rtachalar"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+nomzod = []
+for _ in range(n):
+    nom, o, s = input().split()
+    nomzod.append((nom, float(o), float(s)))
+eng = nomzod[0]
+for z in nomzod:
+    if z[1] > eng[1]:
+        eng = z
+chegara = round(eng[1] - eng[2], 6)
+for z in nomzod:
+    if round(z[1], 6) >= chegara:
+        tanlov = z[0]
+        break
+print(f"Eng yuqori: {eng[0]} ({eng[1]:.3f})")
+print(f"Chegara: {chegara:.3f}")
+print("1-SE tanlov:", tanlov)
+  </script></div>
+
+  <div class="w-py" data-title="8. RandomizedSearchCV: fitlarni sanash" data-tez data-desc="load_breast_cancer, make_pipeline(StandardScaler(), KNeighborsClassifier()); n_neighbors ∈ 1..30, weights ∈ [&quot;uniform&quot;, &quot;distance&quot;], p ∈ [1, 2]. RandomizedSearchCV(n_iter=10, cv=5, random_state=0) ni o‘qiting. Chiqaring: «Nomzodlar: 10», «Fit: 50», «Eng yaxshi: 0.xxx», «k = …» (tanlangan n_neighbors).">
+  <script type="text/plain" class="kod">
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import RandomizedSearchCV
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+
+X, y = load_breast_cancer(return_X_y=True)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"Nomzodlar: 10\nFit: 50\nEng yaxshi: 0.968\nk = 3"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import RandomizedSearchCV
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+
+X, y = load_breast_cancer(return_X_y=True)
+pipe = make_pipeline(StandardScaler(), KNeighborsClassifier())
+p = {"kneighborsclassifier__n_neighbors": list(range(1, 31)),
+     "kneighborsclassifier__weights": ["uniform", "distance"],
+     "kneighborsclassifier__p": [1, 2]}
+r = RandomizedSearchCV(pipe, p, n_iter=10, cv=5, random_state=0).fit(X, y)
+n = len(r.cv_results_["params"])
+print("Nomzodlar:", n)
+print("Fit:", n * 5)
+print(f"Eng yaxshi: {r.best_score_:.3f}")
+print("k =", r.best_params_["kneighborsclassifier__n_neighbors"])
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>StandardScaler().fit_transform(X)</code> — bo‘lishdan oldin</td><td>test/validatsiya statistikasi o‘qitishga sizadi, baho soxta yuqori</td><td>scaler — Pipeline ichida, GridSearchCV ga butun pipeline beriladi</td></tr>
+    <tr><td>panjarada <code>"C"</code> (pipeline uchun)</td><td><code>ValueError: Invalid parameter</code></td><td><code>"svc__C"</code>; nomlar — <code>pipe.get_params().keys()</code></td></tr>
+    <tr><td>GridSearchCV ni <code>X_test</code> da o‘qitish yoki parametrni test bo‘yicha tanlash</td><td>test «ishlatib bo‘lingan», hisobotdagi raqam optimistik</td><td>qidiruv — faqat <code>X_train</code>, test — bir marta oxirida</td></tr>
+    <tr><td><code>best_score_</code> ni test natijasi deb yozish</td><td>hisobotda noto‘g‘ri da’vo</td><td>«CV: …» va «Test: …» ni alohida yozing</td></tr>
+    <tr><td>Chiziqli shkalada panjara: <code>C=[1, 2, 3, 4, 5]</code></td><td>muhim oraliq (0.01 yoki 100) umuman sinalmaydi</td><td>log shkala: <code>[0.01, 0.1, 1, 10, 100]</code>, keyin mayin qidiruv</td></tr>
+    <tr><td>Juda katta panjara (5 parametr × 10 qiymat)</td><td>100 000 kombinatsiya — soatlab kutish</td><td>RandomizedSearchCV, avval muhim 2–3 parametr</td></tr>
+    <tr><td>G‘olib panjara chetida (masalan, eng katta C)</td><td>haqiqiy optimum panjaradan tashqarida bo‘lishi mumkin</td><td>panjarani o‘sha tomonga kengaytirib, qayta qidiring</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: «98% aniqlik» hisoboti" data-desc="Talaba kodida 4 ta xato bor: ma’lumot sizishi (scaler bo‘lishdan oldin), pipeline uchun noto‘g‘ri kalit, qidiruv test to‘plamida, va natija train’da o‘lchangan. Tuzating: split (test_size=0.25, stratify=y, random_state=0) → pipeline ichida scaler → train’da qidiruv → testda bir marta baholash. Chiqish: best_params_ va «Test: 0.xxx».">
+  <script type="text/plain" class="kod">
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split, GridSearchCV
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+
+X, y = load_breast_cancer(return_X_y=True)
+X = StandardScaler().fit_transform(X)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=0)
+pipe = Pipeline([("scaler", StandardScaler()), ("svc", SVC())])
+grid = GridSearchCV(pipe, {"C": [0.1, 1, 10], "kernel": ["linear", "rbf"]}, cv=5)
+grid.fit(X_te, y_te)
+print(grid.best_params_)
+print(f"Test: {grid.score(X_tr, y_tr):.3f}")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"{'svc__C': 0.1, 'svc__kernel': 'linear'}\nTest: 0.958"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split, GridSearchCV
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+
+X, y = load_breast_cancer(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=0)
+pipe = Pipeline([("scaler", StandardScaler()), ("svc", SVC())])
+grid = GridSearchCV(pipe, {"svc__C": [0.1, 1, 10], "svc__kernel": ["linear", "rbf"]}, cv=5)
+grid.fit(X_tr, y_tr)
+print(grid.best_params_)
+print(f"Test: {grid.score(X_te, y_te):.3f}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: modellar turniri — bitta GridSearchCV ichida</h3>
+    <p>Pipeline’ning <b>qadamining o‘zini</b> ham giperparametr qilish mumkin: <code>{"model": [SVC()], "model__C": [...]}</code>. Shu usul bilan uchta modelni (logistik regressiya, SVM, k-NN) bitta qidiruvda «turnirga» chiqaring. <span class="xp">+60 XP</span></p>
+    <p><b>Shart:</b> <code>load_breast_cancer</code>, <code>train_test_split(test_size=0.2, stratify=y, random_state=7)</code>. <code>Pipeline([("scaler", StandardScaler()), ("model", LogisticRegression())])</code>. Panjara — 3 ta lug‘atdan iborat ro‘yxat:</p>
+    <ul>
+      <li><code>LogisticRegression(max_iter=5000)</code>: <code>model__C ∈ [0.01, 0.1, 1, 10]</code></li>
+      <li><code>SVC()</code>: <code>model__C ∈ [0.1, 1, 10]</code>, <code>model__gamma ∈ ["scale", 0.01]</code></li>
+      <li><code>KNeighborsClassifier()</code>: <code>model__n_neighbors ∈ [3, 5, 9, 15]</code></li>
+    </ul>
+    <p>cv=5. Chiqaring (6 qator): «Nomzodlar: N», «Model: KLASS_NOMI», «Parametrlar: {…}» (model kalitisiz qolganlari), «CV: 0.xxx», «Test: 0.xxx», «Bazaviy test: 0.xxx» (default <code>LogisticRegression(max_iter=5000)</code> + scaler, xuddi shu split).</p>
+    <div class="w-py" data-title="Modellar turniri" data-tez data-rows="16">
+    <script type="text/plain" class="kod">
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split, GridSearchCV
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.svm import SVC
+from sklearn.neighbors import KNeighborsClassifier
+
+X, y = load_breast_cancer(return_X_y=True)
+    </script>
+    <script type="application/json" class="testlar">[{"in":"","out":"Nomzodlar: 14\nModel: LogisticRegression\nParametrlar: {'model__C': 0.1}\nCV: 0.978\nTest: 0.974\nBazaviy test: 0.965"}]</script>
+    <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split, GridSearchCV
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.svm import SVC
+from sklearn.neighbors import KNeighborsClassifier
+
+X, y = load_breast_cancer(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.2, stratify=y, random_state=7)
+pipe = Pipeline([("scaler", StandardScaler()), ("model", LogisticRegression())])
+param_grid = [
+    {"model": [LogisticRegression(max_iter=5000)], "model__C": [0.01, 0.1, 1, 10]},
+    {"model": [SVC()], "model__C": [0.1, 1, 10], "model__gamma": ["scale", 0.01]},
+    {"model": [KNeighborsClassifier()], "model__n_neighbors": [3, 5, 9, 15]},
+]
+grid = GridSearchCV(pipe, param_grid, cv=5)
+grid.fit(X_tr, y_tr)
+best = grid.best_params_
+print("Nomzodlar:", len(grid.cv_results_["params"]))
+print("Model:", type(best["model"]).__name__)
+print("Parametrlar:", {k: v for k, v in best.items() if k != "model"})
+print(f"CV: {grid.best_score_:.3f}")
+print(f"Test: {grid.score(X_te, y_te):.3f}")
+base = Pipeline([("scaler", StandardScaler()), ("model", LogisticRegression(max_iter=5000))]).fit(X_tr, y_tr)
+print(f"Bazaviy test: {base.score(X_te, y_te):.3f}")
+    </script></div>
+    <p><b>O‘ylab ko‘ring:</b> g‘olib — eng sodda model (logistik regressiya, <code>C=0.1</code>). Murakkab model har doim ham yutmaydi; 30 belgili, deyarli chiziqli ajraladigan ma’lumotda kuchli regularizatsiyali chiziqli model eng barqaror bo‘ldi.</p>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4>
+    <p><b>Qidiruv</b> — train ichida CV bilan. <b>Panjara</b> — log shkalada, avval keng, keyin mayin. <b>Pipeline</b> — scaler va boshqa preprocessing qadamlari ichkarida, kalitlar <code>qadam__param</code>. <b>Hisobot</b> — CV va testni alohida. <b>Byudjet</b> tor bo‘lsa — RandomizedSearchCV.</p></div>
+  <div class="hayot"><b>Hayotda:</b> Uzum Market yoki Payme kabi kompaniyalarda tavsiya va firibgarlikni aniqlash modellari har oy yangi ma’lumotda qayta o‘qitiladi. Giperparametr qidiruvi qo‘lda emas, avtomatik «konveyer»da (MLOps) tunda ishga tushadi: GridSearchCV yoki Bayes optimizatsiyasi eng yaxshi sozlamani topadi va natija oldingi model bilan solishtirilgach, ishga tushiriladi.</div>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Pipeline qadami <code>(\"knn\", KNeighborsClassifier())</code> deb nomlangan. Panjarada qo‘shnilar soni qanday yoziladi?","o":["<code>\"knn__n_neighbors\"</code>","<code>\"n_neighbors\"</code>","<code>\"knn.n_neighbors\"</code>","<code>\"KNeighborsClassifier__n_neighbors\"</code>"],"a":0,"e":"Qadam nomi + ikki pastki chiziq + parametr nomi."},
+   {"q":"<code>{\"C\": [0.1, 1, 10, 100], \"gamma\": [0.01, 0.1]}</code>, <code>cv=10</code>. CV o‘qitishlari soni?","o":["80","8","18","40"],"a":0,"e":"4 × 2 = 8 kombinatsiya × 10 fold = 80 (refit bilan 81)."},
+   {"q":"GridSearchCV natijasida g‘olib <code>C=100</code> — panjaradagi eng katta qiymat. Nima qilish kerak?","o":["Panjarani 1000, 10000 tomonga kengaytirib, qayta qidirish","Hech narsa, natija tayyor","C ni 1 ga qaytarish","Test to‘plamida C ni tanlash"],"a":0,"e":"Optimum chegarada bo‘lsa, haqiqiy eng yaxshi qiymat panjaradan tashqarida bo‘lishi mumkin."},
+   {"q":"Qaysi holatda RandomizedSearchCV ayniqsa foydali?","o":["Giperparametrlar ko‘p va ularning faqat ba’zilari muhim bo‘lsa","Faqat bitta giperparametr va 3 ta qiymat bo‘lsa","Test to‘plami bo‘lmasa","Model o‘qitilmasa"],"a":0,"e":"Kam sonli tasodifiy urinish har bir muhim o‘q bo‘ylab ko‘p xil qiymatni sinaydi."},
+   {"q":"Nega <code>StandardScaler</code> GridSearchCV’ga beriladigan pipeline ichida bo‘lishi kerak?","o":["Har bir fold’da scaler faqat o‘sha fold’ning o‘qitish qismida fit qilinishi uchun (sizishning oldini olish)","Chunki aks holda SVC ishlamaydi","Tezlik uchun","Chunki scaler giperparametr"],"a":0,"e":"Pipeline tashqarida masshtablash validatsiya fold’i statistikasini o‘qitishga «sizdiradi»."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Parametr va giperparametrning farqi nimada? Har biriga misol keltiring.</summary><p>Parametr — model ma’lumotdan <code>fit()</code> paytida o‘rganadigan qiymat (<code>coef_</code>, daraxt chegaralari). Giperparametr — o‘qitishdan oldin inson tanlaydigan sozlama (<code>C</code>, <code>max_depth</code>, <code>n_neighbors</code>).</p></details>
+    <details class="qa"><summary>GridSearchCV qanday ishlaydi? Bosqichlarini ayting.</summary><p>Panjaradagi har bir kombinatsiya uchun k-fold CV o‘tkazadi, o‘rtacha ballni hisoblaydi, eng yuqorisini tanlaydi (<code>best_params_</code>) va <code>refit=True</code> bo‘lsa, uni butun train’da qayta o‘qitadi.</p></details>
+    <details class="qa"><summary>Fit soni qanday hisoblanadi?</summary><p>Kombinatsiyalar = har bir ro‘yxat uzunliklari ko‘paytmasi; fit = kombinatsiyalar × fold soni (+1 refit). Ro‘yxatli panjarada (lug‘atlar ro‘yxati) — har bir lug‘at uchun alohida hisoblab qo‘shiladi.</p></details>
+    <details class="qa"><summary><code>best_score_</code> va <code>grid.score(X_test, y_test)</code> farqi?</summary><p>Birinchisi — train ichidagi CV validatsiya fold’larining o‘rtachasi; ikkinchisi — refit qilingan g‘olib modelning hech qachon ko‘rilmagan test to‘plamidagi natijasi.</p></details>
+    <details class="qa"><summary>Pipeline’da giperparametr nomi qanday yoziladi va nega?</summary><p><code>qadam_nomi__parametr</code> (ikki pastki chiziq). Pipeline bir nechta obyektdan iborat, shuning uchun qaysi qadamning parametri ekanini ko‘rsatish kerak.</p></details>
+    <details class="qa"><summary>Log shkalada panjara tuzish nima uchun kerak?</summary><p><code>C</code>, <code>gamma</code>, <code>alpha</code> kabi parametrlarning ta’siri ko‘paytuvchi xarakterga ega: 0.01 dan 0.1 ga o‘tish 10 dan 10.09 ga o‘tishdan ancha muhim. Log shkala keng oraliqni kam nuqta bilan qamraydi.</p></details>
+    <details class="qa"><summary>RandomizedSearchCV qachon GridSearchCV dan afzal?</summary><p>Giperparametrlar ko‘p, panjara katta yoki uzluksiz oraliqlar bo‘lganda: <code>n_iter</code> bilan byudjetni o‘zingiz belgilaysiz va odatda grid’ga yaqin natijani ancha tez topasiz.</p></details>
+    <details class="qa"><summary><code>scoring</code> parametri natijaga qanday ta’sir qiladi?</summary><p>U «eng yaxshi»ning ta’rifini belgilaydi. Masalan, tibbiy skriningda <code>scoring="recall"</code> boshqa giperparametrlarni (class_weight="balanced") tanlashga olib keldi.</p></details>
+    <details class="qa"><summary>«Bir standart xato» qoidasi nima?</summary><p>Eng yaxshi natijadan bir std ichidagi nomzodlar orasidan <b>eng soddasini</b> tanlash. Natija statistik jihatdan deyarli bir xil, lekin sodda model barqarorroq va tezroq.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Cross-validation va hyperparameter optimization»</b> (4 soat).</p>
+  <p>Variantingiz bo‘yicha: (1) bazaviy model va uning 5-fold CV natijasi; (2) GridSearchCV (kamida 2 ta giperparametr, kamida 12 kombinatsiya) va RandomizedSearchCV (<code>n_iter</code> — grid kombinatsiyalarining taxminan 1/3 qismi); (3) <code>cv_results_</code> dan heatmap yoki top-5 jadval; (4) test natijasi va xulosa. Barcha joyda <code>random_state=42</code>.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["load_breast_cancer, SVC (rbf): C va gamma; scoring=\"recall\" (xavfli sinf uchun y==0 ni 1 qiling).",
+   "load_wine, KNeighborsClassifier: n_neighbors (1–31), weights, p; Pipeline + StandardScaler.",
+   "load_iris, DecisionTreeClassifier: max_depth, min_samples_leaf, criterion; daraxt chuqurligi va CV grafigi.",
+   "load_digits (8×8 raqamlar), SVC: C va gamma; data-tez bilan, panjara 4×4 dan oshmasin.",
+   "load_breast_cancer, LogisticRegression: C, penalty (l1/l2, solver=\"liblinear\"); nolga tenglashgan koeffitsiyentlar soni.",
+   "load_wine, RandomForestClassifier: n_estimators (50, 100, 200), max_depth, max_features; RandomizedSearchCV bilan.",
+   "load_diabetes (regressiya), Ridge: alpha (log shkala 0.001–1000); scoring=\"r2\" va \"neg_mean_absolute_error\".",
+   "load_diabetes, KNeighborsRegressor: n_neighbors, weights; Pipeline + StandardScaler; MAE.",
+   "make_classification(n_samples=600, n_features=20, n_informative=5, random_state=42), SVC: kernel ro‘yxatli panjara (linear | rbf+gamma).",
+   "make_moons(n_samples=400, noise=0.3, random_state=42), SVC: C va gamma; heatmap va «yaxshi zona» diagonali.",
+   "load_breast_cancer, DecisionTreeClassifier: max_depth va ccp_alpha; «bir standart xato» qoidasi bilan sodda daraxtni tanlang.",
+   "load_iris, modellar turniri: LogisticRegression, SVC, KNN bitta GridSearchCV’da (model qadamini almashtirish)."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Bazaviy model va to‘g‘ri train/test bo‘lish (stratify, random_state)</td><td>1</td></tr>
+    <tr><td>Pipeline ichida preprocessing, to‘g‘ri <code>qadam__param</code> kalitlari, sizish yo‘q</td><td>1</td></tr>
+    <tr><td>GridSearchCV va RandomizedSearchCV natijalari, fit soni hisob-kitobi</td><td>1</td></tr>
+    <tr><td>cv_results_ tahlili: heatmap/jadval, underfit va overfit zonalari</td><td>1</td></tr>
+    <tr><td>Test natijasi, bazaviy bilan solishtirma va asosli xulosa</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Giperparametr</b>O‘qitishdan oldin tanlanadi; model murakkabligini boshqaradi (C, gamma, max_depth, k).</div>
+    <div><b>Panjara</b>Kombinatsiyalar = ro‘yxatlar uzunliklari ko‘paytmasi; fit = × fold + 1 refit.</div>
+    <div><b>GridSearchCV</b>Har bir kombinatsiyani CV bilan baholaydi, g‘olibni butun train’da qayta o‘qitadi.</div>
+    <div><b>Pipeline</b>Preprocessing ichkarida — sizish yo‘q; kalitlar <code>qadam__param</code>.</div>
+    <div><b>cv_results_</b>O‘rtacha, std va rank; train va CV farqi — overfitting ko‘rsatkichi.</div>
+    <div><b>scoring</b>«Eng yaxshi» — maqsadga bog‘liq: accuracy, recall, f1 turli g‘olib berishi mumkin.</div>
+    <div><b>Random search</b>Katta panjarada kam fit bilan yaqin natija; n_iter — sizning byudjetingiz.</div>
+    <div><b>Test — bir marta</b>Qidiruv train’da, test oxirida; hisobotda CV va testni alohida yozing.</div>
+  </div>
+</section>

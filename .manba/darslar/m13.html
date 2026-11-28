@@ -1,0 +1,613 @@
+<!--meta
+{
+  "lead": "Bitta shifokor xato qilishi mumkin, lekin uchta mustaqil shifokorning konsiliumi kamdan-kam adashadi. Mashinali o‘qitishda ham shunday: bir nechta «o‘rtacha» modelni to‘g‘ri birlashtirsangiz, ularning har biridan kuchliroq model hosil bo‘ladi. Bu darsda ansambl usullarining ikki katta oilasini — parallel ishlaydigan <b>bagging</b> (Random Forest) va ketma-ket xatolarni tuzatadigan <b>boosting</b> (AdaBoost, Gradient Boosting) ni formulalar, qo‘lda hisoblashlar va interaktiv vizualizator yordamida o‘rganasiz.",
+  "goals": [
+    "ansambl usullari nima uchun ishlashini «olomon donoligi» va bias-variance nuqtai nazaridan tushuntira olasiz",
+    "hard va soft voting farqini bilib, VotingClassifier quroli bilan ishlata olasiz",
+    "bootstrap tanlanma, bagging va OOB baholashning mohiyatini tushuntira olasiz",
+    "Random Forest’ning bagging’dan farqini va asosiy giperparametrlarini ayta olasiz",
+    "AdaBoost’da xato ε, model og‘irligi α va obyekt og‘irliklarini qo‘lda hisoblay olasiz",
+    "Gradient Boosting’ning qoldiqlarga (residual) o‘qitilishini va learning_rate rolini tushuntira olasiz",
+    "bagging, boosting va stacking’ni taqqoslab, masalaga mos usulni tanlay olasiz"
+  ],
+  "z": "Birlikda — kuch",
+  "pyto": "Ansamblning sirli formulasi: <b>xilma-xil</b> va <b>o‘rtachadan yaxshiroq</b> modellar. Agar barcha modellar bir xil xato qilsa, ularni birlashtirishdan foyda yo‘q; agar har biri tanga tashlashdan ham yomon bo‘lsa — ovoz berish vaziyatni yanada yomonlashtiradi."
+}
+-->
+<div class="hook"><b class="q">Nima uchun «Kim millioner bo‘lishni xohlaydi?» o‘yinida zal yordami ko‘pincha to‘g‘ri chiqadi?</b><p>Zaldagi har bir tomoshabin alohida olganda unchalik bilimdon emas. Lekin har kimning xatosi o‘ziga xos: kimdir bir tomonga, kimdir boshqa tomonga adashadi va bu xatolar ovoz berishda bir-birini «yeyib» yuboradi, to‘g‘ri javob esa ko‘pchilikda qoladi. Bu hodisa «olomon donoligi» (wisdom of crowds) deyiladi. Mashinali o‘qitishdagi <b>ansambl usullari</b> aynan shu g‘oyaga quriladi — va Kaggle musobaqalarida jadval ko‘rinishidagi ma’lumotlarda eng ko‘p g‘olib chiqadigan usullar ham aynan ansambllar (Random Forest, Gradient Boosting) hisoblanadi.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Ansambl (ensemble)","d":"Bir nechta bazaviy modelning bashoratlarini birlashtirib, yakuniy bashorat beradigan model."},
+   {"t":"Bazaviy model (base learner)","d":"Ansambl tarkibidagi alohida model. Ko‘pincha qaror daraxti (decision tree). Juda sodda bo‘lsa — «kuchsiz o‘quvchi» (weak learner)."},
+   {"t":"Ovoz berish (voting)","d":"Hard voting — sinflar bo‘yicha ko‘pchilik ovoz; soft voting — sinf ehtimolliklarining o‘rtachasi."},
+   {"t":"Bootstrap tanlanma","d":"n ta obyektdan qaytarib (takrorlanishi mumkin) n ta tasodifiy tanlash. Har bir tanlanmada obyektlarning taxminan 63.2% i bor."},
+   {"t":"Bagging (bootstrap aggregating)","d":"Har bir model alohida bootstrap tanlanmada parallel o‘qitiladi, natijalar o‘rtachalanadi yoki ovozga qo‘yiladi. Asosan dispersiyani (variance) kamaytiradi."},
+   {"t":"OOB (out-of-bag) baho","d":"Har bir model uchun bootstrap’ga tushmagan (~36.8%) obyektlarda tekshiruv — alohida test to‘plamisiz sifatni baholash."},
+   {"t":"Random Forest","d":"Daraxtlar bagging’i + har bir tugunda belgilarning tasodifiy qismini (max_features) ko‘rib chiqish. Daraxtlar xilma-xilroq bo‘ladi."},
+   {"t":"Boosting","d":"Modellar ketma-ket o‘qitiladi: har yangisi oldingilarning xatolarini tuzatishga harakat qiladi. Asosan siljishni (bias) kamaytiradi."},
+   {"t":"AdaBoost","d":"Adaptive Boosting: xato tasniflangan obyektlar og‘irligi oshiriladi, har bir model aniqligiga qarab α og‘irlik bilan ovoz beradi."},
+   {"t":"Gradient Boosting","d":"Har bir yangi daraxt joriy ansamblning qoldiqlariga (aniqrog‘i, yo‘qotish funksiyasi gradientiga) o‘qitiladi va learning_rate ga ko‘paytirib qo‘shiladi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Bagging va boosting" data-sub="13.1-mavzu">
+  <h2>Bagging, boosting, Random Forest, AdaBoost va Gradient Boosting</h2>
+  <p class="lead-p">8-ma’ruzada qaror daraxti va Random Forest bilan tanishgan edingiz. Bugun shu g‘oyani umumlashtiramiz: modellarni qanday birlashtirish mumkin, nima uchun bu ishlaydi va qaysi usul qachon yaxshiroq.</p>
+
+  <h3>1. Olomon donoligi: nima uchun ansambl ishlaydi?</h3>
+  <p>Tasavvur qiling: n ta klassifikator bor, har biri <b>mustaqil</b> ravishda p ehtimollik bilan to‘g‘ri javob beradi. Ko‘pchilik ovozi to‘g‘ri bo‘lishi uchun n/2 dan ko‘prog‘i to‘g‘ri bo‘lishi kerak. Bu ehtimollik binomial taqsimot bilan hisoblanadi:</p>
+  <div class="callout def"><span class="ct">Formula</span><p>P(ansambl to‘g‘ri) = Σ<sub>k &gt; n/2</sub> C(n, k) · p<sup>k</sup> · (1 − p)<sup>n − k</sup>. Masalan, p = 0.7 va n = 3: 3·0.7²·0.3 + 0.7³ = 0.441 + 0.343 = <b>0.784</b> — bitta modeldan (0.7) yaxshiroq.</p></div>
+  <p>Pastdagi kalkulyatorda n va p ni o‘zgartiring. Diqqat: formula modellar <b>mustaqil</b> xato qiladi degan farazga tayanadi. Haqiqatda modellar bir xil ma’lumotda o‘qitilgani uchun xatolari o‘xshash bo‘ladi — shuning uchun ansambl usullarining butun san’ati <b>xilma-xillikni</b> sun’iy oshirishda (turli tanlanmalar, turli belgilar, turli algoritmlar).</p>
+  <div class="card" id="m13-od">
+    <style>
+      #m13-od .m13-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0}
+      #m13-od input[type=range]{flex:1;min-width:150px;accent-color:var(--accent)}
+      #m13-od .m13-v{font:700 1.15rem var(--f-mono);color:var(--accent);min-width:3.4em}
+      #m13-od canvas{width:100%;max-width:640px;height:auto;display:block;border-radius:12px;background:var(--code-bg);margin-top:8px}
+      #m13-od .m13-st{margin-top:8px;padding:9px 12px;border-radius:10px;background:var(--surface-2);font-family:var(--f-mono);font-size:.88rem;white-space:pre-wrap}
+    </style>
+    <h4 style="margin-top:0">:ik-odamlar: Olomon donoligi kalkulyatori</h4>
+    <div class="m13-row"><span>modellar soni n:</span><input class="m13-n" type="range" min="1" max="51" step="2" value="11" aria-label="Modellar soni"><span class="m13-v m13-nv">11</span></div>
+    <div class="m13-row"><span>bitta model aniqligi p:</span><input class="m13-p" type="range" min="30" max="95" value="65" aria-label="Bitta model aniqligi"><span class="m13-v m13-pv">0.65</span></div>
+    <canvas width="640" height="220" aria-label="To‘g‘ri ovozlar soni taqsimoti"></canvas>
+    <div class="m13-st" aria-live="polite"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m13-od'); if(!w) return;
+    function C(n,k){ var r=1; for(var i=1;i<=k;i++) r=r*(n-k+i)/i; return r; }
+    function draw(){
+      var n=+w.querySelector('.m13-n').value, p=+w.querySelector('.m13-p').value/100;
+      w.querySelector('.m13-nv').textContent=n; w.querySelector('.m13-pv').textContent=p.toFixed(2);
+      var P=[], s=0, mx=0; for(var k=0;k<=n;k++){ var v=C(n,k)*Math.pow(p,k)*Math.pow(1-p,n-k); P.push(v); if(k>n/2) s+=v; mx=Math.max(mx,v); }
+      var cv=w.querySelector('canvas'), cx=cv.getContext('2d'), W=640, H=220; cx.clearRect(0,0,W,H);
+      var bw=(W-40)/(n+1); cx.font='10px JetBrains Mono, monospace';
+      P.forEach(function(v,k){ var h=v/mx*(H-50); cx.fillStyle=k>n/2?'#34D399':'#FB7185'; cx.fillRect(20+k*bw+1,H-26-h,Math.max(1,bw-2),h);
+        if(n<=25||k%5===0){ cx.fillStyle='#8580B0'; cx.fillText(k,20+k*bw+bw/2-4,H-12); } });
+      cx.strokeStyle='#FBBF24'; cx.setLineDash([5,4]); var xm=20+(Math.floor(n/2)+1)*bw; cx.beginPath(); cx.moveTo(xm,10); cx.lineTo(xm,H-26); cx.stroke(); cx.setLineDash([]);
+      cx.fillStyle='#F1EEFF'; cx.fillText('to‘g‘ri ovozlar soni → (yashil — ko‘pchilik to‘g‘ri)',24,14);
+      var t='Bitta model: '+(100*p).toFixed(0)+'%   →   '+n+' ta mustaqil model ko‘pchilik ovozi: '+(100*s).toFixed(1)+'%';
+      if(p<0.5&&n>1) t+='\nDiqqat: p < 0.5 bo‘lsa, ansambl bitta modeldan ham YOMONROQ — kuchsiz modellar «o‘rtachadan yaxshi» bo‘lishi shart.';
+      else if(p===0.5) t+='\np = 0.5 — tanga tashlash: ovoz berish hech narsa bermaydi.';
+      else t+='\nn oshgan sari ansambl aniqligi 100% ga intiladi (Kondorse teoremasi) — lekin faqat mustaqil xatolarda.';
+      w.querySelector('.m13-st').textContent=t; }
+    w.querySelector('.m13-n').addEventListener('input',draw); w.querySelector('.m13-p').addEventListener('input',draw); draw();
+  })();
+  </script>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>Bu g‘oyaning matematik asosi XVIII asrda fransuz olimi Kondorse tomonidan hakamlar hay’ati qarorlari uchun isbotlangan («Kondorse hakamlar teoremasi»). Mashinali o‘qitishda esa u 1990-yillarda bagging (Leo Breiman, 1996) va AdaBoost (Freund va Schapire) bilan amaliy usullarga aylandi.</p></div>
+
+  <h3>2. Ansambl bias va variance’ga qanday ta’sir qiladi?</h3>
+  <p>10-ma’ruzadan eslang: model xatosi ≈ siljish² (bias) + dispersiya (variance) + shovqin. Ikki katta ansambl oilasi bu ikki komponentaga turlicha ta’sir qiladi:</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent-2)">Bagging (parallel)</h4><p>Bazaviy model: <b>chuqur, «asabiy»</b> daraxt — kichik siljish, katta dispersiya. Ko‘p shunday daraxtni o‘rtachalash dispersiyani kamaytiradi, siljish deyarli o‘zgarmaydi. Mustaqil n ta model o‘rtachasining dispersiyasi σ²/n gacha tushadi; korrelyatsiya ρ bo‘lsa — ρσ² + (1 − ρ)σ²/n.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Boosting (ketma-ket)</h4><p>Bazaviy model: <b>sayoz</b> daraxt (ko‘pincha 1–3 chuqurlik) — katta siljish, kichik dispersiya. Har yangi model qolgan xatoni tuzatadi va siljish bosqichma-bosqich kamayadi. Juda ko‘p bosqichda esa overfitting xavfi paydo bo‘ladi.</p></div>
+  </div>
+
+  <h3>3. Ovoz berish: hard va soft voting</h3>
+  <p>Eng sodda ansambl — <b>turli algoritmlarni</b> (masalan, logistik regressiya, k-NN va qaror daraxti) bitta ma’lumotda o‘qitib, natijalarini birlashtirish.</p>
+  <div class="table-wrap"><div class="cap">13.1-jadval. Hard va soft voting misoli (bitta mijoz, «kredit qaytaradimi?»)</div>
+  <table><thead><tr><th>Model</th><th>P(«ha»)</th><th>Sinf (0.5 chegara)</th></tr></thead><tbody>
+    <tr><td>Logistik regressiya</td><td>0.45</td><td>yo‘q</td></tr>
+    <tr><td>k-NN</td><td>0.48</td><td>yo‘q</td></tr>
+    <tr><td>Qaror daraxti</td><td>0.95</td><td>ha</td></tr>
+    <tr><td><b>Hard voting</b></td><td>—</td><td><b>yo‘q</b> (2 ovoz 1 ga qarshi)</td></tr>
+    <tr><td><b>Soft voting</b></td><td>(0.45+0.48+0.95)/3 = <b>0.627</b></td><td><b>ha</b></td></tr>
+  </tbody></table></div>
+  <p>Soft voting modellarning <b>ishonchini</b> hisobga oladi: ikki model «ikkilanib yo‘q» desa-yu, uchinchisi «qat’iy ha» desa, natija «ha» bo‘lishi mumkin. U odatda yaxshiroq ishlaydi, lekin modellar ehtimolliklarni to‘g‘ri baholashi (kalibrlangan bo‘lishi) kerak.</p>
+  <div class="w-py" data-tez data-title="VotingClassifier: uch model birga" data-desc="load_breast_cancer (569 bemor, 30 belgi) — o‘sma xavfli yoki xavfsiz. Har bir model va ikkala ovoz berish usulining 5-fold aniqligini solishtiring." data-rows="16">
+  <script type="text/plain" class="kod">
+import warnings
+warnings.filterwarnings("ignore")
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import cross_val_score
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import VotingClassifier
+
+X, y = load_breast_cancer(return_X_y=True)
+lr = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))
+knn = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=7))
+dt = DecisionTreeClassifier(max_depth=4, random_state=0)
+modellar = {
+    "Logistik regressiya": lr,
+    "k-NN": knn,
+    "Qaror daraxti": dt,
+    "Hard voting": VotingClassifier([("lr", lr), ("knn", knn), ("dt", dt)], voting="hard"),
+    "Soft voting": VotingClassifier([("lr", lr), ("knn", knn), ("dt", dt)], voting="soft"),
+}
+for nom, m in modellar.items():
+    s = cross_val_score(m, X, y, cv=5)
+    print(f"{nom:20s} {s.mean():.3f} ± {s.std():.3f}")
+  </script></div>
+  <div class="callout warn"><span class="ct">Natijaga diqqat</span><p>Bu ma’lumotda soft voting hard voting’dan biroz past chiqadi. Sababi — qaror daraxti barglari deyarli «toza», shuning uchun u 0 yoki 1 ga juda yaqin, haddan tashqari ishonchli ehtimolliklar beradi va o‘rtachani o‘ziga tortadi. Xulosa: soft voting kalibrlangan ehtimolliklar bilan yaxshi ishlaydi; har doim cross-validation bilan tekshiring, «odatda yaxshi» degan qoidaga ko‘r-ko‘rona ishonmang.</p></div>
+
+  <h3>4. Bagging: bootstrap + agregatsiya</h3>
+  <p><b>Bagging</b> (Bootstrap AGGregatING) bitta algoritmdan xilma-xil modellar olish usuli: har bir model asl ma’lumotning <b>bootstrap nusxasida</b> o‘qitiladi. Bootstrap — n ta obyektdan <b>qaytarib</b> n marta tasodifiy tanlash: ba’zi obyektlar 2–3 marta tushadi, ba’zilari umuman tushmaydi.</p>
+  <ol class="steps">
+    <li><div class="st-title">Bootstrap</div><p>B ta tanlanma yaratiladi (masalan, B = 100). Bitta obyektning tanlanmaga <b>tushmaslik</b> ehtimoli (1 − 1/n)<sup>n</sup> ≈ e<sup>−1</sup> ≈ 0.368. Demak, har tanlanmada noyob obyektlarning ≈ 63.2% i bor.</p></li>
+    <li><div class="st-title">Parallel o‘qitish</div><p>Har bir tanlanmada alohida model (odatda chuqur daraxt) o‘qitiladi. Modellar bir-biriga bog‘liq emas — ularni bir vaqtda, turli protsessor yadrolarida o‘qitish mumkin (<code>n_jobs=-1</code>).</p></li>
+    <li><div class="st-title">Agregatsiya</div><p>Regressiyada — bashoratlar o‘rtachasi, klassifikatsiyada — ko‘pchilik ovoz (yoki ehtimolliklar o‘rtachasi).</p></li>
+    <li><div class="st-title">OOB baho</div><p>Har obyekt taxminan 37% modellar uchun «ko‘rilmagan». Faqat shu modellar ovozi bilan bashorat qilib, test to‘plamisiz sifatni baholash mumkin: <code>oob_score=True</code>.</p></li>
+  </ol>
+  <div class="w-py" data-title="Bootstrap: 63.2% qayerdan chiqadi?" data-desc="Tasodifiy sonlar generatori numpy.random.default_rng(0) — natija har safar bir xil.">
+  <script type="text/plain" class="kod">
+import numpy as np
+rng = np.random.default_rng(0)
+n = 1000
+ulush = []
+for _ in range(200):
+    idx = rng.integers(0, n, size=n)          # qaytarib tanlash
+    ulush.append(len(np.unique(idx)) / n)
+print("O‘rtacha noyob ulush:", round(np.mean(ulush), 4))
+print("Nazariy qiymat 1 - (1 - 1/n)^n:", round(1 - (1 - 1 / n) ** n, 4))
+print("Chegarada 1 - 1/e:", round(1 - np.exp(-1), 4))
+  </script></div>
+
+  <h3>5. Random Forest: bagging + belgilar tasodifiyligi</h3>
+  <p>Oddiy bagging’da muammo bor: agar bitta belgi juda kuchli bo‘lsa (masalan, kredit skoringida «oylik daromad»), barcha daraxtlar birinchi bo‘linishni aynan shu belgi bo‘yicha qiladi va daraxtlar bir-biriga o‘xshab qoladi (korrelyatsiya ρ katta). Leo Breiman 2001-yilda taklif qilgan <b>Random Forest</b> har bir tugunda bo‘linish uchun faqat <b>tasodifiy belgilar qismini</b> ko‘rib chiqadi — daraxtlar xilma-xil bo‘ladi, o‘rtachalash samarasi oshadi.</p>
+  <div class="table-wrap"><div class="cap">13.2-jadval. RandomForestClassifier asosiy giperparametrlari</div>
+  <table><thead><tr><th>Parametr</th><th>Ma’nosi</th><th>Sukut / tavsiya</th></tr></thead><tbody>
+    <tr><td><code>n_estimators</code></td><td>Daraxtlar soni</td><td>100; ko‘paytirish overfitting bermaydi, faqat sekinlashtiradi</td></tr>
+    <tr><td><code>max_features</code></td><td>Har tugunda ko‘riladigan belgilar soni</td><td>Klassifikatsiyada <code>"sqrt"</code> (√d)</td></tr>
+    <tr><td><code>max_depth</code>, <code>min_samples_leaf</code></td><td>Daraxt murakkabligi</td><td>Sukut — cheksiz chuqur; shovqinli ma’lumotda cheklang</td></tr>
+    <tr><td><code>bootstrap</code>, <code>oob_score</code></td><td>Bootstrap ishlatish va OOB baho</td><td><code>True</code>, <code>oob_score=True</code> — bepul validatsiya</td></tr>
+    <tr><td><code>n_jobs</code>, <code>random_state</code></td><td>Parallel hisoblash, takrorlanuvchanlik</td><td><code>-1</code> (barcha yadrolar), istalgan butun son</td></tr>
+  </tbody></table></div>
+  <p>Random Forest bonus sifatida <b>belgilar muhimligini</b> (<code>feature_importances_</code>) beradi: har belgi barcha daraxtlarda tugunlar tozaligini (Gini) qanchalik oshirganining o‘rtachasi. 15-ma’ruzada bu va boshqa interpretatsiya usullarini batafsil ko‘ramiz.</p>
+  <div class="w-py" data-tez data-title="Random Forest: OOB va belgilar muhimligi" data-rows="14">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.ensemble import RandomForestClassifier, BaggingClassifier
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.model_selection import cross_val_score
+
+d = load_breast_cancer()
+X, y = d.data, d.target
+daraxt = DecisionTreeClassifier(random_state=0)
+bag = BaggingClassifier(DecisionTreeClassifier(), n_estimators=100, random_state=0)
+rf = RandomForestClassifier(n_estimators=200, oob_score=True, random_state=0)
+for nom, m in [("Bitta daraxt", daraxt), ("Bagging (100)", bag), ("Random Forest (200)", rf)]:
+    print(f"{nom:20s} CV aniqlik = {cross_val_score(m, X, y, cv=5).mean():.3f}")
+rf.fit(X, y)
+print("OOB aniqlik:", round(rf.oob_score_, 3))
+top = np.argsort(rf.feature_importances_)[::-1][:5]
+for i in top:
+    print(f"  {d.feature_names[i]:25s} {rf.feature_importances_[i]:.3f}")
+  </script></div>
+
+  <h3>6. Boosting g‘oyasi: xatolardan o‘rganish</h3>
+  <p>Boosting’da modellar <b>navbat bilan</b> o‘qitiladi. Imtihonga tayyorlanayotgan talabani tasavvur qiling: birinchi sinov testidan keyin u xato qilgan mavzularni ko‘proq takrorlaydi, ikkinchi testdan keyin — yana qolgan zaif joylarini. Har bir «bosqich» kuchsiz, lekin ular birgalikda kuchli bilim hosil qiladi.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 200" role="img" aria-label="Bagging va boosting sxemasi">
+      <defs><marker id="m13ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#BDB6E2"/></marker></defs>
+      <g font-family="Inter, sans-serif" font-size="13" fill="#F1EEFF">
+        <text x="20" y="22" fill="#38BDF8" font-weight="700">Bagging — parallel</text>
+        <rect x="20" y="34" width="80" height="34" rx="8" fill="none" stroke="#38BDF8"/><text x="60" y="56" text-anchor="middle">ma’lumot</text>
+        <rect x="140" y="30" width="90" height="22" rx="6" fill="none" stroke="#38BDF8"/><text x="185" y="46" text-anchor="middle" font-size="11">bootstrap 1</text>
+        <rect x="140" y="58" width="90" height="22" rx="6" fill="none" stroke="#38BDF8"/><text x="185" y="74" text-anchor="middle" font-size="11">bootstrap 2</text>
+        <rect x="140" y="86" width="90" height="22" rx="6" fill="none" stroke="#38BDF8"/><text x="185" y="102" text-anchor="middle" font-size="11">bootstrap B</text>
+        <line x1="100" y1="51" x2="138" y2="41" stroke="#BDB6E2" marker-end="url(#m13ar)"/><line x1="100" y1="51" x2="138" y2="69" stroke="#BDB6E2" marker-end="url(#m13ar)"/><line x1="100" y1="51" x2="138" y2="97" stroke="#BDB6E2" marker-end="url(#m13ar)"/>
+        <line x1="230" y1="41" x2="268" y2="66" stroke="#BDB6E2" marker-end="url(#m13ar)"/><line x1="230" y1="69" x2="268" y2="69" stroke="#BDB6E2" marker-end="url(#m13ar)"/><line x1="230" y1="97" x2="268" y2="72" stroke="#BDB6E2" marker-end="url(#m13ar)"/>
+        <rect x="270" y="52" width="70" height="34" rx="8" fill="rgba(56,189,248,.15)" stroke="#38BDF8"/><text x="305" y="74" text-anchor="middle" font-size="12">o‘rtacha</text>
+        <text x="380" y="22" fill="#E879F9" font-weight="700">Boosting — ketma-ket</text>
+        <rect x="380" y="52" width="60" height="34" rx="8" fill="none" stroke="#E879F9"/><text x="410" y="74" text-anchor="middle">h₁</text>
+        <rect x="475" y="52" width="60" height="34" rx="8" fill="none" stroke="#E879F9"/><text x="505" y="74" text-anchor="middle">h₂</text>
+        <rect x="570" y="52" width="60" height="34" rx="8" fill="none" stroke="#E879F9"/><text x="600" y="74" text-anchor="middle">h₃ …</text>
+        <line x1="440" y1="69" x2="473" y2="69" stroke="#BDB6E2" marker-end="url(#m13ar)"/><line x1="535" y1="69" x2="568" y2="69" stroke="#BDB6E2" marker-end="url(#m13ar)"/>
+        <text x="456" y="110" font-size="11" fill="#BDB6E2">xatolar /</text><text x="456" y="124" font-size="11" fill="#BDB6E2">qoldiqlar</text>
+        <text x="551" y="110" font-size="11" fill="#BDB6E2">xatolar /</text><text x="551" y="124" font-size="11" fill="#BDB6E2">qoldiqlar</text>
+        <text x="380" y="160" font-size="12">F(x) = α₁h₁(x) + α₂h₂(x) + α₃h₃(x) + …</text>
+        <text x="20" y="160" font-size="12">F(x) = (h₁(x) + … + h_B(x)) / B</text>
+        <text x="20" y="184" font-size="11" fill="#BDB6E2">dispersiya ↓, modellar mustaqil</text>
+        <text x="380" y="184" font-size="11" fill="#BDB6E2">siljish ↓, har model oldingisiga bog‘liq</text>
+      </g>
+    </svg>
+    <figcaption><b>13.1-rasm.</b> Bagging modellarni parallel o‘qitib o‘rtachalaydi; boosting ularni ketma-ket, har safar oldingilarning xatosiga qarab o‘qitadi.</figcaption>
+  </figure>
+
+  <h3>7. AdaBoost: og‘irliklar bilan o‘ynash</h3>
+  <p><b>AdaBoost</b> (Adaptive Boosting, Freund va Schapire, 1990-yillar) — birinchi amaliy muvaffaqiyatli boosting algoritmi. Bazaviy model odatda <b>«to‘nka»</b> (decision stump) — bitta bo‘linishli daraxt. Ikki sinf uchun (y ∈ {−1, +1}) algoritm:</p>
+  <pre class="code"><span class="code-cap">AdaBoost — algoritm</span>1. Og‘irliklar: wᵢ = 1/n (barcha obyektlar teng)
+2. m = 1 … M uchun:
+     hₘ ni og‘irliklar bilan o‘qitish
+     εₘ = Σ wᵢ · [hₘ(xᵢ) ≠ yᵢ]                (og‘irlikli xato)
+     αₘ = ½ · ln((1 − εₘ) / εₘ)               (modelning ovoz kuchi)
+     wᵢ ← wᵢ · exp(−αₘ · yᵢ · hₘ(xᵢ))         (xatolar ↑, to‘g‘rilar ↓)
+     wᵢ ni yig‘indisi 1 bo‘ladigan qilib normallash
+3. F(x) = sign( Σ αₘ · hₘ(x) )</pre>
+  <ol class="steps">
+    <li><div class="st-title">Misol: 10 obyekt, 1-to‘nka 3 tasida adashdi</div><p>Boshlang‘ich og‘irliklar 0.1. ε₁ = 3 · 0.1 = <b>0.3</b>.</p></li>
+    <li><div class="st-title">Ovoz kuchi</div><p>α₁ = ½ · ln(0.7 / 0.3) = ½ · ln 2.333 ≈ <b>0.424</b>. Xato 0.5 ga yaqinlashsa α → 0 (tanga tashlovchi modelga ovoz berilmaydi), xato 0 ga yaqinlashsa α juda katta.</p></li>
+    <li><div class="st-title">Og‘irliklarni yangilash</div><p>Xatolar: 0.1 · e<sup>0.424</sup> ≈ 0.1528; to‘g‘rilar: 0.1 · e<sup>−0.424</sup> ≈ 0.0655. Yig‘indi 3·0.1528 + 7·0.0655 ≈ 0.917.</p></li>
+    <li><div class="st-title">Normallash</div><p>Xatolar: 0.1528 / 0.917 ≈ <b>0.1667</b>, to‘g‘rilar: ≈ <b>0.0714</b>. Qiziq fakt: endi xato obyektlarning jami og‘irligi aynan 0.5 — keyingi to‘nka ularni e’tiborsiz qoldira olmaydi.</p></li>
+  </ol>
+
+  <h3>8. Gradient Boosting: qoldiqlarni o‘qitish</h3>
+  <p><b>Gradient Boosting</b> (Jerome Friedman, 2001) g‘oyasi yanada sodda: har yangi daraxt joriy ansamblning <b>qoldiqlarini</b> (residual, y − F(x)) bashorat qilishni o‘rganadi. Kvadrat xatoli regressiyada qoldiq aynan yo‘qotish funksiyasi gradientining teskari ishorasi — algoritm nomi shundan.</p>
+  <div class="callout def"><span class="ct">Formula</span><p>F₀(x) = ȳ (o‘rtacha); har bosqichda rᵢ = yᵢ − F<sub>m−1</sub>(xᵢ), hₘ ← rᵢ ga o‘qitilgan sayoz daraxt, <b>Fₘ(x) = F<sub>m−1</sub>(x) + η · hₘ(x)</b>. Bu yerda η — <code>learning_rate</code> (0 &lt; η ≤ 1): kichik η — sekinroq, lekin ishonchliroq o‘rganish (ko‘proq daraxt kerak).</p></div>
+  <div class="table-wrap"><div class="cap">13.3-jadval. Kvartira narxi (mln so‘m) — Gradient Boosting’ning bitta qadami, η = 0.5</div>
+  <table><thead><tr><th>Maydon, m²</th><th>y</th><th>F₀ = ȳ</th><th>r₁ = y − F₀</th><th>h₁ (to‘nka: maydon &lt; 62.5?)</th><th>F₁ = F₀ + 0.5·h₁</th><th>r₂</th></tr></thead><tbody>
+    <tr><td>40</td><td>300</td><td>470</td><td>−170</td><td>−110</td><td>415</td><td>−115</td></tr>
+    <tr><td>55</td><td>420</td><td>470</td><td>−50</td><td>−110</td><td>415</td><td>5</td></tr>
+    <tr><td>70</td><td>510</td><td>470</td><td>40</td><td>110</td><td>525</td><td>−15</td></tr>
+    <tr><td>90</td><td>650</td><td>470</td><td>180</td><td>110</td><td>525</td><td>125</td></tr>
+  </tbody></table></div>
+  <p>Qoldiqlar kvadratlari yig‘indisi 65 400 dan 29 100 ga tushdi. Keyingi daraxt endi r₂ ni o‘rganadi (asosan 40 va 90 m² li kvartiralardagi farqni) va hokazo. Pastdagi kod buni bir necha qadam davom ettiradi:</p>
+  <div class="w-py" data-title="Gradient Boosting qo‘lda (to‘nkalar bilan)" data-desc="Sof Python: har qadamda qoldiqlarga eng yaxshi to‘nka (bitta bo‘linish) topiladi va η bilan qo‘shiladi. eta va qadamlar sonini o‘zgartirib ko‘ring.">
+  <script type="text/plain" class="kod">
+x = [40, 55, 70, 90]
+y = [300, 420, 510, 650]
+eta, qadam = 0.5, 4
+
+def tonka(x, r):                  # qoldiqlarga eng yaxshi bitta bo‘linish
+    eng = None
+    for t in sorted(set(x))[1:]:
+        L = [ri for xi, ri in zip(x, r) if xi < t]
+        R = [ri for xi, ri in zip(x, r) if xi >= t]
+        mL, mR = sum(L) / len(L), sum(R) / len(R)
+        sse = sum((v - mL) ** 2 for v in L) + sum((v - mR) ** 2 for v in R)
+        if eng is None or sse < eng[0]:
+            eng = (sse, t, mL, mR)
+    return eng[1:]
+
+F = [sum(y) / len(y)] * len(y)
+for m in range(1, qadam + 1):
+    r = [yi - fi for yi, fi in zip(y, F)]
+    t, mL, mR = tonka(x, r)
+    F = [fi + eta * (mL if xi < t else mR) for xi, fi in zip(x, F)]
+    sse = sum((yi - fi) ** 2 for yi, fi in zip(y, F))
+    print(f"{m}-qadam: bo‘linish x < {t}, F = {[round(v) for v in F]}, SSE = {sse:.0f}")
+  </script></div>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>Amaliyotda Gradient Boosting’ning tezlashtirilgan kutubxonalari keng tarqalgan: <b>XGBoost</b> (2014), <b>LightGBM</b> (Microsoft, 2017) va <b>CatBoost</b> (Yandex, 2017 — kategorial belgilar bilan ayniqsa qulay). scikit-learn’da ham tezkor <code>HistGradientBoostingClassifier</code> bor. Jadval ko‘rinishidagi ma’lumotlarda bu kutubxonalar hozir ham chuqur neyron tarmoqlar bilan bemalol raqobatlashadi.</p></div>
+
+  <h3>9. Vizualizator: bagging va boosting bitta ma’lumotda</h3>
+  <p>Quyida 1D regressiya masalasi: x — kvartiraning shahar markazidan masofasi (km), y — narx ko‘rsatkichi (shartli birlik). To‘ldirilgan nuqtalar — o‘qitish to‘plami, bo‘sh doirachalar — test to‘plami, uzuq chiziq — haqiqiy bog‘liqlik. <b>Bagging</b> rejimida har bir xira chiziq — bootstrap tanlanmadagi bitta chuqur daraxt, qalin chiziq — ularning o‘rtachasi. <b>Boosting</b> rejimida qalin chiziq bosqichma-bosqich qoldiqlarni «yamab» boradi. M (modellar soni) slayderini suring va pastki grafikda train/test xatosini kuzating.</p>
+  <div class="card" id="m13-bb">
+    <style>
+      #m13-bb .m13-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+      #m13-bb input[type=range]{flex:1;min-width:150px;accent-color:var(--accent)}
+      #m13-bb select{background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:8px;padding:5px 8px}
+      #m13-bb .m13-v{font:700 1.15rem var(--f-mono);color:var(--accent);min-width:2.4em}
+      #m13-bb canvas{width:100%;max-width:680px;height:auto;display:block;border-radius:12px;background:var(--code-bg);margin-top:8px}
+      #m13-bb .m13-st{margin-top:8px;padding:9px 12px;border-radius:10px;background:var(--surface-2);font-family:var(--f-mono);font-size:.86rem;white-space:pre-wrap}
+      #m13-bb .m13-tab.on{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#13112E;border-color:transparent}
+    </style>
+    <h4 style="margin-top:0">:ik-aralash: Bagging va boosting vizualizatori</h4>
+    <div class="m13-row">
+      <button class="btn sm m13-tab on" data-m="bag" type="button">Bagging</button><button class="btn sm m13-tab" data-m="bst" type="button">Boosting</button>
+      <label>daraxt chuqurligi <select class="m13-d" aria-label="Daraxt chuqurligi"><option value="1">1 (to‘nka)</option><option value="2">2</option><option value="3">3</option><option value="6" selected>6</option></select></label>
+      <label>η <select class="m13-lr" aria-label="learning_rate"><option value="1">1.0</option><option value="0.5">0.5</option><option value="0.3" selected>0.3</option><option value="0.1">0.1</option></select></label>
+      <button class="btn sm m13-new" type="button">:ik-takror: Yangi bootstrap</button>
+    </div>
+    <div class="m13-row"><span>modellar soni M:</span><input class="m13-M" type="range" min="1" max="80" value="1" aria-label="Modellar soni"><span class="m13-v m13-Mv">1</span><button class="btn sm primary m13-play" type="button">▶ 1 → 80</button></div>
+    <canvas class="m13-cv" width="680" height="300" aria-label="Bashorat chiziqlari"></canvas>
+    <canvas class="m13-er" width="680" height="140" aria-label="Xato grafigi"></canvas>
+    <div class="m13-st" aria-live="polite"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m13-bb'); if(!w) return;
+    function $(s){ return w.querySelector(s); }
+    var seed=5; function rnd(){ seed=(seed*16807)%2147483647; return (seed-1)/2147483646; }
+    function gs(){ var u=rnd()||1e-9, v=rnd(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+    function f(x){ return 3+2*Math.sin(0.9*x)+0.25*x; }
+    var TR=[], TE=[], i;
+    for(i=0;i<40;i++){ var x=rnd()*10; TR.push([x,f(x)+0.55*gs()]); }
+    for(i=0;i<40;i++){ x=rnd()*10; TE.push([x,f(x)+0.55*gs()]); }
+    function fit(P,d){ if(d===0||P.length<4){ var s=0; P.forEach(function(p){s+=p[1];}); return {v:P.length?s/P.length:0}; }
+      var S=P.slice().sort(function(a,b){return a[0]-b[0];}), n=S.length, pre=[0], pre2=[0];
+      S.forEach(function(p){ pre.push(pre[pre.length-1]+p[1]); pre2.push(pre2[pre2.length-1]+p[1]*p[1]); });
+      var best=null;
+      for(var k=2;k<=n-2;k++){ if(S[k-1][0]===S[k][0]) continue; var sl=pre[k], sr=pre[n]-pre[k], e=(pre2[k]-sl*sl/k)+(pre2[n]-pre2[k]-sr*sr/(n-k)); if(!best||e<best.e) best={e:e,k:k}; }
+      if(!best){ var s2=0; S.forEach(function(p){s2+=p[1];}); return {v:s2/n}; }
+      var t=(S[best.k-1][0]+S[best.k][0])/2; return {t:t, l:fit(S.slice(0,best.k),d-1), r:fit(S.slice(best.k),d-1)}; }
+    function pr(T,x){ while(T.t!==undefined) T=x<T.t?T.l:T.r; return T.v; }
+    var MX=80, mode='bag', bagT=[], bstT=[], F0=0, errB=[], errS=[];
+    function build(){
+      var d=+$('.m13-d').value, lr=+$('.m13-lr').value;
+      bagT=[]; for(var b=0;b<MX;b++){ var B=[]; for(var j=0;j<TR.length;j++) B.push(TR[Math.floor(rnd()*TR.length)]); bagT.push(fit(B,d)); }
+      F0=0; TR.forEach(function(p){F0+=p[1];}); F0/=TR.length;
+      bstT=[]; var Ftr=TR.map(function(){return F0;});
+      for(b=0;b<MX;b++){ var R=TR.map(function(p,j){ return [p[0],p[1]-Ftr[j]]; }), T=fit(R,d); bstT.push(T); Ftr=Ftr.map(function(v,j){ return v+lr*pr(T,TR[j][0]); }); }
+      errB=[]; errS=[]; var sb=TR.map(function(){return 0;}), se=TE.map(function(){return 0;}), fb=TR.map(function(){return F0;}), fe=TE.map(function(){return F0;});
+      for(b=0;b<MX;b++){ var mse=function(P,pred){ var s=0; P.forEach(function(p,j){ s+=(p[1]-pred[j])*(p[1]-pred[j]); }); return s/P.length; };
+        sb=sb.map(function(v,j){ return v+pr(bagT[b],TR[j][0]); }); se=se.map(function(v,j){ return v+pr(bagT[b],TE[j][0]); });
+        errB.push([mse(TR,sb.map(function(v){return v/(b+1);})), mse(TE,se.map(function(v){return v/(b+1);}))]);
+        fb=fb.map(function(v,j){ return v+lr*pr(bstT[b],TR[j][0]); }); fe=fe.map(function(v,j){ return v+lr*pr(bstT[b],TE[j][0]); });
+        errS.push([mse(TR,fb), mse(TE,fe)]); } }
+    function ens(x,M){ if(mode==='bag'){ var s=0; for(var b=0;b<M;b++) s+=pr(bagT[b],x); return s/M; } var lr=+$('.m13-lr').value, v=F0; for(b=0;b<M;b++) v+=lr*pr(bstT[b],x); return v; }
+    var W=680,H=300; function X(v){ return 30+v/10*(W-44); } function Y(v){ return H-24-(v-0)/8*(H-40); }
+    function draw(){
+      var M=+$('.m13-M').value; $('.m13-Mv').textContent=M;
+      var cv=$('.m13-cv'), cx=cv.getContext('2d'); cx.clearRect(0,0,W,H); cx.font='10px JetBrains Mono, monospace'; cx.fillStyle='#8580B0'; cx.strokeStyle='rgba(255,255,255,.07)';
+      for(var g=0;g<=10;g+=2){ cx.beginPath(); cx.moveTo(X(g),Y(0)); cx.lineTo(X(g),Y(8)); cx.stroke(); cx.fillText(g+' km',X(g)-10,H-8); }
+      for(g=0;g<=8;g+=2){ cx.beginPath(); cx.moveTo(X(0),Y(g)); cx.lineTo(X(10),Y(g)); cx.stroke(); cx.fillText(g,8,Y(g)+3); }
+      cx.setLineDash([5,4]); cx.strokeStyle='#BDB6E2'; cx.beginPath(); for(var q=0;q<=200;q++){ var xx=q/20; if(!q) cx.moveTo(X(xx),Y(f(xx))); else cx.lineTo(X(xx),Y(f(xx))); } cx.stroke(); cx.setLineDash([]);
+      if(mode==='bag'){ cx.globalAlpha=.22; cx.strokeStyle='#38BDF8'; for(var b=0;b<Math.min(M,25);b++){ cx.beginPath(); for(q=0;q<=200;q++){ xx=q/20; var yv=pr(bagT[b],xx); if(!q) cx.moveTo(X(xx),Y(yv)); else cx.lineTo(X(xx),Y(yv)); } cx.stroke(); } cx.globalAlpha=1; }
+      else { cx.strokeStyle='rgba(251,113,133,.6)'; TR.forEach(function(p){ var e=ens(p[0],M); cx.beginPath(); cx.moveTo(X(p[0]),Y(p[1])); cx.lineTo(X(p[0]),Y(e)); cx.stroke(); }); }
+      TE.forEach(function(p){ cx.strokeStyle='#FBBF24'; cx.beginPath(); cx.arc(X(p[0]),Y(p[1]),3.5,0,7); cx.stroke(); });
+      TR.forEach(function(p){ cx.fillStyle='#F1EEFF'; cx.beginPath(); cx.arc(X(p[0]),Y(p[1]),3.5,0,7); cx.fill(); });
+      cx.strokeStyle=mode==='bag'?'#38BDF8':'#E879F9'; cx.lineWidth=3; cx.beginPath(); for(q=0;q<=200;q++){ xx=q/20; var e2=ens(xx,M); if(!q) cx.moveTo(X(xx),Y(e2)); else cx.lineTo(X(xx),Y(e2)); } cx.stroke(); cx.lineWidth=1;
+      var E=mode==='bag'?errB:errS, ec=$('.m13-er'), ex=ec.getContext('2d'), He=140; ex.clearRect(0,0,W,He);
+      var mxE=0; E.forEach(function(v){ mxE=Math.max(mxE,v[0],v[1]); }); mxE=Math.min(mxE,6);
+      function ey(v){ return He-18-Math.min(v,mxE)/mxE*(He-34); } function exx(m){ return 30+(m-1)/(MX-1)*(W-44); }
+      [[0,'#F1EEFF','train'],[1,'#FBBF24','test']].forEach(function(o){ ex.strokeStyle=o[1]; ex.lineWidth=2; ex.beginPath(); E.forEach(function(v,m){ if(!m) ex.moveTo(exx(m+1),ey(v[o[0]])); else ex.lineTo(exx(m+1),ey(v[o[0]])); }); ex.stroke(); });
+      ex.lineWidth=1; ex.strokeStyle='#E879F9'; ex.setLineDash([4,3]); ex.beginPath(); ex.moveTo(exx(M),10); ex.lineTo(exx(M),He-18); ex.stroke(); ex.setLineDash([]);
+      ex.font='10px JetBrains Mono, monospace'; ex.fillStyle='#8580B0'; ex.fillText('MSE: oq — train, sariq — test;  gorizontal — M (1…80)',34,12);
+      var bt=1; E.forEach(function(v,m){ if(v[1]<E[bt-1][1]) bt=m+1; });
+      var t=(mode==='bag'?'Bagging':'Boosting (η = '+$('.m13-lr').value+')')+', chuqurlik '+$('.m13-d').value+', M = '+M+':  train MSE = '+E[M-1][0].toFixed(3)+',  test MSE = '+E[M-1][1].toFixed(3)+'\nEng kichik test MSE: M = '+bt+' da '+E[bt-1][1].toFixed(3)+'.';
+      if(mode==='bag') t+=' Bagging’da M oshgani sari test xatosi barqarorlashadi — ortiqcha daraxt zarar qilmaydi.';
+      else t+=' Boosting’da juda katta M va chuqur daraxtlarda train xatosi 0 ga intiladi, test xatosi esa oshib ketishi mumkin.';
+      $('.m13-st').textContent=t; }
+    var tm=null;
+    w.querySelectorAll('.m13-tab').forEach(function(b){ b.addEventListener('click',function(){ mode=b.dataset.m; w.querySelectorAll('.m13-tab').forEach(function(x){ x.classList.toggle('on',x===b); });
+      $('.m13-d').value=mode==='bag'?'6':'1'; build(); draw(); }); });
+    $('.m13-d').addEventListener('change',function(){ build(); draw(); }); $('.m13-lr').addEventListener('change',function(){ build(); draw(); });
+    $('.m13-new').addEventListener('click',function(){ build(); draw(); });
+    $('.m13-M').addEventListener('input',draw);
+    $('.m13-play').addEventListener('click',function(){ if(tm) return; var m=1; tm=setInterval(function(){ $('.m13-M').value=m; draw(); m+=1; if(m>MX){ clearInterval(tm); tm=null; } },70); });
+    build(); draw();
+  })();
+  </script>
+  <div class="callout note"><span class="ct">Kuzating</span><p>(1) <b>Bagging</b>, chuqurlik 6, M = 1: bitta daraxt shovqinni ham «yodlab» oladi — zinapoyasimon, train xatosi kichik, test xatosi katta. M = 80 da chiziq silliqlashadi, test xatosi kamayadi. (2) <b>Boosting</b>, to‘nkalar (chuqurlik 1), η = 0.3: M = 1 da deyarli gorizontal chiziq (katta siljish), keyin bosqichma-bosqich egri chiziqqa yaqinlashadi. (3) Boosting’da chuqurlik 6 va η = 1.0 ni tanlang: bir necha qadamdayoq train xatosi nolga yaqin, test esa yomonlashadi — <b>overfitting</b>. (4) η = 0.1 bilan o‘rganish sekinroq, lekin silliqroq.</p></div>
+
+  <h3>10. Stacking va usullarni taqqoslash</h3>
+  <p><b>Stacking</b> (stacked generalization) — uchinchi yo‘l: bir nechta turli modellarning bashoratlari yangi belgilar sifatida <b>meta-model</b>ga (masalan, logistik regressiyaga) beriladi; meta-model qaysi modelga qachon ishonishni o‘rganadi. Leakage bo‘lmasligi uchun bazaviy modellar bashoratlari cross-validation orqali (out-of-fold) olinadi — <code>StackingClassifier</code> buni avtomatik qiladi.</p>
+  <div class="table-wrap"><div class="cap">13.4-jadval. Ansambl usullarini taqqoslash</div>
+  <table><thead><tr><th>Mezon</th><th>Bagging / Random Forest</th><th>AdaBoost</th><th>Gradient Boosting</th><th>Stacking</th></tr></thead><tbody>
+    <tr><td>O‘qitish</td><td>Parallel</td><td>Ketma-ket</td><td>Ketma-ket</td><td>Ikki bosqichli</td></tr>
+    <tr><td>Bazaviy model</td><td>Chuqur daraxt</td><td>To‘nka</td><td>Sayoz daraxt (chuqurligi 3–8)</td><td>Turli algoritmlar</td></tr>
+    <tr><td>Asosan kamaytiradi</td><td>Dispersiya</td><td>Siljish</td><td>Siljish</td><td>Ikkalasi</td></tr>
+    <tr><td>Shovqinga sezgirlik</td><td>Past</td><td>Yuqori (outlier og‘irligi oshib ketadi)</td><td>O‘rtacha (η, subsample yordam beradi)</td><td>Meta-modelga bog‘liq</td></tr>
+    <tr><td>Sozlash qiyinligi</td><td>Oson — sukut ham yaxshi</td><td>O‘rtacha</td><td>Ko‘p parametr (η, M, depth)</td><td>Murakkab</td></tr>
+    <tr><td>sklearn</td><td><code>RandomForestClassifier</code>, <code>BaggingClassifier</code></td><td><code>AdaBoostClassifier</code></td><td><code>GradientBoostingClassifier</code>, <code>HistGradientBoosting…</code></td><td><code>StackingClassifier</code></td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-tez data-title="To‘rt ansamblni bitta jadvalda solishtirish" data-desc="Bir necha soniya ketadi. 20-laboratoriya ishida Gradient Boosting va AdaBoost’ni batafsil taqqoslaysiz." data-rows="16">
+  <script type="text/plain" class="kod">
+import warnings
+warnings.filterwarnings("ignore")
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import cross_val_score
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.ensemble import (RandomForestClassifier, AdaBoostClassifier,
+                              GradientBoostingClassifier, StackingClassifier)
+
+X, y = load_breast_cancer(return_X_y=True)
+modellar = {
+    "Qaror daraxti": DecisionTreeClassifier(random_state=0),
+    "Random Forest": RandomForestClassifier(n_estimators=100, random_state=0),
+    "AdaBoost": AdaBoostClassifier(n_estimators=100, algorithm="SAMME", random_state=0),
+    "Gradient Boosting": GradientBoostingClassifier(random_state=0),
+    "Stacking": StackingClassifier(
+        [("rf", RandomForestClassifier(n_estimators=50, random_state=0)),
+         ("lr", make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)))],
+        final_estimator=LogisticRegression(max_iter=1000)),
+}
+for nom, m in modellar.items():
+    s = cross_val_score(m, X, y, cv=5)
+    print(f"{nom:18s} {s.mean():.3f} ± {s.std():.3f}")
+  </script></div>
+  <div class="w-tf" data-title="Tez tekshiruv: 13.1-mavzu"><script type="application/json">
+  [{"s":"Bagging’da daraxtlar ketma-ket o‘qitiladi, har biri oldingisining xatosini tuzatadi.","a":false,"e":"Bu boosting. Bagging’da daraxtlar bir-biridan mustaqil, parallel o‘qitiladi."},
+   {"s":"Random Forest’da n_estimators ni oshirish odatda overfitting’ga olib kelmaydi.","a":true,"e":"Ko‘proq daraxt o‘rtachani barqarorlashtiradi; faqat hisoblash vaqti oshadi."},
+   {"s":"AdaBoost’da og‘irlikli xato ε = 0.5 bo‘lgan model katta α ovoz kuchiga ega bo‘ladi.","a":false,"e":"α = ½ ln(0.5/0.5) = 0: tasodifiy taxmin qiluvchi model ovoz bermaydi."},
+   {"s":"Gradient Boosting’da learning_rate kamaytirilsa, odatda ko‘proq daraxt (n_estimators) kerak bo‘ladi.","a":true,"e":"Har qadam kichikroq bo‘lgani uchun maqsadga yetish uchun ko‘proq qadam kerak."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Kod topshiriqlari" data-sub="Amaliyot">
+  <h2>Kod topshiriqlari</h2>
+  <p class="lead-p">Formulalarni kodga aylantiring va <b>Tekshirish</b> tugmasini bosing. Chiqish formati shartdagidek bo‘lishi shart.</p>
+  <div class="w-py" data-title="1. Ko‘pchilik ovozining aniqligi" data-desc="n (toq) va p kiritiladi. n ta mustaqil model ko‘pchilik ovozi to‘g‘ri bo‘lish ehtimolini binomial formula bilan hisoblang (math.comb) va 4 xona aniqlikda chiqaring: «Ansambl: 0.7840»." data-stdin="3\n0.7">
+  <script type="text/plain" class="kod">
+import math
+n = int(input())
+p = float(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in": "3\n0.7", "out": "Ansambl: 0.7840", "nom": "n = 3, p = 0.7"}, {"in": "11\n0.65", "out": "Ansambl: 0.8513", "nom": "n = 11, p = 0.65"}, {"in": "1\n0.8", "out": "Ansambl: 0.8000", "nom": "bitta model"}, {"in": "25\n0.45", "out": "Ansambl: 0.3063", "nom": "p < 0.5"}]</script>
+  <script type="text/plain" class="yechim">
+import math
+n = int(input())
+p = float(input())
+s = sum(math.comb(n, k) * p ** k * (1 - p) ** (n - k) for k in range(n // 2 + 1, n + 1))
+print(f"Ansambl: {s:.4f}")
+  </script></div>
+
+  <div class="w-py" data-title="2. AdaBoost’ning bitta qadami" data-desc="1-qatorda obyektlar og‘irliklari, 2-qatorda to‘nka natijasi: 1 — xato, 0 — to‘g‘ri. Chiqaring: «eps = …», «alpha = …» (4 xona) va normallangan yangi og‘irliklar (4 xona, bo‘sh joy bilan)." data-stdin="0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1\n0 0 1 0 1 0 0 1 0 0">
+  <script type="text/plain" class="kod">
+import math
+w = list(map(float, input().split()))
+xato = list(map(int, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in": "0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1\n0 0 1 0 1 0 0 1 0 0", "out": "eps = 0.3000\nalpha = 0.4236\n0.0714 0.0714 0.1667 0.0714 0.1667 0.0714 0.0714 0.1667 0.0714 0.0714", "nom": "leksiyadagi misol"}, {"in": "0.25 0.25 0.25 0.25\n1 0 0 0", "out": "eps = 0.2500\nalpha = 0.5493\n0.5000 0.1667 0.1667 0.1667", "nom": "4 obyekt, 1 xato"}, {"in": "0.1 0.2 0.3 0.4\n0 0 0 1", "out": "eps = 0.4000\nalpha = 0.2027\n0.0833 0.1667 0.2500 0.5000", "nom": "teng bo‘lmagan og‘irliklar"}]</script>
+  <script type="text/plain" class="yechim">
+import math
+w = list(map(float, input().split()))
+xato = list(map(int, input().split()))
+eps = sum(wi for wi, e in zip(w, xato) if e)
+alpha = 0.5 * math.log((1 - eps) / eps)
+yangi = [wi * math.exp(alpha if e else -alpha) for wi, e in zip(w, xato)]
+s = sum(yangi)
+print(f"eps = {eps:.4f}")
+print(f"alpha = {alpha:.4f}")
+print(" ".join(f"{v / s:.4f}" for v in yangi))
+  </script></div>
+
+  <div class="w-py" data-title="3. Bootstrap’ga tushmaslik ehtimoli" data-desc="n kiritiladi. Bitta obyektning n o‘lchamli bootstrap tanlanmaga tushmaslik ehtimoli (1 − 1/n)^n ni va OOB obyektlarning kutilgan sonini chiqaring: «P = …» (4 xona), «OOB ≈ …» (butun songa round)." data-stdin="100">
+  <script type="text/plain" class="kod">
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in": "100", "out": "P = 0.3660\nOOB ≈ 37", "nom": "n = 100"}, {"in": "10", "out": "P = 0.3487\nOOB ≈ 3", "nom": "n = 10"}, {"in": "569", "out": "P = 0.3676\nOOB ≈ 209", "nom": "breast_cancer o‘lchami"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+p = (1 - 1 / n) ** n
+print(f"P = {p:.4f}")
+print("OOB ≈", round(n * p))
+  </script></div>
+
+  <div class="w-py" data-title="4. Gradient Boosting: bir qadam" data-desc="1-qatorda x, 2-qatorda y, 3-qatorda bo‘linish chegarasi t va η. F₀ = o‘rtacha; qoldiqlarni x &lt; t va x ≥ t guruhlariga bo‘lib, har guruh qoldiqlari o‘rtachasini η ga ko‘paytirib qo‘shing. Chiqaring: «F0 = …», «F1 = …» (sonlar 1 xona, bo‘sh joy bilan) va «SSE: oldin -> keyin» (1 xona)." data-stdin="40 55 70 90\n300 420 510 650\n62.5 0.5">
+  <script type="text/plain" class="kod">
+x = list(map(float, input().split()))
+y = list(map(float, input().split()))
+t, eta = map(float, input().split())
+  </script>
+  <script type="application/json" class="testlar">[{"in": "40 55 70 90\n300 420 510 650\n62.5 0.5", "out": "F0 = 470.0\nF1 = 415.0 415.0 525.0 525.0\nSSE: 65400.0 -> 29100.0", "nom": "jadvaldagi misol"}, {"in": "40 55 70 90\n300 420 510 650\n62.5 1", "out": "F0 = 470.0\nF1 = 360.0 360.0 580.0 580.0\nSSE: 65400.0 -> 17000.0", "nom": "eta = 1"}, {"in": "1 2 3 4 5\n2 2 2 10 10\n3.5 0.1", "out": "F0 = 5.2\nF1 = 4.9 4.9 4.9 5.7 5.7\nSSE: 76.8 -> 62.2"}]</script>
+  <script type="text/plain" class="yechim">
+x = list(map(float, input().split()))
+y = list(map(float, input().split()))
+t, eta = map(float, input().split())
+F0 = sum(y) / len(y)
+r = [v - F0 for v in y]
+L = [ri for xi, ri in zip(x, r) if xi < t]
+R = [ri for xi, ri in zip(x, r) if xi >= t]
+mL, mR = sum(L) / len(L), sum(R) / len(R)
+F1 = [F0 + eta * (mL if xi < t else mR) for xi in x]
+oldin = sum(v ** 2 for v in r)
+keyin = sum((yi - fi) ** 2 for yi, fi in zip(y, F1))
+print(f"F0 = {F0:.1f}")
+print("F1 =", " ".join(f"{v:.1f}" for v in F1))
+print(f"SSE: {oldin:.1f} -> {keyin:.1f}")
+  </script></div>
+
+  <div class="w-py" data-tez data-title="5. Random Forest: daraxtlar soni va OOB" data-desc="n_estimators kiritiladi. load_breast_cancer’da RandomForestClassifier(n_estimators=n, oob_score=True, random_state=42) o‘qiting va «OOB: …» (3 xona) chiqaring." data-stdin="100" data-rows="10">
+  <script type="text/plain" class="kod">
+import warnings
+warnings.filterwarnings("ignore")
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.ensemble import RandomForestClassifier
+
+X, y = load_breast_cancer(return_X_y=True)
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in": "100", "out": "OOB: 0.961", "nom": "100 ta daraxt"}, {"in": "10", "out": "OOB: 0.931", "nom": "10 ta daraxt"}, {"in": "300", "out": "OOB: 0.961", "nom": "300 ta daraxt"}]</script>
+  <script type="text/plain" class="yechim">
+import warnings
+warnings.filterwarnings("ignore")
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.ensemble import RandomForestClassifier
+
+X, y = load_breast_cancer(return_X_y=True)
+n = int(input())
+rf = RandomForestClassifier(n_estimators=n, oob_score=True, random_state=42).fit(X, y)
+print(f"OOB: {rf.oob_score_:.3f}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Nima bo‘ladi</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Bir xil modellardan ansambl (5 ta bir xil sozlangan logistik regressiya bitta ma’lumotda)</td><td>Hammasi bir xil xato qiladi — foyda nol</td><td>Xilma-xillik: bootstrap, tasodifiy belgilar, turli algoritmlar</td></tr>
+    <tr><td>Boosting’da <code>learning_rate=1</code> va chuqur daraxtlar, juda ko‘p <code>n_estimators</code></td><td>Tez overfitting</td><td>Kichik η (0.05–0.1), sayoz daraxt, early stopping (<code>n_iter_no_change</code>)</td></tr>
+    <tr><td>AdaBoost’ni shovqinli yorliqlar bilan ishlatish</td><td>Noto‘g‘ri yorliqli obyektlar og‘irligi tobora oshadi</td><td>Ma’lumotni tozalash yoki Random Forest / Gradient Boosting</td></tr>
+    <tr><td>Random Forest muhimligiga ko‘r-ko‘rona ishonish</td><td>Ko‘p qiymatli va korrelyatsiyalangan belgilar «muhimroq» ko‘rinadi</td><td>Permutation importance bilan tekshirish (15-ma’ruza)</td></tr>
+    <tr><td>Stacking’da meta-modelni bazaviy modellarning <b>train</b> bashoratlarida o‘qitish</td><td>Leakage: meta-model haddan tashqari optimistik</td><td>Out-of-fold bashoratlar (<code>StackingClassifier</code> cv parametri)</td></tr>
+    <tr><td>Daraxtli ansambllar uchun majburiy masshtablash deb o‘ylash</td><td>Ortiqcha ish (zarari yo‘q, lekin keraksiz)</td><td>Daraxtlar belgilar masshtabiga befarq; k-NN, SVM, logistik regressiya uchun esa kerak</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Ansambl ishlaydi, agar modellar <b>xilma-xil</b> va har biri <b>tasodifiydan yaxshi</b> bo‘lsa.</li>
+    <li>Bagging: bootstrap (≈63.2% noyob) + o‘rtacha → dispersiya ↓; OOB — bepul validatsiya.</li>
+    <li>Random Forest = bagging + har tugunda tasodifiy belgilar (<code>max_features</code>).</li>
+    <li>AdaBoost: ε → α = ½ ln((1−ε)/ε) → xatolar og‘irligi ↑; yakun — α bilan vaznlangan ovoz.</li>
+    <li>Gradient Boosting: F ← F + η · h(qoldiq); kichik η + ko‘p daraxt + early stopping.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-karta:</span><b>Bank skoringi</b>Kredit qaytarilish ehtimolini baholashda Gradient Boosting jadval ma’lumotlarida eng ko‘p ishlatiladigan usullardan biri.</div>
+    <div><span class="e">:ik-qalqon:</span><b>Firibgarlikni aniqlash</b>Payme yoki Click kabi to‘lov tizimlarida shubhali tranzaksiyalarni aniqlash uchun daraxtli ansambllar qulay: tez va izohlanadigan.</div>
+    <div><span class="e">:ik-savat:</span><b>Talabni bashorat qilish</b>Do‘konlar ertangi sotuvni ob-havo, bayram va narx belgilari bilan Random Forest yoki boosting orqali bashorat qiladi.</div>
+  </div>
+  <div class="w-match" data-title="Usul va uning xususiyati"><script type="application/json">
+  [["Bagging","Bootstrap tanlanmalarda parallel o‘qitish va o‘rtachalash"],["Random Forest","Bagging + har tugunda tasodifiy belgilar qismi"],["AdaBoost","Xato tasniflangan obyektlar og‘irligini oshirish"],["Gradient Boosting","Har yangi daraxt qoldiqlarga o‘qitiladi"],["Stacking","Bazaviy modellar bashoratlari meta-modelga kiradi"],["Soft voting","Sinf ehtimolliklarini o‘rtachalash"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="13-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Bagging asosan model xatosining qaysi komponentasini kamaytiradi?","o":["Dispersiya (variance)","Siljish (bias)","Shovqin","Hech birini"],"a":0,"e":"Mustaqil modellarni o‘rtachalash dispersiyani kamaytiradi."},
+   {"q":"Bootstrap tanlanmada noyob obyektlar ulushi taxminan qancha?","o":["63.2%","50%","36.8%","100%"],"a":0,"e":"1 − (1 − 1/n)^n ≈ 1 − 1/e ≈ 0.632; qolgan ≈ 36.8% — OOB."},
+   {"q":"Random Forest’ning oddiy bagging’dan asosiy farqi nimada?","o":["Har bir tugunda belgilarning tasodifiy qismi ko‘rib chiqiladi","Daraxtlar ketma-ket o‘qitiladi","Bootstrap ishlatilmaydi","Faqat to‘nkalar ishlatiladi"],"a":0,"e":"max_features daraxtlar orasidagi korrelyatsiyani kamaytiradi."},
+   {"q":"AdaBoost’da ε = 0.2 bo‘lsa, α nimaga teng?","o":["½·ln 4 ≈ 0.693","ln 0.2","0.2","0.8"],"a":0,"e":"α = ½ ln(0.8 / 0.2) = ½ ln 4 ≈ 0.693."},
+   {"q":"AdaBoost’da og‘irliklarni yangilashdan keyin xato tasniflangan obyektlar og‘irligi bilan nima bo‘ladi?","o":["Oshadi","Kamayadi","O‘zgarmaydi","Nolga teng bo‘ladi"],"a":0,"e":"Ular exp(α) ga ko‘paytiriladi — keyingi model ularga ko‘proq e’tibor beradi."},
+   {"q":"Gradient Boosting’da har bir yangi daraxt nimani bashorat qilishga o‘qitiladi?","o":["Joriy ansamblning qoldiqlarini (y − F(x))","Asl y ni","Obyektlar og‘irliklarini","Belgilar muhimligini"],"a":0,"e":"Kvadrat xatoda qoldiq — manfiy gradient."},
+   {"q":"Gradient Boosting’da learning_rate = 0.1 ning ma’nosi nima?","o":["Har yangi daraxt hissasi 0.1 ga ko‘paytiriladi","10% daraxt tashlab yuboriladi","Daraxt chuqurligi 0.1","Ma’lumotning 10% i ishlatiladi"],"a":0,"e":"F ← F + η·h: kichik qadamlar — barqarorroq o‘rganish."},
+   {"q":"Hard voting’da modellar «yo‘q», «yo‘q», «ha» desa, natija qanday?","o":["yo‘q","ha","Aniqlab bo‘lmaydi","Ehtimolliklarga bog‘liq"],"a":0,"e":"Ko‘pchilik ovoz: 2 ga 1."},
+   {"q":"Qaysi usulda bazaviy modellarni parallel o‘qitish mumkin?","o":["Random Forest","AdaBoost","Gradient Boosting","Hech birida"],"a":0,"e":"Boosting’da har model oldingisiga bog‘liq — ketma-ket."},
+   {"q":"Stacking’da meta-model nimani o‘qiydi?","o":["Bazaviy modellarning bashoratlarini","Asl belgilarning kvadratlarini","Faqat eng yaxshi modelni","Bootstrap tanlanmalarni"],"a":0,"e":"Meta-model qaysi bazaviy modelga qachon ishonishni o‘rganadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Ansambl usullari nima uchun bitta modeldan yaxshiroq ishlashi mumkin?</summary><p>Mustaqil xatolar o‘rtachalashda bir-birini kamaytiradi (olomon donoligi). Shart: modellar xilma-xil va har biri tasodifiydan yaxshi bo‘lishi kerak.</p></details>
+    <details class="qa"><summary>Hard va soft voting farqi nimada?</summary><p>Hard — sinflar bo‘yicha ko‘pchilik ovoz; soft — sinf ehtimolliklarining o‘rtachasi, modellar ishonchini hisobga oladi.</p></details>
+    <details class="qa"><summary>Bootstrap tanlanma qanday hosil qilinadi va OOB nima?</summary><p>n ta obyektdan qaytarib n marta tanlanadi. Tanlanmaga tushmagan ≈36.8% obyekt — OOB; ular shu model uchun test vazifasini bajaradi.</p></details>
+    <details class="qa"><summary>Random Forest’da max_features nima uchun kerak?</summary><p>Har tugunda belgilarning tasodifiy qismini ko‘rib, daraxtlarni xilma-xil qiladi va ular orasidagi korrelyatsiyani kamaytiradi — o‘rtachalash samarasi oshadi.</p></details>
+    <details class="qa"><summary>AdaBoost algoritmining qadamlarini ayting.</summary><p>Teng og‘irliklar → og‘irlikli o‘qitish → ε hisoblash → α = ½ ln((1−ε)/ε) → xatolar og‘irligini oshirish, to‘g‘rilarnikini kamaytirish, normallash → takrorlash; yakuniy natija — α bilan vaznlangan ovoz.</p></details>
+    <details class="qa"><summary>Gradient Boosting’da «gradient» so‘zi nimani anglatadi?</summary><p>Har qadamda yangi model yo‘qotish funksiyasining F bo‘yicha manfiy gradientiga o‘qitiladi; kvadrat xatoda bu shunchaki qoldiq y − F(x).</p></details>
+    <details class="qa"><summary>learning_rate va n_estimators qanday bog‘liq?</summary><p>η kichik bo‘lsa, har qadam hissasi kichik — sifatga yetish uchun ko‘proq daraxt kerak, lekin natija odatda barqarorroq. Optimal juftlik cross-validation yoki early stopping bilan tanlanadi.</p></details>
+    <details class="qa"><summary>Bagging va boosting qaysi bazaviy modellar bilan yaxshi ishlaydi va nima uchun?</summary><p>Bagging — chuqur daraxtlar (kichik siljish, katta dispersiya: dispersiyani kamaytirish kerak). Boosting — sayoz daraxtlar (katta siljish, kichik dispersiya: siljishni bosqichma-bosqich kamaytirish kerak).</p></details>
+    <details class="qa"><summary>Stacking qanday ishlaydi va unda leakage qanday oldi olinadi?</summary><p>Turli modellar bashoratlari meta-modelga belgi sifatida beriladi. Leakage oldini olish uchun bashoratlar cross-validation orqali (out-of-fold) olinadi.</p></details>
+    <details class="qa"><summary>XGBoost, LightGBM va CatBoost nima?</summary><p>Gradient Boosting’ning tezlashtirilgan va qo‘shimcha regulyarizatsiyali kutubxonalari; jadval ma’lumotlarida amaliyotda va musobaqalarda keng qo‘llaniladi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Bagging, Boosting va Stacking algoritmlari»</b> (4 soat). Variantingiz bo‘yicha sklearn ma’lumotida (yoki o‘zingiz tuzgan to‘plamda) bitta daraxt, Random Forest, AdaBoost, Gradient Boosting va Stacking’ni 5-fold cross-validation bilan solishtiring; natijalarni jadval va 1 sahifalik tahlil bilan topshiring.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["load_breast_cancer: 5 model taqqoslash + Random Forest’ning 10 ta eng muhim belgisi.",
+   "load_wine: soft va hard voting (logistik regressiya, k-NN, SVM) va ularning bitta modellar bilan solishtirilishi.",
+   "load_digits: RandomForest’da n_estimators = 10, 50, 100, 300 uchun aniqlik va o‘qitish vaqti.",
+   "load_iris: AdaBoost’da n_estimators va learning_rate ning ta’siri (kamida 6 ta kombinatsiya).",
+   "load_diabetes (regressiya): RandomForestRegressor va GradientBoostingRegressor — MAE va R².",
+   "make_moons(noise=0.3): bitta daraxt va Random Forest qaror chegaralari (kompyuterda rasm).",
+   "load_breast_cancer: Gradient Boosting’da learning_rate = 1, 0.3, 0.1, 0.03 uchun o‘quv egri chiziqlari (staged_predict).",
+   "O‘zingiz tuzgan 200 qatorli «talaba o‘zlashtirishi» to‘plami: imtihondan o‘tish bashorati, 4 ansambl.",
+   "load_wine: StackingClassifier — meta-model sifatida logistik regressiya va qaror daraxti.",
+   "make_classification(n_samples=1000, flip_y=0.1): shovqinli yorliqlarda AdaBoost va Random Forest barqarorligi.",
+   "load_digits: BaggingClassifier(KNeighborsClassifier) — k-NN uchun bagging foyda beradimi?",
+   "fetch qilinmaydigan istalgan sklearn load_* to‘plami: OOB va 5-fold CV baholarini solishtirish."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Kod xatosiz ishlaydi, random_state qo‘yilgan, CV to‘g‘ri bajarilgan</td><td>2</td></tr>
+    <tr><td>Natijalar jadvali (o‘rtacha ± std) va kamida bitta grafik</td><td>1</td></tr>
+    <tr><td>Bagging / boosting / stacking farqlari natijalar orqali izohlangan</td><td>1</td></tr>
+    <tr><td>Xulosa: qaysi usul nima uchun yaxshi chiqdi, cheklovlar</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Ansambl</b>Xilma-xil va tasodifiydan yaxshi modellar birgalikda kuchliroq.</div>
+    <div><b>Voting</b>Hard — ko‘pchilik ovoz, soft — ehtimolliklar o‘rtachasi.</div>
+    <div><b>Bagging</b>Bootstrap + parallel o‘qitish + o‘rtacha → dispersiya kamayadi; OOB baho.</div>
+    <div><b>Random Forest</b>Bagging + tasodifiy belgilar; sukut parametrlari bilan ham kuchli.</div>
+    <div><b>AdaBoost</b>Og‘irliklar: xatolar ↑; α = ½ ln((1−ε)/ε).</div>
+    <div><b>Gradient Boosting</b>Daraxtlar qoldiqlarga o‘qitiladi; η va M muvozanati.</div>
+    <div><b>Stacking</b>Meta-model bazaviy modellar bashoratlarini birlashtiradi (out-of-fold).</div>
+    <div><b>Keyingi qadam</b>Giperparametrlarni ilmiy tanlash — 14-ma’ruza: cross-validation va grid search.</div>
+  </div>
+</section>

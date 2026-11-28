@@ -1,0 +1,522 @@
+<!--meta
+{
+  "lead": "Telefoningizdagi bitta 12 megapikselli surat — 36 million son. Bank mijozining profili — yuzlab belgi. Bunday ma’lumotni ko‘z bilan ko‘rib bo‘lmaydi, modellar esa sekinlashadi va overfittingga moyil bo‘ladi. <b>Dimensionality reduction</b> (o‘lchamni kamaytirish) — ma’lumotning eng muhim «mazmuni»ni saqlab, keraksiz o‘lchamlardan qutulish. Bu darsda asosiy usul — <b>PCA</b> (bosh komponentalar tahlili) — ning g‘oyasi, matematikasi va amaliyotini, shuningdek LDA, Kernel PCA, t-SNE kabi boshqa usullarni o‘rganasiz.",
+  "goals": [
+    "o‘lchamlilik la’nati (curse of dimensionality) va o‘lchamni kamaytirish zarurligini tushuntira olasiz",
+    "feature selection va feature extraction yondashuvlarini farqlay olasiz",
+    "PCA g‘oyasini (maksimal dispersiya yo‘nalishi, ortogonal o‘qlar) geometrik izohlay olasiz",
+    "PCA bosqichlarini (markazlash, kovariatsiya matritsasi, xos vektorlar, proyeksiya) qo‘lda va NumPy’da bajara olasiz",
+    "explained variance ratio bo‘yicha komponentalar sonini asoslab tanlay olasiz",
+    "LDA, Kernel PCA, t-SNE, Truncated SVD kabi usullarni qachon qo‘llashni bila olasiz"
+  ],
+  "z": "Kamroq o‘lcham — ko‘proq ma’no",
+  "pyto": "PCA ni «eng yaxshi suratga olish burchagini topish» deb tasavvur qiling: 3 o‘lchovli haykalni 2 o‘lchovli suratga tushirganda, shunday burchak tanlaysizki, shakl iloji boricha ko‘p ko‘rinsin. Simulyatorda o‘qni aylantirib, aynan shu burchakni o‘zingiz izlang."
+}
+-->
+<div class="hook"><b class="q">64 o‘lchamli ma’lumotni qanday qilib ko‘rish mumkin?</b><p>Qo‘lda yozilgan har bir raqam rasmi 8×8 = 64 ta pikseldan iborat — ya’ni har bir rasm 64 o‘lchovli fazodagi nuqta. Inson esa faqat 2–3 o‘lchamni ko‘ra oladi. Shunga qaramay, bu darsning oxirida siz 1 797 ta rasmni ikki o‘lchovli tekislikka shunday joylashtirasizki, bir xil raqamlar bir joyga to‘planadi. Sir — ma’lumotning dispersiyasi eng ko‘p bo‘lgan yo‘nalishlarni topishda.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"O‘lchamni kamaytirish (dimensionality reduction)","d":"Belgilar sonini d dan k &lt; d ga kamaytirib, ma’lumotdagi asosiy axborotni saqlash."},
+   {"t":"O‘lchamlilik la’nati (curse of dimensionality)","d":"O‘lcham ortgan sari fazo «bo‘shab» qoladi: nuqtalar siyraklashadi, masofalar bir-biriga o‘xshab qoladi, modelga ko‘proq ma’lumot kerak bo‘ladi."},
+   {"t":"Feature extraction","d":"Eski belgilarning kombinatsiyasidan yangi, kamroq sonli belgilar yaratish (PCA, LDA). Feature selection’dan farqi — belgilar tanlanmaydi, o‘zgartiriladi."},
+   {"t":"PCA (Principal Component Analysis)","d":"Ma’lumotni dispersiyasi eng katta bo‘lgan o‘zaro perpendikulyar yo‘nalishlarga proyeksiyalovchi chiziqli usul."},
+   {"t":"Bosh komponenta (principal component)","d":"Yangi o‘q: PC1 — dispersiya eng katta yo‘nalish, PC2 — PC1 ga perpendikulyar yo‘nalishlar ichida eng kattasi va h.k."},
+   {"t":"Kovariatsiya matritsasi","d":"d×d matritsa: diagonalda har bir belgining dispersiyasi, qolgan kataklarda belgilar juftining kovariatsiyasi."},
+   {"t":"Xos vektor va xos qiymat (eigenvector, eigenvalue)","d":"<code>C·v = λ·v</code>. Kovariatsiya matritsasining xos vektorlari — bosh komponentalar yo‘nalishi, xos qiymatlari — shu yo‘nalishdagi dispersiya."},
+   {"t":"Explained variance ratio","d":"Har bir komponenta tushuntirgan dispersiya ulushi: <code>λᵢ / Σλ</code>. Odatda yig‘indisi 90–95% ga yetguncha komponenta olinadi."},
+   {"t":"Rekonstruksiya xatosi","d":"Ma’lumotni k komponentaga siqib, so‘ng qayta tiklaganda yo‘qolgan qism: <code>||x − x̂||²</code>."},
+   {"t":"t-SNE","d":"Vizualizatsiya uchun nochiziqli usul: yaqin nuqtalarni 2D da ham yaqin saqlashga intiladi. Yangi nuqtaga qo‘llanmaydi, faqat ko‘rish uchun."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="PCA va boshqa usullar" data-sub="12.1-mavzu">
+  <h2>PCA va boshqa o‘lchamlarni kamaytirish usullari</h2>
+  <p class="lead-p">O‘lchamni kamaytirish — ma’lumotni «siqish», lekin arxivlash kabi emas: biz uni kichikroq fazoga shunday joylashtiramizki, obyektlar orasidagi muhim munosabatlar (masofa, guruhlar, dispersiya) imkon qadar saqlansin.</p>
+
+  <h3>Nega o‘lchamni kamaytirish kerak?</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">:ik-koz:</div><h4>Vizualizatsiya</h4><p>Yuzlab belgili ma’lumotni 2D/3D grafikda ko‘rish: guruhlar, outlier’lar, tuzilma.</p></div>
+    <div class="feature"><div class="ic">:ik-tez:</div><h4>Tezlik va xotira</h4><p>Kamroq belgi — tezroq o‘qitish va bashorat, kichikroq saqlash hajmi.</p></div>
+    <div class="feature"><div class="ic">:ik-qalqon:</div><h4>Overfittingga qarshi</h4><p>Belgilar kamaysa, model parametrlari kamayadi — variance pasayadi (10-ma’ruza).</p></div>
+    <div class="feature"><div class="ic">:ik-aralash:</div><h4>Shovqinni kamaytirish</h4><p>Kichik dispersiyali komponentalar ko‘pincha shovqin; ularni tashlab, ma’lumot «tozalanadi».</p></div>
+    <div class="feature"><div class="ic">:ik-havola:</div><h4>Multikollinearlik</h4><p>O‘zaro bog‘liq belgilar (bo‘y va vazn, maydon va xonalar soni) bitta komponentaga birlashadi.</p></div>
+    <div class="feature"><div class="ic">:ik-rasm:</div><h4>Siqish</h4><p>Rasm, signal, matn vektorlarini kamroq son bilan taxminan ifodalash.</p></div>
+  </div>
+  <p><b>O‘lchamlilik la’nati</b>ni tajribada ko‘ramiz: tasodifiy nuqtalar orasidagi eng uzoq va eng yaqin masofalar nisbati o‘lcham oshgan sari 1 ga yaqinlashadi. Ya’ni yuqori o‘lchamda «hamma bir-biridan deyarli bir xil uzoqlikda» — k-NN va klasterlash kabi masofaga tayanadigan usullar uchun bu jiddiy muammo.</p>
+  <div class="w-py" data-title="O‘lchamlilik la’nati" data-desc="Har bir o‘lchamda 200 ta tasodifiy nuqta olinib, birinchi nuqtadan qolganlarigacha masofalar solishtiriladi.">
+  <script type="text/plain" class="kod">
+import numpy as np
+rng = np.random.RandomState(0)
+print("o‘lcham   max/min masofa nisbati")
+for d in [2, 3, 10, 50, 100, 500, 1000]:
+    X = rng.uniform(0, 1, (200, d))
+    masofa = np.linalg.norm(X[1:] - X[0], axis=1)
+    nisbat = masofa.max() / masofa.min()
+    print(f"{d:6}    {nisbat:8.2f}  " + "#" * min(40, int(nisbat)))
+  </script></div>
+
+  <h3>Ikki yondashuv: tanlash va yaratish</h3>
+  <div class="table-wrap"><div class="cap">12.1-jadval. Feature selection va feature extraction</div>
+  <table><thead><tr><th></th><th>Feature selection (4-ma’ruza)</th><th>Feature extraction (bu dars)</th></tr></thead><tbody>
+    <tr><td>G‘oya</td><td>mavjud belgilardan eng foydalilarini <b>tanlash</b></td><td>belgilarning kombinatsiyasidan <b>yangi</b> belgilar yaratish</td></tr>
+    <tr><td>Natija</td><td>«yosh», «daromad» kabi asl belgilar qoladi</td><td>«PC1 = 0.6·yosh + 0.8·daromad» kabi sun’iy belgilar</td></tr>
+    <tr><td>Talqin</td><td>oson</td><td>qiyinroq</td></tr>
+    <tr><td>Usullar</td><td>filter (korrelyatsiya, χ²), wrapper (RFE), embedded (Lasso)</td><td>PCA, LDA, Kernel PCA, t-SNE, autoencoder</td></tr>
+  </tbody></table></div>
+
+  <h3>PCA g‘oyasi: dispersiyasi eng katta yo‘nalish</h3>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>PCA</strong> (Principal Component Analysis, bosh komponentalar tahlili; K. Pirson, 1901) — ma’lumotni yangi ortogonal koordinatalar tizimiga o‘tkazuvchi chiziqli usul. Birinchi o‘q (PC1) ma’lumot dispersiyasi <b>eng katta</b> bo‘lgan yo‘nalish bo‘ylab, ikkinchisi (PC2) unga perpendikulyar yo‘nalishlar ichida dispersiyasi eng katta bo‘lgani bo‘ylab yo‘naltiriladi va h.k. So‘ng faqat dastlabki k ta o‘q qoldiriladi.</p></div>
+  <p>Nega aynan dispersiya? Chunki nuqtalar bo‘ylab ko‘p «sochilgan» yo‘nalish ular orasidagi farqni eng yaxshi ko‘rsatadi. Bunga teng kuchli ikkinchi talqin: dispersiyani maksimallash — <b>proyeksiya xatosini</b> (nuqtadan o‘qqacha masofalar kvadratlari yig‘indisi) minimallash demakdir, chunki Pifagor bo‘yicha <i>jami dispersiya = o‘qdagi dispersiya + o‘qdan og‘ish</i>.</p>
+  <p>Simulyatorda o‘qni aylantiring. Har bir nuqtadan o‘qqa perpendikulyar tushirilgan; o‘qdagi kichik nuqtalar — proyeksiyalar. Saqlangan dispersiya eng katta bo‘lgan burchakni toping, keyin «PC1 ni ko‘rsat» tugmasi bilan tekshiring.</p>
+  <div class="card" id="m12-pca">
+    <style>
+      #m12-pca .m12-row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:8px 0}
+      #m12-pca label{font-size:.9rem;color:var(--text-2);display:flex;align-items:center;gap:8px}
+      #m12-pca input[type=range]{accent-color:var(--accent);width:170px}
+      #m12-pca b.v{font-family:var(--f-mono);color:var(--accent);min-width:3em;display:inline-block}
+      #m12-pca .m12-g{display:grid;grid-template-columns:3fr 1fr;gap:12px}
+      @media(max-width:760px){#m12-pca .m12-g{grid-template-columns:1fr}}
+      #m12-pca canvas{width:100%;height:auto;background:var(--code-bg);border-radius:12px;border:1px solid var(--line);display:block}
+      #m12-pca .m12-st{font:600 .9rem var(--f-mono);padding:10px 14px;border-radius:12px;background:var(--surface-2);margin-top:10px;white-space:pre-wrap;border:1px solid var(--line)}
+      #m12-pca .m12-st.ok{border-color:var(--ok)}
+    </style>
+    <h4 style="margin-top:0">:ik-kompas: PCA proyeksiya aylantirgichi</h4>
+    <div class="m12-row">
+      <label>O‘q burchagi <input type="range" class="m12-a" min="0" max="179" value="20"><b class="v m12-av">20°</b></label>
+      <label>Korrelyatsiya <input type="range" class="m12-r" min="0" max="95" value="80"><b class="v m12-rv">0.80</b></label>
+    </div>
+    <div class="m12-row">
+      <button class="btn sm primary m12-pc" type="button">:ik-maqsad: PC1 ni ko‘rsat</button>
+      <button class="btn sm m12-spin" type="button">:ik-takror: Avtomatik aylantirish</button>
+      <button class="btn sm m12-new" type="button">:ik-aralash: Yangi bulut</button>
+      <label><input type="checkbox" class="m12-pr" checked> proyeksiya chiziqlari</label>
+    </div>
+    <div class="m12-g"><canvas class="m12-c" width="620" height="440"></canvas><canvas class="m12-b" width="200" height="440"></canvas></div>
+    <div class="m12-st">…</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m12-pca'); if(!w) return;
+    var P=[],seed=4,timer=null,best=0;
+    function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+    function gs(r){return Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r());}
+    function gen(){var r=rng(seed),rho=+w.querySelector('.m12-r').value/100,rot=(20+r()*40)*Math.PI/180,i,mx=0,my=0;P=[];
+      for(i=0;i<90;i++){var a=gs(r),b=gs(r),x=a,y=rho*a+Math.sqrt(1-rho*rho)*b;x*=1.3;y*=1.3;P.push([x*Math.cos(rot)-y*Math.sin(rot),x*Math.sin(rot)+y*Math.cos(rot)]);}
+      P.forEach(function(p){mx+=p[0];my+=p[1];});mx/=P.length;my/=P.length;P=P.map(function(p){return [p[0]-mx,p[1]-my];});
+      var sxx=0,syy=0,sxy=0;P.forEach(function(p){sxx+=p[0]*p[0];syy+=p[1]*p[1];sxy+=p[0]*p[1];});
+      best=(0.5*Math.atan2(2*sxy,sxx-syy)*180/Math.PI+180)%180;}
+    function draw(){var deg=+w.querySelector('.m12-a').value,th=deg*Math.PI/180,u=[Math.cos(th),Math.sin(th)],showP=w.querySelector('.m12-pr').checked;
+      w.querySelector('.m12-av').textContent=deg+'°';w.querySelector('.m12-rv').textContent=(+w.querySelector('.m12-r').value/100).toFixed(2);
+      var cv=w.querySelector('.m12-c'),g=cv.getContext('2d'),W=cv.width,H=cv.height,S=55;g.clearRect(0,0,W,H);
+      function X(v){return W/2+v*S;}function Y(v){return H/2-v*S;}
+      g.strokeStyle='rgba(255,255,255,.08)';g.beginPath();g.moveTo(0,H/2);g.lineTo(W,H/2);g.moveTo(W/2,0);g.lineTo(W/2,H);g.stroke();
+      var tot=0,vu=0;
+      P.forEach(function(p){var t=p[0]*u[0]+p[1]*u[1];tot+=p[0]*p[0]+p[1]*p[1];vu+=t*t;
+        if(showP){g.strokeStyle='rgba(251,113,133,.35)';g.lineWidth=1;g.beginPath();g.moveTo(X(p[0]),Y(p[1]));g.lineTo(X(t*u[0]),Y(t*u[1]));g.stroke();}});
+      g.strokeStyle='#34D399';g.lineWidth=2.5;g.beginPath();g.moveTo(X(-6*u[0]),Y(-6*u[1]));g.lineTo(X(6*u[0]),Y(6*u[1]));g.stroke();
+      g.strokeStyle='rgba(52,211,153,.35)';g.setLineDash([5,5]);g.lineWidth=1.5;g.beginPath();g.moveTo(X(4*u[1]),Y(-4*u[0]));g.lineTo(X(-4*u[1]),Y(4*u[0]));g.stroke();g.setLineDash([]);
+      P.forEach(function(p){g.fillStyle='#E879F9';g.beginPath();g.arc(X(p[0]),Y(p[1]),4,0,7);g.fill();});
+      P.forEach(function(p){var t=p[0]*u[0]+p[1]*u[1];g.fillStyle='#38BDF8';g.beginPath();g.arc(X(t*u[0]),Y(t*u[1]),2.6,0,7);g.fill();});
+      g.fillStyle='#34D399';g.font='13px Inter, sans-serif';g.fillText('tanlangan o‘q',X(5.2*u[0])+6,Y(5.2*u[1]));
+      var n=P.length,ratio=vu/tot,bt=best*Math.PI/180,bv=0;P.forEach(function(p){var t=p[0]*Math.cos(bt)+p[1]*Math.sin(bt);bv+=t*t;});var bratio=bv/tot;
+      var b=w.querySelector('.m12-b'),h=b.getContext('2d'),BW=b.width,BH=b.height;h.clearRect(0,0,BW,BH);
+      h.fillStyle='rgba(255,255,255,.06)';h.fillRect(30,30,60,BH-80);h.fillRect(110,30,60,BH-80);
+      h.fillStyle='#34D399';h.fillRect(30,30+(BH-80)*(1-ratio),60,(BH-80)*ratio);
+      h.fillStyle='#FBBF24';h.fillRect(110,30+(BH-80)*(1-bratio),60,(BH-80)*bratio);
+      h.fillStyle='#BDB6E2';h.font='12px Inter, sans-serif';h.fillText('siz',48,BH-30);h.fillText('PC1',125,BH-30);
+      h.fillText((ratio*100).toFixed(1)+'%',32,22);h.fillText((bratio*100).toFixed(1)+'%',112,22);h.fillText('saqlangan dispersiya',22,BH-10);
+      var st=w.querySelector('.m12-st'),diff=Math.abs(((deg-best+90+180)%180)-90);
+      st.className='m12-st'+(diff<3?' ok':'');
+      st.textContent='O‘q burchagi: '+deg+'°   (PC1 burchagi: '+best.toFixed(1)+'°)\nO‘qdagi dispersiya:  '+(vu/n).toFixed(3)+'   jami: '+(tot/n).toFixed(3)+'\nSaqlangan ulush:     '+(ratio*100).toFixed(1)+'%   proyeksiya xatosi: '+((tot-vu)/n).toFixed(3)+'\n'+(diff<3?'Topdingiz! Bu — PC1: dispersiya maksimal, proyeksiya xatosi minimal.':'Pushti chiziqlar uzunligi kvadratlari yig‘indisi — yo‘qotilgan axborot. Uni kamaytiring.');}
+    w.querySelector('.m12-a').addEventListener('input',draw);
+    w.querySelector('.m12-r').addEventListener('input',function(){gen();draw();});
+    w.querySelector('.m12-pr').addEventListener('change',draw);
+    w.querySelector('.m12-pc').addEventListener('click',function(){w.querySelector('.m12-a').value=Math.round(best)%180;draw();});
+    w.querySelector('.m12-new').addEventListener('click',function(){seed=Math.floor(Math.random()*1e9);gen();draw();});
+    w.querySelector('.m12-spin').addEventListener('click',function(){if(timer){clearInterval(timer);timer=null;return;}var s=w.querySelector('.m12-a');timer=setInterval(function(){s.value=(+s.value+1)%180;draw();},40);});
+    gen();draw();
+  })();
+  </script>
+  <div class="w-trials" data-title="Simulyatorda kuzating"><script type="application/json">
+  [{"t":"Kuchli korrelyatsiya","task":"<p>Korrelyatsiyani 0.95 ga qo‘yib, «PC1 ni ko‘rsat» tugmasini bosing.</p>","predict":{"q":"PC1 qancha dispersiyani saqlaydi?","o":["Taxminan 50%","95% dan ko‘proq","10%","0%"],"a":1},"result":"Odatda 95–98%: bulut deyarli chiziqqa aylangan.","why":"Ikki belgi kuchli bog‘liq bo‘lsa, ular amalda bitta «yashirin» belgining ikki ko‘rinishi. Bitta o‘q yetarli.","more":"Masalan, kvartiraning maydoni va xonalar soni — bitta «kattalik» komponentasi."},
+   {"t":"Korrelyatsiya yo‘q","task":"<p>Korrelyatsiyani 0 ga qo‘ying va o‘qni avtomatik aylantiring.</p>","predict":{"q":"Saqlangan ulush burchakka qanchalik bog‘liq?","o":["Juda kuchli bog‘liq","Deyarli bog‘liq emas — doim taxminan 50% atrofida","Doim 100%","Doim 0%"],"a":1},"result":"Ulush 45–55% atrofida tebranadi.","why":"Bulut deyarli doiraviy: hech bir yo‘nalish ustun emas. PCA bu yerda o‘lchamni foydasiz kamaytiradi.","more":"Xulosa: PCA belgilar o‘zaro bog‘liq bo‘lganda samarali."},
+   {"t":"Perpendikulyar o‘q","task":"<p>PC1 ni toping, keyin burchakka 90° qo‘shing.</p>","predict":{"q":"Bu o‘qda dispersiya qanday?","o":["Eng katta","Eng kichik — bu PC2","PC1 bilan teng","Nolga teng"],"a":1},"result":"Saqlangan ulush minimal: bu yo‘nalish — PC2.","why":"2D da PC1 va PC2 perpendikulyar va ularning dispersiyalari yig‘indisi jami dispersiyaga teng.","more":"Shuning uchun PC1 + PC2 ulushlari doim 100% beradi."}]
+  </script></div>
+
+  <h3>PCA algoritmi qadamma-qadam</h3>
+  <ol class="steps">
+    <li><div class="st-title">Markazlash (va standartlash)</div><p>Har bir belgidan o‘rtachasini ayiramiz: <code>X̃ = X − μ</code>. Belgilar birligi turlicha bo‘lsa, standart chetlanishga ham bo‘lamiz (StandardScaler). Aks holda PCA birligi katta belgini «eng muhim» deb hisoblaydi.</p></li>
+    <li><div class="st-title">Kovariatsiya matritsasi</div><p><code>C = X̃ᵀX̃ / (n − 1)</code> — d×d o‘lchamli simmetrik matritsa.</p></li>
+    <li><div class="st-title">Xos vektor va xos qiymatlar</div><p><code>C·vᵢ = λᵢ·vᵢ</code> tenglamani yechamiz. vᵢ — komponentalar yo‘nalishi, λᵢ — ulardagi dispersiya. Amalda (scikit-learn) buning o‘rniga barqarorroq SVD ishlatiladi.</p></li>
+    <li><div class="st-title">Saralash va tanlash</div><p>λ larni kamayish tartibida saralab, birinchi k tasini olamiz: <code>W = [v₁ … vₖ]</code> (d×k).</p></li>
+    <li><div class="st-title">Proyeksiya</div><p><code>Z = X̃·W</code> — n×k o‘lchamli yangi ma’lumot. Teskari o‘tish (taxminiy tiklash): <code>X̂ = Z·Wᵀ + μ</code>.</p></li>
+  </ol>
+  <p>Endi buni NumPy bilan qo‘lda bajaramiz va scikit-learn natijasi bilan solishtiramiz. E’tibor bering: xos vektorning ishorasi ixtiyoriy (<code>v</code> va <code>−v</code> — bir xil o‘q), shuning uchun ustunlar ishorasi farq qilishi mumkin.</p>
+  <div class="w-py" data-title="PCA ni qo‘lda va sklearn bilan" data-desc="5 ta talaba: matematika, fizika va informatika ballari. Uch belgi kuchli bog‘liq.">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.decomposition import PCA
+np.set_printoptions(suppress=True)
+
+X = np.array([[90, 85, 88], [60, 62, 58], [75, 70, 78],
+              [40, 45, 42], [85, 90, 80]], dtype=float)
+Xc = X - X.mean(axis=0)                      # 1) markazlash
+C = Xc.T @ Xc / (len(X) - 1)                 # 2) kovariatsiya
+lam, V = np.linalg.eigh(C)                   # 3) xos qiymat/vektor
+tartib = np.argsort(lam)[::-1]               # 4) kamayish tartibi
+lam, V = lam[tartib], V[:, tartib]
+print("xos qiymatlar:", np.round(lam, 2))
+print("ulushlar:     ", np.round(lam / lam.sum(), 4))
+Z = Xc @ V[:, :1]                            # 5) PC1 ga proyeksiya
+print("PC1 (qo‘lda): ", np.round(Z.ravel(), 2))
+
+pca = PCA(n_components=1).fit(X)
+print("PC1 (sklearn):", np.round(pca.transform(X).ravel(), 2))
+print("sklearn ulushi:", np.round(pca.explained_variance_ratio_, 4))
+  </script></div>
+  <div class="callout info"><span class="ct">Natijani o‘qing</span><p>Uch fan ballari bitta komponentaga deyarli to‘liq «sig‘di»: PC1 ulushi taxminan 97–98%. PC1 ning ma’nosi — talabaning «umumiy aniq fanlar darajasi». Bu PCA ning eng qimmatli tomoni: bog‘liq belgilar ortidagi yashirin omilni topadi.</p></div>
+
+  <h3>Nechta komponenta olish kerak?</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">:ik-grafik: Kumulyativ ulush qoidasi</h4><p>Explained variance ratio’larni yig‘ib boramiz; jami <b>90–95%</b> ga yetgan joyda to‘xtaymiz. scikit-learn’da bevosita: <code>PCA(n_components=0.95)</code>.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-osish: Scree plot (tirsak)</h4><p>λ larni tartib bo‘yicha chizamiz va keskin «sinish» joyidan keyingi komponentalarni tashlaymiz — K-Means’dagi elbow’ga o‘xshash.</p></div>
+  </div>
+  <p>Vizualizatsiya uchun esa doim k = 2 yoki 3. Model uchun k ni ko‘pincha cross-validation bilan tanlash eng ishonchli (14-ma’ruza).</p>
+  <div class="w-py" data-tez data-title="load_digits: 64 o‘lchamdan qanchasi kerak?" data-desc="8×8 piksel rasmlar. Kumulyativ ulush va scree plot (# belgilar bilan).">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_digits
+from sklearn.decomposition import PCA
+
+X, y = load_digits(return_X_y=True)
+print("Asl o‘lcham:", X.shape)
+pca = PCA().fit(X)
+r = pca.explained_variance_ratio_
+kum = np.cumsum(r)
+for i in range(10):
+    print(f"PC{i+1:<2} {r[i]:.3f}  jami {kum[i]:.3f} " + "#" * int(r[i] * 200))
+for p in [0.80, 0.90, 0.95, 0.99]:
+    print(f"{int(p*100)}% uchun komponentalar:", int(np.argmax(kum >= p)) + 1)
+  </script></div>
+  <p>PCA ni model oldidan «siquvchi» sifatida ishlatamiz: <code>Pipeline</code> ichida StandardScaler → PCA → LogisticRegression. Komponentalar soni va aniqlik o‘rtasidagi bog‘liqlikni kuzating.</p>
+  <div class="w-py" data-tez data-title="PCA + Logistic Regression" data-desc="Komponentalar kamaysa aniqlik qanday o‘zgaradi? 64 belgidan 20 ta yetadimi?">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_digits
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+from sklearn.linear_model import LogisticRegression
+
+X, y = load_digits(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)
+for k in [2, 5, 10, 20, 40]:
+    m = make_pipeline(StandardScaler(), PCA(n_components=k, random_state=0),
+                      LogisticRegression(max_iter=2000))
+    m.fit(X_tr, y_tr)
+    print(f"k = {k:2}  test aniqlik = {m.score(X_te, y_te):.3f}")
+  </script></div>
+  <div class="callout warn"><span class="ct">Ma’lumot sizishi</span><p>PCA ham boshqa transformatsiyalar kabi faqat <b>train</b>da <code>fit</code> qilinadi; testga faqat <code>transform</code>. Pipeline buni avtomatik ta’minlaydi. PCA ni butun ma’lumotga o‘qitib, keyin bo‘lish — test natijasini sun’iy ravishda yaxshilaydi.</p></div>
+
+  <h3>PCA cheklovlari</h3>
+  <ul class="checklist">
+    <li><b>Chiziqli</b> — faqat to‘g‘ri chiziqli (tekislik) yo‘nalishlarni topadi; egri «manifold»larni (masalan, rulon shaklidagi ma’lumot) yoyolmaydi.</li>
+    <li><b>Masshtabga sezgir</b> — standartlashsiz natija birliklarga bog‘liq.</li>
+    <li><b>Javobni (y) hisobga olmaydi</b> — dispersiya katta yo‘nalish har doim ham sinflarni ajratadigan yo‘nalish emas.</li>
+    <li><b>Talqin qiyin</b> — komponenta barcha belgilarning aralashmasi (<code>pca.components_</code> dagi og‘irliklarga qarab talqin qilinadi).</li>
+    <li><b>Outlier’larga sezgir</b> — dispersiya kvadratik, bitta uzoq nuqta o‘qni «tortib» ketadi.</li>
+  </ul>
+
+  <h3>Boshqa o‘lchamni kamaytirish usullari</h3>
+  <div class="table-wrap"><div class="cap">12.2-jadval. Asosiy usullar</div>
+  <table><thead><tr><th>Usul</th><th>Turi</th><th>G‘oyasi</th><th>Qachon</th><th>scikit-learn</th></tr></thead><tbody>
+    <tr><td><b>PCA</b></td><td>chiziqli, unsupervised</td><td>maksimal dispersiya yo‘nalishlari</td><td>umumiy siqish, oldindan ishlov</td><td><code>PCA</code></td></tr>
+    <tr><td><b>LDA</b> (Linear Discriminant Analysis)</td><td>chiziqli, <b>supervised</b></td><td>sinflar orasidagi masofa / sinf ichidagi sochilish nisbatini maksimallash; ko‘pi bilan (sinflar − 1) komponenta</td><td>klassifikatsiyadan oldin</td><td><code>LinearDiscriminantAnalysis</code></td></tr>
+    <tr><td><b>Kernel PCA</b></td><td>nochiziqli</td><td>yadro funksiyasi orqali yuqori o‘lchamda PCA (SVM dagi kernel trick bilan bir xil g‘oya)</td><td>egri tuzilmalar, aylanalar</td><td><code>KernelPCA</code></td></tr>
+    <tr><td><b>Truncated SVD</b></td><td>chiziqli</td><td>markazlashsiz SVD; siyrak matritsalar bilan ishlaydi</td><td>matnlar (TF-IDF), LSA</td><td><code>TruncatedSVD</code></td></tr>
+    <tr><td><b>t-SNE</b></td><td>nochiziqli</td><td>yaqin qo‘shnilik ehtimolliklarini 2D da saqlash</td><td>faqat vizualizatsiya</td><td><code>TSNE</code></td></tr>
+    <tr><td><b>UMAP</b></td><td>nochiziqli</td><td>graf asosidagi manifold yoyish; t-SNE dan tez</td><td>katta ma’lumot vizualizatsiyasi</td><td>alohida <code>umap-learn</code> kutubxonasi</td></tr>
+    <tr><td><b>Isomap, LLE</b></td><td>nochiziqli (manifold learning)</td><td>geodezik masofalar / lokal chiziqlilikni saqlash</td><td>«rulon» kabi sirtlar</td><td><code>Isomap</code>, <code>LocallyLinearEmbedding</code></td></tr>
+    <tr><td><b>NMF</b></td><td>chiziqli, manfiy emas</td><td>X ≈ W·H, barcha elementlar ≥ 0; qismlar yig‘indisi</td><td>matn mavzulari, tasvir qismlari</td><td><code>NMF</code></td></tr>
+    <tr><td><b>Autoencoder</b></td><td>nochiziqli (neyron tarmoq)</td><td>tarmoq «tor bo‘g‘iz» orqali o‘zini qayta tiklashni o‘rganadi</td><td>rasm, audio, katta ma’lumot</td><td>Keras / PyTorch</td></tr>
+  </tbody></table></div>
+  <p>Ikki mashhur taqqoslash: (1) <b>PCA va LDA</b> — vino ma’lumotini 2 o‘lchamga tushirib, k-NN aniqligini o‘lchaymiz; (2) <b>PCA va Kernel PCA</b> — ichma-ich aylanalar: chiziqli klassifikator qaysi proyeksiyada ularni ajrata oladi? PCA bu yerda faqat o‘qlarni buradi (≈ 50% — tasodifiy tanlov darajasi), Kernel PCA esa ma’lumotni yangi fazoga «ko‘taradi».</p>
+  <div class="w-py" data-tez data-title="PCA, LDA va Kernel PCA" data-desc="Ikki tajriba bitta kodda. gamma ni 0.5, 2, 10 ga va n_components ni 1, 2, 3 ga o‘zgartirib ko‘ring.">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_wine, make_circles
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA, KernelPCA
+from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import cross_val_score
+
+# 1) PCA va LDA: vino, 13 belgi -> 2
+X, y = load_wine(return_X_y=True)
+X = StandardScaler().fit_transform(X)
+Zp = PCA(n_components=2).fit_transform(X)
+Zl = LinearDiscriminantAnalysis(n_components=2).fit_transform(X, y)
+knn = KNeighborsClassifier(5)
+print("Vino, 2D PCA + kNN:", round(cross_val_score(knn, Zp, y, cv=5).mean(), 3))
+print("Vino, 2D LDA + kNN:", round(cross_val_score(knn, Zl, y, cv=5).mean(), 3))
+
+# 2) PCA va Kernel PCA: aylanalar + chiziqli LogisticRegression
+X, y = make_circles(n_samples=300, factor=0.4, noise=0.05, random_state=0)
+lr = LogisticRegression()
+z1 = PCA(n_components=2).fit_transform(X)
+z2 = KernelPCA(n_components=3, kernel="rbf", gamma=2).fit_transform(X)
+print("Aylanalar, PCA 2D:       ", round(cross_val_score(lr, z1, y, cv=5).mean(), 3))
+print("Aylanalar, KernelPCA 3D: ", round(cross_val_score(lr, z2, y, cv=5).mean(), 3))
+  </script></div>
+  <div class="callout note"><span class="ct">t-SNE haqida ogohlantirish</span><p>t-SNE ajoyib rasmlar chizadi, lekin: klasterlar o‘lchami va ular orasidagi masofa ma’nosiz; natija <code>perplexity</code> va tasodifiylikka bog‘liq; yangi nuqtani joylashtirib bo‘lmaydi (<code>transform</code> yo‘q). Shuning uchun t-SNE — model uchun emas, faqat <b>ko‘rish</b> uchun.</p></div>
+  <div class="w-tf" data-title="Tez tekshiruv"><script type="application/json">
+  [{"s":"LDA o‘lchamni kamaytirishda sinf yorliqlaridan foydalanadi.","a":true,"e":"LDA — supervised usul: sinflarni eng yaxshi ajratuvchi yo‘nalishlarni izlaydi."},
+   {"s":"3 ta sinfli masalada LDA 5 ta komponenta qaytarishi mumkin.","a":false,"e":"LDA komponentalari soni ≤ min(belgilar soni, sinflar soni − 1) = 2."},
+   {"s":"Kernel PCA nochiziqli tuzilmalarni (masalan, aylanalarni) ajrata oladi.","a":true,"e":"Yadro funksiyasi ma’lumotni yuqori o‘lchamli fazoga «ko‘taradi», u yerda chiziqli PCA ishlaydi."},
+   {"s":"t-SNE natijasini Logistic Regression uchun belgi sifatida ishlatish odatiy amaliyot.","a":false,"e":"t-SNE da transform yo‘q va masofalar buzilgan; u vizualizatsiya vositasi."}]
+  </script></div>
+
+  <h3>Hayotdan misollar</h3>
+  <div class="hayot">
+    <div><span class="e">:ik-kamera:</span><b>Yuzni tanish</b>«Eigenfaces» usuli: minglab piksellardan iborat yuz rasmlari PCA bilan bir necha o‘nlab komponentaga siqiladi.</div>
+    <div><span class="e">:ik-pul:</span><b>Moliya</b>Yuzlab aksiya narxlari harakatining katta qismini bir necha «bozor omili» (PC) tushuntiradi.</div>
+    <div><span class="e">:ik-talaba:</span><b>Ta’lim tahlili</b>20 ta fan bahosidan 2–3 komponenta: «aniq fanlar», «gumanitar», «umumiy faollik».</div>
+    <div><span class="e">:ik-chat:</span><b>Matnlar</b>Telegram kanal postlarini TF-IDF + Truncated SVD bilan 100 o‘lchamga tushirib, mavzular bo‘yicha guruhlash.</div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Standartlashsiz PCA (belgilar turli birlikda)</td><td>PC1 shunchaki eng katta birlikdagi belgi bo‘lib qoladi</td><td>Avval <code>StandardScaler</code></td></tr>
+    <tr><td>PCA ni butun ma’lumotga fit qilib, keyin train/test bo‘lish</td><td>Testdan axborot sizadi</td><td>Pipeline: PCA faqat train’da o‘qitiladi</td></tr>
+    <tr><td>Komponentalarni asl belgilar deb talqin qilish</td><td>«PC1 — bu yosh» kabi noto‘g‘ri xulosa</td><td><code>components_</code> og‘irliklarini tahlil qiling</td></tr>
+    <tr><td>Doim 2 komponenta olish</td><td>Model uchun juda ko‘p axborot yo‘qoladi</td><td>Model uchun k ni ulush yoki CV bilan tanlang; 2 — faqat rasm uchun</td></tr>
+    <tr><td>PCA dan keyin sinflar ajralmadi — «ma’lumot yomon» deb xulosa qilish</td><td>PCA y ni hisobga olmaydi</td><td>LDA yoki nochiziqli usullarni sinang</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: PCA pipeline" data-desc="Dastur vino ma’lumotini train/test ga bo‘lib, standartlashtirib, 95% dispersiyani saqlaydigan PCA bilan siqishi va komponentalar sonini hamda test aniqligini chiqarishi kerak. 3 ta xato bor: PCA testga qayta fit qilinadi, standartlash yo‘q, ulush noto‘g‘ri berilgan.">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+from sklearn.linear_model import LogisticRegression
+
+X, y = load_wine(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, random_state=1, stratify=y)
+pca = PCA(n_components=95)
+Z_tr = pca.fit_transform(X_tr)
+Z_te = pca.fit_transform(X_te)
+m = LogisticRegression(max_iter=1000).fit(Z_tr, y_tr)
+print("Komponentalar:", pca.n_components_)
+print("Test aniqlik:", round(m.score(Z_te, y_te), 3))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","bor":["Komponentalar: 10","Test aniqlik: 0.981"],"nom":"to‘g‘ri pipeline"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+from sklearn.linear_model import LogisticRegression
+
+X, y = load_wine(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, random_state=1, stratify=y)
+sc = StandardScaler()
+X_tr = sc.fit_transform(X_tr)
+X_te = sc.transform(X_te)
+pca = PCA(n_components=0.95)
+Z_tr = pca.fit_transform(X_tr)
+Z_te = pca.transform(X_te)
+m = LogisticRegression(max_iter=1000).fit(Z_tr, y_tr)
+print("Komponentalar:", pca.n_components_)
+print("Test aniqlik:", round(m.score(Z_te, y_te), 3))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>O‘lchamni kamaytirish: vizualizatsiya, tezlik, overfitting va shovqinga qarshi; o‘lchamlilik la’nati.</li>
+    <li>Selection — belgilarni tanlaydi; extraction (PCA, LDA) — yangi belgilar yaratadi.</li>
+    <li>PCA: markazlash/standartlash → kovariatsiya → xos vektorlar → saralash → <code>Z = X̃·W</code>.</li>
+    <li>PC1 — maksimal dispersiya = minimal proyeksiya xatosi; komponentalar o‘zaro perpendikulyar.</li>
+    <li>k ni tanlash: kumulyativ ulush 90–95%, scree plot, CV.</li>
+    <li>LDA — supervised; Kernel PCA, t-SNE, UMAP — nochiziqli; Truncated SVD — siyrak matnlar.</li>
+  </ol></div>
+  <div class="w-match" data-title="Vazifa va usul"><script type="application/json">
+  [["10 000 ta TF-IDF ustunli siyrak matritsani siqish","Truncated SVD"],["Sinf yorliqlari bor, ularni eng yaxshi ajratuvchi 2 o‘q kerak","LDA"],["Ichma-ich aylanalarni bitta o‘qda ajratish","Kernel PCA (RBF)"],["Ma’ruzada 64 o‘lchamli raqamlarning chiroyli 2D xaritasini ko‘rsatish","t-SNE"],["Model oldidan o‘zaro bog‘liq 30 belgini 95% dispersiya bilan siqish","PCA"]]
+  </script></div>
+  <div class="w-order" data-title="PCA bosqichlari" data-desc="To‘g‘ri tartibga keltiring."><script type="application/json">
+  ["Belgilarni markazlash va standartlash","Kovariatsiya matritsasini hisoblash","Xos qiymat va xos vektorlarni topish","Xos qiymatlarni kamayish tartibida saralab, k tasini tanlash","Ma’lumotni tanlangan vektorlarga proyeksiyalash"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Kod topshiriqlari" data-sub="Amaliyot">
+  <h2>Kod topshiriqlari</h2>
+  <p class="lead-p">1–3-topshiriqlar kutubxonasiz — PCA ichidagi hisoblarni o‘zingiz bajarasiz. 4-topshiriq scikit-learn bilan.</p>
+  <div class="w-py" data-title="1. Explained variance va komponentalar soni" data-desc="Birinchi qatorda xos qiymatlar (kamayish tartibida), ikkinchi qatorda chegara ulushi (masalan, 0.9) kiritiladi. 1-qatorda har bir komponentaning ulushini (3 xonagacha yaxlitlab, bo‘sh joy bilan), 2-qatorda «k = N» ni chiqaring — kumulyativ ulush chegaraga yetadigan eng kichik N." data-stdin="4.2 2.1 1.0 0.5 0.2\n0.9">
+  <script type="text/plain" class="kod">
+lam = list(map(float, input().split()))
+p = float(input())
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4.2 2.1 1.0 0.5 0.2\n0.9","out":"0.525 0.263 0.125 0.062 0.025\nk = 3"},{"in":"5 3 2\n0.5","out":"0.5 0.3 0.2\nk = 1","nom":"aynan chegarada"},{"in":"1 1 1 1\n0.95","out":"0.25 0.25 0.25 0.25\nk = 4","nom":"teng dispersiyalar"},{"in":"9 0.5 0.3 0.2\n0.95","out":"0.9 0.05 0.03 0.02\nk = 2"}]</script>
+  <script type="text/plain" class="yechim">
+lam = list(map(float, input().split()))
+p = float(input())
+jami = sum(lam)
+ulush = [v / jami for v in lam]
+print(" ".join(str(round(u, 3)) for u in ulush))
+kum = 0
+for i, u in enumerate(ulush):
+    kum += u
+    if kum >= p - 1e-9:
+        print("k =", i + 1)
+        break
+  </script></div>
+
+  <div class="w-py" data-title="2. 2D kovariatsiya va xos qiymatlar" data-desc="Bir qatorda 2D nuqtalar «x,y» ko‘rinishida kiritiladi. Kovariatsiya matritsasini (n − 1 ga bo‘lib) hisoblang va uning xos qiymatlarini formula bo‘yicha toping: λ = (a + c)/2 ± √(((a − c)/2)² + b²), bu yerda a = var(x), c = var(y), b = cov(x, y). Chiqaring: «lambda1: …», «lambda2: …», «PC1 ulushi: …» (3 xonagacha)." data-stdin="1,2 2,3 3,5 4,4 5,6">
+  <script type="text/plain" class="kod">
+P = [tuple(map(float, s.split(","))) for s in input().split()]
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"1,2 2,3 3,5 4,4 5,6","out":"lambda1: 4.75\nlambda2: 0.25\nPC1 ulushi: 0.95"},{"in":"0,0 2,0 0,2 2,2","out":"lambda1: 1.333\nlambda2: 1.333\nPC1 ulushi: 0.5","nom":"kvadrat — yo‘nalish yo‘q"},{"in":"1,1 2,2 3,3","out":"lambda1: 2.0\nlambda2: 0.0\nPC1 ulushi: 1.0","nom":"bitta chiziq"},{"in":"0,0 4,0 0,1 4,1","out":"lambda1: 5.333\nlambda2: 0.333\nPC1 ulushi: 0.941"}]</script>
+  <script type="text/plain" class="yechim">
+P = [tuple(map(float, s.split(","))) for s in input().split()]
+n = len(P)
+mx = sum(p[0] for p in P) / n
+my = sum(p[1] for p in P) / n
+a = sum((p[0] - mx) ** 2 for p in P) / (n - 1)
+c = sum((p[1] - my) ** 2 for p in P) / (n - 1)
+b = sum((p[0] - mx) * (p[1] - my) for p in P) / (n - 1)
+d = (((a - c) / 2) ** 2 + b * b) ** 0.5
+l1, l2 = (a + c) / 2 + d, (a + c) / 2 - d
+print("lambda1:", round(l1, 3))
+print("lambda2:", round(abs(l2), 3))
+print("PC1 ulushi:", round(l1 / (l1 + l2), 3))
+  </script></div>
+
+  <div class="w-py" data-title="3. O‘qqa proyeksiya" data-desc="1-qatorda nuqtalar «x,y», 2-qatorda o‘q burchagi (gradusda) kiritiladi. Nuqtalarni markazlab, u = (cos θ, sin θ) birlik vektorga proyeksiyalang. Chiqaring: «Proyeksiyalar: …» (har biri 2 xonagacha, bo‘sh joy bilan) va «Saqlangan ulush: …» — proyeksiyalar kvadratlari yig‘indisining markazlangan nuqtalar uzunliklari kvadratlari yig‘indisiga nisbati (3 xonagacha)." data-stdin="0,0 2,2 4,4 1,3\n45">
+  <script type="text/plain" class="kod">
+import math
+P = [tuple(map(float, s.split(","))) for s in input().split()]
+theta = math.radians(float(input()))
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"0,0 2,2 4,4 1,3\n45","out":"Proyeksiyalar: -2.83 0.0 2.83 0.0\nSaqlangan ulush: 0.914"},{"in":"1,0 3,0 5,0\n0","out":"Proyeksiyalar: -2.0 0.0 2.0\nSaqlangan ulush: 1.0","nom":"gorizontal o‘q"},{"in":"1,0 3,0 5,0\n90","out":"Proyeksiyalar: 0.0 0.0 0.0\nSaqlangan ulush: 0.0","nom":"perpendikulyar o‘q"}]</script>
+  <script type="text/plain" class="yechim">
+import math
+P = [tuple(map(float, s.split(","))) for s in input().split()]
+theta = math.radians(float(input()))
+n = len(P)
+mx = sum(p[0] for p in P) / n
+my = sum(p[1] for p in P) / n
+ux, uy = math.cos(theta), math.sin(theta)
+t = [(p[0] - mx) * ux + (p[1] - my) * uy for p in P]
+jami = sum((p[0] - mx) ** 2 + (p[1] - my) ** 2 for p in P)
+print("Proyeksiyalar:", " ".join(str(round(v, 2) + 0.0) for v in t))
+print("Saqlangan ulush:", round(sum(v * v for v in t) / jami, 3))
+  </script></div>
+
+  <div class="w-py" data-title="4. Vino: 90% uchun nechta komponenta?" data-desc="load_wine ma’lumotini StandardScaler bilan standartlang, PCA(n_components=0.90) qo‘llang. Chiqaring: «Komponentalar: K» va «Jami ulush: S» (S — explained_variance_ratio_ yig‘indisi, 3 xonagacha), keyin «PC1 ulushi: R» (3 xonagacha).">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_wine
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+
+X, y = load_wine(return_X_y=True)
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","bor":["Komponentalar: 8","Jami ulush: 0.92","PC1 ulushi: 0.362"],"nom":"wine, 90%"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import load_wine
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+
+X, y = load_wine(return_X_y=True)
+Xs = StandardScaler().fit_transform(X)
+pca = PCA(n_components=0.90).fit(Xs)
+print("Komponentalar:", pca.n_components_)
+print("Jami ulush:", round(float(pca.explained_variance_ratio_.sum()), 3))
+print("PC1 ulushi:", round(float(pca.explained_variance_ratio_[0]), 3))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="12-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"PCA birinchi bosh komponentasi qanday yo‘nalish?","o":["Ma’lumot dispersiyasi eng katta bo‘lgan yo‘nalish","Sinflarni eng yaxshi ajratadigan yo‘nalish","Eng kichik dispersiya yo‘nalishi","Birinchi belgi o‘qi"],"a":0,"e":"Sinflarni ajratish — LDA ning maqsadi."},
+   {"q":"PCA dan oldin nima uchun StandardScaler qo‘llanadi?","o":["Belgilar birligi turlicha bo‘lsa, katta birlikdagi belgi dispersiyani egallab olmasligi uchun","PCA faqat butun sonlar bilan ishlagani uchun","Komponentalar sonini oshirish uchun","Xos qiymatlarni manfiy qilish uchun"],"a":0,"e":"Dispersiya birlikka bog‘liq: so‘m va million so‘m."},
+   {"q":"Xos qiymatlar 6, 3, 1. PC1 ning explained variance ratio’si?","o":["0.6","0.3","6","0.1"],"a":0,"e":"6 / (6 + 3 + 1) = 0.6."},
+   {"q":"<code>PCA(n_components=0.95)</code> nimani anglatadi?","o":["95% dispersiyani saqlash uchun kerakli eng kam komponentalar","95 ta komponenta","5% komponentalarni tashlash","Testga 95% ma’lumot"],"a":0,"e":"Kasr son berilsa — kumulyativ ulush chegarasi."},
+   {"q":"Bosh komponentalar o‘zaro qanday joylashgan?","o":["Perpendikulyar (ortogonal)","Parallel","45° burchak ostida","Tasodifiy"],"a":0,"e":"Kovariatsiya matritsasi simmetrik, uning xos vektorlari ortogonal."},
+   {"q":"Qaysi usul sinf yorliqlaridan foydalanadi?","o":["LDA","PCA","t-SNE","Truncated SVD"],"a":0,"e":"LDA — supervised o‘lcham kamaytirish."},
+   {"q":"Ichma-ich ikki aylanani bitta o‘qda ajratish uchun qaysi usul mos?","o":["Kernel PCA (RBF yadro)","Oddiy PCA","Truncated SVD","Feature selection"],"a":0,"e":"Chiziqli PCA aylanalarni ajrata olmaydi."},
+   {"q":"t-SNE ning asosiy qo‘llanishi qaysi?","o":["Yuqori o‘lchamli ma’lumotni 2D/3D da vizualizatsiya qilish","Model uchun belgilarni siqish","Siyrak matnlarni siqish","Regressiya"],"a":0,"e":"t-SNE da yangi nuqtalarni transform qilib bo‘lmaydi."},
+   {"q":"O‘lchamlilik la’nati nimani anglatadi?","o":["O‘lcham ortgan sari ma’lumot siyraklashadi va masofalar farqi yo‘qoladi","Belgilar ko‘p bo‘lsa model doim yaxshilanadi","Kompyuter xotirasi yetmaydi","PCA ishlamaydi"],"a":0,"e":"Shuning uchun masofaga asoslangan usullar yuqori o‘lchamda yomonlashadi."},
+   {"q":"PCA da proyeksiya qaysi formula bilan hisoblanadi?","o":["Z = (X − μ)·W","Z = X + W","Z = W / X","Z = Xᵀ·y"],"a":0,"e":"Markazlangan ma’lumot tanlangan xos vektorlar matritsasiga ko‘paytiriladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>O‘lchamni kamaytirish nima uchun kerak?</summary><p>Vizualizatsiya, hisoblash tezligi va xotira, overfitting va shovqinni kamaytirish, multikollinearlikni yo‘qotish, ma’lumotni siqish.</p></details>
+    <details class="qa"><summary>O‘lchamlilik la’nati nima?</summary><p>O‘lcham oshganda fazo hajmi eksponensial o‘sadi, ma’lumot siyraklashadi, nuqtalar orasidagi masofalar bir-biriga yaqinlashib qoladi; masofaga asoslangan usullar va umumlashtirish yomonlashadi.</p></details>
+    <details class="qa"><summary>Feature selection va feature extraction farqi nimada?</summary><p>Selection — mavjud belgilardan bir qismini tanlaydi (talqin oson); extraction — belgilarning kombinatsiyasidan yangi belgilar yaratadi (PCA, LDA).</p></details>
+    <details class="qa"><summary>PCA ning geometrik ma’nosini tushuntiring.</summary><p>Koordinata o‘qlarini dispersiya eng katta bo‘lgan o‘zaro perpendikulyar yo‘nalishlarga aylantirish; bu bir vaqtda proyeksiya xatosini minimallashtiradi.</p></details>
+    <details class="qa"><summary>PCA bosqichlarini sanab bering.</summary><p>Markazlash/standartlash; kovariatsiya matritsasi; xos qiymat va vektorlar (yoki SVD); kamayish tartibida saralash va k tasini tanlash; Z = X̃·W proyeksiya.</p></details>
+    <details class="qa"><summary>Explained variance ratio nima va undan qanday foydalaniladi?</summary><p><code>λᵢ / Σλ</code> — komponenta tushuntirgan dispersiya ulushi. Kumulyativ ulush 90–95% ga yetguncha komponentalar olinadi yoki scree plot’da tirsak izlanadi.</p></details>
+    <details class="qa"><summary>Xos vektor va xos qiymatning PCA dagi roli qanday?</summary><p>Kovariatsiya matritsasining xos vektorlari — bosh komponentalar yo‘nalishi, xos qiymatlari — shu yo‘nalishdagi dispersiya miqdori.</p></details>
+    <details class="qa"><summary>PCA ning cheklovlari qanday?</summary><p>Faqat chiziqli; masshtabga va outlier’larga sezgir; y ni hisobga olmaydi; komponentalarni talqin qilish qiyin.</p></details>
+    <details class="qa"><summary>PCA va LDA farqi nimada?</summary><p>PCA — unsupervised, umumiy dispersiyani maksimallaydi. LDA — supervised, sinflar orasidagi ajralishni maksimallaydi; komponentalar soni ≤ sinflar − 1.</p></details>
+    <details class="qa"><summary>Kernel PCA, t-SNE va Truncated SVD qachon qo‘llanadi?</summary><p>Kernel PCA — nochiziqli tuzilmalar; t-SNE — faqat 2D/3D vizualizatsiya; Truncated SVD — siyrak matritsalar, ayniqsa TF-IDF matnlar.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«PCA va dimensionality reduction»</b> (4 soat). Variantingizdagi ma’lumotga PCA va kamida bitta boshqa usulni qo‘llab, 2–3 sahifalik hisobot tayyorlang.</p>
+  <ol class="num-list">
+    <li>Ma’lumotni standartlab, to‘liq PCA bajaring; explained variance va kumulyativ ulush jadvalini tuzing.</li>
+    <li>90% va 95% uchun komponentalar sonini aniqlang, scree plot chizing.</li>
+    <li>2D proyeksiyani chizing (matplotlib yoki jadval), sinflar/guruhlar ajralishini tahlil qiling.</li>
+    <li>PC1 va PC2 ning <code>components_</code> og‘irliklarini tahlil qilib, ularga mazmunli nom bering.</li>
+    <li>Variantdagi ikkinchi usul bilan solishtiring va xulosa yozing.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["load_iris: PCA va LDA (2D), kNN aniqligini solishtiring.","load_wine: PCA (95%) + LogisticRegression; 13 belgining hammasi bilan solishtiring.","load_digits: PCA 2D va t-SNE 2D (500 ta rasm) vizualizatsiyasini taqqoslang.","load_breast_cancer: 30 belgi; PCA (90%) dan keyin SVM aniqligi qanday o‘zgaradi?","make_circles: PCA va KernelPCA (rbf, gamma = 1, 5, 15) taqqoslang.","load_diabetes: PCA + LinearRegression, komponentalar soni 1…10 bo‘yicha R² jadvali.","make_swiss_roll (n=1000): PCA va Isomap 2D proyeksiyasini taqqoslang.","load_digits: PCA bilan siqish va inverse_transform orqali tiklash; k = 5, 10, 20, 40 da rekonstruksiya xatosi.","O‘zingiz tuzgan 20 talaba × 6 fan baholari: PCA bilan «aniq» va «gumanitar» omillarni toping.","load_wine: PCA va NMF (MinMaxScaler bilan) 3 komponenta; komponentalarni talqin qiling.","load_breast_cancer: PCA va LDA (1 komponenta) bilan sinflar ajralishini histogramma ko‘rinishida solishtiring.","make_classification(n_samples=500, n_features=50, n_informative=5): PCA (k = 2…50) + LogisticRegression, CV aniqlik grafigi."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Kod xatosiz ishlaydi, standartlash va fit/transform to‘g‘ri</td><td>1</td></tr>
+    <tr><td>Explained variance jadvali, 90%/95% komponentalar soni, scree plot</td><td>1</td></tr>
+    <tr><td>2D vizualizatsiya va uning tahlili</td><td>1</td></tr>
+    <tr><td>Komponentalar talqini (components_)</td><td>1</td></tr>
+    <tr><td>Ikkinchi usul bilan taqqoslash va xulosa</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Nima uchun</b>Vizualizatsiya, tezlik, overfitting va shovqinga qarshi; o‘lchamlilik la’natidan himoya.</div>
+    <div><b>Ikki yo‘l</b>Feature selection — tanlash; feature extraction — yangi belgilar yaratish.</div>
+    <div><b>PCA g‘oyasi</b>Dispersiyasi maksimal, o‘zaro perpendikulyar o‘qlar; proyeksiya xatosi minimal.</div>
+    <div><b>PCA algoritmi</b>Standartlash → kovariatsiya → xos vektorlar → saralash → Z = X̃·W.</div>
+    <div><b>k ni tanlash</b>Kumulyativ ulush 90–95%, scree plot yoki cross-validation.</div>
+    <div><b>Ehtiyot bo‘ling</b>PCA chiziqli, masshtabga sezgir, y ni bilmaydi; fit faqat train’da.</div>
+    <div><b>Boshqa usullar</b>LDA (supervised), Kernel PCA, t-SNE, UMAP, Isomap, Truncated SVD, NMF, autoencoder.</div>
+  </div>
+</section>

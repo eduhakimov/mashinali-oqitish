@@ -1,0 +1,1184 @@
+<!--meta
+{
+  "lead": "Bugun — birinchi «haqiqiy» ML loyihangiz: Toshkentdagi 30 ta kvartira ma’lumoti asosida <b>uy narxini bashorat qiluvchi</b> chiziqli regressiya modeli. Ma’lumotni o‘rganasiz (EDA), belgilarni tanlaysiz, tumanni one-hot qilasiz, modelni o‘qitib <b>MAE, RMSE va R²</b> bilan baholaysiz, koeffitsientlarni «rieltor tilida» tushuntirasiz va qoldiqlarni tahlil qilasiz. Yakunda istalgan kvartira narxini aytadigan kalkulyator yasaysiz.",
+  "goals": [
+    "regressiya loyihasining to‘liq bosqichlarini (EDA → belgilar → bo‘lish → o‘qitish → baholash → tahlil → bashorat) bajara olasiz",
+    "LinearRegression modelini o‘qitib, coef_ va intercept_ ni amaliy ma’noda izohlay olasiz",
+    "MAE, MSE, RMSE va R² metrikalarini qo‘lda va sklearn.metrics bilan hisoblay olasiz",
+    "kategoriyali belgini (tuman) one-hot qilib, uning model sifatiga ta’sirini o‘lchay olasiz",
+    "qoldiqlarni tahlil qilib, modelning eng katta xatolarini va ularning sababini topa olasiz",
+    "kichik datasetda cross-validation’ning nima uchun zarurligini ko‘rsata olasiz"
+  ],
+  "z": "Kvadrat metrdan narxgacha",
+  "pyto": "Model raqam aytdi — ish tugamadi. Har doim so‘rang: «Bu koeffitsient mantiqqa to‘g‘ri keladimi? Eng katta xato qaysi kvartirada va nega?» Shu savollar sizni oddiy «kod yozuvchi»dan haqiqiy data scientist’ga aylantiradi."
+}
+-->
+<div class="hook"><b class="q">OLX’dagi e’lon: Chilonzor, 77 m², 2 xona, 25 yillik uy — 75 ming dollar. Qimmatmi?</b><p>Rieltor «ko‘z bilan» baholaydi: «Chilonzorda shu maydon 60 atrofida». Ammo bu tajriba qayerdan keladi? Yuzlab bitimlarni ko‘rib, miyasida «maydon qancha bo‘lsa, narx shuncha» degan formulani shakllantirgan. Bugun shu formulani <b>ma’lumotdan</b> chiqaramiz — va u rieltordan farqli o‘laroq, har bir taxminini sonlar bilan asoslab beradi.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"EDA","d":"Exploratory Data Analysis — ma’lumotni modeldan oldin o‘rganish: describe(), korrelyatsiya, taqsimotlar, g‘ayrioddiy qiymatlar."},
+   {"t":"Korrelyatsiya (r)","d":"Ikki son orasidagi chiziqli bog‘liqlik kuchi: −1 dan +1 gacha. narx va maydon uchun r ≈ 0.91 — juda kuchli."},
+   {"t":"coef_","d":"LinearRegression koeffitsientlari: har belgi 1 birlikka oshganda (qolganlari o‘zgarmasa) narx qanchaga o‘zgaradi."},
+   {"t":"intercept_","d":"Ozod had b: barcha belgilar 0 bo‘lgandagi bashorat (ko‘pincha amaliy ma’nosi yo‘q, lekin modelga kerak)."},
+   {"t":"MAE","d":"O‘rtacha mutlaq xato: «model o‘rtacha necha ming dollarga adashadi»."},
+   {"t":"RMSE","d":"O‘rtacha kvadratik xatoning ildizi: katta xatolarni kuchliroq hisobga oladi; target birligida."},
+   {"t":"R²","d":"Determinatsiya koeffitsienti: narx o‘zgaruvchanligining qancha qismini model tushuntiradi. 1 — mukammal, 0 — o‘rtachani aytishdek, manfiy — undan ham yomon."},
+   {"t":"Qoldiq tahlili","d":"Haqiqiy − bashorat farqlarini o‘rganish: eng katta xatolar, tizimli og‘ish (masalan, qimmat uylarda doim past bashorat)."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ish maqsadi</h4><p style="margin:0">Kvartira narxini bashorat qiluvchi ko‘p o‘lchamli chiziqli regressiya modelini ishlab chiqish, uni regressiya metrikalari bilan baholash, koeffitsientlar va qoldiqlarni tahlil qilish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter yoki smartfon, shu sahifadagi brauzer Python’i (numpy, pandas, scikit-learn). Ma’lumot — kod ichidagi CSV (30 ta kvartira, sun’iy, lekin real bozor nisbatlariga yaqin). Ixtiyoriy: Jupyter va matplotlib — qoldiqlar grafigi uchun.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmani o‘qing (metrikalar va koeffitsientlar ma’nosi).</li>
+    <li>Namunaviy topshiriqlar 1–6: EDA → bitta belgi → to‘rt belgi → tuman → qoldiqlar → CV.</li>
+    <li>«Uy narxi kalkulyatori»da modelni sinab ko‘ring, eng katta xatoli kvartirani toping.</li>
+    <li>7 ta mustaqil topshiriqni bajaring va testdan o‘tkazing.</li>
+    <li>Boss level: kiritilgan har qanday kvartira uchun narx bashoratchisi.</li>
+    <li>Hisobotni Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: F.I.Sh., guruh, laboratoriya ishi nomi va sanasi</li>
+    <li data-pts="1">EDA: describe() jadvali va narx bilan korrelyatsiyalar, 2–3 gaplik xulosa</li>
+    <li data-pts="2">Uch model (maydon / 4 belgi / 4 belgi + tuman) bo‘yicha MAE, RMSE, R² va CV R² jadvali</li>
+    <li data-pts="1">Koeffitsientlar talqini: har biri «rieltor tilida» bir gap</li>
+    <li data-pts="1">Qoldiq tahlili: eng katta 2 ta xato va ehtimoliy sababi</li>
+    <li data-pts="1">Mustaqil topshiriqlar va boss level natijalari (ekran rasmi)</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>5-ma’ruzada chiziqli regressiya modeli <code>ŷ = w₁x₁ + … + wₙxₙ + b</code>, eng kichik kvadratlar va gradient descent bilan tanishdik; 4-laboratoriyada kategoriyalarni kodladik, 6-laboratoriyada esa halol baholashni o‘rgandik. Bugun hammasini bitta loyihada birlashtiramiz.</p>
+  <div class="table-wrap"><div class="cap">7.1-jadval. Regressiya metrikalari (n — test namunalari soni)</div>
+  <table><thead><tr><th>Metrika</th><th>Formula</th><th>sklearn</th><th>O‘qilishi</th></tr></thead><tbody>
+    <tr><td>MAE</td><td><code>(1/n)Σ|y − ŷ|</code></td><td><code>mean_absolute_error</code></td><td>«O‘rtacha 2.9 ming $ ga adashadi»</td></tr>
+    <tr><td>MSE</td><td><code>(1/n)Σ(y − ŷ)²</code></td><td><code>mean_squared_error</code></td><td>Birligi — (ming $)², talqin qilish qiyin</td></tr>
+    <tr><td>RMSE</td><td><code>√MSE</code></td><td><code>mean_squared_error(...) ** 0.5</code></td><td>MAE dan katta bo‘lsa — yirik xatolar bor</td></tr>
+    <tr><td>R²</td><td><code>1 − Σ(y − ŷ)²/Σ(y − ȳ)²</code></td><td><code>r2_score</code>, <code>model.score</code></td><td>«Narx farqlarining 96% ini tushuntiradi»</td></tr>
+  </tbody></table></div>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-tarozi: Koeffitsient qanday o‘qiladi?</h4><p style="margin:0"><code>maydon: 0.668</code> — «boshqa hamma narsa bir xil bo‘lsa, har qo‘shimcha 1 m² narxni o‘rtacha 668 dollarga oshiradi». <code>yosh: −0.477</code> — «bino har yil eskirganda narx ~477 dollarga tushadi». One-hot ustun <code>tuman_Olmazor: 11.4</code> — «xuddi shunday kvartira Olmazorda bazaviy tumandan (Chilonzor) ~11 400 dollar qimmat».</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-ogoh: Ehtiyot bo‘ling</h4><p style="margin:0">Belgilar o‘zaro kuchli bog‘liq bo‘lsa (maydon va xonalar soni), ularning koeffitsientlari beqaror bo‘ladi va hatto «mantiqsiz» ishora olishi mumkin. Koeffitsient — <b>bog‘liqlik</b>, sabab-oqibat emas. Kichik datasetda (30 qator) har qanday xulosa — taxminiy.</p></div>
+  </div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"R² = 0.95 bo‘lsa, model har bir kvartira narxini 95% aniqlikda aytadi.","a":false,"e":"R² — tushuntirilgan dispersiya ulushi, har bir bashorat aniqligi emas. Alohida kvartiralarda xato katta bo‘lishi mumkin."},
+   {"s":"RMSE har doim MAE dan katta yoki unga teng.","a":true,"e":"Kvadratik o‘rtacha ≥ arifmetik o‘rtacha; tenglik faqat barcha xatolar bir xil bo‘lsa."},
+   {"s":"Test R² manfiy chiqishi mumkin.","a":true,"e":"Model test’da shunchaki o‘rtachani aytishdan ham yomon bo‘lsa — R² &lt; 0."},
+   {"s":"intercept_ har doim «0 m² kvartira narxi» sifatida ma’noli talqin qilinadi.","a":false,"e":"Belgilar 0 ga teng bo‘ladigan obyekt hayotda yo‘q — intercept faqat chiziqni joylashtirish uchun kerak."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Uy narxi modeli" data-sub="7.1-mavzu">
+  <h2>Linear Regression: uy narxini bashorat qilish modeli</h2>
+  <p class="lead-p">Datasetimiz: <code>tuman</code> (Yunusobod, Chilonzor, Olmazor, Sergeli), <code>maydon</code> (m²), <code>xonalar</code>, <code>qavat</code>, <code>yosh</code> (bino yoshi, yil) va target — <code>narx</code> (ming $). Barcha namunalarda bir xil CSV ishlatiladi.</p>
+
+  <h3>Namunaviy topshiriq 1. EDA: ma’lumot bilan tanishuv</h3>
+  <ol class="steps">
+    <li><div class="st-title">Shakl va turlar</div><p><code>df.shape</code>, <code>df.dtypes</code> — 30 qator, 6 ustun; <code>tuman</code> — matn.</p></li>
+    <li><div class="st-title">Statistika</div><p><code>df.describe()</code> — narx 20 dan 104 ming $ gacha, o‘rtacha ~70. Maydon 36–120 m².</p></li>
+    <li><div class="st-title">Korrelyatsiya</div><p>Narx bilan eng kuchli bog‘liq — <code>maydon</code> (0.91) va <code>xonalar</code> (0.80). <code>yosh</code> va <code>qavat</code> deyarli 0 — lekin bu ular foydasiz degani emas (yashirin ta’sirlar keyinroq ochiladi!).</p></li>
+    <li><div class="st-title">Guruhlar</div><p><code>groupby("tuman")</code> — tumanlar bo‘yicha o‘rtacha narx va 1 m² narxi.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 1: EDA" data-desc="pandas yuklanadi. «1 m² narxi» bo‘yicha tumanlar reytingini ko‘ring — bu ustunni modelga BERMAYMIZ (u narxdan hisoblangan — leakage!).">
+  <script type="text/plain" class="kod">
+import io
+import pandas as pd
+
+csv = """tuman,maydon,xonalar,qavat,yosh,narx
+Yunusobod,116,4,6,21,92.5
+Chilonzor,101,3,3,31,72.5
+Olmazor,77,3,8,5,77.6
+Sergeli,75,3,7,9,53.7
+Yunusobod,76,3,5,18,64.3
+Chilonzor,120,4,4,35,79.3
+Olmazor,107,3,2,5,97.9
+Sergeli,38,1,9,17,20.1
+Yunusobod,105,4,6,10,91.2
+Chilonzor,77,2,9,25,59.4
+Olmazor,97,3,4,22,80.1
+Sergeli,106,4,9,31,72.6
+Yunusobod,115,4,8,2,97.7
+Chilonzor,98,4,7,18,75.9
+Olmazor,93,4,4,4,90.5
+Sergeli,40,2,3,6,33.8
+Yunusobod,69,3,4,14,60.2
+Chilonzor,85,3,5,24,64.4
+Olmazor,83,3,4,2,85.0
+Sergeli,69,3,9,8,50.4
+Yunusobod,36,1,3,4,38.2
+Chilonzor,91,4,5,34,64.9
+Olmazor,117,4,6,20,98.5
+Sergeli,51,2,1,7,38.1
+Yunusobod,118,4,6,3,103.8
+Chilonzor,67,3,7,2,60.7
+Olmazor,83,3,5,17,74.6
+Sergeli,62,2,7,14,44.7
+Yunusobod,113,3,2,4,95.5
+Chilonzor,91,3,4,31,61.7"""
+df = pd.read_csv(io.StringIO(csv))
+print(df.shape)
+print(df.describe().round(1))
+print("\nNarx bilan korrelyatsiya:")
+print(df.corr(numeric_only=True)["narx"].drop("narx").sort_values(ascending=False).round(3))
+df["m2_narx"] = df["narx"] * 1000 / df["maydon"]
+print("\nTumanlar:")
+print(df.groupby("tuman")[["narx", "m2_narx", "yosh"]].mean().round(1).sort_values("m2_narx", ascending=False))
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2. Bitta belgi: narx ~ maydon</h3>
+  <p>Eng oddiy model — faqat maydon. <code>train_test_split(test_size=0.2, random_state=42)</code>: 24 ta kvartirada o‘qitamiz, 6 tasida tekshiramiz.</p>
+  <div class="w-py" data-tez data-title="Namuna 2: oddiy chiziqli regressiya" data-desc="X — ikki o‘lchamli bo‘lishi shart: df[[\"maydon\"]] (ikki qavs!). Koeffitsientni so‘z bilan tushuntiring.">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+
+csv = """tuman,maydon,xonalar,qavat,yosh,narx
+Yunusobod,116,4,6,21,92.5
+Chilonzor,101,3,3,31,72.5
+Olmazor,77,3,8,5,77.6
+Sergeli,75,3,7,9,53.7
+Yunusobod,76,3,5,18,64.3
+Chilonzor,120,4,4,35,79.3
+Olmazor,107,3,2,5,97.9
+Sergeli,38,1,9,17,20.1
+Yunusobod,105,4,6,10,91.2
+Chilonzor,77,2,9,25,59.4
+Olmazor,97,3,4,22,80.1
+Sergeli,106,4,9,31,72.6
+Yunusobod,115,4,8,2,97.7
+Chilonzor,98,4,7,18,75.9
+Olmazor,93,4,4,4,90.5
+Sergeli,40,2,3,6,33.8
+Yunusobod,69,3,4,14,60.2
+Chilonzor,85,3,5,24,64.4
+Olmazor,83,3,4,2,85.0
+Sergeli,69,3,9,8,50.4
+Yunusobod,36,1,3,4,38.2
+Chilonzor,91,4,5,34,64.9
+Olmazor,117,4,6,20,98.5
+Sergeli,51,2,1,7,38.1
+Yunusobod,118,4,6,3,103.8
+Chilonzor,67,3,7,2,60.7
+Olmazor,83,3,5,17,74.6
+Sergeli,62,2,7,14,44.7
+Yunusobod,113,3,2,4,95.5
+Chilonzor,91,3,4,31,61.7"""
+df = pd.read_csv(io.StringIO(csv))
+X, y = df[["maydon"]], df["narx"]
+Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.2, random_state=42)
+
+m = LinearRegression().fit(Xtr, ytr)
+p = m.predict(Xte)
+print(f"narx = {m.coef_[0]:.3f} * maydon + {m.intercept_:.3f}")
+print(f"Talqin: har 1 m² ~ {m.coef_[0] * 1000:.0f} $")
+print(f"MAE = {mean_absolute_error(yte, p):.2f}  RMSE = {mean_squared_error(yte, p) ** 0.5:.2f}  R2 = {r2_score(yte, p):.3f}")
+  </script></div>
+
+  <h3>Namunaviy topshiriq 3. To‘rtta sonli belgi va «kichik test tuzog‘i»</h3>
+  <p>Endi <code>maydon, xonalar, qavat, yosh</code>. Mantiqan model yaxshilanishi kerak — lekin test R² <b>pasayadi</b> (0.922 → 0.758)! Sababi: test bor-yo‘g‘i 6 ta kvartira, natija qaysi 6 tasi tushganiga qattiq bog‘liq. Shuning uchun xulosani 5-fold cross-validation bilan tekshiramiz (6-laboratoriya).</p>
+  <div class="w-py" data-tez data-title="Namuna 3: hold-out va CV" data-desc="Train R² va test R² farqiga, keyin CV natijalariga qarang: qaysi model haqiqatan yaxshiroq?">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split, cross_val_score, KFold
+
+csv = """tuman,maydon,xonalar,qavat,yosh,narx
+Yunusobod,116,4,6,21,92.5
+Chilonzor,101,3,3,31,72.5
+Olmazor,77,3,8,5,77.6
+Sergeli,75,3,7,9,53.7
+Yunusobod,76,3,5,18,64.3
+Chilonzor,120,4,4,35,79.3
+Olmazor,107,3,2,5,97.9
+Sergeli,38,1,9,17,20.1
+Yunusobod,105,4,6,10,91.2
+Chilonzor,77,2,9,25,59.4
+Olmazor,97,3,4,22,80.1
+Sergeli,106,4,9,31,72.6
+Yunusobod,115,4,8,2,97.7
+Chilonzor,98,4,7,18,75.9
+Olmazor,93,4,4,4,90.5
+Sergeli,40,2,3,6,33.8
+Yunusobod,69,3,4,14,60.2
+Chilonzor,85,3,5,24,64.4
+Olmazor,83,3,4,2,85.0
+Sergeli,69,3,9,8,50.4
+Yunusobod,36,1,3,4,38.2
+Chilonzor,91,4,5,34,64.9
+Olmazor,117,4,6,20,98.5
+Sergeli,51,2,1,7,38.1
+Yunusobod,118,4,6,3,103.8
+Chilonzor,67,3,7,2,60.7
+Olmazor,83,3,5,17,74.6
+Sergeli,62,2,7,14,44.7
+Yunusobod,113,3,2,4,95.5
+Chilonzor,91,3,4,31,61.7"""
+df = pd.read_csv(io.StringIO(csv))
+y = df["narx"]
+kf = KFold(5, shuffle=True, random_state=0)
+for nom, cols in [("faqat maydon", ["maydon"]), ("4 ta belgi", ["maydon", "xonalar", "qavat", "yosh"])]:
+    Xtr, Xte, ytr, yte = train_test_split(df[cols], y, test_size=0.2, random_state=42)
+    m = LinearRegression().fit(Xtr, ytr)
+    cv = cross_val_score(LinearRegression(), df[cols], y, cv=kf)
+    print(f"{nom:13} train R2={m.score(Xtr, ytr):.3f}  test R2={m.score(Xte, yte):.3f}  CV R2={cv.mean():.3f} ± {cv.std():.3f}")
+m = LinearRegression().fit(df[["maydon", "xonalar", "qavat", "yosh"]], y)
+print("\nKoeffitsientlar:", dict(zip(["maydon", "xonalar", "qavat", "yosh"], np.round(m.coef_, 3))))
+  </script></div>
+
+  <h3>Namunaviy topshiriq 4. Tuman: one-hot bilan katta sakrash</h3>
+  <p>EDA ko‘rsatdiki, 1 m² narxi tumanlar bo‘yicha keskin farq qiladi. Tumanni <code>pd.get_dummies(..., drop_first=True)</code> bilan uchta 0/1 ustunga aylantiramiz (bazaviy tuman — Chilonzor, alifbo bo‘yicha birinchi). Chiziqli regressiyada <code>drop_first</code> dummy trap’dan saqlaydi (4-laboratoriya).</p>
+  <div class="w-py" data-tez data-title="Namuna 4: tuman qo‘shilgan model" data-desc="Test R² 0.758 dan 0.966 ga, MAE 7.25 dan 2.85 ga yaxshilandi. Tuman koeffitsientlarini o‘qing: qaysi tuman eng qimmat?">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+
+csv = """tuman,maydon,xonalar,qavat,yosh,narx
+Yunusobod,116,4,6,21,92.5
+Chilonzor,101,3,3,31,72.5
+Olmazor,77,3,8,5,77.6
+Sergeli,75,3,7,9,53.7
+Yunusobod,76,3,5,18,64.3
+Chilonzor,120,4,4,35,79.3
+Olmazor,107,3,2,5,97.9
+Sergeli,38,1,9,17,20.1
+Yunusobod,105,4,6,10,91.2
+Chilonzor,77,2,9,25,59.4
+Olmazor,97,3,4,22,80.1
+Sergeli,106,4,9,31,72.6
+Yunusobod,115,4,8,2,97.7
+Chilonzor,98,4,7,18,75.9
+Olmazor,93,4,4,4,90.5
+Sergeli,40,2,3,6,33.8
+Yunusobod,69,3,4,14,60.2
+Chilonzor,85,3,5,24,64.4
+Olmazor,83,3,4,2,85.0
+Sergeli,69,3,9,8,50.4
+Yunusobod,36,1,3,4,38.2
+Chilonzor,91,4,5,34,64.9
+Olmazor,117,4,6,20,98.5
+Sergeli,51,2,1,7,38.1
+Yunusobod,118,4,6,3,103.8
+Chilonzor,67,3,7,2,60.7
+Olmazor,83,3,5,17,74.6
+Sergeli,62,2,7,14,44.7
+Yunusobod,113,3,2,4,95.5
+Chilonzor,91,3,4,31,61.7"""
+df = pd.read_csv(io.StringIO(csv))
+X = pd.get_dummies(df.drop(columns="narx"), columns=["tuman"], drop_first=True, dtype=int)
+y = df["narx"]
+Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.2, random_state=42)
+m = LinearRegression().fit(Xtr, ytr)
+p = m.predict(Xte)
+print("Belgilar:", list(X.columns))
+for nom, k in zip(X.columns, m.coef_):
+    print(f"  {nom:16} {k:8.3f}")
+print(f"  {'intercept':16} {m.intercept_:8.3f}")
+print(f"\nMAE = {mean_absolute_error(yte, p):.2f}  RMSE = {mean_squared_error(yte, p) ** 0.5:.2f}  R2 = {r2_score(yte, p):.3f}")
+  </script></div>
+  <div class="callout info"><span class="ct">:ik-info: Yashirin ta’sir ochildi</span><p>EDA’da <code>yosh</code> ning narx bilan korrelyatsiyasi deyarli 0 edi (−0.07). Ko‘p o‘lchamli modelda esa uning koeffitsienti aniq manfiy (−0.48 ming $/yil). Sabab: eski uylar ko‘proq katta va qimmat tumanlarda — bu ta’sirlar bir-birini «yashirgan». Model boshqa belgilarni hisobga olgan holda yoshning <b>sof</b> ta’sirini ajratdi. Shuning uchun faqat juft korrelyatsiyaga qarab belgi tashlash xavfli (4-ma’ruza).</p></div>
+
+  <h3>Namunaviy topshiriq 5. Uy narxi kalkulyatori va qoldiqlar</h3>
+  <p>Quyidagi kalkulyator 4-namunadagi modelning <b>aynan o‘sha koeffitsientlari</b> bilan ishlaydi. Chapda kvartira parametrlarini tanlang — har bir belgining narxga qo‘shgan hissasi chiziqlarda ko‘rinadi. O‘ngda — 30 ta kvartiraning haqiqiy va bashorat qilingan narxi: diagonal chiziqqa qancha yaqin bo‘lsa, xato shuncha kichik. Nuqtani bosing — u kvartira kalkulyatorga yuklanadi.</p>
+  <div class="card" id="a07-kalk">
+    <style>
+      #a07-kalk .a07-g{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+      @media (max-width:760px){#a07-kalk .a07-g{grid-template-columns:1fr}}
+      #a07-kalk .a07-f{display:grid;grid-template-columns:6.5em 1fr 3.2em;gap:6px 10px;align-items:center;font-size:.92rem}
+      #a07-kalk input[type=range]{width:100%;accent-color:var(--accent)}
+      #a07-kalk select{background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:8px;padding:4px 8px;font:600 .92rem var(--f-body)}
+      #a07-kalk .a07-v{font:700 .92rem var(--f-mono);color:var(--accent);text-align:right}
+      #a07-kalk .a07-price{font:700 2rem var(--f-display);background:linear-gradient(90deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent;margin:10px 0 4px}
+      #a07-kalk .a07-ct{font:500 .82rem var(--f-mono)}
+      #a07-kalk .a07-cr{display:grid;grid-template-columns:8.5em 1fr 4.5em;gap:6px;align-items:center;margin:3px 0}
+      #a07-kalk .a07-bb{position:relative;height:14px;background:var(--surface-2);border-radius:4px}
+      #a07-kalk .a07-bb i{position:absolute;top:0;bottom:0;border-radius:4px}
+      #a07-kalk canvas{width:100%;display:block;background:var(--surface-2);border-radius:12px;cursor:pointer}
+      #a07-kalk .a07-msg{margin-top:8px;font-size:.9rem;padding:8px 12px;border-radius:10px;background:var(--surface-2)}
+    </style>
+    <h4 style="margin-top:0">:ik-uy: Uy narxi kalkulyatori</h4>
+    <div class="a07-g">
+      <div>
+        <div class="a07-f">
+          <span>Tuman</span><select class="a07-t"><option>Chilonzor</option><option>Olmazor</option><option>Sergeli</option><option selected>Yunusobod</option></select><span></span>
+          <span>Maydon, m²</span><input type="range" class="a07-m" min="30" max="140" value="90"><span class="a07-v a07-mv"></span>
+          <span>Xonalar</span><input type="range" class="a07-x" min="1" max="5" value="3"><span class="a07-v a07-xv"></span>
+          <span>Qavat</span><input type="range" class="a07-q" min="1" max="12" value="5"><span class="a07-v a07-qv"></span>
+          <span>Bino yoshi</span><input type="range" class="a07-y" min="0" max="40" value="10"><span class="a07-v a07-yv"></span>
+        </div>
+        <div class="a07-price">—</div>
+        <div class="a07-ct"></div>
+      </div>
+      <div>
+        <canvas width="420" height="380" aria-label="haqiqiy va bashorat narxlar"></canvas>
+        <div class="a07-msg">Nuqtani bosing.</div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a07-kalk'); if(!w) return;
+    var C={maydon:0.6680823031162392,xonalar:3.0501083786997913,qavat:-0.13162450271486592,yosh:-0.4772857599351523,Olmazor:11.406519604786508,Sergeli:-6.3309987785935,Yunusobod:5.1549929313044665}, B=7.915976784822433;
+    var D=[["Yunusobod",116,4,6,21,92.5],["Chilonzor",101,3,3,31,72.5],["Olmazor",77,3,8,5,77.6],["Sergeli",75,3,7,9,53.7],["Yunusobod",76,3,5,18,64.3],["Chilonzor",120,4,4,35,79.3],["Olmazor",107,3,2,5,97.9],["Sergeli",38,1,9,17,20.1],["Yunusobod",105,4,6,10,91.2],["Chilonzor",77,2,9,25,59.4],["Olmazor",97,3,4,22,80.1],["Sergeli",106,4,9,31,72.6],["Yunusobod",115,4,8,2,97.7],["Chilonzor",98,4,7,18,75.9],["Olmazor",93,4,4,4,90.5],["Sergeli",40,2,3,6,33.8],["Yunusobod",69,3,4,14,60.2],["Chilonzor",85,3,5,24,64.4],["Olmazor",83,3,4,2,85.0],["Sergeli",69,3,9,8,50.4],["Yunusobod",36,1,3,4,38.2],["Chilonzor",91,4,5,34,64.9],["Olmazor",117,4,6,20,98.5],["Sergeli",51,2,1,7,38.1],["Yunusobod",118,4,6,3,103.8],["Chilonzor",67,3,7,2,60.7],["Olmazor",83,3,5,17,74.6],["Sergeli",62,2,7,14,44.7],["Yunusobod",113,3,2,4,95.5],["Chilonzor",91,3,4,31,61.7]];
+    var TEST=[8,9,15,17,23,27], sel=-1, cv=w.querySelector('canvas'), cx=cv.getContext('2d');
+    function css(v,d){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim()||d; }
+    function parts(t,m,x,q,y){ return [["bazaviy (b)",B],["maydon",C.maydon*m],["xonalar",C.xonalar*x],["qavat",C.qavat*q],["bino yoshi",C.yosh*y],["tuman: "+t,C[t]||0]]; }
+    function pred(r){ return parts(r[0],r[1],r[2],r[3],r[4]).reduce(function(s,p){ return s+p[1]; },0); }
+    function g(c){ return w.querySelector('.a07-'+c); }
+    function calc(){
+      var t=g('t').value, m=+g('m').value, x=+g('x').value, q=+g('q').value, y=+g('y').value;
+      g('mv').textContent=m; g('xv').textContent=x; g('qv').textContent=q; g('yv').textContent=y;
+      var P=parts(t,m,x,q,y), s=P.reduce(function(a,p){ return a+p[1]; },0);
+      g('price').textContent=s.toFixed(1)+' ming $';
+      var mx=Math.max.apply(null,P.map(function(p){ return Math.abs(p[1]); }));
+      g('ct').innerHTML=P.map(function(p){ var v=p[1], wd=Math.abs(v)/mx*50; return '<div class="a07-cr"><span>'+p[0]+'</span><span class="a07-bb"><i style="left:'+(v>=0?50:50-wd)+'%;width:'+wd+'%;background:'+(v>=0?'var(--ok)':'var(--bad)')+'"></i></span><b style="text-align:right">'+(v>=0?'+':'')+v.toFixed(1)+'</b></div>'; }).join('')+'<div style="margin-top:4px;color:var(--muted)">Chilonzor — bazaviy tuman (one-hot’da tashlangan), shuning uchun uning qo‘shimchasi 0.</div>';
+      draw();
+    }
+    var L=46,R=12,T=12,Bt=36, W=cv.width, H=cv.height, lo=10, hi=115;
+    function px(v){ return L+(v-lo)/(hi-lo)*(W-L-R); } function py(v){ return H-Bt-(v-lo)/(hi-lo)*(H-T-Bt); }
+    function draw(){
+      var tx=css('--text-2','#BDB6E2'), mu=css('--muted','#8580B0');
+      cx.clearRect(0,0,W,H); cx.font='12px Inter, sans-serif'; cx.fillStyle=tx; cx.strokeStyle=mu;
+      for(var v=20; v<=110; v+=20){ cx.globalAlpha=.25; cx.beginPath(); cx.moveTo(px(v),T); cx.lineTo(px(v),H-Bt); cx.moveTo(L,py(v)); cx.lineTo(W-R,py(v)); cx.stroke(); cx.globalAlpha=1; cx.fillText(v,px(v)-8,H-Bt+15); cx.fillText(v,L-24,py(v)+4); }
+      cx.fillText('haqiqiy narx',W-R-80,H-6); cx.fillText('bashorat',L+4,T+10);
+      cx.strokeStyle=css('--accent','#E879F9'); cx.setLineDash([6,5]); cx.lineWidth=1.5; cx.beginPath(); cx.moveTo(px(lo),py(lo)); cx.lineTo(px(hi),py(hi)); cx.stroke(); cx.setLineDash([]);
+      D.forEach(function(r,i){ var p=pred(r), te=TEST.indexOf(i)>=0; cx.fillStyle=te?css('--warn','#FBBF24'):css('--accent-2','#38BDF8'); cx.beginPath(); cx.arc(px(r[5]),py(p),i===sel?8:5,0,7); cx.fill(); if(i===sel){ cx.strokeStyle='#fff'; cx.lineWidth=2; cx.stroke(); } });
+      cx.fillStyle=css('--accent-2','#38BDF8'); cx.fillRect(L+8,T+22,10,10); cx.fillStyle=tx; cx.fillText('train',L+22,T+31); cx.fillStyle=css('--warn','#FBBF24'); cx.fillRect(L+64,T+22,10,10); cx.fillStyle=tx; cx.fillText('test',L+78,T+31);
+    }
+    cv.addEventListener('click',function(e){
+      var r=cv.getBoundingClientRect(), x=(e.clientX-r.left)*W/r.width, y=(e.clientY-r.top)*H/r.height, best=-1, bd=1e9;
+      D.forEach(function(d,i){ var dd=Math.hypot(px(d[5])-x,py(pred(d))-y); if(dd<bd){ bd=dd; best=i; } });
+      if(bd>25) return; sel=best; var d=D[best];
+      g('t').value=d[0]; g('m').value=d[1]; g('x').value=d[2]; g('q').value=d[3]; g('y').value=d[4]; calc();
+      var p=pred(d), e2=d[5]-p;
+      w.querySelector('.a07-msg').innerHTML=(TEST.indexOf(best)>=0?'Test':'Train')+' kvartira №'+(best+1)+': '+d[0]+', '+d[1]+' m², '+d[2]+' xona, '+d[4]+' yil. Haqiqiy narx <b>'+d[5]+'</b>, bashorat <b>'+p.toFixed(1)+'</b>, qoldiq <b style="color:'+(Math.abs(e2)>5?'var(--bad)':'var(--ok)')+'">'+(e2>=0?'+':'')+e2.toFixed(1)+'</b> ming $'+(Math.abs(e2)>5?' — :ik-ogoh: katta xato! Bu kvartirada model hisobga olmagan nima bo‘lishi mumkin (ta’mir, manzara, metroga masofa)?':'.');
+    });
+    w.addEventListener('input',function(){ sel=-1; calc(); }); w.addEventListener('change',function(){ calc(); });
+    calc();
+  })();
+  </script>
+  <div class="w-py" data-tez data-title="Namuna 5: qoldiqlar tahlili" data-desc="Barcha 30 ta kvartira bo‘yicha eng katta 3 ta xatoni toping. Qoldiqlar o‘rtachasi 0 ga yaqinmi? Model qaysi tumanda tizimli adashadi?">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+
+csv = """tuman,maydon,xonalar,qavat,yosh,narx
+Yunusobod,116,4,6,21,92.5
+Chilonzor,101,3,3,31,72.5
+Olmazor,77,3,8,5,77.6
+Sergeli,75,3,7,9,53.7
+Yunusobod,76,3,5,18,64.3
+Chilonzor,120,4,4,35,79.3
+Olmazor,107,3,2,5,97.9
+Sergeli,38,1,9,17,20.1
+Yunusobod,105,4,6,10,91.2
+Chilonzor,77,2,9,25,59.4
+Olmazor,97,3,4,22,80.1
+Sergeli,106,4,9,31,72.6
+Yunusobod,115,4,8,2,97.7
+Chilonzor,98,4,7,18,75.9
+Olmazor,93,4,4,4,90.5
+Sergeli,40,2,3,6,33.8
+Yunusobod,69,3,4,14,60.2
+Chilonzor,85,3,5,24,64.4
+Olmazor,83,3,4,2,85.0
+Sergeli,69,3,9,8,50.4
+Yunusobod,36,1,3,4,38.2
+Chilonzor,91,4,5,34,64.9
+Olmazor,117,4,6,20,98.5
+Sergeli,51,2,1,7,38.1
+Yunusobod,118,4,6,3,103.8
+Chilonzor,67,3,7,2,60.7
+Olmazor,83,3,5,17,74.6
+Sergeli,62,2,7,14,44.7
+Yunusobod,113,3,2,4,95.5
+Chilonzor,91,3,4,31,61.7"""
+df = pd.read_csv(io.StringIO(csv))
+X = pd.get_dummies(df.drop(columns="narx"), columns=["tuman"], drop_first=True, dtype=int)
+y = df["narx"]
+Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.2, random_state=42)
+m = LinearRegression().fit(Xtr, ytr)
+
+df["bashorat"] = m.predict(X).round(1)
+df["qoldiq"] = (df["narx"] - df["bashorat"]).round(1)
+df["qism"] = np.where(df.index.isin(Xte.index), "test", "train")
+print("Eng katta 3 ta xato:")
+print(df.reindex(df["qoldiq"].abs().sort_values(ascending=False).index).head(3)[["tuman", "maydon", "yosh", "narx", "bashorat", "qoldiq", "qism"]].to_string())
+print("\nQoldiqlar o'rtachasi (train):", round(df.loc[df.qism == "train", "qoldiq"].mean(), 3))
+print("Tumanlar bo'yicha o'rtacha qoldiq:\n", df.groupby("tuman")["qoldiq"].mean().round(2))
+  </script></div>
+
+  <h3>Namunaviy topshiriq 6. Yakuniy model: Pipeline, CV va bashorat</h3>
+  <ol class="steps">
+    <li><div class="st-title">Pipeline</div><p><code>ColumnTransformer</code>: tuman → <code>OneHotEncoder(drop="first", handle_unknown="ignore")</code>, qolganlari — <code>"passthrough"</code>. Keyin <code>LinearRegression</code>.</p></li>
+    <li><div class="st-title">Ishonchli baho</div><p>5-fold CV (shuffle bilan) — R² va MAE: «0.975 ± 0.014», «≈ 2.3 ming $».</p></li>
+    <li><div class="st-title">Yakuniy o‘qitish</div><p>Barcha 30 kvartirada <code>fit</code> — model ishlab chiqarishga shu holatda chiqadi.</p></li>
+    <li><div class="st-title">Bashorat</div><p>Xom ma’lumot (matnli tuman bilan) to‘g‘ridan-to‘g‘ri <code>predict</code> ga beriladi — kodlashni Pipeline o‘zi bajaradi.</p></li>
+  </ol>
+  <div class="w-py" data-tez data-title="Namuna 6: Pipeline + CV + bashorat" data-desc="Yangi kvartiralar ro‘yxatiga o‘zingiz qo‘shing. Kalkulyatordagi natija bilan solishtiring (kalkulyator 24 ta kvartirada o‘qitilgan, bu model — 30 tasida, shuning uchun biroz farq qiladi).">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import pandas as pd
+from sklearn.compose import ColumnTransformer
+from sklearn.preprocessing import OneHotEncoder
+from sklearn.pipeline import Pipeline
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import cross_val_score, KFold
+
+csv = """tuman,maydon,xonalar,qavat,yosh,narx
+Yunusobod,116,4,6,21,92.5
+Chilonzor,101,3,3,31,72.5
+Olmazor,77,3,8,5,77.6
+Sergeli,75,3,7,9,53.7
+Yunusobod,76,3,5,18,64.3
+Chilonzor,120,4,4,35,79.3
+Olmazor,107,3,2,5,97.9
+Sergeli,38,1,9,17,20.1
+Yunusobod,105,4,6,10,91.2
+Chilonzor,77,2,9,25,59.4
+Olmazor,97,3,4,22,80.1
+Sergeli,106,4,9,31,72.6
+Yunusobod,115,4,8,2,97.7
+Chilonzor,98,4,7,18,75.9
+Olmazor,93,4,4,4,90.5
+Sergeli,40,2,3,6,33.8
+Yunusobod,69,3,4,14,60.2
+Chilonzor,85,3,5,24,64.4
+Olmazor,83,3,4,2,85.0
+Sergeli,69,3,9,8,50.4
+Yunusobod,36,1,3,4,38.2
+Chilonzor,91,4,5,34,64.9
+Olmazor,117,4,6,20,98.5
+Sergeli,51,2,1,7,38.1
+Yunusobod,118,4,6,3,103.8
+Chilonzor,67,3,7,2,60.7
+Olmazor,83,3,5,17,74.6
+Sergeli,62,2,7,14,44.7
+Yunusobod,113,3,2,4,95.5
+Chilonzor,91,3,4,31,61.7"""
+df = pd.read_csv(io.StringIO(csv))
+X, y = df.drop(columns="narx"), df["narx"]
+model = Pipeline([
+    ("ct", ColumnTransformer([("oh", OneHotEncoder(drop="first", handle_unknown="ignore"), ["tuman"])],
+                             remainder="passthrough")),
+    ("lr", LinearRegression()),
+])
+kf = KFold(5, shuffle=True, random_state=0)
+r2 = cross_val_score(model, X, y, cv=kf, scoring="r2")
+mae = -cross_val_score(model, X, y, cv=kf, scoring="neg_mean_absolute_error")
+print(f"CV R2 = {r2.mean():.3f} ± {r2.std():.3f},  CV MAE = {mae.mean():.2f} ming $")
+
+model.fit(X, y)
+yangi = pd.DataFrame([["Yunusobod", 90, 3, 5, 10], ["Sergeli", 60, 2, 3, 20], ["Chilonzor", 77, 2, 9, 25]],
+                     columns=X.columns)
+for q, p in zip(yangi.values, model.predict(yangi)):
+    print(f"{q[0]:10} {q[1]} m², {q[2]} xona, {q[3]}-qavat, {q[4]} yil -> {p:.1f} ming $")
+  </script></div>
+
+  <div class="w-trials" data-title="Sinov ishlari: avval bashorat qiling"><script type="application/json">
+  [{"t":"Maydonni m² dan sm² ga o‘tkazsak","task":"<p>Maydon ustunini 10 000 ga ko‘paytirib (m² → sm²), <code>LinearRegression</code> ni qayta o‘qitdik.</p>","predict":{"q":"Nima o‘zgaradi?","o":["maydon koeffitsienti 10 000 marta kichrayadi, bashoratlar va R² o‘zgarmaydi","R² oshadi","Bashoratlar 10 000 marta kattalashadi","Model ishlamay qoladi"],"a":0},"result":"coef 10 000 marta kichik, R² — aynan o‘sha","why":"Chiziqli model birlik o‘zgarishini koeffitsientga «yutadi»: w·x = (w/10000)·(10000·x).","more":"Shuning uchun oddiy LinearRegression masshtabga sezgir emas; Ridge/Lasso va GD esa sezgir."},
+   {"t":"Tuman uchun drop_first’siz","task":"<p><code>get_dummies(..., drop_first=False)</code> — 4 ta tuman ustuni va intercept birga.</p>","predict":{"q":"Bashoratlar qanday bo‘ladi?","o":["Deyarli bir xil — sklearn yechimni topadi, lekin koeffitsientlarni talqin qilish qiyinlashadi","Model xato beradi","R² 0 ga tushadi","Bashoratlar ikki barobar oshadi"],"a":0},"result":"Bashoratlar ~o‘zgarmaydi, koeffitsientlar «noyob emas»","why":"4 ta dummy yig‘indisi doim 1 = intercept ustuni. Yechimlar cheksiz ko‘p; sklearn ulardan birini (minimal normli) qaytaradi.","more":"Talqin uchun drop_first — «bazaviy tumanga nisbatan» degan aniq ma’no beradi."},
+   {"t":"Bitta 400 m² dala hovli","task":"<p>Datasetga 400 m², narxi 150 ming $ bo‘lgan hovli qo‘shildi (kvartiralardan farqli bozor).</p>","predict":{"q":"Model nima bo‘ladi?","o":["Maydon koeffitsienti sezilarli o‘zgaradi — bitta nuqta chiziqni «tortadi»","Hech narsa o‘zgarmaydi","Faqat intercept o‘zgaradi","Model shu nuqtani avtomatik e’tiborsiz qoldiradi"],"a":0},"result":"Chiziq og‘adi, kvartiralar uchun bashorat yomonlashadi","why":"MSE katta xatolarni kvadrat bilan jazolaydi, shuning uchun uzoqdagi bitta nuqta butun chiziqqa kuchli ta’sir qiladi (leverage).","more":"Yechim: boshqa populyatsiyadagi obyektlarni ajratish yoki outlierlarni qayta ishlash (3-laboratoriya)."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">7 ta topshiriq: 1–3 — kutubxonasiz Python, 4–7 — pandas va scikit-learn (CSV kodda tayyor). <code>input()</code> taklif matnisiz.</p>
+
+  <div class="w-py" data-title="1. R² qo‘lda" data-desc="1-qatorda haqiqiy narxlar, 2-qatorda bashoratlar. R² = 1 − Σ(y − ŷ)² / Σ(y − ȳ)² ni round(..., 3) bilan chiqaring." data-stdin="44.7 33.8 38.1 64.4 91.2 59.4\n41.5 31.1 38.3 61.7 89.9 52.3">
+  <script type="text/plain" class="kod">
+y = list(map(float, input().split()))
+p = list(map(float, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"44.7 33.8 38.1 64.4 91.2 59.4\n41.5 31.1 38.3 61.7 89.9 52.3","out":"0.966","nom":"4-namuna test natijasi"},{"in":"10 20 30\n10 20 30","out":"1.0","nom":"mukammal"},{"in":"10 20 30\n20 20 20","out":"0.0","nom":"o‘rtachani aytish"},{"in":"10 20 30\n30 20 10","out":"-3.0","nom":"teskari — manfiy R²"}]</script>
+  <script type="text/plain" class="yechim">
+y = list(map(float, input().split()))
+p = list(map(float, input().split()))
+ym = sum(y) / len(y)
+ss_res = sum((a - b) ** 2 for a, b in zip(y, p))
+ss_tot = sum((a - ym) ** 2 for a in y)
+print(round(1 - ss_res / ss_tot, 3))
+  </script></div>
+
+  <div class="w-py" data-title="2. Koeffitsientlar bilan bashorat" data-desc="Model koeffitsientlari kodda berilgan (4-namuna). Bir qatorda «tuman maydon xonalar qavat yosh» kiritiladi. Bashoratni round(..., 1) bilan «Narx: X ming $» ko‘rinishida chiqaring. Chilonzor — bazaviy tuman (qo‘shimcha 0); ro‘yxatda yo‘q tuman bo‘lsa ham 0 deb oling." data-stdin="Yunusobod 90 3 5 10">
+  <script type="text/plain" class="kod">
+w = {"maydon": 0.668, "xonalar": 3.05, "qavat": -0.132, "yosh": -0.477}
+tuman_w = {"Olmazor": 11.407, "Sergeli": -6.331, "Yunusobod": 5.155}
+b = 7.916
+q = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Yunusobod 90 3 5 10","out":"Narx: 76.9 ming $"},{"in":"Chilonzor 77 2 9 25","out":"Narx: 52.3 ming $","nom":"bazaviy tuman"},{"in":"Olmazor 120 4 9 1","out":"Narx: 110.0 ming $"},{"in":"Xiva 60 2 3 20","out":"Narx: 44.2 ming $","nom":"noma’lum tuman"}]</script>
+  <script type="text/plain" class="yechim">
+w = {"maydon": 0.668, "xonalar": 3.05, "qavat": -0.132, "yosh": -0.477}
+tuman_w = {"Olmazor": 11.407, "Sergeli": -6.331, "Yunusobod": 5.155}
+b = 7.916
+q = input().split()
+tuman = q[0]
+maydon, xonalar, qavat, yosh = map(float, q[1:])
+narx = b + w["maydon"] * maydon + w["xonalar"] * xonalar + w["qavat"] * qavat + w["yosh"] * yosh + tuman_w.get(tuman, 0)
+print(f"Narx: {round(narx, 1)} ming $")
+  </script></div>
+
+  <div class="w-py" data-title="3. Xato hisoboti" data-desc="1-qatorda haqiqiy narxlar, 2-qatorda bashoratlar. To‘rt qatorda: «MAE: …», «RMSE: …» (round 2), «Eng katta xato: i» (1 dan; |qoldiq| bo‘yicha, teng bo‘lsa — birinchisi) va «Past baholangan: k» (haqiqiy &gt; bashorat bo‘lganlar soni)." data-stdin="44.7 33.8 38.1 64.4 91.2 59.4\n41.5 31.1 38.3 61.7 89.9 52.3">
+  <script type="text/plain" class="kod">
+y = list(map(float, input().split()))
+p = list(map(float, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"44.7 33.8 38.1 64.4 91.2 59.4\n41.5 31.1 38.3 61.7 89.9 52.3","out":"MAE: 2.87\nRMSE: 3.58\nEng katta xato: 6\nPast baholangan: 5"},{"in":"100 50\n90 60","out":"MAE: 10.0\nRMSE: 10.0\nEng katta xato: 1\nPast baholangan: 1","nom":"teng xatolar"},{"in":"70 80 90\n70 80 90","out":"MAE: 0.0\nRMSE: 0.0\nEng katta xato: 1\nPast baholangan: 0"}]</script>
+  <script type="text/plain" class="yechim">
+y = list(map(float, input().split()))
+p = list(map(float, input().split()))
+e = [a - b for a, b in zip(y, p)]
+n = len(e)
+print("MAE:", round(sum(abs(v) for v in e) / n, 2))
+print("RMSE:", round((sum(v * v for v in e) / n) ** 0.5, 2))
+ab = [abs(v) for v in e]
+print("Eng katta xato:", ab.index(max(ab)) + 1)
+print("Past baholangan:", sum(1 for v in e if v > 0))
+  </script></div>
+
+  <div class="w-py" data-tez data-title="4. Tumanlar reytingi" data-desc="Har tuman bo‘yicha o‘rtacha «1 m² narxi» ni ($, narx·1000/maydon, keyin tuman bo‘yicha mean) hisoblang va kamayish tartibida «tuman: qiymat» (round 0 dan keyin int) ko‘rinishida chiqaring.">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import pandas as pd
+csv = """tuman,maydon,xonalar,qavat,yosh,narx
+Yunusobod,116,4,6,21,92.5
+Chilonzor,101,3,3,31,72.5
+Olmazor,77,3,8,5,77.6
+Sergeli,75,3,7,9,53.7
+Yunusobod,76,3,5,18,64.3
+Chilonzor,120,4,4,35,79.3
+Olmazor,107,3,2,5,97.9
+Sergeli,38,1,9,17,20.1
+Yunusobod,105,4,6,10,91.2
+Chilonzor,77,2,9,25,59.4
+Olmazor,97,3,4,22,80.1
+Sergeli,106,4,9,31,72.6
+Yunusobod,115,4,8,2,97.7
+Chilonzor,98,4,7,18,75.9
+Olmazor,93,4,4,4,90.5
+Sergeli,40,2,3,6,33.8
+Yunusobod,69,3,4,14,60.2
+Chilonzor,85,3,5,24,64.4
+Olmazor,83,3,4,2,85.0
+Sergeli,69,3,9,8,50.4
+Yunusobod,36,1,3,4,38.2
+Chilonzor,91,4,5,34,64.9
+Olmazor,117,4,6,20,98.5
+Sergeli,51,2,1,7,38.1
+Yunusobod,118,4,6,3,103.8
+Chilonzor,67,3,7,2,60.7
+Olmazor,83,3,5,17,74.6
+Sergeli,62,2,7,14,44.7
+Yunusobod,113,3,2,4,95.5
+Chilonzor,91,3,4,31,61.7"""
+df = pd.read_csv(io.StringIO(csv))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"Olmazor: 927\nYunusobod: 877\nChilonzor: 747\nSergeli: 710"}]</script>
+  <script type="text/plain" class="yechim">
+import io
+import numpy as np
+import pandas as pd
+csv = """tuman,maydon,xonalar,qavat,yosh,narx
+Yunusobod,116,4,6,21,92.5
+Chilonzor,101,3,3,31,72.5
+Olmazor,77,3,8,5,77.6
+Sergeli,75,3,7,9,53.7
+Yunusobod,76,3,5,18,64.3
+Chilonzor,120,4,4,35,79.3
+Olmazor,107,3,2,5,97.9
+Sergeli,38,1,9,17,20.1
+Yunusobod,105,4,6,10,91.2
+Chilonzor,77,2,9,25,59.4
+Olmazor,97,3,4,22,80.1
+Sergeli,106,4,9,31,72.6
+Yunusobod,115,4,8,2,97.7
+Chilonzor,98,4,7,18,75.9
+Olmazor,93,4,4,4,90.5
+Sergeli,40,2,3,6,33.8
+Yunusobod,69,3,4,14,60.2
+Chilonzor,85,3,5,24,64.4
+Olmazor,83,3,4,2,85.0
+Sergeli,69,3,9,8,50.4
+Yunusobod,36,1,3,4,38.2
+Chilonzor,91,4,5,34,64.9
+Olmazor,117,4,6,20,98.5
+Sergeli,51,2,1,7,38.1
+Yunusobod,118,4,6,3,103.8
+Chilonzor,67,3,7,2,60.7
+Olmazor,83,3,5,17,74.6
+Sergeli,62,2,7,14,44.7
+Yunusobod,113,3,2,4,95.5
+Chilonzor,91,3,4,31,61.7"""
+df = pd.read_csv(io.StringIO(csv))
+df["m2"] = df["narx"] * 1000 / df["maydon"]
+r = df.groupby("tuman")["m2"].mean().sort_values(ascending=False)
+for t, v in r.items():
+    print(f"{t}: {int(round(v))}")
+  </script></div>
+
+  <div class="w-py" data-tez data-title="5. Ikki belgili model" data-desc="Faqat maydon va yosh bilan LinearRegression. train_test_split(test_size=0.2, random_state=42). Uch qatorda: «w_maydon: …», «w_yosh: …» (round 3) va «Test R2: …» (round 3).">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+csv = """tuman,maydon,xonalar,qavat,yosh,narx
+Yunusobod,116,4,6,21,92.5
+Chilonzor,101,3,3,31,72.5
+Olmazor,77,3,8,5,77.6
+Sergeli,75,3,7,9,53.7
+Yunusobod,76,3,5,18,64.3
+Chilonzor,120,4,4,35,79.3
+Olmazor,107,3,2,5,97.9
+Sergeli,38,1,9,17,20.1
+Yunusobod,105,4,6,10,91.2
+Chilonzor,77,2,9,25,59.4
+Olmazor,97,3,4,22,80.1
+Sergeli,106,4,9,31,72.6
+Yunusobod,115,4,8,2,97.7
+Chilonzor,98,4,7,18,75.9
+Olmazor,93,4,4,4,90.5
+Sergeli,40,2,3,6,33.8
+Yunusobod,69,3,4,14,60.2
+Chilonzor,85,3,5,24,64.4
+Olmazor,83,3,4,2,85.0
+Sergeli,69,3,9,8,50.4
+Yunusobod,36,1,3,4,38.2
+Chilonzor,91,4,5,34,64.9
+Olmazor,117,4,6,20,98.5
+Sergeli,51,2,1,7,38.1
+Yunusobod,118,4,6,3,103.8
+Chilonzor,67,3,7,2,60.7
+Olmazor,83,3,5,17,74.6
+Sergeli,62,2,7,14,44.7
+Yunusobod,113,3,2,4,95.5
+Chilonzor,91,3,4,31,61.7"""
+df = pd.read_csv(io.StringIO(csv))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"w_maydon: 0.855\nw_yosh: -0.709\nTest R2: 0.943"}]</script>
+  <script type="text/plain" class="yechim">
+import io
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+csv = """tuman,maydon,xonalar,qavat,yosh,narx
+Yunusobod,116,4,6,21,92.5
+Chilonzor,101,3,3,31,72.5
+Olmazor,77,3,8,5,77.6
+Sergeli,75,3,7,9,53.7
+Yunusobod,76,3,5,18,64.3
+Chilonzor,120,4,4,35,79.3
+Olmazor,107,3,2,5,97.9
+Sergeli,38,1,9,17,20.1
+Yunusobod,105,4,6,10,91.2
+Chilonzor,77,2,9,25,59.4
+Olmazor,97,3,4,22,80.1
+Sergeli,106,4,9,31,72.6
+Yunusobod,115,4,8,2,97.7
+Chilonzor,98,4,7,18,75.9
+Olmazor,93,4,4,4,90.5
+Sergeli,40,2,3,6,33.8
+Yunusobod,69,3,4,14,60.2
+Chilonzor,85,3,5,24,64.4
+Olmazor,83,3,4,2,85.0
+Sergeli,69,3,9,8,50.4
+Yunusobod,36,1,3,4,38.2
+Chilonzor,91,4,5,34,64.9
+Olmazor,117,4,6,20,98.5
+Sergeli,51,2,1,7,38.1
+Yunusobod,118,4,6,3,103.8
+Chilonzor,67,3,7,2,60.7
+Olmazor,83,3,5,17,74.6
+Sergeli,62,2,7,14,44.7
+Yunusobod,113,3,2,4,95.5
+Chilonzor,91,3,4,31,61.7"""
+df = pd.read_csv(io.StringIO(csv))
+Xtr, Xte, ytr, yte = train_test_split(df[["maydon", "yosh"]], df["narx"], test_size=0.2, random_state=42)
+m = LinearRegression().fit(Xtr, ytr)
+print("w_maydon:", round(m.coef_[0], 3))
+print("w_yosh:", round(m.coef_[1], 3))
+print("Test R2:", round(m.score(Xte, yte), 3))
+  </script></div>
+
+  <div class="w-py" data-tez data-title="6. To‘liq model metrikalari" data-desc="4-namunadagidek: get_dummies(columns=[\"tuman\"], drop_first=True, dtype=int), train_test_split(test_size=0.2, random_state=42). To‘rt qatorda: «MAE: …», «RMSE: …» (round 2), «R2: …» (round 3) va «Olmazor ustamasi: …» (tuman_Olmazor koeffitsienti ming $ da, round 1).">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+csv = """tuman,maydon,xonalar,qavat,yosh,narx
+Yunusobod,116,4,6,21,92.5
+Chilonzor,101,3,3,31,72.5
+Olmazor,77,3,8,5,77.6
+Sergeli,75,3,7,9,53.7
+Yunusobod,76,3,5,18,64.3
+Chilonzor,120,4,4,35,79.3
+Olmazor,107,3,2,5,97.9
+Sergeli,38,1,9,17,20.1
+Yunusobod,105,4,6,10,91.2
+Chilonzor,77,2,9,25,59.4
+Olmazor,97,3,4,22,80.1
+Sergeli,106,4,9,31,72.6
+Yunusobod,115,4,8,2,97.7
+Chilonzor,98,4,7,18,75.9
+Olmazor,93,4,4,4,90.5
+Sergeli,40,2,3,6,33.8
+Yunusobod,69,3,4,14,60.2
+Chilonzor,85,3,5,24,64.4
+Olmazor,83,3,4,2,85.0
+Sergeli,69,3,9,8,50.4
+Yunusobod,36,1,3,4,38.2
+Chilonzor,91,4,5,34,64.9
+Olmazor,117,4,6,20,98.5
+Sergeli,51,2,1,7,38.1
+Yunusobod,118,4,6,3,103.8
+Chilonzor,67,3,7,2,60.7
+Olmazor,83,3,5,17,74.6
+Sergeli,62,2,7,14,44.7
+Yunusobod,113,3,2,4,95.5
+Chilonzor,91,3,4,31,61.7"""
+df = pd.read_csv(io.StringIO(csv))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"MAE: 2.85\nRMSE: 3.56\nR2: 0.966\nOlmazor ustamasi: 11.4"}]</script>
+  <script type="text/plain" class="yechim">
+import io
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+csv = """tuman,maydon,xonalar,qavat,yosh,narx
+Yunusobod,116,4,6,21,92.5
+Chilonzor,101,3,3,31,72.5
+Olmazor,77,3,8,5,77.6
+Sergeli,75,3,7,9,53.7
+Yunusobod,76,3,5,18,64.3
+Chilonzor,120,4,4,35,79.3
+Olmazor,107,3,2,5,97.9
+Sergeli,38,1,9,17,20.1
+Yunusobod,105,4,6,10,91.2
+Chilonzor,77,2,9,25,59.4
+Olmazor,97,3,4,22,80.1
+Sergeli,106,4,9,31,72.6
+Yunusobod,115,4,8,2,97.7
+Chilonzor,98,4,7,18,75.9
+Olmazor,93,4,4,4,90.5
+Sergeli,40,2,3,6,33.8
+Yunusobod,69,3,4,14,60.2
+Chilonzor,85,3,5,24,64.4
+Olmazor,83,3,4,2,85.0
+Sergeli,69,3,9,8,50.4
+Yunusobod,36,1,3,4,38.2
+Chilonzor,91,4,5,34,64.9
+Olmazor,117,4,6,20,98.5
+Sergeli,51,2,1,7,38.1
+Yunusobod,118,4,6,3,103.8
+Chilonzor,67,3,7,2,60.7
+Olmazor,83,3,5,17,74.6
+Sergeli,62,2,7,14,44.7
+Yunusobod,113,3,2,4,95.5
+Chilonzor,91,3,4,31,61.7"""
+df = pd.read_csv(io.StringIO(csv))
+X = pd.get_dummies(df.drop(columns="narx"), columns=["tuman"], drop_first=True, dtype=int)
+y = df["narx"]
+Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.2, random_state=42)
+m = LinearRegression().fit(Xtr, ytr)
+p = m.predict(Xte)
+print("MAE:", round(mean_absolute_error(yte, p), 2))
+print("RMSE:", round(mean_squared_error(yte, p) ** 0.5, 2))
+print("R2:", round(r2_score(yte, p), 3))
+print("Olmazor ustamasi:", round(dict(zip(X.columns, m.coef_))["tuman_Olmazor"], 1))
+  </script></div>
+
+  <div class="w-py" data-tez data-title="7. Uch model: CV bilan solishtirish" data-desc="KFold(5, shuffle=True, random_state=0) bilan cross_val_score (R²): (a) faqat maydon, (b) maydon, xonalar, qavat, yosh, (c) (b) + tuman (get_dummies, drop_first=True, dtype=int). Har biri uchun «a: …», «b: …», «c: …» (o‘rtacha, round 3).">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import cross_val_score, KFold
+csv = """tuman,maydon,xonalar,qavat,yosh,narx
+Yunusobod,116,4,6,21,92.5
+Chilonzor,101,3,3,31,72.5
+Olmazor,77,3,8,5,77.6
+Sergeli,75,3,7,9,53.7
+Yunusobod,76,3,5,18,64.3
+Chilonzor,120,4,4,35,79.3
+Olmazor,107,3,2,5,97.9
+Sergeli,38,1,9,17,20.1
+Yunusobod,105,4,6,10,91.2
+Chilonzor,77,2,9,25,59.4
+Olmazor,97,3,4,22,80.1
+Sergeli,106,4,9,31,72.6
+Yunusobod,115,4,8,2,97.7
+Chilonzor,98,4,7,18,75.9
+Olmazor,93,4,4,4,90.5
+Sergeli,40,2,3,6,33.8
+Yunusobod,69,3,4,14,60.2
+Chilonzor,85,3,5,24,64.4
+Olmazor,83,3,4,2,85.0
+Sergeli,69,3,9,8,50.4
+Yunusobod,36,1,3,4,38.2
+Chilonzor,91,4,5,34,64.9
+Olmazor,117,4,6,20,98.5
+Sergeli,51,2,1,7,38.1
+Yunusobod,118,4,6,3,103.8
+Chilonzor,67,3,7,2,60.7
+Olmazor,83,3,5,17,74.6
+Sergeli,62,2,7,14,44.7
+Yunusobod,113,3,2,4,95.5
+Chilonzor,91,3,4,31,61.7"""
+df = pd.read_csv(io.StringIO(csv))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"a: 0.682\nb: 0.849\nc: 0.975"}]</script>
+  <script type="text/plain" class="yechim">
+import io
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import cross_val_score, KFold
+csv = """tuman,maydon,xonalar,qavat,yosh,narx
+Yunusobod,116,4,6,21,92.5
+Chilonzor,101,3,3,31,72.5
+Olmazor,77,3,8,5,77.6
+Sergeli,75,3,7,9,53.7
+Yunusobod,76,3,5,18,64.3
+Chilonzor,120,4,4,35,79.3
+Olmazor,107,3,2,5,97.9
+Sergeli,38,1,9,17,20.1
+Yunusobod,105,4,6,10,91.2
+Chilonzor,77,2,9,25,59.4
+Olmazor,97,3,4,22,80.1
+Sergeli,106,4,9,31,72.6
+Yunusobod,115,4,8,2,97.7
+Chilonzor,98,4,7,18,75.9
+Olmazor,93,4,4,4,90.5
+Sergeli,40,2,3,6,33.8
+Yunusobod,69,3,4,14,60.2
+Chilonzor,85,3,5,24,64.4
+Olmazor,83,3,4,2,85.0
+Sergeli,69,3,9,8,50.4
+Yunusobod,36,1,3,4,38.2
+Chilonzor,91,4,5,34,64.9
+Olmazor,117,4,6,20,98.5
+Sergeli,51,2,1,7,38.1
+Yunusobod,118,4,6,3,103.8
+Chilonzor,67,3,7,2,60.7
+Olmazor,83,3,5,17,74.6
+Sergeli,62,2,7,14,44.7
+Yunusobod,113,3,2,4,95.5
+Chilonzor,91,3,4,31,61.7"""
+df = pd.read_csv(io.StringIO(csv))
+y = df["narx"]
+kf = KFold(5, shuffle=True, random_state=0)
+Xc = pd.get_dummies(df.drop(columns="narx"), columns=["tuman"], drop_first=True, dtype=int)
+for nom, X in [("a", df[["maydon"]]), ("b", df[["maydon", "xonalar", "qavat", "yosh"]]), ("c", Xc)]:
+    print(f"{nom}: {round(cross_val_score(LinearRegression(), X, y, cv=kf).mean(), 3)}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>X = df["maydon"]</code> (bitta qavs)</td><td>ValueError: Expected 2D array</td><td><code>df[["maydon"]]</code></td></tr>
+    <tr><td>Target’ni X ichida qoldirish (<code>df.drop</code> unutilgan)</td><td>R² = 1.000 — model javobni «ko‘rib turibdi»</td><td><code>X = df.drop(columns="narx")</code></td></tr>
+    <tr><td>«1 m² narxi» kabi targetdan hisoblangan belgi</td><td>Leakage: real bashoratda bunday ustun yo‘q</td><td>Faqat bashorat paytida ma’lum belgilar</td></tr>
+    <tr><td>Matnli tuman ustunini modelga to‘g‘ridan-to‘g‘ri berish</td><td>ValueError: could not convert string to float</td><td>One-hot (get_dummies / OneHotEncoder)</td></tr>
+    <tr><td>6 ta test namunasiga asoslanib model tanlash</td><td>Tasodifiy xulosa (0.922 va 0.758 «paradoksi»)</td><td>Cross-validation</td></tr>
+    <tr><td>Koeffitsientni sabab sifatida talqin qilish</td><td>«Xona qo‘shsak, narx 3 ming oshadi» — devor qurish narxni shunday oshirmaydi</td><td>«Boshqa belgilar teng bo‘lganda bog‘liqlik» deb aytish</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-tez data-title="Bug hunt: «mukammal» model" data-desc="Dastur faqat maydon, xonalar va yosh bilan model o‘qitib (random_state=42, test 20%), «R2: …» (round 3) chiqarishi kerak. Hozir u R2: 1.0 ko‘rsatyapti va yana bitta xato bor. To‘g‘ri natija: R2: 0.941.">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+csv = """tuman,maydon,xonalar,qavat,yosh,narx
+Yunusobod,116,4,6,21,92.5
+Chilonzor,101,3,3,31,72.5
+Olmazor,77,3,8,5,77.6
+Sergeli,75,3,7,9,53.7
+Yunusobod,76,3,5,18,64.3
+Chilonzor,120,4,4,35,79.3
+Olmazor,107,3,2,5,97.9
+Sergeli,38,1,9,17,20.1
+Yunusobod,105,4,6,10,91.2
+Chilonzor,77,2,9,25,59.4
+Olmazor,97,3,4,22,80.1
+Sergeli,106,4,9,31,72.6
+Yunusobod,115,4,8,2,97.7
+Chilonzor,98,4,7,18,75.9
+Olmazor,93,4,4,4,90.5
+Sergeli,40,2,3,6,33.8
+Yunusobod,69,3,4,14,60.2
+Chilonzor,85,3,5,24,64.4
+Olmazor,83,3,4,2,85.0
+Sergeli,69,3,9,8,50.4
+Yunusobod,36,1,3,4,38.2
+Chilonzor,91,4,5,34,64.9
+Olmazor,117,4,6,20,98.5
+Sergeli,51,2,1,7,38.1
+Yunusobod,118,4,6,3,103.8
+Chilonzor,67,3,7,2,60.7
+Olmazor,83,3,5,17,74.6
+Sergeli,62,2,7,14,44.7
+Yunusobod,113,3,2,4,95.5
+Chilonzor,91,3,4,31,61.7"""
+df = pd.read_csv(io.StringIO(csv))
+X = df[["maydon", "xonalar", "yosh", "narx"]]
+y = df["narx"]
+Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.2, random_state=42)
+m = LinearRegression().fit(Xtr, ytr)
+print("R2:", round(m.score(Xtr, ytr), 3))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"R2: 0.941","nom":"halol test R²"}]</script>
+  <script type="text/plain" class="yechim">
+import io
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+csv = """tuman,maydon,xonalar,qavat,yosh,narx
+Yunusobod,116,4,6,21,92.5
+Chilonzor,101,3,3,31,72.5
+Olmazor,77,3,8,5,77.6
+Sergeli,75,3,7,9,53.7
+Yunusobod,76,3,5,18,64.3
+Chilonzor,120,4,4,35,79.3
+Olmazor,107,3,2,5,97.9
+Sergeli,38,1,9,17,20.1
+Yunusobod,105,4,6,10,91.2
+Chilonzor,77,2,9,25,59.4
+Olmazor,97,3,4,22,80.1
+Sergeli,106,4,9,31,72.6
+Yunusobod,115,4,8,2,97.7
+Chilonzor,98,4,7,18,75.9
+Olmazor,93,4,4,4,90.5
+Sergeli,40,2,3,6,33.8
+Yunusobod,69,3,4,14,60.2
+Chilonzor,85,3,5,24,64.4
+Olmazor,83,3,4,2,85.0
+Sergeli,69,3,9,8,50.4
+Yunusobod,36,1,3,4,38.2
+Chilonzor,91,4,5,34,64.9
+Olmazor,117,4,6,20,98.5
+Sergeli,51,2,1,7,38.1
+Yunusobod,118,4,6,3,103.8
+Chilonzor,67,3,7,2,60.7
+Olmazor,83,3,5,17,74.6
+Sergeli,62,2,7,14,44.7
+Yunusobod,113,3,2,4,95.5
+Chilonzor,91,3,4,31,61.7"""
+df = pd.read_csv(io.StringIO(csv))
+X = df[["maydon", "xonalar", "yosh"]]
+y = df["narx"]
+Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.2, random_state=42)
+m = LinearRegression().fit(Xtr, ytr)
+print("R2:", round(m.score(Xte, yte), 3))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: «Uybor» bashorat xizmati</h3>
+    <p>Real xizmat kabi ishlaydigan dastur yozing. Model — 6-namunadagi Pipeline: <code>ColumnTransformer</code> (tuman → <code>OneHotEncoder(drop="first", handle_unknown="ignore")</code>, qolganlari <code>"passthrough"</code>) + <code>LinearRegression</code>, <b>barcha 30 kvartirada</b> o‘qitilgan. Dastur bir qatorda <code>tuman maydon xonalar qavat yosh</code> ni o‘qiydi va chiqaradi: <code>Bashorat: X ming $</code> (round 1). Agar maydon 20 dan kichik yoki 300 dan katta bo‘lsa — model bunday kvartiralarni ko‘rmagan: <code>Ma’lumot oralig‘idan tashqari</code> deb chiqaring (bashorat qilmang). <span class="xp">+50 XP</span></p>
+    <div class="w-py" data-tez data-title="Uybor bashoratchisi" data-stdin="Yunusobod 90 3 5 10" data-rows="20">
+    <script type="text/plain" class="kod">
+import io
+import numpy as np
+import pandas as pd
+from sklearn.compose import ColumnTransformer
+from sklearn.preprocessing import OneHotEncoder
+from sklearn.pipeline import Pipeline
+from sklearn.linear_model import LinearRegression
+csv = """tuman,maydon,xonalar,qavat,yosh,narx
+Yunusobod,116,4,6,21,92.5
+Chilonzor,101,3,3,31,72.5
+Olmazor,77,3,8,5,77.6
+Sergeli,75,3,7,9,53.7
+Yunusobod,76,3,5,18,64.3
+Chilonzor,120,4,4,35,79.3
+Olmazor,107,3,2,5,97.9
+Sergeli,38,1,9,17,20.1
+Yunusobod,105,4,6,10,91.2
+Chilonzor,77,2,9,25,59.4
+Olmazor,97,3,4,22,80.1
+Sergeli,106,4,9,31,72.6
+Yunusobod,115,4,8,2,97.7
+Chilonzor,98,4,7,18,75.9
+Olmazor,93,4,4,4,90.5
+Sergeli,40,2,3,6,33.8
+Yunusobod,69,3,4,14,60.2
+Chilonzor,85,3,5,24,64.4
+Olmazor,83,3,4,2,85.0
+Sergeli,69,3,9,8,50.4
+Yunusobod,36,1,3,4,38.2
+Chilonzor,91,4,5,34,64.9
+Olmazor,117,4,6,20,98.5
+Sergeli,51,2,1,7,38.1
+Yunusobod,118,4,6,3,103.8
+Chilonzor,67,3,7,2,60.7
+Olmazor,83,3,5,17,74.6
+Sergeli,62,2,7,14,44.7
+Yunusobod,113,3,2,4,95.5
+Chilonzor,91,3,4,31,61.7"""
+df = pd.read_csv(io.StringIO(csv))
+q = input().split()
+# modelni quring, o'qiting va bashorat qiling
+    </script>
+    <script type="application/json" class="testlar">[{"in":"Yunusobod 90 3 5 10","out":"Bashorat: 77.3 ming $"},{"in":"Sergeli 60 2 3 20","out":"Bashorat: 38.3 ming $"},{"in":"Olmazor 120 4 9 1","out":"Bashorat: 110.7 ming $"},{"in":"Chilonzor 45 1 2 30","out":"Bashorat: 28.6 ming $","nom":"bazaviy tuman"},{"in":"Sergeli 350 6 2 5","out":"Ma’lumot oralig‘idan tashqari","nom":"juda katta maydon"},{"in":"Yunusobod 15 1 1 1","out":"Ma’lumot oralig‘idan tashqari","nom":"juda kichik maydon"}]</script>
+    <script type="text/plain" class="yechim">
+import io
+import numpy as np
+import pandas as pd
+from sklearn.compose import ColumnTransformer
+from sklearn.preprocessing import OneHotEncoder
+from sklearn.pipeline import Pipeline
+from sklearn.linear_model import LinearRegression
+csv = """tuman,maydon,xonalar,qavat,yosh,narx
+Yunusobod,116,4,6,21,92.5
+Chilonzor,101,3,3,31,72.5
+Olmazor,77,3,8,5,77.6
+Sergeli,75,3,7,9,53.7
+Yunusobod,76,3,5,18,64.3
+Chilonzor,120,4,4,35,79.3
+Olmazor,107,3,2,5,97.9
+Sergeli,38,1,9,17,20.1
+Yunusobod,105,4,6,10,91.2
+Chilonzor,77,2,9,25,59.4
+Olmazor,97,3,4,22,80.1
+Sergeli,106,4,9,31,72.6
+Yunusobod,115,4,8,2,97.7
+Chilonzor,98,4,7,18,75.9
+Olmazor,93,4,4,4,90.5
+Sergeli,40,2,3,6,33.8
+Yunusobod,69,3,4,14,60.2
+Chilonzor,85,3,5,24,64.4
+Olmazor,83,3,4,2,85.0
+Sergeli,69,3,9,8,50.4
+Yunusobod,36,1,3,4,38.2
+Chilonzor,91,4,5,34,64.9
+Olmazor,117,4,6,20,98.5
+Sergeli,51,2,1,7,38.1
+Yunusobod,118,4,6,3,103.8
+Chilonzor,67,3,7,2,60.7
+Olmazor,83,3,5,17,74.6
+Sergeli,62,2,7,14,44.7
+Yunusobod,113,3,2,4,95.5
+Chilonzor,91,3,4,31,61.7"""
+df = pd.read_csv(io.StringIO(csv))
+q = input().split()
+X, y = df.drop(columns="narx"), df["narx"]
+model = Pipeline([
+    ("ct", ColumnTransformer([("oh", OneHotEncoder(drop="first", handle_unknown="ignore"), ["tuman"])],
+                             remainder="passthrough")),
+    ("lr", LinearRegression()),
+]).fit(X, y)
+maydon = float(q[1])
+if maydon < 20 or maydon > 300:
+    print("Ma’lumot oralig‘idan tashqari")
+else:
+    yangi = pd.DataFrame([[q[0], maydon, int(q[2]), int(q[3]), int(q[4])]], columns=X.columns)
+    print(f"Bashorat: {round(model.predict(yangi)[0], 1)} ming $")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Modelda <code>yosh</code> koeffitsienti −0.477 (ming $). Bu nimani anglatadi?","o":["Boshqa belgilar teng bo‘lsa, bino 1 yil eskirsa narx ~477 $ ga tushadi","Bino 1 yil eskirsa narx 47.7% ga tushadi","Yosh narxga ta’sir qilmaydi","Yangi binolar arzonroq"],"a":0,"e":"Koeffitsient — target birligida, belgi 1 birlik o‘zgarganda."},
+   {"q":"Test’da MAE = 2.85, RMSE = 3.56. Bu nima haqida darak beradi?","o":["Xatolar orasida bir nechtasi boshqalaridan sezilarli katta","Model mukammal","Model test’da xato bermagan","RMSE noto‘g‘ri hisoblangan"],"a":0,"e":"RMSE &gt; MAE — xatolar notekis; eng kattasi ~7.1."},
+   {"q":"Nega tumanni one-hot qilganda drop_first=True ishlatildi?","o":["Chiziqli regressiyada dummy trap’ni oldini olish va koeffitsientlarni «bazaviy tumanga nisbatan» talqin qilish uchun","Ustunlar sonini oshirish uchun","Model tezroq ishlashi uchun","Chilonzorni datasetdan o‘chirish uchun"],"a":0,"e":"Tashlangan kategoriya — bazaviy; boshqalari unga nisbatan ustama."},
+   {"q":"Faqat maydon bilan test R² = 0.922, to‘rt belgi bilan 0.758, lekin CV da mos ravishda 0.682 va 0.849. Qaysi xulosa to‘g‘ri?","o":["To‘rt belgili model yaxshiroq: 6 ta test namunasidagi natija tasodifiy","Faqat maydonli model yaxshiroq","Ikkala model bir xil","CV noto‘g‘ri ishlagan"],"a":0,"e":"Kichik test — katta tasodif; CV barcha namunalardan foydalanadi."},
+   {"q":"Model 15 m² kvartira uchun bashorat qilishi kerakmi?","o":["Ehtiyot bo‘lish kerak — bu o‘qitish ma’lumotlari oralig‘idan (36–120 m²) tashqari (ekstrapolyatsiya)","Ha, chiziqli model istalgan qiymatda aniq","Yo‘q, chunki 15 — juft son emas","Ha, faqat tumanni o‘zgartirish kerak"],"a":0,"e":"Model ko‘rmagan oraliqda bog‘lanish boshqacha bo‘lishi mumkin."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Regressiya loyihasining asosiy bosqichlarini sanab bering.</summary><p>Masalani qo‘yish → EDA → belgilarni tayyorlash (encoding, masshtab) → train/test (yoki CV) → o‘qitish → metrikalar bilan baholash → koeffitsient va qoldiq tahlili → yakuniy o‘qitish va bashorat.</p></details>
+    <details class="qa"><summary>EDA’da nimalarga qaraladi?</summary><p>Shakl, turlar, bo‘sh qiymatlar, describe() statistikasi, target bilan korrelyatsiya, guruhlar bo‘yicha o‘rtachalar, g‘ayrioddiy qiymatlar.</p></details>
+    <details class="qa"><summary>coef_ va intercept_ qanday talqin qilinadi?</summary><p>coef — belgi 1 birlik oshganda (boshqalari teng) narx o‘zgarishi; intercept — barcha belgilar 0 bo‘lgandagi qiymat (ko‘pincha amaliy ma’nosiz).</p></details>
+    <details class="qa"><summary>MAE, RMSE va R² ni solishtiring.</summary><p>MAE — o‘rtacha mutlaq xato (tushunarli), RMSE — katta xatolarga sezgir, R² — tushuntirilgan dispersiya ulushi (birliksiz).</p></details>
+    <details class="qa"><summary>Nima uchun tumanni one-hot qilish modelni keskin yaxshiladi?</summary><p>1 m² narxi tumanlar bo‘yicha katta farq qiladi; tuman ustunisiz model bu farqni maydon va boshqa belgilar orqali tushuntira olmadi.</p></details>
+    <details class="qa"><summary>Qoldiq tahlili nima beradi?</summary><p>Eng katta xatolarni, tizimli og‘ishlarni (masalan, bitta tumanda doim past bashorat) va yetishmayotgan belgilarni (ta’mir, manzara) aniqlashga yordam beradi.</p></details>
+    <details class="qa"><summary>Kichik test to‘plami qanday xavf tug‘diradi?</summary><p>Natija qaysi namunalar testga tushganiga qattiq bog‘liq — noto‘g‘ri model tanlanishi mumkin. Yechim — cross-validation.</p></details>
+    <details class="qa"><summary>Ekstrapolyatsiya nima va nega xavfli?</summary><p>O‘qitish ma’lumotlari oralig‘idan tashqarida bashorat qilish. U yerda bog‘lanish boshqacha bo‘lishi mumkin, model esa buni bilmaydi.</p></details>
+    <details class="qa"><summary>Pipeline bashorat bosqichida qanday qulaylik beradi?</summary><p>Xom ma’lumot (matnli tuman bilan) to‘g‘ridan-to‘g‘ri predict ga beriladi — encoding o‘qitishdagidek avtomatik qo‘llanadi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Regression modelini baholash metrikalari»</b> (4 soat). Variantingiz bo‘yicha 40–80 qatorli dataset yig‘ing yoki tuzing (kamida 3 ta sonli va 1 ta kategoriyali belgi). Chiziqli regressiya modelini quring va: (1) MAE, MSE, RMSE, R² hamda MAPE (o‘rtacha foiz xato) ni hisoblang va ularni bir-biri bilan solishtiring; (2) 5-fold CV natijasini «o‘rtacha ± std» ko‘rinishida bering; (3) eng katta 3 ta qoldiqni tahlil qiling; (4) qaysi metrika sizning masalangiz uchun eng muhim ekanini asoslang (masalan, ipoteka banki uchun katta xatolar qimmat → RMSE).</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Andijon shahri kvartiralari: maydon, xonalar, qavat, mahalla → narx (ming $).",
+   "OLX avtomobillari (bitta model): yil, probeg, uzatmalar qutisi, rang → narx (mln so‘m).",
+   "Yandex Go safarlari: masofa, vaqt (soat), tarif → narx (so‘m).",
+   "Talabalar: davomat, oraliq nazorat, mustaqil ishlar, fakultet → yakuniy ball.",
+   "Smartfonlar: RAM, xotira, kamera MP, brend → narx (mln so‘m).",
+   "Uzum yetkazib berish: masofa, mahsulotlar soni, og‘irlik, shahar → yetkazish vaqti (soat).",
+   "Elektr iste’moli: harorat, hafta kuni, soat, bayram → kVt·soat.",
+   "Kafe: haftaning kuni, ob-havo, aksiya bor-yo‘qligi → kunlik tushum (mln so‘m).",
+   "Noutbuklar: protsessor avlodi, RAM, SSD hajmi, brend → narx (mln so‘m).",
+   "Hovli-joylar: yer maydoni (sotix), xonalar, shahar markazigacha masofa, tuman → narx (ming $).",
+   "Fitnes: mashg‘ulot daqiqalari, puls, mashg‘ulot turi → sarflangan kaloriya.",
+   "Ijara: maydon, mebel bor-yo‘qligi, metroga masofa, tuman → oylik ijara (mln so‘m)."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Dataset va EDA (statistika, korrelyatsiya, xulosa)</td><td>1</td></tr>
+    <tr><td>Model to‘g‘ri qurilgan (encoding, Pipeline, leakage yo‘q)</td><td>1</td></tr>
+    <tr><td>5 ta metrika va CV to‘g‘ri hisoblangan, solishtirilgan</td><td>2</td></tr>
+    <tr><td>Qoldiq tahlili va masalaga mos metrika tanlovi asoslangan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Loyiha zanjiri</b>EDA → belgilar → bo‘lish/CV → o‘qitish → metrikalar → tahlil → bashorat.</div>
+    <div><b>EDA</b>describe, korrelyatsiya, groupby — modelgacha ma’lumotni tushunish.</div>
+    <div><b>Koeffitsientlar</b>«Boshqalari teng bo‘lsa» bog‘liqlik; sabab-oqibat emas.</div>
+    <div><b>Metrikalar</b>MAE — o‘rtacha xato, RMSE — yirik xatolarga sezgir, R² — tushuntirilgan ulush.</div>
+    <div><b>Kategoriya kuchi</b>Tuman qo‘shilishi: test R² 0.758 → 0.966, CV R² 0.849 → 0.975.</div>
+    <div><b>Qoldiqlar</b>Eng katta xatolar — yetishmayotgan belgilar haqida signal.</div>
+    <div><b>Kichik test — katta tasodif</b>Model tanlovini CV bilan qiling.</div>
+    <div><b>Pipeline</b>Xom ma’lumotdan bashoratgacha bitta obyekt; ekstrapolyatsiyadan ehtiyot bo‘ling.</div>
+  </div>
+</section>

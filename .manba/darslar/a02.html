@@ -1,0 +1,1072 @@
+<!--meta
+{
+  "lead": "Model qurishdan oldin ma’lumot bilan «tanishish» kerak: nechta qator bor, ustunlar qanday turda, qiymatlar qayerda to‘planadi, qaysi belgi targetga kuchli bog‘langan. Bu bosqich <b>EDA</b> (Exploratory Data Analysis — razvedka tahlili) deyiladi. Bu laboratoriya ishida datasetlarni uch xil usulda yuklaysiz, ularni pandas bilan ko‘zdan kechirasiz, tavsifiy statistikani hisoblaysiz va interaktiv ma’lumotlar tadqiqotchisi yordamida histogramma, boxplot va korrelyatsiyani «his qilasiz».",
+  "goals": [
+    "datasetni CSV matndan, scikit-learn to‘plamlaridan va Python lug‘atidan DataFrame’ga yuklay olasiz",
+    "head, tail, sample, shape, info, dtypes, nunique, value_counts bilan ma’lumotni tezkor ko‘zdan kechira olasiz",
+    "o‘rtacha, mediana, moda, standart chetlanish, kvartillar va IQR ni hisoblab, ularni talqin qila olasiz",
+    "groupby va agg bilan guruhlar bo‘yicha statistikani chiqara olasiz",
+    "Pearson korrelyatsiya koeffitsiyentini hisoblab, belgining targetga bog‘liqligini baholay olasiz",
+    "histogramma, boxplot va nuqtali diagramma bilan taqsimotni vizual tahlil qila olasiz"
+  ],
+  "z": "Avval tanish, keyin modella",
+  "pyto": "Tajribali ML muhandisining odati: yangi datasetni olgach, birinchi 15 daqiqa hech qanday model qurmaydi — faqat <b>qaraydi</b>: shape, bo‘shliqlar, taqsimotlar, bog‘lanishlar. Bugun shu odatni shakllantiramiz."
+}
+-->
+<div class="hook"><b class="q">«O‘rtacha narx 786 million» — bu yaxshi xabarmi?</b><p>Rieltor mijozga «Toshkentda kvartiralarning o‘rtacha narxi 786 million» dedi. Mijoz 600 millionlik byudjeti bilan xafa bo‘ldi. Aslida esa kvartiralarning <b>yarmi</b> 705 milliondan arzon — bir nechta qimmat kvartira o‘rtachani yuqoriga «tortgan». Bitta son butun haqiqatni aytmaydi: o‘rtacha bilan birga mediana, tarqoqlik va taqsimot shaklini ham bilish kerak. Bugun aynan shu «ma’lumotni so‘roq qilish» san’atini o‘rganamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"EDA (Exploratory Data Analysis)","d":"Ma’lumotni model qurishdan oldin statistik va vizual o‘rganish: tuzilma, sifat, taqsimotlar, bog‘lanishlar."},
+   {"t":"Tavsifiy statistika","d":"Ma’lumotni bir necha son bilan ifodalash: o‘rtacha, mediana, moda, std, min, max, kvartillar. pandas’da <code>describe()</code>."},
+   {"t":"Mediana","d":"Tartiblangan qatorning o‘rtasidagi qiymat. Qiymatlarning yarmi undan kichik, yarmi katta. Outlierlarga chidamli."},
+   {"t":"Standart chetlanish (std)","d":"Qiymatlarning o‘rtachadan o‘rtacha qanchalik uzoqligi. pandas sukut bo‘yicha tanlanma std (ddof=1), NumPy — populyatsiya std (ddof=0) hisoblaydi."},
+   {"t":"Kvartil (quartile)","d":"Q1 — 25%, Q2 — 50% (mediana), Q3 — 75% chegarasi. IQR = Q3 − Q1."},
+   {"t":"Taqsimot qiyshiqligi (skewness)","d":"O‘ngga qiyshiq (narx, daromad): uzun «dum» o‘ngda, o‘rtacha &gt; mediana. Chapga qiyshiqda — aksincha."},
+   {"t":"Korrelyatsiya (Pearson r)","d":"Ikki sonli belgi orasidagi chiziqli bog‘liqlik kuchi: −1 dan +1 gacha. 0 ga yaqin — chiziqli bog‘liqlik yo‘q."},
+   {"t":"value_counts()","d":"Kategorial ustundagi har bir qiymat necha marta uchrashini sanaydi; <code>normalize=True</code> — ulushlarda."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Laboratoriya ishi haqida" data-sub="Kirish">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Ishning maqsadi</h4><p>Datasetlarni turli manbalardan yuklash, ularning tuzilishini ko‘rib chiqish, tavsifiy statistika va korrelyatsiya tahlilini bajarish hamda natijalarni grafiklarda ifodalash ko‘nikmasini shakllantirish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Jihozlar va dasturlar</h4><p>Brauzer (shu sahifadagi Python: pandas, NumPy, Matplotlib, scikit-learn). Uyda: Python 3.10+, Jupyter Notebook yoki VS Code (1-laboratoriya ishida tayyorlangan muhit).</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>«Nazariy eslatma»dagi formulalarni takrorlang va sinov ishlarida natijani bashorat qiling.</li>
+    <li>Namunaviy topshiriqlar 1–4 ni bajaring: yuklash → ko‘rish → statistika → vizualizatsiya.</li>
+    <li>Interaktiv tadqiqotchida har bir sonli ustunning taqsimotini ko‘rib chiqing va daftaringizga xulosa yozing.</li>
+    <li>Mustaqil topshiriqlarni (1–7) bajaring, <b>Tekshirish</b> tugmasi bilan sinang.</li>
+    <li>Boss level — universal EDA hisobotchisini yozing va hisobotni rasmiylashtiring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: fan, laboratoriya ishi raqami va mavzusi, F.I.Sh., guruh</li>
+    <li data-pts="2">Datasetning tavsifi: manba, shape, ustunlar turi, bo‘shliqlar</li>
+    <li data-pts="3">Tavsifiy statistika jadvali va har bir sonli ustun bo‘yicha 1–2 gaplik talqin</li>
+    <li data-pts="2">Kamida 3 ta grafik (histogramma, boxplot, nuqtali diagramma) va korrelyatsiya natijalari</li>
+    <li data-pts="2">Mustaqil topshiriqlar va Boss level kodi hamda natijalari (ekran rasmlari)</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">2.1-jadval. Tavsifiy statistika ko‘rsatkichlari</div>
+  <table><thead><tr><th>Ko‘rsatkich</th><th>Formula / ma’nosi</th><th>pandas</th></tr></thead><tbody>
+    <tr><td>O‘rtacha (mean)</td><td>x̄ = (x₁ + … + xₙ) / n</td><td><code>s.mean()</code></td></tr>
+    <tr><td>Mediana</td><td>tartiblangan qatorning o‘rtasi (n juft bo‘lsa — ikki o‘rtadagining o‘rtachasi)</td><td><code>s.median()</code></td></tr>
+    <tr><td>Moda</td><td>eng ko‘p uchraydigan qiymat</td><td><code>s.mode()[0]</code></td></tr>
+    <tr><td>Dispersiya</td><td>s² = Σ(xᵢ − x̄)² / (n − 1)</td><td><code>s.var()</code></td></tr>
+    <tr><td>Standart chetlanish</td><td>s = √s²</td><td><code>s.std()</code></td></tr>
+    <tr><td>Kvartillar</td><td>Q1, Q2, Q3 — 25%, 50%, 75% persentillar (chiziqli interpolyatsiya)</td><td><code>s.quantile([.25, .5, .75])</code></td></tr>
+    <tr><td>Korrelyatsiya</td><td>r = Σ(x − x̄)(y − ȳ) / √(Σ(x − x̄)² · Σ(y − ȳ)²)</td><td><code>df["a"].corr(df["b"])</code>, <code>df.corr(numeric_only=True)</code></td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">ddof tuzog‘i</span><p>pandas’ning <code>std()</code> si <b>n − 1</b> ga bo‘ladi (tanlanma std, ddof=1), NumPy’ning <code>np.std()</code> si esa <b>n</b> ga (ddof=0). Bir xil ma’lumotda turli javob chiqsa — hayron bo‘lmang. Kichik datasetlarda farq sezilarli.</p></div>
+  <div class="w-trials" data-title="Sinov ishlari: avval bashorat"><script type="application/json">
+  [{"t":"pandas va NumPy std","task":"<pre class=\"code\">import numpy as np, pandas as pd\nx = [2, 4, 4, 4, 5, 5, 7, 9]\nprint(np.std(x), round(pd.Series(x).std(), 3))</pre>","predict":{"q":"Natija qanday?","o":["2.0 2.0","2.0 2.138","2.138 2.0","Xato"],"a":1},"result":"<code>2.0 2.138</code>","why":"NumPy: √(32 / 8) = 2.0. pandas: √(32 / 7) ≈ 2.138. Farq — maxrajda (n yoki n − 1).","more":"Bir xil natija kerak bo‘lsa: <code>np.std(x, ddof=1)</code> yoki <code>s.std(ddof=0)</code>."},
+   {"t":"Mediana juft sonli qatorda","task":"<pre class=\"code\">print(pd.Series([10, 40, 20, 30]).median())</pre>","predict":{"q":"Natija?","o":["25.0","20","30","40"],"a":0},"result":"<code>25.0</code>","why":"Tartiblaymiz: 10, 20, 30, 40. O‘rtadagi ikkitasining o‘rtachasi: (20 + 30) / 2 = 25."},
+   {"t":"Korrelyatsiya va sabab","task":"<p>Yozda muzqaymoq sotuvi va daryoda cho‘kish hodisalari orasida kuchli musbat korrelyatsiya kuzatiladi.</p>","predict":{"q":"Xulosa?","o":["Muzqaymoq cho‘kishga sabab bo‘ladi","Ikkalasiga uchinchi omil — issiq havo sabab","Korrelyatsiya xato hisoblangan","Bog‘liqlik yo‘q"],"a":1},"result":"Uchinchi (yashirin) omil — harorat","why":"Korrelyatsiya — sabab-oqibat emas (correlation ≠ causation). Issiq kunlarda ham muzqaymoq ko‘p sotiladi, ham ko‘p odam cho‘miladi."},
+   {"t":"value_counts","task":"<pre class=\"code\">s = pd.Series([\"orta\", \"yevro\", \"orta\", \"yoq\", \"orta\"])\nprint(s.value_counts(normalize=True)[\"orta\"])</pre>","predict":{"q":"Nima chiqadi?","o":["3","0.6","60","orta"],"a":1},"result":"<code>0.6</code>","why":"normalize=True — sonlar o‘rniga ulushlar: 3 / 5 = 0.6."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yuklash, ko‘rish, statistika" data-sub="2.1-lab">
+  <h2>Datasetlarni yuklash, ko‘rish va statistik tahlil qilish</h2>
+  <p class="lead-p">Ish tartibi: <b>yuklash → ko‘rish → statistika → vizualizatsiya → xulosa</b>. Asosiy dataset — «Toshkent kvartiralari» (20 ta e’lon, qiymatlar o‘quv maqsadida <b>o‘ylab topilgan</b>; narx — mln so‘m, metro_m — eng yaqin metrogacha metr).</p>
+
+  <h3>Namunaviy topshiriq 1. Datasetni yuklashning uch usuli</h3>
+  <ol class="steps">
+    <li><div class="st-title">CSV matndan</div><p>Haqiqiy loyihada <code>pd.read_csv("fayl.csv")</code> yoziladi. Brauzerda fayl o‘rniga matnni <code>io.StringIO</code> «fayl»ga o‘raymiz — natija aynan bir xil.</p></li>
+    <li><div class="st-title">scikit-learn to‘plamlaridan</div><p><code>load_iris</code>, <code>load_wine</code>, <code>load_breast_cancer</code>, <code>load_diabetes</code> — kutubxona ichida tayyor kichik datasetlar. <code>as_frame=True</code> parametri ularni darhol DataFrame qilib beradi (<code>.frame</code> atributi).</p></li>
+    <li><div class="st-title">Python lug‘atidan</div><p>Kichik jadvalni qo‘lda yozish uchun: <code>pd.DataFrame({"ism": [...], "ball": [...]})</code>.</p></li>
+  </ol>
+  <div class="w-py" data-tez data-title="Uch usulda yuklash" data-desc="Ishga tushiring. So‘ng load_wine ni load_breast_cancer ga almashtirib, shape va target sinflarini solishtiring.">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+from sklearn.datasets import load_wine
+
+# 1) CSV matndan
+csv = """tuman,xonalar,maydon,narx
+Chilonzor,2,54,620
+Yunusobod,3,78,1050
+Sergeli,1,38,330
+"""
+kv = pd.read_csv(io.StringIO(csv))
+print("CSV:", kv.shape)
+
+# 2) scikit-learn to‘plamidan
+wine = load_wine(as_frame=True)
+df_wine = wine.frame                       # belgilar + 'target' ustuni
+print("Wine:", df_wine.shape, "| sinflar:", wine.target_names.tolist())
+print("Birinchi 4 belgi:", wine.feature_names[:4])
+
+# 3) Lug‘atdan
+talaba = pd.DataFrame({"ism": ["Aziz", "Malika"], "ball": [88, 95]})
+print("Lug‘at:", talaba.shape)
+print(talaba)
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2. Ma’lumotni ko‘zdan kechirish</h3>
+  <p>Yangi datasetni olgach, birinchi beshta buyruq: <code>shape</code>, <code>head()</code>, <code>info()</code>, <code>isna().sum()</code>, <code>nunique()</code>. Ular 30 soniyada «bu dataset nima?» degan savolga javob beradi.</p>
+  <div class="w-py" data-tez data-title="Datasetni «so‘roq qilish»" data-desc="Ishga tushiring va har bir chiqishni o‘qing: qaysi ustunlar sonli, qaysilari matnli? Bo‘shliq bormi? tuman ustunida nechta noyob qiymat bor?">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """tuman,xonalar,maydon,qavat,tamir,metro_m,narx
+Chilonzor,2,54,3,orta,600,620
+Yunusobod,3,78,5,yevro,900,1050
+Sergeli,1,38,2,yoq,2500,330
+Mirzo Ulugbek,2,60,7,yevro,700,840
+Chilonzor,3,72,4,orta,400,790
+Yakkasaroy,2,58,6,yevro,500,980
+Sergeli,2,52,1,orta,3000,450
+Yunusobod,1,40,9,orta,1200,500
+Chilonzor,1,35,5,yoq,800,360
+Mirzo Ulugbek,4,105,8,yevro,650,1480
+Yunusobod,3,82,4,orta,1100,960
+Chilonzor,2,50,2,orta,1500,560
+Sergeli,3,70,3,yoq,2800,520
+Yakkasaroy,3,80,3,yevro,350,1190
+Yunusobod,2,64,6,yevro,750,890
+Chilonzor,4,96,9,orta,1000,1020
+Mirzo Ulugbek,1,42,2,orta,1800,470
+Sergeli,2,57,5,orta,2200,480
+Chilonzor,2,61,1,yoq,1300,590
+Yunusobod,4,110,10,yevro,600,1650
+"""
+df = pd.read_csv(io.StringIO(csv))
+print("shape:", df.shape)
+print(df.head())
+print()
+df.info()
+print("\nBo‘shliqlar:", df.isna().sum().sum())
+print("\nNoyob qiymatlar:\n", df.nunique(), sep="")
+print("\nTasodifiy 3 qator:\n", df.sample(3, random_state=1))
+  </script></div>
+
+  <h3>Namunaviy topshiriq 3. Tavsifiy statistika va guruhlar</h3>
+  <ol class="steps">
+    <li><div class="st-title">describe()</div><p>Har bir sonli ustun uchun: count, mean, std, min, 25%, 50%, 75%, max. Matnli ustunlar uchun: <code>describe(include="object")</code> — count, unique, top (moda), freq.</p></li>
+    <li><div class="st-title">O‘rtacha va medianani solishtiring</div><p>narx: o‘rtacha 786.5, mediana 705 → o‘rtacha kattaroq → taqsimot <b>o‘ngga qiyshiq</b>: bir nechta qimmat kvartira bor.</p></li>
+    <li><div class="st-title">Guruhlar bo‘yicha</div><p><code>df.groupby("tuman")["narx"].agg(["count", "mean", "median"])</code> — har tuman bo‘yicha bir nechta statistika birdaniga.</p></li>
+    <li><div class="st-title">Korrelyatsiya</div><p><code>df.corr(numeric_only=True)["narx"]</code> — har bir sonli belgining narx bilan bog‘liqligi. Kuchli bog‘liq belgilar — modelning eng foydali «maslahatchilari».</p></li>
+  </ol>
+  <div class="w-py" data-tez data-title="describe, groupby va corr" data-desc="Ishga tushiring. Qaysi belgi narx bilan eng kuchli bog‘liq? Qaysi belgi bilan bog‘liqlik manfiy va nima uchun?">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """tuman,xonalar,maydon,qavat,tamir,metro_m,narx
+Chilonzor,2,54,3,orta,600,620
+Yunusobod,3,78,5,yevro,900,1050
+Sergeli,1,38,2,yoq,2500,330
+Mirzo Ulugbek,2,60,7,yevro,700,840
+Chilonzor,3,72,4,orta,400,790
+Yakkasaroy,2,58,6,yevro,500,980
+Sergeli,2,52,1,orta,3000,450
+Yunusobod,1,40,9,orta,1200,500
+Chilonzor,1,35,5,yoq,800,360
+Mirzo Ulugbek,4,105,8,yevro,650,1480
+Yunusobod,3,82,4,orta,1100,960
+Chilonzor,2,50,2,orta,1500,560
+Sergeli,3,70,3,yoq,2800,520
+Yakkasaroy,3,80,3,yevro,350,1190
+Yunusobod,2,64,6,yevro,750,890
+Chilonzor,4,96,9,orta,1000,1020
+Mirzo Ulugbek,1,42,2,orta,1800,470
+Sergeli,2,57,5,orta,2200,480
+Chilonzor,2,61,1,yoq,1300,590
+Yunusobod,4,110,10,yevro,600,1650
+"""
+df = pd.read_csv(io.StringIO(csv))
+pd.set_option("display.width", 120)
+print(df.describe().round(1))
+print("\n", df.describe(include="object"), sep="")
+print("\nTumanlar bo‘yicha narx:\n", df.groupby("tuman")["narx"].agg(["count", "mean", "median"]).round(1), sep="")
+print("\nNarx bilan korrelyatsiya:\n", df.corr(numeric_only=True)["narx"].drop("narx").round(3).sort_values(), sep="")
+  </script></div>
+
+  <h3>Interaktiv ma’lumotlar tadqiqotchisi</h3>
+  <p>Ustunni tanlang — uning histogrammasi, boxploti va statistikasi chiqadi. <b>Bins</b> slayderi histogrammadagi ustunlar sonini o‘zgartiradi: juda kam bo‘lsa shakl yo‘qoladi, juda ko‘p bo‘lsa — «shovqin». «Ikki ustun» rejimida nuqtali diagramma va Pearson r ni ko‘rasiz, «Kategorial» rejimda — <code>value_counts()</code>.</p>
+  <div class="card" id="a02-ex">
+    <style>
+      #a02-ex .a02-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+      #a02-ex .a02-bar[hidden]{display:none}
+      #a02-ex .a02-bar .btn.on{outline:2px solid var(--accent);outline-offset:1px}
+      #a02-ex select{padding:5px 8px;border-radius:9px;background:var(--surface);color:var(--text);border:1px solid var(--line-2);font:inherit}
+      #a02-ex input[type=range]{accent-color:var(--accent);width:140px;vertical-align:middle}
+      #a02-ex > svg{width:100%;height:auto;display:block;background:#0B1020;border-radius:12px;border:1px solid var(--line);margin-top:6px}
+      #a02-ex .a02-st{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px;margin-top:8px}
+      #a02-ex .a02-st div{background:var(--surface-2);border-radius:9px;padding:6px 8px;font-size:.78rem}
+      #a02-ex .a02-st b{display:block;font:700 .92rem var(--f-mono);color:var(--accent)}
+      #a02-ex .a02-c{font:500 .82rem var(--f-mono);background:var(--code-bg);color:#E2E8F0;padding:8px 10px;border-radius:9px;margin-top:8px;white-space:pre-wrap}
+      #a02-ex .a02-m{margin-top:8px;font-size:.9rem}
+    </style>
+    <h4 style="margin-top:0">:ik-qidiruv: Data explorer — «Toshkent kvartiralari»</h4>
+    <div class="a02-bar">
+      <button class="btn sm on" data-r="1" type="button">Bitta ustun</button>
+      <button class="btn sm" data-r="2" type="button">Ikki ustun</button>
+      <button class="btn sm" data-r="k" type="button">Kategorial</button>
+    </div>
+    <div class="a02-bar a02-o1">
+      <label>Ustun: <select class="a02-col"></select></label>
+      <label>bins: <input type="range" min="3" max="12" value="6" class="a02-bins"> <b class="a02-bn" style="font-family:var(--f-mono)">6</b></label>
+    </div>
+    <div class="a02-bar a02-o2" hidden>
+      <label>X: <select class="a02-x"></select></label>
+      <label>Y: <select class="a02-y"></select></label>
+    </div>
+    <div class="a02-bar a02-ok" hidden>
+      <label>Ustun: <select class="a02-k"><option>tuman</option><option>tamir</option></select></label>
+    </div>
+    <svg viewBox="0 0 620 300" aria-label="Grafik"></svg>
+    <div class="a02-st"></div>
+    <div class="a02-c"></div>
+    <div class="a02-m"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a02-ex'); if(!w) return;
+    var H=['tuman','xonalar','maydon','qavat','tamir','metro_m','narx'];
+    var T='Chilonzor,2,54,3,orta,600,620|Yunusobod,3,78,5,yevro,900,1050|Sergeli,1,38,2,yoq,2500,330|Mirzo Ulugbek,2,60,7,yevro,700,840|Chilonzor,3,72,4,orta,400,790|Yakkasaroy,2,58,6,yevro,500,980|Sergeli,2,52,1,orta,3000,450|Yunusobod,1,40,9,orta,1200,500|Chilonzor,1,35,5,yoq,800,360|Mirzo Ulugbek,4,105,8,yevro,650,1480|Yunusobod,3,82,4,orta,1100,960|Chilonzor,2,50,2,orta,1500,560|Sergeli,3,70,3,yoq,2800,520|Yakkasaroy,3,80,3,yevro,350,1190|Yunusobod,2,64,6,yevro,750,890|Chilonzor,4,96,9,orta,1000,1020|Mirzo Ulugbek,1,42,2,orta,1800,470|Sergeli,2,57,5,orta,2200,480|Chilonzor,2,61,1,yoq,1300,590|Yunusobod,4,110,10,yevro,600,1650';
+    var R=T.split('|').map(function(l){ return l.split(',').map(function(v,i){ return (i===0||i===4)?v:+v; }); });
+    var NUM=['xonalar','maydon','qavat','metro_m','narx'], rej='1', sv=w.querySelector(':scope > svg');
+    function col(c){ var j=H.indexOf(c); return R.map(function(r){ return r[j]; }); }
+    function mean(a){ return a.reduce(function(x,y){return x+y;},0)/a.length; }
+    function sd(a){ var m=mean(a); return Math.sqrt(a.reduce(function(x,y){return x+(y-m)*(y-m);},0)/(a.length-1)); }
+    function q(a,p){ a=a.slice().sort(function(x,y){return x-y;}); var h=(a.length-1)*p, lo=Math.floor(h), hi=Math.ceil(h); return a[lo]+(a[hi]-a[lo])*(h-lo); }
+    function r2(x){ return Math.round(x*100)/100; }
+    function fill(sel,v){ NUM.forEach(function(c){ var o=document.createElement('option'); o.textContent=c; sel.appendChild(o); }); sel.value=v; }
+    fill(w.querySelector('.a02-col'),'narx'); fill(w.querySelector('.a02-x'),'maydon'); fill(w.querySelector('.a02-y'),'narx');
+    function one(){
+      var c=w.querySelector('.a02-col').value, a=col(c), b=+w.querySelector('.a02-bins').value; w.querySelector('.a02-bn').textContent=b;
+      var mn=Math.min.apply(null,a), mx=Math.max.apply(null,a), wd=(mx-mn)/b||1, cnt=[]; for(var i=0;i<b;i++) cnt.push(0);
+      a.forEach(function(v){ var k=Math.min(b-1,Math.floor((v-mn)/wd)); cnt[k]++; });
+      var cm=Math.max.apply(null,cnt), L=50, W=540, s='';
+      function X(v){ return L+(v-mn)/((mx-mn)||1)*W; }
+      cnt.forEach(function(n,i){ var h=n/cm*170; s+='<rect x="'+(L+i*W/b+1)+'" y="'+(200-h)+'" width="'+(W/b-2)+'" height="'+h+'" rx="3" fill="rgba(56,189,248,.55)" stroke="#38BDF8"/>'; if(n) s+='<text x="'+(L+i*W/b+W/b/2)+'" y="'+(195-h)+'" fill="#F1EEFF" font-size="11" text-anchor="middle">'+n+'</text>'; });
+      s+='<line x1="'+L+'" y1="200" x2="'+(L+W)+'" y2="200" stroke="rgba(255,255,255,.3)"/>';
+      for(var t=0;t<=b;t++){ var v=mn+t*wd; s+='<text x="'+(L+t*W/b)+'" y="214" fill="#BDB6E2" font-size="10" text-anchor="middle">'+(Math.round(v*10)/10)+'</text>'; }
+      var m=mean(a), md=q(a,.5); s+='<line x1="'+X(m)+'" y1="20" x2="'+X(m)+'" y2="200" stroke="#E879F9" stroke-width="2" stroke-dasharray="5 3"/><text x="'+X(m)+'" y="16" fill="#E879F9" font-size="11" text-anchor="middle">o‘rtacha</text>';
+      s+='<line x1="'+X(md)+'" y1="30" x2="'+X(md)+'" y2="200" stroke="#FDE68A" stroke-width="2"/><text x="'+X(md)+'" y="28" fill="#FDE68A" font-size="11" text-anchor="'+(md<m?'end':'start')+'">mediana</text>';
+      var q1=q(a,.25), q3=q(a,.75), iq=q3-q1, lo=q1-1.5*iq, hi=q3+1.5*iq, ins=a.filter(function(v){return v>=lo&&v<=hi;}), out=a.filter(function(v){return v<lo||v>hi;});
+      var wl=Math.min.apply(null,ins), wh=Math.max.apply(null,ins);
+      s+='<line x1="'+X(wl)+'" y1="258" x2="'+X(q1)+'" y2="258" stroke="#BDB6E2" stroke-width="2"/><line x1="'+X(q3)+'" y1="258" x2="'+X(wh)+'" y2="258" stroke="#BDB6E2" stroke-width="2"/>';
+      s+='<line x1="'+X(wl)+'" y1="248" x2="'+X(wl)+'" y2="268" stroke="#BDB6E2" stroke-width="2"/><line x1="'+X(wh)+'" y1="248" x2="'+X(wh)+'" y2="268" stroke="#BDB6E2" stroke-width="2"/>';
+      s+='<rect x="'+X(q1)+'" y="240" width="'+Math.max(2,X(q3)-X(q1))+'" height="36" rx="5" fill="rgba(232,121,249,.25)" stroke="#E879F9" stroke-width="2"/><line x1="'+X(md)+'" y1="240" x2="'+X(md)+'" y2="276" stroke="#FDE68A" stroke-width="3"/>';
+      out.forEach(function(v){ s+='<circle cx="'+X(v)+'" cy="258" r="5.5" fill="#FB7185"/>'; });
+      s+='<text x="'+L+'" y="294" fill="#BDB6E2" font-size="11">boxplot (IQR qoidasi), qizil nuqta — outlier</text>';
+      sv.innerHTML=s;
+      w.querySelector('.a02-st').innerHTML=[['count',a.length],['mean',r2(m)],['std',r2(sd(a))],['min',mn],['25%',r2(q1)],['50%',r2(md)],['75%',r2(q3)],['max',mx],['outlier',out.length]].map(function(p){ return '<div>'+p[0]+'<b>'+p[1]+'</b></div>'; }).join('');
+      w.querySelector('.a02-c').textContent='df["'+c+'"].describe()\ndf["'+c+'"].plot.hist(bins='+b+')   # yoki ax.hist(df["'+c+'"], bins='+b+')';
+      var sk=m>md*1.02?'o‘rtacha medianadan katta → taqsimot <b>o‘ngga qiyshiq</b> (o‘ngda uzun «dum»).':m<md*0.98?'o‘rtacha medianadan kichik → taqsimot <b>chapga qiyshiq</b>.':'o‘rtacha va mediana deyarli teng → taqsimot taxminan <b>simmetrik</b>.';
+      w.querySelector('.a02-m').innerHTML='<b>'+c+'</b>: '+sk+(out.length?' :ik-ogoh: IQR qoidasi bo‘yicha '+out.length+' ta outlier: '+out.join(', ')+'.':'');
+    }
+    function two(){
+      var cx=w.querySelector('.a02-x').value, cy=w.querySelector('.a02-y').value, x=col(cx), y=col(cy);
+      var mx=mean(x), my=mean(y), sxy=0, sxx=0, syy=0; x.forEach(function(v,i){ sxy+=(v-mx)*(y[i]-my); sxx+=(v-mx)*(v-mx); syy+=(y[i]-my)*(y[i]-my); });
+      var r=(sxx&&syy)?sxy/Math.sqrt(sxx*syy):0, b=sxx?sxy/sxx:0, a0=my-b*mx;
+      var x0=Math.min.apply(null,x), x1=Math.max.apply(null,x), y0=Math.min.apply(null,y), y1=Math.max.apply(null,y);
+      function X(v){ return 60+(v-x0)/((x1-x0)||1)*520; } function Y(v){ return 260-(v-y0)/((y1-y0)||1)*230; }
+      var s='<line x1="60" y1="260" x2="580" y2="260" stroke="rgba(255,255,255,.3)"/><line x1="60" y1="260" x2="60" y2="20" stroke="rgba(255,255,255,.3)"/>';
+      s+='<text x="320" y="290" fill="#BDB6E2" font-size="12" text-anchor="middle">'+cx+'</text><text x="18" y="140" fill="#BDB6E2" font-size="12" text-anchor="middle" transform="rotate(-90 18 140)">'+cy+'</text>';
+      if(cx!==cy) s+='<line x1="'+X(x0)+'" y1="'+Y(a0+b*x0)+'" x2="'+X(x1)+'" y2="'+Y(a0+b*x1)+'" stroke="#E879F9" stroke-width="2" stroke-dasharray="6 4"/>';
+      x.forEach(function(v,i){ s+='<circle cx="'+X(v)+'" cy="'+Y(y[i])+'" r="6" fill="#38BDF8" fill-opacity=".8" stroke="#0B1020"/>'; });
+      s+='<text x="'+(X(x0))+'" y="'+(Y(y1)+4)+'" fill="#BDB6E2" font-size="10">'+y1+'</text><text x="64" y="256" fill="#BDB6E2" font-size="10">'+y0+'</text><text x="580" y="274" fill="#BDB6E2" font-size="10" text-anchor="end">'+x1+'</text><text x="60" y="274" fill="#BDB6E2" font-size="10">'+x0+'</text>';
+      sv.innerHTML=s;
+      var kuch=Math.abs(r)>=.7?'kuchli':Math.abs(r)>=.4?'o‘rtacha':Math.abs(r)>=.2?'kuchsiz':'deyarli yo‘q';
+      w.querySelector('.a02-st').innerHTML='<div>Pearson r<b>'+r.toFixed(3)+'</b></div><div>bog‘liqlik<b>'+kuch+'</b></div><div>yo‘nalish<b>'+(r>0?'musbat':r<0?'manfiy':'—')+'</b></div>';
+      w.querySelector('.a02-c').textContent='df["'+cx+'"].corr(df["'+cy+'"])   # -> '+r.toFixed(3)+'\nax.scatter(df["'+cx+'"], df["'+cy+'"])';
+      w.querySelector('.a02-m').innerHTML=cx===cy?'Ustun o‘zi bilan doim r = 1. Boshqa ustunni tanlang.':(r<0?'Manfiy bog‘liqlik: '+cx+' ortganda '+cy+' odatda kamayadi.':'Musbat bog‘liqlik: '+cx+' ortganda '+cy+' odatda ortadi.')+' Eslatma: korrelyatsiya sabab-oqibatni isbotlamaydi va faqat <b>chiziqli</b> bog‘liqlikni o‘lchaydi.';
+    }
+    function kat(){
+      var c=w.querySelector('.a02-k').value, a=col(c), d={}; a.forEach(function(v){ d[v]=(d[v]||0)+1; });
+      var k=Object.keys(d).sort(function(p,q2){ return d[q2]-d[p]; }), mxn=d[k[0]], s='';
+      k.forEach(function(n,i){ var wd=d[n]/mxn*400; s+='<text x="150" y="'+(40+i*48)+'" fill="#F1EEFF" font-size="13" text-anchor="end">'+n+'</text><rect x="160" y="'+(22+i*48)+'" width="'+wd+'" height="28" rx="6" fill="rgba(232,121,249,.45)" stroke="#E879F9"/><text x="'+(168+wd)+'" y="'+(41+i*48)+'" fill="#F1EEFF" font-size="12">'+d[n]+' ta ('+(100*d[n]/a.length).toFixed(0)+'%)</text>'; });
+      sv.innerHTML=s;
+      w.querySelector('.a02-st').innerHTML='<div>unique<b>'+k.length+'</b></div><div>top (moda)<b>'+k[0]+'</b></div><div>freq<b>'+mxn+'</b></div>';
+      w.querySelector('.a02-c').textContent='df["'+c+'"].value_counts()\ndf["'+c+'"].value_counts(normalize=True)';
+      w.querySelector('.a02-m').innerHTML='Kategorial ustun uchun o‘rtacha va std ma’nosiz — chastotalar va moda ko‘riladi. Kichik toifalar (2–3 ta obyekt) bo‘yicha xulosa chiqarishda ehtiyot bo‘ling.';
+    }
+    function draw(){ w.querySelector('.a02-o1').hidden=rej!=='1'; w.querySelector('.a02-o2').hidden=rej!=='2'; w.querySelector('.a02-ok').hidden=rej!=='k'; if(rej==='1') one(); else if(rej==='2') two(); else kat(); }
+    w.querySelectorAll('[data-r]').forEach(function(b){ b.addEventListener('click',function(){ w.querySelectorAll('[data-r]').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); rej=b.getAttribute('data-r'); draw(); }); });
+    w.querySelectorAll('select,input').forEach(function(e){ e.addEventListener('input',draw); e.addEventListener('change',draw); });
+    draw();
+  })();
+  </script>
+  <div class="pyto"><p>Tadqiqotchida <b>metro_m</b> ni tanlang: bitta outlier (3000 m) chiqadi. Sergelidagi bu kvartira xato emas — u haqiqatan metrodan uzoq. Demak, uni o‘chirmaymiz. Endi «Ikki ustun» rejimida <b>maydon × narx</b> va <b>metro_m × narx</b> ni solishtiring: birinchisida r ≈ 0.9, ikkinchisida manfiy.</p></div>
+
+  <h3>Namunaviy topshiriq 4. Vizual EDA: histogramma, boxplot, scatter</h3>
+  <p>Uchta grafik har qanday EDA ning «oltin uchligi»: <b>histogramma</b> — taqsimot shakli, <b>boxplot</b> — markaz, tarqoqlik va outlierlar (guruhlarni solishtirish uchun ayniqsa qulay), <b>scatter</b> — ikki belgi orasidagi bog‘liqlik.</p>
+  <div class="w-py" data-tez data-title="Oltin uchlik grafiklari" data-desc="Ishga tushiring. Keyin hist(…, bins=6) dagi 6 ni 3 va 12 ga o‘zgartirib, shakl qanday o‘zgarishini kuzating.">
+  <script type="text/plain" class="kod">
+import io, base64, js
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+def korsat(fig):
+    b = io.BytesIO()
+    fig.savefig(b, format="png", dpi=90, bbox_inches="tight")
+    plt.close(fig)
+    img = js.document.createElement("img")
+    img.src = "data:image/png;base64," + base64.b64encode(b.getvalue()).decode()
+    img.style.maxWidth = "100%"
+    js.daPyGui().appendChild(img)
+
+csv = """tuman,maydon,narx
+Chilonzor,54,620
+Yunusobod,78,1050
+Sergeli,38,330
+Mirzo Ulugbek,60,840
+Chilonzor,72,790
+Yakkasaroy,58,980
+Sergeli,52,450
+Yunusobod,40,500
+Chilonzor,35,360
+Mirzo Ulugbek,105,1480
+Yunusobod,82,960
+Chilonzor,50,560
+Sergeli,70,520
+Yakkasaroy,80,1190
+Yunusobod,64,890
+Chilonzor,96,1020
+Mirzo Ulugbek,42,470
+Sergeli,57,480
+Chilonzor,61,590
+Yunusobod,110,1650
+"""
+df = pd.read_csv(io.StringIO(csv))
+fig, ax = plt.subplots(1, 3, figsize=(12, 3.4))
+ax[0].hist(df["narx"], bins=6, color="#38BDF8", edgecolor="white")
+ax[0].axvline(df["narx"].mean(), color="#E879F9", ls="--", label="o‘rtacha")
+ax[0].axvline(df["narx"].median(), color="#FBBF24", label="mediana")
+ax[0].set_title("Narx taqsimoti"); ax[0].legend()
+
+tumanlar = ["Chilonzor", "Sergeli", "Yunusobod"]
+ax[1].boxplot([df[df["tuman"] == t]["narx"] for t in tumanlar])
+ax[1].set_xticks([1, 2, 3], tumanlar)
+ax[1].set_title("Tumanlar bo‘yicha narx")
+
+ax[2].scatter(df["maydon"], df["narx"], color="#34D399")
+ax[2].set_xlabel("maydon, m²"); ax[2].set_ylabel("narx, mln")
+ax[2].set_title(f"r = {df['maydon'].corr(df['narx']):.3f}")
+korsat(fig)
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Barcha topshiriqlarda <code>df</code> — yuqoridagi 20 qatorli «Toshkent kvartiralari» dataseti (7-topshiriqda — Wine). Kiritish taklif matnisiz: <code>input()</code>.</p>
+
+  <div class="w-py" data-tez data-title="1. Dataset pasporti" data-desc="Bitta qatorda chiqaring: «Qatorlar: 20, ustunlar: 7, sonli: 5, matnli: 2». Maslahat: df.select_dtypes(&quot;number&quot;), df.select_dtypes(&quot;object&quot;).">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """tuman,xonalar,maydon,qavat,tamir,metro_m,narx
+Chilonzor,2,54,3,orta,600,620
+Yunusobod,3,78,5,yevro,900,1050
+Sergeli,1,38,2,yoq,2500,330
+Mirzo Ulugbek,2,60,7,yevro,700,840
+Chilonzor,3,72,4,orta,400,790
+Yakkasaroy,2,58,6,yevro,500,980
+Sergeli,2,52,1,orta,3000,450
+Yunusobod,1,40,9,orta,1200,500
+Chilonzor,1,35,5,yoq,800,360
+Mirzo Ulugbek,4,105,8,yevro,650,1480
+Yunusobod,3,82,4,orta,1100,960
+Chilonzor,2,50,2,orta,1500,560
+Sergeli,3,70,3,yoq,2800,520
+Yakkasaroy,3,80,3,yevro,350,1190
+Yunusobod,2,64,6,yevro,750,890
+Chilonzor,4,96,9,orta,1000,1020
+Mirzo Ulugbek,1,42,2,orta,1800,470
+Sergeli,2,57,5,orta,2200,480
+Chilonzor,2,61,1,yoq,1300,590
+Yunusobod,4,110,10,yevro,600,1650
+"""
+df = pd.read_csv(io.StringIO(csv))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"Qatorlar: 20, ustunlar: 7, sonli: 5, matnli: 2"}]</script>
+  <script type="text/plain" class="yechim">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """tuman,xonalar,maydon,qavat,tamir,metro_m,narx
+Chilonzor,2,54,3,orta,600,620
+Yunusobod,3,78,5,yevro,900,1050
+Sergeli,1,38,2,yoq,2500,330
+Mirzo Ulugbek,2,60,7,yevro,700,840
+Chilonzor,3,72,4,orta,400,790
+Yakkasaroy,2,58,6,yevro,500,980
+Sergeli,2,52,1,orta,3000,450
+Yunusobod,1,40,9,orta,1200,500
+Chilonzor,1,35,5,yoq,800,360
+Mirzo Ulugbek,4,105,8,yevro,650,1480
+Yunusobod,3,82,4,orta,1100,960
+Chilonzor,2,50,2,orta,1500,560
+Sergeli,3,70,3,yoq,2800,520
+Yakkasaroy,3,80,3,yevro,350,1190
+Yunusobod,2,64,6,yevro,750,890
+Chilonzor,4,96,9,orta,1000,1020
+Mirzo Ulugbek,1,42,2,orta,1800,470
+Sergeli,2,57,5,orta,2200,480
+Chilonzor,2,61,1,yoq,1300,590
+Yunusobod,4,110,10,yevro,600,1650
+"""
+df = pd.read_csv(io.StringIO(csv))
+n, m = df.shape
+sonli = df.select_dtypes("number").shape[1]
+matnli = df.select_dtypes("object").shape[1]
+print(f"Qatorlar: {n}, ustunlar: {m}, sonli: {sonli}, matnli: {matnli}")
+  </script></div>
+
+  <div class="w-py" data-tez data-title="2. Ustun statistikasi" data-desc="Sonli ustun nomi kiritiladi. «maydon: o‘rtacha 65.20, mediana 60.50, std 21.52» ko‘rinishida chiqaring (pandas std, 2 xona)." data-stdin="maydon">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """tuman,xonalar,maydon,qavat,tamir,metro_m,narx
+Chilonzor,2,54,3,orta,600,620
+Yunusobod,3,78,5,yevro,900,1050
+Sergeli,1,38,2,yoq,2500,330
+Mirzo Ulugbek,2,60,7,yevro,700,840
+Chilonzor,3,72,4,orta,400,790
+Yakkasaroy,2,58,6,yevro,500,980
+Sergeli,2,52,1,orta,3000,450
+Yunusobod,1,40,9,orta,1200,500
+Chilonzor,1,35,5,yoq,800,360
+Mirzo Ulugbek,4,105,8,yevro,650,1480
+Yunusobod,3,82,4,orta,1100,960
+Chilonzor,2,50,2,orta,1500,560
+Sergeli,3,70,3,yoq,2800,520
+Yakkasaroy,3,80,3,yevro,350,1190
+Yunusobod,2,64,6,yevro,750,890
+Chilonzor,4,96,9,orta,1000,1020
+Mirzo Ulugbek,1,42,2,orta,1800,470
+Sergeli,2,57,5,orta,2200,480
+Chilonzor,2,61,1,yoq,1300,590
+Yunusobod,4,110,10,yevro,600,1650
+"""
+df = pd.read_csv(io.StringIO(csv))
+c = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"maydon","out":"maydon: o‘rtacha 65.20, mediana 60.50, std 21.52"},{"in":"narx","out":"narx: o‘rtacha 786.50, mediana 705.00, std 367.27"},{"in":"metro_m","out":"metro_m: o‘rtacha 1232.50, mediana 950.00, std 812.93"},{"in":"qavat","out":"qavat: o‘rtacha 4.75, mediana 4.50, std 2.75"}]</script>
+  <script type="text/plain" class="yechim">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """tuman,xonalar,maydon,qavat,tamir,metro_m,narx
+Chilonzor,2,54,3,orta,600,620
+Yunusobod,3,78,5,yevro,900,1050
+Sergeli,1,38,2,yoq,2500,330
+Mirzo Ulugbek,2,60,7,yevro,700,840
+Chilonzor,3,72,4,orta,400,790
+Yakkasaroy,2,58,6,yevro,500,980
+Sergeli,2,52,1,orta,3000,450
+Yunusobod,1,40,9,orta,1200,500
+Chilonzor,1,35,5,yoq,800,360
+Mirzo Ulugbek,4,105,8,yevro,650,1480
+Yunusobod,3,82,4,orta,1100,960
+Chilonzor,2,50,2,orta,1500,560
+Sergeli,3,70,3,yoq,2800,520
+Yakkasaroy,3,80,3,yevro,350,1190
+Yunusobod,2,64,6,yevro,750,890
+Chilonzor,4,96,9,orta,1000,1020
+Mirzo Ulugbek,1,42,2,orta,1800,470
+Sergeli,2,57,5,orta,2200,480
+Chilonzor,2,61,1,yoq,1300,590
+Yunusobod,4,110,10,yevro,600,1650
+"""
+df = pd.read_csv(io.StringIO(csv))
+c = input()
+s = df[c]
+print(f"{c}: o‘rtacha {s.mean():.2f}, mediana {s.median():.2f}, std {s.std():.2f}")
+  </script></div>
+
+  <div class="w-py" data-tez data-title="3. Chastotalar jadvali" data-desc="Kategorial ustun nomi kiritiladi (tuman yoki tamir). Har bir qiymatni soni va foizi bilan, ko‘pdan kamga tartibda chiqaring: «Chilonzor: 6 (30.0%)»." data-stdin="tuman">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """tuman,xonalar,maydon,qavat,tamir,metro_m,narx
+Chilonzor,2,54,3,orta,600,620
+Yunusobod,3,78,5,yevro,900,1050
+Sergeli,1,38,2,yoq,2500,330
+Mirzo Ulugbek,2,60,7,yevro,700,840
+Chilonzor,3,72,4,orta,400,790
+Yakkasaroy,2,58,6,yevro,500,980
+Sergeli,2,52,1,orta,3000,450
+Yunusobod,1,40,9,orta,1200,500
+Chilonzor,1,35,5,yoq,800,360
+Mirzo Ulugbek,4,105,8,yevro,650,1480
+Yunusobod,3,82,4,orta,1100,960
+Chilonzor,2,50,2,orta,1500,560
+Sergeli,3,70,3,yoq,2800,520
+Yakkasaroy,3,80,3,yevro,350,1190
+Yunusobod,2,64,6,yevro,750,890
+Chilonzor,4,96,9,orta,1000,1020
+Mirzo Ulugbek,1,42,2,orta,1800,470
+Sergeli,2,57,5,orta,2200,480
+Chilonzor,2,61,1,yoq,1300,590
+Yunusobod,4,110,10,yevro,600,1650
+"""
+df = pd.read_csv(io.StringIO(csv))
+c = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"tuman","out":"Chilonzor: 6 (30.0%)\nYunusobod: 5 (25.0%)\nSergeli: 4 (20.0%)\nMirzo Ulugbek: 3 (15.0%)\nYakkasaroy: 2 (10.0%)"},{"in":"tamir","out":"orta: 9 (45.0%)\nyevro: 7 (35.0%)\nyoq: 4 (20.0%)"}]</script>
+  <script type="text/plain" class="yechim">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """tuman,xonalar,maydon,qavat,tamir,metro_m,narx
+Chilonzor,2,54,3,orta,600,620
+Yunusobod,3,78,5,yevro,900,1050
+Sergeli,1,38,2,yoq,2500,330
+Mirzo Ulugbek,2,60,7,yevro,700,840
+Chilonzor,3,72,4,orta,400,790
+Yakkasaroy,2,58,6,yevro,500,980
+Sergeli,2,52,1,orta,3000,450
+Yunusobod,1,40,9,orta,1200,500
+Chilonzor,1,35,5,yoq,800,360
+Mirzo Ulugbek,4,105,8,yevro,650,1480
+Yunusobod,3,82,4,orta,1100,960
+Chilonzor,2,50,2,orta,1500,560
+Sergeli,3,70,3,yoq,2800,520
+Yakkasaroy,3,80,3,yevro,350,1190
+Yunusobod,2,64,6,yevro,750,890
+Chilonzor,4,96,9,orta,1000,1020
+Mirzo Ulugbek,1,42,2,orta,1800,470
+Sergeli,2,57,5,orta,2200,480
+Chilonzor,2,61,1,yoq,1300,590
+Yunusobod,4,110,10,yevro,600,1650
+"""
+df = pd.read_csv(io.StringIO(csv))
+c = input()
+vc = df[c].value_counts()
+for nom, soni in vc.items():
+    print(f"{nom}: {soni} ({soni / len(df) * 100:.1f}%)")
+  </script></div>
+
+  <div class="w-py" data-tez data-title="4. Kvartillar va IQR chegaralari" data-desc="Sonli ustun nomi kiritiladi. Q1, Q3 (quantile), IQR va outlier chegaralarini hisoblang. Uch qator chiqaring (2 xona): «Q1 = 637.50, Q3 = 1575.00, IQR = 937.50», «Chegaralar: -768.75 ... 2981.25», «Outlierlar soni: 1»." data-stdin="metro_m">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """tuman,xonalar,maydon,qavat,tamir,metro_m,narx
+Chilonzor,2,54,3,orta,600,620
+Yunusobod,3,78,5,yevro,900,1050
+Sergeli,1,38,2,yoq,2500,330
+Mirzo Ulugbek,2,60,7,yevro,700,840
+Chilonzor,3,72,4,orta,400,790
+Yakkasaroy,2,58,6,yevro,500,980
+Sergeli,2,52,1,orta,3000,450
+Yunusobod,1,40,9,orta,1200,500
+Chilonzor,1,35,5,yoq,800,360
+Mirzo Ulugbek,4,105,8,yevro,650,1480
+Yunusobod,3,82,4,orta,1100,960
+Chilonzor,2,50,2,orta,1500,560
+Sergeli,3,70,3,yoq,2800,520
+Yakkasaroy,3,80,3,yevro,350,1190
+Yunusobod,2,64,6,yevro,750,890
+Chilonzor,4,96,9,orta,1000,1020
+Mirzo Ulugbek,1,42,2,orta,1800,470
+Sergeli,2,57,5,orta,2200,480
+Chilonzor,2,61,1,yoq,1300,590
+Yunusobod,4,110,10,yevro,600,1650
+"""
+df = pd.read_csv(io.StringIO(csv))
+c = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"metro_m","out":"Q1 = 637.50, Q3 = 1575.00, IQR = 937.50\nChegaralar: -768.75 ... 2981.25\nOutlierlar soni: 1"},{"in":"maydon","out":"Q1 = 51.50, Q3 = 78.50, IQR = 27.00\nChegaralar: 11.00 ... 119.00\nOutlierlar soni: 0"},{"in":"narx","out":"Q1 = 495.00, Q3 = 990.00, IQR = 495.00\nChegaralar: -247.50 ... 1732.50\nOutlierlar soni: 0"}]</script>
+  <script type="text/plain" class="yechim">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """tuman,xonalar,maydon,qavat,tamir,metro_m,narx
+Chilonzor,2,54,3,orta,600,620
+Yunusobod,3,78,5,yevro,900,1050
+Sergeli,1,38,2,yoq,2500,330
+Mirzo Ulugbek,2,60,7,yevro,700,840
+Chilonzor,3,72,4,orta,400,790
+Yakkasaroy,2,58,6,yevro,500,980
+Sergeli,2,52,1,orta,3000,450
+Yunusobod,1,40,9,orta,1200,500
+Chilonzor,1,35,5,yoq,800,360
+Mirzo Ulugbek,4,105,8,yevro,650,1480
+Yunusobod,3,82,4,orta,1100,960
+Chilonzor,2,50,2,orta,1500,560
+Sergeli,3,70,3,yoq,2800,520
+Yakkasaroy,3,80,3,yevro,350,1190
+Yunusobod,2,64,6,yevro,750,890
+Chilonzor,4,96,9,orta,1000,1020
+Mirzo Ulugbek,1,42,2,orta,1800,470
+Sergeli,2,57,5,orta,2200,480
+Chilonzor,2,61,1,yoq,1300,590
+Yunusobod,4,110,10,yevro,600,1650
+"""
+df = pd.read_csv(io.StringIO(csv))
+c = input()
+q1, q3 = df[c].quantile(0.25), df[c].quantile(0.75)
+iqr = q3 - q1
+past, yuqori = q1 - 1.5 * iqr, q3 + 1.5 * iqr
+soni = ((df[c] < past) | (df[c] > yuqori)).sum()
+print(f"Q1 = {q1:.2f}, Q3 = {q3:.2f}, IQR = {iqr:.2f}")
+print(f"Chegaralar: {past:.2f} ... {yuqori:.2f}")
+print(f"Outlierlar soni: {soni}")
+  </script></div>
+
+  <div class="w-py" data-tez data-title="5. Tumanlar reytingi" data-desc="Agregatsiya funksiyasi nomi kiritiladi (mean, median, max yoki min). Har bir tuman bo‘yicha narxning shu statistikasini kamayish tartibida «Yakkasaroy: 1085.0» ko‘rinishida chiqaring (1 xona). Maslahat: groupby(...)[...].agg(f)." data-stdin="mean">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """tuman,xonalar,maydon,qavat,tamir,metro_m,narx
+Chilonzor,2,54,3,orta,600,620
+Yunusobod,3,78,5,yevro,900,1050
+Sergeli,1,38,2,yoq,2500,330
+Mirzo Ulugbek,2,60,7,yevro,700,840
+Chilonzor,3,72,4,orta,400,790
+Yakkasaroy,2,58,6,yevro,500,980
+Sergeli,2,52,1,orta,3000,450
+Yunusobod,1,40,9,orta,1200,500
+Chilonzor,1,35,5,yoq,800,360
+Mirzo Ulugbek,4,105,8,yevro,650,1480
+Yunusobod,3,82,4,orta,1100,960
+Chilonzor,2,50,2,orta,1500,560
+Sergeli,3,70,3,yoq,2800,520
+Yakkasaroy,3,80,3,yevro,350,1190
+Yunusobod,2,64,6,yevro,750,890
+Chilonzor,4,96,9,orta,1000,1020
+Mirzo Ulugbek,1,42,2,orta,1800,470
+Sergeli,2,57,5,orta,2200,480
+Chilonzor,2,61,1,yoq,1300,590
+Yunusobod,4,110,10,yevro,600,1650
+"""
+df = pd.read_csv(io.StringIO(csv))
+f = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"mean","out":"Yakkasaroy: 1085.0\nYunusobod: 1010.0\nMirzo Ulugbek: 930.0\nChilonzor: 656.7\nSergeli: 445.0"},{"in":"median","out":"Yakkasaroy: 1085.0\nYunusobod: 960.0\nMirzo Ulugbek: 840.0\nChilonzor: 605.0\nSergeli: 465.0"},{"in":"max","out":"Yunusobod: 1650.0\nMirzo Ulugbek: 1480.0\nYakkasaroy: 1190.0\nChilonzor: 1020.0\nSergeli: 520.0"},{"in":"min","out":"Yakkasaroy: 980.0\nYunusobod: 500.0\nMirzo Ulugbek: 470.0\nChilonzor: 360.0\nSergeli: 330.0"}]</script>
+  <script type="text/plain" class="yechim">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """tuman,xonalar,maydon,qavat,tamir,metro_m,narx
+Chilonzor,2,54,3,orta,600,620
+Yunusobod,3,78,5,yevro,900,1050
+Sergeli,1,38,2,yoq,2500,330
+Mirzo Ulugbek,2,60,7,yevro,700,840
+Chilonzor,3,72,4,orta,400,790
+Yakkasaroy,2,58,6,yevro,500,980
+Sergeli,2,52,1,orta,3000,450
+Yunusobod,1,40,9,orta,1200,500
+Chilonzor,1,35,5,yoq,800,360
+Mirzo Ulugbek,4,105,8,yevro,650,1480
+Yunusobod,3,82,4,orta,1100,960
+Chilonzor,2,50,2,orta,1500,560
+Sergeli,3,70,3,yoq,2800,520
+Yakkasaroy,3,80,3,yevro,350,1190
+Yunusobod,2,64,6,yevro,750,890
+Chilonzor,4,96,9,orta,1000,1020
+Mirzo Ulugbek,1,42,2,orta,1800,470
+Sergeli,2,57,5,orta,2200,480
+Chilonzor,2,61,1,yoq,1300,590
+Yunusobod,4,110,10,yevro,600,1650
+"""
+df = pd.read_csv(io.StringIO(csv))
+f = input()
+r = df.groupby("tuman")["narx"].agg(f).sort_values(ascending=False)
+for tuman, qiymat in r.items():
+    print(f"{tuman}: {qiymat:.1f}")
+  </script></div>
+
+  <div class="w-py" data-tez data-title="6. Narx bilan korrelyatsiya" data-desc="Sonli belgi nomi kiritiladi. Uning narx bilan Pearson korrelyatsiyasini (3 xona) va bog‘liqlik kuchini chiqaring: |r| ≥ 0.7 — «kuchli», 0.4 ≤ |r| &lt; 0.7 — «o‘rtacha», aks holda — «kuchsiz». Namuna: «maydon: r = 0.903 (kuchli)»." data-stdin="maydon">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """tuman,xonalar,maydon,qavat,tamir,metro_m,narx
+Chilonzor,2,54,3,orta,600,620
+Yunusobod,3,78,5,yevro,900,1050
+Sergeli,1,38,2,yoq,2500,330
+Mirzo Ulugbek,2,60,7,yevro,700,840
+Chilonzor,3,72,4,orta,400,790
+Yakkasaroy,2,58,6,yevro,500,980
+Sergeli,2,52,1,orta,3000,450
+Yunusobod,1,40,9,orta,1200,500
+Chilonzor,1,35,5,yoq,800,360
+Mirzo Ulugbek,4,105,8,yevro,650,1480
+Yunusobod,3,82,4,orta,1100,960
+Chilonzor,2,50,2,orta,1500,560
+Sergeli,3,70,3,yoq,2800,520
+Yakkasaroy,3,80,3,yevro,350,1190
+Yunusobod,2,64,6,yevro,750,890
+Chilonzor,4,96,9,orta,1000,1020
+Mirzo Ulugbek,1,42,2,orta,1800,470
+Sergeli,2,57,5,orta,2200,480
+Chilonzor,2,61,1,yoq,1300,590
+Yunusobod,4,110,10,yevro,600,1650
+"""
+df = pd.read_csv(io.StringIO(csv))
+c = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"maydon","out":"maydon: r = 0.903 (kuchli)"},{"in":"xonalar","out":"xonalar: r = 0.819 (kuchli)"},{"in":"qavat","out":"qavat: r = 0.604 (o‘rtacha)"},{"in":"metro_m","out":"metro_m: r = -0.623 (o‘rtacha)","nom":"manfiy bog‘liqlik"}]</script>
+  <script type="text/plain" class="yechim">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """tuman,xonalar,maydon,qavat,tamir,metro_m,narx
+Chilonzor,2,54,3,orta,600,620
+Yunusobod,3,78,5,yevro,900,1050
+Sergeli,1,38,2,yoq,2500,330
+Mirzo Ulugbek,2,60,7,yevro,700,840
+Chilonzor,3,72,4,orta,400,790
+Yakkasaroy,2,58,6,yevro,500,980
+Sergeli,2,52,1,orta,3000,450
+Yunusobod,1,40,9,orta,1200,500
+Chilonzor,1,35,5,yoq,800,360
+Mirzo Ulugbek,4,105,8,yevro,650,1480
+Yunusobod,3,82,4,orta,1100,960
+Chilonzor,2,50,2,orta,1500,560
+Sergeli,3,70,3,yoq,2800,520
+Yakkasaroy,3,80,3,yevro,350,1190
+Yunusobod,2,64,6,yevro,750,890
+Chilonzor,4,96,9,orta,1000,1020
+Mirzo Ulugbek,1,42,2,orta,1800,470
+Sergeli,2,57,5,orta,2200,480
+Chilonzor,2,61,1,yoq,1300,590
+Yunusobod,4,110,10,yevro,600,1650
+"""
+df = pd.read_csv(io.StringIO(csv))
+c = input()
+r = df[c].corr(df["narx"])
+if abs(r) >= 0.7:
+    kuch = "kuchli"
+elif abs(r) >= 0.4:
+    kuch = "o‘rtacha"
+else:
+    kuch = "kuchsiz"
+print(f"{c}: r = {r:.3f} ({kuch})")
+  </script></div>
+
+  <div class="w-py" data-tez data-title="7. Wine: sinflar profili" data-desc="load_wine(as_frame=True) datasetini yuklang. Sinf raqami (0, 1 yoki 2) kiritiladi. Shu sinfdagi namunalar sonini va alcohol belgisining o‘rtachasini (2 xona) chiqaring: «Sinf 0: 59 ta, o‘rtacha alcohol 13.74»." data-stdin="0">
+  <script type="text/plain" class="kod">
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+from sklearn.datasets import load_wine
+df = load_wine(as_frame=True).frame
+k = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"0","out":"Sinf 0: 59 ta, o‘rtacha alcohol 13.74"},{"in":"1","out":"Sinf 1: 71 ta, o‘rtacha alcohol 12.28"},{"in":"2","out":"Sinf 2: 48 ta, o‘rtacha alcohol 13.15"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+from sklearn.datasets import load_wine
+df = load_wine(as_frame=True).frame
+k = int(input())
+q = df[df["target"] == k]
+print(f"Sinf {k}: {len(q)} ta, o‘rtacha alcohol {q['alcohol'].mean():.2f}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Faqat o‘rtacha bilan xulosa qilish</td><td>qiyshiq taqsimotda noto‘g‘ri tasavvur</td><td>o‘rtacha + mediana + std + histogramma</td></tr>
+    <tr><td><code>df.corr()</code> matnli ustunlar bor jadvalda</td><td>pandas 2.x da xato beradi</td><td><code>df.corr(numeric_only=True)</code></td></tr>
+    <tr><td>Kategorial kodni (viloyat kodi 1–14) o‘rtachalash</td><td>ma’nosiz «7.3-viloyat»</td><td><code>value_counts()</code>, moda</td></tr>
+    <tr><td><code>df.info</code> (qavssiz)</td><td>ma’lumot emas, metod obyekti chiqadi</td><td><code>df.info()</code></td></tr>
+    <tr><td>Korrelyatsiyadan sabab-oqibat xulosasi</td><td>noto‘g‘ri qaror</td><td>«bog‘liq» — «sabab» degani emas; yashirin omillarni izlang</td></tr>
+    <tr><td>Histogrammani bitta bins bilan ko‘rish</td><td>shakl noto‘g‘ri talqin qilinadi</td><td>bir necha bins qiymatini sinang</td></tr>
+    <tr><td><code>load_wine()</code> dan keyin <code>.frame</code> chaqirish</td><td>None (as_frame berilmagan)</td><td><code>load_wine(as_frame=True).frame</code></td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-tez data-title="Bug hunt: guruh statistikasi" data-desc="Dastur tamir turlari bo‘yicha o‘rtacha narxni o‘sish tartibida chiqarishi kerak: «yoq: 450.0», «orta: 650.0», «yevro: 1154.3». 3 ta xato bor.">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """tamir,narx
+orta,620
+yevro,1050
+yoq,330
+yevro,840
+orta,790
+yevro,980
+orta,450
+orta,500
+yoq,360
+yevro,1480
+orta,960
+orta,560
+yoq,520
+yevro,1190
+yevro,890
+orta,1020
+orta,470
+orta,480
+yoq,590
+yevro,1650
+"""
+df = pd.read_csv(io.StringIO(csv))
+r = df.groupby("narx")["tamir"].mean().sort_values(ascending=False)
+for nom, q in r.items:
+    print(f"{nom}: {q:.1f}")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"yoq: 450.0\norta: 650.0\nyevro: 1154.3"}]</script>
+  <script type="text/plain" class="yechim">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """tamir,narx
+orta,620
+yevro,1050
+yoq,330
+yevro,840
+orta,790
+yevro,980
+orta,450
+orta,500
+yoq,360
+yevro,1480
+orta,960
+orta,560
+yoq,520
+yevro,1190
+yevro,890
+orta,1020
+orta,470
+orta,480
+yoq,590
+yevro,1650
+"""
+df = pd.read_csv(io.StringIO(csv))
+r = df.groupby("tamir")["narx"].mean().sort_values()
+for nom, q in r.items():
+    print(f"{nom}: {q:.1f}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: universal EDA hisobotchisi</h3>
+    <p>Ustun nomi kiritiladi. Dastur ustun turini o‘zi aniqlab (<code>pd.api.types.is_numeric_dtype</code>), mos hisobot chiqarsin va grafik chizsin (sonli — histogramma, kategorial — ustunli diagramma; <code>korsat(fig)</code>). <span class="xp">+60 XP</span></p>
+    <div class="grid c2">
+      <div class="card"><b>Sonli ustun uchun (4 qator):</b><pre class="code">Ustun: metro_m (sonli)
+O‘rtacha: 1232.50, mediana: 950.00
+IQR chegaralari: -768.75 ... 2981.25, outlierlar: 1
+Shakl: o‘ngga qiyshiq</pre><p style="margin:0;font-size:.9rem">Shakl: o‘rtacha &gt; mediana — «o‘ngga qiyshiq», o‘rtacha &lt; mediana — «chapga qiyshiq», teng — «simmetrik».</p></div>
+      <div class="card"><b>Kategorial ustun uchun (3 qator):</b><pre class="code">Ustun: tuman (kategorial)
+Noyob qiymatlar: 5
+Eng ko‘p: Chilonzor (6 ta, 30.0%)</pre></div>
+    </div>
+    <div class="w-py" data-tez data-title="Boss: EDA hisobotchisi" data-stdin="metro_m" data-rows="18">
+    <script type="text/plain" class="kod">
+import io, base64, js
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+def korsat(fig):
+    b = io.BytesIO()
+    fig.savefig(b, format="png", dpi=90, bbox_inches="tight")
+    plt.close(fig)
+    img = js.document.createElement("img")
+    img.src = "data:image/png;base64," + base64.b64encode(b.getvalue()).decode()
+    img.style.maxWidth = "100%"
+    js.daPyGui().appendChild(img)
+
+csv = """tuman,xonalar,maydon,qavat,tamir,metro_m,narx
+Chilonzor,2,54,3,orta,600,620
+Yunusobod,3,78,5,yevro,900,1050
+Sergeli,1,38,2,yoq,2500,330
+Mirzo Ulugbek,2,60,7,yevro,700,840
+Chilonzor,3,72,4,orta,400,790
+Yakkasaroy,2,58,6,yevro,500,980
+Sergeli,2,52,1,orta,3000,450
+Yunusobod,1,40,9,orta,1200,500
+Chilonzor,1,35,5,yoq,800,360
+Mirzo Ulugbek,4,105,8,yevro,650,1480
+Yunusobod,3,82,4,orta,1100,960
+Chilonzor,2,50,2,orta,1500,560
+Sergeli,3,70,3,yoq,2800,520
+Yakkasaroy,3,80,3,yevro,350,1190
+Yunusobod,2,64,6,yevro,750,890
+Chilonzor,4,96,9,orta,1000,1020
+Mirzo Ulugbek,1,42,2,orta,1800,470
+Sergeli,2,57,5,orta,2200,480
+Chilonzor,2,61,1,yoq,1300,590
+Yunusobod,4,110,10,yevro,600,1650
+"""
+df = pd.read_csv(io.StringIO(csv))
+c = input()
+# hisobot va grafik
+    </script>
+    <script type="application/json" class="testlar">[{"in":"metro_m","out":"Ustun: metro_m (sonli)\nO‘rtacha: 1232.50, mediana: 950.00\nIQR chegaralari: -768.75 ... 2981.25, outlierlar: 1\nShakl: o‘ngga qiyshiq"},{"in":"maydon","out":"Ustun: maydon (sonli)\nO‘rtacha: 65.20, mediana: 60.50\nIQR chegaralari: 11.00 ... 119.00, outlierlar: 0\nShakl: o‘ngga qiyshiq"},{"in":"tuman","out":"Ustun: tuman (kategorial)\nNoyob qiymatlar: 5\nEng ko‘p: Chilonzor (6 ta, 30.0%)"},{"in":"tamir","out":"Ustun: tamir (kategorial)\nNoyob qiymatlar: 3\nEng ko‘p: orta (9 ta, 45.0%)"}]</script>
+    <script type="text/plain" class="yechim">
+import io, base64, js
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+def korsat(fig):
+    b = io.BytesIO()
+    fig.savefig(b, format="png", dpi=90, bbox_inches="tight")
+    plt.close(fig)
+    img = js.document.createElement("img")
+    img.src = "data:image/png;base64," + base64.b64encode(b.getvalue()).decode()
+    img.style.maxWidth = "100%"
+    js.daPyGui().appendChild(img)
+
+csv = """tuman,xonalar,maydon,qavat,tamir,metro_m,narx
+Chilonzor,2,54,3,orta,600,620
+Yunusobod,3,78,5,yevro,900,1050
+Sergeli,1,38,2,yoq,2500,330
+Mirzo Ulugbek,2,60,7,yevro,700,840
+Chilonzor,3,72,4,orta,400,790
+Yakkasaroy,2,58,6,yevro,500,980
+Sergeli,2,52,1,orta,3000,450
+Yunusobod,1,40,9,orta,1200,500
+Chilonzor,1,35,5,yoq,800,360
+Mirzo Ulugbek,4,105,8,yevro,650,1480
+Yunusobod,3,82,4,orta,1100,960
+Chilonzor,2,50,2,orta,1500,560
+Sergeli,3,70,3,yoq,2800,520
+Yakkasaroy,3,80,3,yevro,350,1190
+Yunusobod,2,64,6,yevro,750,890
+Chilonzor,4,96,9,orta,1000,1020
+Mirzo Ulugbek,1,42,2,orta,1800,470
+Sergeli,2,57,5,orta,2200,480
+Chilonzor,2,61,1,yoq,1300,590
+Yunusobod,4,110,10,yevro,600,1650
+"""
+df = pd.read_csv(io.StringIO(csv))
+c = input()
+s = df[c]
+fig, ax = plt.subplots(figsize=(5.5, 3.2))
+if pd.api.types.is_numeric_dtype(s):
+    q1, q3 = s.quantile(0.25), s.quantile(0.75)
+    iqr = q3 - q1
+    past, yuqori = q1 - 1.5 * iqr, q3 + 1.5 * iqr
+    soni = ((s < past) | (s > yuqori)).sum()
+    if s.mean() > s.median():
+        shakl = "o‘ngga qiyshiq"
+    elif s.mean() < s.median():
+        shakl = "chapga qiyshiq"
+    else:
+        shakl = "simmetrik"
+    print(f"Ustun: {c} (sonli)")
+    print(f"O‘rtacha: {s.mean():.2f}, mediana: {s.median():.2f}")
+    print(f"IQR chegaralari: {past:.2f} ... {yuqori:.2f}, outlierlar: {soni}")
+    print(f"Shakl: {shakl}")
+    ax.hist(s, bins=6, color="#38BDF8", edgecolor="white")
+else:
+    vc = s.value_counts()
+    print(f"Ustun: {c} (kategorial)")
+    print(f"Noyob qiymatlar: {s.nunique()}")
+    print(f"Eng ko‘p: {vc.index[0]} ({vc.iloc[0]} ta, {vc.iloc[0] / len(s) * 100:.1f}%)")
+    ax.bar(vc.index, vc.values, color="#E879F9")
+ax.set_title(c)
+korsat(fig)
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Narx taqsimotida o‘rtacha 786.5, mediana 705. Bu nimani bildiradi?","o":["Taqsimot o‘ngga qiyshiq — bir nechta qimmat obyekt bor","Taqsimot chapga qiyshiq","Taqsimot simmetrik","Hisob xato"],"a":0,"e":"Katta qiymatlar o‘rtachani yuqoriga tortadi, mediana esa ularga chidamli."},
+   {"q":"Matnli ustun uchun describe(include=\"object\") qaysi ko‘rsatkichni BERMAYDI?","o":["mean","count","unique","top"],"a":0,"e":"Matn uchun o‘rtacha ma’nosiz; count, unique, top, freq beriladi."},
+   {"q":"r = −0.62 nimani bildiradi?","o":["O‘rtacha kuchli manfiy chiziqli bog‘liqlik","Bog‘liqlik yo‘q","Kuchli musbat bog‘liqlik","62% obyektlar bog‘liq"],"a":0,"e":"Belgi ortganda ikkinchisi odatda kamayadi; |r| 0.4–0.7 — o‘rtacha."},
+   {"q":"Har bir tuman bo‘yicha narx medianasini qaysi ifoda hisoblaydi?","o":["<code>df.groupby(\"tuman\")[\"narx\"].median()</code>","<code>df[\"narx\"].groupby().median(\"tuman\")</code>","<code>df.median(\"tuman\", \"narx\")</code>","<code>df.groupby(\"narx\")[\"tuman\"].median()</code>"],"a":0,"e":"groupby(guruhlovchi)[ustun].agregatsiya()."},
+   {"q":"Guruhlar (tumanlar) bo‘yicha taqsimotni solishtirish uchun eng qulay grafik:","o":["Boxplot","Doiraviy diagramma","Bitta histogramma","Chiziqli grafik"],"a":0,"e":"Yonma-yon boxplotlar mediana, tarqoqlik va outlierlarni birdaniga solishtiradi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>EDA nima va u nima uchun model qurishdan oldin bajariladi?</summary><p>Ma’lumotni statistik va vizual o‘rganish: tuzilma, sifat muammolari, taqsimotlar, bog‘lanishlar. U tozalash, belgilar tanlash va model turini tanlash qarorlarini asoslaydi.</p></details>
+    <details class="qa"><summary>Datasetni yuklashning qanday usullarini bilasiz?</summary><p><code>pd.read_csv</code> (fayl yoki StringIO), sklearn to‘plamlari (<code>load_wine(as_frame=True)</code>), lug‘atdan <code>pd.DataFrame</code>, shuningdek Excel (<code>read_excel</code>), SQL (<code>read_sql</code>).</p></details>
+    <details class="qa"><summary>info() va describe() farqi nimada?</summary><p>info() — tuzilma: ustunlar, turlar, bo‘sh bo‘lmagan qiymatlar soni, xotira. describe() — sonli ustunlar statistikasi (yoki matn uchun count/unique/top/freq).</p></details>
+    <details class="qa"><summary>O‘rtacha va mediana qachon sezilarli farq qiladi?</summary><p>Taqsimot qiyshiq yoki outlierlar bo‘lganda: o‘ngga qiyshiqda o‘rtacha &gt; mediana.</p></details>
+    <details class="qa"><summary>pandas va NumPy std natijalari nima uchun farq qiladi?</summary><p>pandas sukut bo‘yicha ddof=1 (n − 1 ga bo‘lish), NumPy — ddof=0 (n ga bo‘lish).</p></details>
+    <details class="qa"><summary>Pearson korrelyatsiyasi nimani o‘lchaydi va uning cheklovlari qanday?</summary><p>Ikki sonli belgi orasidagi chiziqli bog‘liqlik kuchi va yo‘nalishi (−1…+1). Nochiziqli bog‘liqlikni sezmasligi, outlierlarga sezgirligi va sabab-oqibatni isbotlamasligi — cheklovlari.</p></details>
+    <details class="qa"><summary>Histogramma, boxplot va scatter qachon ishlatiladi?</summary><p>Histogramma — bitta belgining taqsimot shakli; boxplot — markaz, tarqoqlik, outlierlar va guruhlarni solishtirish; scatter — ikki belgi orasidagi bog‘liqlik.</p></details>
+    <details class="qa"><summary>Kategorial ustunni qanday tahlil qilasiz?</summary><p><code>value_counts()</code> (soni va ulushi), <code>nunique()</code>, moda; ustunli diagramma; targetning har bir toifa bo‘yicha statistikasi (<code>groupby</code>).</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Data cleaning va exploratory data analysis»</b> (4 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi datasetni yuklang (scikit-learn to‘plami yoki o‘zingiz tuzgan kamida 25 qatorli CSV).</li>
+    <li>To‘liq EDA bajaring: shape, turlar, bo‘shliqlar, describe, kategorial ustunlar chastotasi, guruhlar bo‘yicha statistika.</li>
+    <li>Kamida 4 ta grafik chizing (histogramma, boxplot, scatter, korrelyatsiya matritsasi — <code>ax.imshow(df.corr(numeric_only=True))</code>).</li>
+    <li>Topilgan sifat muammolarini (bo‘shliq, outlier, noto‘g‘ri tur) tozalang va tozalashdan oldingi/keyingi statistikani solishtiring.</li>
+    <li>5–7 ta xulosa yozing: qaysi belgilar target uchun eng muhim ko‘rinadi va nima uchun.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq (dataset)"><script type="application/json">
+  ["load_iris: gul turlari bo‘yicha o‘lchamlar","load_wine: vino sinflari va kimyoviy tarkib","load_breast_cancer: o‘smalar xususiyatlari (malignant/benign)","load_diabetes: diabet rivojlanishi ko‘rsatkichi","Toshkent kvartiralari (o‘zingiz kengaytirgan 25+ qator)","Talabalar o‘zlashtirishi: davomat, oraliq va yakuniy ballar","Taksi safarlari: masofa, vaqt, soat, narx","Onlayn do‘kon buyurtmalari: toifa, narx, chegirma, yetkazish vaqti","Ob-havo kuzatuvlari: harorat, namlik, shamol, yog‘in","Avtomobil e’lonlari: yil, probeg, yoqilg‘i turi, narx","Mobil abonentlar: tarif, daqiqalar, GB, oylik to‘lov","Fermer xo‘jaliklari: ekin turi, maydon, sug‘orish, hosildorlik"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Dataset to‘g‘ri yuklangan, tuzilma va sifat tavsiflangan</td><td>1</td></tr>
+    <tr><td>Tavsifiy statistika va guruh tahlili to‘g‘ri bajarilgan</td><td>1</td></tr>
+    <tr><td>Grafiklar to‘liq (sarlavha, o‘qlar) va to‘g‘ri talqin qilingan</td><td>1</td></tr>
+    <tr><td>Tozalash bajarilgan va oldin/keyin solishtirilgan</td><td>1</td></tr>
+    <tr><td>Asoslangan xulosalar</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Yuklash</b>read_csv(StringIO), load_*(as_frame=True).frame, pd.DataFrame(lug‘at).</div>
+    <div><b>Ko‘rish</b>shape, head, info(), isna().sum(), nunique(), sample(random_state=…).</div>
+    <div><b>Statistika</b>describe(); o‘rtacha + mediana + std birga; ddof farqini unutmang.</div>
+    <div><b>Kvartillar</b>quantile(.25/.75), IQR — tarqoqlik va outlierlar o‘lchovi.</div>
+    <div><b>Guruhlar</b>groupby(...)[...].agg([...]) — har toifa bo‘yicha statistika.</div>
+    <div><b>Korrelyatsiya</b>corr(numeric_only=True); |r| kuchini baholang, sabab deb o‘ylamang.</div>
+    <div><b>Vizual EDA</b>histogramma, boxplot, scatter — «oltin uchlik».</div>
+  </div>
+</section>

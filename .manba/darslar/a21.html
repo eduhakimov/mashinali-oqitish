@@ -1,0 +1,1238 @@
+<!--meta
+{
+  "lead": "Kursning yakuniy laboratoriyasi. 20 ta laboratoriyada alohida o‘rgangan bo‘laklarni — tozalash, encoding, masshtablash, bo‘lish, modellar, metrikalar, tuning — bitta <b>sizishsiz, takrorlanadigan ML pipeline</b>ga yig‘amiz: <code>Pipeline</code> + <code>ColumnTransformer</code> → model tanlash → <code>GridSearchCV</code> → testda yakuniy baho → saqlash → <b>model kartasi</b>. Oxirida — yakuniy loyiha himoyasi mezonlari va kurs xulosasi.",
+  "goals": [
+    "ML loyihasining bosqichlarini (masala → ma’lumot → tayyorlash → model → baholash → joriy etish) tartib bilan rejalashtira olasiz",
+    "son va kategoriyali belgilar uchun ColumnTransformer ichida Imputer, Scaler va OneHotEncoder ni birlashtira olasiz",
+    "ma’lumot sizishi (data leakage) ning turlarini taniy olasiz va pipeline yordamida oldini ola olasiz",
+    "bir nechta modelni cross_validate bilan solishtirib, butun pipeline bo‘yicha GridSearchCV o‘tkaza olasiz",
+    "yakuniy modelni test to‘plamida bir marta baholab, bazaviy model bilan solishtira va metrikalarni biznes tilida talqin qila olasiz",
+    "o‘qitilgan pipeline’ni saqlab, qayta yuklab, yangi obyekt uchun bashorat qila olasiz",
+    "model kartasini tuzib, yakuniy loyihani mezonlar asosida himoya qila olasiz"
+  ],
+  "z": "Ma’lumotdan qarorgacha",
+  "pyto": "Yaxshi pipeline — bu «bitta tugma»: <code>model.fit(X_train, y_train)</code> va <code>model.predict(yangi)</code>. Ichida hamma narsa — to‘ldirish, masshtablash, kodlash — avtomatik va faqat train’dan o‘rganilgan. Agar yangi mijoz uchun bashoratdan oldin qo‘lda biror narsa qilishingiz kerak bo‘lsa — pipeline hali tayyor emas."
+}
+-->
+<div class="hook"><b class="q">Jupyter’da 97%, real hayotda 70%. Model qayerda «aldadi»?</b><p>Mobil operatorning yosh data scientisti abonentlar ketishini bashorat qiluvchi model qurdi: daftarda aniqlik 97%. Model ishga tushirildi — bir oydan keyin natija 70% atrofida, ya’ni «hamma qoladi» deb aytishdan ham yaxshi emas. Tekshiruv uchta sababni topdi: bo‘sh kataklar <b>butun dataset</b> o‘rtachasi bilan to‘ldirilgan (test haqida «maxfiy» ma’lumot o‘qitishga sizgan), jadvalda ketgan abonentlar uchungina to‘ldiriladigan ustun qolib ketgan (<b>nishon sizishi</b>), yangi viloyat — «Navoiy» — paydo bo‘lganda esa kod umuman xato berib to‘xtagan. Bugun shu uchala tuzoqdan qochadigan, <b>bitta obyektga</b> yig‘ilgan to‘liq pipeline quramiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"ML pipeline","d":"Xom ma’lumotdan bashoratgacha bo‘lgan barcha qadamlar ketma-ketligi. scikit-learn’da — bitta <code>Pipeline</code> obyekti: <code>fit</code> va <code>predict</code> hamma qadamni o‘zi bajaradi."},
+   {"t":"ColumnTransformer","d":"Turli ustunlarga turli ishlov berish: son ustunlarga Imputer + Scaler, kategoriyalarga Imputer + OneHotEncoder. Natijalar yonma-yon birlashtiriladi."},
+   {"t":"SimpleImputer","d":"Bo‘sh qiymatlarni (NaN) to‘ldiradi: <code>mean</code>, <code>median</code>, <code>most_frequent</code>, <code>constant</code>. To‘ldiruvchi qiymat faqat train’dan o‘rganiladi."},
+   {"t":"handle_unknown=\"ignore\"","d":"OneHotEncoder parametri: o‘qitishda ko‘rilmagan kategoriya (masalan, yangi viloyat) kelsa, xato bermay, barcha ustunlarni 0 qiladi."},
+   {"t":"Ma’lumot sizishi (data leakage)","d":"Bashorat paytida mavjud bo‘lmaydigan yoki test haqidagi axborotning o‘qitishga tushishi. Natija soxta yuqori, real hayotda esa model yiqiladi."},
+   {"t":"Nishon sizishi (target leakage)","d":"Belgilar orasida nishonning o‘zi yoki undan keyin paydo bo‘ladigan ma’lumot bo‘lishi (masalan, «shartnoma bekor qilingan sana»)."},
+   {"t":"Bazaviy model (baseline)","d":"Eng sodda «model»: <code>DummyClassifier(strategy=\"most_frequent\")</code>. Haqiqiy model undan sezilarli yaxshi bo‘lmasa — foydasiz."},
+   {"t":"Model kartasi (model card)","d":"Model haqida qisqa hujjat: vazifa, ma’lumot, metrikalar, bazaviy solishtirma, cheklovlar, adolat va xavflar. Modelni ishlatuvchilar uchun «yo‘riqnoma»."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>15-ma’ruzada ML loyihasining hayot siklini ko‘rdik. Bugun uni amalda yig‘amiz. Quyidagi jadval — butun kursning «xaritasi»: har bir bosqichni qaysi laboratoriyada o‘rganganingiz.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 760 200" role="img" aria-label="ML loyihasi bosqichlari">
+      <defs><marker id="a21ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E879F9"/></marker></defs>
+      <g font-family="JetBrains Mono, monospace" font-size="10.5" text-anchor="middle">
+        <rect x="6" y="60" width="92" height="56" rx="10" fill="rgba(56,189,248,.12)" stroke="#38BDF8"/><text x="52" y="84" fill="#38BDF8">1. Masala</text><text x="52" y="100" fill="#BDB6E2" font-size="9">metrika, mezon</text>
+        <rect x="112" y="60" width="92" height="56" rx="10" fill="rgba(56,189,248,.12)" stroke="#38BDF8"/><text x="158" y="84" fill="#38BDF8">2. Ma’lumot</text><text x="158" y="100" fill="#BDB6E2" font-size="9">EDA, sifat</text>
+        <rect x="218" y="60" width="92" height="56" rx="10" fill="rgba(251,113,133,.14)" stroke="#FB7185"/><text x="264" y="84" fill="#FB7185">3. Split</text><text x="264" y="100" fill="#BDB6E2" font-size="9">test → seyf</text>
+        <rect x="324" y="40" width="200" height="96" rx="12" fill="rgba(232,121,249,.1)" stroke="#E879F9" stroke-width="2"/>
+        <text x="424" y="58" fill="#E879F9">Pipeline (faqat train’da fit)</text>
+        <rect x="334" y="68" width="84" height="26" rx="6" fill="rgba(232,121,249,.18)"/><text x="376" y="85" fill="#F1EEFF" font-size="9.5">Imputer</text>
+        <rect x="430" y="68" width="84" height="26" rx="6" fill="rgba(232,121,249,.18)"/><text x="472" y="85" fill="#F1EEFF" font-size="9.5">Scaler/OHE</text>
+        <rect x="382" y="102" width="84" height="26" rx="6" fill="rgba(232,121,249,.3)"/><text x="424" y="119" fill="#F1EEFF" font-size="9.5">Model</text>
+        <rect x="538" y="60" width="100" height="56" rx="10" fill="rgba(251,191,36,.12)" stroke="#FBBF24"/><text x="588" y="84" fill="#FBBF24">4. CV + Grid</text><text x="588" y="100" fill="#BDB6E2" font-size="9">tanlash, tuning</text>
+        <rect x="652" y="20" width="102" height="50" rx="10" fill="rgba(251,113,133,.14)" stroke="#FB7185"/><text x="703" y="42" fill="#FB7185">5. Test</text><text x="703" y="58" fill="#BDB6E2" font-size="9">bir marta</text>
+        <rect x="652" y="106" width="102" height="50" rx="10" fill="rgba(52,211,153,.14)" stroke="#34D399"/><text x="703" y="128" fill="#34D399">6. Joriy etish</text><text x="703" y="144" fill="#BDB6E2" font-size="9">saqlash, karta</text>
+        <path d="M98 88H108M204 88H214M310 88H320M524 88H534M638 78L650 55M638 98L650 122M703 70V102" stroke="#E879F9" stroke-width="1.6" fill="none" marker-end="url(#a21ar)"/>
+        <path d="M703 160 C 703 190, 52 190, 52 120" stroke="#8580B0" stroke-width="1.2" fill="none" stroke-dasharray="4 4" marker-end="url(#a21ar)"/>
+        <text x="380" y="192" fill="#8580B0" font-size="9">monitoring: yangi ma’lumot → qayta o‘qitish</text>
+      </g>
+    </svg>
+    <figcaption><b>21.1-rasm.</b> ML loyihasi: test to‘plami split’dan keyin «seyfga» qo‘yiladi; barcha o‘rganiladigan qadamlar Pipeline ichida faqat train’da fit qilinadi</figcaption>
+  </figure>
+  <div class="table-wrap"><div class="cap">21.1-jadval. Pipeline bosqichlari, scikit-learn vositalari va kursdagi laboratoriyalar</div>
+  <table><thead><tr><th>Bosqich</th><th>Vosita</th><th>Qaysi laboratoriyada</th><th>Sizish xavfi</th></tr></thead><tbody>
+    <tr><td>Yuklash va EDA</td><td><code>pd.read_csv</code>, <code>info()</code>, <code>describe()</code></td><td>1, 2</td><td>past (faqat qarash)</td></tr>
+    <tr><td>Bo‘sh qiymatlar, outlier</td><td><code>SimpleImputer</code>, <code>RobustScaler</code></td><td>3</td><td>yuqori — butun datasetda to‘ldirsangiz</td></tr>
+    <tr><td>Kategoriyalarni kodlash</td><td><code>OneHotEncoder(handle_unknown="ignore")</code></td><td>4</td><td>o‘rta — yangi kategoriya xatosi</td></tr>
+    <tr><td>Masshtablash</td><td><code>StandardScaler</code>, <code>MinMaxScaler</code></td><td>5</td><td>yuqori — split’dan oldin fit</td></tr>
+    <tr><td>Bo‘lish va CV</td><td><code>train_test_split</code>, <code>StratifiedKFold</code></td><td>6</td><td>—</td></tr>
+    <tr><td>Modellar</td><td>LinearRegression … SVC, ansambllar</td><td>7–13, 20</td><td>—</td></tr>
+    <tr><td>Baholash</td><td><code>confusion_matrix</code>, <code>classification_report</code>, ROC-AUC</td><td>14</td><td>yuqori — testni qayta-qayta ishlatsangiz</td></tr>
+    <tr><td>Regularizatsiya, tuning</td><td><code>GridSearchCV</code>, <code>RandomizedSearchCV</code></td><td>15, 19</td><td>yuqori — test bo‘yicha tanlasangiz</td></tr>
+    <tr><td>Saqlash va joriy etish</td><td><code>joblib.dump</code>, <code>pickle</code></td><td>21</td><td>versiya mosligi</td></tr>
+  </tbody></table></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"<code>df.fillna(df.mean())</code> ni train_test_split’dan oldin bajarish — sizish emas, chunki o‘rtacha qiymat «nishon» emas.","a":false,"e":"O‘rtacha test qatorlari ham qatnashib hisoblangan — test haqidagi ma’lumot o‘qitishga tushdi. To‘ldirish Pipeline ichida, faqat train’dan o‘rganilishi kerak."},
+   {"s":"<code>Pipeline</code> GridSearchCV ichida har bir fold’da preprocessing’ni qaytadan, faqat o‘sha fold’ning o‘qitish qismida fit qiladi.","a":true,"e":"Aynan shuning uchun preprocessing pipeline ichida bo‘lishi kerak."},
+   {"s":"Bazaviy <code>DummyClassifier</code> accuracy bo‘yicha haqiqiy modeldan yuqori chiqishi mumkin.","a":true,"e":"Muvozanatsiz datasetda «hamma qoladi» deyish 70% beradi. Shuning uchun recall, f1, ROC-AUC ham kerak — bugun buni ko‘ramiz."},
+   {"s":"Model saqlanganda faqat model saqlanadi, Scaler va Encoder’ni alohida saqlash kerak.","a":false,"e":"Butun Pipeline bitta obyekt sifatida saqlanadi — preprocessing ham ichida. Bu pipeline’ning eng katta afzalligi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish maqsadi va tartibi" data-sub="Laboratoriya">
+  <h2>Ish maqsadi va tartibi</h2>
+  <div class="grid c2">
+    <div class="card"><h4>:ik-maqsad: Ishning maqsadi</h4><p>Real (yoki realga yaqin) dataset asosida ma’lumotni tayyorlashdan modelni saqlashgacha bo‘lgan to‘liq, sizishsiz va takrorlanadigan ML pipeline’ni qurish, modelni tanlash, sozlash, baholash va natijani model kartasi ko‘rinishida hujjatlashtirish — yakuniy loyihaga tayyorgarlik.</p></div>
+    <div class="card"><h4>:ik-asbob: Jihozlar va dasturlar</h4><p>Brauzer Python’i (Pyodide: numpy, pandas, scikit-learn) yoki lokal Python 3.10+, Jupyter, scikit-learn, pandas, joblib. Ma’lumotlar: haqiqiy klinik <code>load_breast_cancer</code> (Wisconsin) va mobil operator abonentlari datasetini taqlid qiluvchi sintetik o‘quv jadvali (real operator ma’lumotlari maxfiy — tuzilishi ularga o‘xshatib yaratilgan). Yakuniy loyiha uchun — Kaggle, UCI, data.gov.uz kabi ochiq manbalardan real dataset.</p></div>
+  </div>
+  <ol class="steps">
+    <li><div class="st-title">Masala va metrika</div><p>Nimani bashorat qilamiz, qaror kim tomonidan qanday qabul qilinadi, qaysi xato qimmatroq (FN yoki FP)?</p></li>
+    <li><div class="st-title">Ma’lumot va split</div><p>EDA, bo‘sh qiymatlar, sinf balansi; <code>train_test_split(stratify=y)</code> — test seyfga.</p></li>
+    <li><div class="st-title">Pipeline</div><p>ColumnTransformer + model; bazaviy Dummy bilan solishtirish.</p></li>
+    <li><div class="st-title">Tanlash va tuning</div><p><code>cross_validate</code> bilan 3–4 model, g‘olib uchun <code>GridSearchCV</code> (preprocessing parametrlari ham).</p></li>
+    <li><div class="st-title">Yakuniy baho va hujjat</div><p>Test — bir marta; confusion matrix, precision/recall, ROC-AUC; saqlash; model kartasi.</p></li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Masala qo‘yilishi, metrika tanlovi va asoslash</li>
+    <li data-pts="1">EDA: hajm, bo‘sh qiymatlar, sinf balansi; split parametrlari</li>
+    <li data-pts="1">Pipeline sxemasi (ColumnTransformer qadamlari) va bazaviy model natijasi</li>
+    <li data-pts="1">Modellar CV jadvali va GridSearchCV natijasi</li>
+    <li data-pts="1">Test natijasi, confusion matrix, saqlangan model va model kartasi</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="To‘liq ML pipeline" data-sub="21.1-mavzu">
+  <h2>Yakuniy loyiha: real dataset asosida to‘liq Machine Learning pipeline yaratish</h2>
+  <p class="lead-p">Ikki dataset bilan ishlaymiz. Avval <b>haqiqiy</b> klinik ma’lumot (<code>load_breast_cancer</code>, 569 bemor) — unga ataylab 5% bo‘sh katak qo‘shib, oddiy son belgili pipeline’ni quramiz. Keyin aralash turdagi (son + kategoriya + bo‘sh qiymatlar) «Abonentlar» jadvalida <code>ColumnTransformer</code> bilan to‘liq loyiha siklini o‘tamiz.</p>
+
+  <h3>Namunaviy topshiriq 1. Real klinik ma’lumotda birinchi pipeline</h3>
+  <p><b>Shart:</b> <code>load_breast_cancer</code> ga 5% tasodifiy bo‘sh katak qo‘shing (real hayotda o‘lchovlar ba’zan yozilmay qoladi). <code>make_pipeline(SimpleImputer, StandardScaler, LogisticRegression)</code> ni bazaviy model bilan 5-fold CV da solishtiring.</p>
+  <ol class="steps">
+    <li><div class="st-title">Nega LogisticRegression to‘g‘ridan-to‘g‘ri ishlamaydi?</div><p>NaN bo‘lgan matritsada <code>fit</code> — <code>ValueError: Input X contains NaN</code>. Imputer kerak.</p></li>
+    <li><div class="st-title">Nega imputer pipeline ichida?</div><p>Har bir CV fold’ida median faqat o‘qitish qismidan olinadi — validatsiya qatorlari unga ta’sir qilmaydi.</p></li>
+    <li><div class="st-title">Bazaviy model</div><p><code>DummyClassifier(strategy="most_frequent")</code> — hamma bemorga «xavfsiz» deydi: 62.7%. Bu — har qanday modelning «pol»i.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 1: Imputer + Scaler + LogReg" data-desc="NaN ulushini 0.2 gacha oshirib ko‘ring. Natija qanchalik pasayadi?">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import cross_val_score, StratifiedKFold
+from sklearn.pipeline import make_pipeline
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.dummy import DummyClassifier
+
+X, y = load_breast_cancer(return_X_y=True)
+rng = np.random.RandomState(0)
+X = X.copy()
+X[rng.rand(*X.shape) < 0.05] = np.nan          # 5% bo‘sh katak
+print("Bo‘sh kataklar:", int(np.isnan(X).sum()), "/", X.size)
+
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)
+dummy = DummyClassifier(strategy="most_frequent")
+model = make_pipeline(SimpleImputer(strategy="median"), StandardScaler(), LogisticRegression(max_iter=1000))
+print(f"Bazaviy (Dummy): {cross_val_score(dummy, X, y, cv=cv).mean():.3f}")
+print(f"Pipeline:        {cross_val_score(model, X, y, cv=cv).mean():.3f}")
+print(model)
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2. Aralash ma’lumot: ColumnTransformer</h3>
+  <p><b>Shart:</b> «Abonentlar» jadvali — 600 abonent: <code>yosh</code>, <code>viloyat</code>, <code>tarif</code>, <code>muddat_oy</code> (necha oydan beri mijoz), <code>internet_gb</code>, <code>oylik_tolov</code> (ming so‘m), <code>shikoyatlar</code> va nishon <code>ketdi</code> (1 — boshqa operatorga o‘tdi). Jadval real operator ma’lumotiga o‘xshatib, <code>abonentlar()</code> funksiyasi bilan yaratiladi (har safar bir xil). Unda <code>yosh</code>, <code>internet_gb</code> va <code>viloyat</code> da bo‘sh kataklar bor.</p>
+  <ol class="steps">
+    <li><div class="st-title">Ustunlarni ajrating</div><p><code>num</code> — 5 ta son ustun, <code>kat</code> — 2 ta kategoriya. Nishon <code>ketdi</code> X dan olib tashlanadi.</p></li>
+    <li><div class="st-title">Ikki kichik pipeline</div><p>Son: <code>SimpleImputer(median) → StandardScaler</code>. Kategoriya: <code>SimpleImputer(most_frequent) → OneHotEncoder(handle_unknown="ignore")</code>.</p></li>
+    <li><div class="st-title">Natija o‘lchami</div><p>5 son + 5 viloyat + 3 tarif = 13 ustun. <code>get_feature_names_out()</code> — har ustunning nomi (<code>num__yosh</code>, <code>kat__tarif_Start</code>…).</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 2: abonentlar va ColumnTransformer" data-desc="df.head(), bo‘sh kataklar va ColumnTransformer natijasi. remainder parametri haqida o‘ylang: ro‘yxatda yo‘q ustunlar nima bo‘ladi?">
+  <script type="text/plain" class="kod">
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import Pipeline
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
+
+def abonentlar(n=600, seed=42):
+    rng = np.random.RandomState(seed)
+    tarif = rng.choice(["Start", "Optimal", "Premium"], n, p=[0.45, 0.35, 0.2])
+    viloyat = rng.choice(["Toshkent", "Andijon", "Samarqand", "Farg‘ona", "Buxoro"], n)
+    muddat = rng.randint(1, 61, n)
+    yosh = rng.randint(18, 70, n).astype(float)
+    gb = np.round(rng.gamma(2.0, 6.0, n), 1)
+    tolov = np.round(40 + 25 * (tarif == "Optimal") + 60 * (tarif == "Premium") + 1.5 * gb + rng.normal(0, 8, n), 1)
+    shikoyat = rng.poisson(0.8, n)
+    z = -0.5 - 0.05 * muddat + 0.9 * shikoyat + 0.8 * (tarif == "Start") + 0.015 * (tolov - 80) - 0.01 * (yosh - 40)
+    ketdi = (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)
+    df = pd.DataFrame({"yosh": yosh, "viloyat": viloyat, "tarif": tarif, "muddat_oy": muddat, "internet_gb": gb,
+                       "oylik_tolov": tolov, "shikoyatlar": shikoyat, "ketdi": ketdi})
+    for ustun, ulush in [("yosh", 0.06), ("internet_gb", 0.05), ("viloyat", 0.03)]:
+        df.loc[rng.rand(n) < ulush, ustun] = np.nan      # bo‘sh kataklar
+    return df
+
+df = abonentlar()
+print(df.head(6).to_string())
+print("Bo‘sh kataklar:", df.isna().sum()[df.isna().sum() > 0].to_dict())
+print(f"Ketish ulushi: {df['ketdi'].mean():.3f}")
+
+X = df.drop(columns="ketdi")
+y = df["ketdi"]
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)
+num = ["yosh", "muddat_oy", "internet_gb", "oylik_tolov", "shikoyatlar"]
+kat = ["viloyat", "tarif"]
+pre = ColumnTransformer([
+    ("num", Pipeline([("imp", SimpleImputer(strategy="median")), ("sc", StandardScaler())]), num),
+    ("kat", Pipeline([("imp", SimpleImputer(strategy="most_frequent")),
+                      ("ohe", OneHotEncoder(handle_unknown="ignore"))]), kat),
+])
+Z = pre.fit_transform(X_tr)
+print("Chiqish:", Z.shape)
+print(list(pre.get_feature_names_out()))
+  </script></div>
+  <div class="callout warn"><b>remainder tuzog‘i.</b> ColumnTransformer ro‘yxatda ko‘rsatilmagan ustunlarni standart holatda <b>tashlab yuboradi</b> (<code>remainder="drop"</code>). Agar <code>remainder="passthrough"</code> qo‘ysangiz va X dan nishonni olib tashlashni unutsangiz — nishon modelga to‘g‘ridan-to‘g‘ri kirib, «100% aniqlik» beradi. Bu — bug hunt mashqida.</div>
+
+  <h3>Laboratoriya: pipeline quruvchi va sizish detektori</h3>
+  <p>Qadamlarni o‘ng tomondagi maydonga to‘g‘ri tartibda torting (yoki bosing — telefonda qulay). To‘plamda <b>tuzoq qadamlar</b> ham bor: ular kodda ko‘p uchraydigan sizish xatolari. «Tekshirish» har bir qoidani alohida baholaydi.</p>
+  <div class="card" id="a21-pb">
+    <style>
+      #a21-pb .a21-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      @media (max-width:720px){#a21-pb .a21-cols{grid-template-columns:1fr}}
+      #a21-pb .a21-h{font:600 .85rem var(--f-mono);color:var(--text-2);margin-bottom:6px}
+      #a21-pb .a21-pal,#a21-pb .a21-zone{min-height:220px;padding:8px;border-radius:12px;background:var(--surface-2);border:1px dashed var(--line-2)}
+      #a21-pb .a21-zone.ov{border-color:var(--accent);background:rgba(var(--accent-rgb),.08)}
+      #a21-pb .a21-it{display:flex;align-items:center;gap:6px;padding:7px 9px;margin:5px 0;border-radius:9px;background:var(--surface);border:1px solid var(--line);cursor:grab;font-size:.86rem;user-select:none}
+      #a21-pb .a21-it:hover{border-color:var(--accent)}
+      #a21-pb .a21-it .a21-n{font:700 .8rem var(--f-mono);color:var(--accent);min-width:1.4em}
+      #a21-pb .a21-it .a21-tx{flex:1}
+      #a21-pb .a21-it button{border:0;background:transparent;color:var(--text-2);cursor:pointer;font-size:.9rem;padding:0 3px}
+      #a21-pb .a21-it.bad{border-color:var(--bad);background:rgba(251,113,133,.1)}
+      #a21-pb .a21-it.good{border-color:var(--ok)}
+      #a21-pb .a21-res{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--surface-2);font-size:.88rem;min-height:2.6em}
+      #a21-pb .a21-res div{margin:3px 0}
+      #a21-pb .a21-ok{color:var(--ok)} #a21-pb .a21-no{color:var(--bad)} #a21-pb .a21-wr{color:var(--warn)}
+      #a21-pb .a21-empty{color:var(--muted);font-size:.82rem;padding:8px}
+    </style>
+    <h4 style="margin-top:0">:ik-pazl: ML pipeline quruvchi</h4>
+    <div class="a21-cols">
+      <div><div class="a21-h">Qadamlar to‘plami (12 ta, 4 tasi — tuzoq)</div><div class="a21-pal"></div></div>
+      <div><div class="a21-h">Sizning pipeline (yuqoridan pastga)</div><div class="a21-zone"></div></div>
+    </div>
+    <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">
+      <button class="btn sm primary a21-chk" type="button">:ik-tekshir: Tekshirish</button>
+      <button class="btn sm a21-sol" type="button">:ik-yechim: Namuna tartib</button>
+      <button class="btn sm a21-clr" type="button">:ik-axlat: Tozalash</button>
+    </div>
+    <div class="a21-res">Qadamni bosing yoki sudrab o‘ng maydonga tashlang.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a21-pb'); if(!w) return;
+    var S={
+      load:{t:'Ma’lumotni yuklash va EDA (info, describe, sinf balansi)',k:'load'},
+      split:{t:'train_test_split(X, y, stratify=y, random_state=42)',k:'split'},
+      pre:{t:'Pipeline: ColumnTransformer (Imputer + Scaler + OneHot) — fit faqat train’da',k:'prep_train'},
+      cv:{t:'Modellarni cross_validate bilan solishtirish (train’da)',k:'cv'},
+      grid:{t:'GridSearchCV — butun pipeline bo‘yicha (train’da)',k:'tune_cv'},
+      fit:{t:'G‘olib pipeline’ni butun train’da o‘qitish (refit)',k:'fit'},
+      test:{t:'Test to‘plamida BIR MARTA baholash',k:'test'},
+      save:{t:'Model kartasi + joblib.dump(pipeline)',k:'save'},
+      x1:{t:'StandardScaler().fit(X) — butun ma’lumotda, split’dan oldin',k:'prep_all'},
+      x2:{t:'df.fillna(df.mean()) — butun datasetda',k:'prep_all'},
+      x3:{t:'Test natijasiga qarab eng yaxshi C ni tanlash',k:'tune_test'},
+      x4:{t:'Testni yana tekshirib, modelni «biroz tuzatish»',k:'test'}
+    };
+    var ORDER=['load','split','pre','cv','grid','fit','test','save'];
+    var pal=['grid','x2','test','load','x3','pre','save','x1','split','fit','x4','cv'], zone=[], drag=null;
+    var P=w.querySelector('.a21-pal'), Z=w.querySelector('.a21-zone'), R=w.querySelector('.a21-res');
+    function item(id,inZone,i){ var d=document.createElement('div'); d.className='a21-it'; d.draggable=true; d.dataset.id=id;
+      d.innerHTML=(inZone?'<span class="a21-n">'+(i+1)+'.</span>':'')+'<span class="a21-tx"></span>'+(inZone?'<button type="button" data-a="up" aria-label="yuqoriga">↑</button><button type="button" data-a="dn" aria-label="pastga">↓</button><button type="button" data-a="rm" aria-label="olib tashlash">✕</button>':'');
+      d.querySelector('.a21-tx').textContent=S[id].t;
+      d.addEventListener('dragstart',function(e){ drag=id; e.dataTransfer.setData('text/plain',id); });
+      return d; }
+    function render(){ P.innerHTML=''; Z.innerHTML='';
+      pal.forEach(function(id){ P.appendChild(item(id,false)); });
+      zone.forEach(function(id,i){ Z.appendChild(item(id,true,i)); });
+      if(!pal.length) P.innerHTML='<div class="a21-empty">Hamma qadam ishlatildi.</div>';
+      if(!zone.length) Z.innerHTML='<div class="a21-empty">Bu yerga qadamlarni tashlang…</div>'; }
+    function move(id,before){ pal=pal.filter(function(x){return x!==id;}); zone=zone.filter(function(x){return x!==id;});
+      var i=before?zone.indexOf(before):-1; if(i<0) zone.push(id); else zone.splice(i,0,id); render(); }
+    P.addEventListener('click',function(e){ var it=e.target.closest('.a21-it'); if(it) move(it.dataset.id,null); });
+    Z.addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; var id=b.closest('.a21-it').dataset.id, i=zone.indexOf(id);
+      if(b.dataset.a==='rm'){ zone.splice(i,1); pal.push(id); }
+      else if(b.dataset.a==='up' && i>0){ zone.splice(i,1); zone.splice(i-1,0,id); }
+      else if(b.dataset.a==='dn' && i<zone.length-1){ zone.splice(i,1); zone.splice(i+1,0,id); }
+      render(); });
+    Z.addEventListener('dragover',function(e){ e.preventDefault(); Z.classList.add('ov'); });
+    Z.addEventListener('dragleave',function(){ Z.classList.remove('ov'); });
+    Z.addEventListener('drop',function(e){ e.preventDefault(); Z.classList.remove('ov'); var id=drag||e.dataTransfer.getData('text/plain'); if(!id||!S[id]) return;
+      var t=e.target.closest('.a21-it'); move(id, t&&t.dataset.id!==id?t.dataset.id:null); drag=null; });
+    P.addEventListener('dragover',function(e){ e.preventDefault(); });
+    P.addEventListener('drop',function(e){ e.preventDefault(); var id=drag; if(id&&zone.indexOf(id)>=0){ zone=zone.filter(function(x){return x!==id;}); pal.push(id); render(); } drag=null; });
+    function check(){
+      var msg=[], bad={}, seen={}, first=null;
+      zone.forEach(function(id,i){ var k=S[id].k, n=i+1;
+        if(k==='prep_all'){ msg.push(['no','Sizish ('+n+'-qadam): «'+S[id].t+'» — statistikalar test qatorlaridan ham olinadi. Bu ishni Pipeline ichida qiling.']); bad[id]=1; }
+        if(k==='tune_test'){ msg.push(['no','Sizish ('+n+'-qadam): giperparametr test bo‘yicha tanlanmoqda — test endi «yangi ma’lumot» emas. GridSearchCV (CV) ishlating.']); bad[id]=1; }
+        if(['prep_train','cv','tune_cv','fit','test'].indexOf(k)>=0 && !seen.split){ msg.push(['no','Tartib ('+n+'-qadam): «'+S[id].t+'» split’dan oldin turibdi.']); bad[id]=1; }
+        if(['cv','tune_cv','fit'].indexOf(k)>=0 && !seen.prep_train){ msg.push(['wr','Tartib ('+n+'-qadam): model preprocessing pipeline’idan oldin. Avval Pipeline’ni yig‘ing.']); bad[id]=1; }
+        if(k==='test' && seen.test){ msg.push(['no','Sizish ('+n+'-qadam): test qayta ishlatilmoqda — «testga moslashish» boshlanadi. Test bir marta!']); bad[id]=1; }
+        if(k==='test' && !seen.fit){ msg.push(['no','Tartib ('+n+'-qadam): o‘qitilmagan model baholanmoqda — avval fit.']); bad[id]=1; }
+        if(k==='tune_cv' && seen.test){ msg.push(['no','Tartib ('+n+'-qadam): tuning testdan keyin — bu test natijasiga moslashtirish.']); bad[id]=1; }
+        if(k==='save' && !seen.test){ msg.push(['wr','Tartib ('+n+'-qadam): baholanmagan model saqlanmoqda — kartaga yoziladigan raqam yo‘q.']); bad[id]=1; }
+        if(k==='load' && i>0){ msg.push(['wr','Tartib: ma’lumotni yuklash birinchi qadam bo‘lishi kerak.']); bad[id]=1; }
+        seen[k]=1; });
+      ['load','split','prep_train','fit','test'].forEach(function(k){ if(!seen[k]) msg.push(['no','Yetishmaydi: «'+S[ {load:'load',split:'split',prep_train:'pre',fit:'fit',test:'test'}[k] ].t+'»']); });
+      if(!seen.tune_cv && !seen.cv) msg.push(['wr','Tavsiya: model tanlash (cross_validate) yoki GridSearchCV qo‘shing — aks holda «eng yaxshi» model asossiz.']);
+      if(!seen.save) msg.push(['wr','Tavsiya: model kartasi va saqlash qadami — loyiha joriy etishsiz tugamaydi.']);
+      Z.querySelectorAll('.a21-it').forEach(function(d){ d.classList.toggle('bad',!!bad[d.dataset.id]); d.classList.toggle('good',!bad[d.dataset.id]); });
+      var errs=msg.filter(function(m){return m[0]==='no';}).length;
+      var h=errs===0 ? '<div class="a21-ok">:ik-kubok: Pipeline sizishsiz va to‘g‘ri tartibda! '+(msg.length?'Kichik tavsiyalar:':'Ajoyib — bu aynan yakuniy loyiha skeleti.')+'</div>' : '<div class="a21-no">:ik-ogoh: '+errs+' ta jiddiy muammo topildi:</div>';
+      h+=msg.map(function(m){ return '<div class="a21-'+m[0]+'">'+(m[0]==='no'?'✗ ':'! ')+m[1]+'</div>'; }).join('');
+      R.innerHTML=h; }
+    w.querySelector('.a21-chk').addEventListener('click',check);
+    w.querySelector('.a21-sol').addEventListener('click',function(){ zone=ORDER.slice(); pal=['x1','x2','x3','x4']; render(); check(); });
+    w.querySelector('.a21-clr').addEventListener('click',function(){ zone=[]; pal=['grid','x2','test','load','x3','pre','save','x1','split','fit','x4','cv']; render(); R.textContent='Qadamni bosing yoki sudrab o‘ng maydonga tashlang.'; });
+    render();
+  })();
+  </script>
+
+  <h3>Namunaviy topshiriq 3. Model tanlash, tuning va yakuniy baho</h3>
+  <p><b>Shart:</b> abonentlar jadvalida (1) Dummy, LogisticRegression, RandomForest, GradientBoosting ni bir xil pipeline va bir xil CV bilan solishtiring; (2) g‘olib uchun preprocessing va model parametrlarini birga sozlang; (3) testda bir marta baholang.</p>
+  <ol class="steps">
+    <li><div class="st-title">Bir xil sharoit</div><p><code>StratifiedKFold(5, shuffle=True, random_state=0)</code>, bir xil <code>pre</code>, uchta metrika: accuracy, f1, roc_auc (<code>cross_validate</code> bir yo‘la hisoblaydi).</p></li>
+    <li><div class="st-title">Natija: sodda model yutadi</div><p>LogReg: AUC ≈ 0.777; RF ≈ 0.738; GB ≈ 0.704. Bog‘lanish asosan chiziqli (log-odds belgilar yig‘indisi) — murakkab model faqat shovqinni o‘rganadi.</p></li>
+    <li><div class="st-title">Metrika = biznes savoli</div><p>Operator uchun ketmoqchi bo‘lgan abonentni <b>o‘tkazib yubormaslik</b> muhim (unga chegirma taklif qilinadi). Shuning uchun tuning’da <code>scoring="f1"</code> — u recall’ni ham hisobga oladi.</p></li>
+    <li><div class="st-title">Preprocessing ham giperparametr</div><p><code>"pre__num__imp__strategy": ["mean", "median"]</code> — qadam nomlari zanjiri: pre → num → imp → strategy.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 3: tanlash → tuning → test" data-tez data-desc="Taxminan 5–10 soniya. scoring ni &quot;roc_auc&quot; ga almashtirib ko‘ring: g‘olib parametrlar va recall qanday o‘zgaradi?">
+  <script type="text/plain" class="kod">
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split, cross_validate, GridSearchCV, StratifiedKFold
+from sklearn.pipeline import Pipeline
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
+from sklearn.linear_model import LogisticRegression
+from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
+from sklearn.dummy import DummyClassifier
+from sklearn.metrics import confusion_matrix, classification_report, roc_auc_score
+
+def abonentlar(n=600, seed=42):
+    rng = np.random.RandomState(seed)
+    tarif = rng.choice(["Start", "Optimal", "Premium"], n, p=[0.45, 0.35, 0.2])
+    viloyat = rng.choice(["Toshkent", "Andijon", "Samarqand", "Farg‘ona", "Buxoro"], n)
+    muddat = rng.randint(1, 61, n)
+    yosh = rng.randint(18, 70, n).astype(float)
+    gb = np.round(rng.gamma(2.0, 6.0, n), 1)
+    tolov = np.round(40 + 25 * (tarif == "Optimal") + 60 * (tarif == "Premium") + 1.5 * gb + rng.normal(0, 8, n), 1)
+    shikoyat = rng.poisson(0.8, n)
+    z = -0.5 - 0.05 * muddat + 0.9 * shikoyat + 0.8 * (tarif == "Start") + 0.015 * (tolov - 80) - 0.01 * (yosh - 40)
+    ketdi = (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)
+    df = pd.DataFrame({"yosh": yosh, "viloyat": viloyat, "tarif": tarif, "muddat_oy": muddat, "internet_gb": gb,
+                       "oylik_tolov": tolov, "shikoyatlar": shikoyat, "ketdi": ketdi})
+    for ustun, ulush in [("yosh", 0.06), ("internet_gb", 0.05), ("viloyat", 0.03)]:
+        df.loc[rng.rand(n) < ulush, ustun] = np.nan      # bo‘sh kataklar
+    return df
+
+df = abonentlar()
+X, y = df.drop(columns="ketdi"), df["ketdi"]
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)
+num = ["yosh", "muddat_oy", "internet_gb", "oylik_tolov", "shikoyatlar"]
+kat = ["viloyat", "tarif"]
+pre = ColumnTransformer([
+    ("num", Pipeline([("imp", SimpleImputer(strategy="median")), ("sc", StandardScaler())]), num),
+    ("kat", Pipeline([("imp", SimpleImputer(strategy="most_frequent")),
+                      ("ohe", OneHotEncoder(handle_unknown="ignore"))]), kat),
+])
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)
+
+print("1) Model tanlash (train ichida 5-fold CV):")
+for nom, m in {"Dummy": DummyClassifier(strategy="most_frequent"),
+               "LogReg": LogisticRegression(max_iter=1000),
+               "RandomForest": RandomForestClassifier(n_estimators=200, random_state=0),
+               "GradBoost": GradientBoostingClassifier(random_state=0)}.items():
+    r = cross_validate(Pipeline([("pre", pre), ("clf", m)]), X_tr, y_tr, cv=cv, scoring=["accuracy", "f1", "roc_auc"])
+    print(f"   {nom:<12} acc={r['test_accuracy'].mean():.3f}  f1={r['test_f1'].mean():.3f}  auc={r['test_roc_auc'].mean():.3f}")
+
+print("2) Tuning (scoring=f1):")
+pipe = Pipeline([("pre", pre), ("clf", LogisticRegression(max_iter=1000))])
+pg = {"pre__num__imp__strategy": ["mean", "median"], "clf__C": [0.01, 0.1, 1, 10], "clf__class_weight": [None, "balanced"]}
+grid = GridSearchCV(pipe, pg, cv=cv, scoring="f1").fit(X_tr, y_tr)
+print("  ", grid.best_params_, f"CV f1={grid.best_score_:.3f}")
+
+print("3) Test (bir marta):")
+p = grid.predict(X_te)
+print(confusion_matrix(y_te, p))
+print(classification_report(y_te, p, target_names=["qoldi", "ketdi"], digits=3))
+print(f"ROC-AUC: {roc_auc_score(y_te, grid.predict_proba(X_te)[:, 1]):.3f}")
+  </script></div>
+  <p>Natijani o‘qiymiz: test accuracy 0.693 — <b>Dummy’dan ham past</b> (0.700)! Lekin Dummy birorta ketayotgan abonentni topmaydi (recall = 0), bizning model esa 45 tadan 32 tasini topdi (recall 0.711). Narxi — 33 ta «soxta signal» (FP): qolmoqchi bo‘lgan abonentlarga ham chegirma taklif qilinadi. Bu kelishuv (trade-off) biznes bilan kelishiladi va model kartasiga yoziladi. Agar <code>scoring="roc_auc"</code> bilan tuning qilsangiz, <code>class_weight=None</code> tanlanadi va recall 0.400 gacha tushadi — metrika tanlovi qaror tanlovi.</p>
+
+  <h3>Namunaviy topshiriq 4. Saqlash, qayta yuklash va yangi abonent</h3>
+  <p><b>Shart:</b> o‘qitilgan pipeline’ni saqlab, qayta yuklang va ikki yangi abonent uchun ketish ehtimolini hisoblang. Biri o‘qitishda <b>bo‘lmagan</b> viloyatdan (Navoiy) va yoshi noma’lum.</p>
+  <ol class="steps">
+    <li><div class="st-title">Saqlash</div><p>Kompyuterda: <code>joblib.dump(model, "churn_v1.joblib")</code>; yuklash: <code>joblib.load(...)</code>. Brauzerda fayl o‘rniga xotiradagi baytlar: <code>pickle.dumps</code> / <code>pickle.loads</code>.</p></li>
+    <li><div class="st-title">Yangi obyekt — DataFrame</div><p>Ustun nomlari train’dagidek bo‘lishi kerak; ColumnTransformer ustunlarni nomi bo‘yicha tanlaydi.</p></li>
+    <li><div class="st-title">Noma’lum qiymatlar</div><p>NaN — imputer to‘ldiradi; «Navoiy» — <code>handle_unknown="ignore"</code> tufayli barcha viloyat ustunlari 0.</p></li>
+    <li><div class="st-title">Versiya</div><p>Saqlangan model faqat o‘sha (yoki mos) scikit-learn versiyasida ishonchli yuklanadi — <code>requirements.txt</code> da versiyani qayd eting.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 4: pickle va yangi abonentlar">
+  <script type="text/plain" class="kod">
+import pickle
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import Pipeline
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
+from sklearn.linear_model import LogisticRegression
+
+def abonentlar(n=600, seed=42):
+    rng = np.random.RandomState(seed)
+    tarif = rng.choice(["Start", "Optimal", "Premium"], n, p=[0.45, 0.35, 0.2])
+    viloyat = rng.choice(["Toshkent", "Andijon", "Samarqand", "Farg‘ona", "Buxoro"], n)
+    muddat = rng.randint(1, 61, n)
+    yosh = rng.randint(18, 70, n).astype(float)
+    gb = np.round(rng.gamma(2.0, 6.0, n), 1)
+    tolov = np.round(40 + 25 * (tarif == "Optimal") + 60 * (tarif == "Premium") + 1.5 * gb + rng.normal(0, 8, n), 1)
+    shikoyat = rng.poisson(0.8, n)
+    z = -0.5 - 0.05 * muddat + 0.9 * shikoyat + 0.8 * (tarif == "Start") + 0.015 * (tolov - 80) - 0.01 * (yosh - 40)
+    ketdi = (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)
+    df = pd.DataFrame({"yosh": yosh, "viloyat": viloyat, "tarif": tarif, "muddat_oy": muddat, "internet_gb": gb,
+                       "oylik_tolov": tolov, "shikoyatlar": shikoyat, "ketdi": ketdi})
+    for ustun, ulush in [("yosh", 0.06), ("internet_gb", 0.05), ("viloyat", 0.03)]:
+        df.loc[rng.rand(n) < ulush, ustun] = np.nan      # bo‘sh kataklar
+    return df
+
+df = abonentlar()
+X, y = df.drop(columns="ketdi"), df["ketdi"]
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)
+num = ["yosh", "muddat_oy", "internet_gb", "oylik_tolov", "shikoyatlar"]
+kat = ["viloyat", "tarif"]
+pre = ColumnTransformer([
+    ("num", Pipeline([("imp", SimpleImputer(strategy="median")), ("sc", StandardScaler())]), num),
+    ("kat", Pipeline([("imp", SimpleImputer(strategy="most_frequent")),
+                      ("ohe", OneHotEncoder(handle_unknown="ignore"))]), kat),
+])
+model = Pipeline([("pre", pre), ("clf", LogisticRegression(max_iter=1000))]).fit(X_tr, y_tr)
+
+baytlar = pickle.dumps(model)                 # kompyuterda: joblib.dump(model, "churn_v1.joblib")
+print("Saqlangan hajm:", len(baytlar), "bayt")
+# pickle/joblib faqat O‘ZINGIZ saqlagan yoki ishonchli faylni yuklang: begona fayl ichida zararli kod bo‘lishi mumkin
+yuklangan = pickle.loads(baytlar)             # kompyuterda: joblib.load("churn_v1.joblib")
+
+yangi = pd.DataFrame([
+    {"yosh": np.nan, "viloyat": "Navoiy", "tarif": "Start", "muddat_oy": 3, "internet_gb": 25.0, "oylik_tolov": 95.0, "shikoyatlar": 3},
+    {"yosh": 45.0, "viloyat": "Andijon", "tarif": "Optimal", "muddat_oy": 50, "internet_gb": 8.0, "oylik_tolov": 70.0, "shikoyatlar": 0},
+])
+for i, p in enumerate(yuklangan.predict_proba(yangi)[:, 1], 1):
+    print(f"Abonent {i}: ketish ehtimoli {p:.3f}", "-> chegirma taklif qiling" if p >= 0.5 else "-> xavf past")
+  </script></div>
+
+  <h3>Namunaviy topshiriq 5. Model kartasi va interpretatsiya</h3>
+  <p>Model kartasi — loyihaning «pasporti». Uni modelni ishlatadigan menejer ham, keyin modelni yangilaydigan dasturchi ham o‘qiydi. Minimal tarkib:</p>
+  <div class="table-wrap"><div class="cap">21.2-jadval. Sodda model kartasi tuzilmasi</div>
+  <table><thead><tr><th>Bo‘lim</th><th>Nima yoziladi</th><th>Abonentlar misolida</th></tr></thead><tbody>
+    <tr><td>Vazifa</td><td>nima bashorat qilinadi, kim ishlatadi</td><td>abonent ketishi (1 = ketdi); marketing bo‘limi chegirma taklif qilish uchun</td></tr>
+    <tr><td>Ma’lumot</td><td>manba, hajm, davr, belgilar, sinf balansi</td><td>600 qator, 5 son + 2 kategoriya, ketish 30.3%</td></tr>
+    <tr><td>Model</td><td>algoritm, asosiy giperparametrlar, tuning usuli</td><td>LogisticRegression, C=0.01, balanced; GridSearchCV (f1)</td></tr>
+    <tr><td>Metrikalar</td><td>CV va test, bazaviy model bilan</td><td>test recall 0.711, precision 0.492, AUC 0.781; Dummy accuracy 0.700</td></tr>
+    <tr><td>Interpretatsiya</td><td>eng ta’sirli belgilar va yo‘nalishi</td><td>muddat ↑ — xavf ↓; shikoyatlar ↑ — xavf ↑</td></tr>
+    <tr><td>Cheklovlar va xavflar</td><td>qayerda ishlamaydi, kimga nisbatan adolatsiz bo‘lishi mumkin</td><td>yangi viloyatlar, yangi tariflar; yosh bo‘yicha kamsitish xavfi; sintetik o‘quv ma’lumoti</td></tr>
+    <tr><td>Texnik ma’lumot</td><td>versiyalar, fayl nomi, sana, mas’ul shaxs</td><td>scikit-learn 1.4, churn_v1.joblib</td></tr>
+  </tbody></table></div>
+  <div class="callout note"><b>Interpretatsiya ehtiyotkorligi.</b> Default LogReg’ning koeffitsiyentlarida <code>kat__viloyat_Farg‘ona</code> uchinchi o‘rinda chiqadi (+0.52). Lekin jadvalni yaratgan funksiyada viloyat ketishga <b>umuman ta’sir qilmaydi</b> — bu kichik datasetdagi tasodifiy shovqin. Kuchli regularizatsiya (<code>C=0.01</code>) bunday soxta signallarni bostiradi. Real loyihada ham «model shuni aytdi» deb sabab-oqibat xulosasi chiqarishdan oldin barqarorlikni tekshiring (boshqa fold’lar, bootstrap, permutation importance).</div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Yangi kategoriya","task":"<pre class=\"code\">ohe = OneHotEncoder()          # handle_unknown ko‘rsatilmagan\nmodel.fit(X_tr, y_tr)           # viloyatlar: 5 ta\nmodel.predict(yangi)            # viloyat = \"Navoiy\"</pre>","predict":{"q":"Nima bo‘ladi?","o":["ValueError: Found unknown categories ['Navoiy']","Navoiy avtomatik Toshkent deb olinadi","Bashorat 0.5","Ogohlantirish va normal bashorat"],"a":0},"result":"<b>ValueError</b>: Found unknown categories","why":"Standart <code>handle_unknown=\"error\"</code>. Real tizimda bu — ishlab turgan servisning to‘xtashi.","more":"<code>OneHotEncoder(handle_unknown=\"ignore\")</code> — noma’lum kategoriya uchun hamma ustun 0."},
+   {"t":"remainder va nishon","task":"<pre class=\"code\">X = df                         # ketdi ham ichida!\npre = ColumnTransformer([...num..., ...kat...],\n                        remainder=\"passthrough\")\ncross_val_score(Pipeline([(\"pre\", pre), (\"clf\", LogisticRegression())]), X, y)</pre>","predict":{"q":"CV aniqligi taxminan qancha chiqadi?","o":["≈ 1.000 (soxta)","≈ 0.77","≈ 0.70","Xato beradi"],"a":0},"result":"<b>≈ 1.000</b> — nishon sizishi","why":"<code>passthrough</code> qolgan ustunlarni, jumladan <code>ketdi</code> ni ham, modelga uzatadi. Model javobni «ko‘rib» turibdi.","more":"Qoida: <code>X = df.drop(columns=\"ketdi\")</code> va shubhali «juda yaxshi» natijani doim tekshiring."},
+   {"t":"Dummy va model","task":"<p>Test: 105 ta «qoldi», 45 ta «ketdi». Model: TN=72, FP=33, FN=13, TP=32. Dummy hammasiga «qoldi» deydi.</p>","predict":{"q":"Qaysi biri accuracy bo‘yicha yuqori?","o":["Dummy (0.700 &gt; 0.693)","Model","Teng","Hisoblab bo‘lmaydi"],"a":0},"result":"Dummy: <b>0.700</b>, model: <b>0.693</b>","why":"Muvozanatsiz sinflarda accuracy aldaydi. Dummy recall = 0, model recall = 0.711.","more":"Shuning uchun model kartasida accuracy yolg‘iz yozilmaydi."},
+   {"t":"Pipeline parametri nomi","task":"<pre class=\"code\">pipe = Pipeline([(\"pre\", ColumnTransformer([\n    (\"num\", Pipeline([(\"imp\", SimpleImputer()), (\"sc\", StandardScaler())]), num), ...])),\n    (\"clf\", LogisticRegression())])</pre>","predict":{"q":"Son ustunlar imputer strategiyasining GridSearchCV kaliti qaysi?","o":["pre__num__imp__strategy","imp__strategy","num__strategy","pre__imp__strategy"],"a":0},"result":"<code>pre__num__imp__strategy</code>","why":"Har bir ichki daraja nomi <code>__</code> bilan zanjirlanadi: pipeline qadami → transformer nomi → ichki qadam → parametr.","more":"Shubha bo‘lsa: <code>[k for k in pipe.get_params() if \"strategy\" in k]</code>."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">7 ta topshiriq — loyiha bosqichlari bo‘yicha. 1–2 sof Python (sizish auditi va metrikalar), 3–7 scikit-learn. Abonentlar jadvali har bir topshiriq kodida tayyor turibdi (<code>abonentlar()</code> funksiyasi). Chiqish formatiga aniq rioya qiling.</p>
+
+  <div class="w-py" data-title="1. Sizish auditori" data-desc="1-qatorda n, keyin n ta qadam kodi: load, split, prep_train, prep_all, tune_cv, tune_test, fit, test, save. Qadamlarni tartib bilan tekshirib, BIRINCHI muammoni chiqaring: prep_all → «Sizish: preprocessing butun ma’lumotda o‘qitilgan (qadam K)»; tune_test → «Sizish: giperparametr test bo‘yicha tanlangan (qadam K)»; prep_train/tune_cv/fit/test split’dan oldin → «Xato: KOD split’dan oldin (qadam K)»; test fit’dan oldin → «Xato: o‘qitilmagan model baholanmoqda (qadam K)»; ikkinchi test → «Ogohlantirish: test qayta ishlatilgan (qadam K)». Muammo bo‘lmasa: test umuman yo‘q bo‘lsa «Xato: test bahosi yo‘q», aks holda «Pipeline to‘g‘ri: N qadam»." data-stdin="7\nload\nsplit\nprep_train\ntune_cv\nfit\ntest\nsave">
+  <script type="text/plain" class="kod">
+n = int(input())
+qadamlar = [input().strip() for _ in range(n)]
+  </script>
+  <script type="application/json" class="testlar">[{"in":"7\nload\nsplit\nprep_train\ntune_cv\nfit\ntest\nsave","out":"Pipeline to‘g‘ri: 7 qadam"},{"in":"6\nload\nprep_all\nsplit\nfit\ntest\nsave","out":"Sizish: preprocessing butun ma’lumotda o‘qitilgan (qadam 2)"},{"in":"5\nload\nsplit\nprep_train\nfit\ntune_test","out":"Sizish: giperparametr test bo‘yicha tanlangan (qadam 5)"},{"in":"5\nload\nprep_train\nsplit\nfit\ntest","out":"Xato: prep_train split’dan oldin (qadam 2)"},{"in":"4\nload\nsplit\ntest\nfit","out":"Xato: o‘qitilmagan model baholanmoqda (qadam 3)"},{"in":"6\nload\nsplit\nprep_train\nfit\ntest\ntest","out":"Ogohlantirish: test qayta ishlatilgan (qadam 6)"},{"in":"4\nload\nsplit\nprep_train\nfit","out":"Xato: test bahosi yo‘q"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+qadamlar = [input().strip() for _ in range(n)]
+korilgan = set()
+xato = None
+for k, q in enumerate(qadamlar, 1):
+    if q == "prep_all":
+        xato = f"Sizish: preprocessing butun ma’lumotda o‘qitilgan (qadam {k})"
+    elif q == "tune_test":
+        xato = f"Sizish: giperparametr test bo‘yicha tanlangan (qadam {k})"
+    elif q in ("prep_train", "tune_cv", "fit", "test") and "split" not in korilgan:
+        xato = f"Xato: {q} split’dan oldin (qadam {k})"
+    elif q == "test" and "fit" not in korilgan:
+        xato = f"Xato: o‘qitilmagan model baholanmoqda (qadam {k})"
+    elif q == "test" and "test" in korilgan:
+        xato = f"Ogohlantirish: test qayta ishlatilgan (qadam {k})"
+    if xato:
+        break
+    korilgan.add(q)
+if xato:
+    print(xato)
+elif "test" not in korilgan:
+    print("Xato: test bahosi yo‘q")
+else:
+    print(f"Pipeline to‘g‘ri: {n} qadam")
+  </script></div>
+
+  <div class="w-py" data-title="2. Model kartasi uchun metrikalar" data-desc="Bitta qatorda confusion matrix: TN FP FN TP. accuracy, precision, recall, f1 ni «nom=0.xxx» ko‘rinishida 4 qatorda chiqaring. Maxraj 0 bo‘lsa — 0.000." data-stdin="96 9 27 18">
+  <script type="text/plain" class="kod">
+tn, fp, fn, tp = map(int, input().split())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"96 9 27 18","out":"accuracy=0.760\nprecision=0.667\nrecall=0.400\nf1=0.500","nom":"default LogReg"},{"in":"72 33 13 32","out":"accuracy=0.693\nprecision=0.492\nrecall=0.711\nf1=0.582","nom":"balanced LogReg"},{"in":"105 0 45 0","out":"accuracy=0.700\nprecision=0.000\nrecall=0.000\nf1=0.000","nom":"Dummy (nolga bo‘lish)"},{"in":"14 91 0 45","out":"accuracy=0.393\nprecision=0.331\nrecall=1.000\nf1=0.497","nom":"past chegara 0.3"}]</script>
+  <script type="text/plain" class="yechim">
+tn, fp, fn, tp = map(int, input().split())
+n = tn + fp + fn + tp
+acc = (tp + tn) / n
+prec = tp / (tp + fp) if tp + fp else 0.0
+rec = tp / (tp + fn) if tp + fn else 0.0
+f1 = 2 * prec * rec / (prec + rec) if prec + rec else 0.0
+print(f"accuracy={acc:.3f}")
+print(f"precision={prec:.3f}")
+print(f"recall={rec:.3f}")
+print(f"f1={f1:.3f}")
+  </script></div>
+
+  <div class="w-py" data-title="3. Real data: bazaviy va pipeline" data-desc="load_breast_cancer; rng = np.random.RandomState(0); X ning 5% katagini NaN qiling (X[rng.rand(*X.shape) &lt; 0.05] = np.nan). cv = StratifiedKFold(5, shuffle=True, random_state=0). Chiqaring: «Bo‘sh kataklar: N», «Dummy: 0.xxx», «Pipeline: 0.xxx» (make_pipeline(SimpleImputer(strategy=&quot;median&quot;), StandardScaler(), LogisticRegression(max_iter=1000)), o‘rtacha CV accuracy).">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import cross_val_score, StratifiedKFold
+from sklearn.pipeline import make_pipeline
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.dummy import DummyClassifier
+
+X, y = load_breast_cancer(return_X_y=True)
+X = X.copy()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"Bo‘sh kataklar: 903\nDummy: 0.627\nPipeline: 0.970"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import cross_val_score, StratifiedKFold
+from sklearn.pipeline import make_pipeline
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.dummy import DummyClassifier
+
+X, y = load_breast_cancer(return_X_y=True)
+X = X.copy()
+rng = np.random.RandomState(0)
+X[rng.rand(*X.shape) < 0.05] = np.nan
+print("Bo‘sh kataklar:", int(np.isnan(X).sum()))
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)
+dummy = DummyClassifier(strategy="most_frequent")
+model = make_pipeline(SimpleImputer(strategy="median"), StandardScaler(), LogisticRegression(max_iter=1000))
+print(f"Dummy: {cross_val_score(dummy, X, y, cv=cv).mean():.3f}")
+print(f"Pipeline: {cross_val_score(model, X, y, cv=cv).mean():.3f}")
+  </script></div>
+
+  <div class="w-py" data-title="4. ColumnTransformer: o‘lchamlar" data-desc="Abonentlar: X = df.drop(columns=&quot;ketdi&quot;), train_test_split(test_size=0.25, stratify=y, random_state=42). Namuna 2 dagi pre ni yig‘ing. Chiqaring: «Kirish: (qatorlar, ustunlar) NaN: N» (X_tr dagi bo‘sh kataklar), «Chiqish: (…, …)» (pre.fit_transform(X_tr).shape), «OHE ustunlari: K» (get_feature_names_out dan kat__ bilan boshlanadiganlar), «NaN qoldimi: False/True».">
+  <script type="text/plain" class="kod">
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import Pipeline
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
+
+def abonentlar(n=600, seed=42):
+    rng = np.random.RandomState(seed)
+    tarif = rng.choice(["Start", "Optimal", "Premium"], n, p=[0.45, 0.35, 0.2])
+    viloyat = rng.choice(["Toshkent", "Andijon", "Samarqand", "Farg‘ona", "Buxoro"], n)
+    muddat = rng.randint(1, 61, n)
+    yosh = rng.randint(18, 70, n).astype(float)
+    gb = np.round(rng.gamma(2.0, 6.0, n), 1)
+    tolov = np.round(40 + 25 * (tarif == "Optimal") + 60 * (tarif == "Premium") + 1.5 * gb + rng.normal(0, 8, n), 1)
+    shikoyat = rng.poisson(0.8, n)
+    z = -0.5 - 0.05 * muddat + 0.9 * shikoyat + 0.8 * (tarif == "Start") + 0.015 * (tolov - 80) - 0.01 * (yosh - 40)
+    ketdi = (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)
+    df = pd.DataFrame({"yosh": yosh, "viloyat": viloyat, "tarif": tarif, "muddat_oy": muddat, "internet_gb": gb,
+                       "oylik_tolov": tolov, "shikoyatlar": shikoyat, "ketdi": ketdi})
+    for ustun, ulush in [("yosh", 0.06), ("internet_gb", 0.05), ("viloyat", 0.03)]:
+        df.loc[rng.rand(n) < ulush, ustun] = np.nan      # bo‘sh kataklar
+    return df
+
+df = abonentlar()
+num = ["yosh", "muddat_oy", "internet_gb", "oylik_tolov", "shikoyatlar"]
+kat = ["viloyat", "tarif"]
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"Kirish: (450, 7) NaN: 58\nChiqish: (450, 13)\nOHE ustunlari: 8\nNaN qoldimi: False"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import Pipeline
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
+
+def abonentlar(n=600, seed=42):
+    rng = np.random.RandomState(seed)
+    tarif = rng.choice(["Start", "Optimal", "Premium"], n, p=[0.45, 0.35, 0.2])
+    viloyat = rng.choice(["Toshkent", "Andijon", "Samarqand", "Farg‘ona", "Buxoro"], n)
+    muddat = rng.randint(1, 61, n)
+    yosh = rng.randint(18, 70, n).astype(float)
+    gb = np.round(rng.gamma(2.0, 6.0, n), 1)
+    tolov = np.round(40 + 25 * (tarif == "Optimal") + 60 * (tarif == "Premium") + 1.5 * gb + rng.normal(0, 8, n), 1)
+    shikoyat = rng.poisson(0.8, n)
+    z = -0.5 - 0.05 * muddat + 0.9 * shikoyat + 0.8 * (tarif == "Start") + 0.015 * (tolov - 80) - 0.01 * (yosh - 40)
+    ketdi = (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)
+    df = pd.DataFrame({"yosh": yosh, "viloyat": viloyat, "tarif": tarif, "muddat_oy": muddat, "internet_gb": gb,
+                       "oylik_tolov": tolov, "shikoyatlar": shikoyat, "ketdi": ketdi})
+    for ustun, ulush in [("yosh", 0.06), ("internet_gb", 0.05), ("viloyat", 0.03)]:
+        df.loc[rng.rand(n) < ulush, ustun] = np.nan      # bo‘sh kataklar
+    return df
+
+df = abonentlar()
+num = ["yosh", "muddat_oy", "internet_gb", "oylik_tolov", "shikoyatlar"]
+kat = ["viloyat", "tarif"]
+X = df.drop(columns="ketdi")
+y = df["ketdi"]
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)
+pre = ColumnTransformer([
+    ("num", Pipeline([("imp", SimpleImputer(strategy="median")), ("sc", StandardScaler())]), num),
+    ("kat", Pipeline([("imp", SimpleImputer(strategy="most_frequent")),
+                      ("ohe", OneHotEncoder(handle_unknown="ignore"))]), kat),
+])
+print("Kirish:", X_tr.shape, "NaN:", int(X_tr.isna().sum().sum()))
+Z = pre.fit_transform(X_tr)
+print("Chiqish:", Z.shape)
+print("OHE ustunlari:", sum(1 for s in pre.get_feature_names_out() if s.startswith("kat__")))
+print("NaN qoldimi:", bool(np.isnan(Z).any()))
+  </script></div>
+
+  <div class="w-py" data-title="5. Model tanlash: ROC-AUC reytingi" data-tez data-desc="4-topshiriqdagi X_tr, y_tr va pre. cv = StratifiedKFold(5, shuffle=True, random_state=0). Uch model: «LogReg» LogisticRegression(max_iter=1000), «RandomForest» RandomForestClassifier(n_estimators=200, random_state=0), «GradBoost» GradientBoostingClassifier(random_state=0) — har biri Pipeline([(&quot;pre&quot;, pre), (&quot;clf&quot;, model)]). cross_val_score(..., scoring=&quot;roc_auc&quot;) bo‘yicha kamayish tartibida «Nom: auc=0.xxx ± 0.xxx», oxirida «Tanlov: NOM».">
+  <script type="text/plain" class="kod">
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split, cross_val_score, StratifiedKFold
+from sklearn.pipeline import Pipeline
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
+from sklearn.linear_model import LogisticRegression
+from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
+
+def abonentlar(n=600, seed=42):
+    rng = np.random.RandomState(seed)
+    tarif = rng.choice(["Start", "Optimal", "Premium"], n, p=[0.45, 0.35, 0.2])
+    viloyat = rng.choice(["Toshkent", "Andijon", "Samarqand", "Farg‘ona", "Buxoro"], n)
+    muddat = rng.randint(1, 61, n)
+    yosh = rng.randint(18, 70, n).astype(float)
+    gb = np.round(rng.gamma(2.0, 6.0, n), 1)
+    tolov = np.round(40 + 25 * (tarif == "Optimal") + 60 * (tarif == "Premium") + 1.5 * gb + rng.normal(0, 8, n), 1)
+    shikoyat = rng.poisson(0.8, n)
+    z = -0.5 - 0.05 * muddat + 0.9 * shikoyat + 0.8 * (tarif == "Start") + 0.015 * (tolov - 80) - 0.01 * (yosh - 40)
+    ketdi = (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)
+    df = pd.DataFrame({"yosh": yosh, "viloyat": viloyat, "tarif": tarif, "muddat_oy": muddat, "internet_gb": gb,
+                       "oylik_tolov": tolov, "shikoyatlar": shikoyat, "ketdi": ketdi})
+    for ustun, ulush in [("yosh", 0.06), ("internet_gb", 0.05), ("viloyat", 0.03)]:
+        df.loc[rng.rand(n) < ulush, ustun] = np.nan      # bo‘sh kataklar
+    return df
+
+df = abonentlar()
+X, y = df.drop(columns="ketdi"), df["ketdi"]
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)
+num = ["yosh", "muddat_oy", "internet_gb", "oylik_tolov", "shikoyatlar"]
+kat = ["viloyat", "tarif"]
+pre = ColumnTransformer([
+    ("num", Pipeline([("imp", SimpleImputer(strategy="median")), ("sc", StandardScaler())]), num),
+    ("kat", Pipeline([("imp", SimpleImputer(strategy="most_frequent")),
+                      ("ohe", OneHotEncoder(handle_unknown="ignore"))]), kat),
+])
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"LogReg: auc=0.777 ± 0.019\nRandomForest: auc=0.738 ± 0.022\nGradBoost: auc=0.704 ± 0.029\nTanlov: LogReg"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split, cross_val_score, StratifiedKFold
+from sklearn.pipeline import Pipeline
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
+from sklearn.linear_model import LogisticRegression
+from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
+
+def abonentlar(n=600, seed=42):
+    rng = np.random.RandomState(seed)
+    tarif = rng.choice(["Start", "Optimal", "Premium"], n, p=[0.45, 0.35, 0.2])
+    viloyat = rng.choice(["Toshkent", "Andijon", "Samarqand", "Farg‘ona", "Buxoro"], n)
+    muddat = rng.randint(1, 61, n)
+    yosh = rng.randint(18, 70, n).astype(float)
+    gb = np.round(rng.gamma(2.0, 6.0, n), 1)
+    tolov = np.round(40 + 25 * (tarif == "Optimal") + 60 * (tarif == "Premium") + 1.5 * gb + rng.normal(0, 8, n), 1)
+    shikoyat = rng.poisson(0.8, n)
+    z = -0.5 - 0.05 * muddat + 0.9 * shikoyat + 0.8 * (tarif == "Start") + 0.015 * (tolov - 80) - 0.01 * (yosh - 40)
+    ketdi = (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)
+    df = pd.DataFrame({"yosh": yosh, "viloyat": viloyat, "tarif": tarif, "muddat_oy": muddat, "internet_gb": gb,
+                       "oylik_tolov": tolov, "shikoyatlar": shikoyat, "ketdi": ketdi})
+    for ustun, ulush in [("yosh", 0.06), ("internet_gb", 0.05), ("viloyat", 0.03)]:
+        df.loc[rng.rand(n) < ulush, ustun] = np.nan      # bo‘sh kataklar
+    return df
+
+df = abonentlar()
+X, y = df.drop(columns="ketdi"), df["ketdi"]
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)
+num = ["yosh", "muddat_oy", "internet_gb", "oylik_tolov", "shikoyatlar"]
+kat = ["viloyat", "tarif"]
+pre = ColumnTransformer([
+    ("num", Pipeline([("imp", SimpleImputer(strategy="median")), ("sc", StandardScaler())]), num),
+    ("kat", Pipeline([("imp", SimpleImputer(strategy="most_frequent")),
+                      ("ohe", OneHotEncoder(handle_unknown="ignore"))]), kat),
+])
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)
+modellar = {"LogReg": LogisticRegression(max_iter=1000),
+            "RandomForest": RandomForestClassifier(n_estimators=200, random_state=0),
+            "GradBoost": GradientBoostingClassifier(random_state=0)}
+natija = []
+for nom, m in modellar.items():
+    s = cross_val_score(Pipeline([("pre", pre), ("clf", m)]), X_tr, y_tr, cv=cv, scoring="roc_auc")
+    natija.append((s.mean(), s.std(), nom))
+natija.sort(reverse=True)
+for o, sd, nom in natija:
+    print(f"{nom}: auc={o:.3f} ± {sd:.3f}")
+print("Tanlov:", natija[0][2])
+  </script></div>
+
+  <div class="w-py" data-title="6. Pipeline tuning va testda yakuniy baho" data-tez data-desc="5-topshiriqdagi X_tr, y_tr, pre, cv. pipe = Pipeline([(&quot;pre&quot;, pre), (&quot;clf&quot;, LogisticRegression(max_iter=1000))]); panjara: pre__num__imp__strategy ∈ [&quot;mean&quot;, &quot;median&quot;], clf__C ∈ [0.01, 0.1, 1, 10], clf__class_weight ∈ [None, &quot;balanced&quot;]; GridSearchCV(..., scoring=&quot;f1&quot;). Avval chiqaring: «Nomzodlar: N», best_params_ (lug‘at), «CV f1: 0.xxx». FAQAT shundan keyin testni oching: «Confusion: [[TN, FP], [FN, TP]]» (confusion_matrix(...).tolist()), «precision=0.xxx recall=0.xxx f1=0.xxx», «ROC-AUC: 0.xxx», «Dummy accuracy: 0.xxx» (DummyClassifier(strategy=&quot;most_frequent&quot;) train’da o‘qitilgan).">
+  <script type="text/plain" class="kod">
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split, GridSearchCV, StratifiedKFold
+from sklearn.pipeline import Pipeline
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
+from sklearn.linear_model import LogisticRegression
+from sklearn.dummy import DummyClassifier
+from sklearn.metrics import confusion_matrix, precision_score, recall_score, f1_score, roc_auc_score
+
+def abonentlar(n=600, seed=42):
+    rng = np.random.RandomState(seed)
+    tarif = rng.choice(["Start", "Optimal", "Premium"], n, p=[0.45, 0.35, 0.2])
+    viloyat = rng.choice(["Toshkent", "Andijon", "Samarqand", "Farg‘ona", "Buxoro"], n)
+    muddat = rng.randint(1, 61, n)
+    yosh = rng.randint(18, 70, n).astype(float)
+    gb = np.round(rng.gamma(2.0, 6.0, n), 1)
+    tolov = np.round(40 + 25 * (tarif == "Optimal") + 60 * (tarif == "Premium") + 1.5 * gb + rng.normal(0, 8, n), 1)
+    shikoyat = rng.poisson(0.8, n)
+    z = -0.5 - 0.05 * muddat + 0.9 * shikoyat + 0.8 * (tarif == "Start") + 0.015 * (tolov - 80) - 0.01 * (yosh - 40)
+    ketdi = (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)
+    df = pd.DataFrame({"yosh": yosh, "viloyat": viloyat, "tarif": tarif, "muddat_oy": muddat, "internet_gb": gb,
+                       "oylik_tolov": tolov, "shikoyatlar": shikoyat, "ketdi": ketdi})
+    for ustun, ulush in [("yosh", 0.06), ("internet_gb", 0.05), ("viloyat", 0.03)]:
+        df.loc[rng.rand(n) < ulush, ustun] = np.nan      # bo‘sh kataklar
+    return df
+
+df = abonentlar()
+X, y = df.drop(columns="ketdi"), df["ketdi"]
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)
+num = ["yosh", "muddat_oy", "internet_gb", "oylik_tolov", "shikoyatlar"]
+kat = ["viloyat", "tarif"]
+pre = ColumnTransformer([
+    ("num", Pipeline([("imp", SimpleImputer(strategy="median")), ("sc", StandardScaler())]), num),
+    ("kat", Pipeline([("imp", SimpleImputer(strategy="most_frequent")),
+                      ("ohe", OneHotEncoder(handle_unknown="ignore"))]), kat),
+])
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)
+pipe = Pipeline([("pre", pre), ("clf", LogisticRegression(max_iter=1000))])
+pg = {"pre__num__imp__strategy": ["mean", "median"],
+      "clf__C": [0.01, 0.1, 1, 10],
+      "clf__class_weight": [None, "balanced"]}
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"Nomzodlar: 16\n{'clf__C': 0.01, 'clf__class_weight': 'balanced', 'pre__num__imp__strategy': 'median'}\nCV f1: 0.588\nConfusion: [[72, 33], [13, 32]]\nprecision=0.492 recall=0.711 f1=0.582\nROC-AUC: 0.781\nDummy accuracy: 0.700"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split, GridSearchCV, StratifiedKFold
+from sklearn.pipeline import Pipeline
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
+from sklearn.linear_model import LogisticRegression
+from sklearn.dummy import DummyClassifier
+from sklearn.metrics import confusion_matrix, precision_score, recall_score, f1_score, roc_auc_score
+
+def abonentlar(n=600, seed=42):
+    rng = np.random.RandomState(seed)
+    tarif = rng.choice(["Start", "Optimal", "Premium"], n, p=[0.45, 0.35, 0.2])
+    viloyat = rng.choice(["Toshkent", "Andijon", "Samarqand", "Farg‘ona", "Buxoro"], n)
+    muddat = rng.randint(1, 61, n)
+    yosh = rng.randint(18, 70, n).astype(float)
+    gb = np.round(rng.gamma(2.0, 6.0, n), 1)
+    tolov = np.round(40 + 25 * (tarif == "Optimal") + 60 * (tarif == "Premium") + 1.5 * gb + rng.normal(0, 8, n), 1)
+    shikoyat = rng.poisson(0.8, n)
+    z = -0.5 - 0.05 * muddat + 0.9 * shikoyat + 0.8 * (tarif == "Start") + 0.015 * (tolov - 80) - 0.01 * (yosh - 40)
+    ketdi = (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)
+    df = pd.DataFrame({"yosh": yosh, "viloyat": viloyat, "tarif": tarif, "muddat_oy": muddat, "internet_gb": gb,
+                       "oylik_tolov": tolov, "shikoyatlar": shikoyat, "ketdi": ketdi})
+    for ustun, ulush in [("yosh", 0.06), ("internet_gb", 0.05), ("viloyat", 0.03)]:
+        df.loc[rng.rand(n) < ulush, ustun] = np.nan      # bo‘sh kataklar
+    return df
+
+df = abonentlar()
+X, y = df.drop(columns="ketdi"), df["ketdi"]
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)
+num = ["yosh", "muddat_oy", "internet_gb", "oylik_tolov", "shikoyatlar"]
+kat = ["viloyat", "tarif"]
+pre = ColumnTransformer([
+    ("num", Pipeline([("imp", SimpleImputer(strategy="median")), ("sc", StandardScaler())]), num),
+    ("kat", Pipeline([("imp", SimpleImputer(strategy="most_frequent")),
+                      ("ohe", OneHotEncoder(handle_unknown="ignore"))]), kat),
+])
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)
+pipe = Pipeline([("pre", pre), ("clf", LogisticRegression(max_iter=1000))])
+pg = {"pre__num__imp__strategy": ["mean", "median"],
+      "clf__C": [0.01, 0.1, 1, 10],
+      "clf__class_weight": [None, "balanced"]}
+grid = GridSearchCV(pipe, pg, cv=cv, scoring="f1").fit(X_tr, y_tr)
+print("Nomzodlar:", len(grid.cv_results_["params"]))
+print(grid.best_params_)
+print(f"CV f1: {grid.best_score_:.3f}")
+p = grid.predict(X_te)
+print("Confusion:", confusion_matrix(y_te, p).tolist())
+print(f"precision={precision_score(y_te, p):.3f} recall={recall_score(y_te, p):.3f} f1={f1_score(y_te, p):.3f}")
+print(f"ROC-AUC: {roc_auc_score(y_te, grid.predict_proba(X_te)[:, 1]):.3f}")
+dummy = DummyClassifier(strategy="most_frequent").fit(X_tr, y_tr)
+print(f"Dummy accuracy: {dummy.score(X_te, y_te):.3f}")
+  </script></div>
+
+  <div class="w-py" data-title="7. Saqlash va yangi abonent" data-desc="Abonentlar, split (0.25, stratify, 42), pre va Pipeline([(&quot;pre&quot;, pre), (&quot;clf&quot;, LogisticRegression(max_iter=1000))]) ni train’da o‘qiting. pickle.dumps → pickle.loads. Chiqaring: «Test aniqligi: 0.xxx», «Bir xil bashorat: True» (yuklangan va asl modelning X_te bashoratlari to‘liq mos), «Yangi abonent ketish ehtimoli: 0.xxx» — yosh=NaN, viloyat=&quot;Navoiy&quot;, tarif=&quot;Start&quot;, muddat_oy=3, internet_gb=25.0, oylik_tolov=95.0, shikoyatlar=3.">
+  <script type="text/plain" class="kod">
+import pickle
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import Pipeline
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
+from sklearn.linear_model import LogisticRegression
+
+def abonentlar(n=600, seed=42):
+    rng = np.random.RandomState(seed)
+    tarif = rng.choice(["Start", "Optimal", "Premium"], n, p=[0.45, 0.35, 0.2])
+    viloyat = rng.choice(["Toshkent", "Andijon", "Samarqand", "Farg‘ona", "Buxoro"], n)
+    muddat = rng.randint(1, 61, n)
+    yosh = rng.randint(18, 70, n).astype(float)
+    gb = np.round(rng.gamma(2.0, 6.0, n), 1)
+    tolov = np.round(40 + 25 * (tarif == "Optimal") + 60 * (tarif == "Premium") + 1.5 * gb + rng.normal(0, 8, n), 1)
+    shikoyat = rng.poisson(0.8, n)
+    z = -0.5 - 0.05 * muddat + 0.9 * shikoyat + 0.8 * (tarif == "Start") + 0.015 * (tolov - 80) - 0.01 * (yosh - 40)
+    ketdi = (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)
+    df = pd.DataFrame({"yosh": yosh, "viloyat": viloyat, "tarif": tarif, "muddat_oy": muddat, "internet_gb": gb,
+                       "oylik_tolov": tolov, "shikoyatlar": shikoyat, "ketdi": ketdi})
+    for ustun, ulush in [("yosh", 0.06), ("internet_gb", 0.05), ("viloyat", 0.03)]:
+        df.loc[rng.rand(n) < ulush, ustun] = np.nan      # bo‘sh kataklar
+    return df
+
+df = abonentlar()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"Test aniqligi: 0.760\nBir xil bashorat: True\nYangi abonent ketish ehtimoli: 0.938"}]</script>
+  <script type="text/plain" class="yechim">
+import pickle
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import Pipeline
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
+from sklearn.linear_model import LogisticRegression
+
+def abonentlar(n=600, seed=42):
+    rng = np.random.RandomState(seed)
+    tarif = rng.choice(["Start", "Optimal", "Premium"], n, p=[0.45, 0.35, 0.2])
+    viloyat = rng.choice(["Toshkent", "Andijon", "Samarqand", "Farg‘ona", "Buxoro"], n)
+    muddat = rng.randint(1, 61, n)
+    yosh = rng.randint(18, 70, n).astype(float)
+    gb = np.round(rng.gamma(2.0, 6.0, n), 1)
+    tolov = np.round(40 + 25 * (tarif == "Optimal") + 60 * (tarif == "Premium") + 1.5 * gb + rng.normal(0, 8, n), 1)
+    shikoyat = rng.poisson(0.8, n)
+    z = -0.5 - 0.05 * muddat + 0.9 * shikoyat + 0.8 * (tarif == "Start") + 0.015 * (tolov - 80) - 0.01 * (yosh - 40)
+    ketdi = (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)
+    df = pd.DataFrame({"yosh": yosh, "viloyat": viloyat, "tarif": tarif, "muddat_oy": muddat, "internet_gb": gb,
+                       "oylik_tolov": tolov, "shikoyatlar": shikoyat, "ketdi": ketdi})
+    for ustun, ulush in [("yosh", 0.06), ("internet_gb", 0.05), ("viloyat", 0.03)]:
+        df.loc[rng.rand(n) < ulush, ustun] = np.nan      # bo‘sh kataklar
+    return df
+
+df = abonentlar()
+X, y = df.drop(columns="ketdi"), df["ketdi"]
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)
+num = ["yosh", "muddat_oy", "internet_gb", "oylik_tolov", "shikoyatlar"]
+kat = ["viloyat", "tarif"]
+pre = ColumnTransformer([
+    ("num", Pipeline([("imp", SimpleImputer(strategy="median")), ("sc", StandardScaler())]), num),
+    ("kat", Pipeline([("imp", SimpleImputer(strategy="most_frequent")),
+                      ("ohe", OneHotEncoder(handle_unknown="ignore"))]), kat),
+])
+model = Pipeline([("pre", pre), ("clf", LogisticRegression(max_iter=1000))]).fit(X_tr, y_tr)
+print(f"Test aniqligi: {model.score(X_te, y_te):.3f}")
+m2 = pickle.loads(pickle.dumps(model))
+print("Bir xil bashorat:", bool((m2.predict(X_te) == model.predict(X_te)).all()))
+yangi = pd.DataFrame([{"yosh": np.nan, "viloyat": "Navoiy", "tarif": "Start", "muddat_oy": 3,
+                       "internet_gb": 25.0, "oylik_tolov": 95.0, "shikoyatlar": 3}])
+print(f"Yangi abonent ketish ehtimoli: {m2.predict_proba(yangi)[0, 1]:.3f}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>df.fillna(df.mean())</code>, <code>scaler.fit(X)</code> — split’dan oldin</td><td>test statistikasi o‘qitishga sizadi, baho optimistik</td><td>Imputer va Scaler — Pipeline ichida</td></tr>
+    <tr><td>Nishon X ichida qoldi (<code>X = df</code>) yoki undan keyin paydo bo‘ladigan ustun (masalan, «shartnoma bekor qilingan sana»)</td><td>CV ≈ 1.000 — soxta; real hayotda bunday ustun bo‘lmaydi</td><td><code>X = df.drop(columns="ketdi")</code>; har bir ustun uchun «bashorat paytida ma’lummi?» deb so‘rang</td></tr>
+    <tr><td><code>OneHotEncoder()</code> — <code>handle_unknown</code> siz</td><td>yangi kategoriyada servis to‘xtaydi (ValueError)</td><td><code>handle_unknown="ignore"</code></td></tr>
+    <tr><td>Test natijasiga qarab model/parametr/chegara tanlash</td><td>test «ishlatildi», hisobotdagi raqam ishonchsiz</td><td>tanlov — CV’da; test — bir marta</td></tr>
+    <tr><td>Faqat accuracy yozish (muvozanatsiz sinflar)</td><td>Dummy’dan yomon model «yaxshi» ko‘rinadi yoki aksincha</td><td>recall, precision, f1, ROC-AUC + Dummy bazaviy</td></tr>
+    <tr><td>Scaler va modelni alohida saqlash</td><td>yuklashda tartib yoki versiya chalkashadi</td><td>butun Pipeline’ni bitta faylga saqlang, versiyani yozing</td></tr>
+    <tr><td><code>random_state</code> ko‘rsatilmagan</td><td>natijalar har safar boshqacha — hisobotni takrorlab bo‘lmaydi</td><td>split, CV, model — hammasida <code>random_state</code></td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: «100% aniqlik» va to‘xtagan servis" data-desc="Kodda 3 ta xato: nishon X ichida + remainder=&quot;passthrough&quot; (nishon sizishi), OneHotEncoder handle_unknown siz (Navoiy’da ValueError), aniqlik train’da o‘lchangan. Tuzating: X = df.drop(columns=&quot;ketdi&quot;), remainder’ni olib tashlang (standart &quot;drop&quot;), handle_unknown=&quot;ignore&quot;, test’da baholang. Chiqish: «Test aniqligi: 0.xxx» va «Yangi abonent ketish ehtimoli: 0.xxx».">
+  <script type="text/plain" class="kod">
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import Pipeline
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
+from sklearn.linear_model import LogisticRegression
+
+def abonentlar(n=600, seed=42):
+    rng = np.random.RandomState(seed)
+    tarif = rng.choice(["Start", "Optimal", "Premium"], n, p=[0.45, 0.35, 0.2])
+    viloyat = rng.choice(["Toshkent", "Andijon", "Samarqand", "Farg‘ona", "Buxoro"], n)
+    muddat = rng.randint(1, 61, n)
+    yosh = rng.randint(18, 70, n).astype(float)
+    gb = np.round(rng.gamma(2.0, 6.0, n), 1)
+    tolov = np.round(40 + 25 * (tarif == "Optimal") + 60 * (tarif == "Premium") + 1.5 * gb + rng.normal(0, 8, n), 1)
+    shikoyat = rng.poisson(0.8, n)
+    z = -0.5 - 0.05 * muddat + 0.9 * shikoyat + 0.8 * (tarif == "Start") + 0.015 * (tolov - 80) - 0.01 * (yosh - 40)
+    ketdi = (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)
+    df = pd.DataFrame({"yosh": yosh, "viloyat": viloyat, "tarif": tarif, "muddat_oy": muddat, "internet_gb": gb,
+                       "oylik_tolov": tolov, "shikoyatlar": shikoyat, "ketdi": ketdi})
+    for ustun, ulush in [("yosh", 0.06), ("internet_gb", 0.05), ("viloyat", 0.03)]:
+        df.loc[rng.rand(n) < ulush, ustun] = np.nan      # bo‘sh kataklar
+    return df
+
+df = abonentlar()
+X = df
+y = df["ketdi"]
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)
+num = ["yosh", "muddat_oy", "internet_gb", "oylik_tolov", "shikoyatlar"]
+kat = ["viloyat", "tarif"]
+pre = ColumnTransformer([
+    ("num", Pipeline([("imp", SimpleImputer(strategy="median")), ("sc", StandardScaler())]), num),
+    ("kat", Pipeline([("imp", SimpleImputer(strategy="most_frequent")), ("ohe", OneHotEncoder())]), kat),
+], remainder="passthrough")
+model = Pipeline([("pre", pre), ("clf", LogisticRegression(max_iter=1000))]).fit(X_tr, y_tr)
+print(f"Test aniqligi: {model.score(X_tr, y_tr):.3f}")
+yangi = pd.DataFrame([{"yosh": np.nan, "viloyat": "Navoiy", "tarif": "Start", "muddat_oy": 3,
+                       "internet_gb": 25.0, "oylik_tolov": 95.0, "shikoyatlar": 3, "ketdi": 0}])
+print(f"Yangi abonent ketish ehtimoli: {model.predict_proba(yangi)[0, 1]:.3f}")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"Test aniqligi: 0.760\nYangi abonent ketish ehtimoli: 0.938"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import Pipeline
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
+from sklearn.linear_model import LogisticRegression
+
+def abonentlar(n=600, seed=42):
+    rng = np.random.RandomState(seed)
+    tarif = rng.choice(["Start", "Optimal", "Premium"], n, p=[0.45, 0.35, 0.2])
+    viloyat = rng.choice(["Toshkent", "Andijon", "Samarqand", "Farg‘ona", "Buxoro"], n)
+    muddat = rng.randint(1, 61, n)
+    yosh = rng.randint(18, 70, n).astype(float)
+    gb = np.round(rng.gamma(2.0, 6.0, n), 1)
+    tolov = np.round(40 + 25 * (tarif == "Optimal") + 60 * (tarif == "Premium") + 1.5 * gb + rng.normal(0, 8, n), 1)
+    shikoyat = rng.poisson(0.8, n)
+    z = -0.5 - 0.05 * muddat + 0.9 * shikoyat + 0.8 * (tarif == "Start") + 0.015 * (tolov - 80) - 0.01 * (yosh - 40)
+    ketdi = (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)
+    df = pd.DataFrame({"yosh": yosh, "viloyat": viloyat, "tarif": tarif, "muddat_oy": muddat, "internet_gb": gb,
+                       "oylik_tolov": tolov, "shikoyatlar": shikoyat, "ketdi": ketdi})
+    for ustun, ulush in [("yosh", 0.06), ("internet_gb", 0.05), ("viloyat", 0.03)]:
+        df.loc[rng.rand(n) < ulush, ustun] = np.nan      # bo‘sh kataklar
+    return df
+
+df = abonentlar()
+X = df.drop(columns="ketdi")
+y = df["ketdi"]
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)
+num = ["yosh", "muddat_oy", "internet_gb", "oylik_tolov", "shikoyatlar"]
+kat = ["viloyat", "tarif"]
+pre = ColumnTransformer([
+    ("num", Pipeline([("imp", SimpleImputer(strategy="median")), ("sc", StandardScaler())]), num),
+    ("kat", Pipeline([("imp", SimpleImputer(strategy="most_frequent")),
+                      ("ohe", OneHotEncoder(handle_unknown="ignore"))]), kat),
+])
+model = Pipeline([("pre", pre), ("clf", LogisticRegression(max_iter=1000))]).fit(X_tr, y_tr)
+print(f"Test aniqligi: {model.score(X_te, y_te):.3f}")
+yangi = pd.DataFrame([{"yosh": np.nan, "viloyat": "Navoiy", "tarif": "Start", "muddat_oy": 3,
+                       "internet_gb": 25.0, "oylik_tolov": 95.0, "shikoyatlar": 3}])
+print(f"Yangi abonent ketish ehtimoli: {model.predict_proba(yangi)[0, 1]:.3f}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: boshidan oxirigacha — model kartasi bilan</h3>
+    <p>Bitta skriptda butun loyihani bajaring va natijani <b>model kartasi</b> ko‘rinishida chiqaring. Bu — yakuniy loyihangiz skeleti: o‘z datasetingizda faqat ustun nomlari va modelni almashtirasiz. <span class="xp">+80 XP</span></p>
+    <p><b>Shart:</b> abonentlar; split (0.25, stratify, 42); pre (Namuna 2 dagi); <code>StratifiedKFold(5, shuffle=True, random_state=0)</code>; 6-topshiriqdagi GridSearchCV (<code>scoring="f1"</code>). Chiqish (8 qator):</p>
+<pre class="code">=== MODEL KARTASI ===
+Vazifa: abonent ketishini bashorat qilish (binary, 1 = ketdi)
+Ma’lumot: 600 qator, 5 son + 2 kategoriya belgi, ketish ulushi 0.303
+Model: LogisticRegression (C=…, class_weight=…)
+CV f1: 0.xxx
+Test: accuracy=0.xxx precision=0.xxx recall=0.xxx f1=0.xxx roc_auc=0.xxx
+Eng ta’sirli belgilar: nom1 (+0.xx), nom2 (−0.xx), nom3 (…)
+Bazaviy (Dummy) test accuracy: 0.xxx</pre>
+    <p>«Eng ta’sirli» — g‘olib modelning <code>coef_[0]</code> mutlaq qiymati bo‘yicha top-3, nomlar — <code>get_feature_names_out()</code>, format <code>{koef:+.2f}</code>.</p>
+    <div class="w-py" data-title="Model kartasi generatori" data-tez data-rows="18">
+    <script type="text/plain" class="kod">
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split, GridSearchCV, StratifiedKFold
+from sklearn.pipeline import Pipeline
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
+from sklearn.linear_model import LogisticRegression
+from sklearn.dummy import DummyClassifier
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, roc_auc_score
+
+def abonentlar(n=600, seed=42):
+    rng = np.random.RandomState(seed)
+    tarif = rng.choice(["Start", "Optimal", "Premium"], n, p=[0.45, 0.35, 0.2])
+    viloyat = rng.choice(["Toshkent", "Andijon", "Samarqand", "Farg‘ona", "Buxoro"], n)
+    muddat = rng.randint(1, 61, n)
+    yosh = rng.randint(18, 70, n).astype(float)
+    gb = np.round(rng.gamma(2.0, 6.0, n), 1)
+    tolov = np.round(40 + 25 * (tarif == "Optimal") + 60 * (tarif == "Premium") + 1.5 * gb + rng.normal(0, 8, n), 1)
+    shikoyat = rng.poisson(0.8, n)
+    z = -0.5 - 0.05 * muddat + 0.9 * shikoyat + 0.8 * (tarif == "Start") + 0.015 * (tolov - 80) - 0.01 * (yosh - 40)
+    ketdi = (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)
+    df = pd.DataFrame({"yosh": yosh, "viloyat": viloyat, "tarif": tarif, "muddat_oy": muddat, "internet_gb": gb,
+                       "oylik_tolov": tolov, "shikoyatlar": shikoyat, "ketdi": ketdi})
+    for ustun, ulush in [("yosh", 0.06), ("internet_gb", 0.05), ("viloyat", 0.03)]:
+        df.loc[rng.rand(n) < ulush, ustun] = np.nan      # bo‘sh kataklar
+    return df
+
+df = abonentlar()
+# 1) X, y, split  2) pre  3) pipe + GridSearchCV  4) test metrikalari  5) model kartasi
+    </script>
+    <script type="application/json" class="testlar">[{"in":"","out":"=== MODEL KARTASI ===\nVazifa: abonent ketishini bashorat qilish (binary, 1 = ketdi)\nMa’lumot: 600 qator, 5 son + 2 kategoriya belgi, ketish ulushi 0.303\nModel: LogisticRegression (C=0.01, class_weight=balanced)\nCV f1: 0.588\nTest: accuracy=0.693 precision=0.492 recall=0.711 f1=0.582 roc_auc=0.781\nEng ta’sirli belgilar: num__muddat_oy (-0.40), num__shikoyatlar (+0.34), kat__tarif_Optimal (-0.09)\nBazaviy (Dummy) test accuracy: 0.700"}]</script>
+    <script type="text/plain" class="yechim">
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split, GridSearchCV, StratifiedKFold
+from sklearn.pipeline import Pipeline
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
+from sklearn.linear_model import LogisticRegression
+from sklearn.dummy import DummyClassifier
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, roc_auc_score
+
+def abonentlar(n=600, seed=42):
+    rng = np.random.RandomState(seed)
+    tarif = rng.choice(["Start", "Optimal", "Premium"], n, p=[0.45, 0.35, 0.2])
+    viloyat = rng.choice(["Toshkent", "Andijon", "Samarqand", "Farg‘ona", "Buxoro"], n)
+    muddat = rng.randint(1, 61, n)
+    yosh = rng.randint(18, 70, n).astype(float)
+    gb = np.round(rng.gamma(2.0, 6.0, n), 1)
+    tolov = np.round(40 + 25 * (tarif == "Optimal") + 60 * (tarif == "Premium") + 1.5 * gb + rng.normal(0, 8, n), 1)
+    shikoyat = rng.poisson(0.8, n)
+    z = -0.5 - 0.05 * muddat + 0.9 * shikoyat + 0.8 * (tarif == "Start") + 0.015 * (tolov - 80) - 0.01 * (yosh - 40)
+    ketdi = (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)
+    df = pd.DataFrame({"yosh": yosh, "viloyat": viloyat, "tarif": tarif, "muddat_oy": muddat, "internet_gb": gb,
+                       "oylik_tolov": tolov, "shikoyatlar": shikoyat, "ketdi": ketdi})
+    for ustun, ulush in [("yosh", 0.06), ("internet_gb", 0.05), ("viloyat", 0.03)]:
+        df.loc[rng.rand(n) < ulush, ustun] = np.nan      # bo‘sh kataklar
+    return df
+
+df = abonentlar()
+X = df.drop(columns="ketdi")
+y = df["ketdi"]
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)
+num = ["yosh", "muddat_oy", "internet_gb", "oylik_tolov", "shikoyatlar"]
+kat = ["viloyat", "tarif"]
+pre = ColumnTransformer([
+    ("num", Pipeline([("imp", SimpleImputer(strategy="median")), ("sc", StandardScaler())]), num),
+    ("kat", Pipeline([("imp", SimpleImputer(strategy="most_frequent")),
+                      ("ohe", OneHotEncoder(handle_unknown="ignore"))]), kat),
+])
+pipe = Pipeline([("pre", pre), ("clf", LogisticRegression(max_iter=1000))])
+pg = {"pre__num__imp__strategy": ["mean", "median"],
+      "clf__C": [0.01, 0.1, 1, 10],
+      "clf__class_weight": [None, "balanced"]}
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)
+grid = GridSearchCV(pipe, pg, cv=cv, scoring="f1").fit(X_tr, y_tr)
+best = grid.best_estimator_
+p = best.predict(X_te)
+pr = best.predict_proba(X_te)[:, 1]
+clf = best.named_steps["clf"]
+nomlar = best.named_steps["pre"].get_feature_names_out()
+top = np.argsort(np.abs(clf.coef_[0]))[::-1][:3]
+dummy = DummyClassifier(strategy="most_frequent").fit(X_tr, y_tr)
+
+print("=== MODEL KARTASI ===")
+print("Vazifa: abonent ketishini bashorat qilish (binary, 1 = ketdi)")
+print(f"Ma’lumot: {len(df)} qator, {len(num)} son + {len(kat)} kategoriya belgi, ketish ulushi {y.mean():.3f}")
+print(f"Model: LogisticRegression (C={clf.C}, class_weight={clf.class_weight})")
+print(f"CV f1: {grid.best_score_:.3f}")
+print(f"Test: accuracy={accuracy_score(y_te, p):.3f} precision={precision_score(y_te, p):.3f} recall={recall_score(y_te, p):.3f} f1={f1_score(y_te, p):.3f} roc_auc={roc_auc_score(y_te, pr):.3f}")
+print("Eng ta’sirli belgilar:", ", ".join(f"{nomlar[i]} ({clf.coef_[0][i]:+.2f})" for i in top))
+print(f"Bazaviy (Dummy) test accuracy: {dummy.score(X_te, y_te):.3f}")
+    </script></div>
+    <p><b>O‘ylab ko‘ring:</b> kartaga yana nima qo‘shish kerak? Masalan: «Cheklov: ma’lumot sintetik; yangi tariflar uchun qayta o‘qitish kerak; yosh belgisi kamsitish manbai bo‘lmasligi uchun kuzatiladi; chegara 0.5 — marketing byudjetiga qarab o‘zgartiriladi».</p>
+  </div>
+</section>
+
+<section class="sec" data-toc="Loyiha himoyasi" data-sub="Yakuniy loyiha">
+  <h2>Yakuniy loyiha himoyasi</h2>
+  <p>Kurs yakuniy loyiha bilan yakunlanadi: real ochiq datasetda bugungi skeletni takrorlaysiz, hisobot va taqdimot tayyorlaysiz hamda komissiya oldida himoya qilasiz. Quyida — himoya mezonlari (100 ball) va tayyorgarlik ro‘yxati.</p>
+  <div class="table-wrap"><div class="cap">21.3-jadval. Yakuniy loyiha himoyasi mezonlari (rubrika)</div>
+  <table><thead><tr><th>Mezon</th><th>A’lo (to‘liq ball)</th><th>Qoniqarsiz</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>1. Masala qo‘yilishi</td><td>aniq savol, foydalanuvchi, metrika va muvaffaqiyat mezoni asoslangan</td><td>«ma’lumotni tahlil qildim» — maqsadsiz</td><td>10</td></tr>
+    <tr><td>2. Ma’lumot va EDA</td><td>manba, litsenziya, hajm, bo‘sh qiymatlar, sinf balansi, 3+ grafik, sifat muammolari</td><td>faqat <code>head()</code></td><td>15</td></tr>
+    <tr><td>3. Preprocessing pipeline</td><td>Pipeline + ColumnTransformer, sizish yo‘q, yangi kategoriyaga chidamli</td><td>qo‘lda, split’dan oldin to‘ldirish/masshtablash</td><td>15</td></tr>
+    <tr><td>4. Model tanlash va tuning</td><td>bazaviy + kamida 3 model, bir xil CV, GridSearch/RandomizedSearch, natija ± std</td><td>bitta model, test bo‘yicha tanlov</td><td>20</td></tr>
+    <tr><td>5. Baholash</td><td>testda bir marta; confusion matrix, mos metrikalar, xatolar tahlili (qaysi obyektlarda adashadi)</td><td>faqat accuracy</td><td>15</td></tr>
+    <tr><td>6. Interpretatsiya va model kartasi</td><td>muhim belgilar, cheklovlar, adolat/etika xavflari, versiyalar</td><td>karta yo‘q</td><td>10</td></tr>
+    <tr><td>7. Kod sifati va takrorlanuvchanlik</td><td><code>random_state</code>, <code>requirements.txt</code>, README, bir buyruq bilan ishga tushadi</td><td>faqat ishlamaydigan notebook</td><td>5</td></tr>
+    <tr><td>8. Taqdimot va savollar</td><td>7–10 daqiqa, aniq xulosa, savollarga asosli javob</td><td>slaydni o‘qib berish</td><td>10</td></tr>
+  </tbody></table></div>
+  <div class="grid c2">
+    <div class="card"><h4>:ik-royxat: Taqdimot tuzilmasi (7 slayd)</h4>
+      <div class="num-list">
+        <div><b>Muammo</b>Kim, qanday qaror, nega muhim.</div>
+        <div><b>Ma’lumot</b>Manba, hajm, EDA’dan 2 ta topilma.</div>
+        <div><b>Pipeline</b>Sxema: split → preprocessing → model.</div>
+        <div><b>Modellar</b>CV jadvali: bazaviy va g‘olib.</div>
+        <div><b>Natija</b>Test metrikalari, confusion matrix.</div>
+        <div><b>Talqin</b>Muhim belgilar, xato misollari, cheklovlar.</div>
+        <div><b>Xulosa</b>Tavsiya va keyingi qadamlar.</div>
+      </div>
+    </div>
+    <div class="card"><h4>:ik-savol: Komissiya ko‘p beradigan savollar</h4>
+      <ul>
+        <li>Nega aynan shu metrika? FN va FP narxi qanday?</li>
+        <li>Bazaviy modeldan qancha yaxshi? Farq std dan kattami?</li>
+        <li>Sizish yo‘qligini qanday kafolatladingiz?</li>
+        <li>Model qaysi obyektlarda ko‘p adashadi va nega?</li>
+        <li>Ma’lumot o‘zgarsa (yangi kategoriya, mavsum) nima bo‘ladi?</li>
+        <li>Model kimgadir nisbatan adolatsiz bo‘lishi mumkinmi?</li>
+      </ul>
+    </div>
+  </div>
+  <h3>Himoyaga tayyorgarlik ro‘yxati</h3>
+  <ul class="checklist">
+    <li data-pts="1">Dataset ochiq manbadan, havolasi va litsenziyasi ko‘rsatilgan (Kaggle, UCI, data.gov.uz, sklearn)</li>
+    <li data-pts="1">Notebook yuqoridan pastga xatosiz ishlaydi («Restart &amp; Run All»)</li>
+    <li data-pts="1">Pipeline sizish auditidan o‘tgan (bugungi quruvchi qoidalari)</li>
+    <li data-pts="1">Bazaviy model va kamida 3 ta model CV jadvalida</li>
+    <li data-pts="1">Test natijasi bir marta, confusion matrix va xato misollari bilan</li>
+    <li data-pts="1">Model fayli (<code>.joblib</code>) va uni yuklab bashorat qiladigan kichik skript</li>
+    <li data-pts="1">Model kartasi (1 sahifa) va 7 slaydli taqdimot</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4>
+    <p><b>Split</b> — birinchi o‘rganish qadamidan oldin. <b>Pipeline</b> — Imputer, Scaler, Encoder, model bitta obyektda; faqat train’da fit. <b>ColumnTransformer</b> — son va kategoriyaga alohida yo‘l, <code>handle_unknown="ignore"</code>. <b>Tanlov va tuning</b> — CV’da, butun pipeline bo‘yicha. <b>Test</b> — bir marta. <b>Bazaviy model</b> va mos metrika. <b>Saqlash</b> — butun pipeline + versiya + model kartasi.</p></div>
+  <div class="hayot"><b>Hayotda:</b> bank skoringi, operatorlarda churn, onlayn do‘konlarda talabni bashorat qilish — hammasida model bir marta qurilmaydi: yangi ma’lumot kelgani sari pipeline qayta o‘qitiladi, natijalar monitoring qilinadi, eski model bilan solishtiriladi (MLOps). Pipeline bitta obyekt bo‘lgani uchun bu jarayonni avtomatlashtirish oson: <code>fit</code> → baholash → <code>joblib.dump</code> → server yangi faylni yuklaydi.</div>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Qaysi holat ma’lumot sizishi hisoblanadi?","o":["Split’dan oldin butun datasetni StandardScaler bilan masshtablash","Pipeline ichida StandardScaler ishlatish","Test to‘plamini oxirida bir marta baholash","random_state ni belgilash"],"a":0,"e":"Scaler o‘rtacha va std ni test qatorlaridan ham oladi."},
+   {"q":"ColumnTransformer’da <code>remainder</code> ning standart qiymati nima va bu nimani anglatadi?","o":["\"drop\" — ro‘yxatda yo‘q ustunlar tashlanadi","\"passthrough\" — hammasi o‘tadi","\"error\" — xato beradi","\"mean\" — o‘rtacha bilan to‘ldiradi"],"a":0,"e":"Shuning uchun ko‘rsatilmagan ustunlar (jumladan, tasodifan qolgan nishon) modelga tushmaydi — lekin passthrough’da tushadi."},
+   {"q":"Yangi abonent viloyati «Navoiy» o‘qitishda yo‘q edi. Servis to‘xtamasligi uchun nima kerak?","o":["OneHotEncoder(handle_unknown=\"ignore\")","Modelni har kuni qayta o‘qitish","Navoiy’ni Toshkent deb yozish","LabelEncoder ishlatish"],"a":0,"e":"Noma’lum kategoriya uchun barcha one-hot ustunlar 0 bo‘ladi."},
+   {"q":"Test: model accuracy 0.693, Dummy 0.700. To‘g‘ri xulosa?","o":["Muvozanatsiz sinflarda accuracy yetarli emas — recall/precision/AUC bilan baholash kerak","Model foydasiz, Dummy’ni ishlatish kerak","Test xato hisoblangan","Accuracy har doim eng muhim metrika"],"a":0,"e":"Dummy birorta ketayotgan abonentni topmaydi (recall 0), model esa 71% ini topadi."},
+   {"q":"Modelni ishlab chiqarishga topshirishda nimani saqlash kerak?","o":["Butun Pipeline (preprocessing + model), versiyalar va model kartasi","Faqat model koeffitsiyentlarini","Faqat test to‘plamini","Faqat notebook’ni"],"a":0,"e":"Yangi ma’lumotga aynan o‘sha preprocessing qo‘llanishi kerak — u pipeline ichida."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>ML loyihasining asosiy bosqichlarini tartib bilan ayting.</summary><p>Masala va metrika → ma’lumot yig‘ish va EDA → train/test split → preprocessing pipeline → bazaviy va nomzod modellar (CV) → tuning → testda yakuniy baho → interpretatsiya va model kartasi → saqlash va joriy etish → monitoring.</p></details>
+    <details class="qa"><summary><code>Pipeline</code> ning uchta asosiy afzalligi nimada?</summary><p>(1) sizishning oldini oladi — preprocessing CV ichida faqat train fold’da fit; (2) GridSearchCV bilan preprocessing parametrlarini ham sozlash mumkin; (3) bitta obyekt sifatida saqlanadi va yangi ma’lumotga aynan o‘sha qadamlar qo‘llanadi.</p></details>
+    <details class="qa"><summary>ColumnTransformer nima uchun kerak? Misol keltiring.</summary><p>Turli ustunlarga turli ishlov berish uchun: son ustunlarga median bilan to‘ldirish va masshtablash, kategoriyalarga eng ko‘p uchraydigan bilan to‘ldirish va one-hot kodlash.</p></details>
+    <details class="qa"><summary>Ma’lumot sizishining qanday turlarini bilasiz?</summary><p>Preprocessing sizishi (split’dan oldin fit), nishon sizishi (nishon yoki undan keyin paydo bo‘ladigan ustun belgilar orasida), test sizishi (test bo‘yicha model/parametr tanlash), vaqt sizishi (kelajak ma’lumotlari bilan o‘tmishni bashorat qilish).</p></details>
+    <details class="qa"><summary>Bazaviy model nima va nega u majburiy?</summary><p>Eng sodda strategiya (ko‘pchilik sinf, o‘rtacha qiymat). Haqiqiy model foydasini o‘lchash uchun «pol»: undan sezilarli yaxshi bo‘lmagan model foydasiz.</p></details>
+    <details class="qa"><summary>Nega bitta GridSearchCV’da imputer strategiyasini ham sozlash mumkin?</summary><p>Preprocessing ham pipeline qadami; uning parametrlari <code>pre__num__imp__strategy</code> kabi kalit bilan panjaraga qo‘shiladi va har bir fold’da qayta fit qilinadi.</p></details>
+    <details class="qa"><summary>Metrika tanlovi tuning natijasiga qanday ta’sir qildi?</summary><p><code>scoring="roc_auc"</code> da <code>class_weight=None</code> (recall 0.400), <code>scoring="f1"</code> da <code>balanced</code> (recall 0.711) tanlandi. Metrika — biznes maqsadining matematik ifodasi.</p></details>
+    <details class="qa"><summary>Modelni saqlash va yuklashda nimaga e’tibor berish kerak?</summary><p>Butun pipeline saqlanadi (<code>joblib.dump</code>), scikit-learn va Python versiyalari qayd etiladi, yuklangan model bilan asl model bir xil bashorat berishi tekshiriladi; pickle fayllarini faqat ishonchli manbadan yuklang.</p></details>
+    <details class="qa"><summary>Model kartasida qanday bo‘limlar bo‘ladi?</summary><p>Vazifa, ma’lumot, model va giperparametrlar, metrikalar (CV, test, bazaviy), interpretatsiya, cheklovlar va xavflar (adolat, yangi sharoitlar), texnik ma’lumot (versiya, sana, mas’ul).</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Mustaqil loyiha: real dataset asosida mashinali o‘qitish tizimini ishlab chiqish»</b> (4 soat).</p>
+  <p>Variantingizdagi masala uchun ochiq manbadan <b>real dataset</b> toping (Kaggle, UCI Machine Learning Repository, data.gov.uz, OpenML yoki scikit-learn’ning o‘rnatilgan datasetlari) va Boss level skeletini to‘liq takrorlang: EDA, Pipeline + ColumnTransformer, bazaviy + 3 model CV, GridSearchCV, test, saqlangan model, model kartasi, 7 slaydli taqdimot. Himoya — 21.3-jadval mezonlari bo‘yicha.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Telekom abonentlari ketishi (churn): klassifikatsiya; metrika — recall va f1; chegara tanlash tahlili.",
+   "Bank kredit arizalari (default xavfi): klassifikatsiya; muvozanatsizlik, class_weight; adolat bo‘limi majburiy.",
+   "Ko‘chmas mulk narxi (masalan, kvartira narxlari): regressiya; MAE, R²; log(narx) transformatsiyasi.",
+   "Talabalar o‘zlashtirishi (yakuniy baho yoki o‘qishni tashlash xavfi): klassifikatsiya yoki regressiya; kategoriyali belgilar ko‘p.",
+   "Yurak kasalligi xavfi (klinik ochiq dataset): klassifikatsiya; recall ustuvor; tibbiy etika cheklovlari kartada.",
+   "Vino sifati (UCI Wine Quality): regressiya yoki «yaxshi/yomon» klassifikatsiya; ikki yondashuvni solishtiring.",
+   "Onlayn do‘kon buyurtmalari qaytarilishi: klassifikatsiya; vaqt bo‘yicha split (o‘tmish → kelajak).",
+   "Avtomobil narxi (ikkinchi qo‘l bozor): regressiya; ko‘p kategoriyali belgilar, handle_unknown majburiy.",
+   "Elektr energiyasi iste’moli (soatlik): regressiya; vaqt belgilari (soat, hafta kuni), vaqt bo‘yicha CV (TimeSeriesSplit).",
+   "Spam SMS/xatlar: matn klassifikatsiyasi; TfidfVectorizer pipeline ichida; precision ustuvor.",
+   "Diabet rivoji (sklearn load_diabetes) yoki Pima diabet dataseti: regressiya/klassifikatsiya; bazaviy chiziqli model bilan solishtirish.",
+   "Taksi/yetkazib berish vaqti: regressiya; masofa va vaqt belgilari yaratish (feature engineering), outlierlar."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (mustaqil loyiha)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Real dataset (manba, litsenziya), masala va metrika asoslangan, EDA</td><td>1</td></tr>
+    <tr><td>Sizishsiz Pipeline + ColumnTransformer, bazaviy model</td><td>1</td></tr>
+    <tr><td>Kamida 3 model CV jadvali (± std) va GridSearchCV/RandomizedSearchCV</td><td>1</td></tr>
+    <tr><td>Testda yakuniy baho, xatolar tahlili, saqlangan model va yuklab bashorat qilish</td><td>1</td></tr>
+    <tr><td>Model kartasi, taqdimot va himoyadagi javoblar</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Split birinchi</b>Test — seyf: birinchi o‘rganish qadamidan oldin ajratiladi va oxirida bir marta ochiladi.</div>
+    <div><b>Pipeline</b>Imputer, Scaler, Encoder va model — bitta obyekt; fit faqat train’da, CV ichida har fold’da qayta.</div>
+    <div><b>ColumnTransformer</b>Son va kategoriyaga alohida yo‘l; <code>handle_unknown="ignore"</code> — yangi kategoriyaga chidamlilik.</div>
+    <div><b>Sizish turlari</b>Preprocessing, nishon, test va vaqt sizishi — natija soxta yuqori bo‘lsa, birinchi shulardan shubhalaning.</div>
+    <div><b>Tanlov va tuning</b>Bazaviy + bir nechta model, bir xil CV; GridSearchCV butun pipeline bo‘yicha.</div>
+    <div><b>Metrika = qaror</b>Muvozanatsiz sinflarda accuracy aldaydi; recall/precision/f1/AUC va biznes narxi.</div>
+    <div><b>Joriy etish</b>Butun pipeline saqlanadi, versiyalar qayd etiladi, model kartasi yoziladi.</div>
+    <div><b>Loyiha</b>Kod emas, javob berilgan savol baholanadi: masala → dalil → tavsiya.</div>
+  </div>
+  <div class="callout tip"><b>:ik-tabrik: Kurs yakuni.</b> Tabriklaymiz — siz «Mashinali o‘qitishga kirish» kursini tugatdingiz! 15 ma’ruza va 21 laboratoriyada sun’iy intellekt tarixidan boshlab ma’lumotni tozalash, belgilar muhandisligi, regressiya va klassifikatsiya, k-NN, SVM, daraxtlar va ansambllar, modelni baholash, overfitting va regularizatsiya, klasterlash, PCA, giperparametrlarni optimallashtirish va nihoyat to‘liq ML pipeline’gacha bo‘lgan yo‘lni bosib o‘tdingiz. Endi qo‘lingizda ishlaydigan «konveyer» bor: istalgan jadvalli masalani olib, uni halol baholangan modelga aylantira olasiz. Keyingi qadamlar uchun yo‘nalishlar: <b>chuqur o‘qitish</b> (neyron tarmoqlar, PyTorch yoki Keras — rasm, matn, ovoz), <b>MLOps</b> (modelni server sifatida joriy etish, monitoring, avtomatik qayta o‘qitish), va eng muhimi — <b>amaliyot</b>: Kaggle musobaqalari, data.gov.uz dagi ochiq ma’lumotlar asosida o‘z loyihalaringiz. Ma’lumot hamma joyda — endi undan qaror chiqarishni bilasiz. Omad!</div>
+</section>

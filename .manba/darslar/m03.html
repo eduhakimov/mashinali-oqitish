@@ -1,0 +1,531 @@
+<!--meta
+{
+  "lead": "Real ma’lumot hech qachon toza kelmaydi: bir joyda «Toshkent», boshqasida «toshkent », uchinchisida «Tashkent»; kimdir maydonni yozmagan, kimdir 54 o‘rniga 540 kiritgan. Eng zo‘r algoritm ham iflos ma’lumotdan yaxshi model qurolmaydi. Bu darsda ma’lumotni tozalash (data cleaning), yo‘qolgan qiymatlar (missing values), chetga chiqqan qiymatlar (outliers) va normalizatsiya bilan ishlashni o‘rganasiz.",
+  "goals": [
+    "«garbage in, garbage out» tamoyilini tushuntirib, ma’lumotdagi asosiy sifat muammolarini aniqlay olasiz",
+    "takroriy qatorlar, noto‘g‘ri turlar va bir xil bo‘lmagan kategoriyalarni pandas bilan tozalay olasiz",
+    "yo‘qolgan qiymatlarni topib, o‘chirish yoki to‘ldirish (mean, median, mode) strategiyasini asoslab tanlay olasiz",
+    "outlierlarni IQR va z-score qoidalari bilan aniqlab, ularni qayta ishlash usulini tanlay olasiz",
+    "Min-Max normalizatsiya va standartlashtirish formulalarini qo‘llay olasiz va ularning farqini tushuntira olasiz",
+    "nima uchun barcha ishlov faqat train qismida «o‘rganilishi» kerakligini asoslay olasiz"
+  ],
+  "z": "Toza ma’lumot — yarim g‘alaba",
+  "pyto": "Bugungi asosiy savol: «Bu qiymat haqiqatmi yoki xatomi?». Har bir g‘alati qiymatni avtomatik o‘chirib tashlamang — avval uning sababini tushunishga harakat qiling."
+}
+-->
+<div class="hook"><b class="q">Nega model 18 yoshli talabaga «2005 yoshli» deb qaradi?</b><p>Dekanat talabalar haqidagi Google Forms so‘rovnomasidan model qurmoqchi bo‘ldi. Natijalar g‘alati chiqdi. Ma’lumotni ochib qarashdi: bitta talaba yoshini «2005» (tug‘ilgan yilini) deb yozgan, boshqasi stipendiyani «1 200 000» (bo‘sh joy bilan, matn sifatida) kiritgan, uchinchisi guruhini umuman yozmagan, to‘rtinchi talabaning javobi ikki marta yuborilgan. Model bularning hammasini «haqiqat» deb o‘rgandi. Mashinali o‘qitishdagi eng mashhur qoida aynan shu haqda: <b>garbage in — garbage out</b> (axlat kirsa — axlat chiqadi).</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Data cleaning (ma’lumotni tozalash)","d":"Xato, takroriy, noto‘g‘ri formatdagi va ma’nosiz qiymatlarni topib tuzatish yoki olib tashlash jarayoni."},
+   {"t":"Preprocessing (dastlabki ishlov)","d":"Ma’lumotni modelga tayyorlash: tozalash, to‘ldirish, kodlash (encoding), masshtablash."},
+   {"t":"Missing value (yo‘qolgan qiymat)","d":"Katakda qiymat yo‘qligi. pandas’da NaN (Not a Number) yoki None bilan ifodalanadi."},
+   {"t":"Imputation (to‘ldirish)","d":"Yo‘qolgan qiymat o‘rniga taxminiy qiymat qo‘yish: o‘rtacha, mediana, moda yoki boshqa model bashorati."},
+   {"t":"Outlier (chetga chiqqan qiymat)","d":"Boshqa qiymatlardan keskin farq qiladigan kuzatuv. Xato ham, haqiqiy noyob hodisa ham bo‘lishi mumkin."},
+   {"t":"IQR (kvartillararo oraliq)","d":"Q3 − Q1: ma’lumotning o‘rtadagi 50% i egallagan oraliq. Outlier qoidasi: [Q1 − 1.5·IQR; Q3 + 1.5·IQR] dan tashqarisi."},
+   {"t":"Z-score (standart ball)","d":"z = (x − μ) / σ: qiymat o‘rtachadan necha standart chetlanish uzoqda. Odatda |z| > 3 — outlier."},
+   {"t":"Normalizatsiya (Min-Max)","d":"x' = (x − min) / (max − min): qiymatlarni [0; 1] oralig‘iga keltirish."},
+   {"t":"Standartlashtirish (standardization)","d":"x' = (x − μ) / σ: o‘rtachasi 0, standart chetlanishi 1 bo‘lgan shkalaga o‘tkazish."},
+   {"t":"Duplikat (takroriy qator)","d":"To‘liq yoki asosiy ustunlari bo‘yicha bir xil bo‘lgan qatorlar. Ular modelga bir obyektning «ovozini» ikki barobar qilib beradi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Tozalash, missing, outlier" data-sub="3.1-mavzu">
+  <h2>Data cleaning, missing values, outliers va normalization</h2>
+  <p class="lead-p">Dastlabki ishlov to‘rt bosqichdan iborat: (1) <b>tozalash</b> — xatolarni tuzatish, (2) <b>yo‘qolgan qiymatlar</b> bilan ishlash, (3) <b>outlierlarni</b> aniqlash va qayta ishlash, (4) belgilarni yagona shkalaga keltirish — <b>normalizatsiya</b>. Tartib muhim: masalan, outlier qolib ketsa, Min-Max normalizatsiya buziladi.</p>
+  <div class="w-order" data-title="Dastlabki ishlov bosqichlarini tartiblang" data-desc="Odatiy ish tartibini tiklang (sudrang yoki ↑ ↓ bosing)."><script type="application/json">
+  ["Ma’lumotni yuklash va ko‘zdan kechirish (shape, head, info)","Takroriy qatorlarni olib tashlash va turlarni tuzatish","Datasetni train va test qismlariga bo‘lish","Yo‘qolgan qiymatlarni train statistikasi bilan to‘ldirish","Outlierlarni aniqlash va qayta ishlash","Belgilarni masshtablash (normalizatsiya) va modelni o‘qitish"]
+  </script></div>
+
+  <h3>1. Data cleaning: ma’lumotdagi «kasalliklar»</h3>
+  <div class="table-wrap"><div class="cap">3.1-jadval. Ma’lumot sifatining asosiy muammolari</div>
+  <table><thead><tr><th>Muammo</th><th>Misol</th><th>pandas’da yechim</th></tr></thead><tbody>
+    <tr><td>Takroriy qatorlar</td><td>bitta forma ikki marta yuborilgan</td><td><code>df.duplicated().sum()</code>, <code>df.drop_duplicates()</code></td></tr>
+    <tr><td>Bir xil bo‘lmagan kategoriyalar</td><td>«Toshkent», «toshkent », «TOSHKENT»</td><td><code>df["shahar"].str.strip().str.lower()</code></td></tr>
+    <tr><td>Noto‘g‘ri tur</td><td>«1 200 000» matn sifatida</td><td><code>.str.replace(" ", "")</code> + <code>pd.to_numeric(..., errors="coerce")</code></td></tr>
+    <tr><td>Imkonsiz qiymat</td><td>yosh = 2005, qavat = −1, foiz = 140</td><td>soha qoidasi bilan tekshirish: <code>df[(df.yosh &lt; 15) | (df.yosh &gt; 80)]</code></td></tr>
+    <tr><td>Har xil birliklar</td><td>maydon m² da va «sotix» da aralash</td><td>bitta birlikka o‘tkazish (1 sotix = 100 m²)</td></tr>
+    <tr><td>Yashirin «bo‘sh» qiymatlar</td><td>«?», «-», «yo‘q», −999</td><td><code>pd.read_csv(..., na_values=["?", "-"])</code> yoki <code>replace</code></td></tr>
+  </tbody></table></div>
+  <p>Quyidagi «iflos» datasetni tozalab ko‘ring. Har bir qadamdan keyin natijani diqqat bilan ko‘zdan kechiring.</p>
+  <div class="w-py" data-tez data-title="Iflos ma’lumotni tozalash" data-desc="Ishga tushiring va har bir bosqich nima o‘zgartirganini kuzating. Keyin «Samarqand » qatoriga ham bo‘sh joy qo‘shib, tozalash ishlashini tekshiring.">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+
+csv = """ism,shahar,yosh,stipendiya
+Aziz,Toshkent,19,1 200 000
+Malika,toshkent ,18,1 200 000
+Bobur,TOSHKENT,2005,0
+Dilnoza,Samarqand,20,?
+Aziz,Toshkent,19,1 200 000
+Sardor,Andijon,21,950 000
+"""
+df = pd.read_csv(io.StringIO(csv), na_values=["?"])
+print("Boshida:", df.shape)
+
+df = df.drop_duplicates()                                   # 1) takroriy qatorlar
+print("Duplikatsiz:", df.shape)
+
+df["shahar"] = df["shahar"].str.strip().str.title()         # 2) kategoriyalarni bir xil qilish
+print("Shaharlar:", sorted(df["shahar"].unique()))
+
+df["stipendiya"] = pd.to_numeric(df["stipendiya"].str.replace(" ", ""), errors="coerce")  # 3) tur
+df.loc[df["yosh"] > 100, "yosh"] = np.nan                  # 4) imkonsiz qiymat -> yo‘q deb belgilaymiz
+print(df)
+print("\nYo‘qolgan qiymatlar:\n", df.isna().sum())
+  </script></div>
+  <div class="callout tip"><span class="ct">Qoida</span><p>Imkonsiz qiymatni tuzatish yo‘lini bilsangiz (masalan, 2005 — tug‘ilgan yil, demak yosh = 2026 − 2005 = 21), uni tuzating. Bilmasangiz — <code>NaN</code> qiling va keyingi bosqichda to‘ldiring. O‘zingizdan «chiroyli» qiymat o‘ylab topmang.</p></div>
+
+  <h3>2. Missing values: yo‘qolgan qiymatlar</h3>
+  <p>Avval <b>qancha</b> va <b>qayerda</b> qiymat yo‘qligini bilib olamiz: <code>df.isna().sum()</code> — har ustundagi bo‘shlar soni, <code>df.isna().mean() * 100</code> — foizi. Keyin sababini o‘ylaymiz, chunki strategiya sababga bog‘liq.</p>
+  <div class="table-wrap"><div class="cap">3.2-jadval. Yo‘qolish mexanizmlari</div>
+  <table><thead><tr><th>Mexanizm</th><th>Ma’nosi</th><th>Misol</th></tr></thead><tbody>
+    <tr><td><b>MCAR</b> — butunlay tasodifiy</td><td>bo‘shliq hech narsaga bog‘liq emas</td><td>server nosozligi tufayli ba’zi yozuvlar yo‘qolgan</td></tr>
+    <tr><td><b>MAR</b> — tasodifiy (boshqa belgilarga bog‘liq)</td><td>bo‘shliq boshqa ma’lum ustunga bog‘liq</td><td>sirtqi talabalar «yotoqxona» savoliga ko‘proq javob bermagan</td></tr>
+    <tr><td><b>MNAR</b> — tasodifiy emas</td><td>bo‘shliq qiymatning o‘ziga bog‘liq</td><td>yuqori daromadli mijozlar daromadini yozishni istamagan</td></tr>
+  </tbody></table></div>
+  <div class="table-wrap"><div class="cap">3.3-jadval. Asosiy strategiyalar</div>
+  <table><thead><tr><th>Strategiya</th><th>Qachon</th><th>Xavfi</th></tr></thead><tbody>
+    <tr><td>Qatorni o‘chirish — <code>dropna()</code></td><td>bo‘shliqlar kam (bir necha %) va MCAR</td><td>ma’lumot kamayadi; MAR/MNAR da natija siljiydi</td></tr>
+    <tr><td>Ustunni o‘chirish</td><td>ustunning katta qismi (masalan, yarmidan ko‘pi) bo‘sh va u muhim emas</td><td>foydali ma’lumot yo‘qolishi mumkin</td></tr>
+    <tr><td>O‘rtacha (mean) bilan to‘ldirish</td><td>sonli, taqsimot simmetrik, outlier yo‘q</td><td>dispersiyani kamaytiradi; outlierga sezgir</td></tr>
+    <tr><td>Mediana bilan to‘ldirish</td><td>sonli, taqsimot qiyshiq yoki outlier bor (narx, daromad)</td><td>dispersiyani kamaytiradi</td></tr>
+    <tr><td>Moda (eng ko‘p uchraydigan) bilan</td><td>kategorial ustunlar</td><td>eng ko‘p sinfni yanada «ko‘paytiradi»</td></tr>
+    <tr><td>Guruh bo‘yicha to‘ldirish</td><td>qiymat guruhga bog‘liq: tuman bo‘yicha narx medianasi</td><td>guruh kichik bo‘lsa, ishonchsiz</td></tr>
+    <tr><td>Indikator ustun + to‘ldirish</td><td>«bo‘shligining o‘zi» ma’lumot beradi (MNAR)</td><td>ustunlar soni ortadi</td></tr>
+  </tbody></table></div>
+
+  <h4>Interaktiv: yo‘qolgan qiymatlar xaritasi (heatmap)</h4>
+  <p>Har bir katak — bitta qiymat. To‘q kataklar — bo‘sh (NaN). Strategiyani tanlang va ustunlarning o‘rtachasi va standart chetlanishi qanday o‘zgarishini kuzating. «Haqiqiy qiymatlar» tugmasi bo‘sh kataklarning aslida nima bo‘lganini ko‘rsatadi (real hayotda buni bilmaymiz!).</p>
+  <div class="card" id="m03-mv">
+    <style>
+      #m03-mv .m03-wrap{overflow-x:auto}
+      #m03-mv table{border-collapse:separate;border-spacing:3px;font:600 .76rem var(--f-mono);margin:8px 0}
+      #m03-mv td,#m03-mv th{min-width:58px;height:26px;text-align:center;border-radius:6px;padding:2px 4px}
+      #m03-mv th{color:var(--text-2);font-weight:600}
+      #m03-mv td{background:rgba(56,189,248,.16);color:var(--text)}
+      #m03-mv td.na{background:#2A2450;color:#8580B0}
+      #m03-mv td.fill{background:rgba(251,191,36,.35);color:var(--text)}
+      #m03-mv td.real{background:rgba(232,121,249,.3)}
+      #m03-mv td.gone{opacity:.18;text-decoration:line-through}
+      #m03-mv .m03-b{display:flex;flex-wrap:wrap;gap:6px}
+      #m03-mv .m03-b .btn.on{outline:2px solid var(--accent);outline-offset:1px}
+      #m03-mv .m03-o{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:.9rem}
+      #m03-mv .m03-lg{display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem;color:var(--text-2)}
+      #m03-mv .m03-lg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+    </style>
+    <h4 style="margin-top:0">:ik-qidiruv: Missing-value heatmap</h4>
+    <div class="m03-b">
+      <button class="btn sm on" data-s="raw" type="button">Xom holat</button>
+      <button class="btn sm" data-s="drop" type="button">dropna()</button>
+      <button class="btn sm" data-s="mean" type="button">O‘rtacha</button>
+      <button class="btn sm" data-s="median" type="button">Mediana</button>
+      <button class="btn sm" data-s="group" type="button">Tuman medianasi</button>
+      <button class="btn sm" data-s="real" type="button">:ik-koz: Haqiqiy qiymatlar</button>
+    </div>
+    <div class="m03-wrap"><table><thead></thead><tbody></tbody></table></div>
+    <div class="m03-lg"><span><i style="background:rgba(56,189,248,.4)"></i>ma’lum</span><span><i style="background:#2A2450"></i>NaN</span><span><i style="background:rgba(251,191,36,.6)"></i>to‘ldirilgan</span><span><i style="background:rgba(232,121,249,.6)"></i>haqiqiy (yashirin) qiymat</span></div>
+    <div class="m03-o"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m03-mv'); if(!w) return;
+    var C=['tuman','maydon','xonalar','narx'];
+    var R=[['Chilonzor',54,2,620],['Chilonzor',72,3,790],['Chilonzor',35,1,360],['Sergeli',38,1,330],['Sergeli',52,2,450],['Sergeli',61,3,520],['Yunusobod',78,3,1050],['Yunusobod',40,1,500],['Yunusobod',95,4,1600],['Yakkasaroy',58,2,980],['Yakkasaroy',80,3,1190],['Yakkasaroy',66,2,1010]];
+    var NA={'1,3':1,'2,1':1,'4,3':1,'5,1':1,'6,2':1,'8,3':1,'9,1':1,'10,2':1,'11,3':1};
+    var s='raw';
+    function isNa(i,j){ return !!NA[i+','+j]; }
+    function med(a){ a=a.slice().sort(function(x,y){return x-y;}); var n=a.length; return n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2; }
+    function mean(a){ return a.reduce(function(x,y){return x+y;},0)/a.length; }
+    function sd(a){ var m=mean(a); return Math.sqrt(a.reduce(function(x,y){return x+(y-m)*(y-m);},0)/(a.length-1)); }
+    function known(j,f){ var v=[]; R.forEach(function(r,i){ if(!isNa(i,j)&&(!f||f(r))) v.push(r[j]); }); return v; }
+    function fillVal(i,j){ if(s==='mean') return Math.round(mean(known(j))*10)/10; if(s==='median') return med(known(j)); if(s==='group'){ var t=R[i][0]; return med(known(j,function(r){return r[0]===t;})); } return null; }
+    function draw(){
+      w.querySelector('thead').innerHTML='<tr><th>#</th>'+C.map(function(c){return '<th>'+c+'</th>';}).join('')+'</tr>';
+      var html='', cols={1:[],2:[],3:[]}, left=0;
+      R.forEach(function(r,i){
+        var hasNa=C.some(function(c,j){return isNa(i,j);}), gone=(s==='drop'&&hasNa);
+        if(!gone) left++;
+        html+='<tr><th>'+(i+1)+'</th>'+r.map(function(v,j){
+          var cls='', txt=v;
+          if(isNa(i,j)){ if(s==='raw'){ cls='na'; txt='NaN'; } else if(s==='drop'){ cls='na'; txt='NaN'; } else if(s==='real'){ cls='real'; } else { cls='fill'; txt=fillVal(i,j); } }
+          if(gone) cls+=' gone';
+          if(j>0 && !gone && !(isNa(i,j)&&(s==='raw'||s==='drop'))) cols[j].push(typeof txt==='number'?txt:v);
+          return '<td class="'+cls+'">'+txt+'</td>';
+        }).join('')+'</tr>';
+      });
+      w.querySelector('tbody').innerHTML=html;
+      var full={1:known(1),2:known(2),3:known(3)}, real={1:R.map(function(r){return r[1];}),2:R.map(function(r){return r[2];}),3:R.map(function(r){return r[3];})};
+      var lines=['<b>Qatorlar:</b> '+left+' / '+R.length];
+      if(s==='mean'||s==='median'||s==='group'){ var en=0,nn=0; R.forEach(function(r,i){ if(isNa(i,3)){ en+=Math.abs(fillVal(i,3)-r[3]); nn++; } }); lines.push('<b>narx bo‘yicha to‘ldirish xatosi</b> (o‘rtacha |to‘ldirilgan − haqiqiy|): '+(en/nn).toFixed(1)+' mln'); }
+      [1,3].forEach(function(j){ var a=cols[j]; lines.push('<b>'+C[j]+'</b>: o‘rtacha = '+mean(a).toFixed(1)+', std = '+sd(a).toFixed(1)+' <span style="color:var(--muted)">(haqiqiy: '+mean(real[j]).toFixed(1)+' / '+sd(real[j]).toFixed(1)+')</span>'); });
+      var tip={raw:'Har bir ustunda 2–4 ta bo‘shliq bor. Model NaN bilan ishlay olmaydi — biror strategiya tanlang.',drop:':ik-ogoh: dropna() 12 qatordan atigi '+left+' tasini qoldirdi! Kichik datasetda bu juda qimmat.',mean:'O‘rtacha bilan to‘ldirish std ni kamaytiradi: barcha bo‘shliqlarga bir xil qiymat qo‘yildi. Yunusobodning qimmat kvartirasi o‘rniga «o‘rtacha» narx qo‘yilgani ham sezilarli xato.',median:'Mediana o‘rtachaga qaraganda outlierlarga chidamliroq, lekin u ham tuman farqini bilmaydi.',group:':ik-ok: Tuman bo‘yicha mediana o‘rtacha hisobda haqiqiy narxlarga eng yaqin keldi (to‘ldirish xatosini boshqa strategiyalar bilan solishtiring) — chunki narx tumanga kuchli bog‘liq. Bu guruh bo‘yicha to‘ldirish (groupby + transform).',real:'Bular yashirin haqiqiy qiymatlar. Strategiyalarning natijasini shular bilan solishtiring.'};
+      w.querySelector('.m03-o').innerHTML=lines.join('<br>')+'<br>'+tip[s];
+    }
+    w.querySelectorAll('.m03-b .btn').forEach(function(b){ b.addEventListener('click',function(){ w.querySelectorAll('.m03-b .btn').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); s=b.getAttribute('data-s'); draw(); }); });
+    draw();
+  })();
+  </script>
+
+  <p>pandas’da bu strategiyalar bir qatorda yoziladi. Guruh bo‘yicha to‘ldirishga ayniqsa e’tibor bering: <code>groupby("tuman")["narx"].transform("median")</code> har bir qatorga o‘z tumanining medianasini qo‘yadi.</p>
+  <div class="w-py" data-tez data-title="Yo‘qolgan qiymatlarni to‘ldirish" data-desc="Ishga tushiring va uch strategiyani solishtiring. Keyin fillna(df['narx'].mean()) yozib, o‘rtacha bilan ham sinab ko‘ring.">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import warnings; warnings.filterwarnings("ignore")
+import pandas as pd
+csv = """tuman,maydon,narx
+Chilonzor,54,620
+Chilonzor,72,
+Chilonzor,,360
+Sergeli,38,330
+Sergeli,52,
+Sergeli,61,520
+Yunusobod,78,1050
+Yunusobod,40,500
+Yunusobod,95,
+"""
+df = pd.read_csv(io.StringIO(csv))
+print("Bo‘shliqlar:\n", df.isna().sum(), sep="")
+print("Bo‘shliq foizi (narx):", round(df["narx"].isna().mean() * 100, 1), "%")
+
+a = df.dropna()
+print("\ndropna dan keyin qatorlar:", len(a))
+
+b = df.copy()
+b["narx"] = b["narx"].fillna(b["narx"].median())
+print("Mediana bilan:", b["narx"].tolist())
+
+c = df.copy()
+c["narx"] = c["narx"].fillna(c.groupby("tuman")["narx"].transform("median"))
+print("Tuman medianasi bilan:", c["narx"].tolist())
+  </script></div>
+  <div class="callout warn"><span class="ct">Muhim: faqat train statistikasi</span><p>To‘ldirish uchun o‘rtacha yoki mediana <b>faqat train qismidan</b> hisoblanadi va o‘sha qiymat test qismiga ham qo‘llanadi. scikit-learn’da buning uchun <code>SimpleImputer</code> bor: <code>imp.fit(X_train)</code> → <code>imp.transform(X_train)</code> va <code>imp.transform(X_test)</code>. Butun datasetdan hisoblash — data leakage (2-ma’ruza).</p></div>
+
+  <h3>3. Outliers: chetga chiqqan qiymatlar</h3>
+  <p>Outlier — boshqalardan keskin ajralib turadigan qiymat. U ikki xil bo‘ladi: <b>xato</b> (54 m² o‘rniga 540 yozilgan) yoki <b>haqiqiy, lekin noyob</b> hodisa (Toshkent markazidagi penthaus). Birinchisini tuzatamiz, ikkinchisini ko‘pincha saqlaymiz — ba’zan aynan u eng qiziq ma’lumot (masalan, karta firibgarligi).</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">IQR qoidasi (Tyuki qoidasi)</h4>
+      <p>Q1 — 25-persentil, Q3 — 75-persentil, IQR = Q3 − Q1.</p>
+      <p><b>Pastki chegara</b> = Q1 − 1.5·IQR<br><b>Yuqori chegara</b> = Q3 + 1.5·IQR</p>
+      <p style="margin:0">Chegaradan tashqaridagi qiymat — outlier. Taqsimot shakliga bog‘liq emas, outlierlarning o‘ziga chidamli. Boxplot (quti-mo‘ylov diagrammasi) aynan shu qoidaga asoslanadi.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent-2)">Z-score qoidasi</h4>
+      <p>z = (x − μ) / σ, bu yerda μ — o‘rtacha, σ — standart chetlanish.</p>
+      <p><b>|z| &gt; 3</b> — outlier (ba’zan 2.5 yoki 2).</p>
+      <p style="margin:0">Taqsimot normalga yaqin bo‘lganda yaxshi ishlaydi. Kamchiligi: katta outlierning o‘zi μ va σ ni «tortib», o‘zini yashirishi mumkin (ayniqsa kichik datasetlarda).</p></div>
+  </div>
+
+  <h4>Interaktiv: boxplot quruvchi</h4>
+  <p>Vergul bilan sonlar kiriting (masalan, kvartira maydonlari) — boxplot va IQR chegaralari darhol hisoblanadi. Bitta qiymatni 540 ga o‘zgartirib ko‘ring.</p>
+  <div class="card" id="m03-bx">
+    <style>
+      #m03-bx input[type=text]{width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:500 .9rem var(--f-mono)}
+      #m03-bx > svg{width:100%;height:auto;display:block;margin-top:10px}
+      #m03-bx .m03-t{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;margin-top:6px}
+      #m03-bx .m03-t div{background:var(--surface-2);border-radius:9px;padding:6px 8px;font-size:.8rem}
+      #m03-bx .m03-t b{display:block;font:700 .95rem var(--f-mono);color:var(--accent)}
+    </style>
+    <h4 style="margin-top:0">:ik-grafik: Boxplot va IQR</h4>
+    <input type="text" value="38, 40, 45, 52, 54, 58, 60, 61, 66, 72, 78, 80, 95, 105" aria-label="Qiymatlar">
+    <svg viewBox="0 0 640 120" aria-label="Boxplot"></svg>
+    <div class="m03-t"></div>
+    <p class="m03-m" style="margin:.5em 0 0;font-size:.9rem"></p>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m03-bx'); if(!w) return;
+    var inp=w.querySelector('input'), sv=w.querySelector(':scope > svg');
+    function q(a,p){ var h=(a.length-1)*p, lo=Math.floor(h), hi=Math.ceil(h); return a[lo]+(a[hi]-a[lo])*(h-lo); }
+    function f(x){ return Math.round(x*100)/100; }
+    function upd(){
+      var a=inp.value.split(/[,;\s]+/).map(Number).filter(function(x){return !isNaN(x)&&isFinite(x);}); a.sort(function(x,y){return x-y;});
+      if(a.length<4){ sv.innerHTML='<text x="20" y="60" fill="#BDB6E2" font-size="14">Kamida 4 ta son kiriting.</text>'; return; }
+      var q1=q(a,.25), q2=q(a,.5), q3=q(a,.75), iqr=q3-q1, lo=q1-1.5*iqr, hi=q3+1.5*iqr;
+      var ins=a.filter(function(x){return x>=lo&&x<=hi;}), out=a.filter(function(x){return x<lo||x>hi;});
+      var mn=Math.min(a[0],lo), mx=Math.max(a[a.length-1],hi), L=30, Wd=580; function X(v){ return L+(v-mn)/(mx-mn||1)*Wd; }
+      var s='<line x1="'+L+'" y1="95" x2="'+(L+Wd)+'" y2="95" stroke="rgba(255,255,255,.25)"/>';
+      s+='<line x1="'+X(lo)+'" y1="20" x2="'+X(lo)+'" y2="88" stroke="#FB7185" stroke-dasharray="4 3"/><line x1="'+X(hi)+'" y1="20" x2="'+X(hi)+'" y2="88" stroke="#FB7185" stroke-dasharray="4 3"/>';
+      s+='<text x="'+X(lo)+'" y="14" fill="#FB7185" font-size="11" text-anchor="middle">'+f(lo)+'</text><text x="'+X(hi)+'" y="14" fill="#FB7185" font-size="11" text-anchor="middle">'+f(hi)+'</text>';
+      s+='<line x1="'+X(ins[0])+'" y1="55" x2="'+X(q1)+'" y2="55" stroke="#BDB6E2" stroke-width="2"/><line x1="'+X(q3)+'" y1="55" x2="'+X(ins[ins.length-1])+'" y2="55" stroke="#BDB6E2" stroke-width="2"/>';
+      s+='<line x1="'+X(ins[0])+'" y1="45" x2="'+X(ins[0])+'" y2="65" stroke="#BDB6E2" stroke-width="2"/><line x1="'+X(ins[ins.length-1])+'" y1="45" x2="'+X(ins[ins.length-1])+'" y2="65" stroke="#BDB6E2" stroke-width="2"/>';
+      s+='<rect x="'+X(q1)+'" y="35" width="'+Math.max(1,X(q3)-X(q1))+'" height="40" rx="5" fill="rgba(56,189,248,.25)" stroke="#38BDF8" stroke-width="2"/><line x1="'+X(q2)+'" y1="35" x2="'+X(q2)+'" y2="75" stroke="#FDE68A" stroke-width="3"/>';
+      a.forEach(function(v){ var o=v<lo||v>hi; s+='<circle cx="'+X(v)+'" cy="95" r="'+(o?6:3.5)+'" fill="'+(o?'#FB7185':'#34D399')+'"/>'; });
+      sv.innerHTML=s;
+      w.querySelector('.m03-t').innerHTML=[['Q1',q1],['Mediana',q2],['Q3',q3],['IQR',iqr],['Pastki',lo],['Yuqori',hi]].map(function(p){return '<div>'+p[0]+'<b>'+f(p[1])+'</b></div>';}).join('');
+      w.querySelector('.m03-m').innerHTML=out.length?':ik-ogoh: Outlier(lar): <b>'+out.join(', ')+'</b>. Avval ularning sababini aniqlang: xatomi yoki haqiqiy noyob holatmi?':':ik-ok: IQR qoidasi bo‘yicha outlier yo‘q.';
+    }
+    inp.addEventListener('input',upd); upd();
+  })();
+  </script>
+  <div class="table-wrap"><div class="cap">3.4-jadval. Outlierni qayta ishlash usullari</div>
+  <table><thead><tr><th>Usul</th><th>Qanday</th><th>Qachon</th></tr></thead><tbody>
+    <tr><td>Tuzatish</td><td>manbadan to‘g‘ri qiymatni topish (540 → 54)</td><td>xato aniq va sababi ma’lum</td></tr>
+    <tr><td>O‘chirish</td><td><code>df[(df.x &gt;= past) &amp; (df.x &lt;= yuqori)]</code></td><td>xato, lekin tuzatib bo‘lmaydi; ma’lumot yetarli</td></tr>
+    <tr><td>Chegaralash (capping, winsorizing)</td><td><code>df.x.clip(past, yuqori)</code></td><td>qiymat haqiqiy bo‘lishi mumkin, lekin modelni «tortmasin»</td></tr>
+    <tr><td>Transformatsiya</td><td><code>np.log1p(df.narx)</code></td><td>o‘ngga qiyshiq taqsimot (narx, daromad, aholi soni)</td></tr>
+    <tr><td>Saqlash</td><td>hech narsa qilmaslik, chidamli model tanlash (daraxtlar)</td><td>outlier haqiqiy va muhim (firibgarlik, nosozlik)</td></tr>
+  </tbody></table></div>
+  <div class="w-trials" data-title="Bashorat qiling, keyin tekshiring"><script type="application/json">
+  [{"t":"O‘rtacha va mediana","task":"<p>Guruhdagi 5 talabaning oylik daromadi (mln so‘m): 1, 1, 2, 2, 94 (oxirgisi — biznes bilan shug‘ullanadigan talaba).</p>","predict":{"q":"O‘rtacha va mediana qancha?","o":["o‘rtacha 20, mediana 2","o‘rtacha 2, mediana 20","ikkalasi ham 20","ikkalasi ham 2"],"a":0},"result":"o‘rtacha = 100 / 5 = 20, mediana = 2","why":"Bitta katta qiymat o‘rtachani «tortib» ketdi, mediana esa deyarli o‘zgarmadi. Shuning uchun outlier bor ma’lumotni mediana bilan to‘ldirish va tavsiflash xavfsizroq.","more":"Davlat statistikasi ham daromadlarni ko‘pincha mediana bilan ifodalaydi."},
+   {"t":"IQR chegarasi","task":"<p>Qiymatlar uchun Q1 = 50, Q3 = 70.</p>","predict":{"q":"IQR qoidasi bo‘yicha yuqori chegara qancha?","o":["100","85","70","105"],"a":0},"result":"IQR = 20; yuqori = 70 + 1.5 × 20 = 100","why":"Pastki chegara esa 50 − 30 = 20. 100 dan katta yoki 20 dan kichik qiymatlar — outlier."},
+   {"t":"Z-score","task":"<p>O‘rtacha ball μ = 70, standart chetlanish σ = 8. Talaba 94 ball oldi.</p>","predict":{"q":"Uning z-score’i qancha?","o":["3","24","2.4","−3"],"a":0},"result":"z = (94 − 70) / 8 = 3","why":"U o‘rtachadan rosa 3 σ yuqorida — |z| &gt; 3 qoidasining chegarasida. Bu ajoyib natija, xato emas: outlier har doim ham «yomon» emas."}]
+  </script></div>
+
+  <h3>4. Normalization: belgilarni yagona shkalaga keltirish</h3>
+  <p>Kvartira datasetida <code>maydon</code> 35–105 oralig‘ida, <code>metro_m</code> esa 350–3000 oralig‘ida. Masofaga asoslangan modellar (k-NN, K-Means, SVM) va gradient tushish bilan o‘qitiladigan modellar uchun bu falokat: katta sonli belgi barcha hisob-kitobni «bosib» ketadi va kichik sonli, lekin muhim belgi deyarli e’tiborsiz qoladi.</p>
+  <div class="table-wrap"><div class="cap">3.5-jadval. Asosiy masshtablash usullari</div>
+  <table><thead><tr><th>Usul</th><th>Formula</th><th>Natija</th><th>scikit-learn</th><th>Qachon</th></tr></thead><tbody>
+    <tr><td><b>Min-Max normalizatsiya</b></td><td>x' = (x − min) / (max − min)</td><td>[0; 1]</td><td><code>MinMaxScaler</code></td><td>chegaralar ma’lum (piksellar 0–255, foizlar), outlier yo‘q</td></tr>
+    <tr><td><b>Standartlashtirish</b> (z-score)</td><td>x' = (x − μ) / σ</td><td>o‘rtacha 0, std 1</td><td><code>StandardScaler</code></td><td>ko‘p hollarda standart tanlov; chiziqli modellar, SVM, PCA</td></tr>
+    <tr><td><b>Robust masshtablash</b></td><td>x' = (x − mediana) / IQR</td><td>mediana 0</td><td><code>RobustScaler</code></td><td>outlierlar ko‘p</td></tr>
+  </tbody></table></div>
+  <div class="callout info"><span class="ct">Qaysi modellarga masshtab kerak emas?</span><p>Qaror daraxtlari va ularga asoslangan Random Forest, Gradient Boosting (8, 13-ma’ruzalar) belgilarni alohida-alohida «chegara bilan» bo‘ladi — ular uchun masshtab deyarli ahamiyatsiz. k-NN, SVM, logistik regressiya, neyron tarmoqlar, K-Means va PCA uchun esa masshtablash juda muhim.</p></div>
+
+  <h4>Interaktiv: masshtab eng yaqin qo‘shnini qanday o‘zgartiradi?</h4>
+  <p>Sariq yulduzcha — yangi kvartira (60 m², metrogacha 900 m). Model unga eng o‘xshash (eng yaqin) kvartirani qidiryapti. Shkalani almashtirib, «eng yaqin qo‘shni» qanday o‘zgarishini kuzating.</p>
+  <div class="card" id="m03-sc">
+    <style>
+      #m03-sc > svg{width:100%;max-width:560px;height:auto;display:block;margin:8px auto;background:#0B1020;border-radius:12px;border:1px solid var(--line)}
+      #m03-sc .m03-b{display:flex;flex-wrap:wrap;gap:6px}
+      #m03-sc .m03-b .btn.on{outline:2px solid var(--accent);outline-offset:1px}
+      #m03-sc .m03-o{padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:.9rem}
+    </style>
+    <h4 style="margin-top:0">:ik-olcham: Masshtab va masofa</h4>
+    <div class="m03-b"><button class="btn sm on" data-k="raw" type="button">Xom qiymatlar</button><button class="btn sm" data-k="mm" type="button">Min-Max</button><button class="btn sm" data-k="z" type="button">Standartlashtirish</button></div>
+    <svg viewBox="0 0 560 330" aria-label="Masshtablash diagrammasi"></svg>
+    <div class="m03-o"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m03-sc'); if(!w) return;
+    var P=[['A',58,2400,'Sergeli'],['B',95,950,'Yunusobod'],['C',40,1000,'Chilonzor'],['D',62,1500,'Olmazor'],['E',80,350,'Yakkasaroy'],['F',35,800,'Chilonzor']], Q=[60,900], k='raw', sv=w.querySelector(':scope > svg');
+    function st(i){ var a=P.map(function(p){return p[i];}).concat([Q[i-1]]); var mn=Math.min.apply(null,a), mx=Math.max.apply(null,a), m=a.reduce(function(x,y){return x+y;},0)/a.length, s=Math.sqrt(a.reduce(function(x,y){return x+(y-m)*(y-m);},0)/a.length); return {mn:mn,mx:mx,m:m,s:s}; }
+    function tr(v,i){ var S=st(i); if(k==='mm') return (v-S.mn)/(S.mx-S.mn); if(k==='z') return (v-S.m)/S.s; return v; }
+    function draw(){
+      var pts=P.map(function(p){ return [tr(p[1],1),tr(p[2],2)]; }), q=[tr(Q[0],1),tr(Q[1],2)];
+      var d=pts.map(function(p){ return Math.sqrt(Math.pow(p[0]-q[0],2)+Math.pow(p[1]-q[1],2)); });
+      var best=0; d.forEach(function(v,i){ if(v<d[best]) best=i; });
+      var all=pts.concat([q]), xs=all.map(function(p){return p[0];}), ys=all.map(function(p){return p[1];});
+      var x0,x1,y0,y1;
+      if(k==='raw'){ x0=0; x1=3000; y0=0; y1=3000; } else { x0=Math.min.apply(null,xs); x1=Math.max.apply(null,xs); y0=Math.min.apply(null,ys); y1=Math.max.apply(null,ys); var px=(x1-x0)*.12, py=(y1-y0)*.12; x0-=px; x1+=px; y0-=py; y1+=py; }
+      function X(v){ return 50+(v-x0)/(x1-x0)*480; } function Y(v){ return 290-(v-y0)/(y1-y0)*260; }
+      var s='<line x1="50" y1="290" x2="530" y2="290" stroke="rgba(255,255,255,.3)"/><line x1="50" y1="290" x2="50" y2="20" stroke="rgba(255,255,255,.3)"/>';
+      s+='<text x="290" y="318" fill="#BDB6E2" font-size="12" text-anchor="middle">maydon'+(k==='raw'?' (m²) — o‘q 0…3000 (metro bilan bir xil shkala!)':k==='mm'?' (0…1)':' (z)')+'</text>';
+      s+='<text x="16" y="160" fill="#BDB6E2" font-size="12" text-anchor="middle" transform="rotate(-90 16 160)">metro_m'+(k==='raw'?' (m)':k==='mm'?' (0…1)':' (z)')+'</text>';
+      pts.forEach(function(p,i){ var b=i===best; s+='<line x1="'+X(q[0])+'" y1="'+Y(q[1])+'" x2="'+X(p[0])+'" y2="'+Y(p[1])+'" stroke="'+(b?'#34D399':'rgba(255,255,255,.12)')+'" stroke-width="'+(b?3:1)+'"/>'; });
+      pts.forEach(function(p,i){ var b=i===best; s+='<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="'+(b?9:7)+'" fill="'+(b?'#34D399':'#38BDF8')+'"/><text x="'+(X(p[0])+11)+'" y="'+(Y(p[1])-9)+'" fill="#F1EEFF" font-size="12" font-weight="700">'+P[i][0]+'</text>'; });
+      s+='<path d="M'+X(q[0])+' '+(Y(q[1])-11)+' l3.2 7.5 8 .6 -6.1 5.2 1.9 7.8 -7-4.2 -7 4.2 1.9-7.8 -6.1-5.2 8-.6z" fill="#FDE68A"/>';
+      sv.innerHTML=s;
+      var b=P[best];
+      var txt='<b>Eng yaqin qo‘shni: '+b[0]+'</b> ('+b[3]+', '+b[1]+' m², metrogacha '+b[2]+' m), masofa = '+d[best].toFixed(k==='raw'?1:3)+'.<br>';
+      txt+=k==='raw'?':ik-ogoh: Xom qiymatlarda masofani deyarli faqat metro_m belgilaydi: 1 metr farq ham 1 kvadrat metr farq bilan teng «og‘irlikda». Maydondagi 20–35 m² lik farq sezilmay qoladi.':k==='mm'?'Min-Max: har ikki belgi 0…1 oralig‘ida — endi maydon ham, metro ham teng hissa qo‘shadi.':'Standartlashtirish: har bir belgi o‘z o‘rtachasidan necha σ uzoqda ekani bilan o‘lchanadi.';
+      w.querySelector('.m03-o').innerHTML=txt;
+    }
+    w.querySelectorAll('.m03-b .btn').forEach(function(bt){ bt.addEventListener('click',function(){ w.querySelectorAll('.m03-b .btn').forEach(function(x){x.classList.remove('on');}); bt.classList.add('on'); k=bt.getAttribute('data-k'); draw(); }); });
+    draw();
+  })();
+  </script>
+
+  <p>Formulalarni avval qo‘lda, keyin scikit-learn bilan qo‘llaymiz. E’tibor bering: scaler <b>faqat train</b> ga <code>fit</code> qilinadi, test esa o‘sha min/max yoki μ/σ bilan <code>transform</code> qilinadi. Shuning uchun test qiymatlari [0; 1] dan biroz chiqib ketishi mumkin — bu normal holat.</p>
+  <div class="w-py" data-tez data-title="MinMaxScaler va StandardScaler" data-desc="Ishga tushiring. Test qismidagi 105 m² li kvartira Min-Max shkalasida 1 dan katta chiqqaniga e’tibor bering — sababini tushuntiring.">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.preprocessing import MinMaxScaler, StandardScaler
+
+X_train = np.array([[54, 600], [78, 900], [38, 2500], [60, 700], [72, 400], [58, 500]], dtype=float)
+X_test = np.array([[105, 650], [40, 1200]], dtype=float)
+
+mm = MinMaxScaler().fit(X_train)            # min va max faqat train’dan
+print("Train min:", mm.data_min_, " max:", mm.data_max_)
+print("Test (Min-Max):\n", mm.transform(X_test).round(3))
+
+ss = StandardScaler().fit(X_train)          # o‘rtacha va std faqat train’dan
+print("Train o‘rtacha:", ss.mean_.round(2), " std:", ss.scale_.round(2))
+print("Test (Standart):\n", ss.transform(X_test).round(3))
+
+# qo‘lda tekshiramiz: (105 - 38) / (78 - 38)
+print("Qo‘lda:", round((105 - 38) / (78 - 38), 3))
+  </script></div>
+
+  <div class="w-py" data-title="Topshiriq: Min-Max normalizatsiya (qo‘lda)" data-desc="Bir qatorda bo‘sh joy bilan sonlar kiritiladi. Har birini Min-Max formulasi bilan [0; 1] ga o‘tkazing va ikki xona aniqlikda, bo‘sh joy bilan ajratib chiqaring (masalan: 0.00 0.25 1.00). Kutubxonasiz yozing." data-stdin="10 20 50">
+  <script type="text/plain" class="kod">
+sonlar = [float(x) for x in input().split()]
+# shu yerdan davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"10 20 50","out":"0.00 0.25 1.00"},{"in":"54 78 38 60","out":"0.40 1.00 0.00 0.55"},{"in":"5 5 10","out":"0.00 0.00 1.00"},{"in":"-2 0 2 4","out":"0.00 0.33 0.67 1.00"}]</script>
+  <script type="text/plain" class="yechim">
+sonlar = [float(x) for x in input().split()]
+mn, mx = min(sonlar), max(sonlar)
+print(" ".join(f"{(x - mn) / (mx - mn):.2f}" for x in sonlar))
+  </script></div>
+
+  <div class="w-py" data-title="Topshiriq: z-score bo‘yicha outlier" data-desc="Bir qatorda sonlar kiritiladi. O‘rtacha μ va populyatsiya standart chetlanishi σ ni hisoblang (statistics.pstdev). |z| &gt; 2 bo‘lgan qiymatlarni kiritilgan tartibda, bo‘sh joy bilan chiqaring; bunday qiymat bo‘lmasa — «Outlier yo‘q»." data-stdin="50 52 49 51 50 48 90">
+  <script type="text/plain" class="kod">
+import statistics
+sonlar = [float(x) for x in input().split()]
+mu = statistics.mean(sonlar)
+sigma = statistics.pstdev(sonlar)
+# shu yerdan davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"50 52 49 51 50 48 90","out":"90.0"},{"in":"1 2 3 4 5","out":"Outlier yo‘q"},{"in":"10 10 10 10 10 10 10 10 10 50 -30","out":"50.0 -30.0"}]</script>
+  <script type="text/plain" class="yechim">
+import statistics
+sonlar = [float(x) for x in input().split()]
+mu = statistics.mean(sonlar)
+sigma = statistics.pstdev(sonlar)
+chiq = [x for x in sonlar if abs((x - mu) / sigma) > 2]
+if chiq:
+    print(" ".join(str(x) for x in chiq))
+else:
+    print("Outlier yo‘q")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Scaler’ni butun datasetga <code>fit</code> qilib, keyin bo‘lish</td><td>test statistikasi train’ga sizadi (leakage), baho optimistik</td><td>avval <code>train_test_split</code>, keyin <code>fit(X_train)</code></td></tr>
+    <tr><td>Test’ga alohida <code>fit_transform</code></td><td>train va test turli shkalada — model «boshqa tilda» gapiradi</td><td>test uchun faqat <code>transform</code></td></tr>
+    <tr><td>Barcha outlierlarni avtomatik o‘chirish</td><td>muhim noyob hodisalar (firibgarlik) yo‘qoladi</td><td>avval sababini tekshiring; kerak bo‘lsa <code>clip</code></td></tr>
+    <tr><td>Narx kabi qiyshiq ustunni o‘rtacha bilan to‘ldirish</td><td>qimmat obyektlar o‘rtachani tortadi</td><td>mediana yoki guruh medianasi</td></tr>
+    <tr><td><code>df.dropna()</code> ni o‘ylamasdan chaqirish</td><td>ma’lumotning katta qismi yo‘qolishi mumkin</td><td>avval <code>df.isna().sum()</code> va foizlarni ko‘ring</td></tr>
+    <tr><td>«?» yoki «-» ni bo‘shliq deb tanimaslik</td><td>ustun matn turida qoladi, hisob-kitob xato</td><td><code>na_values=["?", "-"]</code></td></tr>
+    <tr><td>Target ustunidagi bo‘shliqlarni to‘ldirish</td><td>model o‘zi to‘qigan «javob»larni o‘rganadi</td><td>target bo‘sh qatorlarni odatda olib tashlang</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: IQR chegaralari" data-desc="Dastur Q1, Q3 va IQR chegaralarini hisoblab, outlierlarni chiqarishi kerak. To‘g‘ri natija: «Chegaralar: 22.0 ... 102.0» va «Outlierlar: [540]». Kodda 3 ta xato bor (biri — formula xatosi, sintaksis emas!).">
+  <script type="text/plain" class="kod">
+def persentil(a, p):
+    a = sorted(a)
+    h = (len(a) - 1) * p
+    past = int(h)
+    yuqori = min(past + 1, len(a) - 1)
+    return a[past] + (a[yuqori] - a[past]) * (h - past)
+
+maydon = [38, 40, 45, 52, 54, 58, 60, 61, 66, 72, 78, 80, 540]
+q1 = persentil(maydon, 0.25)
+q3 = persentil(maydon, 0.75)
+iqr = q3 + q1
+past = q1 - 1.5 * iqr
+yuqori = q3 + 1.5 * iqr
+print(f"Chegaralar: {past} ... {yuqori}")
+print("Outlierlar:", [x for x in maydon if x < past and x > yuqori]
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","out":"Chegaralar: 22.0 ... 102.0\nOutlierlar: [540]"}]</script>
+  <script type="text/plain" class="yechim">
+def persentil(a, p):
+    a = sorted(a)
+    h = (len(a) - 1) * p
+    past = int(h)
+    yuqori = min(past + 1, len(a) - 1)
+    return a[past] + (a[yuqori] - a[past]) * (h - past)
+
+maydon = [38, 40, 45, 52, 54, 58, 60, 61, 66, 72, 78, 80, 540]
+q1 = persentil(maydon, 0.25)
+q3 = persentil(maydon, 0.75)
+iqr = q3 - q1
+past = q1 - 1.5 * iqr
+yuqori = q3 + 1.5 * iqr
+print(f"Chegaralar: {past} ... {yuqori}")
+print("Outlierlar:", [x for x in maydon if x < past or x > yuqori])
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li><b>Garbage in — garbage out</b>: ma’lumot sifati model sifatining yuqori chegarasi.</li>
+    <li>Tozalash: duplikatlar, kategoriyalar yozilishi, turlar, imkonsiz qiymatlar, yashirin bo‘shliqlar.</li>
+    <li>Missing: avval <code>isna().sum()</code>; sonli — median/mean, kategorial — moda, bog‘liq bo‘lsa — guruh bo‘yicha.</li>
+    <li>Outlier: IQR [Q1 − 1.5·IQR; Q3 + 1.5·IQR] yoki |z| &gt; 3; avval sababini aniqlang.</li>
+    <li>Min-Max → [0; 1]; standartlashtirish → μ = 0, σ = 1; outlier ko‘p bo‘lsa — RobustScaler.</li>
+    <li>Barcha statistika (to‘ldirish, masshtab) faqat <b>train</b> dan <code>fit</code> qilinadi.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-pul:</span><b>Bank</b>Daromad ustunidagi bo‘shliq ko‘pincha MNAR: yuqori daromadlilar yozmaydi. Indikator ustun («daromad_yozilmagan») qo‘shiladi.</div>
+    <div><span class="e">:ik-yurak:</span><b>Tibbiyot</b>Qon bosimi 300 — datchik xatosi; 180 — kasallik belgisi. Outlierni o‘chirish bemorni «sog‘lom» qilib qo‘yishi mumkin.</div>
+    <div><span class="e">:ik-savat:</span><b>Savdo</b>«Qora juma» kunidagi sotuvlar — haqiqiy outlier. Ularni o‘chirsangiz, model bayram talabini bashorat qila olmaydi.</div>
+  </div>
+  <div class="w-match" data-title="Vaziyat va to‘g‘ri yechim"><script type="application/json">
+  [["«Toshkent», «toshkent », «TOSHKENT»","str.strip().str.lower() bilan bir xil ko‘rinishga keltirish"],["Narx ustunida 8% bo‘shliq, taqsimot qiyshiq","Mediana bilan to‘ldirish"],["«tuman» ustunida bir nechta bo‘shliq","Moda (eng ko‘p uchraydigan qiymat) bilan to‘ldirish"],["Maydon = 540 m² (aslida 54)","Manbadan tekshirib tuzatish"],["k-NN uchun maydon va metro_m","StandardScaler yoki MinMaxScaler"],["Firibgarlik tranzaksiyalari juda katta summada","Saqlash — aynan ular eng muhim"]]
+  </script></div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"Mediana outlierlarga o‘rtachadan ko‘ra chidamliroq.","a":true,"e":"Mediana tartiblangan qatorning o‘rtasidagi qiymat — chetdagi bitta ulkan son unga deyarli ta’sir qilmaydi."},
+   {"s":"Min-Max normalizatsiyadan keyin test qiymatlari ham albatta [0; 1] oralig‘ida bo‘ladi.","a":false,"e":"Min va max train’dan olinadi; test qiymati train oralig‘idan chiqsa, natija 0 dan kichik yoki 1 dan katta bo‘ladi."},
+   {"s":"Standartlashtirishdan keyin belgining o‘rtachasi 0, standart chetlanishi 1 bo‘ladi (train’da).","a":true,"e":"x' = (x − μ) / σ formulasining xossasi."},
+   {"s":"Qaror daraxtlari uchun masshtablash juda muhim.","a":false,"e":"Daraxt har bir belgini alohida chegara bilan bo‘ladi; masshtab tartibni o‘zgartirmaydi."},
+   {"s":"O‘rtacha bilan to‘ldirish ustunning dispersiyasini kamaytiradi.","a":true,"e":"Ko‘p kataklarga bir xil qiymat qo‘yiladi, natijada tarqoqlik sun’iy ravishda kichrayadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="3-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"«Garbage in, garbage out» tamoyilining ma’nosi:","o":["Sifatsiz ma’lumotdan sifatli model chiqmaydi","Keraksiz ustunlarni o‘chirish kerak","Model chiqishini tozalash kerak","Axlat fayllarni o‘chirish"],"a":0,"e":"Ma’lumot sifati model sifatini cheklaydi."},
+   {"q":"pandas’da har bir ustundagi yo‘qolgan qiymatlar sonini qaysi ifoda beradi?","o":["df.isna().sum()","df.dropna()","df.count_na()","df.missing()"],"a":0,"e":"isna() — True/False jadval, sum() — har ustun bo‘yicha True lar soni."},
+   {"q":"Narx ustunida outlierlar bor. Bo‘shliqlarni nima bilan to‘ldirish yaxshiroq?","o":["Mediana","O‘rtacha","Nol","Maksimum"],"a":0,"e":"Mediana chetdagi qiymatlarga chidamli."},
+   {"q":"Kategorial ustundagi bo‘shliqlarni to‘ldirishning eng sodda usuli:","o":["Moda (eng ko‘p uchraydigan qiymat)","O‘rtacha","Standartlashtirish","Min-Max"],"a":0,"e":"Matnli toifalar uchun o‘rtacha hisoblab bo‘lmaydi."},
+   {"q":"Q1 = 40, Q3 = 60. IQR qoidasi bo‘yicha pastki chegara:","o":["10","20","40","−10"],"a":0,"e":"IQR = 20; 40 − 1.5 × 20 = 10."},
+   {"q":"μ = 100, σ = 15. x = 145 uchun z-score:","o":["3","45","−3","1.5"],"a":0,"e":"(145 − 100) / 15 = 3."},
+   {"q":"Min-Max formulasi qaysi?","o":["(x − min) / (max − min)","(x − μ) / σ","(x − mediana) / IQR","x / max"],"a":0,"e":"Natija train’da [0; 1] oralig‘ida bo‘ladi."},
+   {"q":"Scaler bilan ishlashning to‘g‘ri tartibi:","o":["Bo‘lish → fit(X_train) → transform(X_train) va transform(X_test)","fit(X) → bo‘lish → transform","Bo‘lish → fit(X_test) → transform(X_train)","fit_transform(X_train) va fit_transform(X_test)"],"a":0,"e":"Statistika faqat train’dan olinadi, ikkala qismga bir xil qo‘llanadi."},
+   {"q":"Qaysi model uchun masshtablash eng kam ahamiyatga ega?","o":["Decision Tree","k-NN","SVM","K-Means"],"a":0,"e":"Daraxtlar belgilarni alohida chegaralar bilan ajratadi."},
+   {"q":"Yuqori daromadli mijozlar daromadini yozmagan. Bu qaysi yo‘qolish mexanizmi?","o":["MNAR","MCAR","MAR","Duplikat"],"a":0,"e":"Bo‘shliq qiymatning o‘ziga bog‘liq — tasodifiy emas."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Data cleaning nima va u qanday muammolarni hal qiladi?</summary><p>Ma’lumotdagi xatolarni tuzatish: duplikatlar, bir xil bo‘lmagan kategoriyalar, noto‘g‘ri turlar, imkonsiz qiymatlar, har xil birliklar, yashirin bo‘shliqlar.</p></details>
+    <details class="qa"><summary>MCAR, MAR va MNAR farqini misollar bilan tushuntiring.</summary><p>MCAR — butunlay tasodifiy (server nosozligi); MAR — boshqa ma’lum belgiga bog‘liq (sirtqi talabalar ma’lum savolga kam javob bergan); MNAR — qiymatning o‘ziga bog‘liq (yuqori daromadlilar daromadini yozmagan).</p></details>
+    <details class="qa"><summary>Qachon qatorni o‘chirish, qachon to‘ldirish kerak?</summary><p>Bo‘shliqlar juda kam va tasodifiy bo‘lsa — o‘chirish mumkin; aks holda ma’lumotni saqlash uchun to‘ldirish (mediana, moda, guruh bo‘yicha) afzal.</p></details>
+    <details class="qa"><summary>Nima uchun narx kabi ustunlarni mediana bilan to‘ldirish o‘rtachadan yaxshiroq?</summary><p>Narx taqsimoti odatda o‘ngga qiyshiq va qimmat outlierlar o‘rtachani yuqoriga tortadi; mediana ularga chidamli.</p></details>
+    <details class="qa"><summary>IQR qoidasini yozing va boxplot bilan bog‘lang.</summary><p>Outlier: x &lt; Q1 − 1.5·IQR yoki x &gt; Q3 + 1.5·IQR. Boxplotda quti — Q1…Q3, chiziq — mediana, mo‘ylovlar — chegaralar ichidagi eng chetki qiymatlar, alohida nuqtalar — outlierlar.</p></details>
+    <details class="qa"><summary>Z-score usulining kamchiligi nimada?</summary><p>μ va σ ning o‘zi outlierlarga sezgir: katta outlier ularni o‘zgartirib, o‘zini yashirishi mumkin; taqsimot normaldan uzoq bo‘lsa, noto‘g‘ri natija beradi.</p></details>
+    <details class="qa"><summary>Outlierni qayta ishlashning qanday usullari bor?</summary><p>Tuzatish, o‘chirish, chegaralash (clip/winsorizing), log-transformatsiya, saqlash (haqiqiy va muhim bo‘lsa).</p></details>
+    <details class="qa"><summary>Min-Max normalizatsiya va standartlashtirishning farqi nimada?</summary><p>Min-Max qiymatlarni [0; 1] ga keltiradi va outlierga sezgir; standartlashtirish o‘rtachani 0, std ni 1 qiladi, chegaralari qat’iy emas.</p></details>
+    <details class="qa"><summary>Qaysi modellar uchun masshtablash muhim va nima uchun?</summary><p>k-NN, K-Means, SVM (masofaga asoslangan), logistik regressiya va neyron tarmoqlar (gradient tushish), PCA (dispersiya). Katta shkalali belgi aks holda hisobni «bosib» ketadi.</p></details>
+    <details class="qa"><summary>Nima uchun scaler va imputer faqat train qismida fit qilinadi?</summary><p>Test — kelajak ma’lumoti o‘rnida; uning statistikasidan foydalanish data leakage bo‘ladi va baho haqiqatdan yaxshiroq chiqadi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Normalization va standardization usullarini taqqoslash»</b> (4 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi kamida 15 qatorli, 3 ta sonli belgili datasetni (qiymatlarni o‘ylab toping, kamida bitta outlier qo‘shing) CSV ko‘rinishida tuzing.</li>
+    <li>Har bir belgini Min-Max, StandardScaler va RobustScaler bilan o‘zgartiring; natijalarni jadval va grafikda (masalan, uchta histogramma) solishtiring.</li>
+    <li>Outlier har bir usul natijasiga qanday ta’sir qilganini tushuntiring.</li>
+    <li>Variantingizdagi masala uchun qaysi usulni tanlashingizni asoslang (model turi, outlierlar, chegaralar ma’lumligi).</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq (dataset)"><script type="application/json">
+  ["Talabalar: yosh, GPA, haftalik o‘qish soati","Kvartiralar: maydon, qavat, metrogacha masofa","Avtomobillar: yil, probeg (km), dvigatel hajmi","Bank mijozlari: yosh, oylik daromad, kredit summasi","Mobil abonentlar: oylik daqiqalar, internet GB, SMS soni","Do‘kon mahsulotlari: narx, kunlik sotuv, ombordagi qoldiq","Ob-havo: harorat, namlik (%), shamol tezligi","Fermer xo‘jaliklari: maydon (ga), hosil (s/ga), suv sarfi","Sportchilar: bo‘y, vazn, 100 m yugurish vaqti","Taksi safarlari: masofa, davomiylik, narx","Elektr iste’moli: xonadon maydoni, aholi soni, oylik kVt·soat","Onlayn kurslar: video soni, o‘rtacha ko‘rish vaqti, tinglovchilar soni"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Dataset to‘g‘ri tuzilgan, outlier mavjud, kod xatosiz ishlaydi</td><td>1</td></tr>
+    <tr><td>Uch usul to‘g‘ri qo‘llangan (fit faqat train’da)</td><td>2</td></tr>
+    <tr><td>Natijalar jadval va grafikda taqqoslangan, outlier ta’siri tushuntirilgan</td><td>1</td></tr>
+    <tr><td>Usul tanlovi asoslangan xulosa</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>GIGO</b>Model ma’lumotdan yaxshiroq bo‘lolmaydi — tozalash ML ishining katta qismi.</div>
+    <div><b>Tozalash</b>drop_duplicates, str.strip().str.lower(), to_numeric(errors="coerce"), na_values.</div>
+    <div><b>Missing</b>Avval isna().sum(); median (sonli), moda (kategorial), guruh bo‘yicha transform.</div>
+    <div><b>Mexanizm</b>MCAR / MAR / MNAR — strategiya bo‘shliq sababiga bog‘liq.</div>
+    <div><b>Outlier</b>IQR: Q1 − 1.5·IQR … Q3 + 1.5·IQR; z-score: |z| &gt; 3; sababini tekshiring.</div>
+    <div><b>Qayta ishlash</b>Tuzatish, o‘chirish, clip, log yoki saqlash.</div>
+    <div><b>Masshtab</b>Min-Max [0; 1], Standard (μ = 0, σ = 1), Robust (mediana, IQR).</div>
+    <div><b>Leakage’siz</b>fit faqat X_train’da, test uchun faqat transform.</div>
+  </div>
+</section>

@@ -1,0 +1,576 @@
+<!--meta
+{
+  "lead": "Imtihon savollarini so‘zma-so‘z yodlab olgan talaba bilet biroz o‘zgarsa yiqiladi, mavzuni tushungan talaba esa yangi savolga ham javob topadi. Modellar ham xuddi shunday: ba’zilari o‘quv ma’lumotini <b>yodlab oladi</b> (overfitting), ba’zilari hatto asosiy qonuniyatni ham <b>ilg‘amaydi</b> (underfitting). Bu darsda xatoning ikki manbai — <b>bias</b> va <b>variance</b> — o‘rtasidagi muvozanatni, modelning yangi ma’lumotda qanday ishlashini o‘lchashni va <b>regularization</b> bilan modelni «tiyib turish»ni o‘rganasiz.",
+  "goals": [
+    "umumlashtirish (generalization) tushunchasini va train, validation, test xatolarining farqini tushuntira olasiz",
+    "train va validation xatolariga qarab underfitting va overfittingni tashxis qila olasiz",
+    "kutilgan xatoni bias², variance va kamaytirib bo‘lmaydigan shovqinga ajratib, trade-off mohiyatini izohlay olasiz",
+    "model murakkabligini (polinom darajasi, daraxt chuqurligi, k) tanlashni validation egri chizig‘i bilan asoslay olasiz",
+    "L1 (Lasso), L2 (Ridge) va Elastic Net regularizationning formulasi va ta’sirini farqlay olasiz",
+    "overfittingga qarshi amaliy usullarni (ko‘proq ma’lumot, soddaroq model, cross-validation, early stopping, ensemble) tanlay olasiz"
+  ],
+  "z": "Yodlama emas — tushun",
+  "pyto": "Bugungi asosiy qoida: modelni <b>hech qachon</b> faqat o‘quv ma’lumotidagi natijasiga qarab baholamang. 100% train aniqlik — maqtov emas, ko‘pincha ogohlantirish. Simulyatordagi slayderlarni tortib, xato egri chiziqlari qanday «U» harfiga aylanishini o‘z ko‘zingiz bilan ko‘ring."
+}
+-->
+<div class="hook"><b class="q">Nega 100% aniqlikdagi model ishda yiqiladi?</b><p>Bank kredit skoring modeli o‘tgan yilgi 2 000 mijoz bo‘yicha <b>100% aniq</b> natija berdi. Ishga tushirilgach esa yangi mijozlarning deyarli uchdan birini noto‘g‘ri baholadi. Sabab — model qonuniyatni emas, aynan o‘sha 2 000 kishining tasodifiy xususiyatlarini (masalan, telefon raqamining oxirgi raqamlarini) «yodlab» olgan edi. Bugun bunday holatni qanday <b>oldindan</b> sezish va tuzatishni o‘rganamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Umumlashtirish (generalization)","d":"Modelning o‘qitishda ko‘rmagan <b>yangi</b> ma’lumotlarda ham yaxshi ishlash qobiliyati. ML ning asosiy maqsadi aynan shu."},
+   {"t":"Overfitting (o‘ta moslashish)","d":"Model o‘quv ma’lumotini shovqini bilan birga yodlab oladi: train xatosi juda kichik, validation/test xatosi esa katta."},
+   {"t":"Underfitting (yetarli moslashmaslik)","d":"Model juda sodda: asosiy qonuniyatni ham ushlay olmaydi. Train ham, validation ham xatosi katta."},
+   {"t":"Bias (siljish)","d":"Modelning tizimli xatosi: noto‘g‘ri soddalashtirish natijasida bashoratlar o‘rtacha haqiqatdan chetga siljiydi. Yuqori bias → underfitting."},
+   {"t":"Variance (dispersiya)","d":"Modelning o‘quv to‘plamidagi kichik o‘zgarishlarga sezgirligi: boshqa namunada o‘qitilsa, bashoratlar keskin o‘zgaradi. Yuqori variance → overfitting."},
+   {"t":"Kamaytirib bo‘lmaydigan xato (σ²)","d":"Ma’lumotning o‘zidagi shovqin. Hech qanday model uni yo‘qota olmaydi."},
+   {"t":"Validation to‘plam","d":"Model parametrlari o‘rganilmaydigan, lekin giperparametr (daraja, chuqurlik, α) tanlash uchun ishlatiladigan alohida qism."},
+   {"t":"Learning curve (o‘rganish egri chizig‘i)","d":"Train va validation xatosining o‘quv to‘plam hajmiga bog‘liqlik grafigi. Bias yoki variance muammosini ajratishga yordam beradi."},
+   {"t":"Regularization","d":"Loss funksiyasiga koeffitsientlar kattaligi uchun jarima qo‘shish: <code>Loss + α·||w||</code>. Modelni soddaroq bo‘lishga majburlaydi."},
+   {"t":"L1 / L2 jarima","d":"L1 (Lasso): <code>α·Σ|wᵢ|</code> — ba’zi koeffitsientlarni aynan 0 ga tushiradi. L2 (Ridge): <code>α·Σwᵢ²</code> — hammasini bir tekis kichraytiradi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Bias-variance trade-off" data-sub="10.1-mavzu">
+  <h2>Bias-variance trade-off va modelni umumlashtirish</h2>
+  <p class="lead-p">Model o‘quv ma’lumotida emas, <b>ertangi</b> ma’lumotda ishlaydi: Uzum Market ertangi buyurtmalarni, Payme ertangi tranzaksiyalarni, ob-havo xizmati ertangi haroratni bashorat qiladi. Shuning uchun bizni qiziqtiradigan yagona savol: <i>model ko‘rmagan ma’lumotda qanchalik adashadi?</i></p>
+
+  <h3>Umumlashtirish va uch xil xato</h3>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Umumlashtirish xatosi</strong> (generalization error) — modelning o‘qitishda ishtirok etmagan yangi ma’lumotlardagi kutilgan xatosi. Uni bevosita o‘lchab bo‘lmaydi, shuning uchun ma’lumotning bir qismini «yashirib qo‘yib» (test to‘plam) taxminan baholaymiz.</p></div>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">:ik-kitob:</div><h4>Train xatosi</h4><p>Model o‘zi o‘rgangan misollardagi xato. Deyarli har doim eng optimistik raqam — «uy vazifasidagi baho».</p></div>
+    <div class="feature"><div class="ic">:ik-tarozi:</div><h4>Validation xatosi</h4><p>Model sozlamalarini (daraja, chuqurlik, α) tanlash uchun alohida qism. «Sinov imtihoni».</p></div>
+    <div class="feature"><div class="ic">:ik-bayroq:</div><h4>Test xatosi</h4><p>Faqat oxirida <b>bir marta</b> ishlatiladi. Umumlashtirish xatosining halol bahosi — «haqiqiy imtihon».</p></div>
+  </div>
+  <div class="callout warn"><span class="ct">Diqqat</span><p>Test to‘plamga qarab model tanlasangiz, u ham «validation»ga aylanadi va baho yana optimistik bo‘lib qoladi. Bu — <b>ma’lumot sizishi</b> (data leakage) ning eng keng tarqalgan ko‘rinishi.</p></div>
+
+  <h3>Underfitting, «oltin o‘rta» va overfitting</h3>
+  <p>Bitta misolni ko‘ramiz: nuqtalar <code>sin</code> to‘lqini atrofida shovqin bilan sochilgan. Ularga turli murakkablikdagi egri chiziq o‘tkazamiz.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 660 210" role="img" aria-label="Underfitting, muvozanat va overfitting">
+      <g font-family="Inter, sans-serif" font-size="13" fill="#BDB6E2">
+        <rect x="8" y="10" width="205" height="160" rx="12" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.15)"/>
+        <rect x="228" y="10" width="205" height="160" rx="12" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.15)"/>
+        <rect x="448" y="10" width="205" height="160" rx="12" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.15)"/>
+        <g fill="#E879F9">
+          <circle cx="30" cy="95" r="4"/><circle cx="50" cy="62" r="4"/><circle cx="70" cy="45" r="4"/><circle cx="92" cy="58" r="4"/><circle cx="112" cy="92" r="4"/><circle cx="132" cy="118" r="4"/><circle cx="152" cy="140" r="4"/><circle cx="172" cy="128" r="4"/><circle cx="192" cy="100" r="4"/>
+          <circle cx="250" cy="95" r="4"/><circle cx="270" cy="62" r="4"/><circle cx="290" cy="45" r="4"/><circle cx="312" cy="58" r="4"/><circle cx="332" cy="92" r="4"/><circle cx="352" cy="118" r="4"/><circle cx="372" cy="140" r="4"/><circle cx="392" cy="128" r="4"/><circle cx="412" cy="100" r="4"/>
+          <circle cx="470" cy="95" r="4"/><circle cx="490" cy="62" r="4"/><circle cx="510" cy="45" r="4"/><circle cx="532" cy="58" r="4"/><circle cx="552" cy="92" r="4"/><circle cx="572" cy="118" r="4"/><circle cx="592" cy="140" r="4"/><circle cx="612" cy="128" r="4"/><circle cx="632" cy="100" r="4"/>
+        </g>
+        <line x1="22" y1="62" x2="200" y2="125" stroke="#38BDF8" stroke-width="3"/>
+        <path d="M248 92 C 270 40, 300 30, 330 88 S 380 160, 414 98" fill="none" stroke="#34D399" stroke-width="3"/>
+        <path d="M468 95 L490 62 L510 45 L532 58 L552 92 L572 118 L592 140 L612 128 L632 100" fill="none" stroke="#FB7185" stroke-width="3"/>
+        <text x="110" y="192" text-anchor="middle" fill="#38BDF8">Underfitting (daraja 1)</text>
+        <text x="330" y="192" text-anchor="middle" fill="#34D399">Muvozanat (daraja 3)</text>
+        <text x="550" y="192" text-anchor="middle" fill="#FB7185">Overfitting (daraja 8)</text>
+      </g>
+    </svg>
+    <figcaption><b>10.1-rasm.</b> Bir xil nuqtalarga uch xil model. Chapdagi to‘g‘ri chiziq to‘lqinni sezmaydi; o‘ngdagi egri har bir nuqtadan o‘tadi — shovqinni ham «yodlagan».</figcaption>
+  </figure>
+  <div class="table-wrap"><div class="cap">10.1-jadval. Tashxis jadvali</div>
+  <table><thead><tr><th>Holat</th><th>Train xatosi</th><th>Validation xatosi</th><th>Sabab</th><th>Davo</th></tr></thead><tbody>
+    <tr><td><b>Underfitting</b></td><td>katta</td><td>katta (train ga yaqin)</td><td>model juda sodda, belgilar kam — <b>yuqori bias</b></td><td>murakkabroq model, yangi belgilar, regularizationni kamaytirish, ko‘proq o‘qitish</td></tr>
+    <tr><td><b>Muvozanat</b></td><td>kichik</td><td>kichik, train ga yaqin</td><td>bias va variance muvozanatda</td><td>shu modelni test to‘plamda bir marta tekshirish</td></tr>
+    <tr><td><b>Overfitting</b></td><td>juda kichik (≈0)</td><td>katta, train dan ancha yuqori</td><td>model juda murakkab, ma’lumot kam — <b>yuqori variance</b></td><td>ko‘proq ma’lumot, soddaroq model, regularization, early stopping, ensemble</td></tr>
+  </tbody></table></div>
+  <div class="callout tip"><span class="ct">Qoida</span><p>Tashxis uchun ikkita raqam yetadi: <b>train xatosi</b> (model o‘rganishga qodirmi?) va <b>train bilan validation o‘rtasidagi farq</b> (o‘rganganini umumlashtira oladimi?). Birinchisi katta — bias muammosi, ikkinchisi katta — variance muammosi.</p></div>
+
+  <h3>Simulyator: murakkablik va xato egri chiziqlari</h3>
+  <p>Chap grafikda 15 ta o‘quv nuqtasi (pushti), 60 ta validation nuqtasi (havorang) va haqiqiy qonuniyat (punktir) bor. Polinom darajasini oshiring va o‘ng grafikdagi ikki egri chiziqni kuzating: train xatosi doim pasayadi, validation xatosi esa avval pasayib, keyin <b>ko‘tariladi</b> — mashhur «U» shakli. So‘ng λ (L2 regularization) ni oshirib, 15-darajali polinomni qanday «tinchlantirish» mumkinligini ko‘ring.</p>
+  <div class="card" id="m10-bv">
+    <style>
+      #m10-bv .m10-row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:8px 0}
+      #m10-bv label{font-size:.9rem;color:var(--text-2);display:flex;align-items:center;gap:8px}
+      #m10-bv input[type=range]{accent-color:var(--accent);width:150px}
+      #m10-bv b.v{font-family:var(--f-mono);color:var(--accent);min-width:3.2em;display:inline-block}
+      #m10-bv .m10-g{display:grid;grid-template-columns:3fr 2fr;gap:12px;margin-top:6px}
+      @media(max-width:760px){#m10-bv .m10-g{grid-template-columns:1fr}}
+      #m10-bv canvas{width:100%;height:auto;background:var(--code-bg);border-radius:12px;border:1px solid var(--line);display:block}
+      #m10-bv .m10-st{font:600 .92rem var(--f-mono);padding:10px 14px;border-radius:12px;background:var(--surface-2);margin-top:10px;white-space:pre-wrap;border:1px solid var(--line)}
+      #m10-bv .m10-st.ok{border-color:var(--ok)} #m10-bv .m10-st.bad{border-color:var(--bad)} #m10-bv .m10-st.warn{border-color:var(--warn)}
+      #m10-bv .m10-lg{font-size:.82rem;color:var(--muted);margin-top:4px}
+    </style>
+    <h4 style="margin-top:0">:ik-grafik: Bias–variance laboratoriyasi</h4>
+    <div class="m10-row">
+      <label>Polinom darajasi <input type="range" class="m10-d" min="1" max="15" value="3"><b class="v m10-dv">3</b></label>
+      <label>λ (L2) <input type="range" class="m10-l" min="0" max="8" value="0"><b class="v m10-lv">0</b></label>
+      <label>Shovqin σ <input type="range" class="m10-s" min="0" max="6" value="3"><b class="v m10-sv">0.3</b></label>
+    </div>
+    <div class="m10-row">
+      <button class="btn sm m10-new" type="button">:ik-aralash: Yangi tasodifiy namuna</button>
+      <button class="btn sm m10-more" type="button">:ik-plus: O‘quv nuqtalari: <span class="m10-n">15</span></button>
+      <button class="btn sm primary m10-best" type="button">:ik-maqsad: Eng yaxshi darajani top</button>
+    </div>
+    <div class="m10-g"><canvas class="m10-c1" width="640" height="380"></canvas><canvas class="m10-c2" width="440" height="380"></canvas></div>
+    <div class="m10-lg">Chapda: pushti — train, havorang — validation, punktir — haqiqiy funksiya, yashil — model. O‘ngda: x o‘qi — daraja (1…15), y o‘qi — MSE (logarifmik shkala).</div>
+    <div class="m10-st">…</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m10-bv'); if(!w) return;
+    var LAM=[0,1e-6,1e-5,1e-4,1e-3,1e-2,0.1,1,10];
+    var seed=7, nTr=15, D={};
+    function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+    function gauss(r){var u=1-r(),v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+    function f(x){return Math.sin(2*Math.PI*x);}
+    function gen(){
+      var r=rng(seed), s=+w.querySelector('.m10-s').value/10, i;
+      D.xt=[];D.yt=[];D.xv=[];D.yv=[];
+      for(i=0;i<nTr;i++){var x=r();D.xt.push(x);D.yt.push(f(x)+s*gauss(r));}
+      for(i=0;i<60;i++){var x2=r();D.xv.push(x2);D.yv.push(f(x2)+s*gauss(r));}
+    }
+    function phi(x,d){var z=2*x-1,a=[1];for(var j=1;j<=d;j++)a.push(a[j-1]*z);return a;}
+    function solve(A,b){var n=b.length,i,j,k;for(i=0;i<n;i++){var p=i;for(k=i+1;k<n;k++)if(Math.abs(A[k][i])>Math.abs(A[p][i]))p=k;var t=A[i];A[i]=A[p];A[p]=t;t=b[i];b[i]=b[p];b[p]=t;var piv=A[i][i]||1e-14;for(k=i+1;k<n;k++){var m=A[k][i]/piv;for(j=i;j<n;j++)A[k][j]-=m*A[i][j];b[k]-=m*b[i];}}var x=new Array(n);for(i=n-1;i>=0;i--){var s=b[i];for(j=i+1;j<n;j++)s-=A[i][j]*x[j];x[i]=s/(A[i][i]||1e-14);}return x;}
+    function fit(d,lam){var n=d+1,A=[],b=[],i,j,k;for(i=0;i<n;i++){A.push(new Array(n).fill(0));b.push(0);}
+      for(k=0;k<D.xt.length;k++){var p=phi(D.xt[k],d);for(i=0;i<n;i++){b[i]+=p[i]*D.yt[k];for(j=0;j<n;j++)A[i][j]+=p[i]*p[j];}}
+      for(i=0;i<n;i++)A[i][i]+=(i>0?lam*D.xt.length:0)+1e-10;return solve(A,b);}
+    function pr(wv,x){var p=phi(x,wv.length-1),s=0;for(var i=0;i<wv.length;i++)s+=wv[i]*p[i];return s;}
+    function mse(wv,xs,ys){var s=0;for(var i=0;i<xs.length;i++){var e=pr(wv,xs[i])-ys[i];s+=e*e;}return s/xs.length;}
+    function col(n){return getComputedStyle(w).getPropertyValue(n).trim()||'#fff';}
+    function draw(){
+      var d=+w.querySelector('.m10-d').value, li=+w.querySelector('.m10-l').value, lam=LAM[li];
+      w.querySelector('.m10-dv').textContent=d; w.querySelector('.m10-lv').textContent=lam===0?'0':lam.toExponential(0);
+      w.querySelector('.m10-sv').textContent=(+w.querySelector('.m10-s').value/10).toFixed(1);
+      w.querySelector('.m10-n').textContent=nTr;
+      var c=w.querySelector('.m10-c1'),g=c.getContext('2d'),W=c.width,H=c.height,A=col('--accent'),B=col('--accent-2'),OK=col('--ok'),T=col('--text-2'),L=col('--line');
+      g.clearRect(0,0,W,H);
+      function X(x){return 30+x*(W-50);} function Y(y){return H/2-y*(H/2-30)/1.8;}
+      g.strokeStyle=L;g.lineWidth=1;g.beginPath();g.moveTo(30,Y(0));g.lineTo(W-20,Y(0));g.stroke();
+      g.setLineDash([6,5]);g.strokeStyle=T;g.lineWidth=1.5;g.beginPath();for(var i=0;i<=200;i++){var x=i/200;i?g.lineTo(X(x),Y(f(x))):g.moveTo(X(x),Y(f(x)));}g.stroke();g.setLineDash([]);
+      g.globalAlpha=.55;g.fillStyle=B;for(i=0;i<D.xv.length;i++){g.beginPath();g.arc(X(D.xv[i]),Y(D.yv[i]),3,0,7);g.fill();}g.globalAlpha=1;
+      g.fillStyle=A;for(i=0;i<D.xt.length;i++){g.beginPath();g.arc(X(D.xt[i]),Y(D.yt[i]),5,0,7);g.fill();}
+      var wv=fit(d,lam);g.save();g.beginPath();g.rect(30,10,W-50,H-20);g.clip();g.strokeStyle=OK;g.lineWidth=3;g.beginPath();
+      for(i=0;i<=300;i++){var xx=i/300,yy=Math.max(-3,Math.min(3,pr(wv,xx)));i?g.lineTo(X(xx),Y(yy)):g.moveTo(X(xx),Y(yy));}g.stroke();g.restore();
+      var tr=[],va=[],best=1,bv=1e9;
+      for(var k=1;k<=15;k++){var q=fit(k,lam),a=mse(q,D.xt,D.yt),b=mse(q,D.xv,D.yv);tr.push(a);va.push(b);if(b<bv){bv=b;best=k;}}
+      var c2=w.querySelector('.m10-c2'),h=c2.getContext('2d'),W2=c2.width,H2=c2.height;h.clearRect(0,0,W2,H2);
+      function X2(k){return 40+(k-1)*(W2-60)/14;} function lg(v){return Math.log10(Math.max(v,1e-4));}
+      var lo=-4,hi=1;function Y2(v){var t=(lg(v)-lo)/(hi-lo);return H2-30-Math.max(0,Math.min(1,t))*(H2-50);}
+      h.strokeStyle=L;h.fillStyle=T;h.font='12px Inter, sans-serif';
+      for(var e=lo;e<=hi;e++){h.beginPath();h.moveTo(40,Y2(Math.pow(10,e)));h.lineTo(W2-15,Y2(Math.pow(10,e)));h.stroke();h.fillText('1e'+e,4,Y2(Math.pow(10,e))+4);}
+      for(k=1;k<=15;k+=2)h.fillText(k,X2(k)-4,H2-10);
+      function line(arr,cl){h.strokeStyle=cl;h.lineWidth=2.5;h.beginPath();arr.forEach(function(v,j){j?h.lineTo(X2(j+1),Y2(v)):h.moveTo(X2(j+1),Y2(v));});h.stroke();arr.forEach(function(v,j){h.fillStyle=cl;h.beginPath();h.arc(X2(j+1),Y2(v),3,0,7);h.fill();});}
+      line(tr,A);line(va,B);
+      h.strokeStyle=OK;h.setLineDash([4,4]);h.beginPath();h.moveTo(X2(d),20);h.lineTo(X2(d),H2-30);h.stroke();h.setLineDash([]);
+      h.font='13px Inter, sans-serif';h.fillStyle=A;h.fillText('● train',48,H2-52);h.fillStyle=B;h.fillText('● validation',48,H2-36);
+      D.best=best;
+      var st=w.querySelector('.m10-st'),tE=tr[d-1],vE=va[d-1],diag,cls;
+      if(vE<=bv*1.25){diag='MUVOZANAT — validation xatosi eng kichik qiymatga yaqin.';cls='ok';}
+      else if(d<best){diag='UNDERFITTING (yuqori bias) — model juda sodda, darajani oshiring.';cls='warn';}
+      else {diag='OVERFITTING (yuqori variance) — train xatosi kichik, validation katta. λ ni oshiring yoki darajani kamaytiring.';cls='bad';}
+      st.className='m10-st '+cls;
+      st.textContent='Daraja '+d+', λ = '+(lam===0?'0':lam)+'\nTrain MSE      = '+tE.toFixed(4)+'\nValidation MSE = '+vE.toFixed(4)+'   (farq: '+(vE-tE).toFixed(4)+')\nShu λ da eng yaxshi daraja: '+best+' (val MSE = '+bv.toFixed(4)+')\nTashxis: '+diag;
+    }
+    w.querySelector('.m10-d').addEventListener('input',draw);
+    w.querySelector('.m10-l').addEventListener('input',draw);
+    w.querySelector('.m10-s').addEventListener('input',function(){gen();draw();});
+    w.querySelector('.m10-new').addEventListener('click',function(){seed=Math.floor(Math.random()*1e9);gen();draw();});
+    w.querySelector('.m10-more').addEventListener('click',function(){nTr=nTr>=120?15:nTr*2;gen();draw();});
+    w.querySelector('.m10-best').addEventListener('click',function(){w.querySelector('.m10-d').value=D.best;draw();});
+    gen();draw();
+  })();
+  </script>
+  <div class="w-trials" data-title="Simulyatorda sinab ko‘ring"><script type="application/json">
+  [{"t":"Daraja 15, λ = 0","task":"<p>Darajani 15 ga qo‘ying, λ = 0 qoldiring.</p>","predict":{"q":"Validation xatosi train xatosiga nisbatan qanday bo‘ladi?","o":["Taxminan teng","Train dan ko‘p marta katta","Train dan kichik","Ikkalasi ham 0"],"a":1},"result":"Train MSE deyarli 0, validation MSE esa o‘nlab–yuzlab marta katta.","why":"16 ta koeffitsientli polinom 15 ta nuqtadan deyarli aniq o‘tadi — shovqinni ham yodlaydi. Nuqtalar orasida esa keskin tebranadi.","more":"Bu — klassik overfitting: model parametrlari soni ma’lumotlar soniga teng yoki undan ko‘p."},
+   {"t":"Ko‘proq ma’lumot","task":"<p>Daraja 9 da «O‘quv nuqtalari» tugmasini bosib, 15 → 30 → 60 → 120 ga oshiring.</p>","predict":{"q":"Validation xatosiga nima bo‘ladi?","o":["Oshadi","Kamayadi va train ga yaqinlashadi","O‘zgarmaydi","Nolga tushadi"],"a":1},"result":"Ma’lumot ko‘paygan sari egri chiziq tinchlanadi, train va validation xatolari yaqinlashadi.","why":"Variance — kam ma’lumotga sezgirlik. Nuqtalar ko‘p bo‘lsa, murakkab model ham har bir nuqtaga «yopisholmaydi».","more":"Lekin xato hech qachon σ² dan (shovqin darajasidan) pastga tushmaydi."},
+   {"t":"Daraja 1 va ko‘p ma’lumot","task":"<p>Darajani 1 ga qo‘yib, nuqtalarni 120 gacha oshiring.</p>","predict":{"q":"Xato kamayadimi?","o":["Ha, deyarli nolga","Deyarli o‘zgarmaydi — ikkalasi ham katta qoladi","Faqat train kamayadi","Validation nolga tushadi"],"a":1},"result":"To‘g‘ri chiziq to‘lqinni baribir tasvirlay olmaydi: train ≈ validation, ikkalasi ham katta.","why":"Bu yuqori bias. Ma’lumot qo‘shish bias muammosini hal qilmaydi — modelni murakkablashtirish kerak.","more":"Amaliy xulosa: «ma’lumot yig‘ish» faqat variance muammosini davolaydi."},
+   {"t":"Regularization","task":"<p>Daraja 15, 15 ta nuqta. λ ni 0 dan 1e-3 gacha asta oshiring.</p>","predict":{"q":"Egri chiziq qanday o‘zgaradi?","o":["Yanada keskin tebranadi","Silliqlashadi va validation xatosi kamayadi","Gorizontal chiziqqa aylanadi","O‘zgarmaydi"],"a":1},"result":"Koeffitsientlar kichrayadi, tebranish so‘nadi, validation xatosi bir necha marta kamayadi.","why":"L2 jarima katta koeffitsientlarni «qimmat» qiladi. Model murakkabligi daraja bilan emas, λ bilan boshqariladi.","more":"λ juda katta (10) bo‘lsa — model deyarli tekis chiziqqa aylanadi: endi underfitting!"}]
+  </script></div>
+
+  <h3>Bias va variance: nishonga otish o‘xshatmasi</h3>
+  <p>Tasavvur qiling, bitta modelni har safar <b>boshqa</b> tasodifiy o‘quv to‘plamda o‘qitib, bir xil nuqta uchun bashorat qildirdik. Har bir bashorat — nishonga otilgan o‘q. <b>Bias</b> — o‘qlar markazi nishon markazidan qanchalik siljigan; <b>variance</b> — o‘qlar bir-biridan qanchalik sochilgan.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 640 190" role="img" aria-label="Bias va variance nishonlari">
+      <defs><radialGradient id="m10ng"><stop offset="0" stop-color="#E879F9" stop-opacity=".35"/><stop offset="1" stop-color="#E879F9" stop-opacity=".03"/></radialGradient></defs>
+      <g font-family="Inter, sans-serif" font-size="12" fill="#BDB6E2" text-anchor="middle">
+        <g transform="translate(80,80)"><circle r="62" fill="url(#m10ng)" stroke="#8580B0"/><circle r="40" fill="none" stroke="#8580B0"/><circle r="18" fill="none" stroke="#8580B0"/><circle r="4" fill="#F1EEFF"/>
+          <g fill="#34D399"><circle cx="3" cy="-2" r="4"/><circle cx="-4" cy="4" r="4"/><circle cx="5" cy="5" r="4"/><circle cx="-2" cy="-6" r="4"/><circle cx="1" cy="2" r="4"/></g><text y="88">past bias · past variance</text></g>
+        <g transform="translate(240,80)"><circle r="62" fill="url(#m10ng)" stroke="#8580B0"/><circle r="40" fill="none" stroke="#8580B0"/><circle r="18" fill="none" stroke="#8580B0"/><circle r="4" fill="#F1EEFF"/>
+          <g fill="#FB7185"><circle cx="30" cy="-12" r="4"/><circle cx="-32" cy="20" r="4"/><circle cx="12" cy="40" r="4"/><circle cx="-20" cy="-38" r="4"/><circle cx="44" cy="22" r="4"/></g><text y="88">past bias · yuqori variance</text></g>
+        <g transform="translate(400,80)"><circle r="62" fill="url(#m10ng)" stroke="#8580B0"/><circle r="40" fill="none" stroke="#8580B0"/><circle r="18" fill="none" stroke="#8580B0"/><circle r="4" fill="#F1EEFF"/>
+          <g fill="#38BDF8"><circle cx="34" cy="-30" r="4"/><circle cx="40" cy="-24" r="4"/><circle cx="30" cy="-22" r="4"/><circle cx="38" cy="-34" r="4"/><circle cx="44" cy="-28" r="4"/></g><text y="88">yuqori bias · past variance</text></g>
+        <g transform="translate(560,80)"><circle r="62" fill="url(#m10ng)" stroke="#8580B0"/><circle r="40" fill="none" stroke="#8580B0"/><circle r="18" fill="none" stroke="#8580B0"/><circle r="4" fill="#F1EEFF"/>
+          <g fill="#FBBF24"><circle cx="20" cy="-40" r="4"/><circle cx="52" cy="-8" r="4"/><circle cx="34" cy="-52" r="4"/><circle cx="10" cy="-18" r="4"/><circle cx="48" cy="-36" r="4"/></g><text y="88">yuqori bias · yuqori variance</text></g>
+      </g>
+    </svg>
+    <figcaption><b>10.2-rasm.</b> Ideal model — chapdagi nishon. Overfitting — ikkinchi (o‘rtacha to‘g‘ri, lekin har safar boshqacha), underfitting — uchinchi (barqaror, lekin doim bir tomonga adashadi).</figcaption>
+  </figure>
+  <div class="callout def"><span class="ct">Xatoni yoyish (bias-variance decomposition)</span><p>Regressiyada kvadratik xato uchun kutilgan test xatosi uchta qismga ajraladi:<br><code>E[(y − f̂(x))²] = Bias[f̂(x)]² + Var[f̂(x)] + σ²</code><br>bu yerda <code>Bias = E[f̂(x)] − f(x)</code> — o‘rtacha bashoratning haqiqatdan farqi, <code>Var = E[(f̂(x) − E[f̂(x)])²]</code> — bashoratlarning o‘z o‘rtachasi atrofida sochilishi, <code>σ²</code> — shovqin dispersiyasi (kamaytirib bo‘lmaydigan qism).</p></div>
+  <p>Model murakkablashgan sari bias kamayadi, variance esa oshadi. Ularning yig‘indisi esa «U» shaklida bo‘ladi va eng past nuqtasi — biz izlayotgan <b>optimal murakkablik</b>. Bu — <b>bias-variance trade-off</b> (murosasi): birini kamaytirish odatda ikkinchisini oshiradi.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 620 250" role="img" aria-label="Bias-variance trade-off egri chiziqlari">
+      <g font-family="Inter, sans-serif" font-size="12" fill="#BDB6E2">
+        <line x1="60" y1="210" x2="590" y2="210" stroke="#8580B0"/><line x1="60" y1="20" x2="60" y2="210" stroke="#8580B0"/>
+        <text x="325" y="240" text-anchor="middle">model murakkabligi →</text><text x="20" y="115" transform="rotate(-90 20 115)" text-anchor="middle">xato</text>
+        <path d="M70 40 C 160 150, 260 185, 580 195" fill="none" stroke="#38BDF8" stroke-width="3"/>
+        <path d="M70 200 C 300 195, 430 160, 580 40" fill="none" stroke="#FB7185" stroke-width="3"/>
+        <line x1="60" y1="188" x2="590" y2="188" stroke="#8580B0" stroke-dasharray="5 5"/>
+        <path d="M70 52 C 170 150, 250 150, 300 145 S 470 120, 580 30" fill="none" stroke="#34D399" stroke-width="3.5"/>
+        <line x1="290" y1="30" x2="290" y2="210" stroke="#FBBF24" stroke-dasharray="4 4"/>
+        <text x="110" y="70" fill="#38BDF8">bias²</text><text x="520" y="75" fill="#FB7185">variance</text><text x="540" y="30" fill="#34D399">jami xato</text><text x="520" y="183">σ² (shovqin)</text>
+        <text x="290" y="24" text-anchor="middle" fill="#FBBF24">optimum</text>
+        <text x="150" y="228" fill="#38BDF8">underfitting</text><text x="430" y="228" fill="#FB7185">overfitting</text>
+      </g>
+    </svg>
+    <figcaption><b>10.3-rasm.</b> Bias-variance trade-off: jami xato = bias² + variance + σ².</figcaption>
+  </figure>
+  <p>Bu formulani tajribada tekshiramiz: polinomni 200 marta har xil tasodifiy 15 nuqtada o‘qitib, bias² va variance ni bevosita hisoblaymiz. Darajalar ro‘yxatini <code>[1, 3, 5, 7]</code> o‘rniga boshqa qiymatlar bilan almashtirib ko‘ring.</p>
+  <div class="w-py" data-tez data-title="Bias va variance ni o‘lchaymiz" data-desc="NumPy bilan 200 ta tajriba. Birinchi ishga tushirish kutubxona yuklanishi sabab 10–20 soniya olishi mumkin.">
+  <script type="text/plain" class="kod">
+import numpy as np
+import warnings
+warnings.filterwarnings("ignore")
+
+rng = np.random.RandomState(0)
+def f(x):
+    return np.sin(2 * np.pi * x)
+
+x_test = np.linspace(0.1, 0.9, 50)
+sigma = 0.3
+print("daraja   bias^2   variance   bias^2+var+sigma^2")
+for d in [1, 3, 5, 7]:
+    bashoratlar = []
+    for k in range(200):                      # 200 xil o‘quv to‘plam
+        x = rng.uniform(0, 1, 15)
+        y = f(x) + rng.normal(0, sigma, 15)
+        w = np.polyfit(x, y, d)               # d-darajali polinom
+        bashoratlar.append(np.polyval(w, x_test))
+    P = np.array(bashoratlar)                 # 200 x 50 jadval
+    bias2 = np.mean((P.mean(axis=0) - f(x_test)) ** 2)
+    var = np.mean(P.var(axis=0))
+    print(f"{d:>6}   {bias2:7.3f}   {var:8.3f}   {bias2 + var + sigma**2:9.3f}")
+  </script></div>
+  <div class="callout info"><span class="ct">Natijani o‘qing</span><p>1-darajada bias² katta, variance kichik (underfitting). 5- va 7-darajada aksincha: bias² deyarli 0, lekin variance o‘nlab marta oshadi (overfitting). 9-darajani qo‘shib ko‘ring — 15 ta nuqtada u «portlaydi». 3-darajada ikkalasi ham kichik — jami xato eng past. Oxirgi ustundagi raqam — kutilgan test MSE.</p></div>
+
+  <h3>Model murakkabligi qayerda «yashiringan»?</h3>
+  <p>Har bir algoritmda murakkablikni boshqaruvchi o‘z «tutqichi» — <b>giperparametri</b> bor. Ularni bilish tashxis qo‘yilgandan keyin nima qilishni aniq aytadi.</p>
+  <div class="table-wrap"><div class="cap">10.2-jadval. Murakkablik tutqichlari</div>
+  <table><thead><tr><th>Algoritm</th><th>Giperparametr</th><th>Murakkablik oshadi, agar…</th><th>Overfitting xavfi</th></tr></thead><tbody>
+    <tr><td>Polinomial regressiya</td><td><code>degree</code></td><td>daraja oshsa</td><td>yuqori darajada</td></tr>
+    <tr><td>Ridge / Lasso</td><td><code>alpha</code></td><td>alpha <b>kamaysa</b></td><td>alpha → 0</td></tr>
+    <tr><td>Logistic Regression, SVM</td><td><code>C</code> (= 1/α)</td><td>C <b>oshsa</b></td><td>juda katta C</td></tr>
+    <tr><td>k-NN</td><td><code>n_neighbors</code></td><td>k <b>kamaysa</b></td><td>k = 1</td></tr>
+    <tr><td>Decision Tree</td><td><code>max_depth</code>, <code>min_samples_leaf</code></td><td>chuqurlik oshsa, barg kichraysa</td><td>cheklovsiz daraxt</td></tr>
+    <tr><td>SVM (RBF yadro)</td><td><code>gamma</code></td><td>gamma oshsa</td><td>juda katta gamma</td></tr>
+    <tr><td>Neyron tarmoq</td><td>qatlam/neyron soni, epoxa</td><td>tarmoq kattalashsa, uzoq o‘qitilsa</td><td>early stopping’siz</td></tr>
+  </tbody></table></div>
+  <p>Endi «U» egri chiziqni real klassifikatsiya masalasida ko‘ramiz: <code>make_moons</code> ikki «oy» shaklidagi sinflarni hosil qiladi, biz esa qaror daraxti chuqurligini oshirib boramiz. Bunday grafik <b>validation curve</b> deyiladi.</p>
+  <div class="w-py" data-tez data-title="Validation curve: daraxt chuqurligi" data-desc="Chuqurlik oshgan sari train aniqligi 1.0 ga intiladi. Validation-chi?">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import make_moons
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+
+X, y = make_moons(n_samples=300, noise=0.3, random_state=42)
+X_tr, X_val, y_tr, y_val = train_test_split(X, y, test_size=0.3, random_state=42)
+
+print("chuqurlik  train   valid.")
+for d in [1, 2, 3, 4, 6, 8, 12, None]:
+    m = DecisionTreeClassifier(max_depth=d, random_state=0).fit(X_tr, y_tr)
+    tr, va = m.score(X_tr, y_tr), m.score(X_val, y_val)
+    print(f"{str(d):>9}  {tr:.3f}  {va:.3f}  " + "#" * int((va - 0.7) * 100))
+  </script></div>
+
+  <h3>Learning curve: ma’lumot qo‘shish yordam beradimi?</h3>
+  <p>Ikkinchi muhim grafik — <b>learning curve</b>: x o‘qida o‘quv to‘plam hajmi, y o‘qida train va validation xatosi. Uning ko‘rinishi qaysi muammo borligini va ma’lumot yig‘ishga pul sarflash kerakmi-yo‘qmi, aytadi.</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--info)">Yuqori bias (underfitting)</h4>
+      <svg viewBox="0 0 300 150" role="img" aria-label="Yuqori bias learning curve"><g font-family="Inter, sans-serif" font-size="11" fill="#BDB6E2"><line x1="30" y1="130" x2="290" y2="130" stroke="#8580B0"/><line x1="30" y1="10" x2="30" y2="130" stroke="#8580B0"/><path d="M35 120 C 80 70, 150 60, 285 58" fill="none" stroke="#E879F9" stroke-width="2.5"/><path d="M35 20 C 80 45, 150 52, 285 55" fill="none" stroke="#38BDF8" stroke-width="2.5"/><line x1="30" y1="95" x2="290" y2="95" stroke="#34D399" stroke-dasharray="4 4"/><text x="200" y="110" fill="#34D399">kerakli daraja</text><text x="230" y="48" fill="#38BDF8">val</text><text x="230" y="75" fill="#E879F9">train</text><text x="160" y="146" text-anchor="middle">o‘quv to‘plam hajmi →</text></g></svg>
+      <p style="margin:0">Ikkala egri tez yaqinlashib, <b>baland</b> darajada «muzlab» qoladi. Ma’lumot qo‘shish foyda bermaydi — modelni murakkablashtiring.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--bad)">Yuqori variance (overfitting)</h4>
+      <svg viewBox="0 0 300 150" role="img" aria-label="Yuqori variance learning curve"><g font-family="Inter, sans-serif" font-size="11" fill="#BDB6E2"><line x1="30" y1="130" x2="290" y2="130" stroke="#8580B0"/><line x1="30" y1="10" x2="30" y2="130" stroke="#8580B0"/><path d="M35 126 C 100 124, 200 118, 285 110" fill="none" stroke="#E879F9" stroke-width="2.5"/><path d="M35 15 C 90 40, 180 70, 285 88" fill="none" stroke="#38BDF8" stroke-width="2.5"/><line x1="30" y1="100" x2="290" y2="100" stroke="#34D399" stroke-dasharray="4 4"/><text x="40" y="96" fill="#34D399">kerakli daraja</text><text x="230" y="80" fill="#38BDF8">val</text><text x="230" y="124" fill="#E879F9">train</text><text x="160" y="146" text-anchor="middle">o‘quv to‘plam hajmi →</text></g></svg>
+      <p style="margin:0">Egri chiziqlar orasida <b>katta bo‘shliq</b>, lekin u ma’lumot ko‘paygan sari torayadi. Ma’lumot yig‘ish, regularization yoki soddaroq model yordam beradi.</p></div>
+  </div>
+  <p>Learning curve’ni qanday qurish va o‘qishni 15-laboratoriya ishida batafsil mashq qilasiz.</p>
+
+  <h3>Overfittingga qarshi qurollar</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">:ik-baza:</div><h4>Ko‘proq ma’lumot</h4><p>Variance ni kamaytirishning eng ishonchli yo‘li. Amalda — yangi yozuvlar yig‘ish yoki <b>data augmentation</b> (rasmni burish, kesish).</p></div>
+    <div class="feature"><div class="ic">:ik-minus:</div><h4>Soddaroq model</h4><p>Kamroq daraja, sayozroq daraxt, kattaroq k. Keraksiz belgilarni olib tashlash (feature selection).</p></div>
+    <div class="feature"><div class="ic">:ik-qalqon:</div><h4>Regularization</h4><p>L1, L2, Elastic Net; neyron tarmoqlarda — dropout, weight decay.</p></div>
+    <div class="feature"><div class="ic">:ik-takror:</div><h4>Cross-validation</h4><p>Bitta tasodifiy bo‘linishga ishonmay, k marta turli bo‘linishda baholash. Giperparametrni halol tanlash vositasi.</p></div>
+    <div class="feature"><div class="ic">:ik-toxta:</div><h4>Early stopping</h4><p>Iterativ o‘qitishni validation xatosi o‘sishni boshlagan joyda to‘xtatish (gradient boosting, neyron tarmoqlar).</p></div>
+    <div class="feature"><div class="ic">:ik-odamlar:</div><h4>Ensemble</h4><p>Ko‘p modelning o‘rtachasi variance ni kamaytiradi (bagging, Random Forest) — 13-ma’ruza mavzusi.</p></div>
+  </div>
+  <div class="callout note"><span class="ct">Muhim</span><p>Bu qurollarning hammasi <b>overfitting</b>ga qarshi. Underfittingda ularning ko‘pchiligi aksincha zarar qiladi: kuchliroq regularization yoki soddaroq model bias ni yanada oshiradi. Shuning uchun avval tashxis, keyin davo.</p></div>
+
+  <h3>Regularization: L2 (Ridge), L1 (Lasso), Elastic Net</h3>
+  <p>Overfitting qilgan modellarning koeffitsientlari odatda juda katta bo‘ladi (simulyatorda 15-darajali polinomning koeffitsientlari minglab birlikka yetadi). Regularization g‘oyasi oddiy: loss funksiyasiga <b>koeffitsientlar kattaligi uchun jarima</b> qo‘shamiz. Model endi ikki narsani muvozanatlaydi: ma’lumotga yaxshi moslashish va «kamtar» koeffitsientlar.</p>
+  <div class="table-wrap"><div class="cap">10.3-jadval. Uch xil regularization</div>
+  <table><thead><tr><th>Usul</th><th>Minimallashtiriladigan funksiya</th><th>Ta’siri</th><th>scikit-learn</th></tr></thead><tbody>
+    <tr><td><b>L2 — Ridge</b></td><td><code>MSE + α·Σ wⱼ²</code></td><td>barcha koeffitsientlarni proporsional kichraytiradi, lekin nolga tushirmaydi; korrelyatsiyalangan belgilarda barqaror</td><td><code>Ridge(alpha=1.0)</code></td></tr>
+    <tr><td><b>L1 — Lasso</b></td><td><code>MSE + α·Σ |wⱼ|</code></td><td>keraksiz belgilar koeffitsientini <b>aynan 0</b> ga tushiradi — avtomatik feature selection</td><td><code>Lasso(alpha=1.0)</code></td></tr>
+    <tr><td><b>Elastic Net</b></td><td><code>MSE + α·(ρ·Σ|wⱼ| + (1−ρ)/2·Σwⱼ²)</code></td><td>L1 va L2 aralashmasi; belgilar ko‘p va o‘zaro bog‘langan bo‘lsa qulay</td><td><code>ElasticNet(alpha, l1_ratio=ρ)</code></td></tr>
+  </tbody></table></div>
+  <p>Nega L1 nol beradi, L2 esa yo‘q? Geometrik tushuntirish: jarimani «koeffitsientlar ma’lum chegaradan chiqmasin» degan shart deb qarash mumkin. L2 da bu chegara — <b>aylana</b>, L1 da — <b>romb</b>. Loss funksiyasining sath chiziqlari (ellipslar) rombga ko‘pincha uning <b>uchida</b> — o‘qlarda tegadi, o‘qda esa bir koordinata nolga teng.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 600 230" role="img" aria-label="L1 romb va L2 aylana chegaralari">
+      <g font-family="Inter, sans-serif" font-size="12" fill="#BDB6E2">
+        <g transform="translate(150,120)">
+          <line x1="-110" y1="0" x2="120" y2="0" stroke="#8580B0"/><line x1="0" y1="95" x2="0" y2="-100" stroke="#8580B0"/>
+          <path d="M0 -55 L55 0 L0 55 L-55 0 Z" fill="rgba(232,121,249,.18)" stroke="#E879F9" stroke-width="2.5"/>
+          <ellipse cx="70" cy="-80" rx="72" ry="34" transform="rotate(-25 70 -80)" fill="none" stroke="#38BDF8" stroke-width="2"/>
+          <ellipse cx="70" cy="-80" rx="48" ry="22" transform="rotate(-25 70 -80)" fill="none" stroke="#38BDF8" stroke-width="1.5" opacity=".7"/>
+          <circle cx="70" cy="-80" r="4" fill="#38BDF8"/><circle cx="0" cy="-55" r="6" fill="#34D399"/>
+          <text x="10" y="-60" fill="#34D399">w₁ = 0 !</text><text x="112" y="16">w₁</text><text x="6" y="-92">w₂</text><text x="0" y="100" text-anchor="middle" fill="#E879F9">L1: |w₁| + |w₂| ≤ t</text>
+        </g>
+        <g transform="translate(440,120)">
+          <line x1="-110" y1="0" x2="120" y2="0" stroke="#8580B0"/><line x1="0" y1="95" x2="0" y2="-100" stroke="#8580B0"/>
+          <circle r="55" fill="rgba(232,121,249,.18)" stroke="#E879F9" stroke-width="2.5"/>
+          <ellipse cx="70" cy="-80" rx="72" ry="34" transform="rotate(-25 70 -80)" fill="none" stroke="#38BDF8" stroke-width="2"/>
+          <ellipse cx="70" cy="-80" rx="48" ry="22" transform="rotate(-25 70 -80)" fill="none" stroke="#38BDF8" stroke-width="1.5" opacity=".7"/>
+          <circle cx="70" cy="-80" r="4" fill="#38BDF8"/><circle cx="21" cy="-51" r="6" fill="#34D399"/>
+          <text x="30" y="-40" fill="#34D399">ikkalasi ≠ 0</text><text x="112" y="16">w₁</text><text x="6" y="-92">w₂</text><text x="0" y="100" text-anchor="middle" fill="#E879F9">L2: w₁² + w₂² ≤ t</text>
+        </g>
+      </g>
+    </svg>
+    <figcaption><b>10.4-rasm.</b> Havorang nuqta — jarimasiz yechim (oddiy MSE minimumi), yashil nuqta — regularizationli yechim: sath ellipsi ruxsat etilgan sohaga birinchi tekkan joy.</figcaption>
+  </figure>
+  <p>Amalda ko‘ramiz: 8 ta belgidan faqat 3 tasi natijaga haqiqatan ta’sir qiladigan sun’iy ma’lumot. Oddiy regressiya, Ridge va Lasso koeffitsientlarini solishtiring. <code>alpha</code> qiymatlarini o‘zgartirib, Lasso nechta koeffitsientni nolga tushirishini kuzating.</p>
+  <div class="w-py" data-title="Ridge va Lasso koeffitsientlari" data-desc="Qaysi belgilar «informative» ekanini Lasso o‘zi topadimi?">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import make_regression
+from sklearn.linear_model import LinearRegression, Ridge, Lasso
+
+X, y, haqiqiy = make_regression(n_samples=40, n_features=8, n_informative=3,
+                                noise=15, coef=True, random_state=1)
+print("haqiqiy     ", " ".join(f"{c:7.1f}" for c in haqiqiy))
+modellar = [("Oddiy LR", LinearRegression()),
+            ("Ridge a=10", Ridge(alpha=10)),
+            ("Lasso a=3", Lasso(alpha=3))]
+for nom, m in modellar:
+    m.fit(X, y)
+    nollar = int(np.sum(np.abs(m.coef_) < 1e-6))
+    print(f"{nom:12}", " ".join(f"{c:7.1f}" for c in m.coef_), f"| nollar: {nollar}")
+  </script></div>
+  <div class="callout tip"><span class="ct">Amaliy maslahatlar</span><p>1) Regularizationdan oldin belgilarni <b>masshtablang</b> (StandardScaler): jarima koeffitsient kattaligiga qaraydi, kattaligi esa belgining o‘lchov birligiga bog‘liq (so‘m va million so‘m!). 2) Ozod had (intercept) jarimalanmaydi. 3) <code>alpha</code> ni ko‘z bilan emas, cross-validation bilan tanlang: <code>RidgeCV</code>, <code>LassoCV</code> yoki <code>GridSearchCV</code> (14-ma’ruza).</p></div>
+  <div class="w-tf" data-title="Tez tekshiruv: regularization"><script type="application/json">
+  [{"s":"Lasso (L1) ba’zi koeffitsientlarni aynan 0 ga tushirishi mumkin.","a":true,"e":"Shuning uchun Lasso feature selection vositasi sifatida ham ishlatiladi."},
+   {"s":"Ridge’da alpha oshirilsa, model murakkablashadi.","a":false,"e":"Aksincha: jarima kuchayadi, koeffitsientlar kichrayadi, model soddalashadi."},
+   {"s":"Logistic Regression’dagi C parametri jarimaga teskari: C katta — regularization kuchsiz.","a":true,"e":"scikit-learn’da C = 1/α. Overfitting bo‘lsa C ni kamaytiring."},
+   {"s":"Regularizationdan oldin belgilarni masshtablash shart emas.","a":false,"e":"Jarima barcha koeffitsientlarga bir xil qo‘llanadi; o‘lchov birligi katta belgi nohaq kam (yoki ko‘p) jarimalanadi."},
+   {"s":"Underfitting qilgan modelga kuchliroq regularization qo‘llash uni yaxshilaydi.","a":false,"e":"Underfitting — yuqori bias. Regularization bias ni yanada oshiradi."}]
+  </script></div>
+
+  <h3>Hayotdan: umumlashtirish qayerda sinovdan o‘tadi?</h3>
+  <div class="hayot">
+    <div><span class="e">:ik-savat:</span><b>Uzum Market tavsiyalari</b>Model faqat o‘tgan oydagi «qora juma» xaridlarida o‘qitilsa, oddiy oyda ham hammaga chegirmali televizor tavsiya qiladi — mavsumga overfitting.</div>
+    <div><span class="e">:ik-pul:</span><b>Bank skoringi</b>Kredit modeli 300 ta belgidan foydalanib 100% train aniqlik bersa — xavotir oling. L1 regularization keraksiz belgilarni chiqarib tashlaydi.</div>
+    <div><span class="e">:ik-oyin:</span><b>Futbol bashorati</b>Bitta mavsum natijalarida o‘qitilgan model jamoa tarkibi o‘zgargach yiqiladi. Yangi mavsum — tabiiy «test to‘plam».</div>
+    <div><span class="e">:ik-quyosh:</span><b>Ob-havo</b>Andijon uchun 5 yillik harorat ma’lumotida o‘qitilgan model kutilmagan anomal issiqni bashorat qila olmaydi: ma’lumot taqsimoti o‘zgaradi (data drift).</div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Nega xavfli</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Modelni o‘quv to‘plamdagi aniqligi bo‘yicha baholash</td><td>Overfitting butunlay ko‘rinmaydi: cheklovsiz daraxt har doim 100% beradi</td><td>Har doim alohida validation/test to‘plamda baholang</td></tr>
+    <tr><td>Test to‘plamga qarab giperparametr tanlash</td><td>Test bahosi optimistik bo‘lib qoladi (leakage)</td><td>Tanlov — validation yoki cross-validation bilan; test — faqat oxirida bir marta</td></tr>
+    <tr><td><code>scaler.fit_transform(X_test)</code></td><td>Test ma’lumoti o‘z statistikasi bilan masshtablanadi — model boshqa «birlik»dagi sonlarni ko‘radi</td><td>Scaler’ni faqat train’da <code>fit</code> qiling, testga faqat <code>transform</code></td></tr>
+    <tr><td>Har qanday muammoga «ko‘proq ma’lumot» deb javob berish</td><td>Bias muammosida ma’lumot qo‘shish yordam bermaydi</td><td>Avval learning curve bilan tashxis qo‘ying</td></tr>
+    <tr><td>Ridge/Lasso’ni masshtablanmagan belgilarga qo‘llash</td><td>Jarima birlikka bog‘liq bo‘lib qoladi</td><td><code>StandardScaler</code> + model (Pipeline)</td></tr>
+    <tr><td><code>random_state</code> siz train_test_split</td><td>Har ishga tushirishda natija o‘zgaradi, solishtirib bo‘lmaydi</td><td>Tajribada <code>random_state</code> ni qayd eting</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: 3 ta xatoni toping" data-desc="Dastur Ridge modelini o‘qitib, train va test R² ni chiqarishi kerak. Unda 3 ta xato bor: tasodifiylik qayd etilmagan, test noto‘g‘ri masshtablangan va test bahosi noto‘g‘ri to‘plamda hisoblangan. Tuzatib, testdan o‘tkazing.">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_diabetes
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import Ridge
+
+X, y = load_diabetes(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25)
+sc = StandardScaler()
+X_tr = sc.fit_transform(X_tr)
+X_te = sc.fit_transform(X_te)
+m = Ridge(alpha=1.0).fit(X_tr, y_tr)
+print("Train R2:", round(m.score(X_tr, y_tr), 3))
+print("Test R2:", round(m.score(X_tr, y_tr), 3))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","bor":["Train R2: 0.555","Test R2: 0.358"],"nom":"random_state=0 bilan"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import load_diabetes
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import Ridge
+
+X, y = load_diabetes(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=0)
+sc = StandardScaler()
+X_tr = sc.fit_transform(X_tr)
+X_te = sc.transform(X_te)
+m = Ridge(alpha=1.0).fit(X_tr, y_tr)
+print("Train R2:", round(m.score(X_tr, y_tr), 3))
+print("Test R2:", round(m.score(X_te, y_te), 3))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Maqsad — <b>umumlashtirish</b>: yangi ma’lumotdagi xato. Uni test to‘plam bilan baholaymiz.</li>
+    <li>Train katta + validation katta → <b>underfitting</b> (bias). Train kichik + validation ancha katta → <b>overfitting</b> (variance).</li>
+    <li><code>Xato = Bias² + Variance + σ²</code>; murakkablik oshsa bias ↓, variance ↑ — trade-off.</li>
+    <li>Murakkablik tutqichlari: daraja, max_depth, k, C, gamma, alpha.</li>
+    <li>L2 (Ridge) — koeffitsientlarni kichraytiradi; L1 (Lasso) — ba’zilarini 0 ga tushiradi; Elastic Net — ikkalasi.</li>
+    <li>Ko‘proq ma’lumot faqat variance ni davolaydi; bias uchun — murakkabroq model.</li>
+  </ol></div>
+  <div class="w-match" data-title="Belgi va tashxis"><script type="application/json">
+  [["Train 0.62, validation 0.60 aniqlik (kerak: 0.9)","Underfitting — yuqori bias"],["Train 1.00, validation 0.71","Overfitting — yuqori variance"],["Train 0.93, validation 0.91","Muvozanat — test to‘plamda tekshirish mumkin"],["Ma’lumot ko‘paygan sari train–validation bo‘shlig‘i torayapti","Variance muammosi, ma’lumot yig‘ish foydali"],["Lasso 20 ta belgidan 14 tasini 0 qildi","L1 jarima keraksiz belgilarni tanladi"]]
+  </script></div>
+  <div class="w-order" data-title="Model tanlashning to‘g‘ri tartibi" data-desc="Qadamlarni to‘g‘ri ketma-ketlikda joylashtiring."><script type="application/json">
+  ["Ma’lumotni train, validation va test qismlarga ajratish (yoki train + test va train ichida CV)","Bir nechta murakkablik qiymatida modellarni train’da o‘qitish","Har birini validation to‘plamda baholab, validation curve chizish","Validation xatosi eng kichik bo‘lgan giperparametrni tanlash","Tanlangan model bilan test to‘plamda bir marta yakuniy baho olish"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Kod topshiriqlari" data-sub="Amaliyot">
+  <h2>Kod topshiriqlari</h2>
+  <p class="lead-p">Birinchi ikki topshiriq — sof Python (kutubxonasiz): formulalarni o‘z qo‘lingiz bilan yozasiz. Uchinchisi — NumPy bilan haqiqiy model tanlash. Yozib bo‘lgach <b>Tekshirish</b> tugmasini bosing.</p>
+  <div class="w-py" data-title="1. Model shifokori" data-desc="Birinchi qatorda train xatosi, ikkinchisida validation xatosi (0…1 oralig‘idagi kasr sonlar, masalan, 1 − aniqlik) kiritiladi. Qoidalar: train xatosi 0.15 dan katta bo‘lsa — «Underfitting»; aks holda validation − train farqi 0.10 dan katta bo‘lsa — «Overfitting»; qolgan hollarda — «Muvozanat». Faqat bitta so‘z chiqaring." data-stdin="0.02\n0.25">
+  <script type="text/plain" class="kod">
+tr = float(input())
+va = float(input())
+# tashxisni chiqaring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"0.02\n0.25","out":"Overfitting","nom":"katta farq"},{"in":"0.30\n0.32","out":"Underfitting","nom":"ikkalasi katta"},{"in":"0.08\n0.12","out":"Muvozanat","nom":"yaqin va kichik"},{"in":"0.20\n0.60","out":"Underfitting","nom":"avval bias tekshiriladi"},{"in":"0.15\n0.25","out":"Muvozanat","nom":"chegarada: 0.15 va 0.10 «katta» emas"}]</script>
+  <script type="text/plain" class="yechim">
+tr = float(input())
+va = float(input())
+if tr > 0.15:
+    print("Underfitting")
+elif round(va - tr, 6) > 0.10:
+    print("Overfitting")
+else:
+    print("Muvozanat")
+  </script></div>
+
+  <div class="w-py" data-title="2. Bias² va variance ni qo‘lda hisoblang" data-desc="Birinchi qatorda nuqtadagi haqiqiy qiymat f(x), ikkinchi qatorda bitta modelning turli o‘quv to‘plamlarda bergan bashoratlari (bo‘sh joy bilan) kiritiladi. Chiqaring: «Bias2: …», «Variance: …» (o‘rtacha kvadratik chetlanish, n ga bo‘lib) va «MSE: …» — bashoratlarning f(x) dan o‘rtacha kvadratik xatosi. Hammasi 3 xonagacha yaxlitlansin. MSE = Bias2 + Variance bo‘lishini tekshiring!" data-stdin="2.0\n2.5 1.5 3.0 2.2 1.8">
+  <script type="text/plain" class="kod">
+f = float(input())
+p = list(map(float, input().split()))
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"2.0\n2.5 1.5 3.0 2.2 1.8","out":"Bias2: 0.04\nVariance: 0.276\nMSE: 0.316","nom":"kichik bias"},{"in":"5\n6 6 6 6","out":"Bias2: 1.0\nVariance: 0.0\nMSE: 1.0","nom":"sof bias"},{"in":"0\n1 -1 2 0","out":"Bias2: 0.25\nVariance: 1.25\nMSE: 1.5","nom":"aralash"},{"in":"10\n12 9 13 14 11 13","out":"Bias2: 4.0\nVariance: 2.667\nMSE: 6.667"}]</script>
+  <script type="text/plain" class="yechim">
+f = float(input())
+p = list(map(float, input().split()))
+n = len(p)
+ort = sum(p) / n
+bias2 = (ort - f) ** 2
+var = sum((v - ort) ** 2 for v in p) / n
+mse = sum((v - f) ** 2 for v in p) / n
+print("Bias2:", round(bias2, 3))
+print("Variance:", round(var, 3))
+print("MSE:", round(mse, 3))
+  </script></div>
+
+  <div class="w-py" data-tez data-title="3. Eng yaxshi darajani validation bilan tanlang" data-desc="40 ta nuqta generatsiya qilingan: birinchi 25 tasi — train, qolgan 15 tasi — validation. 1 dan 10 gacha har bir daraja uchun np.polyfit bilan train’da polinom o‘qiting, validation MSE ni hisoblang va eng kichigini toping. Chiqish: «Eng yaxshi daraja: D» va «Validation MSE: X» (X — 4 xonagacha yaxlitlangan).">
+  <script type="text/plain" class="kod">
+import numpy as np
+import warnings
+warnings.filterwarnings("ignore")
+
+rng = np.random.RandomState(7)
+x = rng.uniform(0, 1, 40)
+y = np.sin(2 * np.pi * x) + rng.normal(0, 0.25, 40)
+x_tr, y_tr = x[:25], y[:25]
+x_val, y_val = x[25:], y[25:]
+
+# 1..10 darajalar uchun validation MSE ni hisoblang
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","bor":["Eng yaxshi daraja: 3","Validation MSE: 0.0639"],"nom":"RandomState(7)"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+import warnings
+warnings.filterwarnings("ignore")
+
+rng = np.random.RandomState(7)
+x = rng.uniform(0, 1, 40)
+y = np.sin(2 * np.pi * x) + rng.normal(0, 0.25, 40)
+x_tr, y_tr = x[:25], y[:25]
+x_val, y_val = x[25:], y[25:]
+
+eng_d, eng_mse = None, None
+for d in range(1, 11):
+    w = np.polyfit(x_tr, y_tr, d)
+    mse = np.mean((np.polyval(w, x_val) - y_val) ** 2)
+    if eng_mse is None or mse < eng_mse:
+        eng_d, eng_mse = d, mse
+print("Eng yaxshi daraja:", eng_d)
+print("Validation MSE:", round(float(eng_mse), 4))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="10-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Model train’da 99%, testda 68% aniqlik berdi. Bu qanday holat?","o":["Overfitting (yuqori variance)","Underfitting (yuqori bias)","Muvozanat","Shovqin yo‘qligi"],"a":0,"e":"Train va test o‘rtasidagi katta farq — o‘quv ma’lumotini yodlab olish belgisi."},
+   {"q":"Kutilgan test xatosining uch tarkibiy qismi qaysi?","o":["Bias², variance va kamaytirib bo‘lmaydigan shovqin","Accuracy, precision va recall","Train, validation va test xatosi","L1, L2 va Elastic Net"],"a":0,"e":"E[(y − f̂)²] = Bias² + Var + σ²."},
+   {"q":"Model murakkabligi oshganda odatda nima bo‘ladi?","o":["Bias kamayadi, variance oshadi","Bias oshadi, variance kamayadi","Ikkalasi ham kamayadi","Ikkalasi ham oshadi"],"a":0,"e":"Murakkab model moslashuvchan (bias past), lekin ma’lumotga sezgir (variance yuqori)."},
+   {"q":"Learning curve’da train va validation xatolari tez yaqinlashib, ikkalasi ham baland qoldi. Nima qilish kerak?","o":["Murakkabroq model yoki yangi belgilar qo‘shish","Ko‘proq ma’lumot yig‘ish","Regularizationni kuchaytirish","Test to‘plamni kattalashtirish"],"a":0,"e":"Bu yuqori bias belgisi: ma’lumot qo‘shish va regularization yordam bermaydi."},
+   {"q":"Qaysi regularization ba’zi koeffitsientlarni aynan nolga tushiradi?","o":["L1 (Lasso)","L2 (Ridge)","Hech biri","Faqat early stopping"],"a":0,"e":"L1 jarimaning romb shaklidagi chegarasi yechimni o‘qlarga «tortadi»."},
+   {"q":"scikit-learn’dagi Ridge modelida alpha oshirilsa…","o":["koeffitsientlar kichrayadi, model soddalashadi","model murakkablashadi","koeffitsientlar nolga teng bo‘lib qoladi","o‘qitish tezligi oshadi"],"a":0,"e":"alpha — jarima kuchi. Katta alpha → kuchli regularization."},
+   {"q":"k-NN da overfitting xavfi qaysi holatda eng yuqori?","o":["k = 1","k = 15","k = n (barcha nuqtalar)","k ning ta’siri yo‘q"],"a":0,"e":"k = 1 da model har bir o‘quv nuqtasini, shu jumladan shovqinni ham yodlaydi."},
+   {"q":"Giperparametrni qaysi to‘plam yordamida tanlash to‘g‘ri?","o":["Validation (yoki cross-validation)","Test","Train","Istalgan"],"a":0,"e":"Test — faqat yakuniy, bir martalik baho uchun."},
+   {"q":"Kamaytirib bo‘lmaydigan xato (σ²) nimaga bog‘liq?","o":["Ma’lumotdagi shovqinga","Model turiga","Polinom darajasiga","alpha qiymatiga"],"a":0,"e":"Bu xato ma’lumotning o‘zida: o‘lchash xatolari, hisobga olinmagan omillar."},
+   {"q":"Qaysi usul underfittingni davolamaydi?","o":["Regularizationni kuchaytirish","Polinom darajasini oshirish","Yangi foydali belgilar qo‘shish","Daraxt chuqurligini oshirish"],"a":0,"e":"Kuchli regularization modelni yanada soddalashtiradi va bias ni oshiradi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Umumlashtirish (generalization) nima va u qanday baholanadi?</summary><p>Modelning o‘qitishda ko‘rmagan yangi ma’lumotlardagi samaradorligi. Ma’lumotning bir qismi oldindan ajratib qo‘yiladi (test to‘plam) va model unda faqat bir marta baholanadi.</p></details>
+    <details class="qa"><summary>Overfitting va underfittingni train/validation xatolari orqali qanday farqlaysiz?</summary><p>Underfitting: ikkala xato ham katta va bir-biriga yaqin. Overfitting: train xatosi juda kichik, validation xatosi undan ancha katta.</p></details>
+    <details class="qa"><summary>Bias va variance nima? Har biriga misol keltiring.</summary><p>Bias — noto‘g‘ri soddalashtirishdan kelib chiqadigan tizimli xato (to‘lqinsimon bog‘liqlikka to‘g‘ri chiziq). Variance — o‘quv to‘plamga sezgirlik (15 nuqtaga 15-darajali polinom, k = 1 bo‘lgan k-NN).</p></details>
+    <details class="qa"><summary>Bias-variance decomposition formulasini yozing va har bir hadini izohlang.</summary><p><code>E[(y − f̂)²] = Bias² + Var + σ²</code>. Bias — o‘rtacha bashoratning haqiqatdan farqi; Var — bashoratlarning o‘rtacha atrofida sochilishi; σ² — ma’lumotdagi shovqin, kamaytirib bo‘lmaydi.</p></details>
+    <details class="qa"><summary>Nima uchun bu «trade-off» (murosa) deyiladi?</summary><p>Murakkablikni oshirib bias ni kamaytirsak, variance oshadi va aksincha. Jami xato minimal bo‘ladigan oraliq murakkablikni topish kerak.</p></details>
+    <details class="qa"><summary>Validation curve va learning curve farqi nimada?</summary><p>Validation curve — xatoning giperparametrga (murakkablikka) bog‘liqligi. Learning curve — xatoning o‘quv to‘plam hajmiga bog‘liqligi.</p></details>
+    <details class="qa"><summary>Ko‘proq ma’lumot yig‘ish qachon foyda beradi, qachon bermaydi?</summary><p>Yuqori variance (overfitting) bo‘lsa foyda beradi. Yuqori bias (underfitting) bo‘lsa deyarli foydasiz — model baribir qonuniyatni ifodalay olmaydi.</p></details>
+    <details class="qa"><summary>L1 va L2 regularizationning formulasi va asosiy farqi qanday?</summary><p>L1: <code>Loss + α·Σ|w|</code> — ba’zi koeffitsientlarni 0 qiladi (feature selection). L2: <code>Loss + α·Σw²</code> — barchasini kichraytiradi, nol qilmaydi.</p></details>
+    <details class="qa"><summary>Nega regularizationdan oldin belgilar masshtablanadi?</summary><p>Jarima koeffitsient kattaligiga qo‘llanadi, kattalik esa belgi birligiga bog‘liq. Masshtablanmasa, ba’zi belgilar nohaq ko‘p yoki kam jarimalanadi.</p></details>
+    <details class="qa"><summary>Overfittingga qarshi kamida beshta usulni ayting.</summary><p>Ko‘proq ma’lumot (augmentation), soddaroq model / feature selection, regularization (L1, L2, dropout), cross-validation bilan giperparametr tanlash, early stopping, ensemble (bagging).</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Overfitting, underfitting va bias-variance trade-off»</b> (4 soat). Variantingiz bo‘yicha Jupyter Notebook yoki shu sahifadagi kod maydonida tajriba o‘tkazing va 2–3 sahifalik hisobot tayyorlang.</p>
+  <ol class="num-list">
+    <li>Variantdagi ma’lumot va model uchun murakkablik giperparametrining kamida 8 ta qiymatida train va validation natijasini jadvalga yozing (validation curve).</li>
+    <li>Underfitting, muvozanat va overfitting sohalarini jadvalda belgilang va nima uchun shunday deb o‘ylashingizni asoslang.</li>
+    <li>Optimal qiymatni tanlab, test to‘plamda yakuniy natijani bir marta hisoblang.</li>
+    <li>Overfitting sohasidagi modelni regularization yoki boshqa usul bilan yaxshilashga urinib ko‘ring va natijani taqqoslang.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["make_moons(n_samples=300, noise=0.3): DecisionTreeClassifier, max_depth = 1…15.","load_breast_cancer: KNeighborsClassifier, n_neighbors = 1…40 (StandardScaler bilan).","sin(2πx) + shovqin (σ = 0.2, 20 nuqta): polinom darajasi 1…14 (np.polyfit).","load_diabetes: PolynomialFeatures(degree=2) + Ridge, alpha = 0.001…1000 (logarifmik qadam).","make_classification(n_samples=200, n_features=20, n_informative=4): LogisticRegression, C = 0.001…1000.","load_wine: DecisionTreeClassifier, min_samples_leaf = 1…30.","make_circles(n_samples=300, noise=0.15, factor=0.5): SVC(kernel=\"rbf\"), gamma = 0.01…100.","load_digits: KNeighborsClassifier, n_neighbors = 1…25.","make_regression(n_samples=60, n_features=30, n_informative=5, noise=20): Lasso, alpha = 0.01…100 — nolga tushgan koeffitsientlar sonini ham yozing.","make_moons(n_samples=200, noise=0.25): RandomForestClassifier, max_depth = 1…15 va bitta DecisionTree bilan solishtiring.","cos(3x) + shovqin (x ∈ [0, 2], 25 nuqta): 12-darajali polinom + Ridge, alpha = 1e-8…10.","load_iris (faqat 2 ta belgi: petal length, petal width): KNeighborsClassifier, n_neighbors = 1…30 va qaror chegarasini tasvirlang."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Validation curve jadvali to‘liq va kod xatosiz ishlaydi (random_state qayd etilgan)</td><td>2</td></tr>
+    <tr><td>Underfitting / overfitting sohalari to‘g‘ri aniqlangan va asoslangan</td><td>1</td></tr>
+    <tr><td>Optimal giperparametr validation bo‘yicha tanlangan, test faqat bir marta ishlatilgan</td><td>1</td></tr>
+    <tr><td>Yaxshilash urinishi (regularization va h.k.) va xulosa yozilgan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Umumlashtirish</b>ML maqsadi — yangi ma’lumotdagi xatoni kamaytirish; train natijasi o‘zi hech narsani isbotlamaydi.</div>
+    <div><b>Underfitting</b>Train va validation ikkalasi ham yomon — yuqori bias, model juda sodda.</div>
+    <div><b>Overfitting</b>Train a’lo, validation yomon — yuqori variance, model shovqinni yodlagan.</div>
+    <div><b>Xatoni yoyish</b>Xato = Bias² + Variance + σ²; σ² ni hech qaysi model yo‘qota olmaydi.</div>
+    <div><b>Trade-off</b>Murakkablik oshsa bias kamayadi, variance oshadi; optimum — «U» egri chiziq tubida.</div>
+    <div><b>Egri chiziqlar</b>Validation curve murakkablikni, learning curve ma’lumot hajmining ta’sirini ko‘rsatadi.</div>
+    <div><b>Regularization</b>L2 — kichraytiradi, L1 — nolga tushiradi, Elastic Net — ikkalasi; alpha ni CV bilan tanlang.</div>
+    <div><b>Avval tashxis</b>Ma’lumot qo‘shish va regularization faqat variance ni davolaydi; bias uchun model murakkablashtiriladi.</div>
+  </div>
+</section>

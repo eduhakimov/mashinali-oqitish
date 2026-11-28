@@ -1,0 +1,672 @@
+<!--meta
+{
+  "lead": "Farg‘ona vodiysidagi meva saralash sexi: konveyerdan olma, nok va behi o‘tadi, kamera har birining <b>og‘irligi</b> va <b>diametrini</b> o‘lchaydi. Qaysi qutiga solish kerak? Bugun bu masalani <b>k-NN</b> bilan yechasiz: avval algoritmni kutubxonasiz yozasiz, so‘ng masshtablash nima uchun hal qiluvchi ekanini interaktiv laboratoriyada ko‘rasiz, oxirida scikit-learn bilan eng yaxshi k ni cross-validation orqali tanlaysiz.",
+  "goals": [
+    "Evklid, Manxetten, Chebyshev va Minkowski masofalarini hisoblovchi funksiyalar yoza olasiz",
+    "k-NN klassifikatorini kutubxonasiz (from scratch) yozib, natijasini sklearn bilan solishtira olasiz",
+    "MinMaxScaler va StandardScaler ni qo‘lda va sklearn’da qo‘llab, ularning k-NN ga ta’sirini ko‘rsata olasiz",
+    "KNeighborsClassifier ni Pipeline ichida o‘qitib, accuracy va confusion matrix bilan baholay olasiz",
+    "k va masofa funksiyasini cross-validation yordamida tanlay olasiz",
+    "k-NN g‘oyasini regressiya masalasiga (qo‘shnilar o‘rtachasi) qo‘llay olasiz"
+  ],
+  "z": "Avval masshtab, keyin masofa",
+  "pyto": "k-NN da eng ko‘p uchraydigan xato — algoritmda emas, <b>ma’lumotda</b>: belgilar turli birlikda bo‘lsa, «yaqinlik» ma’nosini yo‘qotadi. Bugungi laboratoriyada masshtablashni o‘chirib-yoqib, buni o‘z ko‘zingiz bilan ko‘rasiz."
+}
+-->
+<div class="hook"><b class="q">Nega 175 grammlik nok olma qutisiga tushib qoldi?</b><p>Saralash dasturi mevalarni «eng o‘xshash 5 ta meva» bo‘yicha ajratar edi. Lekin u og‘irlikni grammda, diametrni santimetrda solishtirdi. 10 gramm farq 10 «birlik», 0.8 sm diametr farqi esa bor-yo‘g‘i 0.8 «birlik» bo‘lib hisoblandi — dastur diametrga deyarli qaramay qo‘ydi. Nok va olma og‘irligi o‘xshash, diametri esa farqli… Bugun shu xatoni topamiz va tuzatamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"k-NN klassifikatori","d":"Yangi obyektga eng yaqin k ta o‘quv misolining ko‘pchilik ovozi bilan sinf beradi. sklearn: KNeighborsClassifier."},
+   {"t":"k-NN regressori","d":"Qo‘shnilar qiymatlarining (vaznli) o‘rtachasini bashorat qiladi. sklearn: KNeighborsRegressor."},
+   {"t":"Minkowski masofasi","d":"(Σ|aᵢ − bᵢ|ᵖ)^(1/p). p = 1 — Manxetten, p = 2 — Evklid, p → ∞ — Chebyshev."},
+   {"t":"MinMaxScaler","d":"x′ = (x − min) / (max − min). Har bir belgi [0, 1] oralig‘iga keladi."},
+   {"t":"StandardScaler","d":"z = (x − μ) / σ. O‘rtacha 0, standart og‘ish 1. Outlierlarga MinMax’dan chidamliroq."},
+   {"t":"Leave-one-out (LOO)","d":"Har bir obyektni navbat bilan test qilib, qolganlarida o‘qitish. k-NN uchun juda tabiiy va arzon."},
+   {"t":"Cross-validation","d":"Ma’lumotni K bo‘lakka bo‘lib, har birini navbat bilan test qilish; giperparametr (k) tanlashning ishonchli usuli."},
+   {"t":"weights=\"distance\"","d":"Qo‘shni ovozi 1/d ga proporsional — yaqin qo‘shni ko‘proq ta’sir qiladi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Laboratoriya pasporti" data-sub="Tartib">
+  <h2>Laboratoriya ishi pasporti</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">:ik-maqsad: Ishning maqsadi</h4><p style="margin:0">k-NN algoritmi yordamida obyektlarni klassifikatsiyalash: algoritmni kutubxonasiz amalga oshirish, masofa funksiyasi va masshtablashning ta’sirini tadqiq qilish, k giperparametrini cross-validation bilan tanlash.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-asbob: Jihozlar va dasturlar</h4><ul style="margin:0"><li>Shu sahifa (brauzerdagi Python: numpy, pandas, scikit-learn)</li><li>Ixtiyoriy: Jupyter Notebook / Google Colab, matplotlib</li><li>Ma’lumot: 24 ta meva o‘lchovi (kod ichida), <code>load_iris</code>, <code>load_wine</code></li></ul></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Ma’lumotni o‘rganing</div><p>Har bir sinf uchun belgilar o‘rtachasi va oralig‘ini toping.</p></li>
+    <li><div class="st-title">k-NN ni o‘zingiz yozing</div><p>Masofa funksiyasi + saralash + ovoz berish.</p></li>
+    <li><div class="st-title">Masshtablash tajribasi</div><p>Bir xil so‘rov uchun masshtablashsiz va masshtablash bilan qo‘shnilarni solishtiring.</p></li>
+    <li><div class="st-title">sklearn bilan</div><p>Pipeline, train/test, accuracy, confusion matrix.</p></li>
+    <li><div class="st-title">k ni tanlang</div><p>Cross-validation bilan k va masofa funksiyasini tanlang.</p></li>
+    <li><div class="st-title">Hisobot</div><p>Quyidagi ro‘yxat bo‘yicha natijalarni rasmiylashtiring.</p></li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Ma’lumot tavsifi: sinflar bo‘yicha o‘rtacha og‘irlik va diametr</li>
+    <li data-pts="2">Kutubxonasiz k-NN kodi va bitta so‘rov uchun qo‘lda tekshirilgan qo‘shnilar jadvali</li>
+    <li data-pts="1">Masshtablashsiz / MinMax / Standard natijalari taqqoslangan</li>
+    <li data-pts="1">sklearn modeli: test aniqligi va confusion matrix</li>
+    <li data-pts="1">k tanlovi (CV jadvali) va asoslash, mustaqil topshiriqlar skrinshotlari</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>7-ma’ruzada k-NN ning g‘oyasini ko‘rdik. Qisqa takrorlash:</p>
+  <pre class="code"><span class="code-cap">k-NN algoritmi (psevdokod)</span>predict(q):
+    masofalar = [(d(q, xᵢ), yᵢ) for i in 1..n]   <span class="tc"># d — masofa funksiyasi</span>
+    qoshnilar = eng kichik k ta masofa
+    return qoshnilar ichida eng ko‘p uchragan yᵢ    <span class="tc"># regressiyada — o‘rtacha</span></pre>
+  <div class="table-wrap"><div class="cap">10.1-jadval. KNeighborsClassifier ning asosiy parametrlari</div>
+  <table><thead><tr><th>Parametr</th><th>Sukut</th><th>Ma’nosi</th></tr></thead><tbody>
+    <tr><td><code>n_neighbors</code></td><td>5</td><td>k — qo‘shnilar soni</td></tr>
+    <tr><td><code>weights</code></td><td>"uniform"</td><td>"distance" — 1/d vaznli ovoz</td></tr>
+    <tr><td><code>metric</code>, <code>p</code></td><td>"minkowski", 2</td><td>p = 1 — Manxetten, p = 2 — Evklid; "chebyshev", "cosine" ham bor</td></tr>
+    <tr><td><code>algorithm</code></td><td>"auto"</td><td>qidiruv tuzilmasi: "ball_tree", "kd_tree", "brute"</td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">Esda tuting</span><p>k-NN da <b>masshtablash — algoritmning bir qismi</b>. Uni Pipeline ichiga qo‘ying: <code>make_pipeline(StandardScaler(), KNeighborsClassifier())</code>. Shunda cross-validation ning har bir bo‘lagida scaler faqat o‘quv qismida o‘qitiladi.</p></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"Minkowski masofasi p = 1 da Manxetten masofasiga teng.","a":true,"e":"(Σ|d|¹)¹ = Σ|d|."},
+   {"s":"MinMaxScaler dan keyin barcha qiymatlar [0, 1] oralig‘ida bo‘ladi (o‘quv to‘plamida).","a":true,"e":"Testda esa o‘quv min/max idan tashqaridagi qiymatlar 0 dan kichik yoki 1 dan katta bo‘lishi mumkin."},
+   {"s":"k-NN da k ni o‘quv to‘plamidagi aniqlik bo‘yicha tanlash to‘g‘ri.","a":false,"e":"k = 1 o‘quvda doim 100% beradi. Validatsiya yoki cross-validation kerak."},
+   {"s":"KNeighborsRegressor qo‘shnilar qiymatlarining o‘rtachasini qaytaradi.","a":true,"e":"weights=\"distance\" bo‘lsa — vaznli o‘rtacha."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="k-NN klassifikatsiya" data-sub="10.1-mavzu">
+  <h2>k-NN: obyektlarni klassifikatsiyalash</h2>
+  <p class="lead-p">Asosiy ma’lumot — 24 ta meva (o‘quv maqsadida tuzilgan): <b>ogirlik</b> (g), <b>diametr</b> (sm), <b>tur</b> (olma, nok, behi). Kodda o‘zbekcha harflar muammo bermasligi uchun ustun nomlari apostrofsiz yozilgan.</p>
+
+  <h3>Namunaviy topshiriq 1. Ma’lumot bilan tanishuv</h3>
+  <div class="w-py" data-tez data-title="Namuna 1: sinflar bo‘yicha statistika" data-desc="Qaysi belgi olma va nokni yaxshiroq ajratadi: og‘irlikmi yoki diametrmi?">
+  <script type="text/plain" class="kod">
+import io
+import pandas as pd
+
+csv = """ogirlik,diametr,tur
+150,7.0,olma
+170,7.4,olma
+140,6.8,olma
+180,7.6,olma
+160,7.2,olma
+155,7.1,olma
+175,7.5,olma
+145,6.9,olma
+180,6.2,nok
+200,6.5,nok
+170,6.0,nok
+210,6.7,nok
+190,6.3,nok
+220,6.8,nok
+185,6.1,nok
+195,6.4,nok
+280,8.6,behi
+300,8.9,behi
+260,8.3,behi
+320,9.2,behi
+290,8.8,behi
+270,8.4,behi
+310,9.0,behi
+250,8.1,behi"""
+df = pd.read_csv(io.StringIO(csv))
+print(df.groupby("tur").agg(["min", "mean", "max"]).round(2))
+print("\nSinflar soni:", df["tur"].value_counts().to_dict())
+  </script></div>
+  <p>Ko‘rinib turibdiki, olma va nok <b>og‘irlik</b> bo‘yicha ustma-ust tushadi (olma 140–180 g, nok 170–220 g), lekin <b>diametr</b> bo‘yicha yaxshi ajraladi (olma 6.8–7.6 sm, nok 6.0–6.8 sm). Behi ikkala belgida ham alohida turadi.</p>
+
+  <h3>Namunaviy topshiriq 2. k-NN — kutubxonasiz</h3>
+  <ol class="steps">
+    <li><div class="st-title">Masofa funksiyasi</div><p><code>def evklid(a, b)</code> — istalgan o‘lchamdagi vektorlar uchun.</p></li>
+    <li><div class="st-title">Bashorat funksiyasi</div><p><code>def knn(X, y, q, k)</code>: masofalarni hisoblash → saralash → <code>Counter</code> bilan ovoz.</p></li>
+    <li><div class="st-title">Sinov</div><p>So‘rov: 175 g, 6.3 sm. Diametri nokka xos, og‘irligi esa ikkalasiga ham mos. Natijaga qarang!</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 2: from scratch k-NN" data-desc="So‘rov va k ni o‘zgartirib ko‘ring. Qo‘shnilar ro‘yxatida qaysi belgi masofani «hal qilyapti»?" data-rows="18">
+  <script type="text/plain" class="kod">
+from collections import Counter
+
+X = [(150, 7.0), (170, 7.4), (140, 6.8), (180, 7.6), (160, 7.2), (155, 7.1), (175, 7.5), (145, 6.9),
+     (180, 6.2), (200, 6.5), (170, 6.0), (210, 6.7), (190, 6.3), (220, 6.8), (185, 6.1), (195, 6.4),
+     (280, 8.6), (300, 8.9), (260, 8.3), (320, 9.2), (290, 8.8), (270, 8.4), (310, 9.0), (250, 8.1)]
+y = ["olma"] * 8 + ["nok"] * 8 + ["behi"] * 8
+
+def evklid(a, b):
+    return sum((p - q) ** 2 for p, q in zip(a, b)) ** 0.5
+
+def knn(X, y, q, k):
+    masofa = sorted((evklid(x, q), s, x) for x, s in zip(X, y))
+    qoshni = masofa[:k]
+    for d, s, x in qoshni:
+        print(f"  {s:5} {x}  d = {d:.2f}")
+    return Counter(s for d, s, x in qoshni).most_common(1)[0][0]
+
+print("Bashorat:", knn(X, y, (175, 6.3), k=5))
+  </script></div>
+  <div class="callout bad"><span class="ct">Muammo</span><p>Beshta qo‘shnining ko‘pi — <b>olma</b>! Qarang: masofalar deyarli faqat og‘irlik farqidan iborat (5, 10, 15 …), diametr farqi (0.1–1.3) yo‘qolib ketgan. Algoritm to‘g‘ri yozilgan — ma’lumot noto‘g‘ri tayyorlangan.</p></div>
+
+  <h3>Namunaviy topshiriq 3. Masshtablash: MinMax qo‘lda</h3>
+  <p>Har bir ustunni <code>(x − min) / (max − min)</code> bilan [0, 1] ga keltiramiz. So‘rov nuqtasi ham <b>o‘quv to‘plamining</b> min va max i bilan masshtablanadi.</p>
+  <div class="w-py" data-title="Namuna 3: MinMax + k-NN" data-desc="Endi qo‘shnilar va bashorat qanday o‘zgardi?" data-rows="18">
+  <script type="text/plain" class="kod">
+from collections import Counter
+
+X = [(150, 7.0), (170, 7.4), (140, 6.8), (180, 7.6), (160, 7.2), (155, 7.1), (175, 7.5), (145, 6.9),
+     (180, 6.2), (200, 6.5), (170, 6.0), (210, 6.7), (190, 6.3), (220, 6.8), (185, 6.1), (195, 6.4),
+     (280, 8.6), (300, 8.9), (260, 8.3), (320, 9.2), (290, 8.8), (270, 8.4), (310, 9.0), (250, 8.1)]
+y = ["olma"] * 8 + ["nok"] * 8 + ["behi"] * 8
+
+mn = [min(x[j] for x in X) for j in range(2)]
+mx = [max(x[j] for x in X) for j in range(2)]
+def masshtab(v):
+    return tuple((v[j] - mn[j]) / (mx[j] - mn[j]) for j in range(2))
+
+Xs = [masshtab(x) for x in X]
+q = masshtab((175, 6.3))
+print("Masshtablangan so‘rov:", tuple(round(t, 3) for t in q))
+
+masofa = sorted((sum((a - b) ** 2 for a, b in zip(x, q)) ** 0.5, s, X[i]) for i, (x, s) in enumerate(zip(Xs, y)))
+for d, s, asl in masofa[:5]:
+    print(f"  {s:5} {asl}  d = {d:.3f}")
+print("Bashorat:", Counter(s for d, s, _ in masofa[:5]).most_common(1)[0][0])
+  </script></div>
+
+  <h3>Namunaviy topshiriq 4. Interaktiv: masofa va masshtab laboratoriyasi</h3>
+  <p>Mevalar maydonda ko‘rsatilgan. <b>Masshtab</b> rejimini almashtiring: «Yo‘q» rejimida ikkala o‘q bir xil birlikda chizilgan — 1 gramm = 1 santimetr. Shunda barcha mevalar deyarli bitta chiziqqa «yopishib» qoladi: algoritm dunyoni aynan shunday «ko‘radi»! Maydonga bosib so‘rov nuqtasini ko‘chiring; <b>masofa</b> turini o‘zgartirsangiz, k-qo‘shnilar «doirasi» shakli ham o‘zgaradi: Evklid — doira, Manxetten — romb, Chebyshev — kvadrat.</p>
+  <div class="card" id="a10-lab">
+    <style>
+      #a10-lab canvas{width:100%;height:auto;border-radius:12px;background:var(--code-bg);display:block;cursor:crosshair}
+      #a10-lab .a10-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 0}
+      #a10-lab label{display:inline-flex;gap:6px;align-items:center;font-size:.92rem}
+      #a10-lab input[type=range]{accent-color:var(--accent);width:150px}
+      #a10-lab .a10-o{font:600 .9rem var(--f-mono);background:var(--surface-2);border-radius:12px;padding:10px 14px;white-space:pre-wrap}
+      #a10-lab .a10-leg span{display:inline-flex;gap:5px;align-items:center;margin-right:12px;font-size:.88rem}
+      #a10-lab .a10-leg i{width:11px;height:11px;border-radius:50%;display:inline-block}
+    </style>
+    <h4 style="margin-top:0">:ik-olcham: Masofa va masshtab laboratoriyasi</h4>
+    <div class="a10-bar">
+      <label>Masshtab: <select class="a10-m"><option value="raw">Yo‘q (g va sm bir xil)</option><option value="mm">MinMaxScaler</option><option value="st" selected>StandardScaler</option></select></label>
+      <label>Masofa: <select class="a10-d"><option value="e">Evklid</option><option value="m">Manxetten</option><option value="c">Chebyshev</option></select></label>
+      <label>k = <b class="a10-kv">5</b> <input type="range" class="a10-k" min="1" max="15" step="1" value="5"></label>
+    </div>
+    <canvas width="640" height="380" aria-label="Mevalar maydoni"></canvas>
+    <div class="a10-bar a10-leg"><span><i style="background:#FB7185"></i>olma</span><span><i style="background:#34D399"></i>nok</span><span><i style="background:#FBBF24"></i>behi</span><span><i style="background:#fff"></i>so‘rov</span></div>
+    <div class="a10-o">…</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a10-lab'); if(!w) return;
+    var cv=w.querySelector('canvas'), cx=cv.getContext('2d');
+    var D=[[150,7.0,0],[170,7.4,0],[140,6.8,0],[180,7.6,0],[160,7.2,0],[155,7.1,0],[175,7.5,0],[145,6.9,0],[180,6.2,1],[200,6.5,1],[170,6.0,1],[210,6.7,1],[190,6.3,1],[220,6.8,1],[185,6.1,1],[195,6.4,1],[280,8.6,2],[300,8.9,2],[260,8.3,2],[320,9.2,2],[290,8.8,2],[270,8.4,2],[310,9.0,2],[250,8.1,2]];
+    var COL=['#FB7185','#34D399','#FBBF24'], NOM=['olma','nok','behi'], q=[175,6.3];
+    function st(j){ var m=0,s=0; D.forEach(function(r){ m+=r[j]; }); m/=D.length; D.forEach(function(r){ s+=(r[j]-m)*(r[j]-m); }); return [m,Math.sqrt(s/D.length)]; }
+    var S=[st(0),st(1)], MN=[140,6.0], MX=[320,9.2];
+    function tr(v){ var md=w.querySelector('.a10-m').value;
+      if(md==='raw') return [v[0],v[1]];
+      if(md==='mm') return [(v[0]-MN[0])/(MX[0]-MN[0]),(v[1]-MN[1])/(MX[1]-MN[1])];
+      return [(v[0]-S[0][0])/S[0][1],(v[1]-S[1][0])/S[1][1]]; }
+    function dist(a,b){ var dx=Math.abs(a[0]-b[0]), dy=Math.abs(a[1]-b[1]), t=w.querySelector('.a10-d').value; return t==='e'?Math.sqrt(dx*dx+dy*dy):(t==='m'?dx+dy:Math.max(dx,dy)); }
+    function oyna(){ var md=w.querySelector('.a10-m').value;
+      if(md==='raw') return {x0:110,x1:350,y0:-112,y1:128};
+      if(md==='mm') return {x0:-0.1,x1:1.1,y0:-0.25,y1:1.25};
+      return {x0:-2.2,x1:2.2,y0:-1.95,y1:1.95}; }
+    function draw(){
+      var k=+w.querySelector('.a10-k').value; w.querySelector('.a10-kv').textContent=k;
+      var O=oyna(), sx=600/(O.x1-O.x0), sy=340/(O.y1-O.y0), sc=Math.min(sx,sy);
+      var md=w.querySelector('.a10-m').value; if(md!=='raw'){ sx=600/(O.x1-O.x0); sy=340/(O.y1-O.y0); } else { sx=sy=sc; }
+      function P(v){ return [20+(v[0]-O.x0)*sx, 360-(v[1]-O.y0)*sy]; }
+      cx.clearRect(0,0,cv.width,cv.height);
+      cx.strokeStyle='rgba(133,128,176,.35)'; cx.beginPath(); cx.moveTo(20,20); cx.lineTo(20,360); cx.lineTo(620,360); cx.stroke();
+      cx.fillStyle='#8580B0'; cx.font='12px Inter, sans-serif';
+      cx.fillText(md==='raw'?'og‘irlik (g)  →':'og‘irlik (masshtablangan) →',470,375); cx.fillText(md==='raw'?'↑ diametr (sm) — bir xil birlik!':'↑ diametr (masshtablangan)',26,16);
+      var qt=tr(q), R=D.map(function(r){ return {d:dist(tr(r),qt),c:r[2],r:r}; }).sort(function(a,b){ return a.d-b.d; }), nb=R.slice(0,k), v=[0,0,0];
+      nb.forEach(function(n){ v[n.c]++; }); var bc=v.indexOf(Math.max.apply(null,v));
+      var rad=nb[nb.length-1].d, c0=P(qt), t=w.querySelector('.a10-d').value;
+      cx.setLineDash([6,5]); cx.strokeStyle='#E879F9'; cx.lineWidth=1.6; cx.beginPath();
+      var rx=rad*sx, ry=rad*sy;
+      if(t==='e'){ cx.ellipse(c0[0],c0[1],rx,ry,0,0,7); }
+      else if(t==='m'){ cx.moveTo(c0[0],c0[1]-ry); cx.lineTo(c0[0]+rx,c0[1]); cx.lineTo(c0[0],c0[1]+ry); cx.lineTo(c0[0]-rx,c0[1]); cx.closePath(); }
+      else { cx.rect(c0[0]-rx,c0[1]-ry,2*rx,2*ry); }
+      cx.stroke(); cx.setLineDash([]); cx.lineWidth=1;
+      nb.forEach(function(n){ var p=P(tr(n.r)); cx.beginPath(); cx.moveTo(c0[0],c0[1]); cx.lineTo(p[0],p[1]); cx.strokeStyle=COL[n.c]; cx.stroke(); });
+      D.forEach(function(r){ var p=P(tr(r)); cx.beginPath(); cx.arc(p[0],p[1],6,0,7); cx.fillStyle=COL[r[2]]; cx.fill(); });
+      cx.beginPath(); cx.arc(c0[0],c0[1],8,0,7); cx.fillStyle='#fff'; cx.fill(); cx.lineWidth=3; cx.strokeStyle=COL[bc]; cx.stroke(); cx.lineWidth=1;
+      w.querySelector('.a10-o').textContent='So‘rov: '+q[0].toFixed(0)+' g, '+q[1].toFixed(2)+' sm → bashorat: '+NOM[bc].toUpperCase()+'   (ovozlar: olma '+v[0]+', nok '+v[1]+', behi '+v[2]+')\nEng yaqin 3 tasi: '+nb.slice(0,3).map(function(n){ return NOM[n.c]+' ('+n.r[0]+' g, '+n.r[1]+' sm)'; }).join('; ')+(md==='raw'?'\nDiqqat: bu rejimda masofani deyarli faqat og‘irlik belgilaydi.':'');
+    }
+    cv.addEventListener('click',function(e){
+      var b=cv.getBoundingClientRect(), px=(e.clientX-b.left)*cv.width/b.width, py=(e.clientY-b.top)*cv.height/b.height;
+      var O=oyna(), md=w.querySelector('.a10-m').value, sx=600/(O.x1-O.x0), sy=340/(O.y1-O.y0); if(md==='raw'){ sx=sy=Math.min(sx,sy); }
+      var u=O.x0+(px-20)/sx, vv=O.y0+(360-py)/sy;
+      if(md==='raw'){ q=[u,Math.max(5,Math.min(10,q[1]))]; }
+      else if(md==='mm'){ q=[MN[0]+u*(MX[0]-MN[0]),MN[1]+vv*(MX[1]-MN[1])]; }
+      else { q=[S[0][0]+u*S[0][1],S[1][0]+vv*S[1][1]]; }
+      draw();
+    });
+    ['.a10-m','.a10-d'].forEach(function(s){ w.querySelector(s).addEventListener('change',draw); });
+    w.querySelector('.a10-k').addEventListener('input',draw);
+    draw();
+  })();
+  </script>
+  <div class="callout note"><span class="ct">Tajriba</span><p>1) «StandardScaler» rejimida so‘rov nuqtasini olma va nok orasiga qo‘ying va k ni 1 dan 15 gacha o‘zgartiring. 2) «Yo‘q» rejimiga o‘ting: xuddi shu so‘rov uchun qo‘shnilar boshqacha bo‘lib qoladi. 3) Manxetten va Chebyshev da qo‘shnilar to‘plami ba’zan o‘zgaradi — lekin masshtab ta’siri masofa turi ta’siridan ancha kuchli.</p></div>
+
+  <h3>Namunaviy topshiriq 5. scikit-learn: Pipeline va baholash</h3>
+  <div class="w-py" data-tez data-title="Namuna 5: KNeighborsClassifier" data-desc="Pipeline ichidagi StandardScaler() ni olib tashlab, aniqlik qanday o‘zgarishini tekshiring.">
+  <script type="text/plain" class="kod">
+import io
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import accuracy_score, confusion_matrix
+
+csv = "ogirlik,diametr,tur\n150,7.0,olma\n170,7.4,olma\n140,6.8,olma\n180,7.6,olma\n160,7.2,olma\n155,7.1,olma\n175,7.5,olma\n145,6.9,olma\n180,6.2,nok\n200,6.5,nok\n170,6.0,nok\n210,6.7,nok\n190,6.3,nok\n220,6.8,nok\n185,6.1,nok\n195,6.4,nok\n280,8.6,behi\n300,8.9,behi\n260,8.3,behi\n320,9.2,behi\n290,8.8,behi\n270,8.4,behi\n310,9.0,behi\n250,8.1,behi"
+df = pd.read_csv(io.StringIO(csv))
+X, y = df[["ogirlik", "diametr"]], df["tur"]
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.375, random_state=2, stratify=y)
+
+for nom, model in [("masshtabsiz", KNeighborsClassifier(n_neighbors=3)),
+                   ("StandardScaler", make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=3)))]:
+    model.fit(X_tr, y_tr)
+    p = model.predict(X_te)
+    print(f"{nom:15}: test aniqligi = {accuracy_score(y_te, p):.3f}")
+    print(confusion_matrix(y_te, p, labels=["olma", "nok", "behi"]))
+
+yangi = pd.DataFrame({"ogirlik": [175], "diametr": [6.3]})
+print("175 g, 6.3 sm →", model.predict(yangi)[0], " ehtimollar:", dict(zip(model.classes_, model.predict_proba(yangi)[0].round(2))))
+  </script></div>
+
+  <h3>Namunaviy topshiriq 6. Eng yaxshi k: cross-validation</h3>
+  <p>Kattaroq real ma’lumot — <code>load_wine</code> (178 namuna, 13 belgi). Toq k = 1…25 va ikki masofa uchun 5-fold CV aniqligini hisoblaymiz.</p>
+  <div class="w-py" data-tez data-title="Namuna 6: k va masofani tanlash" data-desc="Bir necha soniya ketadi. weights=distance ni qo‘shib ko‘ring.">
+  <script type="text/plain" class="kod">
+from sklearn.datasets import load_wine
+from sklearn.model_selection import cross_val_score, StratifiedKFold
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
+from sklearn.neighbors import KNeighborsClassifier
+
+X, y = load_wine(return_X_y=True)
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)
+eng = (0, None, None)
+print(" k | Evklid (p=2) | Manxetten (p=1)")
+for k in range(1, 26, 2):
+    natija = []
+    for p in (2, 1):
+        m = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=k, p=p))
+        s = cross_val_score(m, X, y, cv=cv).mean()
+        natija.append(s)
+        if s > eng[0] + 1e-12:
+            eng = (s, k, p)
+    print(f"{k:2d} | {natija[0]:.3f}        | {natija[1]:.3f}")
+print(f"Eng yaxshisi: k = {eng[1]}, p = {eng[2]}, CV aniqlik = {eng[0]:.3f}")
+  </script></div>
+
+  <h3>Namunaviy topshiriq 7. k-NN regressiya</h3>
+  <p>k-NN faqat sinf emas, son ham bashorat qila oladi: Andijondagi kvartiraning narxini <b>o‘xshash kvartiralar</b> narxlari o‘rtachasi sifatida baholash — ko‘chmas mulk agentlarining «taqqoslash usuli»ga juda yaqin.</p>
+  <div class="w-py" data-tez data-title="Namuna 7: KNeighborsRegressor" data-desc="Maydon va xonalar soni bo‘yicha narx (ming dollar, o‘quv ma’lumoti).">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.neighbors import KNeighborsRegressor
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
+
+X = np.array([[45, 1], [52, 2], [60, 2], [68, 3], [75, 3], [80, 3], [90, 4], [105, 4], [120, 5], [38, 1]])
+narx = np.array([28, 33, 38, 44, 49, 52, 58, 66, 78, 24])
+for k in (1, 3, 5):
+    m = make_pipeline(StandardScaler(), KNeighborsRegressor(n_neighbors=k)).fit(X, narx)
+    print(f"k = {k}: 70 m², 3 xona → {m.predict([[70, 3]])[0]:.1f} ming $")
+  </script></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Ortiqcha belgi","task":"<p>Mevalar ma’lumotiga «konveyerdagi tartib raqami» (1, 2, 3, …) belgisi qo‘shildi va StandardScaler qo‘llandi.</p>","predict":{"q":"k-NN aniqligi odatda qanday o‘zgaradi?","o":["Oshadi","Tushadi — tasodifiy belgi masofaga shovqin qo‘shadi","O‘zgarmaydi","Har doim 100% bo‘ladi"],"a":1},"result":"Odatda <b>tushadi</b>","why":"k-NN barcha belgilarni teng og‘irlikda hisobga oladi; sinfga aloqasiz belgi «yaqinlik»ni buzadi.","more":"Shuning uchun k-NN dan oldin belgilar tanlash (4-ma’ruza) foydali."},
+   {"t":"Testda yangi o‘lchamdagi meva","task":"<p>MinMaxScaler o‘quv to‘plamida (og‘irlik 140–320 g) o‘qitilgan. Testda 400 grammlik behi keldi.</p>","predict":{"q":"Uning masshtablangan og‘irligi qancha?","o":["1.0","≈ 1.44","0","Xato chiqadi"],"a":1},"result":"(400 − 140) / 180 ≈ <b>1.44</b>","why":"Scaler test qiymatini qirqmaydi, faqat o‘quv min/max i bilan chiziqli almashtiradi.","more":"clip=True parametri bilan [0, 1] ga qirqish mumkin."},
+   {"t": "Teng ovoz", "task": "<p>3 sinfli masala, k = 4. Qo‘shnilar: olma, olma, nok, nok (eng yaqini — nok).</p>", "predict": {"q": "sklearn (weights=\"uniform\") nima qaytaradi?", "o": ["nok", "olma", "Tasodifiy sinf", "Xato chiqadi"], "a": 0}, "result": "<b>nok</b>", "why": "Teng ovozda sklearn classes_ ro‘yxatida (alifbo bo‘yicha: behi, nok, olma) oldin turgan sinfni qaytaradi. Bu safar u eng yaqin qo‘shni bilan mos tushdi, lekin bu — tasodif!", "more": "Teng ovozlarga tayanmang: toq k (ikki sinfda) yoki weights=\"distance\" ishlating."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Oson → qiyin tartibida 8 ta topshiriq. <code>input()</code> ni taklif matnisiz yozing, sonlarni aytilganidek yaxlitlang.</p>
+
+  <div class="w-py" data-title="1. Minkowski masofasi" data-desc="Uch qator: vektor a, vektor b, p (butun son). Minkowski masofasini 3 xona aniqlikda chiqaring." data-stdin="0 0\n3 4\n2">
+  <script type="text/plain" class="kod">
+a = list(map(float, input().split()))
+b = list(map(float, input().split()))
+p = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"0 0\n3 4\n2","out":"5.000","nom":"Evklid"},{"in":"0 0\n3 4\n1","out":"7.000","nom":"Manxetten"},{"in":"0 0\n3 4\n3","out":"4.498"},{"in":"1 2 3\n4 6 8\n2","out":"7.071","nom":"3 o‘lcham"}]</script>
+  <script type="text/plain" class="yechim">
+a = list(map(float, input().split()))
+b = list(map(float, input().split()))
+p = int(input())
+print(f"{sum(abs(x - y) ** p for x, y in zip(a, b)) ** (1 / p):.3f}")
+  </script></div>
+
+  <div class="w-py" data-title="2. MinMax masshtablash" data-desc="Bir qatorda sonlar. Har birini (x − min)/(max − min) bilan masshtablab, 3 xona aniqlikda bo‘sh joy bilan chiqaring. Barcha qiymatlar teng bo‘lsa — hammasi 0.000." data-stdin="140 175 320">
+  <script type="text/plain" class="kod">
+x = list(map(float, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"140 175 320","out":"0.000 0.194 1.000"},{"in":"6.0 6.3 9.2 7.6","out":"0.000 0.094 1.000 0.500"},{"in":"5 5 5","out":"0.000 0.000 0.000","nom":"o‘zgarmas ustun"}]</script>
+  <script type="text/plain" class="yechim">
+x = list(map(float, input().split()))
+mn, mx = min(x), max(x)
+r = mx - mn
+print(" ".join(f"{(v - mn) / r if r else 0:.3f}" for v in x))
+  </script></div>
+
+  <div class="w-py" data-title="3. Standartlashtirish (z-score)" data-desc="Bir qatorda sonlar. z = (x − μ)/σ ni hisoblang (σ — populyatsiya standart og‘ishi, n ga bo‘lish, StandardScaler kabi). 3 xona, bo‘sh joy bilan." data-stdin="2 4 4 4 5 5 7 9">
+  <script type="text/plain" class="kod">
+x = list(map(float, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"2 4 4 4 5 5 7 9","out":"-1.500 -0.500 -0.500 -0.500 0.000 0.000 1.000 2.000"},{"in":"1 3","out":"-1.000 1.000"},{"in":"10 20 30","out":"-1.225 0.000 1.225"}]</script>
+  <script type="text/plain" class="yechim">
+x = list(map(float, input().split()))
+n = len(x)
+mu = sum(x) / n
+sd = (sum((v - mu) ** 2 for v in x) / n) ** 0.5
+print(" ".join(f"{(v - mu) / sd + 0.0:.3f}" for v in x))
+  </script></div>
+
+  <div class="w-py" data-title="4. Mevani saralash (from scratch)" data-desc="Mevalar ma’lumoti kodda. Kiritish: «og‘irlik diametr k». Har ikki belgini o‘quv to‘plamining min/max i bilan MinMax masshtablab, Evklid masofasi bo‘yicha k-NN bashoratini chiqaring (teng ovoz bo‘lmaydi deb hisoblang)." data-stdin="175 6.3 5">
+  <script type="text/plain" class="kod">
+X = [(150, 7.0), (170, 7.4), (140, 6.8), (180, 7.6), (160, 7.2), (155, 7.1), (175, 7.5), (145, 6.9),
+     (180, 6.2), (200, 6.5), (170, 6.0), (210, 6.7), (190, 6.3), (220, 6.8), (185, 6.1), (195, 6.4),
+     (280, 8.6), (300, 8.9), (260, 8.3), (320, 9.2), (290, 8.8), (270, 8.4), (310, 9.0), (250, 8.1)]
+y = ["olma"] * 8 + ["nok"] * 8 + ["behi"] * 8
+og, di, k = input().split()
+q = (float(og), float(di))
+k = int(k)
+  </script>
+  <script type="application/json" class="testlar">[{"in": "175 6.3 5", "nom": "og‘irlik aldaydi", "out": "nok"}, {"in": "165 7.3 3", "out": "olma"}, {"in": "300 8.5 5", "out": "behi"}, {"in": "205 6.6 1", "out": "nok"}, {"in": "178 7.0 7", "out": "olma"}]</script>
+  <script type="text/plain" class="yechim">
+X = [(150, 7.0), (170, 7.4), (140, 6.8), (180, 7.6), (160, 7.2), (155, 7.1), (175, 7.5), (145, 6.9),
+     (180, 6.2), (200, 6.5), (170, 6.0), (210, 6.7), (190, 6.3), (220, 6.8), (185, 6.1), (195, 6.4),
+     (280, 8.6), (300, 8.9), (260, 8.3), (320, 9.2), (290, 8.8), (270, 8.4), (310, 9.0), (250, 8.1)]
+y = ["olma"] * 8 + ["nok"] * 8 + ["behi"] * 8
+og, di, k = input().split()
+q = (float(og), float(di))
+k = int(k)
+mn = [min(x[j] for x in X) for j in range(2)]
+mx = [max(x[j] for x in X) for j in range(2)]
+def m(v):
+    return [(v[j] - mn[j]) / (mx[j] - mn[j]) for j in range(2)]
+qs = m(q)
+d = sorted((sum((a - b) ** 2 for a, b in zip(m(x), qs)), s) for x, s in zip(X, y))
+ovoz = {}
+for _, s in d[:k]:
+    ovoz[s] = ovoz.get(s, 0) + 1
+print(max(ovoz, key=ovoz.get))
+  </script></div>
+
+  <div class="w-py" data-title="5. k-NN regressiya qo‘lda" data-desc="Kvartiralar (maydon m², narx ming $) kodda. Kiritish: maydon va k. Faqat maydon bo‘yicha (|farq| masofa) eng yaqin k ta kvartira narxlarining o‘rtachasini 1 xona aniqlikda chiqaring: «Narx: … ming $». Teng masofada ro‘yxatda oldin kelgani tanlanadi." data-stdin="70\n3">
+  <script type="text/plain" class="kod">
+maydon = [45, 52, 60, 68, 75, 80, 90, 105, 120, 38]
+narx = [28, 33, 38, 44, 49, 52, 58, 66, 78, 24]
+a = float(input())
+k = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in": "70\n3", "out": "Narx: 43.7 ming $"}, {"in": "100\n1", "out": "Narx: 66.0 ming $"}, {"in": "40\n2", "out": "Narx: 26.0 ming $"}, {"in": "85\n4", "out": "Narx: 50.8 ming $"}]</script>
+  <script type="text/plain" class="yechim">
+maydon = [45, 52, 60, 68, 75, 80, 90, 105, 120, 38]
+narx = [28, 33, 38, 44, 49, 52, 58, 66, 78, 24]
+a = float(input())
+k = int(input())
+tartib = sorted(range(len(maydon)), key=lambda i: (abs(maydon[i] - a), i))
+print(f"Narx: {sum(narx[i] for i in tartib[:k]) / k:.1f} ming $")
+  </script></div>
+
+  <div class="w-py" data-title="6. Leave-one-out aniqligi" data-desc="Kichik to‘plam kodda (bir belgili). Kiritish: k. Har bir nuqtani navbat bilan chiqarib tashlab, qolganlari bo‘yicha k-NN (|farq| masofa, teng masofada indeks kichigi) bilan bashorat qiling. «LOO aniqlik: …» ni 3 xona aniqlikda chiqaring." data-stdin="3">
+  <script type="text/plain" class="kod">
+x = [1.0, 1.5, 2.0, 2.2, 3.0, 3.5, 4.0, 4.1, 5.0, 5.5]
+y = ["A", "A", "A", "B", "A", "B", "B", "B", "B", "B"]
+k = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in": "1", "out": "LOO aniqlik: 0.600"}, {"in": "3", "out": "LOO aniqlik: 0.800"}, {"in": "5", "out": "LOO aniqlik: 0.800"}]</script>
+  <script type="text/plain" class="yechim">
+x = [1.0, 1.5, 2.0, 2.2, 3.0, 3.5, 4.0, 4.1, 5.0, 5.5]
+y = ["A", "A", "A", "B", "A", "B", "B", "B", "B", "B"]
+k = int(input())
+togri = 0
+for i in range(len(x)):
+    qolgan = [j for j in range(len(x)) if j != i]
+    qolgan.sort(key=lambda j: (abs(x[j] - x[i]), j))
+    ovoz = {}
+    for j in qolgan[:k]:
+        ovoz[y[j]] = ovoz.get(y[j], 0) + 1
+    if max(sorted(ovoz), key=ovoz.get) == y[i]:
+        togri += 1
+print(f"LOO aniqlik: {togri / len(x):.3f}")
+  </script></div>
+
+  <div class="w-py" data-title="7. sklearn: k ning ta’siri" data-desc="Mevalar ma’lumoti kodda. Kiritish: k. train_test_split(test_size=0.375, random_state=2, stratify=y) bo‘yicha ikki modelni o‘qiting: oddiy KNeighborsClassifier(n_neighbors=k) va make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=k)). Ikki qatorda test aniqliklarini chiqaring: «Masshtabsiz: …» va «Masshtab bilan: …» (3 xona)." data-stdin="3">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
+from sklearn.neighbors import KNeighborsClassifier
+
+csv = "ogirlik,diametr,tur\n150,7.0,olma\n170,7.4,olma\n140,6.8,olma\n180,7.6,olma\n160,7.2,olma\n155,7.1,olma\n175,7.5,olma\n145,6.9,olma\n180,6.2,nok\n200,6.5,nok\n170,6.0,nok\n210,6.7,nok\n190,6.3,nok\n220,6.8,nok\n185,6.1,nok\n195,6.4,nok\n280,8.6,behi\n300,8.9,behi\n260,8.3,behi\n320,9.2,behi\n290,8.8,behi\n270,8.4,behi\n310,9.0,behi\n250,8.1,behi"
+df = pd.read_csv(io.StringIO(csv))
+k = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in": "1", "out": "Masshtabsiz: 0.778\nMasshtab bilan: 1.000"}, {"in": "3", "out": "Masshtabsiz: 0.778\nMasshtab bilan: 1.000"}, {"in": "9", "nom": "katta k", "out": "Masshtabsiz: 0.778\nMasshtab bilan: 1.000"}]</script>
+  <script type="text/plain" class="yechim">
+import io
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
+from sklearn.neighbors import KNeighborsClassifier
+
+csv = "ogirlik,diametr,tur\n150,7.0,olma\n170,7.4,olma\n140,6.8,olma\n180,7.6,olma\n160,7.2,olma\n155,7.1,olma\n175,7.5,olma\n145,6.9,olma\n180,6.2,nok\n200,6.5,nok\n170,6.0,nok\n210,6.7,nok\n190,6.3,nok\n220,6.8,nok\n185,6.1,nok\n195,6.4,nok\n280,8.6,behi\n300,8.9,behi\n260,8.3,behi\n320,9.2,behi\n290,8.8,behi\n270,8.4,behi\n310,9.0,behi\n250,8.1,behi"
+df = pd.read_csv(io.StringIO(csv))
+k = int(input())
+X_tr, X_te, y_tr, y_te = train_test_split(df[["ogirlik", "diametr"]], df["tur"], test_size=0.375, random_state=2, stratify=df["tur"])
+a = KNeighborsClassifier(n_neighbors=k).fit(X_tr, y_tr)
+b = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=k)).fit(X_tr, y_tr)
+print(f"Masshtabsiz: {a.score(X_te, y_te):.3f}")
+print(f"Masshtab bilan: {b.score(X_te, y_te):.3f}")
+  </script></div>
+
+  <div class="w-py" data-tez data-title="8. sklearn: CV bilan eng yaxshi k" data-desc="load_iris. Kiritish: maksimal k (K). k = 1…K uchun make_pipeline(StandardScaler(), KNeighborsClassifier(k)) ni cross_val_score(cv=StratifiedKFold(5, shuffle=True, random_state=1)) bilan baholang. Eng yuqori o‘rtacha aniqlikdagi (teng bo‘lsa — kichik) k ni toping: «k = …» va «CV: …» (3 xona)." data-stdin="15">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_iris
+from sklearn.model_selection import cross_val_score, StratifiedKFold
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
+from sklearn.neighbors import KNeighborsClassifier
+
+X, y = load_iris(return_X_y=True)
+K = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in": "15", "out": "k = 13\nCV: 0.967"}, {"in": "5", "out": "k = 5\nCV: 0.953"}, {"in": "1", "nom": "faqat k = 1", "out": "k = 1\nCV: 0.947"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import load_iris
+from sklearn.model_selection import cross_val_score, StratifiedKFold
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
+from sklearn.neighbors import KNeighborsClassifier
+
+X, y = load_iris(return_X_y=True)
+K = int(input())
+cv = StratifiedKFold(5, shuffle=True, random_state=1)
+eng_k, eng_s = None, -1
+for k in range(1, K + 1):
+    s = cross_val_score(make_pipeline(StandardScaler(), KNeighborsClassifier(k)), X, y, cv=cv).mean()
+    if s > eng_s + 1e-12:
+        eng_k, eng_s = k, s
+print("k =", eng_k)
+print(f"CV: {eng_s:.3f}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Masshtablashsiz k-NN</td><td>katta birlikdagi belgi hukmron</td><td>Pipeline(StandardScaler / MinMaxScaler, kNN)</td></tr>
+    <tr><td>So‘rov nuqtasini o‘zining min/max i bilan masshtablash</td><td>so‘rov boshqa koordinatalar tizimida qoladi</td><td>faqat o‘quv to‘plami statistikasi bilan <code>transform</code></td></tr>
+    <tr><td>Masofalarni <code>sort(reverse=True)</code></td><td>eng <b>uzoq</b> qo‘shnilar tanlanadi</td><td>o‘sish tartibida saralash</td></tr>
+    <tr><td>Ildizni olmaslik bilan «Evklid» deb atash</td><td>bashorat o‘zgarmaydi (tartib saqlanadi), lekin masofa qiymatlari noto‘g‘ri</td><td>faqat taqqoslash uchun kvadrat yetarli; masofa kerak bo‘lsa — √</td></tr>
+    <tr><td>k ni test to‘plamida tanlab, shu testda baholash</td><td>optimistik natija</td><td>CV (yoki alohida validatsiya) bilan tanlash</td></tr>
+    <tr><td>Juda katta ma’lumotda brute-force k-NN</td><td>bashorat juda sekin</td><td>KD-tree/Ball-tree, belgilar sonini kamaytirish (PCA)</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Xato ovchisi: k-NN funksiyasi" data-desc="Funksiyada 3 ta xato bor. Kiritish: bitta qatorda «x k» (bir belgili to‘plam kodda). To‘g‘ri dastur eng yaqin k ta qo‘shnining ko‘pchilik sinfini chiqaradi." data-stdin="3.2 3">
+  <script type="text/plain" class="kod">
+x = [1.0, 1.5, 2.0, 2.2, 3.0, 3.5, 4.0, 4.1, 5.0, 5.5]
+y = ["A", "A", "A", "B", "A", "B", "B", "B", "B", "B"]
+q, k = input().split()
+q, k = float(q), int(k)
+d = sorted(((xi - q), yi) for xi, yi in zip(x, y))
+qoshni = [s for _, s in d[-k:]]
+print(max(qoshni, key=qoshni.index))
+  </script>
+  <script type="application/json" class="testlar">[{"in": "3.2 3", "out": "B"}, {"in": "1.2 3", "out": "A"}, {"in": "4.5 5", "out": "B"}, {"in": "2.7 1", "out": "A"}]</script>
+  <script type="text/plain" class="yechim">
+x = [1.0, 1.5, 2.0, 2.2, 3.0, 3.5, 4.0, 4.1, 5.0, 5.5]
+y = ["A", "A", "A", "B", "A", "B", "B", "B", "B", "B"]
+q, k = input().split()
+q, k = float(q), int(k)
+d = sorted((abs(xi - q), yi) for xi, yi in zip(x, y))
+qoshni = [s for _, s in d[:k]]
+print(max(qoshni, key=qoshni.count))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: o‘z KNN klassingiz va sklearn bellashuvi</h3>
+    <p><code>MyKNN</code> klassini yozing: <code>__init__(self, k)</code>, <code>fit(self, X, y)</code> (faqat saqlaydi), <code>predict(self, X)</code> — har bir qator uchun Evklid masofasi bo‘yicha k ta qo‘shnining ko‘pchilik ovozi (teng ovozda <b>sinf raqami kichigi</b>). <code>load_iris</code> ni <code>train_test_split(test_size=0.3, random_state=7, stratify=y)</code> bilan bo‘ling, <code>StandardScaler</code> ni o‘quv qismida o‘qitib ikkala qismga qo‘llang. Kiritish: k. <span class="xp">+50 XP</span></p>
+    <p>Chiqarish (uch qator): <code>MyKNN: …</code>, <code>sklearn: …</code> (test aniqliklari, 3 xona) va <code>Bashoratlar bir xil: True</code> yoki <code>False</code>.</p>
+    <div class="w-py" data-tez data-title="MyKNN vs sklearn" data-stdin="5" data-rows="20">
+    <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+
+class MyKNN:
+    def __init__(self, k):
+        self.k = k
+    def fit(self, X, y):
+        pass   # davom ettiring
+    def predict(self, X):
+        pass   # davom ettiring
+
+X, y = load_iris(return_X_y=True)
+k = int(input())
+    </script>
+    <script type="application/json" class="testlar">[{"in": "5", "out": "MyKNN: 0.933\nsklearn: 0.933\nBashoratlar bir xil: True"}, {"in": "1", "out": "MyKNN: 0.956\nsklearn: 0.956\nBashoratlar bir xil: True"}, {"in": "11", "out": "MyKNN: 0.933\nsklearn: 0.933\nBashoratlar bir xil: True"}]</script>
+    <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+
+class MyKNN:
+    def __init__(self, k):
+        self.k = k
+    def fit(self, X, y):
+        self.X = np.asarray(X, dtype=float)
+        self.y = np.asarray(y)
+        return self
+    def predict(self, X):
+        natija = []
+        for q in np.asarray(X, dtype=float):
+            d = np.sqrt(((self.X - q) ** 2).sum(axis=1))
+            idx = np.argsort(d, kind="stable")[:self.k]
+            ovoz = np.bincount(self.y[idx])
+            natija.append(int(np.argmax(ovoz)))
+        return np.array(natija)
+
+X, y = load_iris(return_X_y=True)
+k = int(input())
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, random_state=7, stratify=y)
+sc = StandardScaler().fit(X_tr)
+A, B = sc.transform(X_tr), sc.transform(X_te)
+mine = MyKNN(k).fit(A, y_tr).predict(B)
+skl = KNeighborsClassifier(n_neighbors=k).fit(A, y_tr).predict(B)
+print(f"MyKNN: {(mine == y_te).mean():.3f}")
+print(f"sklearn: {(skl == y_te).mean():.3f}")
+print("Bashoratlar bir xil:", bool((mine == skl).all()))
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Og‘irlik (g) va diametr (sm) masshtablanmasa, k-NN da masofani asosan nima belgilaydi?","o":["Og‘irlik","Diametr","Ikkalasi teng","Sinf nomi"],"a":0,"e":"Og‘irlik farqlari o‘nlab, diametr farqlari esa 1 dan kichik."},
+   {"q":"MinMaxScaler formulasi qaysi?","o":["(x − min) / (max − min)","(x − μ) / σ","x / max","log(x)"],"a":0,"e":"Natija o‘quv to‘plamida [0, 1] oralig‘ida."},
+   {"q":"(0, 0) va (3, 4) orasidagi Chebyshev masofasi?","o":["4","5","7","3"],"a":0,"e":"max(|3|, |4|) = 4."},
+   {"q":"KNeighborsClassifier(p=1) qaysi masofani ishlatadi?","o":["Manxetten","Evklid","Chebyshev","Kosinus"],"a":0,"e":"Minkowski p = 1."},
+   {"q":"k ni tanlashning to‘g‘ri usuli?","o":["Cross-validation bo‘yicha eng yaxshi o‘rtacha aniqlik","O‘quv aniqligi maksimal bo‘lgan k","Har doim k = 1","Test to‘plamida eng yaxshi k"],"a":0,"e":"O‘quv aniqligi k = 1 ni tanlaydi, test bo‘yicha tanlash — leakage."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>k-NN klassifikatori qanday ishlaydi? Uning «o‘qitish» bosqichi nimadan iborat?</summary><p>O‘qitish — ma’lumotni saqlash. Bashoratda so‘rovdan barcha o‘quv nuqtalarigacha masofa hisoblanadi, eng yaqin k tasi olinadi va ko‘pchilik ovozi bilan sinf beriladi.</p></details>
+    <details class="qa"><summary>Minkowski masofasi va uning xususiy hollarini yozing.</summary><p>(Σ|aᵢ − bᵢ|ᵖ)^(1/p); p = 1 — Manxetten, p = 2 — Evklid, p → ∞ — Chebyshev (max|aᵢ − bᵢ|).</p></details>
+    <details class="qa"><summary>MinMaxScaler va StandardScaler farqi nimada? Qaysi biri outlierlarga chidamliroq?</summary><p>MinMax — [0, 1] ga keltiradi, bitta katta outlier qolgan qiymatlarni siqib yuboradi. Standard — o‘rtacha 0, og‘ish 1; outlierlarga nisbatan chidamliroq (to‘liq chidamli emas; RobustScaler bundan ham yaxshi).</p></details>
+    <details class="qa"><summary>Nega test nuqtasi o‘quv to‘plami statistikasi bilan masshtablanadi?</summary><p>Model o‘quv to‘plamining koordinatalar tizimida «yashaydi»; boshqacha masshtablash so‘rovni boshqa joyga ko‘chiradi va test haqidagi ma’lumot modelga sizib kiradi.</p></details>
+    <details class="qa"><summary>k-NN da teng ovoz muammosi qanday hal qilinadi?</summary><p>Toq k tanlash (ikki sinfda), weights="distance", yoki eng yaqin qo‘shni sinfini olish. sklearn teng ovozda classes_ tartibidagi birinchisini qaytaradi.</p></details>
+    <details class="qa"><summary>k-NN regressiyada bashorat qanday hisoblanadi?</summary><p>k ta eng yaqin qo‘shni qiymatlarining o‘rtachasi (weights="distance" bo‘lsa — 1/d vaznli o‘rtacha).</p></details>
+    <details class="qa"><summary>Leave-one-out nima va u k-NN uchun nima uchun qulay?</summary><p>Har bir obyekt navbat bilan test bo‘ladi, qolganlari o‘quv. k-NN da «qayta o‘qitish» yo‘q — faqat bitta nuqtani qo‘shnilar ro‘yxatidan chiqarish kifoya.</p></details>
+    <details class="qa"><summary>k-NN ning asosiy kamchiliklari va ularni yumshatish usullarini ayting.</summary><p>Sekin bashorat (KD/Ball-tree), xotira (prototiplar tanlash), masshtabga sezgirlik (scaling), ortiqcha belgilar va o‘lchamlar la’nati (belgilar tanlash, PCA).</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«k-NN algoritmi va masofa funksiyalari»</b> (4 soat). Variantingiz bo‘yicha ma’lumotda: 1) kutubxonasiz k-NN yozing; 2) Evklid, Manxetten va Chebyshev masofalarini taqqoslang; 3) masshtablashsiz, MinMax va Standard natijalarini jadvalga yozing; 4) k ni cross-validation bilan tanlang va yakuniy test aniqligini keltiring.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["load_iris: barcha 4 belgi, k = 1…20, uch xil masofa.",
+   "load_wine: masshtablash ta’sirini (3 usul) va eng yaxshi k ni aniqlang.",
+   "load_breast_cancer: weights=\"uniform\" va \"distance\" ni taqqoslang.",
+   "load_digits: 1797 rasm, 64 belgi; k-NN aniqligi va bashorat vaqtini o‘lchang (time moduli).",
+   "O‘zingiz tuzgan 30 qatorli ma’lumot: telefon modeli segmenti (narx, xotira GB, kamera MP) → «byudjet / o‘rta / flagman».",
+   "O‘zingiz tuzgan ma’lumot: talabalar (davomat, o‘rtacha ball, kutubxonaga tashriflar) → «a’lochi / yaxshi / qoniqarli».",
+   "make_moons(n_samples=200, noise=0.3, random_state=0): k = 1, 15, 75 da aniqlik va chegara shaklini tahlil qiling.",
+   "KNeighborsRegressor: kvartira narxi (maydon, xonalar, qavat) — o‘zingiz tuzgan 25 qatorli ma’lumot.",
+   "load_iris: k-NN va logistik regressiyani 5-fold CV bilan solishtiring.",
+   "Meva ma’lumotiga tasodifiy (shovqin) belgi qo‘shing va aniqlik qanday o‘zgarishini ko‘rsating.",
+   "load_wine: kosinus masofasi (metric=\"cosine\") va Evklidni taqqoslang.",
+   "O‘zingiz tuzgan ma’lumot: avtomobil (dvigatel hajmi, og‘irlik, narx) → «sedan / krossover / yuk mashinasi»."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Kutubxonasiz k-NN to‘g‘ri, sklearn bilan natijalar mos</td><td>2</td></tr>
+    <tr><td>Uch masofa va uch masshtablash usuli jadvali</td><td>1</td></tr>
+    <tr><td>k tanlovi cross-validation bilan, yakuniy test aniqligi</td><td>1</td></tr>
+    <tr><td>Xulosa va kod sifati</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Algoritm</b>Masofa → saralash → k ta qo‘shni → ovoz (regressiyada o‘rtacha).</div>
+    <div><b>From scratch</b>20 qatorli kod sklearn bilan bir xil natija beradi — «qora quti» yo‘q.</div>
+    <div><b>Masshtab</b>Belgilar birliklari farq qilsa — masshtablash shart; o‘quv statistikasi bilan.</div>
+    <div><b>Masofa</b>Minkowski p: 1 — Manxetten, 2 — Evklid, ∞ — Chebyshev.</div>
+    <div><b>k tanlash</b>Cross-validation; ikki sinfda toq k; teng ovozga tayanmang.</div>
+    <div><b>Pipeline</b>make_pipeline(StandardScaler(), KNeighborsClassifier(k)) — leakage’siz.</div>
+    <div><b>Regressiya</b>KNeighborsRegressor — qo‘shnilar o‘rtachasi, «taqqoslash usuli».</div>
+  </div>
+</section>

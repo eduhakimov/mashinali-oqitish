@@ -1,0 +1,685 @@
+<!--meta
+{
+  "lead": "«Imtihondan o‘tamanmi?» — bu savolga javob «ha» yoki «yo‘q». Lekin aqlli model shunchaki «ha» demaydi, balki <b>«o‘tish ehtimolingiz 83%»</b> deydi. Bugun 6-ma’ruzadagi <b>logistik regressiya</b>ni qo‘lda va scikit-learn’da quramiz: sigmoid funksiyasi, log-loss, gradient tushish, koeffitsientlar talqini (odds), chegara tanlash va to‘liq baholash. Boss bosqichida — kichik bank skoring tizimi.",
+  "goals": [
+    "sigmoid funksiyasi va logit orqali ehtimol hisoblay olasiz",
+    "log-loss (binary cross-entropy) ni qo‘lda hisoblab, uning ma’nosini tushuntira olasiz",
+    "gradient tushish bilan logistik regressiya parametrlarini qo‘lda yangilay olasiz",
+    "LogisticRegression modelini o‘qitib, coef_ va intercept_ ni odds nisbati orqali talqin qila olasiz",
+    "predict_proba va chegara (threshold) yordamida binary qaror qabul qila olasiz",
+    "modelni accuracy, precision, recall va confusion matrix bilan baholay olasiz"
+  ],
+  "z": "Ehtimol ber, keyin qaror qil",
+  "pyto": "Logistik regressiya nomida «regressiya» bor, lekin u <b>klassifikatsiya</b> modeli. Ichida chiziqli regressiya (z = w·x + b) yashaydi, faqat natija sigmoid «filtri»dan o‘tib, 0 va 1 oralig‘idagi ehtimolga aylanadi."
+}
+-->
+<div class="hook"><b class="q">Bank sizga kredit berishdan oldin nimani hisoblaydi?</b><p>Daromad, joriy qarzlar, ish staji… Bu belgilarning har biri «qaytarish ehtimoli»ga ozmi-ko‘pmi hissa qo‘shadi. Logistik regressiya aynan shunday ishlaydi: belgilarni og‘irliklar bilan qo‘shadi, natijani <b>sigmoid</b> bilan 0–1 oralig‘iga «siqadi» va ehtimol beradi. Ehtimol chegaradan katta bo‘lsa — «tasdiqlash». Bugun shu mexanizmni boshidan oxirigacha o‘z qo‘lingiz bilan yig‘asiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Binary classification","d":"Ikki sinfli masala: 1 (ijobiy: o‘tdi, firibgar, spam) yoki 0 (salbiy)."},
+   {"t":"Sigmoid (logistik funksiya)","d":"σ(z) = 1 / (1 + e⁻ᶻ). Istalgan sonni 0 va 1 oralig‘iga o‘tkazadi; σ(0) = 0.5."},
+   {"t":"Logit","d":"z = w·x + b = ln(p / (1 − p)) — ehtimolning «log-odds» ko‘rinishi. Sigmoidga teskari funksiya."},
+   {"t":"Odds (imkoniyat nisbati)","d":"p / (1 − p). p = 0.8 bo‘lsa odds = 4 («4 ga 1»). eʷ — belgi 1 ga oshganda odds necha marta o‘zgarishi."},
+   {"t":"Log-loss (binary cross-entropy)","d":"−[y·ln p + (1 − y)·ln(1 − p)] ning o‘rtachasi. Ishonch bilan aytilgan xato javobni qattiq jazolaydi."},
+   {"t":"predict_proba","d":"sklearn metodi: har bir sinf ehtimoli. [:, 1] — ijobiy sinf ehtimoli."},
+   {"t":"Qaror chegarasi (decision boundary)","d":"σ(z) = t bo‘ladigan nuqtalar. t = 0.5 da: w·x + b = 0 — to‘g‘ri chiziq (tekislik)."},
+   {"t":"C parametri","d":"sklearn’da regularizatsiya kuchiga teskari: kichik C — kuchli regularizatsiya, kichik og‘irliklar. Sukut bo‘yicha C = 1, L2."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Laboratoriya pasporti" data-sub="Tartib">
+  <h2>Laboratoriya ishi pasporti</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">:ik-maqsad: Ishning maqsadi</h4><p style="margin:0">Logistik regressiya asosida binary classification modelini qurish, uning parametrlarini talqin qilish, qaror chegarasini tanlash va modelni klassifikatsiya metrikalari bilan baholash.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-asbob: Jihozlar va dasturlar</h4><ul style="margin:0"><li>Shu sahifa (brauzerdagi Python: numpy, pandas, scikit-learn)</li><li>Ixtiyoriy: Jupyter Notebook / Google Colab, matplotlib</li><li>Ma’lumot: 24 talabaning o‘qish soati, davomati va imtihon natijasi; <code>load_breast_cancer</code>; kredit arizalari (kod ichida)</li></ul></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Sigmoid va log-loss</div><p>Formulalarni qo‘lda (kutubxonasiz) yozing va sonlar bilan tekshiring.</p></li>
+    <li><div class="st-title">Bir belgili model</div><p>«o‘qish soati → o‘tdi» modelini o‘qiting, chegaraviy soatni toping.</p></li>
+    <li><div class="st-title">Ikki belgili model</div><p>Masshtablash, train/test bo‘lish, baholash, yangi talaba uchun ehtimol.</p></li>
+    <li><div class="st-title">Chegara va metrikalar</div><p>t = 0.3, 0.5, 0.7 uchun precision va recall ni solishtiring.</p></li>
+    <li><div class="st-title">Real ma’lumot</div><p>load_breast_cancer da to‘liq pipeline va eng muhim belgilar.</p></li>
+    <li><div class="st-title">Hisobot</div><p>Natijalarni quyidagi ro‘yxat bo‘yicha rasmiylashtiring.</p></li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Sigmoid, log-loss va bitta gradient qadami qo‘lda hisoblangan (jadval yoki kod)</li>
+    <li data-pts="1">Bir belgili model: w, b, chegaraviy soat va uning talqini</li>
+    <li data-pts="2">Ikki belgili model: accuracy, confusion matrix, precision, recall; yangi talaba uchun ehtimol</li>
+    <li data-pts="1">Chegara jadvali (t = 0.3 / 0.5 / 0.7) va masalaga mos chegara tanlovi</li>
+    <li data-pts="1">Koeffitsientlar talqini (odds nisbati), mustaqil topshiriqlar skrinshotlari</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <pre class="code"><span class="code-cap">logistik regressiya</span>z = w₁x₁ + w₂x₂ + … + b             <span class="tc"># chiziqli qism (logit)</span>
+p = σ(z) = 1 / (1 + e⁻ᶻ)             <span class="tc"># ijobiy sinf ehtimoli</span>
+ŷ = 1, agar p ≥ t (odatda t = 0.5)  <span class="tc"># qaror</span>
+Loss = −(1/n)·Σ [yᵢ·ln pᵢ + (1 − yᵢ)·ln(1 − pᵢ)]
+∂Loss/∂w = (1/n)·Σ (pᵢ − yᵢ)·xᵢ,   ∂Loss/∂b = (1/n)·Σ (pᵢ − yᵢ)</pre>
+  <div class="table-wrap"><div class="cap">9.1-jadval. Sigmoid qiymatlari — yodda tutish uchun</div>
+  <table><thead><tr><th>z</th><th>−4</th><th>−2</th><th>−1</th><th>0</th><th>1</th><th>2</th><th>4</th></tr></thead><tbody>
+    <tr><td>σ(z)</td><td>0.018</td><td>0.119</td><td>0.269</td><td><b>0.500</b></td><td>0.731</td><td>0.881</td><td>0.982</td></tr>
+  </tbody></table></div>
+  <div class="callout def"><span class="ct">Nega MSE emas, log-loss?</span><p>Sigmoid bilan MSE «qavariq bo‘lmagan» (ko‘p chuqurchali) funksiya beradi va gradient tushish adashishi mumkin. Log-loss esa qavariq — yagona minimum. Bundan tashqari, model y = 1 uchun p = 0.01 desa, MSE jarimasi bor-yo‘g‘i 0.98, log-loss esa −ln(0.01) ≈ <b>4.6</b> — «o‘ziga ishongan xato» qattiq jazolanadi.</p></div>
+  <div class="callout info"><span class="ct">Odds talqini</span><p>w₁ = 0.8 bo‘lsa, x₁ bir birlikka oshganda log-odds 0.8 ga, odds esa e⁰·⁸ ≈ <b>2.23 marta</b> oshadi. Belgilar masshtablangan bo‘lsa, «bir birlik» = «bir standart og‘ish». Masshtablangan modelda koeffitsientlar moduli belgilar muhimligini solishtirish imkonini beradi.</p></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"σ(0) = 0.5.","a":true,"e":"e⁰ = 1 → 1 / (1 + 1) = 0.5."},
+   {"s":"Logistik regressiyaning qaror chegarasi (t = 0.5) ikki belgida egri chiziq bo‘ladi.","a":false,"e":"w₁x₁ + w₂x₂ + b = 0 — to‘g‘ri chiziq. Egri chegara uchun polinom belgilar kerak."},
+   {"s":"Log-loss ning eng kichik qiymati 0.","a":true,"e":"Barcha obyektlar uchun to‘g‘ri sinfga p = 1 berilsa, ln 1 = 0."},
+   {"s":"sklearn’da C ni oshirsak, regularizatsiya kuchayadi.","a":false,"e":"C — regularizatsiya kuchiga teskari: katta C — kuchsiz regularizatsiya."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Logistic Regression" data-sub="9.1-mavzu">
+  <h2>Logistic Regression: binary classification modeli</h2>
+  <p class="lead-p">Asosiy ma’lumotimiz — 24 talaba (o‘quv maqsadida tuzilgan): haftalik mustaqil o‘qish soati, davomat (%) va imtihon natijasi (1 — o‘tdi, 0 — o‘tmadi). Namunaviy topshiriqlarni ketma-ket bajaring.</p>
+  <div class="table-wrap"><div class="cap">9.2-jadval. Talabalar ma’lumoti (birinchi 8 qator)</div>
+  <table><thead><tr><th>soat</th><th>davomat</th><th>otdi</th><th></th><th>soat</th><th>davomat</th><th>otdi</th></tr></thead><tbody>
+    <tr><td>1</td><td>50</td><td>0</td><td></td><td>3</td><td>90</td><td>1</td></tr>
+    <tr><td>2</td><td>60</td><td>0</td><td></td><td>4</td><td>65</td><td>0</td></tr>
+    <tr><td>2</td><td>80</td><td>0</td><td></td><td>4</td><td>85</td><td>1</td></tr>
+    <tr><td>3</td><td>55</td><td>0</td><td></td><td>5</td><td>40</td><td>0</td></tr>
+  </tbody></table></div>
+
+  <h3>Namunaviy topshiriq 1. Sigmoid va log-loss qo‘lda</h3>
+  <ol class="steps">
+    <li><div class="st-title">Sigmoid</div><p><code>1 / (1 + math.exp(-z))</code>. Katta manfiy z da <code>exp</code> to‘lib ketmasligi uchun amalda barqaror shakllar ishlatiladi, bizning sonlar uchun oddiy formula yetarli.</p></li>
+    <li><div class="st-title">Log-loss</div><p>Har bir obyekt uchun: y = 1 bo‘lsa −ln p, y = 0 bo‘lsa −ln(1 − p); keyin o‘rtacha.</p></li>
+    <li><div class="st-title">Ishonch va jarima</div><p>To‘g‘ri, lekin ikkilanib aytilgan javob (p = 0.6) — kichik jarima; ishonch bilan xato (p = 0.01) — katta jarima.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 1: sigmoid va log-loss" data-desc="p ro‘yxatidagi qiymatlarni o‘zgartirib, log-loss qanday o‘zgarishini kuzating.">
+  <script type="text/plain" class="kod">
+import math
+
+def sigmoid(z):
+    return 1 / (1 + math.exp(-z))
+
+for z in [-4, -2, -1, 0, 1, 2, 4]:
+    print(f"σ({z:2d}) = {sigmoid(z):.3f}")
+
+y = [1, 1, 0, 0]
+p = [0.9, 0.6, 0.2, 0.01]
+loss = -sum(t * math.log(q) + (1 - t) * math.log(1 - q) for t, q in zip(y, p)) / len(y)
+print(f"\nLog-loss = {loss:.4f}")
+print(f"Ishonch bilan xato (y=1, p=0.01) jarimasi: {-math.log(0.01):.3f}")
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2. Gradient tushish — qo‘lda</h3>
+  <p>sklearn parametrlarni murakkabroq usul (lbfgs) bilan topadi, lekin g‘oya bir xil: log-loss gradienti bo‘yicha kichik qadamlar. Bitta belgi (soat) uchun 2000 qadam:</p>
+  <div class="w-py" data-title="Namuna 2: gradient tushish" data-desc="lr (o‘qitish qadami) ni 0.01 va 0.5 qilib ko‘ring: konvergensiya tezligi qanday o‘zgaradi?">
+  <script type="text/plain" class="kod">
+import math
+soat = [1, 2, 2, 3, 3, 4, 4, 5, 5, 5, 6, 6, 7, 7, 8, 8, 9, 10, 1, 3, 4, 6, 9, 2]
+otdi = [0, 0, 0, 0, 1, 0, 1, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 0, 0, 1, 1, 0]
+w, b, lr, n = 0.0, 0.0, 0.1, len(soat)
+
+for qadam in range(1, 2001):
+    gw = gb = loss = 0.0
+    for x, y in zip(soat, otdi):
+        p = 1 / (1 + math.exp(-(w * x + b)))
+        gw += (p - y) * x
+        gb += (p - y)
+        loss -= y * math.log(p) + (1 - y) * math.log(1 - p)
+    w -= lr * gw / n
+    b -= lr * gb / n
+    if qadam in (1, 10, 100, 500, 2000):
+        print(f"qadam {qadam:4d}: w = {w:.4f}, b = {b:.4f}, loss = {loss / n:.4f}")
+print(f"Chegaraviy soat (p = 0.5): {-b / w:.2f}")
+  </script></div>
+
+  <h3>Namunaviy topshiriq 3. Interaktiv: sigmoid quruvchi</h3>
+  <p>Endi parametrlarni qo‘lda «sozlaymiz». Pastdagi maydonda har bir talaba nuqta: o‘tganlar yuqorida (y = 1), o‘tmaganlar pastda (y = 0). <b>w</b> (qiyalik) va <b>b</b> (siljish) slayderlari sigmoid egri chizig‘ini o‘zgartiradi; log-loss va aniqlik jonli hisoblanadi. Eng kichik log-loss ga erishishga harakat qiling, keyin <b>«Gradient qadami»</b> tugmalari bilan algoritm qanday harakat qilishini ko‘ring. <b>Chegara t</b> slayderi qaror chizig‘ini (vertikal sariq chiziq) siljitadi.</p>
+  <div class="card" id="a09-sig">
+    <style>
+      #a09-sig svg{width:100%;height:auto;display:block;background:var(--code-bg);border-radius:12px}
+      #a09-sig .a09-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 0}
+      #a09-sig label{display:inline-flex;gap:6px;align-items:center;font-size:.92rem}
+      #a09-sig input[type=range]{accent-color:var(--accent);width:170px}
+      #a09-sig .a09-o{font:600 .92rem var(--f-mono);background:var(--surface-2);border-radius:12px;padding:10px 14px;white-space:pre-wrap}
+      #a09-sig .a09-l{font:700 1.15rem var(--f-mono);color:var(--accent)}
+    </style>
+    <h4 style="margin-top:0">:ik-osish: Sigmoid quruvchi</h4>
+    <svg viewBox="0 0 640 290" class="a09-sv" aria-label="Sigmoid va talabalar ma’lumoti"></svg>
+    <div class="a09-bar">
+      <label>w = <b class="a09-wv">0.50</b> <input type="range" class="a09-w" min="-1" max="3" step="0.01" value="0.5"></label>
+      <label>b = <b class="a09-bv">-2.00</b> <input type="range" class="a09-b" min="-15" max="5" step="0.05" value="-2"></label>
+      <label>t = <b class="a09-tv">0.50</b> <input type="range" class="a09-t" min="0.05" max="0.95" step="0.01" value="0.5"></label>
+    </div>
+    <div class="a09-bar">
+      <button class="btn sm a09-g1" type="button">:ik-qadam: Gradient qadami ×1</button>
+      <button class="btn sm primary a09-g100" type="button">:ik-oldinga: ×200 qadam</button>
+      <button class="btn sm a09-r" type="button">:ik-takror: Boshlang‘ich holat</button>
+    </div>
+    <div class="a09-o">…</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a09-sig'); if(!w) return;
+    var X=[1,2,2,3,3,4,4,5,5,5,6,6,7,7,8,8,9,10,1,3,4,6,9,2], Yv=[0,0,0,0,1,0,1,0,1,1,0,1,1,1,0,1,1,1,0,0,0,1,1,0];
+    var wS=w.querySelector('.a09-w'), bS=w.querySelector('.a09-b'), tS=w.querySelector('.a09-t'), sv=w.querySelector('.a09-sv'), qadam=0;
+    function s(z){ return 1/(1+Math.exp(-z)); }
+    function holat(){ var W=+wS.value, B=+bS.value, L=0, gw=0, gb=0;
+      X.forEach(function(x,i){ var p=Math.min(1-1e-12,Math.max(1e-12,s(W*x+B))); L-=Yv[i]*Math.log(p)+(1-Yv[i])*Math.log(1-p); gw+=(p-Yv[i])*x; gb+=p-Yv[i]; });
+      return {W:W,B:B,L:L/X.length,gw:gw/X.length,gb:gb/X.length}; }
+    function draw(){
+      var h=holat(), t=+tS.value; w.querySelector('.a09-wv').textContent=h.W.toFixed(2); w.querySelector('.a09-bv').textContent=h.B.toFixed(2); w.querySelector('.a09-tv').textContent=t.toFixed(2);
+      var PX=function(x){ return 50+x/11*570; }, PY=function(p){ return 250-p*210; }, g='';
+      [0,0.5,1].forEach(function(p){ g+='<line x1="50" x2="620" y1="'+PY(p)+'" y2="'+PY(p)+'" stroke="#8580B0" stroke-opacity=".25"/><text x="44" y="'+(PY(p)+4)+'" fill="#8580B0" font-size="11" text-anchor="end" font-family="JetBrains Mono">'+p+'</text>'; });
+      for(var k=0;k<=10;k+=2){ g+='<text x="'+PX(k)+'" y="272" fill="#8580B0" font-size="11" text-anchor="middle">'+k+'</text>'; }
+      g+='<text x="335" y="288" fill="#8580B0" font-size="11" text-anchor="middle">haftalik o‘qish soati</text>';
+      var d=''; for(var i=0;i<=220;i++){ var x=i/20; d+=(i?'L':'M')+PX(x).toFixed(1)+' '+PY(s(h.W*x+h.B)).toFixed(1)+' '; }
+      g+='<path d="'+d+'" fill="none" stroke="#E879F9" stroke-width="3"/>';
+      var tog=0;
+      if(Math.abs(h.W)>1e-6){ var xb=(Math.log(t/(1-t))-h.B)/h.W; if(xb>-0.5&&xb<11.5) g+='<line x1="'+PX(xb)+'" x2="'+PX(xb)+'" y1="30" y2="255" stroke="#FBBF24" stroke-width="2" stroke-dasharray="6 4"/><text x="'+(PX(xb)+5)+'" y="40" fill="#FBBF24" font-size="11">x* = '+xb.toFixed(2)+'</text>'; }
+      var sn={};
+      X.forEach(function(x,i){ var key=x+'_'+Yv[i]; sn[key]=(sn[key]||0)+1; var off=(sn[key]-1)*9; var p=s(h.W*x+h.B), yh=p>=t?1:0; if(yh===Yv[i]) tog++;
+        g+='<circle cx="'+PX(x)+'" cy="'+(PY(Yv[i])+(Yv[i]?-off:off))+'" r="6" fill="'+(Yv[i]?'#34D399':'#FB7185')+'" stroke="'+(yh===Yv[i]?'none':'#fff')+'" stroke-width="2.5"/>'; });
+      sv.innerHTML=g;
+      w.querySelector('.a09-o').innerHTML='Log-loss = <span class="a09-l">'+h.L.toFixed(4)+'</span>   Aniqlik (t = '+t.toFixed(2)+') = '+tog+' / '+X.length+'\nGradient: ∂L/∂w = '+h.gw.toFixed(4)+', ∂L/∂b = '+h.gb.toFixed(4)+'   Qadamlar: '+qadam+'\nOq halqali nuqtalar — noto‘g‘ri tasniflangan talabalar.';
+    }
+    function gd(n){ for(var i=0;i<n;i++){ var h=holat(); var W=h.W-0.15*h.gw, B=h.B-0.15*h.gb*3; wS.value=Math.max(-1,Math.min(3,W)); bS.value=Math.max(-15,Math.min(5,B)); qadam++; } draw(); }
+    [wS,bS,tS].forEach(function(x){ x.addEventListener('input',draw); });
+    w.querySelector('.a09-g1').addEventListener('click',function(){ gd(1); });
+    w.querySelector('.a09-g100').addEventListener('click',function(){ gd(200); });
+    w.querySelector('.a09-r').addEventListener('click',function(){ wS.value=0.5; bS.value=-2; qadam=0; draw(); });
+    draw();
+  })();
+  </script>
+  <div class="callout note"><span class="ct">Kuzating</span><p>Log-loss eng kichik bo‘lganda ham ba’zi talabalar noto‘g‘ri tasniflanadi (masalan, 8 soat o‘qib o‘tmagan talaba). Bu normal: ma’lumotda shovqin bor, va bitta belgi (soat) hamma narsani tushuntirmaydi. Ikkinchi belgi — davomat — qo‘shilganda vaziyat yaxshilanadi (4-namuna).</p></div>
+
+  <h3>Namunaviy topshiriq 4. sklearn: bir belgili model</h3>
+  <ol class="steps">
+    <li><div class="st-title">Model</div><p><code>LogisticRegression()</code> — sukut bo‘yicha L2 regularizatsiya (C = 1). Shuning uchun koeffitsientlar 2-namunadagi «sof» gradient tushishdan biroz kichikroq chiqadi.</p></li>
+    <li><div class="st-title">Ehtimol</div><p><code>predict_proba(X)[:, 1]</code> — o‘tish ehtimoli; <code>predict</code> esa t = 0.5 bilan sinf beradi.</p></li>
+    <li><div class="st-title">Chegaraviy soat</div><p>p = 0.5 ⇔ w·x + b = 0 ⇔ x* = −b / w.</p></li>
+  </ol>
+  <div class="w-py" data-tez data-title="Namuna 4: LogisticRegression (1 belgi)" data-desc="Birinchi ishga tushirishda scikit-learn yuklanadi. C ni 0.1 va 100 qilib ko‘ring — w qanday o‘zgaradi?">
+  <script type="text/plain" class="kod">
+import io
+import math
+import pandas as pd
+from sklearn.linear_model import LogisticRegression
+
+csv = """soat,davomat,otdi
+1,50,0
+2,60,0
+2,80,0
+3,55,0
+3,90,1
+4,65,0
+4,85,1
+5,40,0
+5,70,1
+5,95,1
+6,60,0
+6,80,1
+7,50,1
+7,75,1
+8,45,0
+8,90,1
+9,70,1
+10,85,1
+1,95,0
+3,70,0
+4,50,0
+6,95,1
+9,55,1
+2,40,0"""
+df = pd.read_csv(io.StringIO(csv))
+m = LogisticRegression(C=1.0).fit(df[["soat"]], df["otdi"])
+w, b = m.coef_[0][0], m.intercept_[0]
+print(f"w = {w:.4f}, b = {b:.4f}")
+print(f"Odds nisbati e^w = {math.exp(w):.3f} — har bir qo‘shimcha soat o‘tish imkoniyatini shuncha marta oshiradi")
+print(f"Chegaraviy soat x* = {-b / w:.2f}")
+for s in [2, 5, 8]:
+    p = m.predict_proba(pd.DataFrame({"soat": [s]}))[0, 1]
+    print(f"{s} soat: P(o‘tadi) = {p:.3f}")
+  </script></div>
+
+  <h3>Namunaviy topshiriq 5. Ikki belgi, masshtablash va baholash</h3>
+  <p>Endi davomatni ham qo‘shamiz. Belgilar turli masshtabda (soat 1–10, davomat 40–95), shuning uchun <code>StandardScaler</code> qo‘llaymiz — bu regularizatsiyani adolatli qiladi va koeffitsientlarni solishtirish imkonini beradi. <code>stratify=y</code> — sinflar ulushi o‘quv va testda bir xil bo‘lsin.</p>
+  <div class="w-py" data-tez data-title="Namuna 5: ikki belgili model" data-desc="Yangi talaba ma’lumotini o‘zgartirib, ehtimolni kuzating.">
+  <script type="text/plain" class="kod">
+import io
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, confusion_matrix, precision_score, recall_score
+
+csv = "soat,davomat,otdi\n1,50,0\n2,60,0\n2,80,0\n3,55,0\n3,90,1\n4,65,0\n4,85,1\n5,40,0\n5,70,1\n5,95,1\n6,60,0\n6,80,1\n7,50,1\n7,75,1\n8,45,0\n8,90,1\n9,70,1\n10,85,1\n1,95,0\n3,70,0\n4,50,0\n6,95,1\n9,55,1\n2,40,0"
+df = pd.read_csv(io.StringIO(csv))
+X, y = df[["soat", "davomat"]], df["otdi"]
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=3, stratify=y)
+
+model = make_pipeline(StandardScaler(), LogisticRegression()).fit(X_tr, y_tr)
+lr = model.named_steps["logisticregression"]
+print("Koeffitsientlar (masshtablangan):", dict(zip(X.columns, lr.coef_[0].round(3))))
+pred = model.predict(X_te)
+print("Test aniqligi:", round(accuracy_score(y_te, pred), 3))
+print("Confusion matrix [[TN FP] [FN TP]]:\n", confusion_matrix(y_te, pred))
+print("Precision:", round(precision_score(y_te, pred), 3), " Recall:", round(recall_score(y_te, pred), 3))
+
+yangi = pd.DataFrame({"soat": [5], "davomat": [85]})
+print(f"Yangi talaba (5 soat, 85%): P(o‘tadi) = {model.predict_proba(yangi)[0, 1]:.3f}")
+  </script></div>
+  <div class="callout warn"><span class="ct">Kichik test to‘plami</span><p>24 qatorning 25% i — bor-yo‘g‘i 6 ta talaba. Bunday kichik testda aniqlik 0.5, 0.67, 0.83 kabi «sakrab» chiqadi va random_state ga kuchli bog‘liq. Real loyihada kamida yuzlab qator va cross-validation kerak — buni 6-namunadagi real to‘plamda ko‘rasiz.</p></div>
+
+  <h3>Namunaviy topshiriq 6. Real ma’lumot: load_breast_cancer</h3>
+  <p>569 ta bemor, 30 ta belgi. Bu yerda ham «xavfli» o‘smani ijobiy sinf (1) qilamiz. Pipeline, 5-fold CV va chegaraning ta’siri:</p>
+  <div class="w-py" data-tez data-title="Namuna 6: to‘liq pipeline" data-desc="Bir necha soniya ketishi mumkin. Chegaralar ro‘yxatiga 0.1 ni qo‘shib ko‘ring.">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split, cross_val_score
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import precision_score, recall_score, roc_auc_score
+
+data = load_breast_cancer()
+X, y = data.data, 1 - data.target           # 1 = xavfli
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)
+model = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))
+
+cv = cross_val_score(model, X_tr, y_tr, cv=5)
+print(f"5-fold CV aniqlik: {cv.mean():.3f} ± {cv.std():.3f}")
+model.fit(X_tr, y_tr)
+proba = model.predict_proba(X_te)[:, 1]
+print(f"Test ROC-AUC: {roc_auc_score(y_te, proba):.3f}")
+for t in [0.3, 0.5, 0.7]:
+    p = (proba >= t).astype(int)
+    print(f"t = {t}: precision = {precision_score(y_te, p):.3f}, recall = {recall_score(y_te, p):.3f}")
+
+w = model.named_steps["logisticregression"].coef_[0]
+top = np.argsort(-np.abs(w))[:4]
+print("Eng ta’sirli belgilar:", [(data.feature_names[i], round(w[i], 2)) for i in top])
+  </script></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Manfiy koeffitsient","task":"<p>Kredit modelida «joriy qarzlar» belgisining koeffitsienti w = −1.2 chiqdi (masshtablangan).</p>","predict":{"q":"Bu nimani bildiradi?","o":["Qarz bir standart og‘ishga oshsa, qaytarish odds i e⁻¹·² ≈ 0.30 marta (taxminan 3.3 baravar kamayadi)","Qarz ehtimolni 1.2% ga oshiradi","Belgi ahamiyatsiz","Model xato o‘qitilgan"],"a":0},"result":"Odds ≈ 0.30 marta o‘zgaradi","why":"Logistik regressiyada eʷ — odds ko‘paytuvchisi. Manfiy w — belgi oshganda ijobiy sinf ehtimoli kamayadi.","more":"Bu talqin belgilar masshtablangan bo‘lsa, «1 standart og‘ish» uchun."},
+   {"t":"Chegaraviy nuqta","task":"<p>Bir belgili model: w = 0.8, b = −4.</p>","predict":{"q":"Qaysi x da p = 0.5?","o":["x = 5","x = −5","x = 0.2","x = 3.2"],"a":0},"result":"x* = −b / w = 5","why":"p = 0.5 ⇔ z = 0 ⇔ 0.8x − 4 = 0.","more":"t = 0.8 uchun: z = ln(0.8/0.2) ≈ 1.386 → x ≈ 6.73."},
+   {"t":"Ajraladigan ma’lumot","task":"<p>Barcha o‘tganlar 5 soatdan ko‘p, barcha o‘tmaganlar 5 soatdan kam o‘qigan. Regularizatsiyasiz gradient tushish uzoq ishladi.</p>","predict":{"q":"w ga nima bo‘ladi?","o":["Cheksiz o‘sib boradi — sigmoid «zinapoya»ga aylanadi","0 ga intiladi","Aniq 1 bo‘ladi","Manfiy bo‘ladi"],"a":0},"result":"w → ∞","why":"Toza ajraladigan ma’lumotda log-loss w oshgani sari kamayaveradi (0 ga intiladi, lekin yetmaydi). Shuning uchun sklearn sukut bo‘yicha L2 regularizatsiya (C = 1) qo‘shadi.","more":"Regularizatsiya mavzusi — 10-ma’ruza va 15-laboratoriya ishi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Oson → qiyin tartibida 8 ta topshiriq. <code>input()</code> ni taklif matnisiz yozing, sonlarni aytilganidek yaxlitlang. sklearn topshiriqlarida birinchi tekshiruv kutubxona yuklanishi tufayli biroz sekin.</p>
+
+  <div class="w-py" data-title="1. Sigmoid" data-desc="Kiritish: z. σ(z) ni 4 xona aniqlikda chiqaring." data-stdin="0">
+  <script type="text/plain" class="kod">
+import math
+z = float(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"0","out":"0.5000"},{"in":"2","out":"0.8808"},{"in":"-1","out":"0.2689"},{"in":"10","out":"1.0000","nom":"katta z"},{"in":"-3.5","out":"0.0293"}]</script>
+  <script type="text/plain" class="yechim">
+import math
+z = float(input())
+print(f"{1 / (1 + math.exp(-z)):.4f}")
+  </script></div>
+
+  <div class="w-py" data-title="2. Log-loss" data-desc="Ikki qator: haqiqiy sinflar (0/1) va ijobiy sinf ehtimollari. O‘rtacha log-loss ni 4 xona aniqlikda chiqaring (natural logarifm)." data-stdin="1 1 0 0\n0.9 0.6 0.2 0.01">
+  <script type="text/plain" class="kod">
+import math
+y = list(map(int, input().split()))
+p = list(map(float, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in": "1 1 0 0\n0.9 0.6 0.2 0.01", "out": "0.2123"}, {"in": "1 0\n0.5 0.5", "nom": "tanga tashlash", "out": "0.6931"}, {"in": "1\n0.01", "nom": "ishonch bilan xato", "out": "4.6052"}, {"in": "0 1 1\n0.1 0.8 0.95", "out": "0.1266"}]</script>
+  <script type="text/plain" class="yechim">
+import math
+y = list(map(int, input().split()))
+p = list(map(float, input().split()))
+L = -sum(t * math.log(q) + (1 - t) * math.log(1 - q) for t, q in zip(y, p)) / len(y)
+print(f"{L:.4f}")
+  </script></div>
+
+  <div class="w-py" data-title="3. Tayyor model bilan qaror" data-desc="Model o‘qitilgan: z = −9 + 0.9·soat + 0.06·davomat. Kiritish: «soat davomat» va chegara t (ikki qator). Chiqarish: «P = …» (3 xona) va «Natija: o‘tadi» yoki «Natija: o‘tmaydi» (p ≥ t)." data-stdin="5 85\n0.5">
+  <script type="text/plain" class="kod">
+import math
+soat, davomat = map(float, input().split())
+t = float(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in": "5 85\n0.5", "out": "P = 0.646\nNatija: o‘tadi"}, {"in": "2 60\n0.5", "out": "P = 0.027\nNatija: o‘tmaydi"}, {"in": "5 85\n0.9", "nom": "qattiq chegara", "out": "P = 0.646\nNatija: o‘tmaydi"}, {"in": "3 70\n0.3", "nom": "yumshoq chegara", "out": "P = 0.109\nNatija: o‘tmaydi"}]</script>
+  <script type="text/plain" class="yechim">
+import math
+soat, davomat = map(float, input().split())
+t = float(input())
+z = -9 + 0.9 * soat + 0.06 * davomat
+p = 1 / (1 + math.exp(-z))
+print(f"P = {p:.3f}")
+print("Natija: o‘tadi" if p >= t else "Natija: o‘tmaydi")
+  </script></div>
+
+  <div class="w-py" data-title="4. Odds va ehtimol" data-desc="Kiritish: ehtimol p (bir qatorda) va koeffitsient w (ikkinchi qatorda). Uch qator chiqaring: «Odds: …» (p/(1−p)), «Yangi odds: …» (odds·e^w), «Yangi p: …» — belgi 1 birlikka oshgandagi ehtimol. Hammasi 3 xona." data-stdin="0.5\n0.693">
+  <script type="text/plain" class="kod">
+import math
+p = float(input())
+w = float(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"0.5\n0.693","out":"Odds: 1.000\nYangi odds: 2.000\nYangi p: 0.667","nom":"odds ikki baravar"},{"in":"0.8\n0","out":"Odds: 4.000\nYangi odds: 4.000\nYangi p: 0.800","nom":"w = 0"},{"in":"0.2\n-1.2","out":"Odds: 0.250\nYangi odds: 0.075\nYangi p: 0.070"}]</script>
+  <script type="text/plain" class="yechim">
+import math
+p = float(input())
+w = float(input())
+odds = p / (1 - p)
+yangi = odds * math.exp(w)
+print(f"Odds: {odds:.3f}")
+print(f"Yangi odds: {yangi:.3f}")
+print(f"Yangi p: {yangi / (1 + yangi):.3f}")
+  </script></div>
+
+  <div class="w-py" data-title="5. Gradient tushish" data-desc="Kiritish: o‘qitish qadami lr va qadamlar soni n (ikki qator). Kichik to‘plam kodda berilgan. w = b = 0 dan boshlab, butun to‘plam bo‘yicha gradient tushishni bajaring (namuna 2 dagi kabi) va «w = … b = …» ni 4 xona aniqlikda chiqaring." data-stdin="0.1\n1">
+  <script type="text/plain" class="kod">
+import math
+x = [1, 2, 3, 4, 5, 6]
+y = [0, 0, 1, 0, 1, 1]
+lr = float(input())
+n = int(input())
+w = b = 0.0
+  </script>
+  <script type="application/json" class="testlar">[{"in": "0.1\n1", "nom": "bitta qadam", "out": "w = 0.0583 b = 0.0000"}, {"in": "0.1\n2", "nom": "ikki qadam", "out": "w = 0.0947 b = -0.0051"}, {"in": "0.5\n500", "nom": "500 qadam", "out": "w = 1.1964 b = -4.1802"}]</script>
+  <script type="text/plain" class="yechim">
+import math
+x = [1, 2, 3, 4, 5, 6]
+y = [0, 0, 1, 0, 1, 1]
+lr = float(input())
+n = int(input())
+w = b = 0.0
+for _ in range(n):
+    gw = gb = 0.0
+    for xi, yi in zip(x, y):
+        p = 1 / (1 + math.exp(-(w * xi + b)))
+        gw += (p - yi) * xi
+        gb += p - yi
+    w -= lr * gw / len(x)
+    b -= lr * gb / len(x)
+print(f"w = {w + 0.0:.4f} b = {b + 0.0:.4f}")
+  </script></div>
+
+  <div class="w-py" data-title="6. sklearn: o‘tish ehtimoli" data-desc="Talabalar ma’lumoti kodda. Faqat «soat» belgisi bo‘yicha LogisticRegression() ni (sukut sozlamalar) butun ma’lumotda o‘qiting. Kiritish: soat. «P(o‘tadi) = …» ni 3 xona aniqlikda chiqaring." data-stdin="5">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LogisticRegression
+
+csv = "soat,davomat,otdi\n1,50,0\n2,60,0\n2,80,0\n3,55,0\n3,90,1\n4,65,0\n4,85,1\n5,40,0\n5,70,1\n5,95,1\n6,60,0\n6,80,1\n7,50,1\n7,75,1\n8,45,0\n8,90,1\n9,70,1\n10,85,1\n1,95,0\n3,70,0\n4,50,0\n6,95,1\n9,55,1\n2,40,0"
+df = pd.read_csv(io.StringIO(csv))
+s = float(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in": "5", "out": "P(o‘tadi) = 0.512"}, {"in": "2", "out": "P(o‘tadi) = 0.136"}, {"in": "8", "out": "P(o‘tadi) = 0.875"}, {"in": "0", "nom": "umuman o‘qimagan", "out": "P(o‘tadi) = 0.042"}]</script>
+  <script type="text/plain" class="yechim">
+import io
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LogisticRegression
+
+csv = "soat,davomat,otdi\n1,50,0\n2,60,0\n2,80,0\n3,55,0\n3,90,1\n4,65,0\n4,85,1\n5,40,0\n5,70,1\n5,95,1\n6,60,0\n6,80,1\n7,50,1\n7,75,1\n8,45,0\n8,90,1\n9,70,1\n10,85,1\n1,95,0\n3,70,0\n4,50,0\n6,95,1\n9,55,1\n2,40,0"
+df = pd.read_csv(io.StringIO(csv))
+s = float(input())
+m = LogisticRegression().fit(df[["soat"]], df["otdi"])
+p = m.predict_proba(pd.DataFrame({"soat": [s]}))[0, 1]
+print(f"P(o‘tadi) = {p:.3f}")
+  </script></div>
+
+  <div class="w-py" data-title="7. sklearn: ikki belgi va pipeline" data-desc="Talabalar ma’lumotida make_pipeline(StandardScaler(), LogisticRegression()) ni ikki belgi (soat, davomat) bo‘yicha butun ma’lumotda o‘qiting. Kiritish: «soat davomat». Chiqarish: «Sinf: 1» yoki «Sinf: 0» va «P = …» (3 xona)." data-stdin="5 85">
+  <script type="text/plain" class="kod">
+import io
+import numpy as np
+import pandas as pd
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
+from sklearn.linear_model import LogisticRegression
+
+csv = "soat,davomat,otdi\n1,50,0\n2,60,0\n2,80,0\n3,55,0\n3,90,1\n4,65,0\n4,85,1\n5,40,0\n5,70,1\n5,95,1\n6,60,0\n6,80,1\n7,50,1\n7,75,1\n8,45,0\n8,90,1\n9,70,1\n10,85,1\n1,95,0\n3,70,0\n4,50,0\n6,95,1\n9,55,1\n2,40,0"
+df = pd.read_csv(io.StringIO(csv))
+s, d = map(float, input().split())
+  </script>
+  <script type="application/json" class="testlar">[{"in": "5 85", "out": "Sinf: 1\nP = 0.767"}, {"in": "2 60", "out": "Sinf: 0\nP = 0.084"}, {"in": "8 45", "nom": "ko‘p o‘qigan, kam qatnashgan", "out": "Sinf: 1\nP = 0.503"}, {"in": "4 95", "out": "Sinf: 1\nP = 0.793"}]</script>
+  <script type="text/plain" class="yechim">
+import io
+import numpy as np
+import pandas as pd
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
+from sklearn.linear_model import LogisticRegression
+
+csv = "soat,davomat,otdi\n1,50,0\n2,60,0\n2,80,0\n3,55,0\n3,90,1\n4,65,0\n4,85,1\n5,40,0\n5,70,1\n5,95,1\n6,60,0\n6,80,1\n7,50,1\n7,75,1\n8,45,0\n8,90,1\n9,70,1\n10,85,1\n1,95,0\n3,70,0\n4,50,0\n6,95,1\n9,55,1\n2,40,0"
+df = pd.read_csv(io.StringIO(csv))
+s, d = map(float, input().split())
+m = make_pipeline(StandardScaler(), LogisticRegression()).fit(df[["soat", "davomat"]], df["otdi"])
+yangi = pd.DataFrame({"soat": [s], "davomat": [d]})
+print("Sinf:", m.predict(yangi)[0])
+print(f"P = {m.predict_proba(yangi)[0, 1]:.3f}")
+  </script></div>
+
+  <div class="w-py" data-title="8. Chegara tanlash" data-desc="Ikki qator: ehtimollar va haqiqiy sinflar. 0.05 qadam bilan t = 0.05, 0.10, …, 0.95 chegaralarini sinab, F1 eng katta bo‘lganini toping (teng bo‘lsa — kichikroq t). «t = … F1 = …» ni chiqaring (t — 2 xona, F1 — 3 xona)." data-stdin="0.95 0.85 0.7 0.62 0.55 0.45 0.4 0.3 0.2 0.1\n1 1 0 1 1 0 1 0 0 0">
+  <script type="text/plain" class="kod">
+p = list(map(float, input().split()))
+y = list(map(int, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in": "0.95 0.85 0.7 0.62 0.55 0.45 0.4 0.3 0.2 0.1\n1 1 0 1 1 0 1 0 0 0", "out": "t = 0.35 F1 = 0.833"}, {"in": "0.9 0.8 0.3 0.2\n1 1 0 0", "out": "t = 0.35 F1 = 1.000", "nom": "toza ajraladi"}, {"in": "0.6 0.4 0.35 0.1\n0 1 1 0", "out": "t = 0.15 F1 = 0.800"}]</script>
+  <script type="text/plain" class="yechim">
+p = list(map(float, input().split()))
+y = list(map(int, input().split()))
+eng_t, eng_f = None, -1
+for k in range(1, 20):
+    t = round(k * 0.05, 2)
+    q = [1 if v >= t else 0 for v in p]
+    tp = sum(1 for a, b in zip(y, q) if a == b == 1)
+    fp = sum(1 for a, b in zip(y, q) if a == 0 and b == 1)
+    fn = sum(1 for a, b in zip(y, q) if a == 1 and b == 0)
+    f1 = 2 * tp / (2 * tp + fp + fn) if tp else 0
+    if f1 > eng_f + 1e-12:
+        eng_t, eng_f = t, f1
+print(f"t = {eng_t:.2f} F1 = {eng_f:.3f}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>predict_proba(X)</code> ni to‘g‘ridan-to‘g‘ri ehtimol sifatida ishlatish</td><td>ikki ustunli massiv: [P(0), P(1)]</td><td><code>predict_proba(X)[:, 1]</code></td></tr>
+    <tr><td>Masshtablanmagan belgilar bilan koeffitsientlarni solishtirish</td><td>«muhimlik» haqida noto‘g‘ri xulosa</td><td>StandardScaler dan keyin solishtirish</td></tr>
+    <tr><td>ConvergenceWarning ni e’tiborsiz qoldirish</td><td>optimallash tugamagan, parametrlar noaniq</td><td>masshtablash va/yoki <code>max_iter=1000</code></td></tr>
+    <tr><td>LogisticRegression ni regressiya (son bashorati) uchun ishlatish</td><td>xato: y uzluksiz bo‘lsa ValueError</td><td>son uchun — LinearRegression</td></tr>
+    <tr><td>Chegarani doim 0.5 qoldirish</td><td>nomutanosib masalada recall juda past</td><td>validatsiyada F1/recall bo‘yicha t tanlash yoki <code>class_weight="balanced"</code></td></tr>
+    <tr><td>Log-loss da <code>log(0)</code></td><td>−inf / xato</td><td>ehtimollarni [1e-15, 1 − 1e-15] oralig‘iga qirqish (<code>np.clip</code>)</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Xato ovchisi: logistik bashorat" data-desc="Dasturda 3 ta xato bor: sigmoid formulasi, z ning hisobi va qaror sharti. Model: z = −4 + 0.8·x. Kiritish: x. To‘g‘ri natija: «P = …» (3 xona) va «Sinf: 1/0» (p ≥ 0.5 → 1)." data-stdin="6">
+  <script type="text/plain" class="kod">
+import math
+x = float(input())
+z = -4 * x + 0.8
+p = 1 / (1 - math.exp(z))
+print(f"P = {p:.3f}")
+print("Sinf:", 1 if p > 0.5 else 0)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"6","out":"P = 0.690\nSinf: 1"},{"in":"2","out":"P = 0.083\nSinf: 0"},{"in":"5","out":"P = 0.500\nSinf: 1","nom":"aynan chegarada"}]</script>
+  <script type="text/plain" class="yechim">
+import math
+x = float(input())
+z = -4 + 0.8 * x
+p = 1 / (1 + math.exp(-z))
+print(f"P = {p:.3f}")
+print("Sinf:", 1 if p >= 0.5 else 0)
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: mikrokredit skoringi</h3>
+    <p>Kichik mikromoliya tashkilotining 30 ta tarixiy arizasi (o‘quv ma’lumoti) kodda berilgan: <code>daromad</code> (mln so‘m/oy), <code>yuk</code> (oylik to‘lovlarning daromadga nisbati, %), <code>staj</code> (yil), <code>qaytardi</code> (1/0). Vazifa: <code>make_pipeline(StandardScaler(), LogisticRegression())</code> ni <b>butun</b> ma’lumotda o‘qiting va yangi ariza uchun qaror chiqaring. Kiritish: «daromad yuk staj». Bank xavfni kamaytirish uchun chegarani <b>t = 0.7</b> qilib belgilagan. <span class="xp">+50 XP</span></p>
+    <p>Chiqarish (uch qator): <code>P(qaytaradi) = …</code> (3 xona), <code>Qaror: TASDIQLANDI</code> yoki <code>Qaror: RAD ETILDI</code>, <code>Eng ta’sirli belgi: …</code> — masshtablangan koeffitsientlari orasida moduli eng katta bo‘lgan belgi nomi.</p>
+    <div class="w-py" data-tez data-title="Kredit skoringi" data-stdin="6 30 4" data-rows="14">
+    <script type="text/plain" class="kod">
+import io
+import numpy as np
+import pandas as pd
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
+from sklearn.linear_model import LogisticRegression
+
+csv = """daromad,yuk,staj,qaytardi
+3.0,55,1,0
+4.5,40,2,1
+2.5,60,0,0
+8.0,20,6,1
+5.0,35,3,1
+3.5,50,1,0
+6.5,25,5,1
+2.0,45,1,0
+7.0,40,4,1
+4.0,65,2,0
+9.0,30,8,1
+3.0,30,2,1
+5.5,55,3,0
+6.0,15,1,1
+2.8,35,4,1
+4.2,58,6,0
+7.5,50,2,1
+3.2,70,3,0
+5.8,28,2,1
+4.8,45,0,0
+10.0,35,10,1
+2.2,25,1,0
+6.8,60,7,1
+3.9,42,3,1
+5.2,62,4,0
+8.5,45,3,1
+2.6,52,2,0
+4.4,30,1,1
+6.2,48,5,1
+3.6,38,0,0"""
+df = pd.read_csv(io.StringIO(csv))
+daromad, yuk, staj = map(float, input().split())
+# davom ettiring
+    </script>
+    <script type="application/json" class="testlar">[{"in": "6 30 4", "nom": "yaxshi ariza", "out": "P(qaytaradi) = 0.958\nQaror: TASDIQLANDI\nEng ta’sirli belgi: yuk"}, {"in": "3 60 1", "nom": "xavfli ariza", "out": "P(qaytaradi) = 0.041\nQaror: RAD ETILDI\nEng ta’sirli belgi: yuk"}, {"in": "4.5 45 2", "nom": "chegaraviy ariza", "out": "P(qaytaradi) = 0.450\nQaror: RAD ETILDI\nEng ta’sirli belgi: yuk"}]</script>
+    <script type="text/plain" class="yechim">
+import io
+import numpy as np
+import pandas as pd
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
+from sklearn.linear_model import LogisticRegression
+
+csv = """daromad,yuk,staj,qaytardi
+3.0,55,1,0
+4.5,40,2,1
+2.5,60,0,0
+8.0,20,6,1
+5.0,35,3,1
+3.5,50,1,0
+6.5,25,5,1
+2.0,45,1,0
+7.0,40,4,1
+4.0,65,2,0
+9.0,30,8,1
+3.0,30,2,1
+5.5,55,3,0
+6.0,15,1,1
+2.8,35,4,1
+4.2,58,6,0
+7.5,50,2,1
+3.2,70,3,0
+5.8,28,2,1
+4.8,45,0,0
+10.0,35,10,1
+2.2,25,1,0
+6.8,60,7,1
+3.9,42,3,1
+5.2,62,4,0
+8.5,45,3,1
+2.6,52,2,0
+4.4,30,1,1
+6.2,48,5,1
+3.6,38,0,0"""
+df = pd.read_csv(io.StringIO(csv))
+daromad, yuk, staj = map(float, input().split())
+belgilar = ["daromad", "yuk", "staj"]
+m = make_pipeline(StandardScaler(), LogisticRegression()).fit(df[belgilar], df["qaytardi"])
+yangi = pd.DataFrame({"daromad": [daromad], "yuk": [yuk], "staj": [staj]})
+p = m.predict_proba(yangi)[0, 1]
+print(f"P(qaytaradi) = {p:.3f}")
+print("Qaror:", "TASDIQLANDI" if p >= 0.7 else "RAD ETILDI")
+w = m.named_steps["logisticregression"].coef_[0]
+print("Eng ta’sirli belgi:", belgilar[int(np.argmax(np.abs(w)))])
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"z = 0 bo‘lganda logistik regressiya qanday ehtimol beradi?","o":["0.5","0","1","0.25"],"a":0,"e":"σ(0) = 0.5 — qaror chegarasining o‘zi."},
+   {"q":"Logistik regressiyada qaysi yo‘qotish funksiyasi minimallashtiriladi?","o":["Log-loss (binary cross-entropy)","MSE","MAE","Gini indeksi"],"a":0,"e":"Log-loss qavariq va ishonchli xatoni qattiq jazolaydi."},
+   {"q":"Gradient ∂L/∂w = (1/n)·Σ(pᵢ − yᵢ)·xᵢ. Barcha pᵢ = yᵢ bo‘lsa, gradient…","o":["0 — parametrlar o‘zgarmaydi","cheksiz","1","manfiy"],"a":0,"e":"Xato yo‘q — yangilanish ham yo‘q."},
+   {"q":"w = 0.693 (masshtablanmagan, belgi — soat). Bu…","o":["Har bir qo‘shimcha soat odds ni ≈ 2 marta oshiradi","Har bir soat ehtimolni 69% ga oshiradi","Ehtimol 0.693 ga teng","Belgi ahamiyatsiz"],"a":0,"e":"e^0.693 ≈ 2."},
+   {"q":"Nomutanosib masalada recall ni oshirishning oddiy usuli?","o":["Chegarani pasaytirish yoki class_weight=\"balanced\"","Chegarani 0.99 qilish","Belgilarni o‘chirish","Test to‘plamini kichraytirish"],"a":0,"e":"Model ijobiy sinfga ko‘proq «ha» deydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Logistik regressiya nima uchun klassifikatsiya modeli hisoblanadi?</summary><p>U chiziqli kombinatsiyani sigmoid orqali 0–1 oralig‘idagi ehtimolga aylantiradi va chegara bilan sinf beradi; maqsad — sinf, son emas.</p></details>
+    <details class="qa"><summary>Sigmoid funksiyasining formulasi va xossalarini ayting.</summary><p>σ(z) = 1/(1 + e⁻ᶻ); qiymatlari (0; 1) oralig‘ida, σ(0) = 0.5, monoton o‘suvchi, σ(−z) = 1 − σ(z).</p></details>
+    <details class="qa"><summary>Log-loss qanday hisoblanadi va nima uchun MSE o‘rniga ishlatiladi?</summary><p>−(1/n)·Σ[y·ln p + (1 − y)·ln(1 − p)]. U qavariq (yagona minimum) va ishonch bilan aytilgan xatoni qattiq jazolaydi; sigmoid + MSE esa qavariq emas.</p></details>
+    <details class="qa"><summary>Gradient tushishda w va b qanday yangilanadi?</summary><p>w ← w − lr·(1/n)·Σ(pᵢ − yᵢ)xᵢ, b ← b − lr·(1/n)·Σ(pᵢ − yᵢ). lr — o‘qitish qadami.</p></details>
+    <details class="qa"><summary>Koeffitsientni odds nisbati orqali qanday talqin qilasiz?</summary><p>Belgi bir birlikka oshganda (boshqalar o‘zgarmasa) odds e^w marta o‘zgaradi; w &gt; 0 — ehtimol oshadi, w &lt; 0 — kamayadi.</p></details>
+    <details class="qa"><summary>Qaror chegarasi (decision boundary) qanday shaklda bo‘ladi?</summary><p>t = 0.5 da w·x + b = 0: 2D da to‘g‘ri chiziq, ko‘p o‘lchamda giper-tekislik. Egri chegara uchun polinom belgilar qo‘shish kerak.</p></details>
+    <details class="qa"><summary>predict va predict_proba ning farqi nimada?</summary><p>predict — t = 0.5 bo‘yicha sinf (0/1); predict_proba — har bir sinf ehtimoli, chegarani o‘zingiz tanlash imkonini beradi.</p></details>
+    <details class="qa"><summary>sklearn’dagi C parametri va regularizatsiya nima uchun kerak?</summary><p>C — L2 regularizatsiya kuchiga teskari. Regularizatsiya og‘irliklarni kichik ushlab, overfittingni kamaytiradi va toza ajraladigan ma’lumotda w ning cheksiz o‘sishiga yo‘l qo‘ymaydi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Logistic Regression va classification masalalari»</b> (4 soat). Variantingiz bo‘yicha binary classification masalasini qo‘ying, kamida 2 belgili ma’lumot (20–40 qator yoki tayyor dataset) tayyorlang, logistik regressiya modelini quring, koeffitsientlarni odds orqali talqin qiling va modelni accuracy, precision, recall, F1 hamda kamida 3 ta chegara bilan baholang.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Talaba grantga o‘tadimi? (DTM bali, maktab attestati o‘rtacha bahosi).",
+   "Mijoz bank depozitini ochadimi? (yosh, oylik daromad, oldingi qo‘ng‘iroqlar soni).",
+   "Telegram xabari spam mi? (havolalar soni, katta harflar ulushi, xabar uzunligi).",
+   "Onlayn buyurtma bekor qilinadimi? (yetkazish muddati, narx, mijozning avvalgi bekor qilishlari).",
+   "Futbol jamoasi uyda yutadimi? (reytinglar farqi, oxirgi 5 o‘yindagi ochkolar).",
+   "load_breast_cancer: faqat 5 ta «worst ...» belgisi bilan model va to‘liq 30 belgili model taqqoslansin.",
+   "Abonent operatorni almashtiradimi? (shartnoma muddati, oylik to‘lov, shikoyatlar soni).",
+   "Bemorda qandli diabet xavfi bormi? (glyukoza, tana massasi indeksi, yosh) — sun’iy ma’lumot.",
+   "Mobil ilova foydalanuvchisi obuna bo‘ladimi? (bepul davrdagi kunlik foydalanish daqiqasi, ochilgan bo‘limlar soni).",
+   "Kredit karta to‘lovi firibgarlikmi? (summa, tun vaqti (0/1), oxirgi soatdagi to‘lovlar soni); class_weight=\"balanced\" ni sinang.",
+   "make_classification(n_samples=300, n_features=4, random_state=0): C ∈ {0.01, 1, 100} ta’sirini tahlil qiling.",
+   "Avtobus kechikadimi? (masofa, soat (tig‘iz/oddiy), ob-havo (yomg‘ir 0/1))."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Ma’lumot va pipeline to‘g‘ri (masshtablash, train/test, stratify), model ishlaydi</td><td>2</td></tr>
+    <tr><td>Koeffitsientlar odds orqali to‘g‘ri talqin qilingan</td><td>1</td></tr>
+    <tr><td>Metrikalar va kamida 3 ta chegara jadvali, chegara tanlovi asoslangan</td><td>1</td></tr>
+    <tr><td>Xulosa va kod sifati (izohlar, random_state)</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Model</b>p = σ(w·x + b); sigmoid istalgan sonni (0; 1) ga o‘tkazadi.</div>
+    <div><b>Log-loss</b>−[y·ln p + (1−y)·ln(1−p)]; qavariq, ishonchli xatoni qattiq jazolaydi.</div>
+    <div><b>O‘qitish</b>Gradient: (p − y)·x; sklearn — lbfgs + L2 regularizatsiya (C).</div>
+    <div><b>Talqin</b>e^w — odds ko‘paytuvchisi; masshtablangan belgilarda koeffitsientlar solishtiriladi.</div>
+    <div><b>Chegara</b>x* = −b/w (t = 0.5); t ni masala narxiga qarab tanlang.</div>
+    <div><b>Baholash</b>predict_proba[:, 1], confusion matrix, precision, recall, F1, ROC-AUC.</div>
+    <div><b>Amaliyot</b>Pipeline(StandardScaler, LogisticRegression), stratify, cross-validation.</div>
+  </div>
+</section>

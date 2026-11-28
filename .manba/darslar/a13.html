@@ -1,0 +1,558 @@
+<!--meta
+{
+  "lead": "7-ma’ruzada SVM g‘oyasini ko‘rdingiz: sinflar orasidan <b>eng keng «ko‘cha»</b> o‘tkazish. Bugun uni amalda qurasiz: support vektorlarni topasiz, C parametri bilan «ko‘cha» kengligini boshqarasiz va eng qiziqarli qism — <b>kernel trick</b> yordamida to‘g‘ri chiziq bilan ajratib bo‘lmaydigan ma’lumotni yuqori o‘lchamga «ko‘tarib» ajratasiz. 3D simulyatorda bu sehrni o‘z ko‘zingiz bilan ko‘rasiz.",
+  "goals": [
+    "SVC modelini linear, poly, rbf va sigmoid yadrolari bilan yarata va o‘qita olasiz",
+    "support vektorlar, margin va qaror funksiyasi w·x + b ma’nosini amalda ko‘rsata olasiz",
+    "C va gamma giperparametrlarining overfitting/underfittingga ta’sirini tajribada aniqlay olasiz",
+    "kernel trick g‘oyasini 2D → 3D o‘tish misolida tushuntira olasiz",
+    "SVM uchun belgilarni masshtablash zarurligini isbotlay va Pipeline’dan foydalana olasiz",
+    "yadro funksiyalari va hinge loss’ni qo‘lda hisoblay olasiz"
+  ],
+  "z": "Eng keng ko‘chani top",
+  "pyto": "SVM — masofaga juda sezgir model. Shuning uchun birinchi qoida: <b>StandardScaler + SVC</b> doim birga, Pipeline ichida. Ikkinchi qoida: C va gamma ni ko‘z bilan emas, cross-validation bilan tanlang."
+}
+-->
+<div class="hook"><b class="q">Tekislikdagi ikki aylanani to‘g‘ri chiziq bilan qanday ajratish mumkin?</b><p>Stol ustida qizil tangalar markazda, ko‘k tangalar esa ularni halqa bo‘lib o‘rab turibdi. Ularni bitta to‘g‘ri chiziqli chizg‘ich bilan ajrata olmaysiz. Endi tasavvur qiling: stolning markazini pastga bosdingiz va u voronka shakliga keldi — qizil tangalar pastga, ko‘klar yuqoriga «ko‘tarildi». Endi ularni <b>tekis varaq</b> bilan osongina ajratish mumkin! SVM ning kernel trick’i aynan shunday ishlaydi — faqat u «voronkani» hisoblamasdan, uni tasavvur qilib ishlaydi.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"SVM (Support Vector Machine)","d":"Sinflar orasidagi masofa (margin) maksimal bo‘ladigan ajratuvchi giper-tekislikni izlovchi model. Klassifikatsiya — SVC, regressiya — SVR."},
+   {"t":"Margin (chegara oralig‘i)","d":"Ajratuvchi tekislikdan eng yaqin nuqtalargacha bo‘lgan «ko‘cha» kengligi: <code>2 / ||w||</code>."},
+   {"t":"Support vektorlar","d":"Margin chegarasida yoki uning ichida yotgan nuqtalar. Faqat ular modelni belgilaydi — qolganlarini o‘chirsangiz ham natija o‘zgarmaydi."},
+   {"t":"Soft margin va C","d":"Ba’zi nuqtalarga «ko‘cha»ga kirish yoki noto‘g‘ri tomonga o‘tishga ruxsat. C — xatolar uchun jarima: katta C — tor ko‘cha, kam xato (overfitting xavfi)."},
+   {"t":"Hinge loss","d":"<code>max(0, 1 − y·f(x))</code>: nuqta to‘g‘ri tomonda va margin tashqarisida bo‘lsa 0, aks holda chiziqli jarima."},
+   {"t":"Kernel trick","d":"Ma’lumotni yuqori o‘lchamga aniq o‘tkazmasdan, faqat skalyar ko‘paytmalarni yadro funksiyasi K(x, z) bilan hisoblash."},
+   {"t":"RBF yadro va gamma","d":"<code>K(x, z) = exp(−γ·||x − z||²)</code>. γ katta — har bir nuqta ta’siri tor, chegara egri-bugri (overfitting); kichik — silliq."},
+   {"t":"Polinomial yadro","d":"<code>K(x, z) = (γ·x·z + r)^d</code>. d — daraja; nuqtalar ko‘paytmalari (x₁x₂, x₁² …) belgisini yashirin qo‘shadi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi tartibi</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">:ik-maqsad: Ishning maqsadi</h4><p>SVM klassifikatorini turli yadro funksiyalari bilan qurish, C va gamma giperparametrlarining ta’sirini tadqiq qilish, kernel trick mohiyatini tushunish va modelni masshtablash bilan to‘g‘ri baholash.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-asbob: Jihozlar va dasturlar</h4><p>Brauzer (shu sahifadagi Python: NumPy, scikit-learn) yoki Python 3.10+ / Jupyter. Datasetlar: <code>make_blobs</code>, <code>make_circles</code>, <code>make_moons</code>, <code>load_breast_cancer</code>, <code>load_digits</code> — internet kerak emas.</p></div>
+  </div>
+  <ol class="steps">
+    <li><div class="st-title">Nazariyani takrorlash</div><p>Margin, support vektorlar, C, yadrolar.</p></li>
+    <li><div class="st-title">Namunaviy topshiriqlar</div><p>4 ta namunani bajaring, natijalarni hisobotga yozing.</p></li>
+    <li><div class="st-title">Kernel trick simulyatori</div><p>2D → 3D ko‘tarishni kuzatib, ajratuvchi tekislikni toping.</p></li>
+    <li><div class="st-title">Mustaqil topshiriqlar va Boss level</div><p>7 ta topshiriq va giperparametr qidiruvi.</p></li>
+    <li><div class="st-title">Hisobot</div><p>Hisobot shakli bo‘yicha topshiring.</p></li>
+  </ol>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>Chiziqli SVM qaror funksiyasi: <code>f(x) = w·x + b</code>, sinf — <code>sign(f(x))</code>. Ajratuvchi tekislik <code>f(x) = 0</code>, margin chegaralari <code>f(x) = ±1</code>, «ko‘cha» kengligi <code>2/||w||</code>. Soft margin SVM quyidagini minimallashtiradi:</p>
+  <div class="callout def"><span class="ct">Optimallash masalasi</span><p><code>½·||w||² + C · Σ max(0, 1 − yᵢ·(w·xᵢ + b))</code><br>Birinchi had — ko‘chani kengaytirish (||w|| kichik), ikkinchisi — hinge loss bo‘yicha xatolar jarimasi. <b>C</b> ular o‘rtasidagi muvozanat: C ≈ 1/α (regularizationga teskari).</p></div>
+  <div class="table-wrap"><div class="cap">13.1-jadval. scikit-learn’dagi yadro funksiyalari</div>
+  <table><thead><tr><th>Yadro</th><th>Formula K(x, z)</th><th>Parametrlar</th><th>Qachon</th></tr></thead><tbody>
+    <tr><td><code>linear</code></td><td><code>x · z</code></td><td>C</td><td>belgilar ko‘p (matn), ma’lumot chiziqli ajraladi</td></tr>
+    <tr><td><code>poly</code></td><td><code>(γ·x·z + r)^d</code></td><td>C, degree, gamma, coef0</td><td>belgilar o‘zaro ta’siri muhim</td></tr>
+    <tr><td><code>rbf</code> (sukut)</td><td><code>exp(−γ·||x − z||²)</code></td><td>C, gamma</td><td>universal tanlov, nochiziqli chegaralar</td></tr>
+    <tr><td><code>sigmoid</code></td><td><code>tanh(γ·x·z + r)</code></td><td>C, gamma, coef0</td><td>kam qo‘llanadi, neyron tarmoqqa o‘xshash</td></tr>
+  </tbody></table></div>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">C katta</h4><p>Xato qimmat → tor margin, train’ga yopishadi, support vektorlar kam → <b>overfitting</b> xavfi.</p></div>
+    <div class="card"><h4 style="margin-top:0">C kichik</h4><p>Xatolarga bag‘rikeng → keng margin, silliq chegara, support vektorlar ko‘p → <b>underfitting</b> xavfi.</p></div>
+  </div>
+  <div class="w-tf" data-title="Isinish"><script type="application/json">
+  [{"s":"SVM uchun belgilarni masshtablash muhim.","a":true,"e":"Yadro va margin masofaga bog‘liq; katta birlikdagi belgi hammasini egallab oladi."},
+   {"s":"RBF yadroda gamma oshsa, qaror chegarasi silliqlashadi.","a":false,"e":"Aksincha: har bir nuqta ta’sir radiusi kichrayadi, chegara egri-bugri bo‘ladi."},
+   {"s":"Support vektor bo‘lmagan nuqtalarni o‘chirsak, o‘qitilgan SVM o‘zgarmaydi.","a":true,"e":"Yechim faqat support vektorlar orqali ifodalanadi."},
+   {"s":"Kernel trick ma’lumotni yuqori o‘lchamga aniq o‘tkazib, xotirada saqlaydi.","a":false,"e":"Faqat K(x, z) qiymatlari hisoblanadi; RBF uchun yashirin fazo hatto cheksiz o‘lchamli."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="SVM amaliyoti" data-sub="13-laboratoriya">
+  <h2>SVM: classification va kernel funksiyalaridan foydalanish</h2>
+  <p class="lead-p">Besh bosqich: (1) chiziqli SVM ichiga qarash, (2) kernel trick, (3) yadrolarni solishtirish, (4) C va gamma, (5) real ma’lumotda masshtablash.</p>
+
+  <h3>Namunaviy topshiriq 1. Chiziqli SVM: w, b va support vektorlar</h3>
+  <p><b>Shart:</b> ikki to‘da nuqta (<code>make_blobs</code>) uchun <code>SVC(kernel="linear")</code> o‘qitib, <code>coef_</code> (w), <code>intercept_</code> (b), <code>support_vectors_</code> va margin kengligini chiqaring. C ni 0.01 va 100 ga o‘zgartirib, support vektorlar soni qanday o‘zgarishini kuzating.</p>
+  <ol class="steps">
+    <li><div class="st-title">Model</div><p><code>SVC(kernel="linear", C=1.0)</code> — chiziqli yadro, w ni bevosita olish mumkin.</p></li>
+    <li><div class="st-title">Atributlar</div><p><code>coef_[0]</code> — w, <code>intercept_[0]</code> — b, <code>n_support_</code> — har sinfdagi support vektorlar soni.</p></li>
+    <li><div class="st-title">Margin</div><p><code>2 / np.linalg.norm(w)</code>.</p></li>
+    <li><div class="st-title">Tekshiruv</div><p>Support vektorlar uchun <code>|f(x)| ≤ 1</code> bo‘lishi kerak — <code>decision_function</code> bilan tekshiring.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 1: chiziqli SVM ichida" data-desc="C ro‘yxatini o‘zgartirib ko‘ring: [0.001, 0.01, 1, 100].">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import make_blobs
+from sklearn.svm import SVC
+
+X, y = make_blobs(n_samples=60, centers=2, cluster_std=1.2, random_state=6)
+for C in [0.01, 1, 100]:
+    m = SVC(kernel="linear", C=C).fit(X, y)
+    w, b = m.coef_[0], m.intercept_[0]
+    f = m.decision_function(m.support_vectors_)
+    print(f"C={C:<6} w={np.round(w, 3)}  b={b:.3f}  margin={2/np.linalg.norm(w):.3f}  "
+          f"SV soni={m.n_support_.sum():2}  max|f(SV)|={np.abs(f).max():.2f}")
+  </script></div>
+  <div class="callout info"><span class="ct">Natijani o‘qing</span><p>C kichik bo‘lsa — margin keng va support vektorlar ko‘p (ko‘p nuqta «ko‘cha»da). C katta bo‘lsa — margin tor, support vektorlar kam. Ajraladigan to‘dalarda katta C hard-margin SVM ga yaqinlashadi.</p></div>
+
+  <h3>Simulyator: kernel trick 2D → 3D</h3>
+  <p>Chapda — tekislikdagi ikki halqa: ularni to‘g‘ri chiziq bilan ajratib bo‘lmaydi. O‘ngda — xuddi shu nuqtalar uchinchi o‘lchamga <code>z = x² + y²</code> qoidasi bilan «ko‘tarilgan». «Ko‘tarish» slayderini suring, so‘ng sariq <b>tekislik</b> balandligini sozlab, sinflarni ajrating. Chapdagi aylana — o‘sha tekislikning tekislikka qaytgandagi izi. 3D ko‘rinishni sichqoncha bilan aylantirish mumkin.</p>
+  <div class="card" id="a13-kern">
+    <style>
+      #a13-kern .a13-row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:8px 0}
+      #a13-kern label{font-size:.9rem;color:var(--text-2);display:flex;align-items:center;gap:8px}
+      #a13-kern input[type=range]{accent-color:var(--accent);width:140px}
+      #a13-kern b.v{font-family:var(--f-mono);color:var(--accent);min-width:2.6em;display:inline-block}
+      #a13-kern .a13-g{display:grid;grid-template-columns:1fr 1.3fr;gap:12px}
+      @media(max-width:760px){#a13-kern .a13-g{grid-template-columns:1fr}}
+      #a13-kern canvas{width:100%;height:auto;background:var(--code-bg);border-radius:12px;border:1px solid var(--line);display:block}
+      #a13-kern canvas.a13-3{cursor:grab}
+      #a13-kern .a13-st{font:600 .9rem var(--f-mono);padding:10px 14px;border-radius:12px;background:var(--surface-2);margin-top:10px;white-space:pre-wrap;border:1px solid var(--line)}
+      #a13-kern .a13-st.ok{border-color:var(--ok)}
+    </style>
+    <h4 style="margin-top:0">:ik-kubik: Kernel trick laboratoriyasi</h4>
+    <div class="a13-row">
+      <label>Ko‘tarish <input type="range" class="a13-t" min="0" max="100" value="0"><b class="v a13-tv">0%</b></label>
+      <label>Tekislik z = <input type="range" class="a13-c" min="5" max="200" value="120"><b class="v a13-cv">1.20</b></label>
+      <label>Burilish <input type="range" class="a13-az" min="0" max="360" value="35"></label>
+      <label>Qiyalik <input type="range" class="a13-el" min="0" max="90" value="65"></label>
+    </div>
+    <div class="a13-row">
+      <button class="btn sm primary a13-anim" type="button">:ik-ijro: Ko‘tarish animatsiyasi</button>
+      <button class="btn sm a13-best" type="button">:ik-maqsad: Eng yaxshi tekislik</button>
+      <button class="btn sm a13-new" type="button">:ik-aralash: Yangi ma’lumot</button>
+    </div>
+    <div class="a13-g"><canvas class="a13-2" width="420" height="420"></canvas><canvas class="a13-3" width="560" height="420"></canvas></div>
+    <div class="a13-st">…</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a13-kern'); if(!w) return;
+    var P=[],seed=21,timer=null,drag=null;
+    function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+    function gen(){var r=rng(seed);P=[];for(var i=0;i<170;i++){var cls=i%2,rad=cls?0.95+0.13*(r()-.5)*2:0.42+0.13*(r()-.5)*2,a=r()*Math.PI*2;P.push([rad*Math.cos(a),rad*Math.sin(a),cls]);}}
+    function acc(c){var ok=0;P.forEach(function(p){var z=p[0]*p[0]+p[1]*p[1];if((z>c?1:0)===p[2])ok++;});return ok/P.length;}
+    function el(s){return w.querySelector(s);}
+    function draw(){var t=+el('.a13-t').value/100,c=+el('.a13-c').value/100,az=+el('.a13-az').value*Math.PI/180,ev=+el('.a13-el').value*Math.PI/180;
+      el('.a13-tv').textContent=Math.round(t*100)+'%';el('.a13-cv').textContent=c.toFixed(2);
+      var CA='#E879F9',CB='#38BDF8';
+      var c2=el('.a13-2'),g=c2.getContext('2d'),W=c2.width,H=c2.height,S=150;g.clearRect(0,0,W,H);
+      g.strokeStyle='rgba(255,255,255,.1)';g.beginPath();g.moveTo(0,H/2);g.lineTo(W,H/2);g.moveTo(W/2,0);g.lineTo(W/2,H);g.stroke();
+      if(t>0){var rr=Math.sqrt(c/t);g.fillStyle='rgba(251,191,36,.08)';g.strokeStyle='#FBBF24';g.lineWidth=2.5;g.beginPath();g.arc(W/2,H/2,rr*S,0,7);g.fill();g.stroke();}
+      P.forEach(function(p){g.fillStyle=p[2]?CB:CA;g.beginPath();g.arc(W/2+p[0]*S,H/2-p[1]*S,4,0,7);g.fill();});
+      g.fillStyle='#BDB6E2';g.font='13px Inter, sans-serif';g.fillText('2D: asl tekislik (x, y)',12,20);
+      var c3=el('.a13-3'),h=c3.getContext('2d'),W3=c3.width,H3=c3.height,S3=120;h.clearRect(0,0,W3,H3);
+      function pr(x,y,z){var x1=x*Math.cos(az)-y*Math.sin(az),y1=x*Math.sin(az)+y*Math.cos(az);var z2=y1*Math.cos(ev)*-0+y1*Math.cos(ev)+z*Math.sin(ev)*1.0;var dep=y1*Math.sin(ev)-z*Math.cos(ev);return [W3/2+x1*S3,H3*0.62-(z*Math.sin(ev)+y1*Math.cos(ev))*S3*0.9,dep];}
+      h.strokeStyle='rgba(255,255,255,.18)';h.lineWidth=1;
+      [[[-1.4,-1.4,0],[1.4,-1.4,0]],[[1.4,-1.4,0],[1.4,1.4,0]],[[1.4,1.4,0],[-1.4,1.4,0]],[[-1.4,1.4,0],[-1.4,-1.4,0]],[[0,0,0],[0,0,1.8]]].forEach(function(s){var a=pr.apply(null,s[0]),b=pr.apply(null,s[1]);h.beginPath();h.moveTo(a[0],a[1]);h.lineTo(b[0],b[1]);h.stroke();});
+      var zt=pr(0,0,1.85);h.fillStyle='#BDB6E2';h.font='13px Inter, sans-serif';h.fillText('z = x² + y²',zt[0]+6,zt[1]);
+      var pts=P.map(function(p){var z=t*(p[0]*p[0]+p[1]*p[1]),q=pr(p[0],p[1],z);return {q:q,cl:p[2],z:z};});
+      var below=pts.filter(function(o){return o.z<=c;}),above=pts.filter(function(o){return o.z>c;});
+      function dot(o){h.fillStyle=o.cl?CB:CA;h.beginPath();h.arc(o.q[0],o.q[1],4,0,7);h.fill();}
+      below.sort(function(a,b){return b.q[2]-a.q[2];}).forEach(dot);
+      if(t>0){var cs=[[-1.4,-1.4],[1.4,-1.4],[1.4,1.4],[-1.4,1.4]].map(function(v){return pr(v[0],v[1],c);});h.fillStyle='rgba(251,191,36,.22)';h.strokeStyle='#FBBF24';h.lineWidth=1.5;h.beginPath();cs.forEach(function(q,i){i?h.lineTo(q[0],q[1]):h.moveTo(q[0],q[1]);});h.closePath();h.fill();h.stroke();}
+      above.sort(function(a,b){return b.q[2]-a.q[2];}).forEach(dot);
+      h.fillStyle='#BDB6E2';h.fillText('3D: ko‘tarilgan fazo (x, y, z)',12,20);
+      var a=t>0?acc(c/t):0.5,st=el('.a13-st');st.className='a13-st'+(a>=0.97?' ok':'');
+      st.textContent=(t===0?'Ko‘tarish 0%: barcha nuqtalar z = 0 da. Tekislik hech narsani ajratmaydi.':'Tekislik z = '+c.toFixed(2)+'  →  2D dagi chegara: aylana r = '+Math.sqrt(c/t).toFixed(2))+'\nAniqlik: '+(a*100).toFixed(1)+'%\n'+(a>=0.97?'3D da tekis varaq, 2D da esa aylana! Bu — kernel trick: chiziqli model yuqori o‘lchamda, nochiziqli chegara asl fazoda.':'Ko‘tarishni 100% ga yetkazing va tekislik balandligini halqalar orasiga qo‘ying.');}
+    ['.a13-t','.a13-c','.a13-az','.a13-el'].forEach(function(s){el(s).addEventListener('input',draw);});
+    el('.a13-anim').addEventListener('click',function(){if(timer)clearInterval(timer);var s=el('.a13-t');s.value=0;timer=setInterval(function(){s.value=+s.value+2;var a=el('.a13-az');a.value=(+a.value+1)%360;draw();if(+s.value>=100){clearInterval(timer);timer=null;}},30);});
+    el('.a13-best').addEventListener('click',function(){el('.a13-t').value=100;var b=0,lo=5,hi=5;for(var k=5;k<=200;k++){var v=acc(k/100);if(v>b){b=v;lo=hi=k;}else if(v===b&&hi===k-1){hi=k;}}el('.a13-c').value=Math.round((lo+hi)/2);draw();});
+    el('.a13-new').addEventListener('click',function(){seed=Math.floor(Math.random()*1e9);gen();draw();});
+    var cv=el('.a13-3');
+    cv.addEventListener('pointerdown',function(e){drag=[e.clientX,e.clientY,+el('.a13-az').value,+el('.a13-el').value];cv.setPointerCapture(e.pointerId);});
+    cv.addEventListener('pointermove',function(e){if(!drag)return;el('.a13-az').value=((drag[2]+(e.clientX-drag[0])*0.6)%360+360)%360;el('.a13-el').value=Math.max(0,Math.min(90,drag[3]+(e.clientY-drag[1])*0.4));draw();});
+    cv.addEventListener('pointerup',function(){drag=null;});
+    gen();draw();
+  })();
+  </script>
+  <div class="callout def"><span class="ct">Kernel trick qisqacha</span><p>Simulyatorda biz <code>φ(x, y) = (x, y, x² + y²)</code> akslantirishni <b>aniq</b> hisobladik. SVM esa φ ni hech qachon hisoblamaydi: uning formulalarida nuqtalar faqat skalyar ko‘paytma <code>φ(a)·φ(b)</code> ko‘rinishida qatnashadi va bu ko‘paytma yadro funksiyasi <code>K(a, b)</code> bilan to‘g‘ridan-to‘g‘ri hisoblanadi. Masalan, <code>K(a, b) = (a·b + 1)²</code> 2D da 6 o‘lchamli fazodagi skalyar ko‘paytmaga teng, RBF yadro esa cheksiz o‘lchamli fazoga mos keladi.</p></div>
+  <div class="w-trials" data-title="Simulyatorda bashorat qiling"><script type="application/json">
+  [{"t":"Ko‘tarishsiz","task":"<p>Ko‘tarish 0%. Tekislikni istalgan balandlikka qo‘ying.</p>","predict":{"q":"Eng yaxshi aniqlik qancha?","o":["100%","≈ 50%","≈ 90%","0%"],"a":1},"result":"≈ 50% — tanga tashlash darajasi.","why":"Hamma nuqta z = 0 da: tekislik yo hammasidan yuqori, yo pastda.","more":"Chiziqli SVM asl 2D fazoda ham xuddi shunday ojiz."},
+   {"t":"To‘liq ko‘tarish","task":"<p>«Eng yaxshi tekislik» tugmasini bosing.</p>","predict":{"q":"2D da chegara qanday ko‘rinadi?","o":["To‘g‘ri chiziq","Aylana","Parabola","Ko‘rinmaydi"],"a":1},"result":"Halqalar orasidagi aylana, aniqlik ≈ 100%.","why":"Tekislik z = c ning asl fazodagi izi — x² + y² = c, ya’ni aylana.","more":"Yuqori o‘lchamdagi chiziqli chegara = asl fazodagi nochiziqli chegara."}]
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2. Yadrolarni solishtirish</h3>
+  <p><b>Shart:</b> uch xil shakldagi ma’lumot — chiziqli ajraladigan to‘dalar, «oylar» va halqalar — uchun to‘rt yadroni sinang va test aniqligini jadvalga yozing.</p>
+  <div class="w-py" data-tez data-title="Namuna 2: to‘rt yadro × uch ma’lumot" data-desc="Har bir ma’lumot StandardScaler bilan masshtablanadi (Pipeline).">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import make_blobs, make_moons, make_circles
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+
+malumotlar = {
+    "to‘dalar": make_blobs(n_samples=300, centers=2, cluster_std=2.0, random_state=0),
+    "oylar":    make_moons(n_samples=300, noise=0.2, random_state=0),
+    "halqalar": make_circles(n_samples=300, noise=0.1, factor=0.4, random_state=0),
+}
+print(f"{'':10}" + "".join(f"{k:>9}" for k in ["linear", "poly", "rbf", "sigmoid"]))
+for nom, (X, y) in malumotlar.items():
+    X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, random_state=1)
+    qator = f"{nom:10}"
+    for k in ["linear", "poly", "rbf", "sigmoid"]:
+        m = make_pipeline(StandardScaler(), SVC(kernel=k, degree=3, random_state=0))
+        qator += f"{m.fit(X_tr, y_tr).score(X_te, y_te):9.3f}"
+    print(qator)
+  </script></div>
+
+  <h3>Namunaviy topshiriq 3. C va gamma to‘ri</h3>
+  <p><b>Shart:</b> «oylar» ma’lumotida RBF yadro uchun C ∈ {0.1, 1, 10, 100} va gamma ∈ {0.1, 1, 10, 100} kombinatsiyalarida train va test aniqligini hamda support vektorlar sonini jadvalga yozing. Overfitting va underfitting sohalarini toping.</p>
+  <div class="w-py" data-tez data-title="Namuna 3: C × gamma" data-desc="Har katakda: train/test (SV soni).">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import make_moons
+from sklearn.model_selection import train_test_split
+from sklearn.svm import SVC
+
+X, y = make_moons(n_samples=300, noise=0.3, random_state=2)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, random_state=2)
+print("C \\ gamma" + "".join(f"{g:>18}" for g in [0.1, 1, 10, 100]))
+for C in [0.1, 1, 10, 100]:
+    qator = f"{C:<9}"
+    for g in [0.1, 1, 10, 100]:
+        m = SVC(kernel="rbf", C=C, gamma=g).fit(X_tr, y_tr)
+        qator += f"   {m.score(X_tr, y_tr):.2f}/{m.score(X_te, y_te):.2f} ({m.n_support_.sum():3})"
+    print(qator)
+  </script></div>
+  <div class="callout tip"><span class="ct">Jadvalni o‘qish</span><p>Pastki o‘ng burchak (katta C, katta gamma) — train ≈ 1.00, test pasaygan: <b>overfitting</b>. Yuqori chap (kichik C, kichik gamma) — ikkalasi ham past, support vektorlar juda ko‘p: <b>underfitting</b>. Eng yaxshi kataklar odatda diagonal bo‘ylab yotadi — C va gamma birgalikda tanlanadi.</p></div>
+
+  <h3>Namunaviy topshiriq 4. Real ma’lumot: masshtablash bormi-yo‘qmi?</h3>
+  <p><b>Shart:</b> <code>load_breast_cancer</code> belgilari turli birlikda (radius ≈ 10–30, area ≈ 100–2500). RBF-SVM ni masshtablashsiz va <code>StandardScaler</code> bilan Pipeline ichida solishtiring.</p>
+  <div class="w-py" data-tez data-title="Namuna 4: masshtablashning ta’siri" data-desc="Farq necha foiz bo‘ldi?">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split, cross_val_score
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+
+X, y = load_breast_cancer(return_X_y=True)
+print("Belgilar oralig‘i: min", X.min(axis=0).min().round(3), " max", X.max(axis=0).max().round(1))
+xom = SVC(kernel="rbf")
+toza = make_pipeline(StandardScaler(), SVC(kernel="rbf"))
+for nom, m in [("Masshtabsiz", xom), ("StandardScaler", toza)]:
+    s = cross_val_score(m, X, y, cv=5)
+    print(f"{nom:15} CV aniqlik = {s.mean():.3f} ± {s.std():.3f}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">1–3 — SVM matematikasini sof Python’da; 4–7 — scikit-learn. Yozib, <b>Tekshirish</b> ni bosing.</p>
+  <div class="w-py" data-title="1. Qaror funksiyasi va margin" data-desc="1-qatorda w (2 ta son), 2-qatorda b, 3-qatorda nuqtalar «x,y» ko‘rinishida kiritiladi. Har bir nuqta uchun f = w·x + b ni hisoblab, «f=… sinf=+1» yoki «f=… sinf=-1» (f — 2 xonagacha; f ≥ 0 bo‘lsa +1) qatorini chiqaring. Oxirida «Margin: …» = 2/||w|| (3 xonagacha)." data-stdin="1 -1\n0.5\n2,1 0,3 1,1.5">
+  <script type="text/plain" class="kod">
+w = list(map(float, input().split()))
+b = float(input())
+P = [tuple(map(float, s.split(","))) for s in input().split()]
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"1 -1\n0.5\n2,1 0,3 1,1.5","out":"f=1.5 sinf=+1\nf=-2.5 sinf=-1\nf=0.0 sinf=+1\nMargin: 1.414"},{"in":"3 4\n-5\n1,1 0,0","out":"f=2.0 sinf=+1\nf=-5.0 sinf=-1\nMargin: 0.4","nom":"||w|| = 5"},{"in":"0.5 0\n0\n-2,7 4,-1","out":"f=-1.0 sinf=-1\nf=2.0 sinf=+1\nMargin: 4.0","nom":"keng margin"}]</script>
+  <script type="text/plain" class="yechim">
+w = list(map(float, input().split()))
+b = float(input())
+P = [tuple(map(float, s.split(","))) for s in input().split()]
+for p in P:
+    f = w[0] * p[0] + w[1] * p[1] + b
+    print(f"f={round(f, 2)} sinf={'+1' if f >= 0 else '-1'}")
+print("Margin:", round(2 / (w[0] ** 2 + w[1] ** 2) ** 0.5, 3))
+  </script></div>
+
+  <div class="w-py" data-title="2. Yadro funksiyalarini hisoblang" data-desc="1-qatorda vektor a, 2-qatorda vektor b, 3-qatorda gamma kiritiladi. Chiqaring (4 xonagacha): «linear: a·b», «poly: (a·b + 1)^2», «rbf: exp(−gamma·||a − b||²)»." data-stdin="1 2\n2 0\n0.5">
+  <script type="text/plain" class="kod">
+import math
+a = list(map(float, input().split()))
+b = list(map(float, input().split()))
+g = float(input())
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"1 2\n2 0\n0.5","out":"linear: 2.0\npoly: 9.0\nrbf: 0.0821"},{"in":"1 1 1\n1 1 1\n10","out":"linear: 3.0\npoly: 16.0\nrbf: 1.0","nom":"bir xil vektorlar"},{"in":"0 0\n3 4\n0.1","out":"linear: 0.0\npoly: 1.0\nrbf: 0.0821","nom":"masofa 5"},{"in":"1 -1\n-1 1\n1","out":"linear: -2.0\npoly: 1.0\nrbf: 0.0003"}]</script>
+  <script type="text/plain" class="yechim">
+import math
+a = list(map(float, input().split()))
+b = list(map(float, input().split()))
+g = float(input())
+dot = sum(x * y for x, y in zip(a, b))
+d2 = sum((x - y) ** 2 for x, y in zip(a, b))
+print("linear:", round(dot, 4))
+print("poly:", round((dot + 1) ** 2, 4))
+print("rbf:", round(math.exp(-g * d2), 4))
+  </script></div>
+
+  <div class="w-py" data-title="3. Hinge loss" data-desc="1-qatorda haqiqiy yorliqlar (+1 yoki −1), 2-qatorda f(x) qiymatlari kiritiladi. Chiqaring: «Hinge: …» — o‘rtacha max(0, 1 − y·f) (3 xonagacha), «Xato: …» — y·f &lt; 0 bo‘lganlar soni, «Margin ichida: …» — 0 ≤ y·f &lt; 1 bo‘lganlar soni." data-stdin="1 1 -1 -1 1\n2.0 0.5 -1.5 0.3 -0.2">
+  <script type="text/plain" class="kod">
+y = list(map(int, input().split()))
+f = list(map(float, input().split()))
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"1 1 -1 -1 1\n2.0 0.5 -1.5 0.3 -0.2","out":"Hinge: 0.6\nXato: 2\nMargin ichida: 1"},{"in":"1 -1\n3 -2","out":"Hinge: 0.0\nXato: 0\nMargin ichida: 0","nom":"hammasi margin tashqarisida"},{"in":"1 -1 1\n0 0 0","out":"Hinge: 1.0\nXato: 0\nMargin ichida: 3","nom":"hammasi chegarada"}]</script>
+  <script type="text/plain" class="yechim">
+y = list(map(int, input().split()))
+f = list(map(float, input().split()))
+m = [a * b for a, b in zip(y, f)]
+print("Hinge:", round(sum(max(0, 1 - v) for v in m) / len(m), 3))
+print("Xato:", sum(1 for v in m if v < 0))
+print("Margin ichida:", sum(1 for v in m if 0 <= v < 1))
+  </script></div>
+
+  <div class="w-py" data-tez data-title="4. Halqalar uchun eng yaxshi yadro" data-desc="make_circles(n_samples=400, noise=0.1, factor=0.5, random_state=3), test_size=0.3, random_state=3. Yadrolar [linear, poly, rbf] uchun SVC(kernel=k) test aniqligini «k: …» (3 xonagacha) ko‘rinishida chiqaring, oxirida «G‘olib: …» (teng bo‘lsa — ro‘yxatda birinchisi).">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import make_circles
+from sklearn.model_selection import train_test_split
+from sklearn.svm import SVC
+
+X, y = make_circles(n_samples=400, noise=0.1, factor=0.5, random_state=3)
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","bor":["linear: 0.500","rbf: 0.9","G‘olib: rbf"],"nom":"halqalar"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import make_circles
+from sklearn.model_selection import train_test_split
+from sklearn.svm import SVC
+
+X, y = make_circles(n_samples=400, noise=0.1, factor=0.5, random_state=3)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, random_state=3)
+eng, eng_s = None, -1
+for k in ["linear", "poly", "rbf"]:
+    s = SVC(kernel=k).fit(X_tr, y_tr).score(X_te, y_te)
+    print(f"{k}: {s:.3f}")
+    if s > eng_s:
+        eng, eng_s = k, s
+print("G‘olib:", eng)
+  </script></div>
+
+  <div class="w-py" data-tez data-title="5. C va support vektorlar soni" data-desc="make_moons(n_samples=200, noise=0.25, random_state=4) to‘liq ma’lumotida SVC(kernel=&quot;rbf&quot;, gamma=1, C=C) ni C ∈ [0.01, 0.1, 1, 10, 100] uchun o‘qiting. Har biri uchun «C=…: SV=…, train=…» (train aniqligi 3 xonagacha) chiqaring.">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import make_moons
+from sklearn.svm import SVC
+
+X, y = make_moons(n_samples=200, noise=0.25, random_state=4)
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","bor":["C=0.01: SV=200, train=0.850","C=100: SV=25, train=0.970"],"nom":"C ro‘yxati"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import make_moons
+from sklearn.svm import SVC
+
+X, y = make_moons(n_samples=200, noise=0.25, random_state=4)
+for C in [0.01, 0.1, 1, 10, 100]:
+    m = SVC(kernel="rbf", gamma=1, C=C).fit(X, y)
+    print(f"C={C}: SV={m.n_support_.sum()}, train={m.score(X, y):.3f}")
+  </script></div>
+
+  <div class="w-py" data-tez data-title="6. Ko‘krak bezi: Pipeline bilan SVM" data-desc="load_breast_cancer, test_size=0.25, stratify=y, random_state=0. make_pipeline(StandardScaler(), SVC(kernel=&quot;rbf&quot;, C=10, gamma=0.01)) o‘qiting. Chiqaring: «Test: …» (3 xonagacha) va «SV soni: …».">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+
+X, y = load_breast_cancer(return_X_y=True)
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","bor":["Test: 0.972","SV soni: 54"],"nom":"pipeline"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+
+X, y = load_breast_cancer(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=0)
+m = make_pipeline(StandardScaler(), SVC(kernel="rbf", C=10, gamma=0.01)).fit(X_tr, y_tr)
+print("Test:", round(m.score(X_te, y_te), 3))
+print("SV soni:", m[-1].n_support_.sum())
+  </script></div>
+
+  <div class="w-py" data-tez data-title="7. Ko‘p sinfli SVM: qo‘lda yozilgan raqamlar" data-desc="load_digits, test_size=0.25, stratify=y, random_state=0. SVC(kernel=&quot;rbf&quot;, gamma=0.001, C=10) o‘qiting (piksellar 0–16 oralig‘ida, masshtablash shart emas). Chiqaring: «Test: …» (3 xonagacha) va «Xatolar: N» — testdagi noto‘g‘ri bashoratlar soni.">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_digits
+from sklearn.model_selection import train_test_split
+from sklearn.svm import SVC
+
+X, y = load_digits(return_X_y=True)
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","bor":["Test: 0.993","Xatolar: 3"],"nom":"digits"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import load_digits
+from sklearn.model_selection import train_test_split
+from sklearn.svm import SVC
+
+X, y = load_digits(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=0)
+m = SVC(kernel="rbf", gamma=0.001, C=10).fit(X_tr, y_tr)
+p = m.predict(X_te)
+print("Test:", round(m.score(X_te, y_te), 3))
+print("Xatolar:", int(np.sum(p != y_te)))
+  </script></div>
+  <div class="callout info"><span class="ct">Ko‘p sinf qanday ishlaydi?</span><p>SVM tabiatan ikki sinfli. <code>SVC</code> ko‘p sinfda <b>one-vs-one</b> sxemasidan foydalanadi: har bir sinf juftligi uchun alohida model (10 sinf → 45 model), yakuniy javob — ovoz berish. <code>LinearSVC</code> esa <b>one-vs-rest</b> ishlatadi.</p></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Masshtablashsiz SVM</td><td>Aniqlik keskin tushadi, o‘qitish sekinlashadi</td><td><code>make_pipeline(StandardScaler(), SVC())</code></td></tr>
+    <tr><td><code>scaler.fit(X)</code> ni split’dan oldin</td><td>Testdan axborot sizadi</td><td>Scaler faqat train’da fit (Pipeline)</td></tr>
+    <tr><td>Juda katta gamma va C</td><td>Train 1.00, test past — overfitting</td><td>Grid search + CV (14-ma’ruza)</td></tr>
+    <tr><td>Chiziqli yadroda <code>coef_</code> o‘rniga rbf’da <code>coef_</code> so‘rash</td><td><code>AttributeError</code>: coef_ faqat linear yadroda</td><td>rbf uchun <code>dual_coef_</code>, <code>support_vectors_</code></td></tr>
+    <tr><td>Katta ma’lumotda (100 000+ qator) <code>SVC</code></td><td>Juda sekin: murakkablik n² – n³</td><td><code>LinearSVC</code>, <code>SGDClassifier</code> yoki boshqa model</td></tr>
+    <tr><td>Ehtimollik kerak, lekin <code>predict_proba</code> chaqirish</td><td>Xato: sukut bo‘yicha o‘chirilgan</td><td><code>SVC(probability=True)</code> yoki <code>decision_function</code></td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-tez data-bug data-title="Bug hunt: SVM pipeline" data-desc="Dastur vino ma’lumotida SVM’ni to‘g‘ri baholashi kerak. 3 ta xato: masshtablash split’dan oldin butun ma’lumotga qilingan, C noto‘g‘ri (0 bo‘lishi mumkin emas, 1.0 bo‘lsin), test aniqligi train’da hisoblangan. Pipeline yordamida tuzating.">
+  <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
+from sklearn.svm import SVC
+
+X, y = load_wine(return_X_y=True)
+X = StandardScaler().fit_transform(X)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, stratify=y, random_state=5)
+m = SVC(kernel="rbf", C=0).fit(X_tr, y_tr)
+print("Test:", round(m.score(X_tr, y_tr), 3))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"","bor":["Test: 0.981"],"nom":"to‘g‘ri pipeline"}]</script>
+  <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
+from sklearn.svm import SVC
+
+X, y = load_wine(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, stratify=y, random_state=5)
+m = make_pipeline(StandardScaler(), SVC(kernel="rbf", C=1.0)).fit(X_tr, y_tr)
+print("Test:", round(m.score(X_te, y_te), 3))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: C va gamma ni qo‘lda grid search bilan toping</h3>
+    <p><code>load_breast_cancer</code> ni <code>test_size=0.25, stratify=y, random_state=1</code> bilan bo‘ling. C ∈ {0.1, 1, 10, 100} va gamma ∈ {0.001, 0.01, 0.1, 1} ning barcha 16 kombinatsiyasi uchun <code>make_pipeline(StandardScaler(), SVC(kernel="rbf", C=C, gamma=g))</code> ni <b>faqat train</b>da 5-fold CV bilan baholang. Eng katta CV o‘rtachali juftni tanlang (teng bo‘lsa — birinchi topilgani; tsikl tartibi: tashqi — C, ichki — gamma), train’da o‘qitib, testda baholang. <span class="xp">+60 XP</span></p>
+    <p>Chiqish: <code>Eng yaxshi: C=…, gamma=…</code>, <code>CV: …</code>, <code>Test: …</code> (aniqliklar 3 xonagacha).</p>
+    <div class="w-py" data-tez data-title="Boss: SVM grid search" data-rows="16">
+    <script type="text/plain" class="kod">
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split, cross_val_score
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+
+X, y = load_breast_cancer(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=1)
+# 16 ta kombinatsiyani CV bilan baholang
+    </script>
+    <script type="application/json" class="testlar">[{"in":"","bor":["Eng yaxshi: C=10, gamma=0.01","CV: 0.979","Test: 0.972"],"nom":"grid search"}]</script>
+    <script type="text/plain" class="yechim">
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split, cross_val_score
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+
+X, y = load_breast_cancer(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=1)
+eng, eng_cv = None, -1
+for C in [0.1, 1, 10, 100]:
+    for g in [0.001, 0.01, 0.1, 1]:
+        m = make_pipeline(StandardScaler(), SVC(kernel="rbf", C=C, gamma=g))
+        s = cross_val_score(m, X_tr, y_tr, cv=5).mean()
+        if s > eng_cv:
+            eng, eng_cv = (C, g), s
+m = make_pipeline(StandardScaler(), SVC(kernel="rbf", C=eng[0], gamma=eng[1])).fit(X_tr, y_tr)
+print(f"Eng yaxshi: C={eng[0]}, gamma={eng[1]}")
+print("CV:", round(eng_cv, 3))
+print("Test:", round(m.score(X_te, y_te), 3))
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"SVM qaysi kattalikni maksimallashtiradi?","o":["Sinflar orasidagi margin’ni","Support vektorlar sonini","Train aniqligini","Yadro darajasini"],"a":0,"e":"Margin = 2/||w||; ||w|| ni kamaytirish margin’ni oshiradi."},
+   {"q":"w = (3, 4) bo‘lsa, margin kengligi qancha?","o":["0.4","2","5","0.2"],"a":0,"e":"2 / √(9 + 16) = 2/5 = 0.4."},
+   {"q":"Overfitting bo‘lgan RBF-SVM ni qanday tuzatasiz?","o":["C va/yoki gamma ni kamaytirish","C va gamma ni oshirish","Yadroni poly ga almashtirib, degree=10","Masshtablashni olib tashlash"],"a":0,"e":"Kichikroq C — kengroq margin, kichikroq gamma — silliqroq chegara."},
+   {"q":"Kernel trick nimaga imkon beradi?","o":["Yuqori o‘lchamli fazoni aniq hisoblamay, unda chiziqli ajratish","Ma’lumotni 2D ga tushirish","Support vektorlarni o‘chirish","Masshtablashsiz ishlash"],"a":0,"e":"K(a, b) = φ(a)·φ(b) — φ hisoblanmaydi."},
+   {"q":"SVC ko‘p sinfli masalada sukut bo‘yicha qaysi sxemani ishlatadi?","o":["one-vs-one","one-vs-rest","softmax","bitta umumiy tekislik"],"a":0,"e":"Har juft sinf uchun alohida klassifikator va ovoz berish."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Hisobot" data-sub="Topshirish">
+  <h2>Hisobot shakli</h2>
+  <ul class="checklist">
+    <li data-pts="10">Titul va ish maqsadi</li>
+    <li data-pts="15">Namuna 1: C — margin — SV soni jadvali va izoh</li>
+    <li data-pts="15">Kernel trick simulyatori: ekran rasmi va 3–4 gaplik tushuntirish</li>
+    <li data-pts="15">Namuna 2: yadro × ma’lumot jadvali, har bir ma’lumot uchun g‘olib yadro</li>
+    <li data-pts="15">Namuna 3–4: C × gamma jadvali (overfit/underfit sohalari), masshtablash ta’siri</li>
+    <li data-pts="20">Mustaqil topshiriqlar va Boss level ekran rasmlari</li>
+    <li data-pts="10">Xulosa: SVM qachon tanlanadi, qachon yo‘q</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>SVM ning asosiy g‘oyasi nima?</summary><p>Sinflarni ajratuvchi giper-tekisliklar ichidan eng yaqin nuqtalargacha masofasi (margin) maksimal bo‘lganini tanlash.</p></details>
+    <details class="qa"><summary>Support vektorlar nima va ular nega muhim?</summary><p>Margin chegarasida yoki ichida yotgan nuqtalar; yechim faqat ular orqali aniqlanadi.</p></details>
+    <details class="qa"><summary>Hard margin va soft margin farqi nimada?</summary><p>Hard margin xatoga yo‘l qo‘ymaydi (faqat chiziqli ajraladigan ma’lumotda); soft margin hinge loss va C orqali ba’zi xatolarga ruxsat beradi.</p></details>
+    <details class="qa"><summary>C parametri modelga qanday ta’sir qiladi?</summary><p>Katta C — xatolar qimmat, tor margin, overfitting xavfi; kichik C — keng margin, silliq chegara, underfitting xavfi.</p></details>
+    <details class="qa"><summary>Kernel trick nima? Misol keltiring.</summary><p>Yuqori o‘lchamli akslantirish φ ni hisoblamay, skalyar ko‘paytmani yadro bilan hisoblash. Misol: halqalar uchun φ = (x, y, x² + y²), RBF yadro.</p></details>
+    <details class="qa"><summary>RBF yadrodagi gamma nimani bildiradi?</summary><p>Har bir o‘quv nuqtasi ta’sirining «radiusi»ga teskari kattalik: katta gamma — tor ta’sir, egri chegara; kichik — keng ta’sir, silliq chegara.</p></details>
+    <details class="qa"><summary>Nima uchun SVM dan oldin masshtablash zarur?</summary><p>Margin va yadrolar masofaga asoslangan; birligi katta belgilar masofani egallab, natijani buzadi.</p></details>
+    <details class="qa"><summary>SVM ning kamchiliklari qanday?</summary><p>Katta ma’lumotda sekin; C, gamma, yadro tanlashga sezgir; ehtimolliklarni bevosita bermaydi; talqin qilish qiyin.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Support Vector Machine va kernel funksiyalari»</b> (4 soat). Variantingiz bo‘yicha SVM tajribasini o‘tkazing va hisobot tayyorlang.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["load_iris (2 ta belgi: petal length, width): linear, poly, rbf yadrolari qaror chegaralarini chizing.","make_moons(noise=0.25): gamma = 0.01…100 bo‘yicha validation curve.","make_circles: polinomial yadro, degree = 1…6 bo‘yicha test aniqligi.","load_breast_cancer: SVC va LogisticRegression; CV va ROC-AUC solishtirmasi.","load_wine: one-vs-one SVC va LinearSVC (one-vs-rest) solishtirmasi.","load_digits: C = 0.1…100, gamma = 0.0001…0.01 jadvali.","make_classification(n_samples=2000, n_features=20): SVC va LinearSVC o‘qitish vaqti va aniqligi.","load_diabetes: SVR (rbf) va LinearRegression; epsilon parametri ta’siri.","make_blobs (ajraladigan): C = 1000 (hard margin) da support vektorlarni chizib, ularni sanang.","load_breast_cancer: masshtablashsiz, StandardScaler va MinMaxScaler bilan SVM solishtirmasi.","make_moons + 10% yorliqlari almashtirilgan shovqin: C ning overfittingga ta’siri.","Yadro funksiyasi K(a,b) = (a·b + 1)² uchun 2D da φ(x) ni qo‘lda yozib, K(a,b) = φ(a)·φ(b) ekanini 3 ta misolda tekshiring."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>SVM to‘g‘ri qurilgan, masshtablash Pipeline’da</td><td>1</td></tr>
+    <tr><td>Yadro yoki giperparametr tadqiqoti jadvali/grafigi</td><td>1</td></tr>
+    <tr><td>Overfitting/underfitting sohalari tahlili</td><td>1</td></tr>
+    <tr><td>Boshqa model bilan halol solishtirma</td><td>1</td></tr>
+    <tr><td>Kernel trick yoki margin ma’nosi o‘z so‘zlaringiz bilan izohlangan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>G‘oya</b>Eng keng margin: f(x) = w·x + b, ko‘cha kengligi 2/||w||.</div>
+    <div><b>Support vektorlar</b>Modelni faqat chegaradagi nuqtalar belgilaydi.</div>
+    <div><b>C</b>Xato jarimasi: katta — tor margin (overfit), kichik — keng margin (underfit).</div>
+    <div><b>Kernel trick</b>Yuqori o‘lchamda chiziqli = asl fazoda nochiziqli; K(a, b) bilan hisoblanadi.</div>
+    <div><b>Yadrolar</b>linear, poly, rbf (sukut), sigmoid; rbf da gamma — chegaraning egriligi.</div>
+    <div><b>Masshtab</b>StandardScaler + SVC doim Pipeline ichida.</div>
+    <div><b>Tanlash</b>C va gamma ni birgalikda CV bilan; katta ma’lumotda LinearSVC.</div>
+  </div>
+</section>
