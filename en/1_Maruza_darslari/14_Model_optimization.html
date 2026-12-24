@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lecture 14 Model optimization Getting started with machine learning</title>
-<meta name="description" content="The model is built, but how do you set its handles tree depth, number of neighbors, C and gamma? If you randomly select it and run it through the test suite, eventually you'll get the test suite to call. ">
+<title>Lecture 14. Model optimization — Introduction to Machine Learning</title>
+<meta name="description" content="The model is built, but how do you tune its “knobs”: tree depth, number of neighbors, C and gamma? If you keep picking them at random and checking on the test set, in the end you will “memorize” the test set as well.">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/mashinali-oqitish/en/1_Maruza_darslari/14_Model_optimization.html">
 <meta name="theme-color" content="#13112E">
@@ -631,11 +631,11 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/1_Maruza_darslari/14_Model_optimization.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/1_Maruza_darslari/14_Model_optimization.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/1_Maruza_darslari/14_Model_optimization.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/1_Maruza_darslari/14_Model_optimization.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/1_Maruza_darslari/14_Model_optimization.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "M14", "kind": "maruza", "num": 14, "prog": "ml", "title": "Model optimization", "lead": "So the model is built, but how do you set up its handles tree depths, number of neighbors, C and gamma? In this class, you'll learn about model validation methods (hold-out, k-fold, stratified and cross-validation for time series) and grid search, random search, and see the data leakage trap firsthand.", "duration": "2 academic hours (80 minutes)", "goals": ["you can distinguish between model parameters and hyperparameters", "Explain the function of train, validation and test packages and why they should not be used in setting up a test package", "You can use k-fold, stratified k-fold, leave-one-out and TimeSeriesSplit", "You can interpret the results of cross_val_score and cross_validate (mean ± std)", "You can prevent data leakage within cross-validation with a pipeline", "With GridSearchCV and RandomizedSearchCV , you can select hyperparameters and read the results", "Can you explain why random search is often more effective than grid search"], "plan": ["Cross-validation, grid search, random search and hyperparameter tuning are also available."], "file": "14_Model_optimization.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M14", "kind": "maruza", "num": 14, "prog": "ml", "title": "Model optimization", "lead": "The model is built, but how do you tune its “knobs”: tree depth, number of neighbors, C and gamma? If you keep picking them at random and checking on the test set, in the end you will “memorize” the test set as well. In this lesson you will learn methods for evaluating a model honestly (hold-out, k-fold, stratified and time-series cross-validation) and searching hyperparameters systematically (grid search, random search), and you will see the data leakage trap with your own eyes.", "duration": "2 academic hours (80 minutes)", "goals": ["you can distinguish between model parameters and hyperparameters", "Explain the function of train, validation and test packages and why they should not be used in setting up a test package", "You can use k-fold, stratified k-fold, leave-one-out and TimeSeriesSplit", "You can interpret the results of cross_val_score and cross_validate (mean ± std)", "You can prevent data leakage within cross-validation with a pipeline", "With GridSearchCV and RandomizedSearchCV , you can select hyperparameters and read the results", "Can you explain why random search is often more effective than grid search"], "plan": ["Cross-validation, grid search, random search and hyperparameter tuning are also available."], "file": "14_Model_optimization.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <a class="brand" href="../index.html"><span class="logo">◇</span><span>Getting Started with Machine Training</span></a>
-  <span class="crumb">/ Lesson of the lecture / Lecture 14</span>
+  <a class="brand" href="../index.html"><span class="logo">◇</span><span>Introduction to Machine Learning</span></a>
+  <span class="crumb">/ Lecture / Lecture 14</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch color theme" title="Dark / light mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -651,14 +651,14 @@ code{color:var(--accent)}
 </aside>
 <main>
 <header class="hero">
-  <span class="kicker">Lecture lesson · Machine learning · Python</span>
+  <span class="kicker">Lecture · Machine learning · Python</span>
   <h1>Model optimization</h1>
-  <p class="lead">So the model is built, but how do you set up its handles tree depths, number of neighbors, C and gamma? In this class, you'll learn about model validation methods (hold-out, k-fold, stratified and cross-validation for time series) and grid search, random search, and see the data leakage trap firsthand.</p>
+  <p class="lead">The model is built, but how do you tune its “knobs”: tree depth, number of neighbors, C and gamma? If you keep picking them at random and checking on the test set, in the end you will “memorize” the test set as well. In this lesson you will learn methods for evaluating a model honestly (hold-out, k-fold, stratified and time-series cross-validation) and searching hyperparameters systematically (grid search, random search), and you will see the data leakage trap with your own eyes.</p>
   <div class="meta">
-    <span class="chip">- two books: <b>Report No. 14 by the</b></span>
+    <span class="chip">:ik-kitob: <b>Lecture 14</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
     <span class="chip">🧠 <b>scikit-learn</b> · in the browser</span>
-    <span class="chip">Fair price Correct setting</span>
+    <span class="chip">⚡ Honest evaluation, correct tuning</span>
   </div>
   <div class="num">14</div>
 </header>
@@ -691,11 +691,11 @@ code{color:var(--accent)}
   <h3>1 . Parameter and hyperparameter</h3>
   <div class="table-wrap"><div class="cap">Table 14.1 - Parameters to be studied and hyperparameters to be adjusted</div>
   <table><thead><tr><th>Model</th><th>Parameters (fit (() finds by itself)</th><th>Hyperparameters (you can choose)</th></tr></thead><tbody>
-    <tr><td>Linear / Ridge regression</td><td>The coefficients w, b</td><td><code>and alpha</code> (regularizing force)</td></tr>
-    <tr><td>Logistic regression</td><td>Coefficients</td><td><code>C from</code>, <code>and penalty</code>, <code>left</code></td></tr>
+    <tr><td>Linear / Ridge regression</td><td>The coefficients w, b</td><td><code>alpha</code> (regularizing force)</td></tr>
+    <tr><td>Logistic regression</td><td>Coefficients</td><td><code>C</code>, <code>penalty</code>, <code>solver</code></td></tr>
     <tr><td>k-NN</td><td>(remembers data)</td><td><code>n_neighbors</code>, <code>weights</code>, <code>metric</code></td></tr>
-    <tr><td>Decision tree</td><td>Division marks and boundaries</td><td><code>max_depth</code>, <code>min_samples_leaf</code>, <code>the criterion</code></td></tr>
-    <tr><td>SVM (RBF)</td><td>Base vectors and their coefficients</td><td><code>C from</code>, <code>and gamma</code></td></tr>
+    <tr><td>Decision tree</td><td>Division marks and boundaries</td><td><code>max_depth</code>, <code>min_samples_leaf</code>, <code>criterion</code></td></tr>
+    <tr><td>SVM (RBF)</td><td>Base vectors and their coefficients</td><td><code>C</code>, <code>gamma</code></td></tr>
     <tr><td>Gradient Boosting</td><td>Structure of trees</td><td><code>n_estimators</code>, <code>learning_rate</code>, <code>max_depth</code>, <code>subsample</code></td></tr>
   </tbody></table></div>
   <p>The hyperparameter is the handle that controls model complexity. Remember the bias-variance equation in lesson 10: <code>max_depth</code> The optimal value depends on the data, and can only be estimated by <b>experience</b> And we can do that with validation.</p>
@@ -751,7 +751,7 @@ print(f"Eng kichik: {min(natija):.3f}, eng katta: {max(natija):.3f}")
       #m14-kf .m14-bad{color:var(--bad)}
       #m14-kf .m14-st{margin-top:8px;padding:9px 12px;border-radius:10px;background:var(--surface-2);font-family:var(--f-mono);font-size:.86rem;white-space:pre-wrap}
     </style>
-    <h4 style="margin-top:0">: two-cubic: K-fold visualizer</h4>
+    <h4 style="margin-top:0">:ik-kubik: K-fold visualizer</h4>
     <div class="m14-row">
       <button class="btn sm m14-tab on" data-m="kf" type="button">KFold</button>
       <button class="btn sm m14-tab" data-m="ks" type="button">KFold + shuffle</button>
@@ -800,10 +800,10 @@ print(f"Eng kichik: {min(natija):.3f}, eng katta: {max(natija):.3f}")
     <tr><td>K-fold</td><td>Regression, if the data is mixed</td><td><code>KFold(n_splits=5, shuffle=True, random_state=0)</code></td></tr>
     <tr><td>Stratified k-fold</td><td>Classification (especially disproportionate classes)</td><td><code>StratifiedKFold(5, shuffle=True, random_state=0)</code></td></tr>
     <tr><td>Leave-One-Out is</td><td>Very small data (several dozen objects)</td><td><code>LeaveOneOut()</code></td></tr>
-    <tr><td>Group k-fold</td><td>Objects belonging to the same group (several pictures of a single patient) should not be divided</td><td><code>GroupKFold ((5)) is</code></td></tr>
-    <tr><td>Time series split</td><td>Timelines: sales, currency exchange rate, weather</td><td><code>TimeSeriesSplit is</code></td></tr>
+    <tr><td>Group k-fold</td><td>Objects belonging to the same group (several pictures of a single patient) should not be divided</td><td><code>GroupKFold(5)</code></td></tr>
+    <tr><td>Time series split</td><td>Timelines: sales, currency exchange rate, weather</td><td><code>TimeSeriesSplit(5)</code></td></tr>
   </tbody></table></div>
-  <div class="callout tip"><span class="ct">Find out</span><p><code>cross_val_score ((model, where X, y, cv=5)</code> automatically for classifiers <b>StratifiedKFold</b> If you want to shuffle, the regression function uses a simple KFold. <code>cv=</code> If you need more than one metric <code>cross_validate ((model, X, y, cv=5, scoring=["accuracy", "f1"]) is a function that evaluates the accuracy of the data.</code>.</p></div>
+  <div class="callout tip"><span class="ct">Find out</span><p><code>cross_val_score(model, X, y, cv=5)</code> automatically for classifiers <b>StratifiedKFold</b> If you want to shuffle, the regression function uses a simple KFold. <code>cv=</code> If you need more than one metric <code>cross_validate(model, X, y, cv=5, scoring=["accuracy", "f1"])</code>.</p></div>
   <div class="w-py" id="py-2" data-title="cross_val_score and cross_validate" data-rows="14">
   <script type="text/plain" class="kod">
 import numpy as np
@@ -848,15 +848,15 @@ togri = cross_val_score(pipe, X, y, cv=5).mean()
 print(f"Leakage bilan:  {xato:.3f}")
 print(f"Pipeline bilan: {togri:.3f}  (tasodifiy taxmin ≈ 0.5)")
   </script></div>
-  <div class="callout warn"><span class="ct">Rule</span><p>Any step that learns something from the data <code>The StandardScaler</code>, <code>The SimpleImputer</code>, <code>SelectKBest</code>, <code>PCA</code>, target encoding <b>Within the Pipeline</b> So the CV and grid search in each folder would only have to be used on the train part. <code>feet</code> He does.</p></div>
+  <div class="callout warn"><span class="ct">Rule</span><p>Any step that learns something from the data <code>StandardScaler</code>, <code>SimpleImputer</code>, <code>SelectKBest</code>, <code>PCA</code>, target encoding <b>Within the Pipeline</b> So the CV and grid search in each folder would only have to be used on the train part. <code>fit</code> He does.</p></div>
 
   <h3>5 . Grid search: all combinations</h3>
   <p><b>Search by CV</b> cross-validates all the combinations in a given lattice. number of combinations is equal to the number of values for each parameter <b>product of</b>: 4 values for C, 4 values for gamma and cv = 5 → 4 · 4 · 5 = 80 trainings (+1 retrain the best one in the whole train), <code>refit=True</code>).</p>
   <ol class="steps">
     <li><div class="st-title">Pipeline and Net</div><p>Refer to the name of a pipeline step: <code>{"svc__C": [0.1, 1, 10, 100], "svc__gamma": [0.001, 0.01, 0.1, 1]}</code> two underscores means step__parameter.</p></li>
-    <li><div class="st-title">Search</div><p><code>gs = GridSearchCV ((pipe, param_grid, cv=5, scoring="accuracy")  search terms.</code>, then <code>gs.fit ((X_train, y_train) is the</code>.</p></li>
-    <li><div class="st-title">Results of the</div><p><code>gs.best_params_ is</code> the best combination, <code>gs.best_score_ is</code> his CV, <code>gs.best_estimator_ is used</code> model with retraining, <code>gs.cv_results_</code> The table of all combinations.</p></li>
-    <li><div class="st-title">Final grade</div><p>Just open the safe: <code>gs.score ((X_test, y_test) is the</code>This number is written in the report.</p></li>
+    <li><div class="st-title">Search</div><p><code>gs = GridSearchCV(pipe, param_grid, cv=5, scoring="accuracy")</code>, then <code>gs.fit(X_train, y_train)</code>.</p></li>
+    <li><div class="st-title">Results of the</div><p><code>gs.best_params_</code> the best combination, <code>gs.best_score_</code> his CV, <code>gs.best_estimator_</code> model with retraining, <code>gs.cv_results_</code> The table of all combinations.</p></li>
+    <li><div class="st-title">Final grade</div><p>Just open the safe: <code>gs.score(X_test, y_test)</code>This number is written in the report.</p></li>
   </ol>
   <div class="w-py" id="py-4" data-tez data-title="GridSearchCV: C and gamma for SVM" data-desc="16 combinations times 5 folds = 80 training sessions." data-rows="18">
   <script type="text/plain" class="kod">
@@ -894,10 +894,10 @@ print(jad.round(3))
       #m14-gs .m14-st{margin-top:8px;padding:9px 12px;border-radius:10px;background:var(--surface-2);font-family:var(--f-mono);font-size:.86rem;white-space:pre-wrap}
       #m14-gs h5{margin:0 0 4px;font:600 .9rem var(--f-display)}
     </style>
-    <h4 style="margin-top:0">Grid search and random search: same budget</h4>
+    <h4 style="margin-top:0">:ik-qidiruv: Grid search and random search: the same budget</h4>
     <div class="m14-row">
       <label>budget (number of tests): <select class="m14-b" aria-label="Budget"><option value="2">4</option><option value="3" selected>9</option><option value="4">16</option><option value="5">25</option><option value="6">36</option></select></label>
-      <button class="btn sm m14-new" type="button">: repeat: New random points</button>
+      <button class="btn sm m14-new" type="button">:ik-takror: New random points</button>
       <button class="btn sm primary m14-rep" type="button">Repeat 500 times</button>
     </div>
     <div class="m14-g"><div><h5>Grid search</h5><canvas class="m14-c1" width="320" height="300" aria-label="Grid search"></canvas></div><div><h5>Random search</h5><canvas class="m14-c2" width="320" height="300" aria-label="Random search"></canvas></div></div>
@@ -932,7 +932,7 @@ print(jad.round(3))
     newR(); draw();
   })();
   </script>
-  <p><code>RandomizedSearchCV</code> instead of a list of ga values <b>allocation</b> is issued: <code>scipy.stats.loguniform ((1e-3, 1e2)) is the name of</code> For order-important parameters such as C and gamma (0.001, 0.01, 0.1 ... with equal probability), <code>the number ((1, 20)</code> for whole numbers. <code>n_iter</code> number of trials, i.e., budget; you set that regardless of the number of parameters.</p>
+  <p><code>RandomizedSearchCV</code> instead of a list of ga values <b>allocation</b> is issued: <code>scipy.stats.loguniform(1e-3, 1e2)</code> For order-important parameters such as C and gamma (0.001, 0.01, 0.1 ... with equal probability), <code>randint(1, 20)</code> for whole numbers. <code>n_iter</code> number of trials, i.e., budget; you set that regardless of the number of parameters.</p>
   <div class="w-py" id="py-5" data-tez data-title="RandomizedSearchCV: Random Forest" data-desc="20 random combinations times 5 folds. It takes a few seconds." data-rows="16">
   <script type="text/plain" class="kod">
 import warnings
@@ -975,7 +975,7 @@ for d, a, b in zip(chuq, tr.mean(axis=1), va.mean(axis=1)):
   </script></div>
 
   <h3>8 . Nested cross-validation and modern methods</h3>
-  <p>If the grid search is <code>best_score_</code>It's a little bit more complicated than that, but it's not the same. <b>optimistic</b> We've picked out the best ones in each of those categories. <b>nested CV</b>: evaluates the outer folders, selects an inner grid search hyperparameter in the train portion of each outer folder. <code>cross_val_score ((GridSearchCV(...), where X, y, cv=5)</code>.</p>
+  <p>If the grid search is <code>best_score_</code>It's a little bit more complicated than that, but it's not the same. <b>optimistic</b> We've picked out the best ones in each of those categories. <b>nested CV</b>: evaluates the outer folders, selects an inner grid search hyperparameter in the train portion of each outer folder. <code>cross_val_score(GridSearchCV(...), X, y, cv=5)</code>.</p>
   <div class="callout info"><span class="ct">Did you know?</span><p>And the big models, grid and random search are also expensive. <b>Bayes optimization</b> It selects the next "ball point" based on the results of previous tests. <b>successive solving</b> and (in sq . <code>HalvingGridSearchCV</code>Experimental, as of 2026) will test many candidates on a small budget and eliminate the bad ones early.</p></div>
   <div class="table-wrap"><div class="cap">Table 14.3 Hyperparameter search methods</div>
   <table><thead><tr><th>Method</th><th>Idea</th><th>Advantage</th><th>Drawback</th></tr></thead><tbody>
@@ -1047,7 +1047,7 @@ print("CV o‘qitishlar:", k * cv)
 print("Jami (refit bilan):", k * cv + 1)
   </script></div>
 
-  <div class="w-py" id="py-10" data-tez data-title="4 . GridSearchCV: the grid for k-NN" data-desc="load_wine. Pipeline: StandardScaler + KNeighborsClassifier. To‘r: n_neighbors = [1, 3, 5, 9, 15, 21, 31], weights = [&quot;uniform&quot;, &quot;distance&quot;]. cv = StratifiedKFold(5, shuffle=True, random_state=0). Chiqaring: «k = …, weights = …» va «CV: …» (3 xona)." data-rows="14">
+  <div class="w-py" id="py-10" data-tez data-title="4 . GridSearchCV: the grid for k-NN" data-desc="load_wine. Pipeline: StandardScaler + KNeighborsClassifier. Grid: n_neighbors = [1, 3, 5, 9, 15, 21, 31], weights = [&quot;uniform&quot;, &quot;distance&quot;]. cv = StratifiedKFold(5, shuffle=True, random_state=0). Print: «k = …, weights = …» and «CV: …» (3 decimal places)." data-rows="14">
   <script type="text/plain" class="kod">
 import warnings
 warnings.filterwarnings("ignore")
@@ -1080,7 +1080,7 @@ print(f"k = {p['knn__n_neighbors']}, weights = {p['knn__weights']}")
 print(f"CV: {gs.best_score_:.3f}")
   </script></div>
 
-  <div class="w-py" id="py-11" data-tez data-title="RandomizedSearchCV: the effect of budget" data-desc="n_iter kiritiladi. load_breast_cancer, Pipeline: StandardScaler + SVC. Taqsimotlar: svc__C ~ loguniform(1e-3, 1e3), svc__gamma ~ loguniform(1e-5, 1e1). cv=5, random_state=1. Chiqaring: «n_iter = …» va «CV: …» (4 xona)." data-stdin="10" data-rows="14">
+  <div class="w-py" id="py-11" data-tez data-title="RandomizedSearchCV: the effect of budget" data-desc="n_iter is given as input. load_breast_cancer, Pipeline: StandardScaler + SVC. Distributions: svc__C ~ loguniform(1e-3, 1e3), svc__gamma ~ loguniform(1e-5, 1e1). cv=5, random_state=1. Print: «n_iter = …» and «CV: …» (4 decimal places)." data-stdin="10" data-rows="14">
   <script type="text/plain" class="kod">
 import warnings
 warnings.filterwarnings("ignore")
@@ -1121,11 +1121,11 @@ print(f"CV: {rs.best_score_:.4f}")
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>What happens</th><th>Correct answer</th></tr></thead><tbody>
     <tr><td>Select hyperparameter based on test result</td><td>The test score is optimistic, the real-life model is worse.</td><td>Select in CV, test once at the end</td></tr>
-    <tr><td><code>StandardScaler().fit_transform(X)</code>, keyin <code>cross_val_score</code></td><td>Leakage (small, but present); very large when selecting a character</td><td>Within the Pipeline</td></tr>
+    <tr><td><code>StandardScaler().fit_transform(X)</code>, then <code>cross_val_score</code></td><td>Leakage (small, but present); very large when selecting a character</td><td>Within the Pipeline</td></tr>
     <tr><td>Given a linear scale of C in the grid: [1, 2, 3, 4, 5]</td><td>Important rows (0.01 ... 100) are not tested</td><td>Logarithmic: [0.01, 0.1, 1, 10, 100] or <code>loguniform</code></td></tr>
     <tr><td>The best value is at the edge of the grid , so stop</td><td>Optimum may be off-grid</td><td>Expand the grid in that direction</td></tr>
     <tr><td>Configure with accuracy in odd classes</td><td>Always like the majority class model</td><td><code>scoring="f1"</code>, <code>"roc_auc"</code>, <code>"balanced_accuracy"</code> and StratifiedKFold</td></tr>
-    <tr><td>On the timeline <code>shuffle=True</code></td><td>Future data helps predict the past</td><td><code>TimeSeriesSplit is used</code></td></tr>
+    <tr><td>On the timeline <code>shuffle=True</code></td><td>Future data helps predict the past</td><td><code>TimeSeriesSplit</code></td></tr>
     <tr><td><code>best_score_</code>to declare the final estimate</td><td>Slightly optimistic (selection was in these folders)</td><td>Separate test or nested CV</td></tr>
   </tbody></table></div>
 </section>
@@ -1140,16 +1140,16 @@ print(f"CV: {rs.best_score_:.4f}")
     <li>Grid: all combinations (multiples); Random: n_iter budget, the multiple of a major parameter.</li>
   </ol></div>
   <div class="hayot">
-    <div><span class="e">two-phone:</span><b>Recommended mobile apps</b>The hyperparameters of the recommendation model are selected with an offline CV, then tested by A/B testing.</div>
-    <div><span class="e">: increase / decrease:</span><b>Forecast of sales</b>The store chain uses TimeSeriesSplit to predict tomorrow's demand by learning from the past and checking into the future.</div>
-    <div><span class="e">: two hearts:</span><b>Medical and</b>GroupKFold is used to ensure that multiple analyses of the same patient do not fall into different folders otherwise, the model would recognize the patient.</div>
+    <div><span class="e">:ik-telefon:</span><b>Mobile app recommendations</b>The hyperparameters of a recommendation model are chosen with offline CV and then verified with an A/B test.</div>
+    <div><span class="e">:ik-osish:</span><b>Sales forecasting</b>A retail chain uses TimeSeriesSplit to forecast tomorrow's demand: it trains on the past and validates on the future.</div>
+    <div><span class="e">:ik-yurak:</span><b>Medicine</b>GroupKFold is used so that several tests of the same patient do not end up in different folds; otherwise the model “recognizes” the patient.</div>
   </div>
   <div class="w-match" data-title="The situation and the correct CV style"><script type="application/json">
   [["Credit fraud: 1% is fraudulent, 99% is honest.","StratifiedKFold"],["Forecasting the exchange rate for tomorrow","TimeSeriesSplit"],["20 x-rays of one patient","GroupKFold"],["Experimental data for only 25 objects","Leave-One-Out"],["Housing prices in the mixed order (regression)","KFold(shuffle=True)"]]
   </script></div>
 </section>
 
-<section class="sec" data-toc="Final test" data-sub="Review">
+<section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 14"><script type="application/json">
   [{"q":"Which of the following is a hyperparameter?","o":["n_neighbors in k-NN","Linear regression coefficient","Tree partition boundary (found fit)","SVM base vectors"],"a":0,"e":"Giperparametr o‘qitishdan oldin tanlanadi; qolganlari fit() natijasi."},
@@ -1229,8 +1229,8 @@ print(f"CV: {rs.best_score_:.4f}")
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
-<nav class="pager"><a class="prev" href="13_Ensemble_Learning.html"><small>← Previous lesson</small><b>This is the 13th lecture of Ensemble Learning</b></a><a class="next" href="15_Mashinali_oqitish_loyihasini_ishlab_chiqish.html"><small>Next class →</small><b>Report No. 15 - Development of a machine learning project</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · On the basis of entering machine learning in science program (MOK2706) · Andijan State University <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">: home: Home page · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="13_Ensemble_Learning.html"><small>← Previous lesson</small><b>Lecture 13. Ensemble Learning</b></a><a class="next" href="15_Mashinali_oqitish_loyihasini_ishlab_chiqish.html"><small>Next lesson →</small><b>Lecture 15. Developing a machine learning project</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “Introduction to Machine Learning” course syllabus (MOK2706) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>
