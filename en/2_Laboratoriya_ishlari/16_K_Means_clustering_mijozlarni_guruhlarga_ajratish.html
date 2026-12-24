@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/16_K_Means_clustering_mijozlarni_guruhlarga_ajratish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/2_Laboratoriya_ishlari/16_K_Means_clustering_mijozlarni_guruhlarga_ajratish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/2_Laboratoriya_ishlari/16_K_Means_clustering_mijozlarni_guruhlarga_ajratish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/16_K_Means_clustering_mijozlarni_guruhlarga_ajratish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/16_K_Means_clustering_mijozlarni_guruhlarga_ajratish.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "laboratoriya", "num": 16, "prog": "ml", "title": "K-Means clustering: dividing customers into groups", "lead": "A shopping center has 40 regular customers, but nobody has marked who is a “VIP”, who is “thrifty” and who is a “young buyer”: <b>there are no labels</b>. Today you will first “run” the K-Means algorithm step by step in a simulator, then write one iteration by hand and in pure Python, and then segment the customers with scikit-learn and justify the number of clusters with the elbow and silhouette methods.", "duration": "2 academic hours (80 minutes)", "goals": ["You can do the two steps of K-Means (setting and updating hubs) manually or in pure Python", "You can calculate the Wcss and explain how it decreases over iterations.", "With StandardScaler , you can show how character scaling affects clusters", "With sklearn KMeans (n_clusters, init, n_init, random_state), you can segment your customers", "You can use the elbow and silhouette methods to estimate optimal k", "You can create cluster profiles with pandas and give the segments a business name.", "you can assign a new customer to an existing segment with predict()"], "plan": ["K-Means clustering: dividing customers into groups"], "file": "16_K_Means_clustering_mijozlarni_guruhlarga_ajratish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "laboratoriya", "num": 16, "prog": "ml", "title": "K-Means clustering: dividing customers into groups", "lead": "A shopping center has 40 regular customers, but nobody has marked who is a “VIP”, who is “thrifty” and who is a “young buyer”: <b>there are no labels</b>. Today you will first “run” the K-Means algorithm step by step in a simulator, then write one iteration by hand and in pure Python, and then segment the customers with scikit-learn and justify the number of clusters with the elbow and silhouette methods.", "duration": "2 academic hours (80 minutes)", "goals": ["perform the two steps of K-Means (assignment and centroid update) by hand and in pure Python", "calculate inertia (WCSS) and explain why it decreases over the iterations", "show how scaling features with StandardScaler affects the clusters", "segment customers using sklearn KMeans (n_clusters, init, n_init, random_state)", "justify the optimal k using the elbow and silhouette methods", "build cluster profiles with pandas and give the segments business names", "assign a new customer to an existing segment with predict()"], "plan": ["K-Means clustering: dividing customers into groups"], "file": "16_K_Means_clustering_mijozlarni_guruhlarga_ajratish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>Introduction to Machine Learning</span></a>
@@ -658,12 +658,12 @@ code{color:var(--accent)}
     <span class="chip">:ik-kitob: <b>Lab work 16</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
     <span class="chip">🧠 <b>scikit-learn</b> · in the browser</span>
-    <span class="chip">⚡ Find the center — find the customer</span>
+    <span class="chip">⚡ Find the centre, find the customer</span>
   </div>
   <div class="num">16</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can do the two steps of K-Means (setting and updating hubs) manually or in pure Python</li><li>You can calculate the Wcss and explain how it decreases over iterations.</li><li>With StandardScaler , you can show how character scaling affects clusters</li><li>With sklearn KMeans (n_clusters, init, n_init, random_state), you can segment your customers</li><li>You can use the elbow and silhouette methods to estimate optimal k</li><li>You can create cluster profiles with pandas and give the segments a business name.</li><li>you can assign a new customer to an existing segment with predict()</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>K-Means clustering: dividing customers into groups</li></ol></div></div><div class="pyto"><p>K-Means always <b>somehow</b> So always look at the result: take out the centers in real units and ask, "What action would I recommend for this segment?"</p></div></section>
-<div class="hook"><b class="q">Why does the same text message make one person happy and another angry?</b><p>Because customers are different: a student who buys more often with less money, an entrepreneur who comes twice a year and gets a bigger discount, and a pensioner who only expects a discount. <b>to segments</b> The problem is that the segments are unpredictable: no one has written "this is VIP". K-Means finds natural groups from data without labels for this situation.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>perform the two steps of K-Means (assignment and centroid update) by hand and in pure Python</li><li>calculate inertia (WCSS) and explain why it decreases over the iterations</li><li>show how scaling features with StandardScaler affects the clusters</li><li>segment customers using sklearn KMeans (n_clusters, init, n_init, random_state)</li><li>justify the optimal k using the elbow and silhouette methods</li><li>build cluster profiles with pandas and give the segments business names</li><li>assign a new customer to an existing segment with predict()</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>K-Means clustering: dividing customers into groups</li></ol></div></div><div class="pyto"><p>K-Means always gives <b>some</b> answer, even if there are no groups in the data at all. So always inspect the result: print the centres in the original units and check whether you can answer the question “what offer would I make to this segment?”.</p></div></section>
+<div class="hook"><b class="q">Why does the same “promotion” SMS delight one person and annoy another?</b><p>Because customers differ: a student spends little but shops often, an entrepreneur comes twice a year but buys for a large sum, and a pensioner only waits for discounts. Large retailers and online shops cannot write a separate offer to millions of customers, so they usually split customers into <b>segments</b>. The problem is that segments are not known in advance: nobody has written down “this one is VIP”. K-Means is for exactly this situation: it finds natural groups in unlabelled data. Today you will build it with your own hands.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -683,37 +683,37 @@ code{color:var(--accent)}
 </section>
 
 <section class="sec" data-toc="Aim and equipment" data-sub="Lab">
-  <h2>Objectives and equipment of laboratory work</h2>
+  <h2>Goal and equipment of the lab work</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">:ik-maqsad: Aim of the work</h4><p>Manual and software implementation of the K-Means algorithm; segmentation of shopping center customers by income and purchasing activity; justification of the number of clusters with column and silhouette methods; business interpretation for each segment.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-maqsad: Aim of the work</h4><p>To master how the K-Means algorithm works by hand and in code; to segment shopping centre customers by income and purchasing activity; to justify the number of clusters with the elbow and silhouette methods; to give each segment a business interpretation.</p></div>
     <div class="card"><h4 style="margin-top:0">:ik-asbob: Equipment and software</h4><ul class="clean">
-      <li>The Python browser on this page: numpy, pandas, scikit-learn internet is only required for the first download.</li>
-      <li>Optional: Python 3.10+ and Jupyter Notebook on the computer (<code>pip install numpy pandas scikit-learn matplotlib</code>).</li>
-      <li>Data: training (conditional) set of 40 clients <code>yosh</code>, <code>daromad</code> (million soums / month), <code>ball</code> (Hydrogen activity, 1 100)</li>
+      <li>The browser Python on this page (Pyodide): numpy, pandas, scikit-learn; the internet is needed only for the first load.</li>
+      <li>Optional: Python 3.10+ on your computer and Jupyter Notebook (<code>pip install numpy pandas scikit-learn matplotlib</code>).</li>
+      <li>Data: a teaching (fictitious) set about 40 customers: <code>yosh</code>, <code>daromad</code> (million soum/month), <code>ball</code> (purchasing activity, 1–100).</li>
     </ul></div>
   </div>
   <h3>Procedure</h3>
   <ol class="num-list">
-    <li>Observe K-Means assignment and update steps in the simulator (with and without scaling).</li>
-    <li>In a small example, do one iteration manually in a notebook and then compare the result to Python code.</li>
-    <li>Write assignment, update and inertia functions in pure Python (14 tasks).</li>
-    <li>use scikit-learn to segment customers with KMeans, applying elbow and silhouette techniques (5×8 tasks).</li>
-    <li>In the Boss task, create a profile of the segments and name each one.</li>
+    <li>In the simulator, watch the assignment and update steps of K-Means (with and without scaling).</li>
+    <li>Do one iteration of a small example by hand in your notebook, then compare the result with Python code.</li>
+    <li>Write the assignment, update and inertia functions in pure Python (tasks 1–4).</li>
+    <li>Segment the customers with scikit-learn KMeans and apply the elbow and silhouette methods (tasks 5–8).</li>
+    <li>In the Boss task, build segment profiles and give each one a name.</li>
     <li>Prepare the report and submit it to the lesson post on Discord.</li>
   </ol>
   <h3>Report format</h3>
   <ul class="checklist">
-    <li data-pts="1">A hand drawn diagram of one iteration (table of distances and new centers)</li>
-    <li data-pts="2">Screenshot showing 14-tasks (pure Python) passed all tests</li>
-    <li data-pts="2">Results of 58 tasks (sklearn) and k selected by elbow/silhouette</li>
-    <li data-pts="2">Boss: segment profile table and one marketing proposal for each segment</li>
-    <li data-pts="1">Summary: What did the scaling change and when does K-Means work poorly (35 sentences)</li>
+    <li data-pts="1">A photo of one iteration done by hand (distance table and new centres)</li>
+    <li data-pts="2">Tasks 1–4 (pure Python): a screenshot showing that all tests passed</li>
+    <li data-pts="2">Results of tasks 5–8 (sklearn) and the k chosen by elbow/silhouette</li>
+    <li data-pts="2">Boss: a table of segment profiles and one marketing offer for each segment</li>
+    <li data-pts="1">Conclusion: what scaling changed and in which cases K-Means works poorly (3–5 sentences)</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
-  <p>You've seen the types of clustering in lesson 11. <b>center-based</b> Each cluster is represented by a single center, and each point corresponds to the nearest center.</p>
+  <p>In Lecture 11 you saw the types of clustering. K-Means is a <b>centroid-based</b> method: each cluster is represented by one centre and every point belongs to the nearest centre.</p>
   <pre class="code"><span class="code-cap">K-Means (Lloyd) — pseudocode</span>Kirish: X = {x₁ … xₙ}, klasterlar soni k
 1. k ta boshlang‘ich markaz μ₁ … μₖ tanlanadi (tasodifiy yoki k-means++)
 2. TAKRORLASH:
@@ -721,12 +721,12 @@ code{color:var(--accent)}
      yangilash:  μⱼ = o‘rtacha{ xᵢ : cᵢ = j }        (markaz — o‘z nuqtalari o‘rtachasi)
    tayinlashlar o‘zgarmaguncha
 Maqsad: J = Σᵢ ‖xᵢ − μ_cᵢ‖²  (inertsiya) — har qadamda kamayadi yoki o‘zgarmaydi</pre>
-  <div class="table-wrap"><div class="cap">Table 16.1 K-Means: Strengths and Weaknesses</div>
+  <div class="table-wrap"><div class="cap">Table 16.1. K-Means: strengths and weaknesses</div>
   <table><thead><tr><th>Strength</th><th>Weakness</th><th>What to do</th></tr></thead><tbody>
-    <tr><td>Simple and fast: one iteration O ((n·k·d)</td><td>k must be given in advance</td><td>The pillow, the silhouette, the business logic</td></tr>
-    <tr><td>MiniBatchKMeans is compatible with large sizes</td><td>The result depends on the initial centers</td><td>k-means++ and <code>n_init=10</code></td></tr>
-    <tr><td>Centers are easily explained (average customer)</td><td>It's only good at finding concave, sloping clusters.</td><td>DBSCAN in complex shapes, hierarchical method</td></tr>
-    <tr><td>Always getting closer</td><td>Outlier moves the center to itself</td><td>Cleaning the outliers, K-Medoids</td></tr>
+    <tr><td>Simple and fast: one iteration is O(n·k·d)</td><td>k must be given in advance</td><td>Elbow, silhouette, business logic</td></tr>
+    <tr><td>Suits large volumes (MiniBatchKMeans)</td><td>The result depends on the initial centres</td><td>k-means++ and <code>n_init=10</code></td></tr>
+    <tr><td>The centres are easy to explain (“the average customer”)</td><td>Finds only convex, spherical clusters well</td><td>For complex shapes, DBSCAN or a hierarchical method</td></tr>
+    <tr><td>It always converges</td><td>An outlier “pulls” a centre towards itself</td><td>Remove outliers, K-Medoids</td></tr>
     <tr><td>—</td><td>Sensitive to scale (Euclidean distance)</td><td><code>StandardScaler</code> or <code>MinMaxScaler</code></td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
@@ -737,12 +737,12 @@ Maqsad: J = Σᵢ ‖xᵢ − μ_cᵢ‖²  (inertsiya) — har qadamda kamayadi
   </script></div>
 </section>
 
-<section class="sec" data-toc="K-Means: segment of customers" data-sub="Topic 16.1">
+<section class="sec" data-toc="K-Means: customer segments" data-sub="Topic 16.1">
   <h2>K-Means clustering: dividing customers into groups</h2>
-  <p class="lead-p">Four sample tasks: (1) K-Means steps in the simulator; (2) one iteration first manually, then in Python; (3) viewing data with pandas and scikit-learn KMeans; (4) selecting a number of clusters: elbow and silhouette.</p>
+  <p class="lead-p">Four sample tasks: (1) K-Means steps in the simulator; (2) one iteration, first by hand and then in Python; (3) viewing the data with pandas and scikit-learn KMeans; (4) choosing the number of clusters: elbow and silhouette.</p>
 
-  <h3>Model assignment 1 . K-Means simulator is</h3>
-  <p><b>Condition:</b> each point one customer of the shopping center. Horizontal arrow monthly income (million soums), vertical arrow purchasing activity score (1100). select k, specify initial method, then <b>Centers → Appointment → Update</b> In the following graph, you can see how inertia decreases as you move your mouse around the centers in "Hand-on" mode.</p>
+  <h3>Sample task 1. The K-Means simulator</h3>
+  <p><b>Task:</b> each point is one shopping centre customer. The horizontal axis is monthly income (million soum), the vertical axis the purchasing activity score (1–100). Choose k, set the initialisation method, then press the <b>Centres → Assign → Update</b> buttons in turn. Watch on the lower plot how the inertia decreases. In “Manual” mode you place the centres yourself with the mouse.</p>
   <div class="card" id="a16-km">
     <style>
       #a16-km canvas{width:100%;max-width:660px;height:auto;display:block;border-radius:12px;background:var(--code-bg);margin-top:8px}
@@ -760,18 +760,18 @@ Maqsad: J = Σᵢ ‖xᵢ − μ_cᵢ‖²  (inertsiya) — har qadamda kamayadi
     <h4 style="margin-top:0">:ik-maqsad: K-Means animator: place centers → assign → update</h4>
     <div class="a16-row">
       <span>where k =</span><span class="a16-kv">4</span><input class="a16-k" type="range" min="2" max="6" value="4" aria-label="Number of clusters k">
-      <select class="a16-in" aria-label="Initial method"><option value="pp">k-means++</option><option value="rn">random points</option><option value="cl">manually (click on the field)</option></select>
-      <label><input type="checkbox" class="a16-sc" checked> scoring (z-score)</label>
+      <select class="a16-in" aria-label="Initial method"><option value="pp">k-means++</option><option value="rn">random points</option><option value="cl">manual (click the area)</option></select>
+      <label><input type="checkbox" class="a16-sc" checked> scaling (z-score)</label>
     </div>
     <div class="a16-row">
-      <button class="btn sm a16-b0" type="button">0) Centers</button>
+      <button class="btn sm a16-b0" type="button">0) Centres</button>
       <button class="btn sm a16-b1" type="button">1) Assignment</button>
-      <button class="btn sm a16-b2" type="button">2) Updating</button>
-      <button class="btn sm primary a16-auto" type="button">▶ Auto (until it is close)</button>
+      <button class="btn sm a16-b2" type="button">2) Update</button>
+      <button class="btn sm primary a16-auto" type="button">▶ Auto (until convergence)</button>
       <button class="btn sm a16-rs" type="button">:ik-takror: Again</button>
     </div>
-    <div class="a16-ph"><span data-p="0">0 · centers</span><span data-p="1">1 · appointment</span><span data-p="2">2 · updating</span><span data-p="3">✓ is approaching</span></div>
-    <canvas class="a16-cv" width="660" height="380" aria-label="Customer and cluster centers"></canvas>
+    <div class="a16-ph"><span data-p="0">0 · centres</span><span data-p="1">1 · assignment</span><span data-p="2">2 · update</span><span data-p="3">✓ converged</span></div>
+    <canvas class="a16-cv" width="660" height="380" aria-label="Customers and cluster centres"></canvas>
     <canvas class="a16-hc" width="660" height="110" aria-label="Inertia plot"></canvas>
     <div class="a16-st" aria-live="polite"></div>
   </div>
@@ -838,17 +838,17 @@ Maqsad: J = Σᵢ ‖xᵢ − μ_cᵢ‖²  (inertsiya) — har qadamda kamayadi
     reset();
   })();
   </script>
-  <div class="callout note"><span class="ct">Observe</span><p>(1) k = 5, k-means++, with scaling enabled typically five distinct groups are found in a 24 update. (2) Click on Repeatedly with random dots: sometimes the two centers fall into one group, leaving inertia at a much larger local minimum <code>n_init</code> exactly the opposite. (3) Turn off scaling: score is 0100, income is 318, so distance is almost exclusively determined by score and clusters become horizontal bands.</p></div>
+  <div class="callout note"><span class="ct">Observe</span><p>(1) k = 5, k-means++, scaling on: usually five clear groups are found in 2–4 updates. (2) With “Random points” press “Start over” several times: sometimes two centres fall into one group and the inertia stays in a much larger local minimum; <code>n_init</code> is exactly against this. (3) Turn scaling off: ball ranges over 0–100 and income over 3–18, so the distance is determined almost only by ball and the clusters turn into “horizontal bands”.</p></div>
 
-  <h3>Example Task 2: One iteration manually, then in Python</h3>
-  <p><b>Task:</b> 6 customers (income, score): A(4, 80), B(5, 70), C(15, 85), D(16, 20), E(14, 25), F(6, 75). k = 3, initial centers: μ₀ = A, μ₁ = C, μ₂ = D. For simplicity we work without scaling here. Do it in your notebook, then check with code.</p>
+  <h3>Sample task 2. One iteration: by hand, then in Python</h3>
+  <p><b>Task:</b> 6 customers (income, ball): A(4, 80), B(5, 70), C(15, 85), D(16, 20), E(14, 25), F(6, 75). k = 3, initial centres: μ₀ = A, μ₁ = C, μ₂ = D. For simplicity we work without scaling here. Do it in your notebook, then check with code.</p>
   <ol class="steps">
-    <li><div class="st-title">Table of distance squares</div><p>Up to three centers for each point <code>(x−a)² + (y−b)²</code> For example, B{\displaystyle B} is equal to 5 and 70: 1 + 100 = <b>101</b>The smallest is μ0. You don't have to root: the nearest center will be the same across squares.</p></li>
-    <li><div class="st-title">Assignment</div><p>A, B, F → 0-cluster; C → 1-cluster; D, E → 2-cluster (for E: 1 + 3600 up to μ1 and 4 + 25 = 29 up to μ2).</p></li>
-    <li><div class="st-title">Update</div><p>μ0 = ((4+5+6)/3, (80+70+75)/3) = (5, 75); μ1 = (15, 85) is unchanged; μ2 = ((16+14)/2, (20+25)/2) = (15, 22.5). The mean value of the difference between these two values is given by</p></li>
-    <li><div class="st-title">Compare the inertia</div><p>After the assignment (with old centers): 0 + 101 + 29 + 0 + 0 + 29 = 159.After the update: 1+25 + 0+25 + 1+0 + 0 + 1+6.25 + 1+6.25 = 66.5.The inertia has decreased just like in theory.</p></li>
+    <li><div class="st-title">Table of squared distances</div><p>For each point compute <code>(x−a)² + (y−b)²</code> to the three centres. For example, B(5, 70): to μ₀ it is 1 + 100 = <b>101</b>, to μ₁ 100 + 225 = 325, to μ₂ 121 + 2500 = 2621. The smallest is μ₀. No square root is needed: the nearest centre is the same by squares.</p></li>
+    <li><div class="st-title">Assignment</div><p>A, B, F → cluster 0; C → cluster 1; D, E → cluster 2 (for E: to μ₁ 1 + 3600, to μ₂ 4 + 25 = 29).</p></li>
+    <li><div class="st-title">Update</div><p>μ₀ = ((4+5+6)/3, (80+70+75)/3) = (5, 75); μ₁ = (15, 85) unchanged; μ₂ = ((16+14)/2, (20+25)/2) = (15, 22.5).</p></li>
+    <li><div class="st-title">Compare the inertia</div><p>After assignment (with the old centres): 0 + 101 + 29 + 0 + 0 + 29 = 159. After the update: 1+25 + 0+25 + 1+0 + 0 + 1+6.25 + 1+6.25 = 66.5. The inertia decreased, just as the theory says.</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-title="Example 2: One iteration of K-Means" data-trace data-desc="Launch or follow in &quot;step-by-step&quot; mode: assign first, upgrade later.">
+  <div class="w-py" id="py-1" data-title="Example 2: one K-Means iteration" data-trace data-desc="Run it or watch it in “step by step” mode: first assignment, then update.">
   <script type="text/plain" class="kod">
 P = [(4, 80), (5, 70), (15, 85), (16, 20), (14, 25), (6, 75)]
 M = [(4, 80), (15, 85), (16, 20)]          # boshlang‘ich markazlar: A, C, D
@@ -873,15 +873,15 @@ print("Yangi markazlar:", yangi)
 print("Inertsiya (yangi markazlar):", sum(d2(p, yangi[l]) for p, l in zip(P, L)))
   </script></div>
 
-  <h3>Sample assignment 3 Data visualization and scikit-learn KMeans</h3>
-  <p><b>Condition:</b> Upload the data of 40 customers to Panda, view the statistics, scale up your revenue and score, read KMeans at k = 5. <b>in actual units</b> You can't explain them otherwise.</p>
+  <h3>Sample task 3. Viewing the data and scikit-learn KMeans</h3>
+  <p><b>Task:</b> load the data of 40 customers into pandas, look at the statistics, scale income and ball and train KMeans with k = 5. Print the centres in the <b>original units</b>, otherwise they cannot be interpreted.</p>
   <ol class="steps">
-    <li><div class="st-title">Loading</div><p>CSV with text instead of file: <code>pd.read_csv(io.StringIO(CSV))</code>On a computer , it ' s just <code>pd.read_csv("mijozlar.csv")</code> bo‘ladi.</p></li>
-    <li><div class="st-title">Select and Scale Characters</div><p><code>X = StandardScaler().fit_transform(df[["daromad", "ball"]])</code>: the mean of each column becomes 0 and the standard deviation 1.</p></li>
-    <li><div class="st-title">Training</div><p><code>KMeans(n_clusters=5, n_init=10, random_state=42)</code>. <code>random_state</code> to get the same result every time.</p></li>
-    <li><div class="st-title">Read the result</div><p><code>labels_</code> the cluster of each client, <code>cluster_centers_</code> centers (in a scaled space!), <code>inertia_</code> inertial. <code>scaler.inverse_transform()</code> and return it to the original unity.</p></li>
+    <li><div class="st-title">Loading</div><p>A text CSV instead of a file: <code>pd.read_csv(io.StringIO(CSV))</code>. On a computer this is simply <code>pd.read_csv("mijozlar.csv")</code>.</p></li>
+    <li><div class="st-title">Choosing and scaling the features</div><p><code>X = StandardScaler().fit_transform(df[["daromad", "ball"]])</code>: the mean of each column becomes 0 and the standard deviation 1.</p></li>
+    <li><div class="st-title">Training</div><p><code>KMeans(n_clusters=5, n_init=10, random_state=42)</code>. <code>random_state</code> makes the result the same every time.</p></li>
+    <li><div class="st-title">Reading the result</div><p><code>labels_</code> is each customer's cluster, <code>cluster_centers_</code> the centres (in the scaled space!), <code>inertia_</code> the inertia. Bring the centres back to the original units with <code>scaler.inverse_transform()</code>.</p></li>
   </ol>
-  <div class="w-py" id="py-2" data-title="Example 3: pandas + KMeans" data-desc="The first launch loads pandas and scikit-learn (10×20 seconds)." data-rows="16">
+  <div class="w-py" id="py-2" data-title="Example 3: pandas + KMeans" data-desc="pandas and scikit-learn are loaded on the first run (10–20 seconds). After that it works fast." data-rows="16">
   <script type="text/plain" class="kod">
 import warnings
 warnings.filterwarnings("ignore")
@@ -946,10 +946,10 @@ print("Markazlar (asl birlikda):")
 print(np.round(scaler.inverse_transform(km.cluster_centers_), 1))
 print(df["klaster"].value_counts().sort_index())
   </script></div>
-  <div class="callout tip"><span class="ct">Tip</span><p>Draw the result on Jupiter in your computer: <code>plt.scatter(df.daromad, df.ball, c=df.klaster)</code> and for centers <code>plt.scatter(..., marker="X", s=200)</code>The image is the best intelligence test for clustering.</p></div>
+  <div class="callout tip"><span class="ct">Tip</span><p>On your computer, plot the result in Jupyter: <code>plt.scatter(df.daromad, df.ball, c=df.klaster)</code> and <code>plt.scatter(..., marker="X", s=200)</code> for the centres. A picture is the best “sanity check” for clustering.</p></div>
 
-  <h3>Model assignment 4. how many clusters?</h3>
-  <p><b>Condition:</b> For k = 1 ... 8, train KMeans and compare the coefficients of inertia and silhouette. The widget below calculates this in JS (scaled income and score, best of 10 initial conditions for every k). Click on a point on the graph to learn about that k.</p>
+  <h3>Sample task 4. How many clusters? Elbow and silhouette</h3>
+  <p><b>Task:</b> train KMeans for k = 1 … 8 and compare the inertia and the silhouette coefficient. The widget below computes this in JS (scaled income and ball, the best of 10 initialisations for each k). Click a point on the plot to get information about that k.</p>
   <div class="card" id="a16-el">
     <style>
       #a16-el canvas{width:100%;max-width:660px;height:auto;display:block;border-radius:12px;background:var(--code-bg);cursor:pointer;margin-top:8px}
@@ -959,11 +959,11 @@ print(df["klaster"].value_counts().sort_index())
     </style>
     <h4 style="margin-top:0">:ik-grafik: Elbow method and silhouette plot</h4>
     <div class="a16-row">
-      <button class="btn sm primary a16-mi" type="button">Inertia (seated)</button>
-      <button class="btn sm a16-ms" type="button">The Silhouette</button>
-      <button class="btn sm a16-kn" type="button">Automatically find the column</button>
+      <button class="btn sm primary a16-mi" type="button">Inertia (elbow)</button>
+      <button class="btn sm a16-ms" type="button">Silhouette</button>
+      <button class="btn sm a16-kn" type="button">Find the elbow automatically</button>
     </div>
-    <canvas width="660" height="300" aria-label="A column graph"></canvas>
+    <canvas width="660" height="300" aria-label="The elbow plot"></canvas>
     <div class="a16-st" aria-live="polite">Computing…</div>
   </div>
   <script>
@@ -1021,8 +1021,8 @@ print(df["klaster"].value_counts().sort_index())
     draw(); w.querySelector('.a16-st').textContent='Click a point on the graph or Automatically locate an axis.';
   })();
   </script>
-  <div class="callout warn"><span class="ct">Attention</span><p>Find the segment automatically button (the point farthest from the line connecting the beginning and end of the graph) in this data <b>k = 4</b> and the silhouette <b>where k = 5</b> That's not wrong: at k = 4, the inertia drops dramatically, and after k = 5, it almost stops decreasing.</p></div>
-  <div class="callout info"><span class="ct">Did you know?</span><p>The visual determination of the elbow is subjective: two people can choose between two different ks, so in practice several criteria are considered together elbow, silhouette, KalinskaKharabash and DavisBouldin indices (<code>sklearn.metrics</code> And most importantly, <b>business logic</b>The question is, can the marketing department do 12 separate campaigns?</p></div>
+  <div class="callout warn"><span class="ct">Attention</span><p>On this data the “Find the elbow automatically” button (the point farthest from the line joining the start and end of the plot) shows <b>k = 4</b>, while the silhouette shows <b>k = 5</b>. This is not an error: the inertia still drops sharply at k = 4 and almost stops dropping after k = 5. The criteria complement each other: make the final decision by looking at the centres, with their business meaning in mind.</p></div>
+  <div class="callout info"><span class="ct">Did you know?</span><p>Judging the elbow by eye is subjective: two people may pick two different values of k. So in practice several criteria are considered together: the elbow, the silhouette, the Calinski–Harabasz and Davies–Bouldin indices (available in <code>sklearn.metrics</code>) and, most importantly, <b>business logic</b>: can the marketing department run a separate campaign for 12 segments?</p></div>
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
@@ -1035,9 +1035,9 @@ print(df["klaster"].value_counts().sort_index())
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">14 tasks pure Python (without a library), 58 scikit-learn. <b>Checking out</b> the output format must be as specified. dots <code>x,y</code> It's going to look like a circle, separated by space. <b>small index</b> center is selected.</p>
+  <p class="lead-p">Tasks 1–4 are pure Python (no libraries), tasks 5–8 use scikit-learn. Write each one and press the <b>Check</b> button. The output format must be exactly as in the statement. Points are given as <code>x,y</code>, separated by spaces. If distances are equal, the centre with the <b>smaller index</b> is chosen.</p>
 
-  <div class="w-py" id="py-3" data-title="1 . The nearest center (appointment)" data-desc="Row 1 is the clients, row 2 is the centers. Subtract each client's nearest center index from 0 in a single row with space." data-stdin="4,80 5,70 15,85 16,20 14,25 6,75\n4,80 15,85 16,20">
+  <div class="w-py" id="py-3" data-title="1. Nearest centre (assignment)" data-desc="Line 1 gives the customers, line 2 the centres. Print the index (from 0) of each customer's nearest centre on one line, separated by spaces." data-stdin="4,80 5,70 15,85 16,20 14,25 6,75\n4,80 15,85 16,20">
   <script type="text/plain" class="kod">
 def oqi(qator):
     return [tuple(map(float, p.split(","))) for p in qator.split()]
@@ -1060,7 +1060,7 @@ for x, y in P:
 print(*natija)
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="2. Updating the centers" data-desc="For each cluster, subtract j: (x, y) (round(..., 2)). j: empty if the cluster does not have a dot." data-stdin="4,80 5,70 15,85 16,20 14,25 6,75\n0 0 1 2 2 0\n3">
+  <div class="w-py" id="py-4" data-title="2. Updating the centres" data-desc="Line 1 gives the customers, line 2 their labels, line 3 k. For each cluster print «j: (x, y)» (round(…, 2)). If a cluster has no points, «j: bo‘sh»." data-stdin="4,80 5,70 15,85 16,20 14,25 6,75\n0 0 1 2 2 0\n3">
   <script type="text/plain" class="kod">
 def oqi(qator):
     return [tuple(map(float, p.split(","))) for p in qator.split()]
@@ -1087,7 +1087,7 @@ for j in range(k):
     print(f"{j}: ({round(x, 2)}, {round(y, 2)})")
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="3 . Inertia (WCSS) is the" data-desc="Row 1 is the customers, row 2 is the centers. Assign each customer to the nearest center and round out the sum of squares of distance by rounds ((..., 2)." data-stdin="4,80 5,70 15,85 16,20 14,25 6,75\n5,75 15,85 15,22.5">
+  <div class="w-py" id="py-5" data-title="3. Inertia (WCSS)" data-desc="Line 1 gives the customers, line 2 the centres. Assign each customer to the nearest centre and print the sum of squared distances with round(…, 2)." data-stdin="4,80 5,70 15,85 16,20 14,25 6,75\n5,75 15,85 15,22.5">
   <script type="text/plain" class="kod">
 def oqi(qator):
     return [tuple(map(float, p.split(","))) for p in qator.split()]
@@ -1108,7 +1108,7 @@ for x, y in P:
 print(round(s, 2))
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="4. full K-Means from zero (Lloyd)" data-desc="Clients in row 1, primary centers in row 2.Repeat assignment → update until the labels remain unchanged (the empty cluster center stays in place). Select: Alignments: n, then each center (x, y) (round 2) on a separate line, and finally Inertial: ... (round 2)." data-stdin="1,1 1.5,2 3,4 5,7 3.5,5 4.5,5 3.5,4.5\n1,1 5,7" data-rows="16">
+  <div class="w-py" id="py-6" data-title="4. Full K-Means from scratch (Lloyd)" data-desc="Line 1 gives the customers, line 2 the initial centres. Repeat assignment → update until the labels stop changing (the centre of an empty cluster stays where it is). Print: «Yangilashlar: n», then each centre «(x, y)» (round 2) on its own line, and at the end «Inertsiya: …» (round 2)." data-stdin="1,1 1.5,2 3,4 5,7 3.5,5 4.5,5 3.5,4.5\n1,1 5,7" data-rows="16">
   <script type="text/plain" class="kod">
 def oqi(qator):
     return [tuple(map(float, p.split(","))) for p in qator.split()]
@@ -1148,7 +1148,7 @@ for m in M:
 print("Inertsiya:", round(sum(d2(p, M[l]) for p, l in zip(P, L)), 2))
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="5th column KMeans: size of segments" data-desc="Enter k. Scale the income and score with StandardScaler to read KMeans{n_clusters=k, n_init=10, random_state=42). Eliminate: Volumes: ... (in descending order, with space) and Inertial: ... (round 2)." data-stdin="5" data-rows="14">
+  <div class="w-py" id="py-7" data-title="5. sklearn KMeans: segment sizes" data-desc="k is given as input. Scale income and ball with StandardScaler and train KMeans(n_clusters=k, n_init=10, random_state=42). Print: «Hajmlar: …» (in decreasing order, separated by spaces) and «Inertsiya: …» (round 2)." data-stdin="5" data-rows="14">
   <script type="text/plain" class="kod">
 import warnings
 warnings.filterwarnings("ignore")
@@ -1263,7 +1263,7 @@ print("Hajmlar:", *hajm)
 print("Inertsiya:", round(km.inertia_, 2))
   </script></div>
 
-  <div class="w-py" id="py-8" data-tez data-title="6 . The pillowcase method" data-desc="Read KMeans(n_init=10, random_state=42) at k = 1 ... 8 for scaled income and score, and subtract k: inertia (round 2) from each row. Finally Circle: k = ... Relative decrease (I[k] − I[k+1]) / I[k] the first time that k is less than 0.3." data-rows="14">
+  <div class="w-py" id="py-8" data-tez data-title="6. The elbow method" data-desc="For the scaled income and ball, train KMeans(n_init=10, random_state=42) for k = 1 … 8 and print «k: inertsiya» (round 2) on each line. At the end print «Tirsak: k = …», the first k for which the relative decrease (I[k] − I[k+1]) / I[k] is less than 0.3." data-rows="14">
   <script type="text/plain" class="kod">
 import warnings
 warnings.filterwarnings("ignore")
@@ -1381,7 +1381,7 @@ for k in range(1, 8):
         break
   </script></div>
 
-  <div class="w-py" id="py-9" data-tez data-title="7 . The best silhouette" data-desc="For a scaled income and score of k = 2 ... 7, teach KMeans{n_init=10, random_state=42) and subtract k: silhouette (round 3) from each row." data-rows="12">
+  <div class="w-py" id="py-9" data-tez data-title="7. The best k by silhouette" data-desc="For the scaled income and ball, train KMeans(n_init=10, random_state=42) for k = 2 … 7 and print «k: siluet» (round 3) on each line. At the end print «Eng yaxshi k: …»." data-rows="12">
   <script type="text/plain" class="kod">
 import warnings
 warnings.filterwarnings("ignore")
@@ -1500,7 +1500,7 @@ for k in range(2, 8):
 print("Eng yaxshi k:", eng_k)
   </script></div>
 
-  <div class="w-py" id="py-10" data-title="8 . Attaching a new customer to the segment" data-desc="Enter the revenue and score of a new customer. k = 5 model (scaled income and score, n_init=10, random_state=42) predict which cluster to put this customer in) and name that cluster center in the original unit with these rules: revenue ≥ 11 and score ≥ 60 → VIP; revenue ≥ 11 and score < 60 → Thrifty; income < 7 and score ≥ 60 → Young buyer; income < 7 and score < 60 → Cautious; remainder → Average." data-stdin="16\n85" data-rows="14">
+  <div class="w-py" id="py-10" data-title="8. Assigning a new customer to a segment" data-desc="The income and ball of a new customer are given. Using predict(), find which cluster the k = 5 model (scaled income and ball, n_init=10, random_state=42) puts this customer in, and name that cluster's centre, in original units, by these rules: daromad ≥ 11 and ball ≥ 60 → VIP; daromad ≥ 11 and ball < 60 → Tejamkor boy; daromad < 7 and ball ≥ 60 → Yosh xaridor; daromad < 7 and ball < 60 → Ehtiyotkor; the rest → O‘rtacha. Print: «Segment: …»." data-stdin="16\n85" data-rows="14">
   <script type="text/plain" class="kod">
 import warnings
 warnings.filterwarnings("ignore")
@@ -1630,14 +1630,14 @@ print("Segment:", nom(markaz))
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td>Clustering without Scaling (mixture of sum and year)</td><td>Sets the distance to the largest scale</td><td><code>StandardScaler</code> / <code>MinMaxScaler</code>, followed by KMeans</td></tr>
-    <tr><td><code>id</code> mark column as well</td><td>Client number interferes with similarity meaningless clusters</td><td>Only meaningful characters: <code>df[["daromad", "ball"]]</code></td></tr>
-    <tr><td>Classification of the centers</td><td>The ambiguous result Income = −0.8</td><td><code>scaler.inverse_transform(km.cluster_centers_)</code></td></tr>
-    <tr><td>New client <code>fit_transform</code> Scaling by</td><td>One customer is the new average breakdown</td><td>Only <code>scaler.transform(...)</code></td></tr>
-    <tr><td>Select k as the smallest inertial</td><td>The largest k is always chosen</td><td>Pillow, silhouette and business logic</td></tr>
-    <tr><td><code>random_state</code>you write a report</td><td>Label numbers change with each launch</td><td><code>random_state=42</code> (or any number)</td></tr>
+    <tr><td>Clustering without scaling (soum and years mixed)</td><td>The feature with the largest scale determines the distance</td><td><code>StandardScaler</code> / <code>MinMaxScaler</code>, then KMeans</td></tr>
+    <tr><td>Using the <code>id</code> column as a feature too</td><td>The customer number gets mixed into “similarity”: meaningless clusters</td><td>Only meaningful features: <code>df[["daromad", "ball"]]</code></td></tr>
+    <tr><td>Interpreting the centres in scaled form</td><td>An incomprehensible result like “income = −0.8”</td><td><code>scaler.inverse_transform(km.cluster_centers_)</code></td></tr>
+    <tr><td>Scaling a new customer with <code>fit_transform</code></td><td>A new mean is computed from a single customer and the result is ruined</td><td>Only <code>scaler.transform(...)</code></td></tr>
+    <tr><td>Choosing k by “the smallest inertia”</td><td>The largest k is always chosen</td><td>Elbow, silhouette and business logic</td></tr>
+    <tr><td>Writing a report without <code>random_state</code></td><td>The label numbers change on every run</td><td>Set <code>random_state=42</code> (or any number)</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-11" data-bug data-title="Bug hunt: 2 errors in one iteration" data-desc="The program should assign the customers in row 1 to the centers in row 2 and output the updated centers as (x, y) (round 2). Run it, compare the result with your ledger account, and fix 2 errors." data-stdin="4,80 5,70 15,85 16,20 14,25 6,75\n4,80 15,85 16,20">
+  <div class="w-py" id="py-11" data-bug data-title="Bug hunt: 2 bugs in one iteration" data-desc="The program should assign the customers in line 1 to the centres in line 2 and print the updated centres as «(x, y)» (round 2). Run it, compare the result with your notebook calculation and fix the 2 bugs." data-stdin="4,80 5,70 15,85 16,20 14,25 6,75\n4,80 15,85 16,20">
   <script type="text/plain" class="kod">
 def oqi(qator):
     return [tuple(map(float, p.split(","))) for p in qator.split()]
@@ -1677,9 +1677,9 @@ for j in range(len(M)):
   <h2>Boss level</h2>
   <div class="boss">
     <h3>:ik-toj: Boss level: segment passport</h3>
-    <p>The marketing department asks you for a short "passport" on each segment. k = 5 model (scaled revenue and score, <code>n_init=10</code>, <code>random_state=42</code>), number of clients per cluster, average age, income and score <code>groupby</code> Calculate the average income of each segment, and then name it according to the rules in Task 8 (based on average earnings and scores). <b>decrease</b> order, output each one in the following format:<br><code>Segment name: 8 years old 40.1 income 15.2 score 79.0</code> (numbers 1 with room precision, <code>:.1f</code>). <span class="xp">+ 60 XP</span></p>
+    <p>The marketing department asked you for a short “passport” of each segment. Build a k = 5 model (scaled income and ball, <code>n_init=10</code>, <code>random_state=42</code>), compute with pandas <code>groupby</code> the number of customers, mean age, income and ball for each cluster, and name them by the rules of task 8 (according to mean income and ball). Print the segments in <b>decreasing</b> order of mean ball, each in this format:<br><code>Segment nomi: 8 ta | yosh 40.1 | daromad 15.2 | ball 79.0</code> (numbers with 1 decimal, <code>:.1f</code>). <span class="xp">+60 XP</span></p>
     <p><b>Hint:</b> <code>df["klaster"] = km.labels_</code>, then <code>df.groupby("klaster").agg(soni=("id", "count"), yosh=("yosh", "mean"), ...)</code>. Age does not take part in clustering, but it is very useful in the profile: is the “Young buyer” segment really young?</p>
-    <div class="w-py" id="py-12" data-title="Passports of segments" data-rows="18">
+    <div class="w-py" id="py-12" data-title="Segment passports" data-rows="18">
     <script type="text/plain" class="kod">
 import warnings
 warnings.filterwarnings("ignore")
@@ -1807,11 +1807,11 @@ for _, r in prof.iterrows():
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="minut"><h4>// REMEMBER IN 1 MINUTE</h4><ol>
-    <li>K-Means = <b>appointment</b> (nearest center) + <b>up to date</b> (average) until the labels change.</li>
-    <li>The inertia does not increase with each step; it decreases as k increases, at k = n.</li>
-    <li>Scaling first; center <code>inverse_transform</code> In the original unity with God.</li>
-    <li><code>n_init=10</code> + k-means++ protection from local minima; <code>random_state</code> Repeatability.</li>
-    <li>Choose k: the elbow + the silhouette + business logic.</li>
+    <li>K-Means = <b>assignment</b> (nearest centre) + <b>update</b> (mean), until the labels stop changing.</li>
+    <li>The inertia never increases at any step; it decreases as k grows and is 0 at k = n.</li>
+    <li>Scale first; interpret the centres in original units with <code>inverse_transform</code>.</li>
+    <li><code>n_init=10</code> + k-means++ protect against local minima; <code>random_state</code> gives reproducibility.</li>
+    <li>Choosing k: elbow + silhouette + business logic.</li>
   </ol></div>
   <div class="hayot">
     <div><span class="e">:ik-savat:</span><b>Retail</b>Separate promotions for customer segments: a new collection for VIPs, discounts for the thrifty.</div>
@@ -1830,20 +1830,20 @@ for _, r in prof.iterrows():
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Name the steps of the K-Means algorithm.</summary><p>k starting centers are selected; each point is assigned to the nearest center; the centers are moved to the midpoint of their points; assignments are repeated until they change.</p></details>
-    <details class="qa"><summary>What is inertia, and why doesn't it increase with each iteration?</summary><p>The sum of the squares of the distances from a point to its center. The assignment gives each point the smallest distance, while the midpoint in the update minimizes the sum of the squares neither step can exceed J.</p></details>
-    <details class="qa"><summary>Why do we need to scale the characters in front of K-Means?</summary><p>The Euclidean distance corresponds to a large-scale character . Scaling gives each character an equal impact.</p></details>
-    <details class="qa"><summary>How is k-means++ better than simple random sampling?</summary><p>It selects the centers from points that are farther apart, so it's less likely for two centers to fall into the same cluster; they converge faster and the result is more consistent.</p></details>
-    <details class="qa"><summary>How does the elbow technique work, and what are its drawbacks?</summary><p>For k = 1, 2, ... an inertial plot is drawn; a point of deflection where the decrease slows sharply is selected.</p></details>
-    <details class="qa"><summary>What is the silhouette ratio?</summary><p>For each point, a is the average distance within its own cluster and b is the average distance to the nearest other cluster; s = (b − a) / max(a, b). The average over all points is taken.</p></details>
-    <details class="qa"><summary>Where does K-Means work poorly?</summary><p>Clusters of very different sizes or densities, and data with many outliers.</p></details>
-    <details class="qa"><summary>How do we translate cluster centers into the language of business?</summary><p>The centers are returned to the original unit, each cluster is profiled (number, mean characters) and given a meaningful name: VIP, Economically rich, etc.</p></details>
+    <details class="qa"><summary>State the steps of the K-Means algorithm.</summary><p>k initial centres are chosen; each point is assigned to the nearest centre; the centres move to the mean of their points; this repeats until the assignments stop changing.</p></details>
+    <details class="qa"><summary>What is inertia and why does it not increase at any iteration?</summary><p>It is the sum of squared distances from the points to their centres. Assignment gives every point the smallest distance, and in the update the mean point minimises the sum of squares, so neither step can increase J.</p></details>
+    <details class="qa"><summary>Why must features be scaled before K-Means?</summary><p>Euclidean distance “leans” towards the feature with a large scale. Scaling gives every feature equal influence.</p></details>
+    <details class="qa"><summary>How is k-means++ better than plain random selection?</summary><p>It picks the centres from points far apart from each other, so two centres are unlikely to land in one group, convergence is faster and the result is more stable.</p></details>
+    <details class="qa"><summary>How does the elbow method work and what is its drawback?</summary><p>The inertia is plotted for k = 1, 2, … and the “bend” where the decrease slows sharply is chosen. The drawback: the bend is not always clearly visible, so the choice is subjective.</p></details>
+    <details class="qa"><summary>How is the silhouette coefficient computed?</summary><p>For each point, a is the average distance within its own cluster and b is the average distance to the nearest other cluster; s = (b − a) / max(a, b). The average over all points is taken.</p></details>
+    <details class="qa"><summary>On which data does K-Means work poorly?</summary><p>On non-convex (moon or ring shaped) clusters, clusters of very different size or density, and data with many outliers.</p></details>
+    <details class="qa"><summary>How are cluster centres translated into business language?</summary><p>The centres are brought back to original units, a profile is built for each cluster (size, mean features) and they are given meaningful names: “VIP”, “Tejamkor boy” and so on.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>K-Means clustering and determining the optimal number of clusters</b> (4 hours) Create your own set of at least 30 lines (or use the worksheet <code>make_blobs</code> Use the k-means function), cluster with K-Means, base on k using elbows and silhouettes, and give each cluster a meaningful name.</p>
+  <p>Independent work topic from the course syllabus: <b>“K-Means clustering and determining the optimal number of clusters”</b> (4 hours). According to your variant, compose a training dataset of at least 30 rows yourself (or use sklearn's <code>make_blobs</code> function), cluster it with K-Means, justify k with the elbow and silhouette methods and give every cluster a meaningful name.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["Mobile operator subscribers: monthly Internet (GB) and call minutes tariff segments.",
    "Library readers: number of books received per month and average reading time (days).",
@@ -1860,24 +1860,24 @@ for _, r in prof.iterrows():
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>The dataset is built, the characters are scaled, KMeans runs without errors</td><td>2</td></tr>
-    <tr><td>The results of the pillow and silhouette are shown in a table/graph, based on k selection</td><td>1</td></tr>
-    <tr><td>Cluster profiles in original units, each with a meaningful name</td><td>1</td></tr>
-    <tr><td>Conclusion: Practical recommendations and K-Means restrictions by segments</td><td>1</td></tr>
+    <tr><td>The dataset is composed, the features are scaled, KMeans runs without errors</td><td>2</td></tr>
+    <tr><td>Elbow and silhouette results in a table/plot, the choice of k justified</td><td>1</td></tr>
+    <tr><td>Cluster profiles in original units, each given a meaningful name</td><td>1</td></tr>
+    <tr><td>Conclusion: practical recommendations for the segments and the limitations of K-Means</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>Two steps</b>Appointment (nearest center) and renewal (average) The whole point of K-Means.</div>
-    <div><b>Inertia is</b>It doesn't go up at each step; it goes down as k increases so you need a separate criterion for k.</div>
-    <div><b>Scaling</b>When sum and score are mixed, the result breaks down without StandardScaler.</div>
-    <div><b>Initial state</b>k-means++ and n_init protect against bad local minima.</div>
-    <div><b>k selection</b>A combination of collar, silhouette and business acumen.</div>
-    <div><b>Notes and comments</b>Return the centers to their original units and name the profiles.</div>
-    <div><b>New client</b>transform + predict is not fit.</div>
-    <div><b>Restrictions</b>hierarchical method and DBSCAN in non-convex forms and outliers (further work).</div>
+    <div><b>Two steps</b>Assignment (nearest centre) and update (mean): the whole essence of K-Means.</div>
+    <div><b>Inertia</b>It never increases at any step; it falls as k grows, so a separate criterion is needed for k.</div>
+    <div><b>Scaling</b>If soum and scores are mixed, the result is ruined without StandardScaler.</div>
+    <div><b>Initialisation</b>k-means++ and n_init protect against a bad local minimum.</div>
+    <div><b>Choosing k</b>Elbow, silhouette and business logic together.</div>
+    <div><b>Interpretation</b>Bring the centres back to original units and name the profiles.</div>
+    <div><b>New customer</b>transform + predict; no fitting.</div>
+    <div><b>Limitations</b>For non-convex shapes and outliers: the hierarchical method and DBSCAN (next work).</div>
   </div>
 </section>
 <section class="final" id="natija">

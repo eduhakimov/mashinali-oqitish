@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/08_Polynomial_Regression_nochiziqli_boglanishni_modellashtirish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/2_Laboratoriya_ishlari/08_Polynomial_Regression_nochiziqli_boglanishni_modellashtirish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/2_Laboratoriya_ishlari/08_Polynomial_Regression_nochiziqli_boglanishni_modellashtirish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/08_Polynomial_Regression_nochiziqli_boglanishni_modellashtirish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/08_Polynomial_Regression_nochiziqli_boglanishni_modellashtirish.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "A08", "kind": "laboratoriya", "num": 8, "prog": "ml", "title": "多项式回归（Polynomial Regression）：非线性关系建模", "lead": "为什么在城际公路上以 130 公里/小时行驶时汽油耗得快，在 20 公里/小时的拥堵中也一样，而在 60–70 公里/小时时油耗最低？这种关系不是直线——而是一条<b>抛物线</b>。今天你将把第 7 个实验的线性回归扩展为<b>多项式回归</b>：用 PolynomialFeatures 构造新特征、选择阶数，并亲眼观察<b>欠拟合</b>和<b>过拟合</b>。", "duration": "2 个学时（80 分钟）", "goals": ["解释为什么多项式回归是线性模型", "使用 PolynomialFeatures，您可以将字符扩展到级别并使用 Pipeline 构建模型", "您可以手动计算MSE，RMSE，MAE和R2指标.", "通过比较学习和测试错误，您可以识别不合适和过度.", "通过测试集和交叉验证 ，您可以选择一个合理的多项式级别", "通过模型预测，您可以解释结果 （比如最佳速度）."], "plan": ["多项式回归（Polynomial Regression）：非线性关系建模"], "file": "08_Polynomial_Regression_nochiziqli_boglanishni_modellashtirish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A08", "kind": "laboratoriya", "num": 8, "prog": "ml", "title": "多项式回归（Polynomial Regression）：非线性关系建模", "lead": "为什么在城际公路上以 130 公里/小时行驶时汽油耗得快，在 20 公里/小时的拥堵中也一样，而在 60–70 公里/小时时油耗最低？这种关系不是直线——而是一条<b>抛物线</b>。今天你将把第 7 个实验的线性回归扩展为<b>多项式回归</b>：用 PolynomialFeatures 构造新特征、选择阶数，并亲眼观察<b>欠拟合</b>和<b>过拟合</b>。", "duration": "2 个学时（80 分钟）", "goals": ["解释为什么多项式回归仍属于“线性模型”", "用 PolynomialFeatures 将特征扩展到高次项，并用 Pipeline 构建模型", "手工及用 sklearn 计算 MSE、RMSE、MAE 和 R² 指标", "比较训练误差和测试误差，判断欠拟合与过拟合", "利用测试集和交叉验证有依据地选择多项式次数", "用建好的模型进行预测，并解读结果（例如最佳速度）"], "plan": ["多项式回归（Polynomial Regression）：非线性关系建模"], "file": "08_Polynomial_Regression_nochiziqli_boglanishni_modellashtirish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>机器学习入门</span></a>
@@ -662,12 +662,12 @@ code{color:var(--accent)}
   </div>
   <div class="num">08</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>解释为什么多项式回归是线性模型</li><li>使用 PolynomialFeatures，您可以将字符扩展到级别并使用 Pipeline 构建模型</li><li>您可以手动计算MSE，RMSE，MAE和R2指标.</li><li>通过比较学习和测试错误，您可以识别不合适和过度.</li><li>通过测试集和交叉验证 ，您可以选择一个合理的多项式级别</li><li>通过模型预测，您可以解释结果 （比如最佳速度）.</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>多项式回归（Polynomial Regression）：非线性关系建模</li></ol></div></div><div class="pyto"><p>实验室规则：从来不要仅仅看学习误差，因为它会随着分数的增加而减少. <b>测试时间</b> 这是一个跨验证错误.</p></div></section>
-<div class="hook"><b class="q">为什么汽油会以130公里/小时的速度消失？</b><p>在低速时，发动机运行效率低下 （频繁停顿，传输较低），而在高速度时，阻力会以速度的平方比例增加. 结果是：频 → 燃油消耗 graph <b>这是一个字母</b>一条直线永远不能代表这种形状.但是有一个技巧： <b>这里是</b> 现在，我们将完全掌握这个技巧.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>解释为什么多项式回归仍属于“线性模型”</li><li>用 PolynomialFeatures 将特征扩展到高次项，并用 Pipeline 构建模型</li><li>手工及用 sklearn 计算 MSE、RMSE、MAE 和 R² 指标</li><li>比较训练误差和测试误差，判断欠拟合与过拟合</li><li>利用测试集和交叉验证有依据地选择多项式次数</li><li>用建好的模型进行预测，并解读结果（例如最佳速度）</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>多项式回归（Polynomial Regression）：非线性关系建模</li></ol></div></div><div class="pyto"><p>实验守则：选择次数时绝不能只看训练误差——它总是随次数增大而减小。裁判是<b>测试</b>误差（或交叉验证误差）。</p></div></section>
+<div class="hook"><b class="q">为什么时速 130 公里时汽油“飞快地”消耗掉？</b><p>低速时发动机效率低下（频繁停车、低挡位），高速时空气阻力与速度的平方成正比增长。因此“速度 → 油耗”的曲线像<b>字母 U</b>。直线永远无法表达这种形状。但有一个窍门：如果再把特征 <b>x²</b> 提供给模型，它就能画出曲线了。今天我们彻底掌握这个窍门。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"Polinomial regressiya","d":"y = w₀ + w₁x + w₂x² + … + w_d·xᵈ ko‘rinishidagi model. Parametrlarga nisbatan chiziqli, x ga nisbatan — egri."},
    {"t":"多项式的度数","d":"Modeldagi x ning eng yuqori darajasi d. d = 1 — to‘g‘ri chiziq, d = 2 — parabola. Asosiy giperparametr."},
@@ -681,51 +681,51 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="实验室护照" data-sub="顺序">
-  <h2>实验室工作护照</h2>
+<section class="sec" data-toc="实验信息卡" data-sub="操作步骤">
+  <h2>实验课信息卡</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">:ik-maqsad: 实验目的</h4><p style="margin:0">通过多项式回归来建模非线性关系，合理地选择一个多项数级别，并使用回归度量评估模型的概括能力.</p></div>
-    <div class="card"><h4 style="margin-top:0">:ik-asbob: 设备与软件</h4><ul style="margin:0"><li>这个页面 （浏览器中的 Python： numpy， pandas， scikit-learn）</li><li>任选：Python 3.10+，木星笔记本或谷歌 Colab，使用 matplotlib</li><li>资料：汽车燃油消耗 （16次测量） 和24小时温度 （24次测量） 在代码内</li></ul></div>
+    <div class="card"><h4 style="margin-top:0">:ik-maqsad: 实验目的</h4><p style="margin:0">用多项式回归对非线性关系建模，有依据地选择多项式次数，并用回归指标评估模型的泛化能力。</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-asbob: 设备与软件</h4><ul style="margin:0"><li>本页面（浏览器版 Python：numpy、pandas、scikit-learn）</li><li>可选：Python 3.10+、Jupyter Notebook 或 Google Colab、matplotlib</li><li>数据：汽车油耗（16 个测量值）和一昼夜气温（24 个测量值）——已写在代码中</li></ul></div>
   </div>
   <h3>执行步骤</h3>
   <ol class="steps">
-    <li><div class="st-title">上传并查看数据</div><p>用熊猫阅读一个CSV， <code>describe()</code> 分析这些点的形状.</p></li>
-    <li><div class="st-title">从线性模型开始</div><p>在d=1模型中，把R2写成一个基线.</p></li>
-    <li><div class="st-title">扩展标签</div><p>使用 PolynomialFeatures 建构一个 d = 2 的模型，解读系数.</p></li>
-    <li><div class="st-title">进行分级比较</div><p>为 d = 1...8 创建一个读取和测试错误表.</p></li>
-    <li><div class="st-title">选择一个级别</div><p>通过交叉验证，找到最好的d并预测最终的模型.</p></li>
-    <li><div class="st-title">报告</div><p>根据下面的列表，将结果归档并发送到Discord上的课堂邮件.</p></li>
+    <li><div class="st-title">加载并查看数据</div><p>用 pandas 读取 CSV，分析 <code>describe()</code> 和数据点的形状。</p></li>
+    <li><div class="st-title">从线性模型开始</div><p>把 d = 1 模型的 R² 记作“基线”（baseline）。</p></li>
+    <li><div class="st-title">扩展特征</div><p>用 PolynomialFeatures 构建 d = 2 的模型，并解读系数。</p></li>
+    <li><div class="st-title">比较不同次数</div><p>列出 d = 1…8 的训练误差和测试误差表。</p></li>
+    <li><div class="st-title">选择次数</div><p>用交叉验证找出最佳的 d，并用最终模型做预测。</p></li>
+    <li><div class="st-title">报告</div><p>按下面的清单整理结果，并发送到 Discord 上的课程帖子里。</p></li>
   </ol>
   <h3>报告格式</h3>
   <ul class="checklist">
-    <li data-pts="1">数据描述：变量，大小，点形状 （文字或图）</li>
-    <li data-pts="1">线性 （d = 1） 和二次式 （d = 2） 模型：系数，R2，RMSE</li>
-    <li data-pts="2">图表d = 1...8：测试和训练 MSE， underfitting/overfitting 的区域</li>
-    <li data-pts="1">通过交叉验证选择的水平和理由</li>
-    <li data-pts="1">预测和解释 （例如，最佳速度），独立任务截图</li>
+    <li data-pts="1">数据描述：变量、样本量、数据点的形状（文字或图表）</li>
+    <li data-pts="1">线性（d = 1）和二次（d = 2）模型：系数、R²、RMSE</li>
+    <li data-pts="2">d = 1…8 的表格：训练和测试 MSE，标出欠拟合/过拟合区域</li>
+    <li data-pts="1">用交叉验证选定的次数及其依据</li>
+    <li data-pts="1">预测与解读（如最佳车速）、自主练习的截图</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
   <p>在第 5 讲和第 7 个实验中，我们学习了线性回归 <code>ŷ = w₀ + w₁x</code>。在多项式回归中，我们要扩充特征列表：</p>
-  <pre class="code"><span class="code-cap">多项式回归</span>ŷ = w0 + w1·x + w2·x2 + ... + w_d·xd
-<span class="tc"># 新的符号： z1 = x，z2 = x2， ...， z_d = xd → ŷ = w0 + w1z1 + ... + w_d·z_d</span></pre>
-  <div class="callout def"><span class="ct">基本概念</span><p>模型 <b>与参数 （w） 相对的线性</b> ，所以我们把它变成 <code>LinearRegression</code> 我们用最小二次方程来学习. <b>新的标志</b> 这是一个典型的特征工程 （第4讲） 的例子.</p></div>
-  <div class="table-wrap"><div class="cap">表8.1. 多项式的特征是什么</div>
-  <table><thead><tr><th>导论</th><th>degree</th><th>退出标签</th><th>数量</th></tr></thead><tbody>
-    <tr><td>[x]</td><td>2</td><td>这就是为什么我们要做.</td><td>3</td></tr>
-    <tr><td>[x]</td><td>3</td><td>这就是为什么我说了这么多.</td><td>4</td></tr>
-    <tr><td>[x₁, x₂]</td><td>2</td><td>1，x1，x2，x12，x1·x2，x22 在</td><td>6</td></tr>
-    <tr><td>[x₁, x₂, x₃]</td><td>3</td><td>所有 ≤ 3 的乘法</td><td>20</td></tr>
+  <pre class="code"><span class="code-cap">多项式回归</span>ŷ = w₀ + w₁·x + w₂·x² + … + w_d·xᵈ
+<span class="tc"># 新特征：z₁ = x, z₂ = x², …, z_d = xᵈ  →  ŷ = w₀ + w₁z₁ + … + w_d·z_d</span></pre>
+  <div class="callout def"><span class="ct">核心思想</span><p>模型对<b>参数（w）而言仍是线性的</b>，所以我们用同一个 <code>LinearRegression</code>（最小二乘法）来训练它。曲线完全来自<b>新特征</b>（x²、x³……）。这是“构造特征”（特征工程，第4讲）的经典例子。</p></div>
+  <div class="table-wrap"><div class="cap">表 8.1 PolynomialFeatures 生成什么</div>
+  <table><thead><tr><th>导论</th><th>degree</th><th>输出特征</th><th>数量</th></tr></thead><tbody>
+    <tr><td>[x]</td><td>2</td><td>1, x, x²</td><td>3</td></tr>
+    <tr><td>[x]</td><td>3</td><td>1, x, x², x³</td><td>4</td></tr>
+    <tr><td>[x₁, x₂]</td><td>2</td><td>1, x₁, x₂, x₁², x₁·x₂, x₂²</td><td>6</td></tr>
+    <tr><td>[x₁, x₂, x₃]</td><td>3</td><td>所有次数 ≤ 3 的乘积项</td><td>20</td></tr>
   </tbody></table></div>
   <div class="callout warn"><span class="ct">注意</span><p>若特征数为 n、阶数为 d，则新特征数等于 C(n + d, d)，增长非常快（10 个特征、d = 3 → 286 个）。此外，当 x = 130 时，x⁶ ≈ 4.8·10¹²——如此大的数值会使计算不稳定。因此在高阶时要先使用 <b>StandardScaler</b>，并采用正则化（Ridge，第 10 讲和第 15 个实验）。</p></div>
-  <div class="table-wrap"><div class="cap">表 8.2 . 归回度量 （与独立工作主题相关）</div>
+  <div class="table-wrap"><div class="cap">表 8.2 回归指标（与自主学习课题相关）</div>
   <table><thead><tr><th>指标</th><th>公式</th><th>单位</th><th>特点</th></tr></thead><tbody>
-    <tr><td>MAE</td><td>（1/n） · 果 - 果</td><td>y 的单位</td><td>耐异常 （outlier） 的</td></tr>
-    <tr><td>MSE</td><td>(1/n) ·Σ(yi − ŷi) 2</td><td>y单位2</td><td>严厉处罚重大错误</td></tr>
-    <tr><td>RMSE</td><td>√MSE</td><td>y 的单位</td><td>易于解释</td></tr>
-    <tr><td>在R2</td><td>1 − Σ(yi − ŷi) 2 / Σ(yi − ) 2</td><td>birliksiz</td><td>解释了差异的比例</td></tr>
+    <tr><td>MAE</td><td>(1/n)·Σ|yᵢ − ŷᵢ|</td><td>y 的单位</td><td>对离群值稳健</td></tr>
+    <tr><td>MSE</td><td>(1/n)·Σ(yᵢ − ŷᵢ)²</td><td>y 单位的平方</td><td>对大误差惩罚很重</td></tr>
+    <tr><td>RMSE</td><td>√MSE</td><td>y 的单位</td><td>易于解读</td></tr>
+    <tr><td>在R2</td><td>1 − Σ(yᵢ − ŷᵢ)² / Σ(yᵢ − ȳ)²</td><td>birliksiz</td><td>“解释了多大比例的方差”</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
   [{"s":"为了学习多项式回归，我们需要一个特殊的类型PolynomialRegression.","a":false,"e":"多项式Features + 简单的LinearRegression 对模型参数来说足够线性."},
@@ -737,15 +737,15 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="Polinomial regressiya" data-sub="主题 8.1">
   <h2>多项式回归（Polynomial Regression）：非线性关系建模</h2>
-  <p class="lead-p">我们将逐步执行五个示例任务. 运行代码，转换数字，然后把结果写在你的报告中. 在第一次运行时， scikit-learn 将被下载 （1030秒）.</p>
+  <p class="lead-p">我们逐步完成五个示范任务。运行代码、修改数字，并把结果记入报告。首次运行时会加载 scikit-learn（10–30 秒）。</p>
 
-  <h3>模范任务 1. 有线数据和起点</h3>
+  <h3>示范任务 1：数据与线性“起点”</h3>
   <ol class="steps">
-    <li><div class="st-title">数据</div><p>一辆汽车在不同恒定速度上的燃油消耗 （升/100公里）. 设计为学习，但形状类似于真实测量.</p></li>
-    <li><div class="st-title">X 必须是二维的</div><p>标志着一个 <code>(n, 1)</code> 值为： <code>df[["tezlik"]]</code> （两个括号）， <code>df["sarf"]</code> 它们是单维的.</p></li>
-    <li><div class="st-title">图形模型</div><p>结果是，R2变得太低了.这条直线看不到这个形状. <b>不适合的</b>.</p></li>
+    <li><div class="st-title">数据</div><p>同一辆汽车在不同匀速下的油耗（升 / 100 公里）。数据为教学目的编制，但形状与真实测量相似。</p></li>
+    <li><div class="st-title">X 必须是二维的</div><p>sklearn 要求特征的形状为 <code>(n, 1)</code>：<code>df[["tezlik"]]</code>（双层方括号！），而 <code>df["sarf"]</code> 是一维的。</p></li>
+    <li><div class="st-title">线性模型</div><p>结果：R² 非常低——直线“看不见” U 形。这就是<b>欠拟合</b>。</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-tez data-title="样本 1： 线性模型" data-desc="这条线几乎是水平的.">
+  <div class="w-py" id="py-1" data-tez data-title="示例 1：线性模型" data-desc="注意 R² 和系数：这条直线几乎是水平的。">
   <script type="text/plain" class="kod">
 import io
 import pandas as pd
@@ -777,9 +777,9 @@ print(f"\nChiziqli model: sarf = {lin.intercept_:.3f} + {lin.coef_[0]:.4f}·tezl
 print(f"R² = {lin.score(X, y):.3f}")
   </script></div>
 
-  <h3>样本任务2 . 看看多项函数Features 的内部</h3>
-  <p>让我们来看一下变压器能做些什么. <code>include_bias=False</code> 不添加单位列 （LinearRegression 本身也可以这样做） <code>intercept_</code> 没有任何问题 .</p>
-  <div class="w-py" id="py-2" data-title="样式 2： 扩展字符" data-desc="试用 3 的 degree，并将输入变为 2 ， 3 .">
+  <h3>示范任务 2：深入了解 PolynomialFeatures</h3>
+  <p>用几个数字看看转换器生成了什么。<code>include_bias=False</code> 表示不添加全 1 列（LinearRegression 自己会以 <code>intercept_</code> 的形式添加）。</p>
+  <div class="w-py" id="py-2" data-title="示例 2：扩展特征" data-desc="试着把 degree 改为 3，把输入改为两个特征 [[2, 3]]。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.preprocessing import PolynomialFeatures
@@ -797,13 +797,13 @@ print("\nIkki belgi:", pf2.get_feature_names_out(["x1", "x2"]))
 print(Z2)
   </script></div>
 
-  <h3>样本任务3 . 二次模型和最佳速度</h3>
+  <h3>示范任务 3：二次模型与最佳车速</h3>
   <ol class="steps">
-    <li><div class="st-title">Pipeline</div><p><code>make_pipeline(PolynomialFeatures(2, include_bias=False), LinearRegression())</code> 扩展和培训在一个项目; <code>predict</code> 也可以自动扩展.</p></li>
-    <li><div class="st-title">系数</div><p>模型： <code>sarf = w₀ + w₁·v + w₂·v²</code>. w2 在 &gt; 0 抛物线的角向上 （U形）.</p></li>
-    <li><div class="st-title">最佳速度</div><p>抛物线的边缘： <code>v* = −w₁ / (2·w₂)</code> 是最少的速度.</p></li>
+    <li><div class="st-title">Pipeline</div><p><code>make_pipeline(PolynomialFeatures(2, include_bias=False), LinearRegression())</code>——扩展与训练集于一个对象；<code>predict</code> 也会自动扩展。</p></li>
+    <li><div class="st-title">系数</div><p>模型：<code>sarf = w₀ + w₁·v + w₂·v²</code>。w₂ &gt; 0——抛物线开口向上（U 形）。</p></li>
+    <li><div class="st-title">最佳车速</div><p>抛物线顶点：<code>v* = −w₁ / (2·w₂)</code>——油耗最低的车速。</p></li>
   </ol>
-  <div class="w-py" id="py-3" data-tez data-title="模型3： d = 2 和最佳速度" data-desc="写出另一种速度，而不是75个，然后检查预测.">
+  <div class="w-py" id="py-3" data-tez data-title="示例 3：d = 2 与最佳车速" data-desc="把 75 换成别的车速，检查预测结果。">
   <script type="text/plain" class="kod">
 import io
 import pandas as pd
@@ -828,11 +828,11 @@ print(f"Optimal tezlik v* = {-w1 / (2 * w2):.1f} km/soat")
 yangi = pd.DataFrame({"tezlik": [75]})
 print(f"75 km/soatda bashorat: {model.predict(yangi)[0]:.2f} l/100km")
   </script></div>
-  <div class="callout tip"><span class="ct">发言人</span><p>在线模型中，R2 ≈0.26在二次模型中增加到 ≈0.997一个额外的符号 （v2） 解决了所有问题. <b>在线</b> 在新数据下，模型是否也能做到这一点？我们将在下一个任务中来看.</p></div>
+  <div class="callout tip"><span class="ct">解读</span><p>线性模型的 R² ≈ 0.26，二次模型升到了 ≈ 0.997——多加一个特征（v²）就解决了一切。但这是在<b>训练</b>集上的评分。模型在新数据上也这么好吗？下一个任务来检验。</p></div>
 
-  <h3>模范任务 4. 如果分数增加了，会发生什么？ （学习和测试）</h3>
-  <p>我们将数据分为75%的学习/25%的测试，然后对比两个错误，以获得d=1...8. 在 पाइपलाइन的开始，我们不希望数字在更高层次上变大. <code>StandardScaler</code> 现在我们可以加上</p>
-  <div class="w-py" id="py-4" data-tez data-title="样式 4： 级别表" data-desc="测试 MSE 的增长率是从何点开始的？通过改变 random_state 来检查结论的稳定性.">
+  <h3>示范任务 4：次数升高会怎样？（训练与测试）</h3>
+  <p>把数据分为 75% 训练 / 25% 测试，比较 d = 1…8 时的两种误差。为避免高次项数值过大，我们在 pipeline 开头加上 <code>StandardScaler</code>。</p>
+  <div class="w-py" id="py-4" data-tez data-title="示例 4：次数对照表" data-desc="测试 MSE 从哪个次数开始上升？改变 random_state，检查结论是否稳定。">
   <script type="text/plain" class="kod">
 import io
 import pandas as pd
@@ -854,8 +854,8 @@ for d in range(1, 9):
     print(f"{d:2d} | {tr:9.4f} | {te:8.4f}")
   </script></div>
 
-  <h3>模范任务 5 ，交互式：阶段幻灯片</h3>
-  <p>让我们用视觉来看. 点点是学习组 （模型只能看到它们），蓝色环是测试组. 将梯度滑块从0移动到11：曲线和底部的错误图表如何变化？ <b>更多信息</b> 通过标记，学习积分从12增加到40 - - 看看高水平的过量调整如何化.</p>
+  <h3>示范任务 5：互动——次数滑块</h3>
+  <p>现在亲眼看一看。粉色点是训练集（模型只能看到它们），蓝色圆环是测试集。把次数滑块从 0 拖到 11：曲线和下方的误差图如何变化？勾选<b>“更多数据”</b>，训练点会从 12 个增加到 40 个——观察高次过拟合如何“缓和”下来。</p>
   <div class="card" id="a08-poly">
     <style>
       #a08-poly .a08-g{display:grid;grid-template-columns:1.5fr 1fr;gap:12px}
@@ -869,13 +869,13 @@ for d in range(1, 9):
     </style>
     <h4 style="margin-top:0">:ik-grafik: 阶数滑块：欠拟合 ↔ 过拟合</h4>
     <div class="a08-bar">
-      <label>级数d = <span class="a08-d">1</span> <input type="range" class="a08-s" min="0" max="11" step="1" value="1"></label>
-      <label><input type="checkbox" class="a08-k"> 更多信息 （40分）</label>
+      <label>次数 d = <span class="a08-d">1</span> <input type="range" class="a08-s" min="0" max="11" step="1" value="1"></label>
+      <label><input type="checkbox" class="a08-k"> 更多数据（40 个点）</label>
       <button class="btn sm a08-n" type="button">:ik-aralash: 新噪声</button>
     </div>
     <div class="a08-g">
-      <svg viewBox="0 0 420 260" class="a08-f" aria-label="多边数曲线"></svg>
-      <svg viewBox="0 0 260 260" class="a08-e" aria-label="错误和级别图表"></svg>
+      <svg viewBox="0 0 420 260" class="a08-f" aria-label="多项式曲线"></svg>
+      <svg viewBox="0 0 260 260" class="a08-e" aria-label="误差随次数变化图"></svg>
     </div>
     <div class="a08-o">…</div>
   </div>
@@ -940,11 +940,11 @@ for d in range(1, 9):
     yarat(); draw();
   })();
   </script>
-  <div class="callout note"><span class="ct">你看到了什么？</span><p>在 d = 01 时 ，曲线不会感知波 <b>不适合的</b> （高偏差） 在d=35左右，测试误差最小.在d=1011时，线通过每个粉色点，并在它们之间肆意波动. <b>过拟合</b> 更多的信息，同样的程度更稳定：更多的信息是对抗过量工作最有效的药物.</p></div>
+  <div class="callout note"><span class="ct">你看到了什么？</span><p>d = 0–1 时曲线“感觉不到”波动——<b>欠拟合</b>（高偏差）。d = 3–5 左右测试误差最小。d = 10–11 时曲线穿过每一个粉色点，在点与点之间剧烈振荡——<b>过拟合</b>（高方差）。数据增多后，同样的次数会“平静”得多：增加数据是对付过拟合最可靠的良药。</p></div>
 
-  <h3>范例任务 6. 使用交叉验证来选择学位</h3>
-  <p>测试16个点中的4个是非常罕见的，并且很有随机性 （如果你曾经尝试过改变random_state，你会注意到）. <b>进行K-fold交叉验证</b> （实验室作业6） 数据被分成K块，每个块是测试，错误均.</p>
-  <div class="w-py" id="py-5" data-tez data-title="样式6：选择5倍简历的学位" data-desc="对于scoring=neg_mean_squared_error  sklearn 大 好规则，它会返回负值的 MSE，所以我们将其减去.">
+  <h3>示范任务 6：用交叉验证选择次数</h3>
+  <p>从 16 个点中留 4 个做测试实在太少，结果受偶然性影响（如果你试过改变 random_state，应该已经感觉到了）。更可靠的办法是 <b>K 折交叉验证</b>（实验课 6）：把数据分成 K 份，每份轮流做测试集，再对误差取平均。</p>
+  <div class="w-py" id="py-5" data-tez data-title="示例 6：用 5 折 CV 选择次数" data-desc="scoring=neg_mean_squared_error——sklearn 遵循“越大越好”的规则，返回负的 MSE，所以我们加一个负号。">
   <script type="text/plain" class="kod">
 import io
 import pandas as pd
@@ -978,9 +978,9 @@ print("Tanlangan daraja:", eng)
 
 <section class="sec" data-toc="自主任务" data-sub="实践">
   <h2>自主任务</h2>
-  <p class="lead-p">按顺序轻而易举的8个任务.每一个 <b>检查时间</b> 通过测试你的代码. <code>input()</code> 在没有邀请文本的情况下，把数字整合在作业中.</p>
+  <p class="lead-p">8 道由易到难的题目。每题的<b>检查</b>按钮会用多个测试来检验你的代码。<code>input()</code> 不带提示文字，数值按题目要求舍入。</p>
 
-  <div class="w-py" id="py-6" data-title="1. 多项式的值 （霍纳图）" data-desc="在第1行，系数是w0 w1... w_d.在第2行，以3次方的精度求出x. ŷ = w0 + w1x + ... + w_d·xd. ** 不使用梯子，尝试用霍纳方法来写它." data-stdin="1 2 3\n2">
+  <div class="w-py" id="py-6" data-title="1. 多项式求值（霍纳法则）" data-desc="第 1 行是系数 w₀ w₁ … w_d，第 2 行是 x。输出 ŷ = w₀ + w₁x + … + w_d·xᵈ，保留 3 位小数。请尽量用霍纳法则实现，不要使用乘方运算 **。" data-stdin="1 2 3\n2">
   <script type="text/plain" class="kod">
 w = list(map(float, input().split()))
 x = float(input())
@@ -995,7 +995,7 @@ for c in reversed(w):
 print(f"{y:.3f}")
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="2. 有多少新的符号？" data-desc="输入：特征数 n 和阶数 d。输出 PolynomialFeatures(degree=d, include_bias=True) 会生成多少列：C(n + d, d)。" data-stdin="2\n2">
+  <div class="w-py" id="py-7" data-title="2. 有多少个新特征？" data-desc="输入：特征数 n 和阶数 d。输出 PolynomialFeatures(degree=d, include_bias=True) 会生成多少列：C(n + d, d)。" data-stdin="2\n2">
   <script type="text/plain" class="kod">
 n = int(input())
 d = int(input())
@@ -1008,7 +1008,7 @@ d = int(input())
 print(comb(n + d, d))
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="3 ，手动调整回归指标" data-desc="两个行：实际值y和预测值ŷ. 在四个行中输出：MAE：...，MSE：...，RMSE：...， R2：... （3位）." data-stdin="3 5 7 9\n2.5 5.5 7 8">
+  <div class="w-py" id="py-8" data-title="3. 手算回归指标" data-desc="两行输入：真实值 y 和预测值 ŷ。输出四行：“MAE: …”、“MSE: …”、“RMSE: …”、“R2: …”（保留 3 位小数）。" data-stdin="3 5 7 9\n2.5 5.5 7 8">
   <script type="text/plain" class="kod">
 y = list(map(float, input().split()))
 p = list(map(float, input().split()))
@@ -1028,7 +1028,7 @@ print(f"RMSE: {mse ** 0.5:.3f}")
 print(f"R2: {r2:.3f}")
   </script></div>
 
-  <div class="w-py" id="py-9" data-title="4. 与numpy.polyfit的抛物线" data-desc="在第1行，x;在第二行，y;在第三行，d等级的系数 np.polyphite （（x， y， d） 从最高一级开始！） 计算出与空格连续4个空间的精度" data-stdin="0 1 2 3 4\n1 2 5 10 17\n2">
+  <div class="w-py" id="py-9" data-title="4. 用 numpy.polyfit 拟合抛物线" data-desc="第 1 行是各 x 值，第 2 行是各 y 值，第 3 行是次数 d。在一行内输出 np.polyfit(x, y, d) 的系数（从最高次项开始！），保留 4 位小数，用空格分隔。" data-stdin="0 1 2 3 4\n1 2 5 10 17\n2">
   <script type="text/plain" class="kod">
 import numpy as np
 x = list(map(float, input().split()))
@@ -1045,7 +1045,7 @@ c = np.polyfit(x, y, d)
 print(" ".join(f"{v + 0.0:.4f}" for v in np.round(c, 4)))
   </script></div>
 
-  <div class="w-py" id="py-10" data-title="5. 级别和R2" data-desc="燃料数据是代码中的.输入：d级 （Pipeline（StandardScaler，PolynomialFeatures （（d），LinearRegression） 在 train_test_split （（test_size=0.25，random_state=1） 的学习部分中阅读.输出：train R2：...和test R2： ... （3间）." data-stdin="2">
+  <div class="w-py" id="py-10" data-title="5. 次数与 R²" data-desc="油耗数据已在代码中给出。输入：次数 d。按 train_test_split(test_size=0.25, random_state=1) 划分，在训练部分上拟合 Pipeline(StandardScaler, PolynomialFeatures(d), LinearRegression)。输出：“train R2: …”和“test R2: …”（保留 3 位小数）。" data-stdin="2">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1079,7 +1079,7 @@ print(f"train R2: {m.score(X_tr, y_tr):.3f}")
 print(f"test R2: {m.score(X_te, y_te):.3f}")
   </script></div>
 
-  <div class="w-py" id="py-11" data-title="6. 预测燃油消耗" data-desc="在所有燃料数据中，读取d = 2模型 （多项式Features（2， include_bias=False） + LinearRegression）.输入：速度. Sarf： ...以l/100km的形式在2位数精度下输出" data-stdin="75">
+  <div class="w-py" id="py-11" data-title="6. 预测油耗" data-desc="在全部油耗数据上训练 d = 2 模型（PolynomialFeatures(2, include_bias=False) + LinearRegression）。输入：车速。以“Sarf: … l/100km”的形式输出，保留 2 位小数。" data-stdin="75">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1108,7 +1108,7 @@ m = make_pipeline(PolynomialFeatures(2, include_bias=False), LinearRegression())
 print(f"Sarf: {m.predict(pd.DataFrame({'tezlik': [v]}))[0]:.2f} l/100km")
   </script></div>
 
-  <div class="w-py" id="py-12" data-title="7. 抛物线的尖端" data-desc="输入：x和y （两行）. 比如，多元体{x， y，2} 求 a， b， c. &gt; 0是最小值：x* = ...，a &lt; 最大值为0：x* = ...， x* = −b/（2a），精确度是2." data-stdin="20 25 30 40 45 50 60 70 80 85 90 100 110 115 120 130\n8.3 7.8 7.2 6.6 6.2 6.0 5.9 5.8 6.1 6.3 6.5 7.4 8.1 8.7 9.5 10.9">
+  <div class="w-py" id="py-12" data-title="7. 抛物线顶点" data-desc="输入：各 x 值和 y 值（两行）。用 np.polyfit(x, y, 2) 求出 a、b、c。若 a &gt; 0 输出“Minimum: x* = …”，若 a &lt; 0 输出“Maksimum: x* = …”，其中 x* = −b/(2a)，保留 2 位小数。" data-stdin="20 25 30 40 45 50 60 70 80 85 90 100 110 115 120 130\n8.3 7.8 7.2 6.6 6.2 6.0 5.9 5.8 6.1 6.3 6.5 7.4 8.1 8.7 9.5 10.9">
   <script type="text/plain" class="kod">
 import numpy as np
 x = list(map(float, input().split()))
@@ -1124,7 +1124,7 @@ xs = -b / (2 * a) + 0.0
 print(f"{'Minimum' if a > 0 else 'Maksimum'}: x* = {xs:.2f}")
   </script></div>
 
-  <div class="w-py" id="py-13" data-title="8 ， 过装检测器" data-desc="输入：同时学习 MSE 和测试 MSE.规则： test &gt; 2·如果是学习，则Overfitting;否则是学习MSE &gt; 1.0是&quot;不合适&quot;，其他情况则为&quot;平衡&quot;." data-stdin="0.01 0.9">
+  <div class="w-py" id="py-13" data-title="8. 过拟合检测器" data-desc="输入：一行内给出训练 MSE 和测试 MSE。规则：若测试 &gt; 2·训练，输出“Overfitting”；否则若训练 MSE &gt; 1.0，输出“Underfitting”；其余情况输出“Muvozanat”。" data-stdin="0.01 0.9">
   <script type="text/plain" class="kod">
 tr, te = map(float, input().split())
   </script>
@@ -1143,14 +1143,14 @@ else:
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td><code>X = df["tezlik"]</code> （一个括号）</td><td>值错误：预期的二维数组</td><td><code>df[["tezlik"]]</code> 或根据 <code>x.reshape(-1, 1)</code></td></tr>
-    <tr><td>在测试中 <code>pf.fit_transform(X_te)</code></td><td>没有明显的数据泄露，但不恰当 （scaler与数据泄漏）</td><td>仅用于测试 <code>transform</code>; 最好是  Pipeline</td></tr>
-    <tr><td>根据学习R2选择水平</td><td>总是最大级别的超标</td><td>测试或交叉验证</td></tr>
-    <tr><td>没有大规模扩展</td><td>x8 是一个非常大的数，不稳定的系数.</td><td><code>StandardScaler</code> → <code>PolynomialFeatures</code></td></tr>
-    <tr><td><code>np.polyfit</code> 误导了系数的顺序</td><td>交换 w0 和 w_d</td><td>聚合物 <b>在高层</b> 从[a，b，c]开始</td></tr>
-    <tr><td>在学习区间之外预测</td><td>多项式消失了</td><td>将预测限制为数据范围</td></tr>
+    <tr><td><code>X = df["tezlik"]</code>（单层方括号）</td><td>ValueError: Expected 2D array</td><td><code>df[["tezlik"]]</code> 或 <code>x.reshape(-1, 1)</code></td></tr>
+    <tr><td>对测试集使用 <code>pf.fit_transform(X_te)</code></td><td>单特征时看不出影响，但这是坏习惯（换成缩放器就是数据泄漏）</td><td>测试集只做 <code>transform</code>；最好使用 Pipeline</td></tr>
+    <tr><td>按训练集 R² 选择次数</td><td>总是最高次数“胜出”——过拟合</td><td>用测试集或交叉验证</td></tr>
+    <tr><td>高次时不做缩放</td><td>x⁸ 产生巨大数值，系数不稳定</td><td><code>StandardScaler</code> → <code>PolynomialFeatures</code></td></tr>
+    <tr><td>弄错 <code>np.polyfit</code> 系数的顺序</td><td>w₀ 和 w_d 的位置颠倒</td><td>polyfit <b>从最高次项开始</b>：[a, b, c]</td></tr>
+    <tr><td>在训练数据范围之外做预测</td><td>多项式“飞出去”</td><td>把预测限制在数据范围内</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-14" data-bug data-title="追踪错误： 有损的管道" data-desc="程序有三个错误：X的形状，等级位置和估计.没有输入.正确的程序将整个二次模型数据中的R2输出到3位精度：R2：....">
+  <div class="w-py" id="py-14" data-bug data-title="找 Bug：损坏的 pipeline" data-desc="程序中有 3 处错误：X 的形状、次数的位置和评估方式。没有输入。正确的程序应输出二次模型在全部数据上的 R²，保留 3 位小数：“R2: …”。">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1185,10 +1185,10 @@ print(f"R2: {m.score(X, y):.3f}")
 <section class="sec" data-toc="Boss level" data-sub="项目">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>总裁级别： 安地日的气温</h3>
-    <p>在7月的一天，每小时测量24度的气温 （代码为24个值;教程数据）. 输入：最大可测试温度 <code>D</code>. 对于每一个d=1...D <code>make_pipeline(StandardScaler(), PolynomialFeatures(d), LinearRegression())</code> 标题： <b>5 倍交叉验证</b> (<code>KFold(n_splits=5, shuffle=True, random_state=0)</code>选择最小的CV MSE值，然后在所有数据中训练该模型并预测下午3点30分的温度. <span class="xp">+ 50 XP 的时间</span></p>
-    <p>输出 （三行）： <code>最好的级别：N</code>, <code>CV MSE: …</code> （房间3个） <code>15:30 harorat: …</code> （1个房间）.</p>
-    <div class="w-py" id="py-15" data-tez data-title="每日温度模型" data-stdin="6" data-rows="16">
+    <h3>Boss 关：安集延一天的气温</h3>
+    <p>7 月某一昼夜内每小时测量一次气温（24 个值，已在代码中给出；教学数据）。输入：要尝试的最高次数 <code>D</code>。对每个 d = 1…D，用 <b>5 折交叉验证</b>（<code>KFold(n_splits=5, shuffle=True, random_state=0)</code>）评估模型 <code>make_pipeline(StandardScaler(), PolynomialFeatures(d), LinearRegression())</code>，选出 CV MSE 最小的次数。然后用全部数据训练该次数的模型，预测 15:30 的气温。<span class="xp">+50 XP</span></p>
+    <p>输出（三行）：<code>Eng yaxshi daraja: N</code>、<code>CV MSE: …</code>（保留 3 位小数）、<code>15:30 harorat: …</code>（保留 1 位小数）。</p>
+    <div class="w-py" id="py-15" data-tez data-title="日气温模型" data-stdin="6" data-rows="16">
     <script type="text/plain" class="kod">
 import numpy as np
 import pandas as pd
@@ -1234,7 +1234,7 @@ print(f"15:30 harorat: {m.predict(pd.DataFrame({'soat': [15.5]}))[0]:.1f}")
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"为什么多项式回归可以用线性回归来读？","o":["模型对参数 w 是线性的","与 x 相对线性","没有其他模板","多边数实际上是直线"],"a":0,"e":"当我们输入新的符号x2，x3......时，ŷ 就是它们的线性组合."},
    {"q":"PolynomialFeatures(degree=2) bir belgili [x] ga qo‘llansa (include_bias=True)?","o":["[1, x, x²]","[x, x²]","[x²]","[1, x]"],"a":0,"e":"我们也添加了静度的单位列."},
    {"q":"测试的MCE很大，学习的MCE太小.","o":["Overfitting","Underfitting","Ideal model","Ma’lumot yetarli"],"a":0,"e":"模特已经记住了学习的声音."},
@@ -1246,20 +1246,20 @@ print(f"15:30 harorat: {m.predict(pd.DataFrame({'soat': [15.5]}))[0]:.1f}")
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>多项式回归与线性回归有什么不同？</summary><p>加入x2，x3，...和乘法;模型与参数保持线性，但对x产生曲率.</p></details>
-    <details class="qa"><summary>多项式Features 是如何工作的？ include_bias 控制的是什么？</summary><p>计算每个对象的符号乘数，每一个为 d. include_bias=True 添加单位列; LinearRegression 经常被 False 因为它本身增加了截止值</p></details>
-    <details class="qa"><summary>为什么我们推使用Pipeline？</summary><p>变换 （scaler， poly） 在相同的顺序中适用于训练和测试;测试数据不会干扰fit （没有泄漏）;易于交叉验证.</p></details>
-    <details class="qa"><summary>如何通过学习/测试错误来判断不合适和过度？</summary><p>不合适：这两个错误都很大，而且相邻. 过度匹配：读取错误小，测试错误更大.</p></details>
-    <details class="qa"><summary>什么是MAE，MSE，RMSE和R2的区别？</summary><p>MAE 错误模块的平均值 （耐异常）; MSE 平方平均值 （强烈处罚重大错误）; RMSE  MSE 的根 （单位 y）; R2 解释分散率 （无单位）.</p></details>
-    <details class="qa"><summary>如果R2是负的，这意味着什么？</summary><p>模型比预测平均值还要糟糕;通常是测试中强烈的过量匹配或错误模型标志.</p></details>
-    <details class="qa"><summary>在高阶多项式上，有哪些计算问题，它们是如何解决的？</summary><p>xd是非常大的，矩阵的条件很差，系数不稳定. 解决方案： StandardScaler，低级Ridge/Lasso调整.</p></details>
-    <details class="qa"><summary>为什么用多项式模型进行推理是危险的？</summary><p>在训练范围之外，预测会大幅上升或下降，因为最高限度占优势;模型没有看到这种联系.</p></details>
+    <details class="qa"><summary>多项式回归与线性回归有什么不同？</summary><p>在特征列表中加入 x²、x³……以及乘积项；模型对参数仍是线性的，但对 x 呈现为曲线。</p></details>
+    <details class="qa"><summary>PolynomialFeatures 如何工作？include_bias 控制什么？</summary><p>它为每个样本计算特征的所有次数不超过 d 的乘积项。include_bias=True 会添加全 1 列；由于 LinearRegression 自己会添加截距，通常设为 False。</p></details>
+    <details class="qa"><summary>为什么推荐使用 Pipeline？</summary><p>各种变换（scaler、poly）按正确顺序同样地应用于训练和测试数据；测试数据不会混入 fit（无泄漏）；便于配合交叉验证。</p></details>
+    <details class="qa"><summary>如何通过训练误差和测试误差判断欠拟合与过拟合？</summary><p>欠拟合：两种误差都大且彼此接近。过拟合：训练误差小，测试误差大得多。</p></details>
+    <details class="qa"><summary>MAE、MSE、RMSE 和 R² 有什么区别？</summary><p>MAE 是误差绝对值的平均（对离群值稳健）；MSE 是平方的平均（对大误差惩罚重）；RMSE 是 MSE 的平方根（单位与 y 相同）；R² 是被解释方差的比例（无量纲）。</p></details>
+    <details class="qa"><summary>R² 为负说明什么？</summary><p>模型甚至不如直接用均值预测；通常是测试集上严重过拟合或模型选错的信号。</p></details>
+    <details class="qa"><summary>高次多项式存在哪些计算问题？如何解决？</summary><p>xᵈ 会产生很大的数值，矩阵病态，系数不稳定。解决办法：StandardScaler、较低的次数、Ridge/Lasso 正则化。</p></details>
+    <details class="qa"><summary>为什么用多项式模型做外推很危险？</summary><p>在训练范围之外，最高次项占主导，预测值会急剧上升或下降；模型从未“见过”那里的关系。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>回归模型评估指标</b> （4小时）. 根据您的选择，创建 （或找到） 1530 的数据点，构建一个多项式回归模型并使用 MAE， MSE， RMSE，R2 来评估它. 为 d = 1...6 绘制学习/测试指标表，然后通过交叉验证来选择等级.</p>
+  <p>课程大纲中的自主学习课题：<b>“回归模型的评估指标”</b>（4 学时）。按照你的题目变体构造（或查找）含 15–30 个点的数据，建立多项式回归模型，并用 MAE、MSE、RMSE、R² 评估。列出 d = 1…6 的训练/测试指标表，并用交叉验证选择次数。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["冰淋的销售和气温 （-5...40°C）：无论是冷还是热，都会导致销售下降.",
    "手机电池：屏幕亮度 （%） 和单次充电时间.",
@@ -1275,24 +1275,24 @@ print(f"15:30 harorat: {m.predict(pd.DataFrame({'soat': [15.5]}))[0]:.1f}")
    "Quyosh panelining quvvati va kun soati (6:00–20:00)."]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>数据是正确的，d=1和所选的 d 模型可以工作</td><td>2</td></tr>
-    <tr><td>手动计算MAE，MSE，RMSE，R2 （至少为一个模型） 和sclearn</td><td>1</td></tr>
-    <tr><td>基于学习/测试时间表和交叉验证的水平选择</td><td>1</td></tr>
-    <tr><td>结果解释 （underfitting/overfitting，预测），代码解释</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>数据准备正确，d = 1 模型和选定次数的模型都能运行</td><td>2</td></tr>
+    <tr><td>MAE、MSE、RMSE、R² 已手算（至少一个模型）并用 sklearn 计算</td><td>1</td></tr>
+    <tr><td>训练/测试对照表，以及用交叉验证有依据地选择次数</td><td>1</td></tr>
+    <tr><td>结果解读（欠拟合/过拟合、预测），代码带注释</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>一个想法</b>多项式回归 = PolynomialFeatures + LinearRegression;与参数相比是线性的.</div>
-    <div><b>管道</b>标量 → 多项值特征 → 直线回归在一个对象中;没有泄漏.</div>
-    <div><b>级别：</b>主要的超值参数：小d不合适，大d过量.</div>
-    <div><b>选择一个</b>这不是一个学习错误，而是测试或交叉验证的错误.</div>
-    <div><b>测量方法</b>MAE，MSE，RMSE （y单位），R2 （解释分散的比例）.</div>
-    <div><b>级别：</b>需要标准Scaler和调整.</div>
-    <div><b>提取结果</b>在学习区间之外，不要信任多项式.</div>
+    <div><b>思想</b>多项式回归 = PolynomialFeatures + LinearRegression；对参数是线性的。</div>
+    <div><b>Pipeline</b>Scaler → PolynomialFeatures → LinearRegression 集于一个对象；无泄漏。</div>
+    <div><b>次数</b>主要超参数：d 小则欠拟合，d 大则过拟合。</div>
+    <div><b>选择</b>决定因素不是训练误差，而是测试误差或交叉验证误差。</div>
+    <div><b>指标</b>MAE、MSE、RMSE（单位与 y 相同）、R²（被解释方差的比例）。</div>
+    <div><b>尺度</b>高次时必须使用 StandardScaler 和正则化。</div>
+    <div><b>外推</b>在训练范围之外不要相信多项式。</div>
   </div>
 </section>
 <section class="final" id="natija">

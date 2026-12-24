@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>实验课 5. 特征缩放（Feature scaling）：StandardScaler 与 MinMaxScaler — 机器学习入门</title>
+<title>实验课 5：特征缩放——StandardScaler 与 MinMaxScaler — 机器学习导论</title>
 <meta name="description" content="年龄在 20 到 60 之间，月薪在 4 000 000 到 23 000 000 苏姆之间。对计算距离的模型来说，年龄差 1 岁和工资差 1 苏姆是“一样的”——结果工资压倒了一切。">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/05_Feature_scaling_StandardScaler_va_MinMaxScaler.html">
@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/05_Feature_scaling_StandardScaler_va_MinMaxScaler.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/2_Laboratoriya_ishlari/05_Feature_scaling_StandardScaler_va_MinMaxScaler.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/2_Laboratoriya_ishlari/05_Feature_scaling_StandardScaler_va_MinMaxScaler.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/05_Feature_scaling_StandardScaler_va_MinMaxScaler.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/05_Feature_scaling_StandardScaler_va_MinMaxScaler.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "A05", "kind": "laboratoriya", "num": 5, "prog": "ml", "title": "特征缩放（Feature scaling）：StandardScaler 与 MinMaxScaler", "lead": "年龄在 20 到 60 之间，月薪在 4 000 000 到 23 000 000 苏姆之间。对计算距离的模型来说，年龄差 1 岁和工资差 1 苏姆是“一样的”——结果工资压倒了一切。今天你将学习把特征统一到同一尺度——<b>feature scaling</b>：手算 <b>MinMaxScaler</b> 和 <b>StandardScaler</b> 的公式，在 sklearn 中应用，并亲眼看到 k-NN 的准确率如何从 72% 提升到 96%。", "duration": "2 个学时（80 分钟）", "goals": ["你能解释哪些算法需要扩展，哪些算法不需要？", "您可以手动使用最小-最大规范和z分数标准化公式", "使用 MinMaxScaler 和 StandardScaler，您可以执行fit，transform，fit_transform 和 inverse_transform", "只有在训练和测试中使用scaler，您才能防止数据泄露", "在有异常值的数据库中 ，您可以选择RobustScaler", "实验证明了对k-NN和逻辑回归结果的影响"], "plan": ["特征缩放（Feature scaling）：StandardScaler 与 MinMaxScaler"], "file": "05_Feature_scaling_StandardScaler_va_MinMaxScaler.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A05", "kind": "laboratoriya", "num": 5, "prog": "ml", "title": "特征缩放（Feature scaling）：StandardScaler 与 MinMaxScaler", "lead": "年龄在 20 到 60 之间，月薪在 4 000 000 到 23 000 000 苏姆之间。对计算距离的模型来说，年龄差 1 岁和工资差 1 苏姆是“一样的”——结果工资压倒了一切。今天你将学习把特征统一到同一尺度——<b>feature scaling</b>：手算 <b>MinMaxScaler</b> 和 <b>StandardScaler</b> 的公式，在 sklearn 中应用，并亲眼看到 k-NN 的准确率如何从 72% 提升到 96%。", "duration": "2 个学时（80 分钟）", "goals": ["解释哪些算法必须进行特征缩放，哪些不需要", "手工运用 Min-Max 归一化和 z-score 标准化公式", "用 MinMaxScaler 和 StandardScaler 执行 fit、transform、fit_transform 和 inverse_transform 操作", "仅在训练集上拟合 scaler 再应用于测试集，从而防止数据泄漏", "在含有离群值的数据上选用 RobustScaler", "通过实验证明特征缩放对 k-NN 和逻辑回归结果的影响"], "plan": ["特征缩放（Feature scaling）：StandardScaler 与 MinMaxScaler"], "file": "05_Feature_scaling_StandardScaler_va_MinMaxScaler.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>机器学习入门</span></a>
@@ -662,12 +662,12 @@ code{color:var(--accent)}
   </div>
   <div class="num">05</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>你能解释哪些算法需要扩展，哪些算法不需要？</li><li>您可以手动使用最小-最大规范和z分数标准化公式</li><li>使用 MinMaxScaler 和 StandardScaler，您可以执行fit，transform，fit_transform 和 inverse_transform</li><li>只有在训练和测试中使用scaler，您才能防止数据泄露</li><li>在有异常值的数据库中 ，您可以选择RobustScaler</li><li>实验证明了对k-NN和逻辑回归结果的影响</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>特征缩放（Feature scaling）：StandardScaler 与 MinMaxScaler</li></ol></div></div><div class="pyto"><p>记住，扩展器也是一个模型. <b>分/最大</b> 或根据 <b>平均/std</b> 所以我们可以说： <code>fit</code> 只有在火车上， <code>transform</code> 无处不在.</p></div></section>
-<div class="hook"><b class="q">为什么26岁的大学生最像55岁的退休老人？</b><p>银行搜索了三个最像26岁的k-NN申请人的客户.结果发现55岁，58岁和24岁的客户，因为他们的薪水几乎相同.虽然年龄差距是30年，但对于模型来说，这是30元，而收入差异为500，000苏姆500，000元！距离公式对大数字符号耳朵. 解决方案很简单：把所有的字符都删除 <b>在同一个规模</b> keltirish.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>解释哪些算法必须进行特征缩放，哪些不需要</li><li>手工运用 Min-Max 归一化和 z-score 标准化公式</li><li>用 MinMaxScaler 和 StandardScaler 执行 fit、transform、fit_transform 和 inverse_transform 操作</li><li>仅在训练集上拟合 scaler 再应用于测试集，从而防止数据泄漏</li><li>在含有离群值的数据上选用 RobustScaler</li><li>通过实验证明特征缩放对 k-NN 和逻辑回归结果的影响</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>特征缩放（Feature scaling）：StandardScaler 与 MinMaxScaler</li></ol></div></div><div class="pyto"><p>记住：缩放器也是一个“模型”。它从训练集中学习 <b>min/max</b> 或<b>均值/标准差</b>。因此：<code>fit</code> 只在训练集上做，<code>transform</code> 则用于所有数据。</p></div></section>
+<div class="hook"><b class="q">为什么与一名 26 岁学生最“相似”的客户，竟是一位 55 岁的退休人员？</b><p>一家银行用 k-NN 模型为一位申请贷款的 26 岁小伙寻找最相似的 3 位客户。结果找到的是 55 岁、58 岁和 24 岁的客户，因为他们的工资几乎相同。尽管年龄相差 30 岁，对模型来说这只是“30 个单位”，而 50 万苏姆的工资差却是“500 000 个单位”！距离公式只“听”数值大的特征。解决办法很简单：把所有特征调整到<b>同一尺度</b>。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"Feature scaling","d":"将符号放在一个相同的尺寸范围内进行比较：让每个符号以大约相等的音进入模型."},
    {"t":"Normalizatsiya (Min-Max)","d":"x′ = (x − min) / (max − min). Natija [0, 1] oralig‘ida (train ma’lumoti uchun)."},
@@ -681,45 +681,45 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="操作步骤" data-sub="实验室">
+<section class="sec" data-toc="操作步骤" data-sub="实验">
   <h2>关于实验课</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p style="margin:0">学习特征缩放方法 （Min-Max，z-score，Robust），使用手动和 scikit-learn 应用它们，并实验测量尺度对基于距离的模型质量的影响.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: 设备与软件</h4><p style="margin:0">计算机或智能手机，本页面的浏览器是Python （numpy，pandas，scikit-learn; <code>load_wine</code> 在图书馆里）. 任选：使用Jupiter Notebook，Matplotlib绘制分布.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p style="margin:0">学习特征缩放方法（Min-Max、z-score、Robust），手动和借助 scikit-learn 应用它们，并通过实验确定缩放对基于距离的模型质量的影响。</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: 设备与软件</h4><p style="margin:0">电脑或智能手机，本页面中的浏览器版 Python（numpy、pandas、scikit-learn；<code>load_wine</code> 数据集随库提供）。可选：Jupyter Notebook，用 matplotlib 绘制分布图。</p></div>
   </div>
   <h3>执行步骤</h3>
   <ol class="num-list">
-    <li>阅读理论说明，并比较模拟器中的三个模式.</li>
-    <li>执行示例任务：公式手动 → sklearn → train/test → k-NN实验</li>
+    <li>阅读理论提要，并在“尺度眼镜”模拟器中比较三种模式。</li>
+    <li>完成示范任务：手算公式 → sklearn → train/test → k-NN 实验。</li>
     <li>测试时请先说出结果，然后再检查。</li>
-    <li>完成 7 个独立的任务 <b>检查时间</b> 通过测试.</li>
-    <li>司级别：一个图表，比较两个模型中的四种分级.</li>
+    <li>完成 7 道自主练习，并用<b>检查</b>进行测试。</li>
+    <li>Boss 关：用两个模型比较四种缩放方式的表格。</li>
     <li>请将报告发送到 Discord 上的课程帖子。</li>
   </ol>
   <h3>报告格式</h3>
   <ul class="checklist">
     <li data-pts="1">标题页：姓名、小组、实验课名称和日期</li>
-    <li data-pts="1">根据Min-Max和z-score公式进行手动计算的小例子 （35个）</li>
-    <li data-pts="2">独立任务：代码和测试结果 （屏幕截图）</li>
-    <li data-pts="2">总结：哪些模型是敏感的，哪些不是</li>
-    <li data-pts="1">用你自己的话来解释数据泄露</li>
+    <li data-pts="1">按 Min-Max 和 z-score 公式手算的小例子（3–5 个数）</li>
+    <li data-pts="2">自主练习：代码和测试结果（截图）</li>
+    <li data-pts="2">Boss 关的表格和结论：哪个模型对尺度敏感，哪个不敏感</li>
+    <li data-pts="1">用自己的话解释什么是数据泄漏（data leakage）</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
   <p>我们在第 3 讲认识了 <b>normalization</b> 的概念，在第 5 讲又通过动画演示看到标准化如何加快梯度下降。今天我们把这些知识系统化。</p>
-  <div class="table-wrap"><div class="cap">表5.1 三种主要的分级方法</div>
-  <table><thead><tr><th>方法</th><th>公式</th><th>结果</th><th>何时</th></tr></thead><tbody>
-    <tr><td><b>最小至最大</b> (<code>MinMaxScaler</code>)</td><td><code>x′ = (x − min)/(max − min)</code></td><td>[0, 1]（针对 train）</td><td>边界是明确的标志 （像素0255，百分比），神经网络，异常较少</td></tr>
-    <tr><td><b>Z-score 的时间</b> (<code>StandardScaler</code>)</td><td><code>z = (x − μ)/σ</code></td><td>μ = 0, σ = 1</td><td>最普遍的选择：线性/逻辑回归，SVM，PCA，k-NN</td></tr>
-    <tr><td><b>这是一个</b> (<code>RobustScaler</code>)</td><td><code>x′ = (x − median)/IQR</code></td><td>中位数 = 0</td><td>当异常值 （收入，价格） 较高时</td></tr>
+  <div class="table-wrap"><div class="cap">表 5.1 三种主要的缩放方法</div>
+  <table><thead><tr><th>方法</th><th>公式</th><th>结果</th><th>适用场合</th></tr></thead><tbody>
+    <tr><td><b>Min-Max</b>（<code>MinMaxScaler</code>）</td><td><code>x′ = (x − min)/(max − min)</code></td><td>[0, 1]（针对 train）</td><td>取值范围明确的特征（像素 0–255、百分比）、神经网络、离群值少</td></tr>
+    <tr><td><b>Z-score 的时间</b> (<code>StandardScaler</code>)</td><td><code>z = (x − μ)/σ</code></td><td>μ = 0, σ = 1</td><td>最通用的选择：线性/逻辑回归、SVM、PCA、k-NN</td></tr>
+    <tr><td><b>这是一个</b> (<code>RobustScaler</code>)</td><td><code>x′ = (x − median)/IQR</code></td><td>median = 0</td><td>离群值较多时（收入、价格）</td></tr>
   </tbody></table></div>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--ok)">:ik-ok: 必须缩放</h4><p style="margin:0">k-NN，K-Means （距离）; SVM; PCA;可以通过梯度下降进行训练的模型 （逻辑回归，SGD，神经网络）;调整 （Ridge，Lasso 为了使罚款对所有w产生同等影响）.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--muted)">:ik-yoq: 无需缩放</h4><p style="margin:0">决策树，随机森林，渐变增强 &lt; 这样一来，分点就会自动移动. <code>LinearRegression</code> 预测也保持不变 （只有系数改变）.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">:ik-ok: 必须缩放</h4><p style="margin:0">k-NN、K-Means（距离）；SVM；PCA；用梯度下降训练的模型（逻辑回归、SGD、神经网络）；正则化（Ridge、Lasso，使惩罚对所有 w 同等作用）。</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--muted)">:ik-yoq: 无需缩放</h4><p style="margin:0">Decision Tree、Random Forest、Gradient Boosting：它们只按“x &lt; c？”划分，划分点会随尺度自行移动。普通 <code>LinearRegression</code> 的预测值也不会改变（只有系数改变）。</p></div>
   </div>
-  <div class="callout warn"><span class="ct">:ik-ogoh: 黄金法则：只在 train 上 fit</span><p>扩展器 <code>min</code>, <code>max</code>, <code>μ</code>, <code>σ</code> 如果我们把它放在整个数据集中， <code>fit</code> 测试数据库的统计将被入列车 （数据泄露），使得测试结果看起来更好. 正确的顺序是： <code>train_test_split</code> → <code>scaler.fit(X_train)</code> → <code>transform(X_train)</code> 和第 <code>transform(X_test)</code>测试值可能会在[0， 1]中偏离，这是正常的.</p></div>
+  <div class="callout warn"><span class="ct">:ik-ogoh: 黄金法则：只在 train 上 fit</span><p>缩放器从数据中学习 <code>min</code>、<code>max</code>、<code>μ</code>、<code>σ</code>。如果在整个数据集上做 <code>fit</code>，测试集的统计量就会“渗入”训练集（数据泄漏），测试结果看起来比实际更好。正确的顺序是：<code>train_test_split</code> → <code>scaler.fit(X_train)</code> → <code>transform(X_train)</code> 和 <code>transform(X_test)</code>。测试集的值可能超出 [0, 1]，这是正常的。</p></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
   [{"s":"每个符号在 StandardScaler 之后的平均值为 0 ，标准偏差为 1 （在列车数据中）.","a":true,"e":"z = (x − μ)/σ ta’rifining o‘zi shu."},
    {"s":"对于Random Forest来说，扩展可以显著提高准确性.","a":false,"e":"树木与分区边界一起工作，单调的更改不会改变结果."},
@@ -728,12 +728,12 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="已启动特征扩展" data-sub="主题5.1">
+<section class="sec" data-toc="特征缩放实践" data-sub="主题5.1">
   <h2>特征缩放（Feature scaling）：StandardScaler 与 MinMaxScaler</h2>
-  <p class="lead-p">六个示例任务：模拟器 → 手工公式 → 滑板车 → 火车/测试和泄漏 → 外向者和RobustScaler → k-NN实验.</p>
+  <p class="lead-p">六个示范任务：模拟器 → 手算公式 → sklearn → train/test 与数据泄漏 → 离群值与 RobustScaler → k-NN 实验。</p>
 
-  <h3>模拟任务 1 . 学校镜中的模拟器</h3>
-  <p>14个银行客户：x 年龄，y 月薪 （千苏姆）.绿色的客户返还了贷款，红色的客户没有.白星是新客户 （26岁，9000苏姆）.模拟器给他一个小号. <b>最接近的3个</b> 客户端 （k-NN， k = 3） 的边界是距离3邻居的范围. 切换模式：在无尺度状态下，周围的形状如何？ 邻里和预测会发生什么变化？</p>
+  <h3>示范任务 1：“尺度眼镜”模拟器</h3>
+  <p>14 位银行客户：x 为年龄，y 为月工资（千苏姆）。绿色表示已还贷，红色表示未还。白色星形是一位新客户（26 岁，9 000 千苏姆）。模拟器用连线标出离他<b>最近的 3 位</b>客户（k-NN，k = 3），虚线边界是“到第 3 个邻居的距离圈”。切换模式看看：不缩放时这个“圈”是什么形状？邻居和预测结果如何变化？</p>
   <div class="card" id="a05-scale">
     <style>
       #a05-scale .a05-bt{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
@@ -749,17 +749,17 @@ code{color:var(--accent)}
     </style>
     <h4 style="margin-top:0">:ik-koz: 缩放透视镜：k-NN 的近邻</h4>
     <div class="a05-bt">
-      <button class="btn sm on" data-m="raw" type="button">没有梯度 （）</button>
-      <button class="btn sm" data-m="mm" type="button">在 MinMaxScaler 中</button>
-      <button class="btn sm" data-m="st" type="button">标准Scaler</button>
+      <button class="btn sm on" data-m="raw" type="button">未缩放（原始）</button>
+      <button class="btn sm" data-m="mm" type="button">MinMaxScaler</button>
+      <button class="btn sm" data-m="st" type="button">StandardScaler</button>
     </div>
     <div class="a05-g">
-      <canvas width="520" height="380" aria-label="客户和邻居"></canvas>
+      <canvas width="520" height="380" aria-label="客户与邻居"></canvas>
       <div>
         <div class="a05-nb"></div>
-        <div style="margin-top:10px;font-size:.88rem">对距离的贡献 （对3个邻居的平均）：</div>
+        <div style="margin-top:10px;font-size:.88rem">对距离的贡献（3 个邻居的平均值）：</div>
         <div class="a05-bar"><i class="a05-by" style="background:var(--accent-2)"></i><i class="a05-bm" style="background:var(--accent)"></i></div>
-        <div style="display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted)"><span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--accent-2)"></i> 年龄 <b class="a05-py"></b></span><span>一个月 <b class="a05-pm"></b> <i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--accent)"></i></span></div>
+        <div style="display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted)"><span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--accent-2)"></i> 年龄 <b class="a05-py"></b></span><span>工资 <b class="a05-pm"></b> <i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--accent)"></i></span></div>
       </div>
     </div>
     <div class="a05-msg"></div>
@@ -813,14 +813,14 @@ code{color:var(--accent)}
   })();
   </script>
 
-  <h3>模拟任务 2. 手动检查公式</h3>
-  <p><b>条件：</b> 五个学生的奖学金 （一千苏姆）：600，750，900，1050，1500.手动计算最小和最大分数.</p>
+  <h3>示范任务 2：手算验证公式</h3>
+  <p><b>条件：</b>5 名学生的助学金（千苏姆）：600、750、900、1050、1500。手算 Min-Max 和 z-score。</p>
   <ol class="steps">
-    <li><div class="st-title">最小至最大</div><p>微小=600，最大=1500，间隔=900. 750 → （750 − 600）/900 = 0.167; 1500 → 1.0; 600 → 0.0. 在这个例子中，我们可以看到</p></li>
-    <li><div class="st-title">平均偏差和标准偏差</div><p>μ = （600 + 750 + 900 + 1050 + 1500） / 5 = 960. σ = √（Σ（x − μ）2/n） = √（95 400） ≈ 308.87. 表格 <b>的人口</b> 得到std （除以n，而不是 n-1）.</p></li>
-    <li><div class="st-title">Z-score 的时间</div><p>600 → （600 − 960） /308.87 =-1.166; 1500 → +1.748.正数高于平均值，负数低;单位多个σ.</p></li>
+    <li><div class="st-title">Min-Max</div><p>min = 600，max = 1500，极差 = 900。750 → (750 − 600)/900 = 0.167；1500 → 1.0；600 → 0.0。</p></li>
+    <li><div class="st-title">均值与标准差</div><p>μ = (600 + 750 + 900 + 1050 + 1500)/5 = 960。σ = √(Σ(x − μ)²/n) = √(95 400) ≈ 308.87。sklearn 采用<b>总体</b>标准差（除以 n，而不是 n − 1）。</p></li>
+    <li><div class="st-title">Z-score</div><p>600 → (600 − 960)/308.87 = −1.166；1500 → +1.748。正值表示高于均值，负值表示低于均值；单位是“几个 σ”。</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-trace data-title="示例 2： 手动使用 Min-Max 和 z-score" data-desc="让我们看一下它是如何一步步计算 mu 和 sigma 的.">
+  <div class="w-py" id="py-1" data-trace data-title="示例 2：手算 Min-Max 与 z-score" data-desc="在单步模式下观察 mu 和 sigma 是如何计算的。">
   <script type="text/plain" class="kod">
 x = [600, 750, 900, 1050, 1500]
 n = len(x)
@@ -834,9 +834,9 @@ print("mu =", mu, " sigma =", round(sigma, 2))
 print("z-score:", z)
   </script></div>
 
-  <h3>样本任务：第3层： MinMaxScaler和StandardScaler</h3>
-  <p>现在，图书馆也会做同样的事情. <b>已学习的参数</b> 它们将被应用到新的数据中.</p>
-  <div class="w-py" id="py-2" data-title="示例3：两个扩展符，三个字母" data-desc="每个列将被单独调整. inverse_transform 返回正确的原始值">
+  <h3>示范任务 3：sklearn——MinMaxScaler 与 StandardScaler</h3>
+  <p>现在让库来做同样的计算。查看两个缩放器<b>学到的参数</b>：以后对新数据应用的正是这些值。</p>
+  <div class="w-py" id="py-2" data-title="示例 3：两种缩放器、三个特征" data-desc="每一列单独缩放。inverse_transform 能准确还原原始值。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.preprocessing import MinMaxScaler, StandardScaler
@@ -857,13 +857,13 @@ print("Ustunlar o'rtachasi:", np.round(Z.mean(axis=0), 6), " std:", np.round(Z.s
 print("\ninverse_transform (1-qator):", st.inverse_transform(Z[:1]))
   </script></div>
 
-  <h3>模型任务 4. 训练/测试和数据泄露</h3>
+  <h3>示范任务 4：train/test 与数据泄漏</h3>
   <ol class="steps">
-    <li><div class="st-title">成为第一</div><p><code>train_test_split</code> 从扩展器 <b>在此之前</b>.</p></li>
-    <li><div class="st-title">只有在火车上合适</div><p><code>sc = MinMaxScaler().fit(X_train)</code>。如果测试值超出 train 的范围，就会得到 [0, 1] 之外的数，这是正确的。</p></li>
-    <li><div class="st-title">管道  安全路径</div><p><code>make_pipeline(StandardScaler(), model)</code>: <code>fit</code> 在调用时，scaler仅在给定的 train 数据中被读取;在交叉验证中，每个文件都会被读取.</p></li>
+    <li><div class="st-title">先划分</div><p><code>train_test_split</code> 要放在缩放器<b>之前</b>。</p></li>
+    <li><div class="st-title">只在训练集上 fit</div><p><code>sc = MinMaxScaler().fit(X_train)</code>。如果测试值超出 train 的范围，就会得到 [0, 1] 之外的数，这是正确的。</p></li>
+    <li><div class="st-title">Pipeline：安全的做法</div><p><code>make_pipeline(StandardScaler(), model)</code>：调用 <code>fit</code> 时，缩放器只在传入的训练数据上拟合；在交叉验证中则对每一折分别进行。</p></li>
   </ol>
-  <div class="w-py" id="py-3" data-title="模式 4： 正确和错误的方式" data-desc="在错误的路线上，测试最大数量 （30，000） 也是已知.">
+  <div class="w-py" id="py-3" data-title="示例 4：正确做法与错误做法" data-desc="在错误做法中，测试集的最大值（30 000）也变成“已知”的了，训练集的值因此被缩放得不一样。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.preprocessing import MinMaxScaler
@@ -880,9 +880,9 @@ yomon = MinMaxScaler().fit(hamma)                    # NOTO'G'RI: test ham fit'g
 print("Noto'g'ri: train ->", np.round(yomon.transform(train).ravel(), 3))
   </script></div>
 
-  <h3>模拟任务 5 ， 外向和强大的Scaler</h3>
-  <p>一个客户的薪水是250万苏姆 （例如，企业家）. 在千-万上，它会变得最大，所有其他客户都将在00.05之间. 它们之间的差异消失了. <code>RobustScaler</code> 它使用了中位数和IQR （75分比率与25分比率的差异），因此外观影响很小.</p>
-  <div class="w-py" id="py-4" data-title="样本 5： 三个扩展器和一个外向器" data-desc="最终值 （250000） 异常. 在哪个扩展器中，普通客户之间的差距被保留了？">
+  <h3>示范任务 5：离群值与 RobustScaler</h3>
+  <p>有一位客户的工资是 2.5 亿苏姆（比如一位企业家）。在 Min-Max 中它成为最大值，其余客户全被“压缩”到 0–0.05 区间，彼此间的差别消失了。<code>RobustScaler</code> 使用中位数和 IQR（第 75 与第 25 百分位数之差），因此离群值影响很小。</p>
+  <div class="w-py" id="py-4" data-title="示例 5：三种缩放器与一个离群值" data-desc="最后一个值（250000）是离群值。哪种缩放器保留住了普通客户之间的差异？">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.preprocessing import MinMaxScaler, StandardScaler, RobustScaler
@@ -892,9 +892,9 @@ for sc in [MinMaxScaler(), StandardScaler(), RobustScaler()]:
     print(f"{type(sc).__name__:15}", np.round(sc.fit_transform(maosh).ravel(), 3))
   </script></div>
 
-  <h3>范例任务 6. 实验：k-NN和决策树</h3>
-  <p><b>load_wine</b> 178种葡萄酒，13种化学品牌，3个品种. 品牌的规模非常不同：例如，proline 278 1680 和 0.481.71 k-NN （10实验室） 和树木 （11实验室） 的模型与无缩放和缩放进行比较.</p>
-  <div class="w-py" id="py-5" data-tez data-title="模型 6： 什么是影响模型的尺度？" data-desc="这可能需要几秒钟. k-NN 的精度会大幅增加，而树的精度则不会改变为什么？">
+  <h3>示范任务 6：核心实验——k-NN 与 Decision Tree</h3>
+  <p><b>load_wine</b>：178 种葡萄酒、13 个化学特征、3 个品种。各特征的尺度差异极大：例如“proline”为 278–1680，而“hue”为 0.48–1.71。我们对比 k-NN（实验课 10）和决策树（实验课 11）两种模型在缩放与不缩放时的表现。</p>
+  <div class="w-py" id="py-5" data-tez data-title="示例 6：尺度影响哪种模型？" data-desc="可能需要几秒钟。k-NN 的准确率大幅提升，而决策树的准确率完全不变——为什么？">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_wine
@@ -916,7 +916,7 @@ for nom, sc in [("masshtabsiz", None), ("MinMax", MinMaxScaler()), ("Standard", 
     print(f"{nom:12} k-NN: {a:.3f}   Decision Tree: {b:.3f}")
   </script></div>
 
-  <div class="w-trials" data-title="测试：请先预测"><script type="application/json">
+  <div class="w-trials" data-title="试练题：先预测"><script type="application/json">
   [{"t":"一样值的列","task":"<pre class=\"code\">X = np.array([[5], [5], [5]])\nprint(MinMaxScaler().fit_transform(X).ravel())</pre>","predict":{"q":"Nima chiqadi? (max − min = 0)","o":["[0. 0. 0.]","ZeroDivisionError","[nan nan nan]","[1. 1. 1.]"],"a":0},"result":"<code>[0. 0. 0.]</code>","why":"它被保证不会分为零：如果空间是0，它将其视为1.","more":"StandardScaler ham σ = 0 bo‘lsa scale_ ni 1 qiladi. Bunday ustunni baribir tashlash kerak (4-ma’ruza: VarianceThreshold)."},
    {"t":"扩展和线性回归","task":"<p><code>LinearRegression</code> 我们先用原始的X，然后再用标准Scaler经过的X.</p>","predict":{"q":"测试R2是如何变化的？","o":["Aynan o‘zgarmaydi","Albatta oshadi","Albatta kamayadi","模型将会失效"],"a":0},"result":"只有R2是相同的. <code>coef_</code> 改变","why":"Chiziqli o‘zgartirish koeffitsientlarga «singib» ketadi: w′ = w·σ. Bashoratlar aynan bir xil.","more":"但是对于Ridge/Lasso （调节） 和梯度下降，这将影响结果的缩放！"},
    {"t":"feature_range","task":"<pre class=\"code\">sc = MinMaxScaler(feature_range=(-1, 1))\nprint(sc.fit_transform([[0], [5], [10]]).ravel())</pre>","predict":{"q":"Natija?","o":["[-1.  0.  1.]","[0.  0.5 1. ]","[-1. -0.5 0. ]","[0. 5. 10.]"],"a":0},"result":"<code>[-1.  0.  1.]</code>","why":"Avval [0, 1] ga, keyin [a, b] ga chiziqli cho‘ziladi: x′ = a + (x − min)(b − a)/(max − min).","more":"[-1, 1] oralig‘i ba’zi neyron tarmoq aktivatsiyalari (tanh) uchun qulay."}]
@@ -925,9 +925,9 @@ for nom, sc in [("masshtabsiz", None), ("MinMax", MinMaxScaler()), ("Standard", 
 
 <section class="sec" data-toc="自主任务" data-sub="实践">
   <h2>自主任务</h2>
-  <p class="lead-p">7 个任务： 14 没有 Python （公式） 的库， 57  scikit-learn. 数字在一行中输入空格， <code>input()</code> 没有邀请文本. 标准偏差 <b>的人口</b> 像是分为n的stdsi.</p>
+  <p class="lead-p">7 道题目：第 1–4 题用不带库的纯 Python（公式），第 5–7 题用 scikit-learn。数字在一行中用空格分隔输入，<code>input()</code> 不带提示文字。标准差取<b>总体</b>标准差（除以 n），与 sklearn 一致。</p>
 
-  <div class="w-py" id="py-6" data-title="1 ， 最低至最高标准化" data-desc="一行数. 将每一个数字移到min-max[0， 1]，然后在一行中取出空白 （round（...， 3））. 如果所有数字都是相同的，那么全部是0.0 （就像sklearn一样）" data-stdin="600 750 900 1050 1500">
+  <div class="w-py" id="py-6" data-title="1. Min-Max 归一化" data-desc="一行数字。用 Min-Max 把每个数映射到 [0, 1]，在一行内用空格分隔输出（round(..., 3)）。若所有数相同，则全部为 0.0（与 sklearn 一致）。" data-stdin="600 750 900 1050 1500">
   <script type="text/plain" class="kod">
 x = list(map(float, input().split()))
   </script>
@@ -939,7 +939,7 @@ oraliq = mx - mn if mx != mn else 1
 print(" ".join(str(round((v - mn) / oraliq, 3)) for v in x))
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="2. Z-score标准化" data-desc="一行数字.第1行是mu = ...， sigma = ...  （第三回合），第二行是z-score值 （第三回合） 的空格." data-stdin="600 750 900 1050 1500">
+  <div class="w-py" id="py-7" data-title="2. Z-score 标准化" data-desc="一行数字。第 1 行输出“mu = …, sigma = …”（round 3），第 2 行输出 z-score 值（round 3），用空格分隔。" data-stdin="600 750 900 1050 1500">
   <script type="text/plain" class="kod">
 x = list(map(float, input().split()))
   </script>
@@ -953,7 +953,7 @@ print(f"mu = {round(mu, 3)}, sigma = {round(sigma, 3)}")
 print(" ".join(str(round((v - mu) / sigma, 3)) for v in x))
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="3. 在列车上是fit，在测试中是transform" data-desc="在第1行列车值，在第2行测试值.从FAQAT train中获取最小-最大参数并对测试值进行缩放 （圆 3，带空格）.在第2行除间隔：k 的结果小于0或大于1的测试值数" data-stdin="4000 7600 9200 14000 21000\n3000 12000 30000">
+  <div class="w-py" id="py-8" data-title="3. 训练集上 fit，测试集上 transform" data-desc="第 1 行是训练集的值，第 2 行是测试集的值。Min-Max 参数只能从训练集中获取，用它缩放测试集的值（round 3，用空格分隔）。第 2 行输出“Oraliqdan tashqari: k”，即缩放结果小于 0 或大于 1 的测试值个数。" data-stdin="4000 7600 9200 14000 21000\n3000 12000 30000">
   <script type="text/plain" class="kod">
 train = list(map(float, input().split()))
 test = list(map(float, input().split()))
@@ -968,7 +968,7 @@ print(" ".join(str(round(v, 3)) for v in z))
 print("Oraliqdan tashqari:", sum(1 for v in z if v < 0 or v > 1))
   </script></div>
 
-  <div class="w-py" id="py-9" data-title="4. 手动使用 inverse_transform" data-desc="在第1行是mu sigma （StandardScaler的参数），在第2行是模型的缩放预测z.将它们返回原来的单位：x = z·sigma + mu.round（...，1），用空格." data-stdin="70.0 21.7\n0 1 -1.5 2.2">
+  <div class="w-py" id="py-9" data-title="4. 手动实现 inverse_transform" data-desc="第 1 行是“mu sigma”（StandardScaler 的参数），第 2 行是模型输出的缩放后预测值（z）。把它们还原为原始单位：x = z·sigma + mu。round(..., 1)，用空格分隔。" data-stdin="70.0 21.7\n0 1 -1.5 2.2">
   <script type="text/plain" class="kod">
 mu, sigma = map(float, input().split())
 z = list(map(float, input().split()))
@@ -980,7 +980,7 @@ z = list(map(float, input().split()))
 print(" ".join(str(round(v * sigma + mu, 1)) for v in z))
   </script></div>
 
-  <div class="w-py" id="py-10" data-tez data-title="5 ， 标准Scaler的设置" data-desc="给出X的StandardScaler. 在三行中，输出：mean： ...和scale： ... （每个为np.round（...， 2之后以列表形式： .tolist()） 以及新客户 [30，10000] 的缩放值 （第3轮，列表）.">
+  <div class="w-py" id="py-10" data-tez data-title="5. StandardScaler 的参数" data-desc="在给定的 X 上拟合 StandardScaler。输出三行：“mean: …”和“scale: …”（各自经 np.round(..., 2) 后以列表形式给出：.tolist()），以及新客户 [30, 10000] 缩放后的值（round 3，列表）。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.preprocessing import StandardScaler
@@ -999,7 +999,7 @@ print("scale:", np.round(sc.scale_, 2).tolist())
 print(np.round(sc.transform([[30, 10000]])[0], 3).tolist())
   </script></div>
 
-  <div class="w-py" id="py-11" data-tez data-title="6. MinMaxScaler： 训练和测试" data-desc="在 X_train 上拟合 MinMaxScaler，对 X_test 做 transform。将每个测试行以列表形式单独输出一行（np.round(..., 3).tolist()）。">
+  <div class="w-py" id="py-11" data-tez data-title="6. MinMaxScaler：训练集与测试集" data-desc="在 X_train 上拟合 MinMaxScaler，对 X_test 做 transform。将每个测试行以列表形式单独输出一行（np.round(..., 3).tolist()）。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.preprocessing import MinMaxScaler
@@ -1019,7 +1019,7 @@ for q in sc.transform(X_test):
     print(np.round(q, 3).tolist())
   </script></div>
 
-  <div class="w-py" id="py-12" data-tez data-title="7. k-NN： 带尺度和没有" data-desc="load_wine 分列为 train_test_split （测试大小=0.3，随机状态=42，分层=y）. 读取KNeighborsClassifier （邻居数=5） 的无标和 make_pipeline （最小Scaler） 的等级. 在两个行中： 无标：... 和 最大Scaler：... （测试精度，第3轮）.">
+  <div class="w-py" id="py-12" data-tez data-title="7. k-NN：缩放与不缩放" data-desc="用 train_test_split(test_size=0.3, random_state=42, stratify=y) 划分 load_wine。分别在不缩放和使用 make_pipeline(MinMaxScaler(), …) 的情况下训练 KNeighborsClassifier(n_neighbors=5)。输出两行：“Masshtabsiz: …”和“MinMax: …”（测试集 accuracy，round 3）。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_wine
@@ -1051,14 +1051,14 @@ print("MinMax:", round(b, 3))
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td><code>fit_transform(X_test)</code></td><td>测试以其 min/max i 的比例进行调整，与 train 不兼容</td><td><code>transform(X_test)</code></td></tr>
-    <tr><td>在分割之前将缩放器整合到数据集中</td><td>数据泄露，人工高分</td><td>首先分开或使用Pipeline</td></tr>
-    <tr><td>也对Target进行扩展，但不会返回结果</td><td>预测是0.37 ，还是美元？</td><td><code>inverse_transform</code> 或不调整y</td></tr>
-    <tr><td>将 1D 面积放入扩展器</td><td>值错误：预期的二维数组</td><td><code>x.reshape(-1, 1)</code></td></tr>
-    <tr><td>将一热列也转换为 StandardScaler</td><td>0/1失去了意义 （通常是无害的，但很难理解）</td><td>ColumnTransformer：仅对数列进行调整</td></tr>
-    <tr><td>在异常数据中 MinMaxScaler</td><td>简单的值被压缩到0左右</td><td>处理RobustScaler或之前的外表 （实验室3）</td></tr>
+    <tr><td><code>fit_transform(X_test)</code></td><td>测试集按自己的 min/max 缩放，与训练集不一致</td><td><code>transform(X_test)</code></td></tr>
+    <tr><td>划分数据之前就在整个数据集上对缩放器做 fit</td><td>数据泄漏，结果虚高</td><td>先划分，或使用 Pipeline</td></tr>
+    <tr><td>对目标变量（y）也做缩放，却没有把结果还原</td><td>预测值“0.37”——是苏姆还是美元？</td><td>用 <code>inverse_transform</code>，或者不缩放 y</td></tr>
+    <tr><td>把一维数组传给缩放器</td><td>ValueError: Expected 2D array</td><td><code>x.reshape(-1, 1)</code></td></tr>
+    <tr><td>把 one-hot 列也送进 StandardScaler</td><td>0/1 的含义丢失（通常无害，但难以理解）</td><td>用 ColumnTransformer 只缩放数值列</td></tr>
+    <tr><td>在离群值很多的数据上使用 MinMaxScaler</td><td>普通值被压缩到 0 附近</td><td>用 RobustScaler，或先处理离群值（实验课 3）</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-13" data-bug data-tez data-title="错误的字符串： 排序" data-desc="应用程序应该在 train 中运行 StandardScaler，然后对 train 和 test 进行调整，并以 Test 中位数： [..] （第 3 轮列表） 的形式计算 test 列的平均值，然后将 train 中位数： [0.0， 0.0]作为 train 中位数. 有 2 次错误.">
+  <div class="w-py" id="py-13" data-bug data-tez data-title="找 Bug：缩放的顺序" data-desc="程序应当在训练集上拟合 StandardScaler，缩放训练集和测试集，并把测试集各列的均值输出为“Test o‘rtachasi: [..]”（round 3，列表），再把训练集各列的均值输出为“Train o‘rtachasi: [0.0, 0.0]”。代码中有 2 处错误。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.preprocessing import StandardScaler
@@ -1089,9 +1089,9 @@ print("Train o'rtachasi:", (np.round(Ztr.mean(axis=0), 3) + 0.0).tolist())
 <section class="sec" data-toc="Boss level" data-sub="项目">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>主人级别： 排名赛程</h3>
+    <h3>Boss 关：缩放方法锦标赛表</h3>
     <p>在 load_wine 数据集上，用两个模型比较四种方案——<b>不缩放</b>、<b>MinMax</b>、<b>Standard</b>、<b>Robust</b>：<code>KNeighborsClassifier(n_neighbors=5)</code> 和 <code>DecisionTreeClassifier(random_state=0)</code>。评估：<code>cross_val_score(model, X, y, cv=5).mean()</code>（缩放器要放在 Pipeline 内！）。每种方案输出一行：<code>nom: knn=… tree=…</code>（round 3），名称为：<code>yoq</code>、<code>minmax</code>、<code>standard</code>、<code>robust</code>。最后一行输出 k-NN 的最佳方案：<code>G‘olib: …</code> <span class="xp">+50 XP</span></p>
-    <div class="w-py" id="py-14" data-tez data-title="排名锦标赛" data-rows="18">
+    <div class="w-py" id="py-14" data-tez data-title="缩放方法锦标赛" data-rows="18">
     <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_wine
@@ -1136,7 +1136,7 @@ print("G‘olib:", eng_nom)
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"值是10，20，30的. 20在最小-最大方面变成了什么？","o":["0.5","0.2","1.0","0.67"],"a":0,"e":"(20 − 10)/(30 − 10) = 0.5."},
    {"q":"μ = 50, σ = 10. x = 70 ning z-score i?","o":["2","0.7","20","−2"],"a":0,"e":"(70 − 50)/10 = 2 — o‘rtachadan 2 σ yuqori."},
    {"q":"哪个模型最容易扩展？","o":["k-NN","Decision Tree","Random Forest","Gradient Boosting"],"a":0,"e":"k-NN 是直接依赖于距离的."},
@@ -1148,21 +1148,21 @@ print("G‘olib:", eng_nom)
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>什么是特征缩放，为什么我们需要它？</summary><p>将符号放在相同的尺寸范围内，以避免在基于距离和梯度的模型中大量的符号覆其他符号.</p></details>
-    <details class="qa"><summary>写下最小-最大的规范化公式.结果在什么范围内？</summary><p><code>x′ = (x − min)/(max − min)</code>; train 的值为 [0， 1]; 测试值可以在这个范围内.</p></details>
-    <details class="qa"><summary>Z-score的标准化公式和结果属性？</summary><p><code>z = (x − μ)/σ</code>;平均值为0，标准偏差为1;单位是 到σ.</p></details>
-    <details class="qa"><summary>什么时候使用规范化和标准化？</summary><p>极小限是特定的特征和神经网络;标准化是一般情况 （回归，SVM，PCA）;如果异常值较大则是RobustScaler.</p></details>
-    <details class="qa"><summary>哪些算法不需要扩展，为什么呢？</summary><p>树模型 （决策树，随机森林，增强） 它们只是在边界上，单调的变化不会改变分类.</p></details>
-    <details class="qa"><summary>什么是fit，transform 和 fit_transform 的区别？</summary><p>学习fit 参数;应用transform ; fit_transform 两者 （仅用于train）.</p></details>
-    <details class="qa"><summary>在扩展过程中，数据泄露是如何发生的？</summary><p>如果我们把Scaler测试数据看成是假的，那么测试统计将会影响训练，从而使得评分被人为提高.</p></details>
-    <details class="qa"><summary>什么时候需要 inverse_transform？</summary><p>给用户以实物单位 （金额，年份，平方米） 的估计值或预测.</p></details>
-    <details class="qa"><summary>为什么异常值会破坏MinMaxScaler？</summary><p>偏差值是最大 （或最小），所有其他值都被压缩在一个非常窄的区间中，它们之间的差异几乎消失了.</p></details>
+    <details class="qa"><summary>什么是特征缩放？为什么需要它？</summary><p>把各特征调整到相同的量纲范围，使基于距离和梯度的模型中数值大的特征不会“压倒”其他特征。</p></details>
+    <details class="qa"><summary>写出 Min-Max 归一化公式。结果在什么范围内？</summary><p><code>x′ = (x − min)/(max − min)</code>；训练集落在 [0, 1]；测试集的值可能超出这个范围。</p></details>
+    <details class="qa"><summary>z-score 标准化公式是什么？结果有哪些性质？</summary><p><code>z = (x − μ)/σ</code>；均值为 0，标准差为 1；单位是“几个 σ”。</p></details>
+    <details class="qa"><summary>归一化和标准化分别在什么时候使用？</summary><p>Min-Max：取值范围明确的特征和神经网络；标准化：一般情况（各类回归、SVM、PCA）；离群值多时用 RobustScaler。</p></details>
+    <details class="qa"><summary>哪些算法不需要缩放？为什么？</summary><p>树模型（Decision Tree、Random Forest、Boosting）：它们只按阈值划分，单调变换不会改变划分结果。</p></details>
+    <details class="qa"><summary>fit、transform 和 fit_transform 有什么区别？</summary><p>fit 是学习参数；transform 是应用参数；fit_transform 两者都做（只用于训练集）。</p></details>
+    <details class="qa"><summary>缩放时数据泄漏是如何发生的？</summary><p>如果缩放器在 fit 时也看到了测试数据，测试集的统计量就会影响训练，评估结果被虚假地抬高。</p></details>
+    <details class="qa"><summary>什么时候需要 inverse_transform？</summary><p>当需要以原始单位（苏姆、岁、m²）向用户展示缩放后的值或预测结果时。</p></details>
+    <details class="qa"><summary>为什么离群值会“毁掉” MinMaxScaler？</summary><p>离群值成为最大值（或最小值），其余所有值被压缩到极窄的区间内，彼此的差别几乎消失。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>比较标准化和规范化的方法</b> （4小时）. 根据您的数据集 （sklearn 内或自创 30+ 行表）： （1） 在表中显示每个符号有 min，max，平均值，std 和异常值; （2） 使用 MinMax，标准和强大的缩放. （3） 通过对至少两个模型进行交叉验证，比较它们的结果 （一个基于距离，另一个基于树）; （4） 解释哪种方法更好.</p>
+  <p>课程大纲中的自主学习课题：<b>“归一化与标准化方法的比较”</b>（4 学时）。针对你题目变体的数据集（sklearn 内置的或自己构造的 30 行以上表格）：(1) 用表格列出每个特征的最小值、最大值、均值、标准差以及是否存在离群值；(2) 应用 MinMax、Standard 和 Robust 缩放；(3) 用至少两个模型（一个基于距离，一个树模型）比较交叉验证结果；(4) 解释哪种方法效果好以及原因。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["sklearn load_breast_cancer: k-NN va logistik regressiya; 30 ta belgi orasidagi masshtab farqini tahlil qiling.",
    "sklearn load_diabetes: Ridge regressiya va Decision Tree regressor; R² bo‘yicha solishtiring.",
@@ -1178,25 +1178,25 @@ print("G‘olib:", eng_nom)
    "下载 load_breast_cancer： SGDClassifier 的接近速度 （n_iter_） 进行了比较，包括尺度和非尺度."]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>标志统计表和外观分析</td><td>1</td></tr>
-    <tr><td>正确支持三种缩放方式 （仅适用于train / Pipeline）</td><td>2</td></tr>
-    <tr><td>与两个模型进行交叉验证</td><td>1</td></tr>
-    <tr><td>有理由的结论</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>特征统计表与离群值分析</td><td>1</td></tr>
+    <tr><td>三种缩放方法应用正确（fit 只用训练集 / 使用 Pipeline）</td><td>2</td></tr>
+    <tr><td>比较了两个模型的交叉验证结果</td><td>1</td></tr>
+    <tr><td>有依据的结论</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>为什么要调整</b>距离和梯度较大的符号需要声，所有符号都需要相同的音量.</div>
-    <div><b>最小至最大</b>（x − min） / （（max − min）） → [0， 1];对外标很敏感.</div>
-    <div><b>Z-score 的时间</b>（x − μ） /σ → μ = 0， σ = 1;这是最普遍的选择.</div>
-    <div><b>这是一个</b>（x − 中位数） / QI  在有很多异常值的情况下.</div>
-    <div><b>需要谁</b>k-NN，K-Means，SVM，PCA，GD模型，调整;树没有.</div>
-    <div><b>只有在火车上合适</b>变量在任何地方;测试结果是正常的[0，1].</div>
-    <div><b>管道</b>make_pipeline （（scaler，model） 无泄漏和安全的交叉验证.</div>
-    <div><b>在数字中</b>wine （测试）： k-NN 0.722 → 0.963;树的结果没有任何变化.</div>
+    <div><b>为什么缩放</b>距离和梯度只“听”数值大的特征，应让每个特征拥有同等的话语权。</div>
+    <div><b>Min-Max</b>(x − min)/(max − min) → [0, 1]；对离群值敏感。</div>
+    <div><b>Z-score</b>(x − μ)/σ → μ = 0, σ = 1；最通用的选择。</div>
+    <div><b>Robust</b>(x − median)/IQR——离群值较多时使用。</div>
+    <div><b>谁需要缩放</b>k-NN、K-Means、SVM、PCA、梯度下降类模型、正则化；树模型不需要。</div>
+    <div><b>fit 只用训练集</b>transform 用于所有数据；测试值超出 [0, 1] 属正常现象。</div>
+    <div><b>Pipeline</b>make_pipeline(scaler, model)：无泄漏，且与交叉验证配合安全。</div>
+    <div><b>用数字说话</b>wine（测试集）：k-NN 0.722 → 0.963；决策树的结果完全不变。</div>
   </div>
 </section>
 <section class="final" id="natija">

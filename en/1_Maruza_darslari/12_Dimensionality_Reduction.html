@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/1_Maruza_darslari/12_Dimensionality_Reduction.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/1_Maruza_darslari/12_Dimensionality_Reduction.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/1_Maruza_darslari/12_Dimensionality_Reduction.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/1_Maruza_darslari/12_Dimensionality_Reduction.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/1_Maruza_darslari/12_Dimensionality_Reduction.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "M12", "kind": "maruza", "num": 12, "prog": "ml", "title": "Dimensionality Reduction", "lead": "A single 12-megapixel photo on your phone is 36 million numbers. A bank customer's profile is hundreds of features. Such data cannot be viewed by eye, and models slow down and become prone to overfitting. <b>Dimensionality reduction</b> means getting rid of unnecessary dimensions while keeping the most important “content” of the data. In this lesson you will study the idea, mathematics and practice of the main method, <b>PCA</b> (principal component analysis), as well as other methods such as LDA, Kernel PCA and t-SNE.", "duration": "2 academic hours (80 minutes)", "goals": ["Explain the curse of dimensionality and the need to reduce size", "You can differentiate between feature selection and feature extraction", "You can explain the idea of PCA geometrically (maximum dispersion direction, orthogonal arrows)", "You can do the PCA steps (center, covariance matrix, specific vectors, projection) manually and in NumPy", "You can choose based on the number of components in the explained variance ratio", "You'll know when to use LDA, Kernel PCA, t-SNE, Truncated SVD"], "plan": ["Methods of reducing PCA and other dimensions"], "file": "12_Dimensionality_Reduction.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M12", "kind": "maruza", "num": 12, "prog": "ml", "title": "Dimensionality Reduction", "lead": "A single 12-megapixel photo on your phone is 36 million numbers. A bank customer's profile is hundreds of features. Such data cannot be viewed by eye, and models slow down and become prone to overfitting. <b>Dimensionality reduction</b> means getting rid of unnecessary dimensions while keeping the most important “content” of the data. In this lesson you will study the idea, mathematics and practice of the main method, <b>PCA</b> (principal component analysis), as well as other methods such as LDA, Kernel PCA and t-SNE.", "duration": "2 academic hours (80 minutes)", "goals": ["explain the curse of dimensionality and why dimensionality reduction is needed", "distinguish the feature selection and feature extraction approaches", "interpret the idea of PCA geometrically (direction of maximum variance, orthogonal axes)", "carry out the PCA steps (centring, covariance matrix, eigenvectors, projection) by hand and in NumPy", "choose the number of components with justification based on the explained variance ratio", "know when to apply methods such as LDA, Kernel PCA, t-SNE and Truncated SVD"], "plan": ["PCA and other dimensionality reduction methods"], "file": "12_Dimensionality_Reduction.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>Introduction to Machine Learning</span></a>
@@ -662,12 +662,12 @@ code{color:var(--accent)}
   </div>
   <div class="num">12</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>Explain the curse of dimensionality and the need to reduce size</li><li>You can differentiate between feature selection and feature extraction</li><li>You can explain the idea of PCA geometrically (maximum dispersion direction, orthogonal arrows)</li><li>You can do the PCA steps (center, covariance matrix, specific vectors, projection) manually and in NumPy</li><li>You can choose based on the number of components in the explained variance ratio</li><li>You'll know when to use LDA, Kernel PCA, t-SNE, Truncated SVD</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Methods of reducing PCA and other dimensions</li></ol></div></div><div class="pyto"><p>Think of PCA as finding the best shot angle: when you're shooting a 3D sculpture in 2D, picking an angle that will show as much of the shape as possible, rotate the arrow on the simulator and find that exact angle yourself.</p></div></section>
-<div class="hook"><b class="q">How can I view 64-dimensional data?</b><p>Each hand-written number picture is 8×8 = 64 pixels, which means that each image is a point in 64-dimensional space. A human can only see 2×3 dimensions. However, by the end of this lesson, you will have placed 1,797 images on a two-dimensional plane so that the same numbers are grouped together. Sir is finding the routes with the most data dispersion.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>explain the curse of dimensionality and why dimensionality reduction is needed</li><li>distinguish the feature selection and feature extraction approaches</li><li>interpret the idea of PCA geometrically (direction of maximum variance, orthogonal axes)</li><li>carry out the PCA steps (centring, covariance matrix, eigenvectors, projection) by hand and in NumPy</li><li>choose the number of components with justification based on the explained variance ratio</li><li>know when to apply methods such as LDA, Kernel PCA, t-SNE and Truncated SVD</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>PCA and other dimensionality reduction methods</li></ol></div></div><div class="pyto"><p>Think of PCA as “finding the best camera angle”: when photographing a 3D statue into a 2D picture, you choose the angle from which as much of the shape as possible is visible. Rotate the axis in the simulator and search for exactly that angle yourself.</p></div></section>
+<div class="hook"><b class="q">How can you see 64-dimensional data?</b><p>Each picture of a handwritten digit consists of 8×8 = 64 pixels — that is, each picture is a point in a 64-dimensional space. A human can see only 2–3 dimensions. Nevertheless, by the end of this lesson you will arrange 1,797 pictures on a two-dimensional plane so that identical digits gather in one place. The secret is finding the directions in which the data’s variance is greatest.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
-  <p class="lead-p">First, try to memorize the meaning of a term and then click on it to check.</p>
+  <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
    {"t":"Dimensionality reduction","d":"Number of characters from d to k &lt; Reduce by d to retain the key information in the data."},
@@ -685,20 +685,20 @@ code{color:var(--accent)}
 </section>
 
 <section class="sec" data-toc="PCA and other methods" data-sub="Topic 12.1">
-  <h2>Methods of reducing PCA and other dimensions</h2>
-  <p class="lead-p">Reducing the size is like "heating" the data, but it's not like archiving: we place it in a smaller space so that important relationships between objects (distance, groups, dispersion) are preserved as much as possible.</p>
+  <h2>PCA and other dimensionality reduction methods</h2>
+  <p class="lead-p">Dimensionality reduction is “compressing” data, but not the way archiving does: we place it in a smaller space so that the important relationships between objects (distance, groups, variance) are preserved as far as possible.</p>
 
-  <h3>Why do you need to downsize?</h3>
+  <h3>Why reduce dimensionality?</h3>
   <div class="grid c3">
-    <div class="feature"><div class="ic">:ik-koz:</div><h4>Visualized</h4><p>Viewing hundreds of labeled data in a 2D/3D graph: groups, outliers, and structure.</p></div>
-    <div class="feature"><div class="ic">:ik-tez:</div><h4>Speed and memory</h4><p>Fewer characters faster learning and prediction, smaller storage capacity.</p></div>
-    <div class="feature"><div class="ic">:ik-qalqon:</div><h4>Anti overfitting</h4><p>As the characters decrease, the model parameters decrease the variance decreases (Lecture 10).</p></div>
-    <div class="feature"><div class="ic">:ik-aralash:</div><h4>Reducing noise</h4><p>Components with low dispersion are often noisy; discarding them cleans the data.</p></div>
-    <div class="feature"><div class="ic">:ik-havola:</div><h4>Multicollinearity</h4><p>Related attributes (height and weight, area and number of rooms) are combined into a single component.</p></div>
-    <div class="feature"><div class="ic">:ik-rasm:</div><h4>Compression</h4><p>The approximation of image, signal, text vectors by a smaller number.</p></div>
+    <div class="feature"><div class="ic">:ik-koz:</div><h4>Visualisation</h4><p>Seeing data with hundreds of features on a 2D/3D plot: groups, outliers, structure.</p></div>
+    <div class="feature"><div class="ic">:ik-tez:</div><h4>Speed and memory</h4><p>Fewer features mean faster training and prediction and less storage.</p></div>
+    <div class="feature"><div class="ic">:ik-qalqon:</div><h4>Against overfitting</h4><p>With fewer features the model has fewer parameters, so variance falls (Lecture 10).</p></div>
+    <div class="feature"><div class="ic">:ik-aralash:</div><h4>Noise reduction</h4><p>Components with small variance are often noise; discarding them “cleans” the data.</p></div>
+    <div class="feature"><div class="ic">:ik-havola:</div><h4>Multicollinearity</h4><p>Interrelated features (height and weight, floor area and number of rooms) merge into one component.</p></div>
+    <div class="feature"><div class="ic">:ik-rasm:</div><h4>Compression</h4><p>Approximate representation of image, signal and text vectors with fewer numbers.</p></div>
   </div>
-  <p><b>The Curse of Size</b>This is a problem for distance-dependent methods such as k-NN and clustering, where the ratio of closest to farthest random points approaches 1 with increasing size.</p>
-  <div class="w-py" id="py-1" data-title="The Curse of Size" data-desc="On each dimension, we take 200 random points and compare the distances from the first point to the remaining ones.">
+  <p>Let us see the <b>curse of dimensionality</b> in an experiment: the ratio of the largest to the smallest distance between random points approaches 1 as the dimension grows. In other words, in high dimensions “everyone is almost equally far from everyone else”, which is a serious problem for distance-based methods such as k-NN and clustering.</p>
+  <div class="w-py" id="py-1" data-title="The curse of dimensionality" data-desc="For each dimension, 200 random points are generated and the distances from the first point to all the others are compared.">
   <script type="text/plain" class="kod">
 import numpy as np
 rng = np.random.RandomState(0)
@@ -710,19 +710,19 @@ for d in [2, 3, 10, 50, 100, 500, 1000]:
     print(f"{d:6}    {nisbat:8.2f}  " + "#" * min(40, int(nisbat)))
   </script></div>
 
-  <h3>Two approaches: select and create</h3>
-  <div class="table-wrap"><div class="cap">Table 12.1 Feature selection and feature extraction</div>
-  <table><thead><tr><th></th><th>Feature selection (lecture 4)</th><th>Feature extraction (this class)</th></tr></thead><tbody>
-    <tr><td>Idea</td><td>the most useful of existing signs <b>Select</b></td><td>combination of signs <b>new one</b> create characters</td></tr>
-    <tr><td>Result</td><td>The original characters remain, such as 日 and 收入.</td><td>Artificial characters such as PC1 = 0.6·age + 0.8·income</td></tr>
+  <h3>Two approaches: selection and extraction</h3>
+  <div class="table-wrap"><div class="cap">Table 12.1. Feature selection and feature extraction</div>
+  <table><thead><tr><th></th><th>Feature selection (Lecture 4)</th><th>Feature extraction (this lesson)</th></tr></thead><tbody>
+    <tr><td>Idea</td><td><b>selecting</b> the most useful of the existing features</td><td>creating <b>new</b> features from combinations of the existing ones</td></tr>
+    <tr><td>Result</td><td>the original features remain, such as “age” and “income”</td><td>artificial features such as “PC1 = 0.6·age + 0.8·income”</td></tr>
     <tr><td>Interpretation</td><td>easy</td><td>harder</td></tr>
-    <tr><td>Methods</td><td>filter (correlation, χ2), wrapper (RFE), embedded (Lasso)</td><td>This is the PCA, LDA, Kernel PCA, t-SNE, autoencoder</td></tr>
+    <tr><td>Methods</td><td>filter (correlation, χ²), wrapper (RFE), embedded (Lasso)</td><td>PCA, LDA, Kernel PCA, t-SNE, autoencoder</td></tr>
   </tbody></table></div>
 
-  <h3>The idea of PCA: the largest direction of dispersion</h3>
-  <div class="callout def"><span class="ct">Definition</span><p><strong>PCA</strong> (Principal Component Analysis; K. Pearson, 1901) A linear method of transferring data to a new orthogonal coordinate system. <b>the largest</b> along the line that is perpendicular to it, the second one (PC2) will be directed in a direction where its dispersion is greatest within the perpendicular directions and so on.</p></div>
-  <p>Why the dispersion? Because it's the direction of most points that best represents the difference between them, and an equally powerful second wave: maximizing dispersion. <b>the projection error</b> (the sum of the squares of the distances from a point to the arrow) is minimization, because in Pythagorean <i>total dispersion = dispersion on the arrow + deviation from the arrow</i>.</p>
-  <p>Rotate the arrow in the simulator. Each point is plotted perpendicular to the arrow; the smaller points on the arrow are projections. Find the angle where the stored dispersion is largest, then check PC1 with the show button.</p>
+  <h3>The idea of PCA: the direction of greatest variance</h3>
+  <div class="callout def"><span class="ct">Definition</span><p><strong>PCA</strong> (Principal Component Analysis; K. Pearson, 1901) is a linear method that transforms data into a new orthogonal coordinate system. The first axis (PC1) points in the direction where the variance of the data is <b>greatest</b>, the second (PC2) in the direction of greatest variance among those perpendicular to it, and so on. Then only the first k axes are kept.</p></div>
+  <p>Why variance in particular? Because the direction along which the points are “spread out” the most shows the differences between them best. There is an equivalent second interpretation: maximizing variance means minimizing the <b>projection error</b> (the sum of squared distances from the points to the axis), because by Pythagoras <i>total variance = variance along the axis + deviation from the axis</i>.</p>
+  <p>Rotate the axis in the simulator. A perpendicular is dropped from every point onto the axis; the small dots on the axis are the projections. Find the angle at which the preserved variance is greatest, then check it with the “Show PC1” button.</p>
   <div class="card" id="m12-pca">
     <style>
       #m12-pca .m12-row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:8px 0}
@@ -737,8 +737,8 @@ for d in [2, 3, 10, 50, 100, 500, 1000]:
     </style>
     <h4 style="margin-top:0">:ik-kompas: PCA projection rotator</h4>
     <div class="m12-row">
-      <label>Angle of the arrow <input type="range" class="m12-a" min="0" max="179" value="20"><b class="v m12-av">20°</b></label>
-      <label>Correlation between <input type="range" class="m12-r" min="0" max="95" value="80"><b class="v m12-rv">0.80</b></label>
+      <label>Axis angle <input type="range" class="m12-a" min="0" max="179" value="20"><b class="v m12-av">20°</b></label>
+      <label>Correlation <input type="range" class="m12-r" min="0" max="95" value="80"><b class="v m12-rv">0.80</b></label>
     </div>
     <div class="m12-row">
       <button class="btn sm primary m12-pc" type="button">:ik-maqsad: Show PC1</button>
@@ -800,14 +800,14 @@ for d in [2, 3, 10, 50, 100, 500, 1000]:
 
   <h3>The PCA algorithm step by step</h3>
   <ol class="steps">
-    <li><div class="st-title">Centering (and standardizing)</div><p>Subtract the mean of each character: <code>X̃ = X − μ</code>When the units of a character are different, we can also use standard deviation (StandardScaler). Otherwise, the PCA unit considers the larger character to be the most important.</p></li>
-    <li><div class="st-title">Kovariatsiya matritsasi</div><p><code>C = X̃ᵀX̃ / (n − 1)</code> is a symmetric matrix of dimension d×d.</p></li>
-    <li><div class="st-title">Property vector and property values</div><p><code>C·vᵢ = λᵢ·vᵢ</code> Let's solve the equation. vi is the direction of the components, λi their dispersion. in practice (scikit-learn) we use a more stable SVD instead.</p></li>
-    <li><div class="st-title">Sort and Select</div><p>Sorting λ in decreasing order, we get the first k: <code>W = [v₁ … vₖ]</code> (days / hours)</p></li>
-    <li><div class="st-title">Projection</div><p><code>Z = X̃·W</code> new data in n×k dimensions. reverse (rough recovery): <code>X̂ = Z·Wᵀ + μ</code>.</p></li>
+    <li><div class="st-title">Centering (and standardization)</div><p>Subtract the mean of each feature from it: <code>X̃ = X − μ</code>. If the features have different units, also divide by the standard deviation (StandardScaler). Otherwise PCA will treat the feature with the largest units as “the most important”.</p></li>
+    <li><div class="st-title">Kovariatsiya matritsasi</div><p><code>C = X̃ᵀX̃ / (n − 1)</code> is a symmetric matrix of size d×d.</p></li>
+    <li><div class="st-title">Eigenvectors and eigenvalues</div><p>We solve the equation <code>C·vᵢ = λᵢ·vᵢ</code>. vᵢ are the directions of the components, λᵢ the variance along them. In practice (scikit-learn) the more stable SVD is used instead.</p></li>
+    <li><div class="st-title">Sorting and selection</div><p>Sort the λ values in descending order and take the first k: <code>W = [v₁ … vₖ]</code> (d×k).</p></li>
+    <li><div class="st-title">Projection</div><p><code>Z = X̃·W</code> is the new data of size n×k. The reverse step (approximate reconstruction): <code>X̂ = Z·Wᵀ + μ</code>.</p></li>
   </ol>
-  <p>Now let's do this with NumPy manually and compare it to the result of scikit-learn. Note that a specific vector sign is arbitrary (<code>v</code> and <code>−v</code> the same arrow), so column notation may be different.</p>
-  <div class="w-py" id="py-2" data-title="PCA manually and with a screw" data-desc="Five students: math, physics and computer science scores.">
+  <p>Now let us do this by hand with NumPy and compare with the scikit-learn result. Note that the sign of an eigenvector is arbitrary (<code>v</code> and <code>−v</code> are the same axis), so the signs of the columns may differ.</p>
+  <div class="w-py" id="py-2" data-title="PCA by hand and with sklearn" data-desc="5 students: scores in mathematics, physics and computer science. The three features are strongly correlated.">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.decomposition import PCA
@@ -829,15 +829,15 @@ pca = PCA(n_components=1).fit(X)
 print("PC1 (sklearn):", np.round(pca.transform(X).ravel(), 2))
 print("sklearn ulushi:", np.round(pca.explained_variance_ratio_, 4))
   </script></div>
-  <div class="callout info"><span class="ct">Read the result</span><p>The three subject scores are almost completely absorbed into one component: the PC1 contribution is about 97 to 98 percent.</p></div>
+  <div class="callout info"><span class="ct">Read the result</span><p>The scores in three subjects “fit” almost completely into one component: the share of PC1 is about 97–98%. PC1 stands for the student’s “overall level in the exact sciences”. This is the most valuable side of PCA: it finds the hidden factor behind correlated features.</p></div>
 
-  <h3>How many components do we need to take?</h3>
+  <h3>How many components should you keep?</h3>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">:ik-grafik: Cumulative share rule</h4><p>We add the explained variance ratios; total <b>90–95%</b> And then we stop at the point where we get to . <code>PCA(n_components=0.95)</code>.</p></div>
-    <div class="card"><h4 style="margin-top:0">:ik-osish: Scree plot (elbow)</h4><p>Let's draw λ in order and discard the components after the sharp junction, similar to the elbow in K-means.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-grafik: Cumulative share rule</h4><p>We add up the explained variance ratios and stop where the total reaches <b>90–95%</b>. In scikit-learn this is done directly: <code>PCA(n_components=0.95)</code>.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-osish: Scree plot (elbow)</h4><p>We plot the λ values in order and drop the components after the sharp “bend”, similar to the elbow in K-Means.</p></div>
   </div>
-  <p>For the visualization , it is always k = 2 or 3 . Choosing k for a model often involves cross-validation and is most reliable (Lecture 14).</p>
-  <div class="w-py" id="py-3" data-tez data-title="load_digits: How many of the 64 sizes do you need?" data-desc="8×8 pixel images. cumulative share and a scree plot (with the # sign).">
+  <p>For visualization it is always k = 2 or 3. For a model it is often most reliable to choose k with cross-validation (Lecture 14).</p>
+  <div class="w-py" id="py-3" data-tez data-title="load_digits: how many of the 64 dimensions are needed?" data-desc="8×8 pixel images. Cumulative ratio and scree plot (drawn with # characters).">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_digits
@@ -853,8 +853,8 @@ for i in range(10):
 for p in [0.80, 0.90, 0.95, 0.99]:
     print(f"{int(p*100)}% uchun komponentalar:", int(np.argmax(kum >= p)) + 1)
   </script></div>
-  <p>Let ' s use the PCA as a model front-runner: <code>Pipeline</code> In StandardScaler → PCA → LogisticRegression. Observe the relationship between number of components and precision.</p>
-  <div class="w-py" id="py-4" data-tez data-title="PCA + Logistic Regression" data-desc="How does the accuracy change as the components decrease?">
+  <p>We use PCA as a “compressor” before the model: StandardScaler → PCA → LogisticRegression inside a <code>Pipeline</code>. Watch how the number of components and the accuracy are related.</p>
+  <div class="w-py" id="py-4" data-tez data-title="PCA + Logistic Regression" data-desc="How does accuracy change when the number of components decreases? Are 20 features out of 64 enough?">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_digits
@@ -872,32 +872,32 @@ for k in [2, 5, 10, 20, 40]:
     m.fit(X_tr, y_tr)
     print(f"k = {k:2}  test aniqlik = {m.score(X_te, y_te):.3f}")
   </script></div>
-  <div class="callout warn"><span class="ct">The data breach</span><p>PCA , like other transformations , can only be <b>the train</b>in the <code>fit</code> The test shall be conducted only <code>transform</code>The pipeline provides this automatically by training the PCA on all of the data, and then dividing artificially improves test scores.</p></div>
+  <div class="callout warn"><span class="ct">Data leakage</span><p>Like other transformations, PCA is <code>fit</code> only on the <b>train</b> set; on the test set you only call <code>transform</code>. A Pipeline ensures this automatically. Fitting PCA on the whole dataset and splitting afterwards artificially improves the test result.</p></div>
 
-  <h3>Restrictions of the PCA</h3>
+  <h3>Limitations of PCA</h3>
   <ul class="checklist">
-    <li><b>Linear</b> can only find straight lines (flatness); it cannot propagate curved manifolds (e.g., data in roll form).</li>
-    <li><b>Scale sensitive</b> The result is unit-dependent without standardization.</li>
-    <li><b>Does not take into account the answer (s)</b> The large line of dispersion is not necessarily the line that separates classes.</li>
-    <li><b>Difficult to interpret</b> a mixture of all the characters in the component (<code>pca.components_</code> (See the box on page 17 .)</li>
-    <li><b>Sensitive to Outliers</b> dispersion is quadratic, one long point moves the arrow upside down.</li>
+    <li><b>Linear</b>: it finds only straight (planar) directions; it cannot unroll curved “manifolds” (for example, data shaped like a roll).</li>
+    <li><b>Sensitive to scale</b>: without standardization the result depends on the units.</li>
+    <li><b>Ignores the target (y)</b>: the direction of largest variance is not always the direction that separates the classes.</li>
+    <li><b>Hard to interpret</b>: a component is a mixture of all the features (it is interpreted through the weights in <code>pca.components_</code>).</li>
+    <li><b>Sensitive to outliers</b>: variance is quadratic, so a single distant point “pulls” the axis toward itself.</li>
   </ul>
 
-  <h3>Alternate ways to reduce size</h3>
-  <div class="table-wrap"><div class="cap">Table 12.2 - The main methods</div>
-  <table><thead><tr><th>Method</th><th>Type</th><th>Idea</th><th>When</th><th>scikit-learn</th></tr></thead><tbody>
-    <tr><td><b>PCA</b></td><td>linear, unsupervised</td><td>directions of maximum dispersion</td><td>common compression, pre-treatment</td><td><code>PCA</code></td></tr>
-    <tr><td><b>LDA</b> (Linear Discriminant Analysis) This is the</td><td>linear, <b>supervised</b></td><td>maximizing the ratio of inter-class distance / intra-class dispersion; with most (classes − 1) components</td><td>before classification</td><td><code>LinearDiscriminantAnalysis</code></td></tr>
-    <tr><td><b>The kernel is PCA</b></td><td>nochiziqli</td><td>high-dimensional PCA via the kernel function (same idea as the kernel trick in SVM)</td><td>curved structures, rings</td><td><code>KernelPCA</code></td></tr>
-    <tr><td><b>Truncated SVD</b></td><td>linear</td><td>decentralized SVD; works with sparse matrices</td><td>the text (TF-IDF), LSA</td><td><code>TruncatedSVD</code></td></tr>
-    <tr><td><b>t-SNE is</b></td><td>nochiziqli</td><td>storing near-neighbor probabilities in 2D</td><td>visualization only</td><td><code>TSNE</code></td></tr>
-    <tr><td><b>UMAP</b></td><td>nochiziqli</td><td>spreading manifold based on graph; faster than t-SNE</td><td>visualization of large data</td><td>separately <code>umap-learn</code> the library</td></tr>
-    <tr><td><b>Isomap, LLE</b></td><td>manifold learning</td><td>geodetic distances / local linearity</td><td>Surfaces such as rulon</td><td><code>Isomap</code>, <code>LocallyLinearEmbedding</code></td></tr>
-    <tr><td><b>NMF</b></td><td>linear, not negative</td><td>X ≈ W·H, all elements ≥ 0; sum of the parts</td><td>themes of text, parts of images</td><td><code>NMF</code></td></tr>
-    <tr><td><b>Autoencoder is</b></td><td>with a neural network</td><td>The network learns to regenerate itself through the tor node</td><td>image, audio and big data</td><td>Keras or PyTorch</td></tr>
+  <h3>Other dimensionality reduction methods</h3>
+  <div class="table-wrap"><div class="cap">Table 12.2. Main methods</div>
+  <table><thead><tr><th>Method</th><th>Type</th><th>Idea</th><th>When to use</th><th>scikit-learn</th></tr></thead><tbody>
+    <tr><td><b>PCA</b></td><td>linear, unsupervised</td><td>directions of maximum variance</td><td>general compression, preprocessing</td><td><code>PCA</code></td></tr>
+    <tr><td><b>LDA</b> (Linear Discriminant Analysis)</td><td>linear, <b>supervised</b></td><td>maximize the ratio of between-class distance to within-class scatter; at most (classes − 1) components</td><td>before classification</td><td><code>LinearDiscriminantAnalysis</code></td></tr>
+    <tr><td><b>Kernel PCA</b></td><td>nochiziqli</td><td>PCA in a higher dimension via a kernel function (the same idea as the kernel trick in SVM)</td><td>curved structures, circles</td><td><code>KernelPCA</code></td></tr>
+    <tr><td><b>Truncated SVD</b></td><td>linear</td><td>SVD without centering; works with sparse matrices</td><td>texts (TF-IDF), LSA</td><td><code>TruncatedSVD</code></td></tr>
+    <tr><td><b>t-SNE</b></td><td>nochiziqli</td><td>preserving nearest-neighbor probabilities in 2D</td><td>visualization only</td><td><code>TSNE</code></td></tr>
+    <tr><td><b>UMAP</b></td><td>nochiziqli</td><td>graph-based manifold unfolding; faster than t-SNE</td><td>visualization of large data</td><td>a separate library, <code>umap-learn</code></td></tr>
+    <tr><td><b>Isomap, LLE</b></td><td>nonlinear (manifold learning)</td><td>preserving geodesic distances / local linearity</td><td>surfaces such as a “roll”</td><td><code>Isomap</code>, <code>LocallyLinearEmbedding</code></td></tr>
+    <tr><td><b>NMF</b></td><td>linear, non-negative</td><td>X ≈ W·H, all elements ≥ 0; a sum of parts</td><td>text topics, parts of images</td><td><code>NMF</code></td></tr>
+    <tr><td><b>Autoencoder</b></td><td>nonlinear (neural network)</td><td>the network learns to reconstruct its input through a “bottleneck”</td><td>images, audio, large data</td><td>Keras / PyTorch</td></tr>
   </tbody></table></div>
-  <p>Two popular comparisons: (1) <b>PCA and LDA</b> We reduce the wine data to 2 dimensions and measure k-NN accuracy; (2) <b>PCA and Kernel</b> inner circles: on which projection can the linear classifier distinguish between them? where PCA merely rotates arrows (≈ 50% random selection rate), while Kernel PCA transfers data to a new space.</p>
-  <div class="w-py" id="py-5" data-tez data-title="PCA, LDA and the Kernel" data-desc="Two experiments in one code. Try changing the gamma to 0.5, 2, 10, and n_components to 1, 2, 3.">
+  <p>Two well-known comparisons: (1) <b>PCA and LDA</b>: we reduce the wine data to 2 dimensions and measure k-NN accuracy; (2) <b>PCA and Kernel PCA</b>: nested circles, in which projection can a linear classifier separate them? Here PCA only rotates the axes (≈ 50%, the level of random guessing), while Kernel PCA “lifts” the data into a new space.</p>
+  <div class="w-py" id="py-5" data-tez data-title="PCA, LDA and Kernel PCA" data-desc="Two experiments in one program. Try changing gamma to 0.5, 2 and 10 and n_components to 1, 2 and 3.">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_wine, make_circles
@@ -925,8 +925,8 @@ z2 = KernelPCA(n_components=3, kernel="rbf", gamma=2).fit_transform(X)
 print("Aylanalar, PCA 2D:       ", round(cross_val_score(lr, z1, y, cv=5).mean(), 3))
 print("Aylanalar, KernelPCA 3D: ", round(cross_val_score(lr, z2, y, cv=5).mean(), 3))
   </script></div>
-  <div class="callout note"><span class="ct">Warning about t-SNE</span><p>t-SNE draws great pictures, but: the size of clusters and distances between them are meaningless; the result <code>perplexity</code> and dependent on randomness; no new point can be placed (<code>transform</code> So the t-SNE is not for , but just <b>see</b> for the</p></div>
-  <div class="w-tf" data-title="Quickly Checking"><script type="application/json">
+  <div class="callout note"><span class="ct">A warning about t-SNE</span><p>t-SNE draws wonderful pictures, but: the sizes of clusters and the distances between them are meaningless; the result depends on <code>perplexity</code> and randomness; a new point cannot be placed (there is no <code>transform</code>). So t-SNE is not for models, only for <b>looking</b> at data.</p></div>
+  <div class="w-tf" data-title="Quick check"><script type="application/json">
   [{"s":"LDA uses class labels to reduce the size.","a":true,"e":"LDA supervised approach: looks for the lines that best distinguish classes."},
    {"s":"In a 3-class problem, the LDA can return 5 components.","a":false,"e":"LDA komponentalari soni ≤ min(belgilar soni, sinflar soni − 1) = 2."},
    {"s":"The kernel PCA can isolate nonlinear structures (such as loops).","a":true,"e":"The kernel function transfers data to a higher-dimensional space, where the linear PCA operates."},
@@ -945,13 +945,13 @@ print("Aylanalar, KernelPCA 3D: ", round(cross_val_score(lr, z2, y, cv=5).mean()
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td>Non-standardized PCA (signs are in different units)</td><td>PC1 is just the largest unit character</td><td>Previously <code>StandardScaler</code></td></tr>
-    <tr><td>Fit the PCA to all data and then train/test</td><td>Extract information from the test</td><td>Pipeline: PCA read only on train</td></tr>
-    <tr><td>Interpret components as original characters</td><td>False conclusion like PC1 is younger than</td><td><code>components_</code> analyze the weights</td></tr>
-    <tr><td>Always take 2 components</td><td>Too much information is lost for the model</td><td>Select k for model with contribution or CV; 2 for picture only</td></tr>
-    <tr><td>No grades were assigned after PCA Concluding that the data is bad</td><td>Does not take into account PCA y</td><td>Test LDA or nonlinear methods</td></tr>
+    <tr><td>PCA without standardization (features in different units)</td><td>PC1 simply becomes the feature with the largest units</td><td>Previously <code>StandardScaler</code></td></tr>
+    <tr><td>Fitting PCA on the whole dataset and then splitting into train/test</td><td>Information leaks from the test set</td><td>Pipeline: PCA is fitted on train only</td></tr>
+    <tr><td>Interpreting components as the original features</td><td>a wrong conclusion such as “PC1 is age”</td><td>Analyze the <code>components_</code> weights</td></tr>
+    <tr><td>Always taking 2 components</td><td>Too much information is lost for the model</td><td>Choose k for a model by the variance ratio or CV; 2 is only for plots</td></tr>
+    <tr><td>Classes did not separate after PCA, so concluding “the data is bad”</td><td>PCA does not take y into account</td><td>Try LDA or nonlinear methods</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-6" data-bug data-title="Bug hunt: the PCA pipeline" data-desc="The software should split the wine data into train/test, standardize it with PCA that maintains 95% dispersion and output both component counts and test accuracy. There are 3 errors: PCA is re-fitted to the test, no standardization, the fraction was given incorrectly.">
+  <div class="w-py" id="py-6" data-bug data-title="Bug hunt: PCA pipeline" data-desc="The program should split the wine data into train/test, standardize it, compress it with a PCA that keeps 95% of the variance, and print the number of components and the test accuracy. There are 3 errors: PCA is refitted on the test set, standardization is missing, and the ratio is specified incorrectly.">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_wine
@@ -995,25 +995,25 @@ print("Test aniqlik:", round(m.score(Z_te, y_te), 3))
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="minut"><h4>// REMEMBER IN 1 MINUTE</h4><ol>
-    <li>Reducing size: visualization, speed, overfitting and anti-noise; the curse of scale.</li>
-    <li>Selection selects characters; extraction (PCA, LDA) creates new characters.</li>
-    <li>PCA: centralization/standardization → covariation → specific vectors → sorting → <code>Z = X̃·W</code>.</li>
-    <li>PC1 maximum dispersion = minimum projection error; the components are perpendicular to each other.</li>
-    <li>Select k: cumulative share is 9095%, scree plot, CV.</li>
-    <li>LDA is supervised; Kernel PCA, t-SNE, UMAP is uncensored; Truncated SVD is rare.</li>
+    <li>Dimensionality reduction: for visualization, speed, and against overfitting and noise; the curse of dimensionality.</li>
+    <li>Selection chooses among features; extraction (PCA, LDA) creates new ones.</li>
+    <li>PCA: centering/standardization → covariance → eigenvectors → sorting → <code>Z = X̃·W</code>.</li>
+    <li>PC1: maximum variance = minimum projection error; the components are mutually perpendicular.</li>
+    <li>Choosing k: cumulative ratio 90–95%, scree plot, CV.</li>
+    <li>LDA is supervised; Kernel PCA, t-SNE and UMAP are nonlinear; Truncated SVD is for sparse text data.</li>
   </ol></div>
   <div class="w-match" data-title="Task and method"><script type="application/json">
   [["Compressing a sparse matrix with 10 000 columns of TF-IDF","Truncated SVD"],["You have class labels, you need 2 arrows separating them best","LDA"],["Separate inner circles on one axis","The kernel is PCA (RBF)"],["Display a beautiful 2D map of 64-dimensional numbers in the report","t-SNE"],["Compress 30 characters in front of the model with 95% dispersion","PCA"]]
   </script></div>
-  <div class="w-order" data-title="Stages of PCA" data-desc="Put them in the right order."><script type="application/json">
+  <div class="w-order" data-title="Stages of PCA" data-desc="Put them in the correct order."><script type="application/json">
   ["Centralization and standardization of signs","Calculating the covariance matrix","Finding eigenvalues and eigenvectors","Select k by sorting the partial values in descending order","Projects data onto selected vectors"]
   </script></div>
 </section>
 
-<section class="sec" data-toc="Code assignments" data-sub="Practice">
-  <h2>Code assignments</h2>
-  <p class="lead-p">You have a library of 13 tasks you do the calculations inside your PCA.</p>
-  <div class="w-py" id="py-7" data-title="1.Explained variance and number of components" data-desc="In the first row, enter specific values (in descending order), in the second row, enter a threshold fraction (e.g., 0.9). In line 1, subtract the fraction of each component (rounded to 3 with space), and in line 2, subtract k = N The smallest N that reaches the cumulative fraction limit." data-stdin="4.2 2.1 1.0 0.5 0.2\n0.9">
+<section class="sec" data-toc="Coding tasks" data-sub="Practice">
+  <h2>Coding tasks</h2>
+  <p class="lead-p">Tasks 1–3 are done without libraries: you perform the calculations inside PCA yourself. Task 4 uses scikit-learn.</p>
+  <div class="w-py" id="py-7" data-title="1. Explained variance and the number of components" data-desc="The first line contains the eigenvalues (in descending order), the second the threshold ratio (for example, 0.9). On line 1 print the share of each component (rounded to 3 decimal places, separated by spaces), on line 2 print “k = N”, where N is the smallest number at which the cumulative ratio reaches the threshold." data-stdin="4.2 2.1 1.0 0.5 0.2\n0.9">
   <script type="text/plain" class="kod">
 lam = list(map(float, input().split()))
 p = float(input())
@@ -1034,7 +1034,7 @@ for i, u in enumerate(ulush):
         break
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="2 . 2D covariation and specific values" data-desc="2D points are entered on one line in the form «x,y». Compute the covariance matrix (dividing by n − 1) and find its eigenvalues using the formula λ = (a + c)/2 ± √(((a − c)/2)² + b²), where a = var(x), c = var(y), b = cov(x, y). Print: «lambda1: …», «lambda2: …», «PC1 ulushi: …» (up to 3 decimal places)." data-stdin="1,2 2,3 3,5 4,4 5,6">
+  <div class="w-py" id="py-8" data-title="2. 2D covariance and eigenvalues" data-desc="2D points are entered on one line in the form «x,y». Compute the covariance matrix (dividing by n − 1) and find its eigenvalues using the formula λ = (a + c)/2 ± √(((a − c)/2)² + b²), where a = var(x), c = var(y), b = cov(x, y). Print: «lambda1: …», «lambda2: …», «PC1 ulushi: …» (up to 3 decimal places)." data-stdin="1,2 2,3 3,5 4,4 5,6">
   <script type="text/plain" class="kod">
 P = [tuple(map(float, s.split(","))) for s in input().split()]
 # davom ettiring
@@ -1055,7 +1055,7 @@ print("lambda2:", round(abs(l2), 3))
 print("PC1 ulushi:", round(l1 / (l1 + l2), 3))
   </script></div>
 
-  <div class="w-py" id="py-9" data-title="3 . Projection to the arrow" data-desc="In line 1, insert the points x,y, and in line 2, the angle of the arrow (in degrees). Center the points and project them onto a unit vector u = cos θ, sin θ. Output: Projections: ... (each up to 2 rooms with space) and Saved fraction: ... The ratio of the sum of the squares of the projections to the sum of the squared lengths of the centers (up to 3 rooms)." data-stdin="0,0 2,2 4,4 1,3\n45">
+  <div class="w-py" id="py-9" data-title="3. Projection onto an axis" data-desc="Line 1 contains the points “x,y”, line 2 the axis angle (in degrees). Center the points and project them onto the unit vector u = (cos θ, sin θ). Print: «Proyeksiyalar: …» (each to at most 2 decimal places, separated by spaces) and «Saqlangan ulush: …», the ratio of the sum of squared projections to the sum of squared lengths of the centered points (to at most 3 decimal places)." data-stdin="0,0 2,2 4,4 1,3\n45">
   <script type="text/plain" class="kod">
 import math
 P = [tuple(map(float, s.split(","))) for s in input().split()]
@@ -1077,7 +1077,7 @@ print("Proyeksiyalar:", " ".join(str(round(v, 2) + 0.0) for v in t))
 print("Saqlangan ulush:", round(sum(v * v for v in t) / jami, 3))
   </script></div>
 
-  <div class="w-py" id="py-10" data-title="Fourth, wine: how many ingredients for 90%?" data-desc="Standardize the load_wine data with StandardScaler, using PCA(n_components=0.90). Extract: Components: K and Total share: S (sum of S explained_variance_ratio_ up to 3 cells), then PC1 share: R (up to 3 cells).">
+  <div class="w-py" id="py-10" data-title="4. Wine: how many components for 90%?" data-desc="Standardize the load_wine data with StandardScaler and apply PCA(n_components=0.90). Print: «Komponentalar: K» and «Jami ulush: S» (S is the sum of explained_variance_ratio_, to 3 decimal places), then «PC1 ulushi: R» (to 3 decimal places).">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_wine
@@ -1122,38 +1122,38 @@ print("PC1 ulushi:", round(float(pca.explained_variance_ratio_[0]), 3))
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Why do we need to downsize?</summary><p>It's all about visualization, compute speed and memory, overfitting and noise reduction, loss of multicollinearity, data compression.</p></details>
-    <details class="qa"><summary>What is the curse of dimensionality?</summary><p>As size increases, the volume of space grows exponentially, information becomes more sparse, distances between points become closer together; distance-based methods and generalizations deteriorate.</p></details>
-    <details class="qa"><summary>What's the difference between feature selection and feature extraction?</summary><p>Selection selects a portion of the existing characters (easy to interpret); extraction creates new characters from combinations of characters (PCA, LDA).</p></details>
-    <details class="qa"><summary>Explain the geometric meaning of PCA.</summary><p>Convert the coordinate axes into mutually perpendicular directions with maximum dispersion; this minimizes projection error.</p></details>
-    <details class="qa"><summary>List the stages of PCA.</summary><p>Centering/standardization; covariance matrix; eigenvalues and vectors (or SVD); sorting in decreasing order and selecting k; Z = X̃·W projection.</p></details>
-    <details class="qa"><summary>What is the explained variance ratio, and how do we use it?</summary><p><code>λᵢ / Σλ</code> is the fraction of dispersion explained by a component. The cumulative fraction can be taken to 9095% or searched for an angle in the scree plot.</p></details>
-    <details class="qa"><summary>What is the role of the eigenvector and the eigenvalue in PCA?</summary><p>The eigenvectors of the covariance matrix are the direction of the principal components, and the eigenvalues are the amount of dispersion in that direction.</p></details>
-    <details class="qa"><summary>What are the limitations of PCA?</summary><p>Linear only; sensitive to scale and outliers; does not take y into account; components difficult to interpret.</p></details>
-    <details class="qa"><summary>What's the difference between PCA and LDA?</summary><p>PCA unsupervised, maximizes overall dispersion. LDA supervised, maximizes separation between classes; number of components ≤ class − 1.</p></details>
-    <details class="qa"><summary>When is Kernel PCA, t-SNE and Truncated SVD used?</summary><p>Kernel PCA nonlinear structures; t-SNE 2D/3D visualization only; Truncated SVD sparse matrices, especially TF-IDF texts.</p></details>
+    <details class="qa"><summary>Why is dimensionality reduction needed?</summary><p>Visualization, computation speed and memory, reducing overfitting and noise, removing multicollinearity, data compression.</p></details>
+    <details class="qa"><summary>What is the curse of dimensionality?</summary><p>As the dimension grows, the volume of the space grows exponentially, the data becomes sparse and the distances between points become similar; distance-based methods and generalization get worse.</p></details>
+    <details class="qa"><summary>What is the difference between feature selection and feature extraction?</summary><p>Selection picks a subset of the existing features (easy to interpret); extraction creates new features from combinations of them (PCA, LDA).</p></details>
+    <details class="qa"><summary>Explain the geometric meaning of PCA.</summary><p>Rotating the coordinate axes to mutually perpendicular directions of greatest variance; this simultaneously minimizes the projection error.</p></details>
+    <details class="qa"><summary>List the stages of PCA.</summary><p>Centering/standardization; the covariance matrix; eigenvalues and eigenvectors (or SVD); sorting in descending order and selecting k of them; the projection Z = X̃·W.</p></details>
+    <details class="qa"><summary>What is the explained variance ratio and how is it used?</summary><p><code>λᵢ / Σλ</code> is the share of variance explained by a component. Components are taken until the cumulative ratio reaches 90–95%, or an elbow is sought on the scree plot.</p></details>
+    <details class="qa"><summary>What role do eigenvectors and eigenvalues play in PCA?</summary><p>The eigenvectors of the covariance matrix are the directions of the principal components, and its eigenvalues are the amounts of variance along those directions.</p></details>
+    <details class="qa"><summary>What are the limitations of PCA?</summary><p>Only linear; sensitive to scale and outliers; ignores y; components are hard to interpret.</p></details>
+    <details class="qa"><summary>What is the difference between PCA and LDA?</summary><p>PCA is unsupervised and maximizes the total variance. LDA is supervised and maximizes the separation between classes; the number of components is ≤ classes − 1.</p></details>
+    <details class="qa"><summary>When are Kernel PCA, t-SNE and Truncated SVD used?</summary><p>Kernel PCA for nonlinear structures; t-SNE only for 2D/3D visualization; Truncated SVD for sparse matrices, especially TF-IDF text data.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>PCA and dimensionality reduction</b> (4 hours) Use PCA and at least one other technique to produce a 2-3 page report on your data.</p>
+  <p>Independent work topic from the course syllabus: <b>“PCA and dimensionality reduction”</b> (4 hours). Apply PCA and at least one other method to the data of your variant and prepare a 2–3 page report.</p>
   <ol class="num-list">
-    <li>Standardise the data, perform a full PCA; construct an explained variance and cumulative quotient table.</li>
-    <li>Find the number of components for 90% and 95%, draw a scree plot.</li>
-    <li>Draw a 2D projection (matplot or table), analyze the separation of classes/groups.</li>
-    <li>of PC1 and PC2 <code>components_</code> Weigh them and give them meaningful names.</li>
-    <li>Compare it to the second option and write a conclusion.</li>
+    <li>Standardize the data and perform a full PCA; make a table of explained variance and cumulative ratio.</li>
+    <li>Determine the number of components for 90% and 95%, and draw a scree plot.</li>
+    <li>Draw the 2D projection (with matplotlib or as a table) and analyze how the classes/groups separate.</li>
+    <li>Analyze the <code>components_</code> weights of PC1 and PC2 and give them meaningful names.</li>
+    <li>Compare with the second method in your variant and write a conclusion.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["load_iris: Compare the accuracy of PCA and LDA (2D), kNN.","load_wine: PCA (95%) + LogisticRegression; 13 belgining hammasi bilan solishtiring.","load_digits: Compare the visualization of PCA 2D with that of t-SNE 2D (500 images).","load_breast_cancer: 30 belgi; PCA (90%) dan keyin SVM aniqligi qanday o‘zgaradi?","make_circles: PCA va KernelPCA (rbf, gamma = 1, 5, 15) taqqoslang.","load_diabetes: PCA + LinearRegression, table R2 with the number of components from 1 to 10.","make_swiss_roll (n=1000): PCA va Isomap 2D proyeksiyasini taqqoslang.","load_digits: PCA bilan siqish va inverse_transform orqali tiklash; k = 5, 10, 20, 40 da rekonstruksiya xatosi.","Use your 20 students x 6 subject grades to find the most obvious and human factors with PCA.","load_wine: PCA va NMF (MinMaxScaler bilan) 3 komponenta; komponentalarni talqin qiling.","load_breast_cancer: Compare the class separation of PCA and LDA (1 component) in histogram form.","make_classification(n_samples=500, n_features=50, n_informative=5): PCA (k = 2…50) + LogisticRegression, CV aniqlik grafigi."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>The code works flawlessly, the standardization and fit/transform are correct</td><td>1</td></tr>
-    <tr><td>Explained variance table, 90%/95% number of components, scree plot</td><td>1</td></tr>
+    <tr><td>The code runs without errors; standardization and fit/transform are correct</td><td>1</td></tr>
+    <tr><td>Explained variance table, number of components for 90%/95%, scree plot</td><td>1</td></tr>
     <tr><td>2D visualization and its analysis</td><td>1</td></tr>
-    <tr><td>Explanation of components (components_)</td><td>1</td></tr>
+    <tr><td>Interpretation of the components (components_)</td><td>1</td></tr>
     <tr><td>Comparison with the second method and conclusion</td><td>1</td></tr>
   </tbody></table></div>
 </section>
@@ -1161,13 +1161,13 @@ print("PC1 ulushi:", round(float(pca.explained_variance_ratio_[0]), 3))
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>Why ?</b>Visualization, speed, overfitting and noise; protection from the curse of dimensionality.</div>
-    <div><b>Two paths</b>Feature selection select; feature extraction create new characters.</div>
-    <div><b>The idea of PCA</b>Maximum dispersion, axes perpendicular to each other; minimum projection error.</div>
-    <div><b>The PCA algorithm is</b>Standardization → covariance → specific vectors → sorting → Z = X̃·W.</div>
-    <div><b>Select k</b>The cumulative contribution is 9095%, scree plot or cross-validation.</div>
-    <div><b>Be Careful</b>The PCA is linear, scale-sensitive, doesn't know y; fit only in train.</div>
-    <div><b>Other Methods</b>It is also known as LDA (supervised), Kernel PCA, t-SNE, UMAP, Isomap, Truncated SVD, NMF, autoencoder.</div>
+    <div><b>Why</b>Visualization, speed, against overfitting and noise; protection from the curse of dimensionality.</div>
+    <div><b>Two ways</b>Feature selection means choosing; feature extraction means creating new features.</div>
+    <div><b>The idea of PCA</b>Mutually perpendicular axes with maximum variance; minimum projection error.</div>
+    <div><b>The PCA algorithm</b>Standardization → covariance → eigenvectors → sorting → Z = X̃·W.</div>
+    <div><b>Choosing k</b>Cumulative ratio 90–95%, scree plot or cross-validation.</div>
+    <div><b>Be careful</b>PCA is linear, sensitive to scale and knows nothing about y; fit on train only.</div>
+    <div><b>Other methods</b>LDA (supervised), Kernel PCA, t-SNE, UMAP, Isomap, Truncated SVD, NMF, autoencoder.</div>
   </div>
 </section>
 <section class="final" id="natija">

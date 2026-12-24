@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/12_Random_Forest_ensemble_modelini_yaratish_va_baholash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/2_Laboratoriya_ishlari/12_Random_Forest_ensemble_modelini_yaratish_va_baholash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/2_Laboratoriya_ishlari/12_Random_Forest_ensemble_modelini_yaratish_va_baholash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/12_Random_Forest_ensemble_modelini_yaratish_va_baholash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/12_Random_Forest_ensemble_modelini_yaratish_va_baholash.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "A12", "kind": "laboratoriya", "num": 12, "prog": "ml", "title": "随机森林（Random Forest）：创建并评估集成模型", "lead": "在第 11 个实验中你培育了一棵决策树，也看到了它的“任性”：数据稍有变化，长出的树就完全不同。今天我们要造一片由数百棵树组成的<b>森林</b>。每棵树在数据的随机副本和随机的部分特征上训练，最终答案由<b>投票</b>决定。结果是一个更稳定、更准确、更能抵抗过拟合的模型。你将学会构建、调优并正确评估它。", "duration": "2 个学时（80 分钟）", "goals": ["解释包装，启动和随机子空间的概念以及如何构建一个随机森林.", "您可以在 scikit-learn 中创建和学习RandomForestClassifier 和 RandomForestRegressor", "在测试准确性和交叉验证方面 ，您可以将一个决策树与森林进行比较", "您可以在实验中测量n_estimators，max_depth和max_features的影响", "您可以计算出 OOB （out-of-bag） 的价值，并将其与测试结果进行比较", "您可以使用 feature_importances_ 来确定最重要的字符"], "plan": ["随机森林（Random Forest）：创建并评估集成模型"], "file": "12_Random_Forest_ensemble_modelini_yaratish_va_baholash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A12", "kind": "laboratoriya", "num": 12, "prog": "ml", "title": "随机森林（Random Forest）：创建并评估集成模型", "lead": "在第 11 个实验中你培育了一棵决策树，也看到了它的“任性”：数据稍有变化，长出的树就完全不同。今天我们要造一片由数百棵树组成的<b>森林</b>。每棵树在数据的随机副本和随机的部分特征上训练，最终答案由<b>投票</b>决定。结果是一个更稳定、更准确、更能抵抗过拟合的模型。你将学会构建、调优并正确评估它。", "duration": "2 个学时（80 分钟）", "goals": ["解释 bagging、bootstrap 和 random subspace 的思想，并阐述 Random Forest 的构建过程", "在 scikit-learn 中创建并训练 RandomForestClassifier 和 RandomForestRegressor 模型", "从测试准确率和交叉验证两方面比较单棵决策树与森林", "通过实验确定超参数 n_estimators、max_depth、max_features 的影响", "计算 OOB（out-of-bag）评估值，并与测试结果进行对比", "借助 feature_importances_ 找出最重要的特征"], "plan": ["随机森林（Random Forest）：创建并评估集成模型"], "file": "12_Random_Forest_ensemble_modelini_yaratish_va_baholash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>机器学习入门</span></a>
@@ -662,12 +662,12 @@ code{color:var(--accent)}
   </div>
   <div class="num">12</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>解释包装，启动和随机子空间的概念以及如何构建一个随机森林.</li><li>您可以在 scikit-learn 中创建和学习RandomForestClassifier 和 RandomForestRegressor</li><li>在测试准确性和交叉验证方面 ，您可以将一个决策树与森林进行比较</li><li>您可以在实验中测量n_estimators，max_depth和max_features的影响</li><li>您可以计算出 OOB （out-of-bag） 的价值，并将其与测试结果进行比较</li><li>您可以使用 feature_importances_ 来确定最重要的字符</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>随机森林（Random Forest）：创建并评估集成模型</li></ol></div></div><div class="pyto"><p>随机森林的"良好的静音模型"：它通常会在没有调整的情况下工作得更好. <b>random_state</b> 不然，每次运行都会有不同的结果，所以你不能通过测试.</p></div></section>
-<div class="hook"><b class="q">为什么100棵普通树比1个智能树强？</b><p>在"谁想成为百万富翁？"游戏中，在场上的辅导是最可靠的辅导方式之一：每个观众都可能错误，但大多数人通常都是正确的. <b>独立的</b> 随机森林应用了这一点到树木上，使用两种类型的偶然性来迫使它们"独立思考".</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>解释 bagging、bootstrap 和 random subspace 的思想，并阐述 Random Forest 的构建过程</li><li>在 scikit-learn 中创建并训练 RandomForestClassifier 和 RandomForestRegressor 模型</li><li>从测试准确率和交叉验证两方面比较单棵决策树与森林</li><li>通过实验确定超参数 n_estimators、max_depth、max_features 的影响</li><li>计算 OOB（out-of-bag）评估值，并与测试结果进行对比</li><li>借助 feature_importances_ 找出最重要的特征</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>随机森林（Random Forest）：创建并评估集成模型</li></ol></div></div><div class="pyto"><p>Random Forest 是一个“默认就很好用”的模型：很多时候不调参也表现不错。但仍要固定 <b>random_state</b>，否则每次运行结果略有不同，测试就无法通过。</p></div></section>
+<div class="hook"><b class="q">为什么 100 棵“普通”的树胜过 1 棵“聪明”的树？</b><p>在“谁想成为百万富翁？”节目中，“求助现场观众”被认为是最可靠的求助方式之一：每个观众单独来看都可能出错，但多数人的投票往往是对的。条件只有一个：观众必须彼此<b>独立</b>思考。Random Forest 正是把这一思想用到树上，并借助两种随机性迫使它们“独立思考”。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"Ensemble (ansambl)","d":"这是一种将多个模型的预测结合起来，以得到一个最终预测的方式."},
    {"t":"Bootstrap tanlanma","d":"n ta qatordan <b>qaytarib</b> (takrorlanishi mumkin) n ta tasodifiy qator olish. O‘rtacha 63.2% noyob qator tushadi."},
@@ -681,40 +681,40 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="操作步骤" data-sub="实验室">
+<section class="sec" data-toc="操作步骤" data-sub="实验">
   <h2>实验课步骤</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">:ik-maqsad: 实验目的</h4><p>创建一个随机森林组合模型，实验其超参数并将结果与单一的决策树进行比较，以测试，交叉验证和OOB评估.</p></div>
-    <div class="card"><h4 style="margin-top:0">:ik-asbob: 设备与软件</h4><p>计算机，浏览器 （Python  Pyodide： NumPy， pandas， scikit-learn 在此页面上） 或 Python 3.10+ 和 Jupyter Notebook. 数据集包括： <code>load_breast_cancer</code>, <code>load_wine</code>, <code>load_diabetes</code>, <code>make_moons</code> （不需要互联网）</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-maqsad: 实验目的</h4><p>构建 Random Forest 集成模型，通过实验研究其超参数，并与单棵决策树比较结果，用测试集、交叉验证和 OOB 进行评估。</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-asbob: 设备与软件</h4><p>计算机、浏览器（本页中的 Python 是 Pyodide：NumPy、pandas、scikit-learn），或 Python 3.10+ 与 Jupyter Notebook。数据集：<code>load_breast_cancer</code>、<code>load_wine</code>、<code>load_diabetes</code>、<code>make_moons</code>（无需联网）。</p></div>
   </div>
   <ol class="steps">
-    <li><div class="st-title">复制理论</div><p>包装，引导，max_features，OOB的概念 （下面的注释）.</p></li>
-    <li><div class="st-title">示例任务</div><p>运行四个样本，然后将结果记录在表格中.</p></li>
-    <li><div class="st-title">模拟器和测试</div><p>在模拟器上检查组合规律.</p></li>
-    <li><div class="st-title">自主任务</div><p>完成7个任务，并通过"检查".</p></li>
-    <li><div class="st-title">Boss level 与报告</div><p>完成模型选择项目并提交报告.</p></li>
+    <li><div class="st-title">复习理论</div><p>bagging、bootstrap、max_features、OOB 等概念（见下方提示）。</p></li>
+    <li><div class="st-title">示例任务</div><p>运行 4 个示例，把结果填入报告表格。</p></li>
+    <li><div class="st-title">模拟器与实验</div><p>在“树的议会”模拟器中验证集成的规律。</p></li>
+    <li><div class="st-title">自主任务</div><p>完成 7 道题，并用“检查”确认。</p></li>
+    <li><div class="st-title">Boss level 与报告</div><p>完成模型选择项目并提交报告。</p></li>
   </ol>
 </section>
 
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
-  <p>随机森林 （L. 布雷曼，2001） = <b>链接</b> + <b>随机符号</b>. 对于每棵树：</p>
+  <p>Random Forest（L. Breiman，2001）= <b>bagging</b> + <b>随机特征</b>。对每棵树：</p>
   <ol class="num-list">
-    <li>从Train集合中获取一个引导样本 （n行，返回）.</li>
-    <li>树在这个样本中生长; 每个节点的分区只能随机 <code>max_features</code> 在字符内搜索 （在分类中 ， <code>√d</code>).</li>
-    <li>树木通常不会被砍伐 （切割） 单独的树木有很高的差异，但平均化会减少它.</li>
-    <li>预测：分类中的投票率 （平均概率在显数中），回归的平均值.</li>
+    <li>从训练集中抽取一个自助（bootstrap）样本（有放回地抽 n 行）。</li>
+    <li>在该样本上生长树；每个节点只在 <code>max_features</code> 个随机特征中寻找划分（分类时默认为 <code>√d</code>）。</li>
+    <li>树通常不剪枝（很深）：单棵树的方差很高，但取平均会降低它。</li>
+    <li>预测：分类时投票（sklearn 中是概率取平均），回归时取平均值。</li>
   </ol>
-  <div class="callout def"><span class="ct">为什么会这样呢？</span><p>每个模型的差异为 σ2，且它们之间的相关性是 ρ，那么 B 的平均差异就是： <code>ρσ² + (1 − ρ)σ²/B</code>这样一来，原有的就不复存在了.所以要把树砍下来. <b>有较低的相关性</b> 这是一个优势，而不是一个简单的特点.</p></div>
-  <div class="table-wrap"><div class="cap">表12.1. RandomForestClassifier 的基本超标</div>
-  <table><thead><tr><th>参数</th><th>默认</th><th>影响</th></tr></thead><tbody>
-    <tr><td><code>n_estimators</code></td><td>100</td><td>树木数量：很多稳定，但缓慢</td></tr>
-    <tr><td><code>max_features</code></td><td><code>"sqrt"</code></td><td>结中的字符数：小树是多样性的，大树强大的但相似的</td></tr>
-    <tr><td><code>max_depth</code></td><td>None</td><td>深度的边界;小不合适的风险</td></tr>
-    <tr><td><code>min_samples_leaf</code></td><td>1</td><td>页面最小的行数;如果增加 ，则更光滑的模型</td></tr>
-    <tr><td><code>bootstrap</code>, <code>oob_score</code></td><td>真， 错误</td><td>对于OOB评估 <code>oob_score=True</code></td></tr>
-    <tr><td><code>class_weight</code></td><td>None</td><td>不平衡的班级 <code>"balanced"</code></td></tr>
-    <tr><td><code>n_jobs</code>、<code>random_state</code></td><td>None</td><td>平行计算; 恢复结果</td></tr>
+  <div class="callout def"><span class="ct">为什么有效？</span><p>B 个模型各自方差为 σ²、两两相关系数为 ρ，其平均值的方差为 <code>ρσ² + (1 − ρ)σ²/B</code>。随着 B 增大，第二项消失，而第一项保留。因此让树之间<b>相关性更低</b>（max_features）很重要，这正是它优于普通 bagging 之处。</p></div>
+  <div class="table-wrap"><div class="cap">表 12.1. RandomForestClassifier 的主要超参数</div>
+  <table><thead><tr><th>参数</th><th>默认</th><th>作用</th></tr></thead><tbody>
+    <tr><td><code>n_estimators</code></td><td>100</td><td>树的数量；越多越稳定，但越慢</td></tr>
+    <tr><td><code>max_features</code></td><td><code>"sqrt"</code></td><td>每个节点考虑的特征数；小则树更多样，大则树更强但更相似</td></tr>
+    <tr><td><code>max_depth</code></td><td>None</td><td>深度限制；过小有欠拟合风险</td></tr>
+    <tr><td><code>min_samples_leaf</code></td><td>1</td><td>叶节点的最少样本行数；增大则模型更平滑</td></tr>
+    <tr><td><code>bootstrap</code>, <code>oob_score</code></td><td>True, False</td><td><code>oob_score=True</code> 用于 OOB 评估</td></tr>
+    <tr><td><code>class_weight</code></td><td>None</td><td><code>"balanced"</code> 用于类别不平衡</td></tr>
+    <tr><td><code>n_jobs</code>、<code>random_state</code></td><td>None</td><td>并行计算；结果可复现</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="热身"><script type="application/json">
   [{"s":"增加n_estimators会导致随机森林过量.","a":false,"e":"Daraxtlar ko‘paysa test xatosi barqarorlashadi; faqat hisoblash vaqti oshadi."},
@@ -724,19 +724,19 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="随机森林操作" data-sub="实验课 12">
+<section class="sec" data-toc="Random Forest 实践" data-sub="实验课 12">
   <h2>随机森林（Random Forest）：创建并评估集成模型</h2>
-  <p class="lead-p">四个示例任务： （1） 树木与森林的比较， （2） 树木数量和 OOB， （3） 符号的重要性， （4） 超级参数.运行每一个并将结果记录在报告中.</p>
+  <p class="lead-p">四个示例任务：(1) 比较单棵树与森林，(2) 树的数量与 OOB，(3) 特征重要性，(4) 超参数。逐个运行并把结果写入报告。</p>
 
-  <h3>样本任务 1 ， 一棵树和一片森林</h3>
-  <p><b>条件：</b> 乳腺瘤诊断数据 （<code>load_breast_cancer</code>在相同的训练/测试分类中，培养一棵决策树和 200 棵森林，并比较火车与测试的准确性.</p>
+  <h3>示例任务 1. 单棵树与森林</h3>
+  <p><b>题目：</b>乳腺肿瘤诊断数据（<code>load_breast_cancer</code>，569 名患者，30 个特征）。在同一 train/test 划分上训练一棵决策树和一个含 200 棵树的森林，比较训练和测试准确率。</p>
   <ol class="steps">
-    <li><div class="st-title">数据与分区</div><p><code>train_test_split(..., test_size=0.25, stratify=y, random_state=42)</code> 保持了课堂比例.</p></li>
-    <li><div class="st-title">两个模型</div><p><code>DecisionTreeClassifier(random_state=0)</code> 和第 <code>RandomForestClassifier(n_estimators=200, random_state=0)</code>树木不需要调整.</p></li>
-    <li><div class="st-title">评估</div><p>训练和测试的准确性;根据差异评估超拟定 （第10讲）.</p></li>
-    <li><div class="st-title">稳定性</div><p>5倍交叉验证的平均值和标准偏差 哪个模型更稳定？</p></li>
+    <li><div class="st-title">数据与划分</div><p><code>train_test_split(..., test_size=0.25, stratify=y, random_state=42)</code> 保持类别比例。</p></li>
+    <li><div class="st-title">两个模型</div><p><code>DecisionTreeClassifier(random_state=0)</code> 和 <code>RandomForestClassifier(n_estimators=200, random_state=0)</code>。树模型无需缩放。</p></li>
+    <li><div class="st-title">评估</div><p>训练和测试准确率；根据两者差距评估过拟合（第10讲）。</p></li>
+    <li><div class="st-title">稳定性</div><p>5 折交叉验证的均值和标准差：哪个模型更稳定？</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-tez data-title="样本1：树木和森林" data-desc="两种模型都在1.0左右. 在测试中呢？ 看看简历吧.">
+  <div class="w-py" id="py-1" data-tez data-title="示例 1：树与森林" data-desc="两个模型在训练集上都接近 1.0。测试集上呢？也要注意 CV 的标准差。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_breast_cancer
@@ -756,8 +756,8 @@ for nom, m in modellar.items():
           f"CV={cv.mean():.3f} ± {cv.std():.3f}")
   </script></div>
 
-  <h3>模拟器：树木委员会</h3>
-  <p>什么时候我们会变得强大呢？每棵树都存在着一个基本问题. <b>时间</b> 结果可能是正确的，树之间的相似性 （关联） <b>ρ</b>模拟器对4000个随机物体进行了群众声音的精度计算. 下面我们可以看到如何为单一树采集一个启动样本.</p>
+  <h3>模拟器：树的议会</h3>
+  <p>集成什么时候强大？在二分类问题中，每棵树以概率 <b>p</b> 给出正确答案，树之间的“相似度”（相关系数）为 <b>ρ</b>。模拟器在 4 000 个随机样本上计算多数投票的准确率。下面还可以看到单棵树的 bootstrap 样本是如何抽取的。</p>
   <div class="card" id="a12-vote">
     <style>
       #a12-vote .a12-row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:8px 0}
@@ -773,9 +773,9 @@ for nom, m in modellar.items():
     </style>
     <h4 style="margin-top:0">:ik-daraxt: 树的议会</h4>
     <div class="a12-row">
-      <label>一棵树的精度为p <input type="range" class="a12-p" min="50" max="90" value="65"><b class="v a12-pv">0.65</b></label>
-      <label>相关性 ρ <input type="range" class="a12-r" min="0" max="100" value="10"><b class="v a12-rv">0.10</b></label>
-      <label>树木数量 <input type="range" class="a12-n" min="1" max="101" step="2" value="25"><b class="v a12-nv">25</b></label>
+      <label>单棵树的准确率 p <input type="range" class="a12-p" min="50" max="90" value="65"><b class="v a12-pv">0.65</b></label>
+      <label>相关系数 ρ <input type="range" class="a12-r" min="0" max="100" value="10"><b class="v a12-rv">0.10</b></label>
+      <label>树的数量 <input type="range" class="a12-n" min="1" max="101" step="2" value="25"><b class="v a12-nv">25</b></label>
     </div>
     <canvas class="a12-c" width="760" height="300"></canvas>
     <div class="a12-st">…</div>
@@ -808,15 +808,15 @@ for nom, m in modellar.items():
     draw();
   })();
   </script>
-  <div class="w-trials" data-title="请在模拟器中预测"><script type="application/json">
+  <div class="w-trials" data-title="在模拟器中先做预测"><script type="application/json">
   [{"t":"弱小但独立的树木","task":"<p>p = 0.60, ρ = 0, daraxtlar soni 101.</p>","predict":{"q":"什么是整体精度？","o":["0.60","≈ 0.98","0.50","1.00 aniq"],"a":1},"result":"≈ 0.98 atrofida.","why":"独立的错误会在投票中互相食 （Condorcé定理）.","more":"实际上，树木并没有完全独立的状态，所以实体生长也较少."},
    {"t":"O‘xshash daraxtlar","task":"<p>p = 0.65, ρ = 0.9, daraxtlar soni 101.</p>","predict":{"q":"如何改善整体？","o":["Juda kuchli, ≈ 0.99","很少，只有一个树.","Yomonlashadi","0.5 ga tushadi"],"a":1},"result":"≈ 0.66–0.68 atrofida.","why":"如果树木犯同样的错误，那么很多树也会犯同样的错误.","more":"随机森林通过 max_features 来减少 ρ."},
    {"t":"Bootstrap","task":"<p>点击\"启动选样本\"按5次，然后输入 OOB 的分量.</p>","predict":{"q":"美国平均有多少 OOB？","o":["0%","≈ 37%","50%","≈ 63%"],"a":1},"result":"约为3045%，平均值约为37%左右.","why":"Bitta qatorning n ta urinishda bir marta ham tanlanmaslik ehtimoli (1 − 1/n)ⁿ → 1/e ≈ 0.368.","more":"这些 OOB 行是每个树的免费测试集."}]
   </script></div>
 
-  <h3>样本任务 2 ，树木数量和 OOB价值</h3>
-  <p><b>条件：</b> <code>n_estimators</code> = 1，5，10，25，50，100，200，400 时的树林训练，并将 OOB 和测试准确性记录在表中. <code>oob_score=True</code> 如果是，在训练模型中 <code>oob_score_</code> 这样，你就会得到一个属性.</p>
-  <div class="w-py" id="py-2" data-tez data-title="样本 2： n_estimators 和 OOB" data-desc="在低树上，OOB评分不稳定 （可能会出现sklearn警告）.在哪个n之后结果几乎不会改变？">
+  <h3>示例任务 2. 树的数量与 OOB 评估</h3>
+  <p><b>题目：</b>分别以 <code>n_estimators</code> = 1、5、10、25、50、100、200、400 训练森林，把 OOB 和测试准确率填入表格。若设置 <code>oob_score=True</code>，训练好的模型会带有 <code>oob_score_</code> 属性。</p>
+  <div class="w-py" id="py-2" data-tez data-title="示例 2：n_estimators 与 OOB" data-desc="树很少时 OOB 评估不稳定（sklearn 可能给出警告）。n 超过多少后结果几乎不再变化？">
   <script type="text/plain" class="kod">
 import numpy as np
 import warnings
@@ -833,11 +833,11 @@ for n in [5, 10, 25, 50, 100, 200, 400]:
     rf.fit(X_tr, y_tr)
     print(f"{n:4}  {rf.oob_score_:.3f}  {rf.score(X_te, y_te):.3f}")
   </script></div>
-  <div class="callout tip"><span class="ct">什么时候使用OAB？</span><p>如果数据有限且测试排序是"昂贵的"，那么OAB评估几乎可以取代免费的交叉验证，但在最终报告中仍然提供独立的测试结果.</p></div>
+  <div class="callout tip"><span class="ct">OOB 什么时候有用？</span><p>如果数据很少，单独留出测试行代价“昂贵”，OOB 评估几乎可以免费替代交叉验证。但最终报告中仍要给出独立测试集的结果。</p></div>
 
-  <h3>模范任务3 ，标志的重要性</h3>
-  <p><b>条件：</b> 森林最依赖的是哪些健康指标？ <code>feature_importances_</code> 按着下降的顺序排列出8个最重要的图表.</p>
-  <div class="w-py" id="py-3" data-tez data-title="示例 3： 特征_重要" data-desc="重要度的总和为1.使用pandas系列进行排序是很方便的.">
+  <h3>示例任务 3. 特征重要性</h3>
+  <p><b>题目：</b>森林最依赖哪些医学指标？将 <code>feature_importances_</code> 按降序排序，把最重要的 8 个以“柱状图”形式输出。</p>
+  <div class="w-py" id="py-3" data-tez data-title="示例 3：feature_importances_" data-desc="各重要性之和等于 1。用 pandas Series 排序很方便。">
   <script type="text/plain" class="kod">
 import numpy as np
 import pandas as pd
@@ -852,11 +852,11 @@ for nom, v in imp.head(8).items():
     print(f"{nom:22} {v:.3f} " + "#" * int(v * 200))
 print("Yig‘indi:", round(imp.sum(), 3))
   </script></div>
-  <div class="callout warn"><span class="ct">请当心</span><p>基尼的重要性可能会高估多价值 （连续或多类别） 的特征;而相互关联的特征则会使重要性变得分.更可靠的替代方案是 <code>sklearn.inspection.permutation_importance</code>测试的准确性下降了多少.</p></div>
+  <div class="callout warn"><span class="ct">请小心</span><p>基于 Gini 的重要性可能高估取值多的特征（连续型或类别很多的特征），相关特征还会“瓜分”重要性。更可靠的替代方法是 <code>sklearn.inspection.permutation_importance</code>：打乱某个特征的取值，衡量测试准确率下降多少。</p></div>
 
-  <h3>范例任务4 . 超级参数的影响</h3>
-  <p><b>条件：</b> 在低噪音数据中 <code>max_depth</code> 和第 <code>max_features</code> 设置哪一个是超拟合的，哪个是不适应的？</p>
-  <div class="w-py" id="py-4" data-tez data-title="第4个示例： max_depth 和 max_features" data-desc="make_moons 是两个字符，所以 max_features 只能是 1 或 2.">
+  <h3>示例任务 4. 超参数的影响</h3>
+  <p><b>题目：</b>在带噪声的“月牙”形数据上改变 <code>max_depth</code> 和 <code>max_features</code>，观察训练/测试准确率。哪种设置导致过拟合，哪种导致欠拟合？</p>
+  <div class="w-py" id="py-4" data-tez data-title="示例 4：max_depth 与 max_features" data-desc="make_moons 只有两个特征，因此 max_features 只能是 1 或 2。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import make_moons
@@ -872,13 +872,13 @@ for d in [1, 2, 4, 8, None]:
                                     random_state=0, n_jobs=-1).fit(X_tr, y_tr)
         print(f"{str(d):>9} {mf:>12}  {rf.score(X_tr, y_tr):.3f}  {rf.score(X_te, y_te):.3f}")
   </script></div>
-  <div class="callout info"><span class="ct">回归也是一样</span><p><code>RandomForestRegressor</code> 具有相同的接口; 不同的是树预测 <b>中位化</b> 通过R2，MAE，RMSE进行评估. 在一个独立的任务中使用它.</p></div>
+  <div class="callout info"><span class="ct">回归也是如此</span><p><code>RandomForestRegressor</code> 接口相同；区别在于各树的预测值要<b>取平均</b>，评估使用 R²、MAE、RMSE。你会在某道自主题中用到它。</p></div>
 </section>
 
 <section class="sec" data-toc="自主任务" data-sub="实践">
   <h2>自主任务</h2>
-  <p class="lead-p">13 编写组合机械在纯粹的Python中; 47 scikit-learn. <b>检查时间</b> 按一下"开始"按</p>
-  <div class="w-py" id="py-5" data-title="1. 引导和 OOB" data-desc="在第1行，输入n （列数），在第2行输入启动过程中选择的索引 （0...n−1，可重复）. 输出： 稀有： K 选中的不同索引数量， OOB： ... 未选择的索引以空格增长顺序 （否则是不存在）， Ulush： ...  OOB占比 （高达3位）." data-stdin="10\n3 7 7 0 2 9 3 3 5 1">
+  <p class="lead-p">第 1–3 题用纯 Python 实现集成的机制；第 4–7 题使用 scikit-learn。逐题编写并点击<b>检查</b>按钮。</p>
+  <div class="w-py" id="py-5" data-title="1. Bootstrap 与 OOB" data-desc="第 1 行输入 n（行数），第 2 行输入 bootstrap 抽到的下标（0…n−1，可重复）。输出：«Noyob: K»（样本中不同下标的个数）、«OOB: …»（未被抽到的下标，按升序以空格分隔；若没有则为 «yo‘q»）、«Ulush: …»（OOB 占比，最多 3 位小数）。" data-stdin="10\n3 7 7 0 2 9 3 3 5 1">
   <script type="text/plain" class="kod">
 n = int(input())
 idx = list(map(int, input().split()))
@@ -895,7 +895,7 @@ print("OOB:", " ".join(map(str, oob)) if oob else "yo‘q")
 print("Ulush:", round(len(oob) / n, 3))
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="2. 多数投票" data-desc="在第1行，输入树的数量T，在下一行的T中，输入每个树对m个物体的预测 （类号）. 取出每一个物体获得最多投票的类 （含空格）. 如果声音相同，则小类号." data-stdin="3\n0 1 1 2\n0 1 0 2\n1 1 0 0">
+  <div class="w-py" id="py-6" data-title="2. 多数投票" data-desc="第 1 行输入树的数量 T，接下来 T 行是每棵树对 m 个样本的预测（类别编号）。对每个样本输出得票最多的类别（以空格分隔）。票数相同时取较小的类别编号。" data-stdin="3\n0 1 1 2\n0 1 0 2\n1 1 0 0">
   <script type="text/plain" class="kod">
 T = int(input())
 P = [list(map(int, input().split())) for _ in range(T)]
@@ -915,7 +915,7 @@ for j in range(len(P[0])):
 print(" ".join(map(str, natija)))
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="3. 树木和组合的精度" data-desc="在第1行是真实类 （0/1），在第2行是T，在下一行是每棵树的预测. 对于每个树，树i：a （从 i  1），然后按多数声音取出合奏：a （到 a  2 个房间;等级 0）." data-stdin="1 0 1 1 0 1\n3\n1 0 0 1 0 1\n1 1 1 1 0 0\n0 0 1 1 1 1">
+  <div class="w-py" id="py-7" data-title="3. 各树与集成的准确率" data-desc="第 1 行是真实类别（0/1），第 2 行是 T，接下来 T 行是每棵树的预测。对每棵树输出 «Daraxt i: a»（i 从 1 开始），然后按多数投票输出 «Ansambl: a»（a 最多 2 位小数；平票时取类别 0）。" data-stdin="1 0 1 1 0 1\n3\n1 0 0 1 0 1\n1 1 1 1 0 0\n0 0 1 1 1 1">
   <script type="text/plain" class="kod">
 y = list(map(int, input().split()))
 T = int(input())
@@ -938,7 +938,7 @@ for j in range(m):
 print("Ansambl:", round(sum(1 for j in range(m) if ans[j] == y[j]) / m, 2))
   </script></div>
 
-  <div class="w-py" id="py-8" data-tez data-title="4. 葡萄酒品种：兰德姆森林" data-desc="load_wine 分于 test_size=0.3， stratify=y， random_state=7. 阅读RandomForestClassifier （（n_estimators=150，random_state=7）. 输出： Train： ... 和 Test： ... （精度为3个房间）.">
+  <div class="w-py" id="py-8" data-tez data-title="4. 葡萄酒品种：Random Forest" data-desc="按 test_size=0.3、stratify=y、random_state=7 划分 load_wine。训练 RandomForestClassifier(n_estimators=150, random_state=7)。输出：«Train: …» 和 «Test: …»（准确率，最多 3 位小数）。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_wine
@@ -962,7 +962,7 @@ print("Train:", round(rf.score(X_tr, y_tr), 3))
 print("Test:", round(rf.score(X_te, y_te), 3))
   </script></div>
 
-  <div class="w-py" id="py-9" data-tez data-title="5 ， 比较OOB和测试价格" data-desc="load_breast_cancer，test_size=0.25，stratify=y，random_state=0。RandomForestClassifier(n_estimators=250, oob_score=True, random_state=1)。输出：«OOB: …»、«Test: …» 和 «Farq: …»（|OOB − Test|），均保留至 3 位小数。">
+  <div class="w-py" id="py-9" data-tez data-title="5. 比较 OOB 与测试评估" data-desc="load_breast_cancer，test_size=0.25，stratify=y，random_state=0。RandomForestClassifier(n_estimators=250, oob_score=True, random_state=1)。输出：«OOB: …»、«Test: …» 和 «Farq: …»（|OOB − Test|），均保留至 3 位小数。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_breast_cancer
@@ -988,7 +988,7 @@ print("Test:", round(te, 3))
 print("Farq:", round(abs(oob - te), 3))
   </script></div>
 
-  <div class="w-py" id="py-10" data-tez data-title="6. 最重要的3个标志" data-desc="在 load_wine 的完整数据中，请阅读 RandomForestClassifier （（n_estimators=300， random_state=0）. 按重要性排列最大的 3 个符号以nom：value形式 （价值为 3 位） 下降顺序.">
+  <div class="w-py" id="py-10" data-tez data-title="6. 最重要的 3 个特征" data-desc="在完整的 load_wine 数据上训练 RandomForestClassifier(n_estimators=300, random_state=0)。按重要性从高到低以 «nom: qiymat» 形式输出前 3 个特征（数值最多 3 位小数）。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_wine
@@ -1010,7 +1010,7 @@ for i in tartib:
     print(f"{data.feature_names[i]}: {rf.feature_importances_[i]:.3f}")
   </script></div>
 
-  <div class="w-py" id="py-11" data-tez data-title="7. 随机森林回归" data-desc="load_diabetes， test_size=0.25，random_state=0. 测试R2，比较LinearRegression和RandomForestRegressor （（n_estimators=200，min_samples_leaf=5，random_state =0）. 输出： LR R2：...， RF R2： ... （最多3个房间） 和 获胜者： LR或 获胜者：： RF.">
+  <div class="w-py" id="py-11" data-tez data-title="7. 回归中的 Random Forest" data-desc="load_diabetes，test_size=0.25，random_state=0。比较 LinearRegression 与 RandomForestRegressor(n_estimators=200, min_samples_leaf=5, random_state=0) 的测试 R²。输出：«LR R2: …»、«RF R2: …»（最多 3 位小数）以及 «G‘olib: LR» 或 «G‘olib: RF»。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_diabetes
@@ -1038,20 +1038,20 @@ print("LR R2:", round(a, 3))
 print("RF R2:", round(b, 3))
 print("G‘olib:", "LR" if a >= b else "RF")
   </script></div>
-  <div class="callout note"><span class="ct">第七个任务的教训</span><p>随机森林并不总是胜利的：在很小，近乎线性数据中，简单的线性回归可能等于或更好. <b>价格</b> 选择一个字符</p></div>
+  <div class="callout note"><span class="ct">第 7 题的启示</span><p>Random Forest 并非总是赢家：在很小、近似线性的数据上，简单线性回归可能持平甚至更好。应根据<b>评估结果</b>而不是“名气”来选模型。</p></div>
 </section>
 
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td><code>random_state</code> 您的森林</td><td>每次结果都不同; 不能进行比较</td><td>在实践中 <code>random_state</code> 在此注册</td></tr>
-    <tr><td><code>oob_score=True</code> 没有提供 <code>oob_score_</code> 发送到</td><td><code>AttributeError</code></td><td>在构造器中 <code>oob_score=True</code></td></tr>
-    <tr><td>将 1.0 的 Train 精度视为"最佳结果"</td><td>树木深处唱着歌曲;这并没有意味着什么</td><td>通过测试，简历或OOB进行评估</td></tr>
-    <tr><td>假设树木是 StandardScaler 的强制性</td><td>浪费时间 （不是错误）</td><td>树木无关大小  分区边界依赖顺序</td></tr>
-    <tr><td>类别不平衡时仅看 accuracy</td><td>忽略小类</td><td><code>class_weight="balanced"</code>， 召回/F1 （14实验室）</td></tr>
-    <tr><td><code>feature_importances_</code> 如何解释因果关系</td><td>错误的结论： 标志很重要 意味着原因</td><td>重要是模型的效益，而不是原因</td></tr>
+    <tr><td>不设 <code>random_state</code> 的森林</td><td>每次结果都不同，无法比较</td><td>在实验中记录 <code>random_state</code></td></tr>
+    <tr><td>没有设置 <code>oob_score=True</code> 就访问 <code>oob_score_</code></td><td><code>AttributeError</code></td><td>在构造函数中设置 <code>oob_score=True</code></td></tr>
+    <tr><td>把训练准确率 1.0 当作“好成绩”</td><td>深树会把训练集背下来，这说明不了什么</td><td>用测试集、CV 或 OOB 评估</td></tr>
+    <tr><td>以为树模型必须用 StandardScaler</td><td>白白浪费时间（不算错误）</td><td>树对量纲不敏感，划分阈值只取决于顺序</td></tr>
+    <tr><td>类别不平衡时仅看 accuracy</td><td>少数类被忽视</td><td><code>class_weight="balanced"</code>、recall/F1（实验课 14）</td></tr>
+    <tr><td>把 <code>feature_importances_</code> 解读为因果关系</td><td>错误结论：“特征重要，所以它就是原因”</td><td>重要性表示对模型的有用程度，而非因果关系</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-12" data-tez data-bug data-title="热搜：森林评估" data-desc="应用程序需要训练树林并生成测试精度和OOB评估. 3个错误：没有启动OOB，测试精度计算在train中，结果无法恢复 （无random_state）.">
+  <div class="w-py" id="py-12" data-tez data-bug data-title="抓错挑战：评估森林" data-desc="程序应训练一个森林并输出测试准确率和 OOB 评估。有 3 处错误：未启用 OOB、测试准确率是在训练集上算的、结果无法复现（没有 random_state）。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_breast_cancer
@@ -1084,10 +1084,10 @@ print("OOB:", round(rf.oob_score_, 3))
 <section class="sec" data-toc="Boss level" data-sub="项目">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>主人级别：找到最佳的max_features</h3>
-    <p><code>load_breast_cancer</code> 时间： <code>test_size=0.25, stratify=y, random_state=42</code> 在"火车"部分 <code>max_features</code> ∈ {1， 3， 5， "sqrt"， 10， 20， None} 的时间 <code>RandomForestClassifier(n_estimators=100, max_features=mf, random_state=0)</code> 通过5倍交叉验证进行评估 （<code>cross_val_score(..., cv=5)</code>选择 CV 中位数最高的值 （等于在列表中的第一位），然后使用这个设置来训练和测试. <span class="xp">+ 60 XP 的时间</span></p>
-    <p>输出正好是3行： <code>Eng yaxshi max_features: …</code>, <code>CV: …</code> （最多3个房间） <code>Test: …</code> （最多3个房间）</p>
-    <div class="w-py" id="py-13" data-tez data-title="主机： 选择max_features" data-rows="16">
+    <h3>Boss 关卡：找出最佳 max_features</h3>
+    <p>按 <code>test_size=0.25, stratify=y, random_state=42</code> 划分 <code>load_breast_cancer</code>。在训练部分上，对 <code>max_features</code> ∈ {1, 3, 5, "sqrt", 10, 20, None} 用 5 折交叉验证评估 <code>RandomForestClassifier(n_estimators=100, max_features=mf, random_state=0)</code>（<code>cross_val_score(..., cv=5)</code>，只用训练集！）。选 CV 均值最大的值（相同时取列表中靠前者），用该设置在训练集上训练，在测试集上评估。<span class="xp">+60 XP</span></p>
+    <p>输出恰好 3 行：<code>Eng yaxshi max_features: …</code>、<code>CV: …</code>（最多 3 位小数）、<code>Test: …</code>（最多 3 位小数）。</p>
+    <div class="w-py" id="py-13" data-tez data-title="Boss：选择 max_features" data-rows="16">
     <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_breast_cancer
@@ -1125,7 +1125,7 @@ print("Test:", round(m.score(X_te, y_te), 3))
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"让兰德森的树木变得如此不同的是哪两个因素？","o":["在引导选择和节点中随机符号集","不同的算法和不同的指标","分级和规范","多种测试套件"],"a":0,"e":"包装 + 随机子空间"},
    {"q":"启动过程中 ，大约有多少行不会被输入 （OOB）？","o":["≈ 36.8%","≈ 10%","≈ 50%","0%"],"a":0,"e":"(1 − 1/n)ⁿ → 1/e ≈ 0.368."},
    {"q":"在分类中，max_features是什么？","o":["√d (sqrt)","d (hamma belgilar)","log₂d","1"],"a":0,"e":"scikit-learn’da max_features=\"sqrt\"."},
@@ -1136,58 +1136,58 @@ print("Test:", round(m.score(X_te, y_te), 3))
 
 <section class="sec" data-toc="报告" data-sub="提交">
   <h2>报告格式</h2>
-  <p>报告 （PDF或笔记本） 要包含以下项目. 请标注已完成的项目：</p>
+  <p>报告（PDF 或 Notebook）应包含以下各项。请勾选已完成的：</p>
   <ul class="checklist">
-    <li data-pts="10">标题：工作名称，学生的姓名，组，日期</li>
-    <li data-pts="15">样本1：树木和森林结果表 （火车，测试，CV ± std） 和结论</li>
-    <li data-pts="15">样本 2： n_estimators  OOB 测试表;稳定点</li>
-    <li data-pts="15">示例 3： 最重要的 8 个字符及其注释</li>
-    <li data-pts="15">示例 4： 表格max_depth × max_features，过度/不足的区域</li>
-    <li data-pts="20">独立任务 （17） 和Boss级别的结果截图</li>
-    <li data-pts="10">总结：随机森林的优点和局限性</li>
+    <li data-pts="10">封面：题目、学生姓名、班级、日期</li>
+    <li data-pts="15">示例 1：树与森林的结果表（训练、测试、CV ± std）及结论</li>
+    <li data-pts="15">示例 2：n_estimators — OOB — 测试结果表；趋于稳定的位置</li>
+    <li data-pts="15">示例 3：最重要的 8 个特征及其解释</li>
+    <li data-pts="15">示例 4：max_depth × max_features 表格、过拟合/欠拟合区域</li>
+    <li data-pts="20">自主题（1–7）和 Boss 关卡结果的截图</li>
+    <li data-pts="10">总结：Random Forest 的优点与局限</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>团队学习是什么，为什么它可能比单独的模型更好？</summary><p>结合多个模型预测. 当模型的错误是部分独立的时，投票或平均值中的错误会相互补偿，从而减少差异.</p></details>
-    <details class="qa"><summary>如何运作？</summary><p>每个模型都会从一个单独的启动列表中读取;预测将与投票或平均值相结合.</p></details>
-    <details class="qa"><summary>随机森林和普通的树林有什么不同？</summary><p>在每个节点上，分类只能在随机的 max_features 字符中查找.</p></details>
-    <details class="qa"><summary>什么是OOB评价，如何计算？</summary><p>对于每一行，它将未启动的树木预测结合起来并与真实结果进行对比. 结果是没有单独的测试集的内部评估.</p></details>
-    <details class="qa"><summary>解释 n_estimators，max_depth 和 max_features 的作用.</summary><p>n_estimators 稳定性和时间; max_depth 每个树的复杂度 （小不合适）; max_features 树的多样性与力量之间的平衡.</p></details>
-    <details class="qa"><summary>如何计算feature_importances_，以及它的限制？</summary><p>在符号分类中，基尼不纯度的平均下降 （规范化）. 过高估值多价值符号可能会导致相关符号的重要性被分散;另一个选择是 permutation importance.</p></details>
-    <details class="qa"><summary>为什么我们不需要对随机森林进行扩展？</summary><p>树的分类取决于标记 （x ≤ c） 的值顺序，如果变更规模，则保持顺序.</p></details>
-    <details class="qa"><summary>随机森林的缺点是什么？</summary><p>对于单一的树来说，解释难度很高，记忆和预测时间较长，无法推断 （在回归中不能超出列车范围），线性模型可能更好地处理极少的高维数据.</p></details>
+    <details class="qa"><summary>什么是集成学习（ensemble learning）？它为什么可能优于单一模型？</summary><p>将多个模型的预测组合起来。若各模型的错误部分独立，投票或取平均时错误会相互抵消，方差随之降低。</p></details>
+    <details class="qa"><summary>bagging 是如何工作的？</summary><p>每个模型在从训练集中抽取的独立 bootstrap 样本上训练；预测结果通过投票或取平均来组合。</p></details>
+    <details class="qa"><summary>Random Forest 与普通 bagging 有何不同？</summary><p>每个节点只在 max_features 个随机特征中寻找划分，因此树之间的相关性更低。</p></details>
+    <details class="qa"><summary>什么是 OOB 评估？如何计算？</summary><p>对每一行，把 bootstrap 样本中未包含它的那些树的预测组合起来，与真实答案比较。这样无需单独测试集就能得到内部评估。</p></details>
+    <details class="qa"><summary>请说明 n_estimators、max_depth 和 max_features 的影响。</summary><p>n_estimators 影响稳定性和时间；max_depth 决定单棵树的复杂度（过小则欠拟合）；max_features 决定树的多样性与强度之间的平衡。</p></details>
+    <details class="qa"><summary>feature_importances_ 如何计算？有什么局限？</summary><p>它是某特征各划分上 Gini 不纯度的平均下降量（归一化后）。它可能高估取值多的特征，并在相关特征之间分散重要性；替代方法是置换重要性（permutation importance）。</p></details>
+    <details class="qa"><summary>为什么 Random Forest 不需要缩放？</summary><p>树的划分取决于特征取值的顺序（x ≤ c），改变量纲时顺序保持不变。</p></details>
+    <details class="qa"><summary>Random Forest 有哪些缺点？</summary><p>比单棵树更难解释，占用内存和预测时间更多，无法外推（回归时超不出训练范围），在非常稀疏的高维数据上线性模型可能更好。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>随机森林和整体学习</b> 在你的数据中创建一个随机森林，并将其与至少两个其他模型进行比较，然后检查其中的一个超参数.</p>
+  <p>课程大纲中的自主学习题目：<b>“Random Forest 与集成学习”</b>（4 学时）。在你题号对应的数据上构建 Random Forest，与至少两个其他模型比较，并研究其中一个超参数。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["load_iris: RandomForest va DecisionTree; n_estimators = 1…200 bo‘yicha test aniqligi grafigi.","load_wine: RandomForest, max_features = 1…13; CV aniqlik jadvali.","load_breast_cancer: RandomForest va LogisticRegression; permutation_importance bilan top-5 belgi.","load_digits: RandomForest, n_estimators = 10, 50, 200; aniqlik va o‘qitish vaqti jadvali.","load_diabetes: RandomForestRegressor, min_samples_leaf = 1…30; R² va MAE.","make_moons(n_samples=600, noise=0.3): RandomForest, max_depth = 1…15; train/test grafigi.","make_classification(n_samples=1000, n_features=20, n_informative=5, weights=[0.9]): class_weight=\"balanced\" va oddiy o‘rmon; recall solishtirmasi.","免费下载：你自己编写的40行学生表 （大纲，作业，分差 → 考试通过/不合格）.","load_wine: BaggingClassifier(DecisionTree) va RandomForest; OOB baholarini solishtiring.","load_breast_cancer: RandomForest, max_samples = 0.3, 0.5, 0.8, 1.0; OOB va test.","make_regression(n_samples=300, n_features=10, noise=20): RandomForestRegressor va LinearRegression; x oralig‘idan tashqaridagi nuqtalarda ekstrapolyatsiya muammosini ko‘rsating.","load_digits: ExtraTreesClassifier va RandomForest; aniqlik va vaqt."]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>模型是正确创建的，代码没有错误，注明了random_state</td><td>1</td></tr>
-    <tr><td>与至少两个模型进行诚实的比较 （测试或简历）</td><td>1</td></tr>
-    <tr><td>超参数检测表或图</td><td>1</td></tr>
-    <tr><td>标志的意义分析</td><td>1</td></tr>
-    <tr><td>有理由的结论</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>模型构建正确，代码无错误，已设置 random_state</td><td>1</td></tr>
+    <tr><td>与至少两个模型做公平比较（测试集或 CV）</td><td>1</td></tr>
+    <tr><td>超参数研究的表格或图</td><td>1</td></tr>
+    <tr><td>OOB 或特征重要性分析</td><td>1</td></tr>
+    <tr><td>有依据的结论</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>一个想法</b>随机森林 = 包装 （bootstrap） + 每个节点上的随机符号;投票或平均值.</div>
-    <div><b>为什么强大</b>更多的树种平均值会减少差异;相关性越低，就越好.</div>
-    <div><b>OOB</b>每棵树都看不到~36.8%的行，它们提供免费的内部评价.</div>
-    <div><b>超级参数</b>n_estimators 稳定性，max_features 多样性，max_depth/min_samples_leaf 复杂性.</div>
-    <div><b>重要性的</b>feature_importances_是快速的，但也可以估计; permutation importance更可靠.</div>
-    <div><b>评价</b>列车1.0没有说：测试，简历和OOB;请记住random_state.</div>
-    <div><b>不是通用的</b>有时，一个简单的线性模型会给出同等或更好的选择.</div>
+    <div><b>思想</b>Random Forest = bagging（bootstrap）+ 每个节点随机选特征；投票或取平均。</div>
+    <div><b>强在哪里</b>对大量多样化的树取平均可降低方差；相关性越低越好。</div>
+    <div><b>OOB</b>每棵树约有 36.8% 的行没见过，它们提供免费的内部评估。</div>
+    <div><b>超参数</b>n_estimators 管稳定性，max_features 管多样性，max_depth/min_samples_leaf 管复杂度。</div>
+    <div><b>重要性</b>feature_importances_ 快但只是近似；置换重要性（permutation importance）更可靠。</div>
+    <div><b>评估</b>训练 1.0 说明不了什么：要看测试集、CV 和 OOB；固定 random_state。</div>
+    <div><b>并非万能</b>有时简单的线性模型持平甚至更好，最终由评估结果决定。</div>
   </div>
 </section>
 <section class="final" id="natija">

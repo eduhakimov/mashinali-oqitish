@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/20_Ensemble_learning_Gradient_Boosting_va_AdaBoost_modellarini_t.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/2_Laboratoriya_ishlari/20_Ensemble_learning_Gradient_Boosting_va_AdaBoost_modellarini_t.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/2_Laboratoriya_ishlari/20_Ensemble_learning_Gradient_Boosting_va_AdaBoost_modellarini_t.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/20_Ensemble_learning_Gradient_Boosting_va_AdaBoost_modellarini_t.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/20_Ensemble_learning_Gradient_Boosting_va_AdaBoost_modellarini_t.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "A20", "kind": "laboratoriya", "num": 20, "prog": "ml", "title": "集成学习（Ensemble learning）：比较 Gradient Boosting 与 AdaBoost 模型", "lead": "单独一棵“笨”小树（stump）比抛硬币强不了多少：52.6%。可如果把 200 棵这样的树<b>串联起来</b>，让每一棵都从前一棵的错误中学习，就能达到 87%。今天我们逐轮观察 <b>AdaBoost</b>（给分错的点加权）和 <b>Gradient Boosting</b>（依次修正残差）算法，手动计算，并在 scikit-learn 中公平比较：准确率、速度、learning rate、early stopping 以及抗噪声能力。", "duration": "2 个学时（80 分钟）", "goals": ["能解释绑定和提升的区别 （平行与连续组合）", "您可以手动计算一个AdaBoost轮：误差 （ε），功率 （α） 和新权重", "您可以手动或视觉地显示如何顺序修复渐变提升的余量", "通过训练AdaBoostClassifier和GradientBoostingClassifier/Regressor，您可以使用staged_predict构建学习曲线", "您可以使用学习率与n_estimators之间的关系和早期停止", "通过同样的交叉验证，您可以对模型进行公平的比较，并将结果解释为 std.", "举个例子，可以证明提升并不总是胜利的."], "plan": ["集成学习（Ensemble learning）：比较 Gradient Boosting 与 AdaBoost 模型"], "file": "20_Ensemble_learning_Gradient_Boosting_va_AdaBoost_modellarini_t.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A20", "kind": "laboratoriya", "num": 20, "prog": "ml", "title": "集成学习（Ensemble learning）：比较 Gradient Boosting 与 AdaBoost 模型", "lead": "单独一棵“笨”小树（stump）比抛硬币强不了多少：52.6%。可如果把 200 棵这样的树<b>串联起来</b>，让每一棵都从前一棵的错误中学习，就能达到 87%。今天我们逐轮观察 <b>AdaBoost</b>（给分错的点加权）和 <b>Gradient Boosting</b>（依次修正残差）算法，手动计算，并在 scikit-learn 中公平比较：准确率、速度、learning rate、early stopping 以及抗噪声能力。", "duration": "2 个学时（80 分钟）", "goals": ["解释 bagging 与 boosting 的区别（并行集成与串行集成）", "手工计算 AdaBoost 的一轮迭代：误差（ε）、话语权（α）和新权重", "手工并以可视化方式展示 Gradient Boosting 如何逐步修正残差（residuals）", "训练 AdaBoostClassifier 和 GradientBoostingClassifier/Regressor，并用 staged_predict 绘制学习曲线", "在实践中运用 learning_rate 与 n_estimators 之间的关系以及早停（early stopping）", "用相同的交叉验证公平地比较模型，并结合 std 解读结果", "用实例论证 boosting 并非总是胜出（例如在线性关系中）"], "plan": ["集成学习（Ensemble learning）：比较 Gradient Boosting 与 AdaBoost 模型"], "file": "20_Ensemble_learning_Gradient_Boosting_va_AdaBoost_modellarini_t.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>机器学习入门</span></a>
@@ -662,12 +662,12 @@ code{color:var(--accent)}
   </div>
   <div class="num">20</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>能解释绑定和提升的区别 （平行与连续组合）</li><li>您可以手动计算一个AdaBoost轮：误差 （ε），功率 （α） 和新权重</li><li>您可以手动或视觉地显示如何顺序修复渐变提升的余量</li><li>通过训练AdaBoostClassifier和GradientBoostingClassifier/Regressor，您可以使用staged_predict构建学习曲线</li><li>您可以使用学习率与n_estimators之间的关系和早期停止</li><li>通过同样的交叉验证，您可以对模型进行公平的比较，并将结果解释为 std.</li><li>举个例子，可以证明提升并不总是胜利的.</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>集成学习（Ensemble learning）：比较 Gradient Boosting 与 AdaBoost 模型</li></ol></div></div><div class="pyto"><p>提升是团队合作：每位新玩家和前者 <b>在哪里犯了错</b> 但要小心，这场比赛有太多的球员和很高的学习率 - - 他们也会听到团队的声音.</p></div></section>
-<div class="hook"><b class="q">52%的学生如何组建一个87%的团队？</b><p>想象一下，在考试班上没有人是最优秀的：每个人都只知道一个简单的规则 （答案为A，如果3大于0.4）. <b>用红色标记错误的问题</b>第二个学生更关注红色问题.第三个，两者都错了...最后所有人都会投票，比较强的学生发出更大的声音. <b>在 AdaBoost</b>今天，你可以看到这个团队在2000点的经典哈斯蒂问题上超过了单一树 （76%），并与随机森林竞争.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>解释 bagging 与 boosting 的区别（并行集成与串行集成）</li><li>手工计算 AdaBoost 的一轮迭代：误差（ε）、话语权（α）和新权重</li><li>手工并以可视化方式展示 Gradient Boosting 如何逐步修正残差（residuals）</li><li>训练 AdaBoostClassifier 和 GradientBoostingClassifier/Regressor，并用 staged_predict 绘制学习曲线</li><li>在实践中运用 learning_rate 与 n_estimators 之间的关系以及早停（early stopping）</li><li>用相同的交叉验证公平地比较模型，并结合 std 解读结果</li><li>用实例论证 boosting 并非总是胜出（例如在线性关系中）</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>集成学习（Ensemble learning）：比较 Gradient Boosting 与 AdaBoost 模型</li></ol></div></div><div class="pyto"><p>Boosting 是团队合作：每个新“队员”上场前都看过前面的队员<b>在哪里出了错</b>。但要小心：队员太多、learning rate 太大，球队会连噪声也“背下来”。</p></div></section>
+<div class="hook"><b class="q">如何用正确率 52% 的学生组成 87% 的团队？</b><p>想象一个备战 DTM 考试的班级，里面没有优等生：每人只会一条简单规则（“如果第 3 个特征大于 0.4，答案就是 A”）。第一名学生作答，老师<b>用红笔标出他答错的题</b>。第二名学生就更关注这些红色题目。第三名关注前两人都答错的题……最后大家投票，水平高的学生票的分量更重。这就是 <b>AdaBoost</b>。今天你将亲眼看到，这支“团队”如何在包含 2000 个点的经典 Hastie 问题上超过单棵决策树（76%），并能与 Random Forest 一较高下。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"Boosting","d":"发现弱模型 <b>连续使用</b> 这是一个集体的方式，让每一个人都能纠正他们之前的错误. <b>没有 bias</b> 这样做可以减少系统性错误."},
    {"t":"Bagging","d":"在引导样本中的模型 <b>平行 的</b> 通过独立的学习，与声音/平均值结合. <b>变量</b> 这样做可以减少死亡率."},
@@ -683,46 +683,46 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
-  <p>在第13讲中，我们看到了两个组合家族. <b>链接</b> 随机森林：许多深层树木被独立训练，它们的"杂错误"会杀死彼此. <b>提升</b>许多平面木将被连续阅读，每一个都会修复前者未能修复的东西.</p>
+  <p>在第13讲中，我们了解了两大类集成方法。在实验课 12 中我们使用了 <b>bagging</b>（Random Forest）：许多深树独立训练，它们的“噪声”误差相互抵消。今天学第二类——<b>boosting</b>：许多浅树依次训练，每一棵都纠正前面没有改正的部分。</p>
   <figure class="fig">
-    <svg viewBox="0 0 760 220" role="img" aria-label="包装和提升方案">
+    <svg viewBox="0 0 760 220" role="img" aria-label="Bagging 与 boosting 示意图">
       <defs><marker id="a20ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E879F9"/></marker></defs>
       <g font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">
-        <text x="180" y="18" fill="#38BDF8" font-size="12">时间 （平行）</text>
-        <rect x="20" y="40" width="90" height="34" rx="8" fill="rgba(56,189,248,.12)" stroke="#38BDF8"/><text x="65" y="61" fill="#38BDF8">启动链接 1</text>
-        <rect x="20" y="88" width="90" height="34" rx="8" fill="rgba(56,189,248,.12)" stroke="#38BDF8"/><text x="65" y="109" fill="#38BDF8">启动 2</text>
-        <rect x="20" y="136" width="90" height="34" rx="8" fill="rgba(56,189,248,.12)" stroke="#38BDF8"/><text x="65" y="157" fill="#38BDF8">启动 3</text>
+        <text x="180" y="18" fill="#38BDF8" font-size="12">BAGGING（并行）</text>
+        <rect x="20" y="40" width="90" height="34" rx="8" fill="rgba(56,189,248,.12)" stroke="#38BDF8"/><text x="65" y="61" fill="#38BDF8">bootstrap 1</text>
+        <rect x="20" y="88" width="90" height="34" rx="8" fill="rgba(56,189,248,.12)" stroke="#38BDF8"/><text x="65" y="109" fill="#38BDF8">bootstrap 2</text>
+        <rect x="20" y="136" width="90" height="34" rx="8" fill="rgba(56,189,248,.12)" stroke="#38BDF8"/><text x="65" y="157" fill="#38BDF8">bootstrap 3</text>
         <rect x="140" y="40" width="90" height="34" rx="8" fill="rgba(56,189,248,.2)" stroke="#38BDF8"/><text x="185" y="61" fill="#F1EEFF">深树</text>
         <rect x="140" y="88" width="90" height="34" rx="8" fill="rgba(56,189,248,.2)" stroke="#38BDF8"/><text x="185" y="109" fill="#F1EEFF">深树</text>
         <rect x="140" y="136" width="90" height="34" rx="8" fill="rgba(56,189,248,.2)" stroke="#38BDF8"/><text x="185" y="157" fill="#F1EEFF">深树</text>
-        <rect x="262" y="88" width="88" height="34" rx="8" fill="rgba(52,211,153,.14)" stroke="#34D399"/><text x="306" y="109" fill="#34D399">声音/平均</text>
+        <rect x="262" y="88" width="88" height="34" rx="8" fill="rgba(52,211,153,.14)" stroke="#34D399"/><text x="306" y="109" fill="#34D399">投票/平均</text>
         <path d="M110 57H136M110 105H136M110 153H136M230 57L258 100M230 105H258M230 153L258 112" stroke="#38BDF8" stroke-width="1.5" fill="none" marker-end="url(#a20ar)"/>
-        <text x="185" y="198" fill="#BDB6E2" font-size="10">差值 ↓ （减噪）</text>
+        <text x="185" y="198" fill="#BDB6E2" font-size="10">variance ↓（噪声相互抵消）</text>
         <line x1="380" y1="20" x2="380" y2="200" stroke="rgba(255,255,255,.15)"/>
-        <text x="575" y="18" fill="#E879F9" font-size="12">BOOSTING （连续）</text>
-        <rect x="400" y="80" width="70" height="44" rx="8" fill="rgba(232,121,249,.14)" stroke="#E879F9"/><text x="435" y="100" fill="#F1EEFF">一个stump</text><text x="435" y="116" fill="#BDB6E2" font-size="9">α₁</text>
-        <rect x="500" y="80" width="70" height="44" rx="8" fill="rgba(232,121,249,.14)" stroke="#E879F9"/><text x="535" y="100" fill="#F1EEFF">这里是</text><text x="535" y="116" fill="#BDB6E2" font-size="9">α₂</text>
-        <rect x="600" y="80" width="70" height="44" rx="8" fill="rgba(232,121,249,.14)" stroke="#E879F9"/><text x="635" y="100" fill="#F1EEFF">在stump3中</text><text x="635" y="116" fill="#BDB6E2" font-size="9">α₃</text>
+        <text x="575" y="18" fill="#E879F9" font-size="12">BOOSTING（串行）</text>
+        <rect x="400" y="80" width="70" height="44" rx="8" fill="rgba(232,121,249,.14)" stroke="#E879F9"/><text x="435" y="100" fill="#F1EEFF">stump 1</text><text x="435" y="116" fill="#BDB6E2" font-size="9">α₁</text>
+        <rect x="500" y="80" width="70" height="44" rx="8" fill="rgba(232,121,249,.14)" stroke="#E879F9"/><text x="535" y="100" fill="#F1EEFF">stump 2</text><text x="535" y="116" fill="#BDB6E2" font-size="9">α₂</text>
+        <rect x="600" y="80" width="70" height="44" rx="8" fill="rgba(232,121,249,.14)" stroke="#E879F9"/><text x="635" y="100" fill="#F1EEFF">stump 3</text><text x="635" y="116" fill="#BDB6E2" font-size="9">α₃</text>
         <text x="705" y="107" fill="#E879F9" font-size="14">…</text>
         <path d="M470 102H496M570 102H596M670 102H690" stroke="#E879F9" stroke-width="1.5" fill="none" marker-end="url(#a20ar)"/>
         <text x="485" y="70" fill="#FBBF24" font-size="9">错误</text><text x="585" y="70" fill="#FBBF24" font-size="9">错误</text>
-        <rect x="470" y="150" width="210" height="32" rx="8" fill="rgba(52,211,153,.14)" stroke="#34D399"/><text x="575" y="170" fill="#34D399">F （（x） = Σ αm·hm （（x）） （重量级的声音）</text>
-        <text x="575" y="205" fill="#BDB6E2" font-size="10">bias ↓ （复杂的边界与简单模型）</text>
+        <rect x="470" y="150" width="210" height="32" rx="8" fill="rgba(52,211,153,.14)" stroke="#34D399"/><text x="575" y="170" fill="#34D399">F(x) = Σ αₘ·hₘ(x)  （加权投票）</text>
+        <text x="575" y="205" fill="#BDB6E2" font-size="10">bias ↓（用简单模型构成复杂边界）</text>
       </g>
     </svg>
-    <figcaption><b>图 20.1 这里</b> 包装可以单独训练模型，而增强则是连续训练：每一个后来的模型都被引导到前者的错误.</figcaption>
+    <figcaption><b>图 20.1。</b> Bagging 独立训练模型，boosting 则依次训练：每个后续模型都针对前面模型的错误</figcaption>
   </figure>
-  <div class="table-wrap"><div class="cap">表 20.1 AdaBoost 和渐变增强：逐步</div>
-  <table><thead><tr><th>步骤</th><th>AdaBoost （Freund，Shapire，1997） 已经被使用了.</th><th>渐变增强 （弗里德曼，2001）</th></tr></thead><tbody>
-    <tr><td>开始</td><td>所有的重量均为： <code>wᵢ = 1/n</code></td><td>持续预测： <code>F₀ = mean(y)</code> （回归） 或log-odds</td></tr>
-    <tr><td>在每轮读取</td><td>的 stump <b>重量级的</b> 在数据中</td><td>小树 <b>在剩余</b> <code>r = y − F</code> （损失梯度）</td></tr>
-    <tr><td>模型贡献</td><td><code>α = ½·ln((1−ε)/ε)</code>， ε  重度错误</td><td><code>learning_rate × daraxt(x)</code></td></tr>
-    <tr><td>准备下一轮比赛</td><td>错误点的重量 × e<sup>α</sup>，直线 × 个<sup>−α</sup>， 规范化</td><td>剩余额进行再计算</td></tr>
+  <div class="table-wrap"><div class="cap">表 20.1　AdaBoost 与 Gradient Boosting：逐步对照</div>
+  <table><thead><tr><th>单步</th><th>AdaBoost（Freund、Schapire，1997）</th><th>Gradient Boosting（Friedman，2001）</th></tr></thead><tbody>
+    <tr><td>起点</td><td>所有权重相等：<code>wᵢ = 1/n</code></td><td>常数预测：<code>F₀ = mean(y)</code>（回归）或 log-odds</td></tr>
+    <tr><td>每一轮训练的内容</td><td>stump——在<b>加权</b>数据上</td><td>浅树——拟合<b>残差</b> <code>r = y − F</code>（损失的梯度）</td></tr>
+    <tr><td>模型的贡献</td><td><code>α = ½·ln((1−ε)/ε)</code>，ε 为加权错误率</td><td><code>learning_rate × daraxt(x)</code></td></tr>
+    <tr><td>为下一轮做准备</td><td>错分点权重 × e<sup>α</sup>，正确点 × e<sup>−α</sup>，再归一化</td><td>重新计算残差</td></tr>
     <tr><td>最终预测</td><td><code>sign(Σ αₘ hₘ(x))</code></td><td><code>F₀ + lr·Σ daraxtₘ(x)</code></td></tr>
-    <tr><td>丢失函数</td><td>对指数值偏离 （错误标记） 非常敏感</td><td>任何微分数：二次方程，日志损失，胡伯...</td></tr>
-    <tr><td>斯克拉纳的类</td><td><code>AdaBoostClassifier</code>, <code>AdaBoostRegressor</code></td><td><code>GradientBoostingClassifier/Regressor</code>， 快速 <code>HistGradientBoosting…</code></td></tr>
+    <tr><td>损失函数</td><td>指数损失——对离群（标签错误）的点非常敏感</td><td>任意可微函数：平方损失、log-loss、Huber……</td></tr>
+    <tr><td>sklearn 中的类</td><td><code>AdaBoostClassifier</code>, <code>AdaBoostRegressor</code></td><td><code>GradientBoostingClassifier/Regressor</code>， 快速 <code>HistGradientBoosting…</code></td></tr>
   </tbody></table></div>
-  <div class="callout note"><b>版本注释</b> 在浏览器中的 scikit-learn 1.4 <code>AdaBoostClassifier</code> 标准的算法是SAMME.R已经过时了，所以我们可以在任何地方 <code>algorithm="SAMME"</code> 在新版本 （1.6+） 中，这个设置被标记为过时的，而在最新版本中则完全删除了 <code>TypeError: unexpected keyword argument 'algorithm'</code> 在第 <code>algorithm="SAMME"</code> 删除 （结果不会改变）. 基本模型参数也被更名：旧 <code>base_estimator=</code> → 新的 <code>estimator=</code>. 图表的SAMME公式可以写成没有1/2乘法 （<code>α = ln((1−ε)/ε)</code>） 所有α都是双倍的，但是声音效果和正常重量是完全相同的.</div>
+  <div class="callout note"><b>版本说明。</b>浏览器中的 scikit-learn 1.4 会提示 <code>AdaBoostClassifier</code> 的默认算法“SAMME.R”已过时，因此我们处处写 <code>algorithm="SAMME"</code>。在较新的版本（1.6+）中该参数已标记为弃用，最新版本中则完全移除——如果你的计算机上出现警告或 <code>TypeError: unexpected keyword argument 'algorithm'</code>，请删掉 <code>algorithm="SAMME"</code>（结果不变）。基模型参数也改了名：旧的 <code>base_estimator=</code> → 新的 <code>estimator=</code>。sklearn 的 SAMME 公式不带系数 ½（<code>α = ln((1−ε)/ε)</code>）——所有 α 都变为两倍，但投票结果和归一化后的权重完全相同。</div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
   [{"s":"在增强中，我们可以同时培养树木，就像随机森林一样.","a":false,"e":"每一个后来的模型都取决于前者的结果. 训练序列 （你可以平行化树内的计算，但不能将轮子并行）."},
    {"s":"AdaBoost’da og‘irlikli xatosi ε = 0.5 bo‘lgan stump ovozi α = 0 bo‘ladi.","a":true,"e":"ln(0.5/0.5) = ln 1 = 0. Tanga tashlashdek model ansamblga hech narsa qo‘shmaydi."},
@@ -731,35 +731,35 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="实验目的与步骤" data-sub="实验室">
+<section class="sec" data-toc="实验目的与步骤" data-sub="实验">
   <h2>实验目的与步骤</h2>
   <div class="grid c2">
-    <div class="card"><h4>:ik-maqsad: 实验目的</h4><p>通过手动计算和可视化学习AdaBoost和Gradient Boosting算法的运行原理，在scikit-learn中训练它们，并在相同的条件下进行比较 （同样性，简历，指标），并根据结果解释.</p></div>
-    <div class="card"><h4>:ik-asbob: 设备与软件</h4><p>浏览器 Python （Python： numpy， pandas， scikit-learn） 或本地 Python 3.10+ 和 scikit-learn. 数据集包括 <code>make_hastie_10_2</code> （经典的增强试验，生成器不需要互联网） <code>load_breast_cancer</code>, <code>load_diabetes</code>, <code>load_wine</code>.</p></div>
+    <div class="card"><h4>:ik-maqsad: 实验目的</h4><p>通过手算和可视化掌握 AdaBoost 与 Gradient Boosting 算法的工作原理，在 scikit-learn 中训练它们，在相同条件（相同划分、CV、指标）下进行比较，并有依据地解读结果。</p></div>
+    <div class="card"><h4>:ik-asbob: 设备与软件</h4><p>浏览器中的 Python（Pyodide：numpy、pandas、scikit-learn），或本地 Python 3.10+ 和 scikit-learn。数据集：<code>make_hastie_10_2</code>（经典的 boosting 测试题，数据生成器——无需联网）、<code>load_breast_cancer</code>、<code>load_diabetes</code>、<code>load_wine</code>。</p></div>
   </div>
   <ol class="steps">
-    <li><div class="st-title">基准线</div><p>记下单个和单个深树的结果，这就是我们衡量合奏成绩的方式.</p></li>
-    <li><div class="st-title">在 AdaBoost</div><p><code>AdaBoostClassifier(n_estimators=…, algorithm="SAMME")</code>; <code>staged_predict</code> 并且在每一轮比赛中都能获得精确度.</p></li>
-    <li><div class="st-title">渐变增强</div><p><code>learning_rate</code> × 在 <code>n_estimators</code> 时间表，早点停下来.</p></li>
-    <li><div class="st-title">公平的比较</div><p>一样的 <code>KFold(shuffle=True, random_state=0)</code> 所有模型; 平均 ± std.</p></li>
-    <li><div class="st-title">小结</div><p>准确度，时间，可调节性和耐噪力等方面的表格与建议.</p></li>
+    <li><div class="st-title">基线</div><p>记下单个 stump 和单棵深树的结果——集成带来的提升以它们为参照。</p></li>
+    <li><div class="st-title">AdaBoost</div><p><code>AdaBoostClassifier(n_estimators=…, algorithm="SAMME")</code>；用 <code>staged_predict</code> 查看各轮准确率。</p></li>
+    <li><div class="st-title">Gradient Boosting</div><p><code>learning_rate</code> × <code>n_estimators</code> 表、early stopping。</p></li>
+    <li><div class="st-title">公平比较</div><p>所有模型使用同一个 <code>KFold(shuffle=True, random_state=0)</code>；均值 ± std。</p></li>
+    <li><div class="st-title">小结</div><p>按准确率、时间、调参难易和抗噪能力列表，并给出建议。</p></li>
   </ol>
   <h3>报告格式</h3>
   <ul class="checklist">
-    <li data-pts="1">基本模型 （，树） 的结果</li>
-    <li data-pts="1">手动计算一个AdaBoost轮 （ε，α，新权重）</li>
-    <li data-pts="1">AdaBoost和GB学习曲线 （staged_predict） 表或图</li>
-    <li data-pts="1">learning_rate 实验和早期停止的结果</li>
-    <li data-pts="1">简历对照表 （平均± std） 和理由结论</li>
+    <li data-pts="1">基线模型（stump、树）的结果</li>
+    <li data-pts="1">手算 AdaBoost 的一轮（ε、α、新权重）</li>
+    <li data-pts="1">AdaBoost 与 GB 的学习曲线（staged_predict）——表格或图</li>
+    <li data-pts="1">learning_rate 实验和 early stopping 结果</li>
+    <li data-pts="1">CV 对比表（均值 ± std）和有依据的结论</li>
   </ul>
 </section>
 
-<section class="sec" data-toc="AdaBoost 和 GB" data-sub="主题 20.1">
+<section class="sec" data-toc="AdaBoost 与 GB" data-sub="主题 20.1">
   <h2>集成学习（Ensemble learning）：比较 Gradient Boosting 与 AdaBoost 模型</h2>
-  <p class="lead-p">首先，我们将在视觉化器中循环观察算法，然后在 scikit-learn 中进行四个实验模型：AdaBoost学习曲线，渐变增强的学习率和早期停止，噪音实验和回归. 在浏览器中，每个实验需要13秒.</p>
+  <p class="lead-p">先在可视化工具中逐轮观察算法，然后在 scikit-learn 中做四个示例实验：AdaBoost 的学习曲线、Gradient Boosting 的 learning rate 与 early stopping、噪声实验和回归。在浏览器中每个实验耗时 1–3 秒。</p>
 
-  <h3>实验室：增强回合</h3>
-  <p><b>在 AdaBoost</b> 在40点模式：圆内是粉色 （+1），外是紫色 （-1）.每个柱子只能画一条直线 （垂直或水平） 永远不能单独划出圆. 点击下一个轮按：点的大小 它的重量 （错误分类会放大），背景 合奏的决定. <b>渐变增强</b> 在学习率模式下，曲线回归：每一轮新头都会缩小黄余线. 尝试更换学习率滑块.</p>
+  <h3>实验课：逐轮观察 boosting</h3>
+  <p>在 <b>AdaBoost</b> 模式下有 40 个点：圆内为粉色（+1），圆外为浅蓝色（−1）。每个 stump 只能画一条直线（竖直或水平）——单靠它永远无法把圆分开。点击“下一轮”按钮：点的大小代表它的权重（被错分的点会变大），背景表示集成的判定。而在 <b>Gradient Boosting</b> 模式下是曲线回归：每一轮新的 stump 都会缩短黄色的残差线。试着拖动 learning rate 滑块。</p>
   <div class="card" id="a20-bv">
     <style>
       #a20-bv .a20-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
@@ -778,25 +778,25 @@ code{color:var(--accent)}
     </style>
     <h4 style="margin-top:0">:ik-takror: Boosting 可视化器</h4>
     <div class="a20-tabs">
-      <button class="btn sm on" type="button" data-r="ada">AdaBoost （分类）</button>
-      <button class="btn sm" type="button" data-r="gb">渐变增强 （回归）</button>
+      <button class="btn sm on" type="button" data-r="ada">AdaBoost（分类）</button>
+      <button class="btn sm" type="button" data-r="gb">Gradient Boosting（回归）</button>
     </div>
     <div class="a20-g">
-      <div><svg class="a20-main" viewBox="0 0 300 300" aria-label="主要图表"></svg></div>
+      <div><svg class="a20-main" viewBox="0 0 300 300" aria-label="主图"></svg></div>
       <div>
-        <div>轮回： <span class="a20-m">0</span></div>
-        <div class="a20-info">点击下一个轮.</div>
-        <svg class="a20-ch" viewBox="0 0 300 90" aria-label="错误时间表" style="margin-top:8px"></svg>
+        <div>轮次：<span class="a20-m">0</span></div>
+        <div class="a20-info">请点击“下一轮”按钮。</div>
+        <svg class="a20-ch" viewBox="0 0 300 90" aria-label="误差图" style="margin-top:8px"></svg>
         <div class="a20-tbl"></div>
       </div>
     </div>
     <div class="a20-ctl">
       <button class="btn sm a20-prev" type="button">◀ 返回</button>
-      <button class="btn sm primary a20-next" type="button">下一个回合 ▶</button>
+      <button class="btn sm primary a20-next" type="button">下一轮 ▶</button>
       <button class="btn sm a20-p10" type="button">+10</button>
       <button class="btn sm a20-auto" type="button">:ik-ijro: 自动</button>
       <button class="btn sm a20-reset" type="button">:ik-takror: 重来</button>
-      <label class="a20-lr">学习率 = <b class="a20-lrv">0.30</b> <input type="range" min="0.05" max="1" step="0.05" value="0.3" aria-label="学习率"></label>
+      <label class="a20-lr">learning_rate = <b class="a20-lrv">0.30</b> <input type="range" min="0.05" max="1" step="0.05" value="0.3" aria-label="learning rate"></label>
     </div>
   </div>
   <script>
@@ -889,16 +889,16 @@ code{color:var(--accent)}
     draw();
   })();
   </script>
-  <p>备注： <b>(1)</b> 在AdaBoost中，前一个柱画出"大线"，后一个柱则在圆边的难点上结，它们变得越来越大. <b>(2)</b> 几十条直线一起形成一个圆形的多边形，从简单的模型到复杂的边界. <b>(3)</b> 在 lr = 1 的 GB， MSE 下降速度很快，但也会驱逐曲线噪声;在 lr = 0.1 时，它缓慢但是流.</p>
+  <p>观察结论：<b>(1)</b> 在 AdaBoost 中，前几个 stump 画出“大”的分界线，后面的则“黏”在圆边缘的难分点上——这些点越来越大。<b>(2)</b> 几十条直线合起来形成一个近似圆的多边形——用简单模型构成复杂边界。<b>(3)</b> 在 GB 中，lr = 1 时 MSE 下降很快，但曲线连噪声也追着拟合；lr = 0.1 时虽慢却平滑。</p>
 
-  <h3>模范任务 1 ， AdaBoost： 从单独的杆到组合</h3>
-  <p><b>条件：</b> <code>make_hastie_10_2(n_samples=2000, random_state=1)</code> 10个正常分布的符号，类： <code>Σxⱼ² &gt; 9.34</code> 如果是+1，否则是−1 （也就是10维的shar内/外）. 比较单个茎，单个树和200轮 AdaBoost <code>staged_predict</code> 让我们画一个学习曲线.</p>
+  <h3>示例任务 1：AdaBoost——从单个 stump 到集成</h3>
+  <p><b>题目：</b><code>make_hastie_10_2(n_samples=2000, random_state=1)</code>——10 个正态分布特征；若 <code>Σxⱼ² &gt; 9.34</code> 则类别为 +1，否则为 −1（即位于 10 维“球”的内部/外部）。比较单个 stump、单棵树和 200 轮的 AdaBoost，并用 <code>staged_predict</code> 输出学习曲线。</p>
   <ol class="steps">
-    <li><div class="st-title">为什么是这个数据集？</div><p>这是一个在ESL的经典提升教科书 （第10章） 中测试的问题. 边界是球形，而杆只能沿着一个箭头切断. 单个杆几乎是随机的 （≈52%）.</p></li>
-    <li><div class="st-title"><code>staged_predict</code></div><p>发电机： 1，2， ...， 在m回合之后，连续地返回整体预测. 这样我们可以在没有重教的情况下获得学习曲线.</p></li>
-    <li><div class="st-title"><code>estimator_weights_</code>, <code>estimator_errors_</code></div><p>每个的α值和权重误差.第一根： ε ≈ 0.458  比抛硬币好一点.</p></li>
+    <li><div class="st-title">为什么偏偏用这个数据集？</div><p>这是经典教材（ESL 第 10 章）中检验 boosting 的题目。分界面是球形的，而 stump 只能沿一个坐标轴切分——单个 stump 几乎等于随机（≈ 52%）。</p></li>
+    <li><div class="st-title"><code>staged_predict</code></div><p>它是一个生成器：依次返回第 1、2、……、m 轮之后集成的预测。无需重新训练即可得到学习曲线。</p></li>
+    <li><div class="st-title"><code>estimator_weights_</code>, <code>estimator_errors_</code></div><p>每个 stump 的 α 和加权错误率。第一个 stump：ε ≈ 0.458——只比抛硬币略好。</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-title="示例 1： AdaBoost 的学习曲线" data-tez data-desc="让n_estimators是50和400. 测试的准确性会随着更多次循环变化如何？">
+  <div class="w-py" id="py-1" data-title="示例 1：AdaBoost 学习曲线" data-tez data-desc="试着把 n_estimators 设为 50 和 400。随着轮数增加，测试准确率如何变化？">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import make_hastie_10_2
@@ -920,17 +920,17 @@ for m, p in enumerate(ada.staged_predict(X_te), 1):
         print(f"  raund {m:>3}: test {np.mean(p == y_te):.3f}  " + "#" * int(np.mean(p == y_te) * 40))
 print("Birinchi 3 stump: xato =", np.round(ada.estimator_errors_[:3], 3), " alfa =", np.round(ada.estimator_weights_[:3], 3))
   </script></div>
-  <p>结果是： 0.526 → 木 0.762 → AdaBoost 200轮0.874.曲线仍在增长 300轮~0.90.每一个深树为1000，测试为0.762：过量.而AdaBoost则收集和总结了一些微不足道的模型.</p>
+  <p>结果：stump 0.526 → 树 0.762 → 200 轮 AdaBoost 0.874。曲线仍在上升——300 轮时约 0.90。单棵深树训练集 1.000、测试集 0.762：过拟合。而 AdaBoost 把浅模型组合起来，泛化能力好。</p>
 
-  <h3>范例任务2 . 梯度提升：学习率和早期停止</h3>
-  <p><b>条件：</b> 在同一个数据中 <code>GradientBoostingClassifier</code> 通过三个不同的学习率和早期停止.</p>
+  <h3>示例任务 2：Gradient Boosting——learning rate 与 early stopping</h3>
+  <p><b>题目：</b>在同一数据上，用三种不同的 learning rate 以及 early stopping 训练 <code>GradientBoostingClassifier</code>。</p>
   <ol class="steps">
-    <li><div class="st-title">默认设置</div><p><code>n_estimators=100</code>, <code>learning_rate=0.1</code>, <code>max_depth=3</code> （不同于AdaBoost，不是树干，而是三层树木：字符也可以捕捉到它们的交互）.</p></li>
-    <li><div class="st-title">lr = 0.01 在</div><p>缺少100轮：模型仍处于"半程状态" （测试≈ 0.75）.</p></li>
-    <li><div class="st-title">lr = 1.0 在</div><p>train 开始编写1.000;测试 lr = 0.1 不好.</p></li>
-    <li><div class="st-title">Early stopping</div><p><code>n_iter_no_change=10, validation_fraction=0.1</code>10%的时间用于内部验证，如果没有10轮改进就会停下来. <code>n_estimators_</code> 实际建造的树木数量.</p></li>
+    <li><div class="st-title">默认设置</div><p><code>n_estimators=100</code>、<code>learning_rate=0.1</code>、<code>max_depth=3</code>（与 AdaBoost 不同——用的不是 stump，而是 3 层的小树：它们还能捕捉特征间的交互）。</p></li>
+    <li><div class="st-title">lr = 0.01</div><p>100 轮太少：模型还“在半路上”——欠拟合（测试 ≈ 0.75）。</p></li>
+    <li><div class="st-title">lr = 1.0</div><p>训练集 1.000——开始死记硬背；测试结果并不比 lr = 0.1 时好。</p></li>
+    <li><div class="st-title">Early stopping</div><p><code>n_iter_no_change=10, validation_fraction=0.1</code>：从训练集中分出 10% 作内部验证，连续 10 轮没有提升就停止。<code>n_estimators_</code> 是实际构建的树的数量。</p></li>
   </ol>
-  <div class="w-py" id="py-2" data-title="样本 2： lr × n_estimators 和 early stopping" data-tez>
+  <div class="w-py" id="py-2" data-title="示例 2：lr × n_estimators 与 early stopping" data-tez>
   <script type="text/plain" class="kod">
 from sklearn.datasets import make_hastie_10_2
 from sklearn.model_selection import train_test_split
@@ -948,9 +948,9 @@ es.fit(X_tr, y_tr)
 print(f"Early stopping: {es.n_estimators_} ta daraxtda to‘xtadi, test={es.score(X_te, y_te):.3f}")
   </script></div>
 
-  <h3>样本任务3 . 有声标签的实验</h3>
-  <p><b>条件：</b> 在 train 标签的 0%， 10%， 20% 中，有意反向 （例如操作员输入错误数据），然后在一个清洁的测试集中评估两个模型.</p>
-  <div class="w-py" id="py-3" data-title="样本3：耐噪声" data-tez data-desc="大约是58秒. 试着把分数增加到0.3.">
+  <h3>示例任务 3：噪声标签实验</h3>
+  <p><b>题目：</b>故意把训练集中 0%、10%、20% 的标签翻转（例如操作员录错的数据），并在干净的测试集上评估两个模型。</p>
+  <div class="w-py" id="py-3" data-title="示例 3：抗噪能力" data-tez data-desc="大约 5–8 秒。试着把比例提高到 0.3。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import make_hastie_10_2
@@ -968,11 +968,11 @@ for ulush in [0.0, 0.1, 0.2]:
     gb = GradientBoostingClassifier(n_estimators=200, random_state=0).fit(X_tr, y_sh)
     print(f"shovqin {ulush:.0%}: AdaBoost={ada.score(X_te, y_te):.3f}  GB={gb.score(X_te, y_te):.3f}")
   </script></div>
-  <p>在这次实验中，两种模型在20%的噪音下损失了大约8个百分点 （AdaBoost 0.874 → 0.792，GB 0.920 → 0.836）.理论上说，AdaBoost的指数式减轻会使重量增加到错误标记的位置太快，因此它通常被认为更容易受到噪声的影响.但结果取决于数据集 <b>一个实验并不是一般法则</b>在报告中使用这样谨慎的表达式.</p>
+  <p>在这个实验中，两个模型在 20% 噪声下都下降了约 8 个百分点（AdaBoost 0.874 → 0.792，GB 0.920 → 0.836）。理论上，AdaBoost 的指数损失会让标签错误点的权重迅速增大，所以常被认为对噪声更敏感。但结果取决于数据集——<b>一次实验不是普遍规律</b>。在报告中请使用这样谨慎的表述。</p>
 
-  <h3>模拟任务4.回归：增强总是赢的吗？</h3>
-  <p><b>条件：</b> <code>load_diabetes</code> 在一个数据集中 （442名患者，10个标志，1年后的病情发展） 对比树，AdaBoostRegressor，GradientBoostingRegressor和线性回归在R2和MAE上.</p>
-  <div class="w-py" id="py-4" data-title="样本 4： 糖尿病回归">
+  <h3>示例任务 4：回归——boosting 总是赢吗？</h3>
+  <p><b>题目：</b>在 <code>load_diabetes</code> 数据集上（442 名患者、10 个特征、一年后的病情进展），按 R² 和 MAE 比较决策树、AdaBoostRegressor、GradientBoostingRegressor 和 LinearRegression。</p>
+  <div class="w-py" id="py-4" data-title="示例 4：diabetes 回归">
   <script type="text/plain" class="kod">
 from sklearn.datasets import load_diabetes
 from sklearn.model_selection import train_test_split
@@ -994,23 +994,23 @@ for nom, m in modellar.items():
     p = m.fit(X_tr, y_tr).predict(X_te)
     print(f"{nom:<20} R2={r2_score(y_te, p):.3f}  MAE={mean_absolute_error(y_te, p):.1f}")
   </script></div>
-  <p>意外结果： <b>线性回归获胜</b> （R2 ≈ 0.485） 一个单一的树几乎没有解释 （R2 ≈0.01），增强大大提高了它 （≈ 0.420.45），但由于连接主要是线性，样本很少 （331条）. <b>总是比较一个简单的基本模型</b>.</p>
-  <div class="callout info"><b>你知道吗？</b> 在最近几年 （截至2026年） 的 Kaggle 竞赛中，最常获胜的图表数据方法是渐变增强的快速库： XGBoost，LightGBM，CatBoost. <code>HistGradientBoostingClassifier</code> 基于LightGBM的理念：将字符分解为图形，在较大的数据集中运行得更快，并自动处理空值 （NaN）.</div>
+  <p>出乎意料的结果：<b>线性回归胜出</b>（R² ≈ 0.485）。单棵树几乎什么也解释不了（R² ≈ 0.01），boosting 使它大幅改善（≈ 0.42–0.45），但由于关系基本是线性的、样本又少（训练集 331 个），还是简单模型赢。教训：<b>一定要同时与简单的基线模型比较</b>。</p>
+  <div class="callout info"><b>你知道吗？</b>近年来（截至 2026 年），在 Kaggle 表格数据竞赛中夺冠最多的方法是 gradient boosting 的高速库：XGBoost、LightGBM、CatBoost。scikit-learn 中的 <code>HistGradientBoostingClassifier</code> 同样基于 LightGBM 的思想：把特征分到直方图“桶”中，在大数据集上快得多，并能自行处理缺失值（NaN）。</div>
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
   [{"t":"它们会去哪里呢？","task":"<p>10 ta nuqta, og‘irliklar teng (0.1). Birinchi stump 3 ta nuqtada xato qildi (ε = 0.3).</p>","predict":{"q":"在正常化后，每个误差点的重量是多少？","o":["≈ 0.167","0.1 (o‘zgarmaydi)","≈ 0.071","0.3"],"a":0},"result":"<b>≈ 0.167</b> (to‘g‘rilari ≈ 0.071)","why":"AdaBoost’dan keyin xato nuqtalarning umumiy og‘irligi har doim 0.5 ga teng bo‘ladi: 0.5 / 3 ≈ 0.167; to‘g‘rilari: 0.5 / 7 ≈ 0.071.","more":"这意味着旧的错误和旧的正确对于下一个stump来说都是强."},
    {"t":"Eskirgan parametr","task":"<pre class=\"code\">AdaBoostClassifier(base_estimator=DecisionTreeClassifier(max_depth=1))</pre>","predict":{"q":"scikit-learn 1.4 da nima bo‘ladi?","o":["错误类型： 不预期的关键字参数 ' base_estimator '","Ishlaydi, ogohlantirishsiz","Faqat ogohlantirish","忽略了 base_estimator"],"a":0},"result":"<b>TypeError</b>","why":"Parametr 1.2 versiyada <code>estimator</code> ga qayta nomlangan va 1.4 da eski nom butunlay olib tashlangan.","more":"Internetdagi eski darsliklardan kod ko‘chirganda versiyaga e’tibor bering: <code>import sklearn; print(sklearn.__version__)</code>."},
    {"t":"GB第一轮","task":"<pre class=\"code\">gb = GradientBoostingClassifier(learning_rate=0.1).fit(X_tr, y_tr)\np1 = next(gb.staged_predict(X_te))</pre>","predict":{"q":"在一个不平衡的数据组 （63%/37%） 中，模型在第一轮之后预测了什么？","o":["通常为所有人提供多元类","Allaqachon 95% aniqlik","Tasodifiy javoblar","Xato beradi"],"a":0},"result":"在大多数情况下 <b>所有点都使用一个类</b>","why":"F₀ — ko‘pchilik sinf tomoniga og‘gan log-odds. lr = 0.1 bilan bitta kichik daraxt uni nol chegaradan oshira olmaydi.","more":"load_breast_cancer’da 1-raund aniqligi aynan 0.629 — bu ko‘pchilik sinf ulushi."},
-   {"t":"非常高的学习率","task":"<pre class=\"code\">GradientBoostingClassifier(learning_rate=50, n_estimators=100)</pre>","predict":{"q":"Nima kutiladi?","o":["模型\"\"，可能比偶然更糟糕.","最佳结果","Xato (ValueError)","lr自动缩小为 1"],"a":0},"result":"Hastie’da test ≈ <b>0.446</b>","why":"每一步都在超大的最佳值周围波动，损失不会减少. &gt; 它不限制，它只接受0.","more":"Amalda lr 0.01–0.3 oralig‘ida tanlanadi va n_estimators bilan birga sozlanadi (19-laboratoriya)."}]
+   {"t":"学习率过大","task":"<pre class=\"code\">GradientBoostingClassifier(learning_rate=50, n_estimators=100)</pre>","predict":{"q":"Nima kutiladi?","o":["模型\"\"，可能比偶然更糟糕.","最佳结果","Xato (ValueError)","lr自动缩小为 1"],"a":0},"result":"Hastie’da test ≈ <b>0.446</b>","why":"每一步都在超大的最佳值周围波动，损失不会减少. &gt; 它不限制，它只接受0.","more":"Amalda lr 0.01–0.3 oralig‘ida tanlanadi va n_estimators bilan birga sozlanadi (19-laboratoriya)."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="自主任务" data-sub="实践">
   <h2>自主任务</h2>
-  <p class="lead-p">8个任务. 12 用纯粹的Python手动执行算法， 38  scikit-learn. <code>random_state</code> 只有当我们对输出格式进行精确的检查时，结果才会重复.</p>
+  <p class="lead-p">8 道任务。第 1–2 题用纯 Python 手工实现算法，第 3–8 题用 scikit-learn。所有地方都固定了 <code>random_state</code>，结果可复现。请严格遵守输出格式。</p>
 
-  <div class="w-py" id="py-5" data-title="1. AdaBoost：手动进行一轮" data-desc="在第1行是n，第2行是y （+1/−1），第3行是stump预测h. 重量等于 （1/n）. 输出：错误 （epsilon）：0.xxx，然后如果 ε = 0，则为完整的分类器，否则为阿尔法：0.xxx （α = 1⁄2·ln（1−ε） /ε）） 和新重量： ... （wi·e^−α（·yi·hi），正常化，有 3 个房间，带着问题）." data-stdin="10\n1 1 1 -1 -1 1 -1 1 -1 -1\n1 1 -1 -1 -1 1 1 1 -1 1">
+  <div class="w-py" id="py-5" data-title="1. AdaBoost：手算一轮" data-desc="第 1 行是 n，第 2 行是真实标签 y（+1/−1），第 3 行是 stump 的预测 h。权重相等（1/n）。请输出：«Xato (epsilon): 0.xxx»；然后若 ε = 0 输出 «Mukammal klassifikator»，否则输出 «Alfa: 0.xxx»（α = ½·ln((1−ε)/ε)）和 «Yangi og‘irliklar: …»（wᵢ·e^(−α·yᵢ·hᵢ)，归一化，保留 3 位小数，用空格分隔）。" data-stdin="10\n1 1 1 -1 -1 1 -1 1 -1 -1\n1 1 -1 -1 -1 1 1 1 -1 1">
   <script type="text/plain" class="kod">
 import math
 n = int(input())
@@ -1036,9 +1036,9 @@ else:
     w = [v / s for v in w]
     print("Yangi og‘irliklar:", " ".join(f"{v:.3f}" for v in w))
   </script></div>
-  <p>注意： ε &gt; 如果是0.5 ，那么α负组合可以计算这个stump的答案. <b>逆转</b> 实际上，这就是大脑在此处停留的一轮.</p>
+  <p>注意：若 ε &gt; 0.5，α 为负——集成会把这个 stump 的答案<b>反过来</b>使用。实际上 sklearn 在这种情况下会终止该轮。</p>
 
-  <div class="w-py" id="py-6" data-title="2. 手动增强梯度 （使用杆）" data-desc="第 1 行为各 x 值，第 2 行为各 y 值，第 3 行为 lr，第 4 行为轮数 M。F₀ = mean(y)。每一轮：r = y − F；在排序后的不重复 x 之间的中点中（从小到大）找出使残差 SSE 最小的阈值 t（相同时取第一个）；分别求左侧部分（x ≤ t）和右侧部分 r 的均值；F ← F + lr·(对应均值)。输出：«Boshlang‘ich: F0=… MSE=…»，然后每轮输出 «m=K: chegara=T MSE=…»（t 保留 2 位小数，其余保留 3 位）。" data-stdin="1 2 3 4 5 6 7 8\n3 4 5 9 10 11 4 3\n0.5\n3">
+  <div class="w-py" id="py-6" data-title="2. 手算 Gradient Boosting（使用 stump）" data-desc="第 1 行为各 x 值，第 2 行为各 y 值，第 3 行为 lr，第 4 行为轮数 M。F₀ = mean(y)。每一轮：r = y − F；在排序后的不重复 x 之间的中点中（从小到大）找出使残差 SSE 最小的阈值 t（相同时取第一个）；分别求左侧部分（x ≤ t）和右侧部分 r 的均值；F ← F + lr·(对应均值)。输出：«Boshlang‘ich: F0=… MSE=…»，然后每轮输出 «m=K: chegara=T MSE=…»（t 保留 2 位小数，其余保留 3 位）。" data-stdin="1 2 3 4 5 6 7 8\n3 4 5 9 10 11 4 3\n0.5\n3">
   <script type="text/plain" class="kod">
 x = [float(t) for t in input().split()]
 y = [float(t) for t in input().split()]
@@ -1075,7 +1075,7 @@ for m in range(1, M + 1):
     print(f"m={m}: chegara={t:.2f} MSE={mse():.3f}")
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="3. 树，树和AdaBoost" data-desc="make_hastie_10_2(n_samples=2000, random_state=1)，train_test_split(test_size=0.25, random_state=42)。按字典中的顺序训练，并以 «Nom: 0.xxx» 的形式输出测试准确率：«Stump»——DecisionTreeClassifier(max_depth=1)，«Daraxt»——DecisionTreeClassifier(random_state=0)，«AdaBoost»——AdaBoostClassifier(n_estimators=200, algorithm=&quot;SAMME&quot;, random_state=0)。" data-tez>
+  <div class="w-py" id="py-7" data-title="3. Stump、决策树与 AdaBoost" data-desc="make_hastie_10_2(n_samples=2000, random_state=1)，train_test_split(test_size=0.25, random_state=42)。按字典中的顺序训练，并以 «Nom: 0.xxx» 的形式输出测试准确率：«Stump»——DecisionTreeClassifier(max_depth=1)，«Daraxt»——DecisionTreeClassifier(random_state=0)，«AdaBoost»——AdaBoostClassifier(n_estimators=200, algorithm=&quot;SAMME&quot;, random_state=0)。" data-tez>
   <script type="text/plain" class="kod">
 from sklearn.datasets import make_hastie_10_2
 from sklearn.model_selection import train_test_split
@@ -1104,7 +1104,7 @@ for nom, m in modellar.items():
     print(f"{nom}: {m.score(X_te, y_te):.3f}")
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="4. staged_predict： 根据轮次" data-desc="使用任务 3 的划分和 AdaBoost(n_estimators=200, algorithm=&quot;SAMME&quot;, random_state=0)。用 staged_predict(X_test) 以 «raund M: 0.xxx» 的形式输出第 1、10、50、100、200 轮的测试准确率。最后输出：«1-stump alfa: 0.xxx, xato: 0.xxx»（取自 estimator_weights_ 和 estimator_errors_）。" data-tez>
+  <div class="w-py" id="py-8" data-title="4. staged_predict：逐轮查看" data-desc="使用任务 3 的划分和 AdaBoost(n_estimators=200, algorithm=&quot;SAMME&quot;, random_state=0)。用 staged_predict(X_test) 以 «raund M: 0.xxx» 的形式输出第 1、10、50、100、200 轮的测试准确率。最后输出：«1-stump alfa: 0.xxx, xato: 0.xxx»（取自 estimator_weights_ 和 estimator_errors_）。" data-tez>
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import make_hastie_10_2
@@ -1129,9 +1129,9 @@ for m, p in enumerate(ada.staged_predict(X_te), 1):
         print(f"raund {m}: {np.mean(p == y_te):.3f}")
 print(f"1-stump alfa: {ada.estimator_weights_[0]:.3f}, xato: {ada.estimator_errors_[0]:.3f}")
   </script></div>
-  <p>问题：为什么α是0.168，1⁄2·ln（0.542/0.458） 而不是≈0.084？答案在"理论注释"的版本注释中：Sclearn SAMME公式 1⁄2 you.</p>
+  <p>问题：为什么 alpha 是 0.168，而不是 ½·ln(0.542/0.458) ≈ 0.084？答案在“理论说明”中的版本说明里：sklearn 的 SAMME 公式没有 ½。</p>
 
-  <div class="w-py" id="py-9" data-title="5 ，学习率表" data-tez data-desc="使用同样的划分。对 lr ∈ [0.01, 0.1, 1.0] 训练 GradientBoostingClassifier(n_estimators=100, learning_rate=lr, random_state=0)。每个输出 «lr=LR: train=0.xxx test=0.xxx»。最后输出测试结果最高的 lr：«Eng yaxshi lr: LR»（相同时取较小者）。">
+  <div class="w-py" id="py-9" data-title="5. learning_rate 表" data-tez data-desc="使用同样的划分。对 lr ∈ [0.01, 0.1, 1.0] 训练 GradientBoostingClassifier(n_estimators=100, learning_rate=lr, random_state=0)。每个输出 «lr=LR: train=0.xxx test=0.xxx»。最后输出测试结果最高的 lr：«Eng yaxshi lr: LR»（相同时取较小者）。">
   <script type="text/plain" class="kod">
 from sklearn.datasets import make_hastie_10_2
 from sklearn.model_selection import train_test_split
@@ -1158,9 +1158,9 @@ for lr in [0.01, 0.1, 1.0]:
         eng_lr, eng = lr, te
 print("Eng yaxshi lr:", eng_lr)
   </script></div>
-  <p>在这里，我们使用了测试来选择lr 只是为了学习目的.在真正的项目中，这项考试包含简历 （19实验室： <code>GridSearchCV</code>） 进行.</p>
+  <p>这里我们用测试集选了 lr——仅出于教学目的。在真实项目中，这一选择应通过 CV 完成（实验课 19：<code>GridSearchCV</code>）。</p>
 
-  <div class="w-py" id="py-10" data-title="6. 提前停止" data-tez data-desc="使用同样的划分。GradientBoostingClassifier(n_estimators=1000, n_iter_no_change=10, validation_fraction=0.1, random_state=0)。输出：«To‘xtagan raund: N»（n_estimators_）和 «Test: 0.xxx»。">
+  <div class="w-py" id="py-10" data-title="6. Early stopping" data-tez data-desc="使用同样的划分。GradientBoostingClassifier(n_estimators=1000, n_iter_no_change=10, validation_fraction=0.1, random_state=0)。输出：«To‘xtagan raund: N»（n_estimators_）和 «Test: 0.xxx»。">
   <script type="text/plain" class="kod">
 from sklearn.datasets import make_hastie_10_2
 from sklearn.model_selection import train_test_split
@@ -1184,7 +1184,7 @@ print("To‘xtagan raund:", gb.n_estimators_)
 print(f"Test: {gb.score(X_te, y_te):.3f}")
   </script></div>
 
-  <div class="w-py" id="py-11" data-title="7. 回归：以R2进行评级" data-desc="load_diabetes，train_test_split(test_size=0.25, random_state=42)。四个模型：«Daraxt» DecisionTreeRegressor(random_state=0)、«AdaBoost» AdaBoostRegressor(random_state=0)、«GradientBoosting» GradientBoostingRegressor(random_state=0)、«Linear» LinearRegression()。按测试 R² 从高到低输出 «1. Nom: R2=0.xxx»。">
+  <div class="w-py" id="py-11" data-title="7. 回归：按 R² 排名" data-desc="load_diabetes，train_test_split(test_size=0.25, random_state=42)。四个模型：«Daraxt» DecisionTreeRegressor(random_state=0)、«AdaBoost» AdaBoostRegressor(random_state=0)、«GradientBoosting» GradientBoostingRegressor(random_state=0)、«Linear» LinearRegression()。按测试 R² 从高到低输出 «1. Nom: R2=0.xxx»。">
   <script type="text/plain" class="kod">
 from sklearn.datasets import load_diabetes
 from sklearn.model_selection import train_test_split
@@ -1222,7 +1222,7 @@ for i, (r2, nom) in enumerate(natija, 1):
     print(f"{i}. {nom}: R2={r2:.3f}")
   </script></div>
 
-  <div class="w-py" id="py-12" data-title="8. 什么标志是重要的？" data-desc="data = load_breast_cancer()，在全部数据上训练：AdaBoostClassifier(n_estimators=100, algorithm=&quot;SAMME&quot;, random_state=0) 和 GradientBoostingClassifier(random_state=0)。对每个模型，按 feature_importances_ 取前 3 个特征，以 «Model: nom1 (0.xxx), nom2 (0.xxx), nom3 (0.xxx)» 的形式输出（np.argsort(...)[::-1]）。" data-tez>
+  <div class="w-py" id="py-12" data-title="8. 哪些特征重要？" data-desc="data = load_breast_cancer()，在全部数据上训练：AdaBoostClassifier(n_estimators=100, algorithm=&quot;SAMME&quot;, random_state=0) 和 GradientBoostingClassifier(random_state=0)。对每个模型，按 feature_importances_ 取前 3 个特征，以 «Model: nom1 (0.xxx), nom2 (0.xxx), nom3 (0.xxx)» 的形式输出（np.argsort(...)[::-1]）。" data-tez>
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_breast_cancer
@@ -1245,21 +1245,21 @@ for nom, m in [("AdaBoost", AdaBoostClassifier(n_estimators=100, algorithm="SAMM
     top = np.argsort(m.feature_importances_)[::-1][:3]
     print(nom + ":", ", ".join(f"{data.feature_names[i]} ({m.feature_importances_[i]:.3f})" for i in top))
   </script></div>
-  <p>两种模型通过不同的符号捕捉了相同的数据 （字母的大小和形状）：AdaBoost stumps将重点向多个符号，而GB则为一个强大的符号 （<code>worst radius</code>） 相互关联的符号 （半径，周长度，面积） 可能会互相替代. 不要将特征重要性解释为因果关系 （第15讲，解读）.</p>
+  <p>两个模型通过不同的特征抓住了相似的信息（肿瘤的大小和形状）：AdaBoost 的 stump 把重要性“摊”到许多特征上，而 GB 依靠一个强特征（<code>worst radius</code>）。相互关联的特征（radius、perimeter、area）可以互相替代——不要把 feature importance 解释为因果关系（第15讲，模型解释）。</p>
 </section>
 
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td><code>base_estimator=</code> （旧的教科书）</td><td>图书库 1.4+： <code>TypeError</code></td><td><code>estimator=DecisionTreeClassifier(max_depth=1)</code></td></tr>
-    <tr><td>给AdaBoost提供深树 （<code>max_depth=None</code>)</td><td>第一个树本身没有错误， ε = 0 停止增强， overfit</td><td>或是 <code>max_depth</code> 1–3</td></tr>
-    <tr><td>太大了 <code>learning_rate</code> (5, 50)</td><td>损失不会减少，准确性不如随机</td><td>0.010.3 和相应的 <code>n_estimators</code></td></tr>
-    <tr><td>小树 + 少树 （0.01 和 100）</td><td>underfit： 模特儿在路的中间</td><td>如果 lr ↓，n_estimators ↑ 或 early stopping</td></tr>
-    <tr><td>在线测量结果</td><td>在增强列车上快速升至1，000 什么都不意味着</td><td>测试或简历</td></tr>
-    <tr><td>在不同分区中比较模型</td><td>这可能是偶然的结果，而不是模型.</td><td>一样的 <code>KFold(shuffle=True, random_state=0)</code>， 平均 ± std</td></tr>
-    <tr><td><code>algorithm</code> 没有指定 （sklearn 1.4）</td><td>SAMME.R deprecated警告可能会导致输出</td><td><code>algorithm="SAMME"</code></td></tr>
+    <tr><td><code>base_estimator=</code>（出自旧教材）</td><td>sklearn 1.4+：<code>TypeError</code></td><td><code>estimator=DecisionTreeClassifier(max_depth=1)</code></td></tr>
+    <tr><td>给 AdaBoost 用深树（<code>max_depth=None</code>）</td><td>第一棵树在训练集上就毫无错误，ε = 0——boosting 停止，过拟合</td><td>用 stump，或 <code>max_depth</code> 取 1–3</td></tr>
+    <tr><td><code>learning_rate</code> 过大（5、50）</td><td>损失不下降，准确率比随机还差</td><td>0.01–0.3，并配以相应的 <code>n_estimators</code></td></tr>
+    <tr><td>lr 小且树少（0.01 和 100）</td><td>欠拟合：模型“还在半路上”</td><td>lr ↓ 时应 n_estimators ↑ 或使用 early stopping</td></tr>
+    <tr><td>在训练集上衡量结果</td><td>boosting 在训练集上很快达到 1.000——这说明不了什么</td><td>用测试集或 CV</td></tr>
+    <tr><td>在不同的划分上比较模型</td><td>差异可能来自偶然，而非模型</td><td>使用同一个 <code>KFold(shuffle=True, random_state=0)</code>，均值 ± std</td></tr>
+    <tr><td>没有指定 <code>algorithm</code>（sklearn 1.4）</td><td>“SAMME.R deprecated”警告污染了输出</td><td><code>algorithm="SAMME"</code></td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-13" data-bug data-title="蒸汽追踪： 100%" data-desc="学生表示这两种模型都接近100%.代码中有3个错误：过时的参数名称 （TypeError），学习率=50，结果是测量在train集合中. 校正：estimator=...，学习率=0.1，测试在test集合中.输出：AdaBoost： 0.xxx和GB： 0.xxx." data-tez>
+  <div class="w-py" id="py-13" data-bug data-title="找错：“两个都是 100%”" data-desc="一名学生宣称两个模型都接近 100%。代码中有 3 处错误：过时的参数名（TypeError）、learning_rate=50、结果是在训练集上测的。请修正：estimator=…、learning_rate=0.1，在测试集上评估。输出：«AdaBoost: 0.xxx» 和 «GB: 0.xxx»。" data-tez>
   <script type="text/plain" class="kod">
 from sklearn.datasets import make_hastie_10_2
 from sklearn.model_selection import train_test_split
@@ -1297,11 +1297,11 @@ print(f"GB: {gb.score(X_te, y_te):.3f}")
 <section class="sec" data-toc="Boss level" data-sub="项目">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>主人级别：正规赛  4个模型，一个简历</h3>
-    <p>谁强？这个问题不仅仅是通过一辆火车来回答. <b>完全相同的</b> 估计在5倍，并解释标准偏差. <span class="xp">+ 60 XP 的时间</span></p>
+    <h3>Boss 关：公平锦标赛——4 个模型，一套 CV</h3>
+    <p>“谁更强？”这个问题无法靠一次训练/测试划分来回答。请在<b>完全相同的</b> 5 个折上评估所有模型，并结合标准差解读结果。<span class="xp">+60 XP</span></p>
     <p><b>条件：</b> <code>X, y = make_hastie_10_2(n_samples=1200, random_state=1)</code>, <code>cv = KFold(n_splits=5, shuffle=True, random_state=0)</code>. 模型 （按顺序创建）： 树 <code>DecisionTreeClassifier(random_state=0)</code>， 随机森林 <code>RandomForestClassifier(n_estimators=100, random_state=0)</code>,  AdaBoost <code>AdaBoostClassifier(n_estimators=200, algorithm="SAMME", random_state=0)</code>， 渐变增强 <code>GradientBoostingClassifier(n_estimators=200, random_state=0)</code>.</p>
-    <p>输出：平均精度下降1. 名字：0.xxx ± 0.xxx （4行），然后是 获胜者：NAME.差异：0.xxx.可靠的如果第1位和第二位之间的差距大于获胜者的std，否则在最短时间内启动~10秒</p>
-    <div class="w-py" id="py-14" data-title="哈拉尔比赛" data-tez data-rows="16">
+    <p>输出：按平均准确率从高到低输出 «1. Nom: 0.xxx ± 0.xxx»（4 行），然后若第 1 名与第 2 名的差距大于胜者的 std，输出 «G‘olib: NOM | farq: 0.xxx | ishonchli»，否则末尾为 «| std ichida»。运行约需 10 秒。</p>
+    <div class="w-py" id="py-14" data-title="公平锦标赛" data-tez data-rows="16">
     <script type="text/plain" class="kod">
 from sklearn.datasets import make_hastie_10_2
 from sklearn.model_selection import cross_val_score, KFold
@@ -1337,16 +1337,16 @@ for i, (o, sd, nom) in enumerate(natija, 1):
 farq = natija[0][0] - natija[1][0]
 print("G‘olib:", natija[0][2], "| farq:", f"{farq:.3f}", "| ishonchli" if farq > natija[0][1] else "| std ichida")
     </script></div>
-    <p><b>想一下：</b> GB比AdaBoost领先3.7分，差距大于std （2.1）. RF和AdaBoost之间的差距 （1.2分） 在std中是""，更准确地说是"等同".在这个问题上，boosting失败了，因为边界很光滑而且很球形：很多小步可以让它更接近.</p>
+    <p><b>想一想：</b>GB 领先 AdaBoost 3.7 个百分点，这一差距大于 std（2.1）。而 RF 与 AdaBoost 的差距（1.2 个百分点）在 std 之内——说它们“打平”更准确。本题 boosting 胜出是因为分界面光滑且呈球形：许多小步能很好地逼近它。</p>
   </div>
 </section>
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="minut"><h4>// 1 分钟记住</h4>
-    <p><b>在 AdaBoost</b> 权重：错误会变大， α = 1⁄2·ln （（（1−ε） / ε），. <b>渐变增强</b> 余量：每个树学习r=y − F，F+=lr·树. <b>lr ↓ ⇒ n_estimators ↑ 在线查看</b>早期停止，自动选择树的数量. 比较与相同的CV，平均±std，当然也只是一个基本模型.</p></div>
-  <div class="hayot"><b>在生活中：</b> 银行评分系统，电信运营商预测用户流失率，在网上购物中火的排名和图表数据上的渐变增强 （XGBoost/LightGBM/CatBoost） 是最常见的工作方式. AdaBoost 在历史上被用于著名的面部识别探测器ViolaJones （2001） 中：数码相机中的早期面部框功能依赖于这个想法.</div>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+    <p><b>AdaBoost</b>——权重：错误样本被放大，α = ½·ln((1−ε)/ε)，使用 stump。<b>Gradient Boosting</b>——残差：每棵树学习 r = y − F，F += lr·daraxt。<b>lr ↓ ⇒ n_estimators ↑</b>，early stopping 自动选择树的数量。比较时使用相同的 CV、均值 ± std，并且一定要与简单的基线模型对比。</p></div>
+  <div class="hayot"><b>现实中：</b>银行信用评分系统（是否放贷）、电信运营商的用户流失（churn）预测、网店的“猜你喜欢”排序——在表格数据上，gradient boosting（XGBoost/LightGBM/CatBoost）是应用最广的“主力”之一。而 AdaBoost 在历史上曾用于著名的 Viola–Jones（2001）人脸检测器：数码相机最早几代的人脸框选功能就依靠这一思想。</div>
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"在AdaBoost中，哪些积分在进入下一轮时会增加权重？","o":["当前的stump错误分类点","在正确分类的点","随机选择的点","所有的点都是一样的"],"a":0,"e":"错误点 × e^α，正确点 × e^（−α），然后正常化."},
    {"q":"在渐变增强的 m 轮树上 ，我们将读取什么 （二次减值）？","o":["Qoldiqlarga: y − F_{m−1}(x)","Asl y ga","Og‘irlikli nuqtalarga","Bootstrap tanlanmaga"],"a":0,"e":"这就是负梯度的余数."},
    {"q":"learning_rate 0.1 dan 0.01 ga tushirildi. Sifatni saqlash uchun odatda nima qilinadi?","o":["增加n_estimators的10倍左右 （或提前停止）","减少 n_estimators","将max_depth设为0","Hech narsa"],"a":0,"e":"每一步都需要更多的步骤， 小10倍."},
@@ -1358,22 +1358,22 @@ print("G‘olib:", natija[0][2], "| farq:", f"{farq:.3f}", "| ishonchli" if farq
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>提升体力有什么不同？</summary><p>调试将模型单独和并行地训练在引导样本中 （variance ↓）. 提升将它们连续训练：每一个新模型都被指向前者错误 （bias ↓）.</p></details>
-    <details class="qa"><summary>详细说明一轮 AdaBoost 的使用情况.</summary><p>在加权数据上训练 stump → 加权错误率 ε → α = ½·ln((1−ε)/ε) → 分错点的权重 × e^α，分对点的权重 × e^(−α) → 归一化。最终决策为 sign(Σ α·h)。</p></details>
-    <details class="qa"><summary>为什么AdaBoost通常使用stump？</summary><p>提升从弱的，高分位模型中获益. 它会记住深树训练并给出 ε ≈ 0 ，并且没有什么可供下一轮学习.</p></details>
-    <details class="qa"><summary>在"渐变增强"中，什么是"渐变"？</summary><p>每个新的树都被传授给失函数的预测负梯度 （伪残余） ，这是函数阶段的渐变. 在二次失函数中，它是简单的剩余y − F.</p></details>
-    <details class="qa"><summary>learning_rate 和 n_estimators 是如何联系在一起的？</summary><p>相反，较小的lr会减少每个树的贡献，因此需要更多的树木，但总体而言更好地将它们组合在一起或使用早期停止.</p></details>
-    <details class="qa"><summary><code>staged_predict</code> 为什么需要？</summary><p>这样可以在没有重新训练模型的情况下，得到每个回合后的整体预测 以找到学习曲线和最佳回合数.</p></details>
-    <details class="qa"><summary>早期停止是如何工作的，并通过什么设置启用？</summary><p><code>validation_fraction</code> 部分用于内部验证; <code>n_iter_no_change</code> 在一轮中得到的改善 （<code>tol</code> 这样，我们得到的是： <code>n_estimators_</code>.</p></details>
-    <details class="qa"><summary>在比较模型时，我们应该注意什么？</summary><p>保持相同/CV，相同的度量，平均±std，基本 （简单） 模型，训练和预测时间，调整的复杂性. 不将Std内的差异视为"胜利".</p></details>
-    <details class="qa"><summary>什么时候可以使用简单的线性模型而不是增强？</summary><p>这种联系主要是线性的，样本很少，解释很重要或速度非常关键 （例如在 load_diabetes 中输掉了 LinearRegression）.</p></details>
+    <details class="qa"><summary>boosting 与 bagging 有什么区别？</summary><p>Bagging 在 bootstrap 样本上独立、并行地训练模型再取平均（variance ↓）。Boosting 依次训练：每个新模型都针对前面模型的错误（bias ↓）。</p></details>
+    <details class="qa"><summary>请逐步说明 AdaBoost 的一轮。</summary><p>在加权数据上训练 stump → 加权错误率 ε → α = ½·ln((1−ε)/ε) → 分错点的权重 × e^α，分对点的权重 × e^(−α) → 归一化。最终决策为 sign(Σ α·h)。</p></details>
+    <details class="qa"><summary>为什么 AdaBoost 通常使用 stump？</summary><p>Boosting 从弱的、高 bias 的模型中获益。深树一下子就把训练集背下来，ε ≈ 0，后续各轮就没什么可“学”了。</p></details>
+    <details class="qa"><summary>Gradient Boosting 中的“gradient”是什么意思？</summary><p>每棵新树拟合损失函数对预测值的负梯度（pseudo-residual，伪残差）——这就是函数空间中的梯度下降。在平方损失下，它就是普通残差 y − F。</p></details>
+    <details class="qa"><summary>learning_rate 与 n_estimators 有什么关系？</summary><p>成反比：lr 小会降低每棵树的贡献，因此需要更多的树，但泛化通常更好。应同时调这两个参数，或使用 early stopping。</p></details>
+    <details class="qa"><summary><code>staged_predict</code> 有什么用？</summary><p>它无需重新训练模型即可得到每一轮之后集成的预测——用于绘制学习曲线、找出最佳轮数。</p></details>
+    <details class="qa"><summary>early stopping 如何工作？用哪些参数开启？</summary><p>它分出 <code>validation_fraction</code> 比例的数据作内部验证；若连续 <code>n_iter_no_change</code> 轮没有（超过 <code>tol</code> 的）提升就停止。结果见 <code>n_estimators_</code>。</p></details>
+    <details class="qa"><summary>比较模型时应注意什么？</summary><p>相同的划分/CV、相同的指标、均值 ± std、基线（简单）模型、训练与预测时间、调参复杂度。不要把 std 范围内的差异宣布为“胜利”。</p></details>
+    <details class="qa"><summary>什么情况下简单的线性模型可能优于 boosting？</summary><p>当关系基本是线性的、样本少、可解释性重要或速度至关重要时（例如在 load_diabetes 上 LinearRegression 胜出）。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>包装，增强和堆叠算法</b> （4 小时）</p>
-  <p>根据您的选项在一个数据集中 <b>四个</b> 比较模型：一个包装 （RandomForest或BaggingClassifier），两个提升 （AdaBoost和GradientBoosting） 和 <b>堆叠方式</b> (<code>StackingClassifier</code>/<code>StackingRegressor</code>：至少有2个基本模型 + 超级模型 . <code>KFold(5, shuffle=True, random_state=42)</code>，平均±std，训练时间 （<code>cross_validate</code> → <code>fit_time</code>对于一个增强模型，lr的实验和阶段曲线.</p>
+  <p>课程大纲中的自主学习主题：<b>“Bagging、Boosting 与 Stacking 算法”</b>（4 学时）。</p>
+  <p>按照你的变式，在一个数据集上比较<b>四个</b>模型：一个 bagging（RandomForest 或 BaggingClassifier）、两个 boosting（AdaBoost 和 GradientBoosting）以及 <b>stacking</b>（<code>StackingClassifier</code>/<code>StackingRegressor</code>：至少 2 个基模型 + 元模型）。使用同一个 <code>KFold(5, shuffle=True, random_state=42)</code>，均值 ± std，记录训练时间（<code>cross_validate</code> → <code>fit_time</code>）。对其中一个 boosting 模型做 lr 实验并画 staged 曲线。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["make_hastie_10_2(n_samples=3000): klassifikatsiya; stacking: LogisticRegression + KNN + Tree → LogisticRegression.",
    "load_breast_cancer: klassifikatsiya; metrika — recall (xavfli sinf), boosting uchun early stopping.",
@@ -1389,26 +1389,26 @@ print("G‘olib:", natija[0][2], "| farq:", f"{farq:.3f}", "| ishonchli" if farq
    "load_breast_cancer: muvozanatsizlik (y==0 ni 1 qiling): class_weight / sample_weight bilan boosting va bagging."]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>四个模型 （包装，增强2，堆叠） 配置正确</td><td>1</td></tr>
-    <tr><td>同一个简历，平均±std和fit_time表</td><td>1</td></tr>
-    <tr><td>learning_rate 经验和阶段曲线</td><td>1</td></tr>
-    <tr><td>包装，增强和堆叠的差异理论解释 （用你的话）</td><td>1</td></tr>
-    <tr><td>基本结论：获胜者，差异的可靠性，实用建议</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>四个模型（bagging、2 个 boosting、stacking）设置正确</td><td>1</td></tr>
+    <tr><td>使用同一 CV 的均值 ± std 与 fit_time 表</td><td>1</td></tr>
+    <tr><td>learning_rate 实验与 staged（逐轮）曲线</td><td>1</td></tr>
+    <tr><td>bagging、boosting、stacking 区别的理论说明（用自己的话）</td><td>1</td></tr>
+    <tr><td>有依据的结论：胜者、差距的可靠性、实际建议</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>提升时间</b>弱模型的连续性：每一个都纠正了先前的一个错误;bias ↓.</div>
-    <div><b>在 AdaBoost</b>重量：错误点大于; α = 1⁄2·ln（1−ε） /ε）;通常是stump.</div>
-    <div><b>渐变增强</b>梯度：F ← F + lr·树;任意减数函数.</div>
-    <div><b>learning_rate</b>较小的 lr 更多树，通常更好地概括;较大的 lr 震动和过量.</div>
-    <div><b>staged_predict</b>没有重复训练的循环曲线;提前停止会自动选择树数.</div>
-    <div><b>公平的比较</b>同样的CV，平均±std;在std中的差异是 durang.</div>
-    <div><b>基本模型</b>增强并不总是胜利的：在糖尿病中，线性回归失败了.</div>
-    <div><b>版本：</b><code>estimator=</code> （不是base_estimator） 在 1.4 页面 <code>algorithm="SAMME"</code>.</div>
+    <div><b>Boosting</b>弱模型依次排列：每个纠正前面的错误；bias ↓。</div>
+    <div><b>AdaBoost</b>权重：错分点“变大”；α = ½·ln((1−ε)/ε)；通常用 stump。</div>
+    <div><b>Gradient Boosting</b>残差（梯度）：F ← F + lr·daraxt；可用任意损失函数。</div>
+    <div><b>learning_rate</b>lr 小——树更多，通常泛化更好；lr 大——振荡并过拟合。</div>
+    <div><b>staged_predict</b>无需重新训练即可得到逐轮曲线；early stopping 自动选择树的数量。</div>
+    <div><b>公平比较</b>相同的 CV、均值 ± std；std 范围内的差异算“平局”。</div>
+    <div><b>基线模型</b>Boosting 并非总是胜者：在 diabetes 上线性回归胜出。</div>
+    <div><b>版本</b><code>estimator=</code>（不是 base_estimator），sklearn 1.4 中用 <code>algorithm="SAMME"</code>。</div>
   </div>
 </section>
 <section class="final" id="natija">

@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/1_Maruza_darslari/04_Feature_engineering_va_feature_selection.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/1_Maruza_darslari/04_Feature_engineering_va_feature_selection.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/1_Maruza_darslari/04_Feature_engineering_va_feature_selection.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/1_Maruza_darslari/04_Feature_engineering_va_feature_selection.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/1_Maruza_darslari/04_Feature_engineering_va_feature_selection.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "M04", "kind": "maruza", "num": 4, "prog": "ml", "title": "Feature engineering и feature selection", "lead": "Какой бы «умной» ни была модель, она видит только те столбцы, которые вы ей дали. Дата в заказе Uzum — это просто строка, но из неё получаются сильные признаки: «выходной», «месяц», «сколько дней до праздника». На этом занятии вы научитесь <b>создавать</b> новые признаки, <b>отбирать и отбрасывать</b> лишние и <b>уменьшать</b> число измерений — всё прямо на этой странице, с pandas и scikit-learn.", "duration": "2 академических часа (80 минут)", "goals": ["Вы можете различать понятия feature (знак), feature engineering и feature selection и объяснять их влияние на качество модели", "Вы можете создавать новые символы с помощью даты, текста, соотношения, групп-агрегатов, комбинаций и взаимодействий", "filter (дисперсия, корреляция, SelectKBest), wrapper (RFE) и embedded (Лассо, важность дерева)", "curse of dimensionality (проклятие размерности) и как шумные символы приводят к переоборудованию", "Вы можете показать на примере разницу между выбором символа (selection) и извлечением (extraction, PCA)", "Вы можете определить риск утечки данных , выбирая символы"], "plan": ["Создавать, выбирать и уменьшать размеры символов"], "file": "04_Feature_engineering_va_feature_selection.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M04", "kind": "maruza", "num": 4, "prog": "ml", "title": "Feature engineering и feature selection", "lead": "Какой бы «умной» ни была модель, она видит только те столбцы, которые вы ей дали. Дата в заказе Uzum — это просто строка, но из неё получаются сильные признаки: «выходной», «месяц», «сколько дней до праздника». На этом занятии вы научитесь <b>создавать</b> новые признаки, <b>отбирать и отбрасывать</b> лишние и <b>уменьшать</b> число измерений — всё прямо на этой странице, с pandas и scikit-learn.", "duration": "2 академических часа (80 минут)", "goals": ["различать понятия feature (признак), feature engineering и feature selection и объяснять их влияние на качество модели", "создавать новые признаки из дат и текста, с помощью отношений, групповых агрегатов, биннинга и взаимодействий (interaction)", "применять методы отбора filter (дисперсия, корреляция, SelectKBest), wrapper (RFE) и embedded (Lasso, важность по дереву)", "доказывать, как «проклятие размерности» (curse of dimensionality) и шумовые признаки приводят к переобучению", "показывать на примере разницу между отбором признаков (selection) и их извлечением (extraction, PCA)", "распознавать риск утечки данных (data leakage) при отборе признаков"], "plan": ["Создание и отбор признаков, уменьшение размерности"], "file": "04_Feature_engineering_va_feature_selection.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>Введение в машинное обучение</span></a>
@@ -662,12 +662,12 @@ code{color:var(--accent)}
   </div>
   <div class="num">04</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>Вы можете различать понятия feature (знак), feature engineering и feature selection и объяснять их влияние на качество модели</li><li>Вы можете создавать новые символы с помощью даты, текста, соотношения, групп-агрегатов, комбинаций и взаимодействий</li><li>filter (дисперсия, корреляция, SelectKBest), wrapper (RFE) и embedded (Лассо, важность дерева)</li><li>curse of dimensionality (проклятие размерности) и как шумные символы приводят к переоборудованию</li><li>Вы можете показать на примере разницу между выбором символа (selection) и извлечением (extraction, PCA)</li><li>Вы можете определить риск утечки данных , выбирая символы</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Создавать, выбирать и уменьшать размеры символов</li></ol></div></div><div class="pyto"><p>У нас есть известное высказывание среди преподавателей: "Данные и символы составляют верхнюю границу модели, а алгоритм только приближается к этой границе".</p></div></section>
-<div class="hook"><b class="q">Почему один и тот же алгоритм дает 60% точности одному студенту, 90% - другому?</b><p>Два студента делают прогнозы по стоимости квартир в Ташкенте. Один из них дает таблицу на борочку, а второй сначала задумывается: Сколько квадратных метров стоит одна комната? <b>новые столбцы</b> Алгоритм работает одинаково <code>LinearRegression</code>. Разница лишь в <b>в знаках</b>Это то, на что тратится большая часть времени в процессе машинного обучения.</p></div>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы сможете…</h4><ul class="clean"><li>различать понятия feature (признак), feature engineering и feature selection и объяснять их влияние на качество модели</li><li>создавать новые признаки из дат и текста, с помощью отношений, групповых агрегатов, биннинга и взаимодействий (interaction)</li><li>применять методы отбора filter (дисперсия, корреляция, SelectKBest), wrapper (RFE) и embedded (Lasso, важность по дереву)</li><li>доказывать, как «проклятие размерности» (curse of dimensionality) и шумовые признаки приводят к переобучению</li><li>показывать на примере разницу между отбором признаков (selection) и их извлечением (extraction, PCA)</li><li>распознавать риск утечки данных (data leakage) при отборе признаков</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Создание и отбор признаков, уменьшение размерности</li></ol></div></div><div class="pyto"><p>Среди преподавателей есть известное выражение: «Данные и признаки задают верхний предел модели, а алгоритм лишь приближает к этому пределу». Сегодня мы поднимем этот предел.</p></div></section>
+<div class="hook"><b class="q">Почему один и тот же алгоритм даёт одному студенту 60% точности, а другому — 90%?</b><p>Два студента прогнозируют цены квартир в Ташкенте. Один отдал таблицу модели «как есть». Другой сначала подумал: «Сколько м² приходится на одну комнату? Сколько лет дому? Какой район?» — и из этих вопросов сделал <b>новые столбцы</b>, а лишние убрал. Алгоритм один и тот же — <code>LinearRegression</code>. Разница только в <b>признаках</b>. В практике машинного обучения большая часть времени уходит именно на эту работу.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
   <h2>Ключевые понятия</h2>
-  <p class="lead-p">Сначала выучите значение термина, а затем нажмите на карту и проверьте.</p>
+  <p class="lead-p">Сначала попробуйте сами вспомнить значение термина, а затем нажмите на карточку и проверьте себя.</p>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
    {"t":"Belgi (feature)","d":"Одно измеримое свойство, характеризующее объект одна графа в таблице: площадь, количество комнат, район."},
@@ -684,32 +684,32 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Работа с символами" data-sub="Тема 4.1">
-  <h2>Создавать, выбирать и уменьшать размеры символов</h2>
+<section class="sec" data-toc="Работа с признаками" data-sub="Тема 4.1">
+  <h2>Создание и отбор признаков, уменьшение размерности</h2>
   <p class="lead-p">В лекции 2 мы разделили столбцы датасета на <b>feature</b> и <b>target</b>, в лекции 3 очистили их. Теперь следующий шаг: собрать из очищенных столбцов набор признаков, «говорящих» модели больше всего. Эта работа состоит из трёх частей — <b>создание</b>, <b>отбор</b> и <b>снижение размерности</b>.</p>
 
   <figure class="fig">
-    <svg viewBox="0 0 760 190" role="img" aria-label="Процесс проектирования функций">
+    <svg viewBox="0 0 760 190" role="img" aria-label="Процесс feature engineering">
       <defs>
         <linearGradient id="m04g1" x1="0" x2="1"><stop offset="0" stop-color="#E879F9"/><stop offset="1" stop-color="#38BDF8"/></linearGradient>
         <marker id="m04ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#BDB6E2"/></marker>
       </defs>
       <g font-family="Inter, sans-serif" font-size="13" text-anchor="middle">
         <rect x="10" y="55" width="130" height="80" rx="14" fill="rgba(255,255,255,.05)" stroke="#8580B0"/>
-        <text x="75" y="85" fill="#F1EEFF" font-weight="700">Исходные данные</text>
-        <text x="75" y="105" fill="#BDB6E2" font-size="11">дата, текст, число</text>
+        <text x="75" y="85" fill="#F1EEFF" font-weight="700">Сырые данные</text>
+        <text x="75" y="105" fill="#BDB6E2" font-size="11">дата, текст, число,</text>
         <text x="75" y="120" fill="#BDB6E2" font-size="11">kategoriya</text>
         <rect x="185" y="55" width="130" height="80" rx="14" fill="rgba(232,121,249,.12)" stroke="#E879F9"/>
         <text x="250" y="85" fill="#F1EEFF" font-weight="700">1. Создание</text>
-        <text x="250" y="105" fill="#BDB6E2" font-size="11">соотношение, части даты</text>
-        <text x="250" y="120" fill="#BDB6E2" font-size="11">binning, interaction - взаимодействие</text>
+        <text x="250" y="105" fill="#BDB6E2" font-size="11">отношение, части даты,</text>
+        <text x="250" y="120" fill="#BDB6E2" font-size="11">binning, interaction</text>
         <rect x="360" y="55" width="130" height="80" rx="14" fill="rgba(167,139,250,.12)" stroke="#A78BFA"/>
-        <text x="425" y="85" fill="#F1EEFF" font-weight="700">2 . Выбор</text>
-        <text x="425" y="105" fill="#BDB6E2" font-size="11">фильтр, обертку</text>
+        <text x="425" y="85" fill="#F1EEFF" font-weight="700">2. Отбор</text>
+        <text x="425" y="105" fill="#BDB6E2" font-size="11">filter, wrapper,</text>
         <text x="425" y="120" fill="#BDB6E2" font-size="11">embedded</text>
         <rect x="535" y="55" width="130" height="80" rx="14" fill="rgba(56,189,248,.12)" stroke="#38BDF8"/>
-        <text x="600" y="85" fill="#F1EEFF" font-weight="700">3 . Снижение</text>
-        <text x="600" y="105" fill="#BDB6E2" font-size="11">PCA, объем</text>
+        <text x="600" y="85" fill="#F1EEFF" font-weight="700">3. Снижение размерности</text>
+        <text x="600" y="105" fill="#BDB6E2" font-size="11">PCA, компактно</text>
         <text x="600" y="120" fill="#BDB6E2" font-size="11">изображение</text>
         <circle cx="725" cy="95" r="26" fill="url(#m04g1)"/>
         <text x="725" y="100" fill="#13112E" font-weight="700">Модель</text>
@@ -717,38 +717,38 @@ code{color:var(--accent)}
         <path d="M317 95 H355" stroke="#BDB6E2" stroke-width="2" marker-end="url(#m04ar)"/>
         <path d="M492 95 H530" stroke="#BDB6E2" stroke-width="2" marker-end="url(#m04ar)"/>
         <path d="M667 95 H696" stroke="#BDB6E2" stroke-width="2" marker-end="url(#m04ar)"/>
-        <text x="425" y="30" fill="#E879F9" font-size="12">количество столбцов: увеличивается → уменьшается → сокращается</text>
-        <text x="425" y="172" fill="#8580B0" font-size="11">Каждый шаг изучается только в части обучения (train) часть тестирования сохраняется для последнего экзамена</text>
+        <text x="425" y="30" fill="#E879F9" font-size="12">число столбцов:  растёт  →  уменьшается  →  становится компактным</text>
+        <text x="425" y="172" fill="#8580B0" font-size="11">Каждый шаг «обучается» только на обучающей части (train) — тестовая часть бережётся для итогового экзамена</text>
       </g>
     </svg>
-    <figcaption><b>Рисунок 4.1.</b> Три этапа работы с знаками</figcaption>
+    <figcaption><b>Рис. 4.1.</b> Три этапа работы с признаками</figcaption>
   </figure>
 
   <h3>:ik-maqsad: Что такое признак и почему он важнее алгоритма?</h3>
-  <p>Модельный мир <b>символы</b> Если то, что наиболее сильно влияет на стоимость квартиры - это "близость к метров", и в таблице нет такой колонки, даже самый лучший алгоритм не сможет ее найти. Напротив, один правильно подобранный символ может сделать простую линейную модель лучше сложной нейронной сети.</p>
-  <div class="callout def"><span class="ct">Определение</span><p><strong>Feature engineering (инженерная функция)</strong> (инженерия символов) процесс создания, изменения и выбора полезных символов для модели из исходных данных на основе отраслевых знаний и анализа данных. <b>создать</b> (construction) и <b>выберите</b> (selection); уменьшение размеров (dimensionality reduction) их дополняет.</p></div>
+  <p>Модель видит мир только через <b>признаки</b>. Если сильнее всего на цену квартиры влияет «близость к метро», а такого столбца в таблице нет, то даже самый лучший алгоритм не сможет её «найти». И наоборот, один удачно выбранный признак может сделать простую линейную модель лучше сложной нейронной сети.</p>
+  <div class="callout def"><span class="ct">Определение</span><p><strong>Feature engineering</strong> (конструирование признаков) — это процесс создания, преобразования и отбора полезных для модели признаков из сырых данных на основе знаний предметной области и анализа данных. Он состоит из двух крупных частей: <b>создание</b> (construction) и <b>отбор</b> (selection); их дополняет снижение размерности (dimensionality reduction).</p></div>
   <div class="grid c3">
-    <div class="feature"><div class="ic">:ik-qalam:</div><h4>Создание</h4><p>Создать новый столбец из существующих: <code>narx / maydon</code>, с даты <code>oy</code>, текста <code>количество слов</code>.</p></div>
-    <div class="feature"><div class="ic">:ik-qidiruv:</div><h4>Выбор</h4><p>Оставляя наиболее полезные столбцы без изменений: 3 из 10.</p></div>
-    <div class="feature"><div class="ic">:ik-olcham:</div><h4>Уменьшение</h4><p>Перегрев большого количества столбцов в небольшое количество новых: 13 → 2 компонента PCA.</p></div>
+    <div class="feature"><div class="ic">:ik-qalam:</div><h4>Создание</h4><p>Создание новых столбцов из имеющихся: <code>narx / maydon</code>, <code>oy</code> из даты, <code>количество слов</code> из текста.</p></div>
+    <div class="feature"><div class="ic">:ik-qidiruv:</div><h4>Выбор</h4><p>Оставить самые полезные столбцы, не изменяя их: 3 из 10.</p></div>
+    <div class="feature"><div class="ic">:ik-olcham:</div><h4>Уменьшение</h4><p>«Сжать» много столбцов в небольшое число новых: 13 → 2 компоненты PCA.</p></div>
   </div>
 
   <h3>:ik-qalam: Часть 1. Создание признаков</h3>
-  <p>Основной вопрос при создании нового значка: <b>Как человек, знающий эту сферу, оценивает стоимость (или результат)?</b> Риэлтор не просто занимается общим пространством. <b>площади , приходящейся на одну комнату</b> И не только доход, но и качество кредита. <b>соотношение месячной выплаты к доходу</b> Именно это человеческое мышление становится символом.</p>
-  <div class="table-wrap"><div class="cap">Таблица 4.1 . Основные способы создания знака</div>
-  <table><thead><tr><th>Метод</th><th>Пример (настоящий → новый)</th><th>Когда полезно</th></tr></thead><tbody>
-    <tr><td>Арифметика / соотношение</td><td><code>maydon / xonalar</code> → площадь помещения; <code>narx / maydon</code> → Стоимость 1 м2</td><td>Когда отношение имеет больше значения , чем абсолютная величина</td></tr>
-    <tr><td>Части даты и времени</td><td><code>"2026-03-08 19:40"</code> → месяц=3, день_недели=7, час=19, отдых=1</td><td>Сезонность, еженедельный и ежедневный ритм (Uzum, такси, Click)</td></tr>
-    <tr><td>Знаки из текста</td><td>текст комментария → длина, количество !, наличие слов зур, яман</td><td>Комментарии, SMS, Telegram сообщения</td></tr>
-    <tr><td>Группа-агрегат</td><td>клиент → средний чек, количество заказов за последние 30 дней</td><td>При многочисленных записях на один объект (транзакции)</td></tr>
-    <tr><td>Binning (diskretlash)</td><td>возрастная группа 19 → 1824</td><td>Уменьшение шума при пошаговом подключении</td></tr>
-    <tr><td>Взаимодействие / полиномия</td><td><code>площадь × этаж</code>, <code>maydon²</code></td><td>Совместное воздействие двух знаков или искаженная связь</td></tr>
-    <tr><td>Изменение математики</td><td><code>log(daromad)</code>, <code>√ расстояние</code></td><td>Когда распределение слишком жесткое (доход, цена, подписчики)</td></tr>
-    <tr><td>Кодирование категории</td><td>район → столбцы one-hot</td><td>Текстовые категории (подробнее в лаборатории 4)</td></tr>
+  <p>Главный вопрос при создании нового признака: <b>«На что смотрит знающий эту область человек, когда оценивает цену (или результат)?»</b> Риелтор смотрит не только на общую площадь, но и на <b>площадь на одну комнату</b>. Банк при выдаче кредита смотрит не на сам доход, а на <b>отношение ежемесячного платежа к доходу</b>. Вот это «человеческое рассуждение» и превращается в признак.</p>
+  <div class="table-wrap"><div class="cap">Таблица 4.1. Основные способы создания признаков</div>
+  <table><thead><tr><th>Метод</th><th>Пример (сырое → новое)</th><th>Когда полезно</th></tr></thead><tbody>
+    <tr><td>Арифметика / отношение</td><td><code>maydon / xonalar</code> → «площадь комнаты»; <code>narx / maydon</code> → «цена 1 м²»</td><td>Когда отношение информативнее абсолютного значения</td></tr>
+    <tr><td>Части даты и времени</td><td><code>"2026-03-08 19:40"</code> → месяц=3, день_недели=7, час=19, выходной=1</td><td>Когда есть сезонность, недельный и суточный ритм (Uzum, такси, Click)</td></tr>
+    <tr><td>Признаки из текста</td><td>текст отзыва → длина, число «!», есть ли слова «zo‘r», «yomon»</td><td>Отзывы, SMS, сообщения Telegram</td></tr>
+    <tr><td>Групповой агрегат</td><td>клиент → средний чек, число заказов за последние 30 дней</td><td>Когда на один объект приходится много записей (транзакции)</td></tr>
+    <tr><td>Binning (diskretlash)</td><td>возраст 19 → группа «18–24»</td><td>Когда зависимость ступенчатая, для уменьшения шума</td></tr>
+    <tr><td>Interaction / полиномиальные</td><td><code>maydon × qavat</code>, <code>maydon²</code></td><td>Когда есть совместное влияние двух признаков или криволинейная зависимость</td></tr>
+    <tr><td>Математическое преобразование</td><td><code>log(daromad)</code>, <code>√masofa</code></td><td>Когда распределение сильно скошено (доход, цена, подписчики)</td></tr>
+    <tr><td>Кодирование категорий</td><td>район → one-hot столбцы</td><td>Текстовые категории (подробно в лабораторной 4)</td></tr>
   </tbody></table></div>
 
-  <p>В коде ниже мы создаем четыре новых символа из таблицы небольших заказов в Vine. Запустите его и сравните, как каждый новый столбец рассчитывается с кодом. Панда загружается при первом запуске (в течение нескольких секунд).</p>
-  <div class="w-py" id="py-1" data-title="Новые знаки из заказа винограда" data-desc="pd.to_datetime понимает дату, получая ее части через .dt. Попробуйте добавить еще один знак в конце: например, поздний заказ (час >= 18).">
+  <p>В коде ниже из небольшой таблицы заказов Uzum создаются четыре новых признака. Запустите и сопоставьте с кодом, как вычислен каждый новый столбец. При первом запуске загружается pandas (несколько секунд).</p>
+  <div class="w-py" id="py-1" data-title="Новые признаки из заказов Uzum" data-desc="pd.to_datetime понимает даты, а .dt извлекает их части. В конце добавьте ещё один свой признак: например, вечерний заказ (soat >= 18).">
   <script type="text/plain" class="kod">
 import io
 import pandas as pd
@@ -771,9 +771,9 @@ df["undov"] = df["sharh"].str.count("!")
 print(df.drop(columns=["sana", "sharh"]).to_string(index=False))
   </script></div>
 
-  <h4>Вход и журнал изменений</h4>
-  <p>Иногда число не имеет истинного значения. <b>в каком диапазоне</b> Например, стоимость страховки зависит от возраста не по прямой, а по ступеням. <code>pd.cut</code> (указанные вами границы) и <code>pd.qcut</code> И если мы посмотрим на более строгие распределения, например, доход или количество подписчиков, то увидим, что в каждой группе есть несколько квантов. <code>np.log1p</code> Различие между 1 000 и 1 000 000 превращается в 3 и 6.</p>
-  <div class="w-py" id="py-2" data-title="pd.cut, pd.qcut и log1p" data-desc="qcut старается, чтобы в каждую группу попадало примерно равное количество людей.">
+  <h4>Binning и логарифмирование</h4>
+  <p>Иногда важно не точное значение числа, а то, <b>в какой интервал оно попадает</b>. Например, стоимость страховки зависит от возраста не линейно, а ступенчато. В pandas для этого есть <code>pd.cut</code> (границы, заданные вами) и <code>pd.qcut</code> (группы равной численности, квантили). А очень «скошенные» распределения вроде дохода или числа подписчиков полезно сжимать с помощью <code>np.log1p</code>: разница между 1 000 и 1 000 000 превращается в «3 и 6».</p>
+  <div class="w-py" id="py-2" data-title="pd.cut, pd.qcut и log1p" data-desc="Попробуйте изменить список bins. qcut старается, чтобы в каждую группу попало примерно одинаковое число людей.">
   <script type="text/plain" class="kod">
 import numpy as np
 import pandas as pd
@@ -789,9 +789,9 @@ obunachi = np.array([120, 950, 4300, 18000, 250000, 3200000])
 print("\nlog1p:", np.round(np.log1p(obunachi), 2))
   </script></div>
 
-  <h4>Знаки взаимодействия и полиномы</h4>
-  <p>Линейная модель определяет влияние каждого символа <b>отдельно</b> Но в жизни влияния часто бывают очень разными. <b>совместно</b> Это работает так: если квартира с большой площадью находится на верхнем этаже, то цена за винный просмотр увеличивается. <code>площадь × этаж</code> вставляем столбец. scikit-learn <code>PolynomialFeatures</code> Он автоматически создает все квадратные и двойные умножения. В Лаборатории 8 (Полиномиальная регрессия) вы можете использовать его полностью.</p>
-  <div class="w-py" id="py-3" data-title="PolynomialFeatures: 5 знаков из 2" data-desc="Это первый признак того, что число измерений быстро увеличивается.">
+  <h4>Признаки взаимодействия (interaction) и полиномиальные</h4>
+  <p>Линейная модель складывает влияние каждого признака <b>по отдельности</b>. Но в жизни влияния часто действуют <b>вместе</b>: если большая квартира находится на высоком этаже, цена растёт ещё больше из-за вида. Чтобы модель это «увидела», добавляем столбец <code>maydon × qavat</code>. <code>PolynomialFeatures</code> из scikit-learn автоматически создаёт все квадраты и попарные произведения — полностью вы используете его в лабораторной 8 (Polynomial Regression).</p>
+  <div class="w-py" id="py-3" data-title="PolynomialFeatures: из 2 признаков — 5" data-desc="Попробуйте degree=3: до скольких вырастет число признаков? Это первый признак того, как быстро «взрывается» размерность.">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.preprocessing import PolynomialFeatures
@@ -803,9 +803,9 @@ print(pf.get_feature_names_out(["maydon", "qavat"]))
 print(X2)
   </script></div>
 
-  <div class="callout tip"><span class="ct">:ik-miya: Знание предметной области — самое сильное оружие</span><p>Лучшие оценки обычно не по формуле. <b>от вопроса</b> Часы пропуска на такси, соотношение оплаты к доходам за кредит, баллы за последние 5 месяцев за результаты футбольного матча. Перед тем как моделировать какую-либо область, поговорите с экспертом в этой области 15 минут.</p></div>
+  <div class="callout tip"><span class="ct">:ik-miya: Знание предметной области — самое сильное оружие</span><p>Лучшие признаки обычно рождаются не из формулы, а из <b>вопроса</b>. Для цены такси — «час пробок», для кредита — «отношение платежа к доходу», для результата футбольного матча — «очки за последние 5 игр». Прежде чем строить модель в какой-то области, поговорите 15 минут со специалистом из неё.</p></div>
 
-  <div class="w-tf" data-title="Быстрая проверка: создание символов"><script type="application/json">
+  <div class="w-tf" data-title="Быстрая проверка: создание признаков"><script type="application/json">
   [{"s":"Sanani <code>\"2026-03-08\"</code> satri ko‘rinishida qoldirsak, chiziqli model undan mavsumiylikni o‘zi topadi.","a":false,"e":"Мы должны сами создавать числовые знаки, начиная с даты и заканчивая днем недели."},
    {"s":"<code>maydon / xonalar</code> - пример инжинированного символа.","a":true,"e":"Из двух существующих столбов образовалось новое, значимое соотношение."},
    {"s":"<code>PolynomialFeatures(degree=2)</code> 2 ta belgidan (bias’siz) 5 ta belgi yasaydi.","a":true,"e":"a, b, a2, ab, b2 в общей сложности 5."},
@@ -813,18 +813,18 @@ print(X2)
   </script></div>
 
   <h3>:ik-qidiruv: Часть 2. Отбор признаков</h3>
-  <p>Нет. Каждый ненужный символ может привести к тому, что модель будет выглядеть как нечто большее. <b>шумный</b> Модель запомнит случайную совместимость как "оверфитинг", обучение будет медленнее, результаты сложнее объяснить. <b>выберите</b> Методы делятся на три семейства.</p>
-  <div class="table-wrap"><div class="cap">Таблица 4.2 . Три семьи методов выбора знака</div>
+  <p>Разве чем больше признаков, тем не лучше? Нет. Каждый лишний признак добавляет в модель <b>шум</b>: модель запоминает случайное совпадение как «закономерность» (overfitting), обучение замедляется, объяснить результат становится труднее. Поэтому после создания идёт <b>отбор</b>. Методы делятся на три семейства.</p>
+  <div class="table-wrap"><div class="cap">Таблица 4.2. Три семейства методов отбора признаков</div>
   <table><thead><tr><th>Семейство</th><th>Как это работает</th><th>В scikit-learn</th><th>Преимущество / недостаток</th></tr></thead><tbody>
-    <tr><td><b>Filter</b></td><td>Оценивает каждый признак с помощью статистического показателя без модели.</td><td><code>VarianceThreshold</code>, <code>SelectKBest(f_regression | chi2 | mutual_info_…)</code></td><td>Очень быстро , но символы не взаимодействуют</td></tr>
-    <tr><td><b>Оболочка</b></td><td>Сравняет наборы символов , обучая модель снова и снова</td><td><code>RFE</code>, <code>SequentialFeatureSelector</code></td><td>Точно; но медленно, склонность к переизбытку в небольшом наборе данных</td></tr>
-    <tr><td><b>Встроенный</b></td><td>Выбор будет в процессе обучения</td><td><code>Lasso</code> (Л1), урожайность <code>feature_importances_</code>, <code>SelectFromModel</code></td><td>Баланс между скоростью и точностью</td></tr>
+    <tr><td><b>Filter</b></td><td>Оценивает каждый признак статистическим показателем без модели</td><td><code>VarianceThreshold</code>, <code>SelectKBest(f_regression | chi2 | mutual_info_…)</code></td><td>Очень быстро, но не видит взаимодействия признаков</td></tr>
+    <tr><td><b>Wrapper</b></td><td>Сравнивает наборы признаков, многократно переобучая модель</td><td><code>RFE</code>, <code>SequentialFeatureSelector</code></td><td>Точно, но медленно; на малых датасетах склонно к overfitting</td></tr>
+    <tr><td><b>Embedded</b></td><td>Отбор происходит внутри процесса обучения</td><td><code>Lasso</code> (L1), <code>feature_importances_</code> деревьев, <code>SelectFromModel</code></td><td>Баланс между скоростью и точностью</td></tr>
   </tbody></table></div>
 
-  <h4>Фильтр: дисперсия и корреляция</h4>
-  <p>Самый простой фильтр <b>практически неизменная</b> Если 998 из 1000 студентов имеют значение "город = Андижан", то этот столбец почти ничего не значит. <code>VarianceThreshold</code> рассеивание удаляет мелкие символы от заданной границы. <b>зависимость от target</b>измерение: корреляция Пирсона или F-тест (<code>f_regression</code>), классификации <code>chi2</code> либо <code>f_classif</code>, для узловых соединений <code>mutual_info_regression</code>.</p>
-  <p>Считается , что это не так . <b>диабет</b> (442 пациента, 10 показателей: возраст, пол, индекс массы тела) <code>bmi</code>, давление <code>bp</code>, анализы крови <code>s1…s6</code>; target показатель развития заболевания через год). Он не скачивается из Интернета находится внутри библиотеки.</p>
-  <div class="w-py" id="py-4" data-tez data-title="SelectKBest: 3 из 10 самых сильных символов" data-desc="Попробуйте изменить k на 5. scores_ F-статистика каждого символа: чем выше, тем сильнее линейная связь с целью.">
+  <h4>Filter: дисперсия и корреляция</h4>
+  <p>Самый простой фильтр — выбросить <b>почти не меняющиеся</b> столбцы. Если у 998 из 1000 студентов «город = Андижан», этот столбец почти ничего не сообщает. <code>VarianceThreshold</code> удаляет признаки, дисперсия которых меньше заданного порога. Следующий шаг — измерить <b>связь каждого признака с target</b>: в регрессии — корреляция Пирсона или F-тест (<code>f_regression</code>), в классификации — <code>chi2</code> или <code>f_classif</code>, для нелинейных связей — <code>mutual_info_regression</code>.</p>
+  <p>Ниже используется датасет <b>diabetes</b>, входящий в scikit-learn (442 пациента, 10 признаков: возраст, пол, индекс массы тела <code>bmi</code>, артериальное давление <code>bp</code>, анализы крови <code>s1…s6</code>; target — показатель развития заболевания через год). Он не загружается из интернета — он лежит внутри библиотеки.</p>
+  <div class="w-py" id="py-4" data-tez data-title="SelectKBest: 3 самых сильных признака из 10" data-desc="Попробуйте заменить k на 5. scores_ — F-статистика каждого признака: чем она больше, тем сильнее линейная связь с target.">
   <script type="text/plain" class="kod">
 import pandas as pd
 from sklearn.datasets import load_diabetes
@@ -839,12 +839,12 @@ for nom, ball in sorted(zip(X.columns, tanlov.scores_), key=lambda t: -t[1]):
 print("Tanlandi:", list(X.columns[tanlov.get_support()]))
   </script></div>
 
-  <h4>Wrapper: RFE Пошаговое удаление</h4>
-  <p><b>RFE</b> Recursive Feature Elimination работает следующим образом: обучает модель всем символам → удаляет наименее значимый из них → переучивает все остальные → ... пока не достигнет нужного числа. Это как в игре "Кто хочет стать миллионером?"</p>
-  <div class="w-order" data-title="Ориентировать шаги RFE" data-desc="Приведите шаги в правильном порядке (нажмите или скользите ↑ ↓)."><script type="application/json">
+  <h4>Wrapper: RFE — пошаговое исключение с конца</h4>
+  <p><b>RFE</b> (Recursive Feature Elimination) работает так: обучает модель на всех признаках → выбрасывает наименее значимый (с наименьшим коэффициентом) → переобучает на остальных → … пока не останется нужное число. Это похоже на «50 на 50» в игре «Кто хочет стать миллионером?», только каждый раз убирается по одному варианту.</p>
+  <div class="w-order" data-title="Расположите шаги RFE по порядку" data-desc="Расставьте шаги в правильном порядке (перетащите или нажимайте ↑ ↓)."><script type="application/json">
   ["Обучение модели всеми символами","Har bir belgining ahamiyatini (|koeffitsient| yoki muhimlik) hisoblash","Удалить наименее важный символ из коллекции","Переобучение модели с оставшимися символами","Остановить , когда число знаков достигнет нужного количества"]
   </script></div>
-  <div class="w-py" id="py-5" data-tez data-title="RFE и Lasso: два разных пути" data-desc="По мере того, как альфа в лассо увеличивается, коэффициент становится все меньше и больше равным нулю эти символы автоматически сравниваются. Следите за изменением значений алфы.">
+  <div class="w-py" id="py-5" data-tez data-title="RFE и Lasso: два разных пути" data-desc="В Lasso с ростом alpha всё больше коэффициентов обращаются точно в 0 — эти признаки «выбрасываются» автоматически. Меняйте значения alpha и наблюдайте.">
   <script type="text/plain" class="kod">
 import pandas as pd
 from sklearn.datasets import load_diabetes
@@ -862,11 +862,11 @@ for alpha in [0.1, 0.5, 1.0]:
     qoldi = list(X.columns[lasso.coef_ != 0])
     print(f"Lasso alpha={alpha}: {len(qoldi)} ta belgi qoldi -> {qoldi}")
   </script></div>
-  <div class="callout info"><span class="ct">:ik-info: Знаете ли вы?</span><p>Трехсторонний метод <code>SelectKBest</code>, <code>RFE</code> и <code>Lasso</code> в диабетическом <code>bmi</code> и <code>s5</code> Если различные методы говорят о одном и том же знаке, то им можно доверять, а если они не согласны - возможно, эти символы коррелируют друг с другом. <code>s1</code> и <code>s2</code> оба связаны с холестерином).</p></div>
+  <div class="callout info"><span class="ct">:ik-info: Знаете ли вы?</span><p>Все три метода — <code>SelectKBest</code>, <code>RFE</code> и <code>Lasso</code> — на датасете diabetes обязательно выбирают признаки <code>bmi</code> и <code>s5</code>. Если разные методы «голосуют» за один и тот же признак, ему можно доверять. А там, где они расходятся, признаки могут быть коррелированы между собой (например, <code>s1</code> и <code>s2</code> — оба связаны с холестерином).</p></div>
 
-  <h4>Embedded: модели деревьев самостоятельно оценивают символы</h4>
-  <p>Decision Tree и Random Forest (Лекция 8) подсчитывают, насколько полезное деление дает каждый символ в процессе обучения. <code>feature_importances_</code>: существенные доли , сумма которых равна 1. <code>SelectFromModel</code> Вы можете использовать их для выбора.</p>
-  <div class="w-py" id="py-6" data-tez data-title="Значение символов Random Forest" data-desc="Подсчет может занять 25 секунд в браузере. Сравните результат с SelectKBest.">
+  <h4>Embedded: древовидные модели сами оценивают признаки</h4>
+  <p>Decision Tree и Random Forest (8-я лекция) во время обучения подсчитывают, насколько «полезное разбиение» дал каждый признак. Результат — <code>feature_importances_</code>: доли важности, в сумме равные 1. Их можно использовать для отбора через <code>SelectFromModel</code>.</p>
+  <div class="w-py" id="py-6" data-tez data-title="Важность признаков в Random Forest" data-desc="Расчёт в браузере может занять 2–5 секунд. Сравните результат с SelectKBest.">
   <script type="text/plain" class="kod">
 import pandas as pd
 from sklearn.datasets import load_diabetes
@@ -878,8 +878,8 @@ for nom, m in sorted(zip(X.columns, rf.feature_importances_), key=lambda t: -t[1
     print(f"{nom:>4} {m:.3f} " + "#" * int(m * 100))
   </script></div>
 
-  <h4>Лаборатория: мастерская знаков</h4>
-  <p>Теперь вы можете стать "инженером-файлотехником". Вот 30 квартир в Ташкенте (20 для моделирования, 10 для проверки). <b>шумный</b> При каждом изменении линейная регрессия перечитывается , и вы получаете два показателя: <b>R2 в обучении</b> и <b>R2 в тесте</b> Задача: (1) увеличить R2 как можно выше, а затем (2) увеличить шум на 10, 15, 18, оставляя только площадь.</p>
+  <h4>Лаборатория: мастерская признаков</h4>
+  <p>Теперь сами станьте «feature engineer». Ниже — 30 квартир в Ташкенте (на 20 модель обучается, на 10 проверяется). Включайте и выключайте признаки, создавайте новые и добавляйте <b>шум</b>. При каждом изменении линейная регрессия переобучается и выводятся два показателя: <b>R² на обучении</b> и <b>R² на тесте</b> (чем ближе к 1, тем лучше). Задание: (1) поднимите R² на тесте как можно выше; (2) затем оставьте только «площадь» и увеличивайте шум до 10, 15, 18 — как растёт R² на train и что происходит с R² на test?</p>
   <div class="card" id="m04-lab">
     <style>
       #m04-lab .m04-g{display:grid;grid-template-columns:1.1fr 1fr;gap:16px}
@@ -897,25 +897,25 @@ for nom, m in sorted(zip(X.columns, rf.feature_importances_), key=lambda t: -t[1
     <h4 style="margin-top:0">:ik-asbob: Мастерская признаков (линейная регрессия, 20 обучающих + 10 тестовых квартир)</h4>
     <div class="m04-g">
       <div>
-        <div class="m04-grp">Символы сырьевые</div>
-        <label><input type="checkbox" data-f="maydon" checked> площадь (м2)</label>
-        <label><input type="checkbox" data-f="xonalar"> Количество комнат</label>
+        <div class="m04-grp">Исходные признаки</div>
+        <label><input type="checkbox" data-f="maydon" checked> площадь (м²)</label>
+        <label><input type="checkbox" data-f="xonalar"> число комнат</label>
         <label><input type="checkbox" data-f="qavat"> этаж</label>
-        <label><input type="checkbox" data-f="yosh"> возраст здания (год)</label>
-        <label><input type="checkbox" data-f="tuman"> район (одно-хоть , графа 3)</label>
-        <div class="m04-grp">Созданные символы</div>
-        <label><input type="checkbox" data-f="xm"> Площадь помещений = площади / помещения</label>
-        <label><input type="checkbox" data-f="m2"> площадь2 (отклонение)</label>
-        <div class="m04-grp">Шум (случайные, бессмысленные столбцы): <b class="m04-nz">0</b> единиц</div>
-        <input type="range" min="0" max="20" value="0" class="m04-noise" aria-label="количество столбцов шума">
+        <label><input type="checkbox" data-f="yosh"> возраст дома (лет)</label>
+        <label><input type="checkbox" data-f="tuman"> район (one-hot, 3 столбца)</label>
+        <div class="m04-grp">Созданные признаки</div>
+        <label><input type="checkbox" data-f="xm"> площадь комнаты = maydon / xonalar</label>
+        <label><input type="checkbox" data-f="m2"> maydon² (криволинейная зависимость)</label>
+        <div class="m04-grp">Шум (случайные бессмысленные столбцы): <b class="m04-nz">0</b> шт.</div>
+        <input type="range" min="0" max="20" value="0" class="m04-noise" aria-label="число шумовых столбцов">
       </div>
       <div>
-        <div>Количество знаков: <span class="m04-n m04-p">1</span></div>
-        <div style="margin-top:8px">R2 в обучении (поезд)</div>
+        <div>Число признаков: <span class="m04-n m04-p">1</span></div>
+        <div style="margin-top:8px">R² на обучении (train)</div>
         <div class="m04-bar"><i class="m04-tr" style="background:linear-gradient(90deg,var(--accent-2),var(--accent))"></i><span class="m04-trv">—</span></div>
-        <div>R2 в тесте (новые квартиры)</div>
+        <div>R² на тесте (новые квартиры)</div>
         <div class="m04-bar"><i class="m04-te" style="background:linear-gradient(90deg,var(--ok),var(--accent-2))"></i><span class="m04-tev">—</span></div>
-        <div>Средняя ошибка теста (MAE): <b class="m04-mae">—</b> тыс. $</div>
+        <div>Средняя ошибка на тесте (MAE): <b class="m04-mae">—</b> тыс. $</div>
         <div class="m04-msg" style="margin-top:10px"></div>
         <div class="row" style="margin-top:10px"><button class="btn sm m04-best" type="button">:ik-kalit: Моя рекомендация</button> <button class="btn sm m04-rst" type="button">:ik-takror: Сначала</button></div>
       </div>
@@ -983,12 +983,12 @@ for nom, m in sorted(zip(X.columns, rf.feature_importances_), key=lambda t: -t[1
   </script>
 
   <h3>:ik-olcham: Часть 3. Снижение размерности</h3>
-  <p>Вы видели в мастерской: если 20 квартир получили более 20 символов, модель запомнит каждую из них. <b>проклятие размеров</b> (curse of dimensionality, термин Р.Беллмана).</p>
+  <p>В мастерской вы увидели: если на 20 квартир дать больше 20 признаков, модель «зазубривает» каждую квартиру. Научное название этого явления — <b>проклятие размерности</b> (curse of dimensionality, термин Р. Беллмана). У него две стороны:</p>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-joy: Пространство становится разреженным</h4><p style="margin:0">В 1-м измерении [0, 1] может быть покрыто 10 точек. в 2-м измерении для этого нужно 100 точек, а в 10-м - 10 миллиардов!</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-kompas: Расстояния теряют смысл</h4><p style="margin:0">При высоких размерах ближайший и дальний соседи находятся примерно в одинаковом расстоянии друг от друга, поэтому алгоритмы, основанные на расстояниях (k-NN, K-Means), не могут определить, кто из них ближе.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-joy: Пространство становится разреженным</h4><p style="margin:0">В 1 измерении отрезок [0, 1] можно плотно покрыть 10 точками. В 2 измерениях для той же плотности нужно 100, а в 10 измерениях — 10 миллиардов точек! Сколько бы ни было данных, в пространстве высокой размерности они рассеиваются по «пустоте».</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-kompas: Расстояния теряют смысл</h4><p style="margin:0">В пространстве высокой размерности ближайший и самый дальний соседи оказываются почти на одном расстоянии. Алгоритмы, опирающиеся на расстояние (k-NN, K-Means), перестают различать, «кто близко».</p></div>
   </div>
-  <p>Второй случай - это симулятор [0, 1].<sup>d)</sup> Он создаёт 300 случайных точек в кубе и измеряет расстояние от одной точки до оставшейся.</p>
+  <p>Увидьте второе явление своими глазами. Симулятор создаёт 300 случайных точек в кубе [0, 1]<sup>d</sup> и измеряет расстояния от одной точки до всех остальных. Увеличивайте размерность и следите за соотношением «ближайший / самый дальний».</p>
   <div class="card" id="m04-dim">
     <style>
       #m04-dim input[type=range]{width:100%;accent-color:var(--accent-2)}
@@ -998,10 +998,10 @@ for nom, m in sorted(zip(X.columns, rf.feature_importances_), key=lambda t: -t[1
       #m04-dim .m04-st b{display:block;font:700 1.2rem var(--f-mono);color:var(--accent-2)}
     </style>
     <h4 style="margin-top:0">:ik-kubik: Симулятор проклятия размерности</h4>
-    <div>Размер d = <b class="m04-d" style="font:700 1.3rem var(--f-mono);color:var(--accent)">2</b></div>
+    <div>Размерность d = <b class="m04-d" style="font:700 1.3rem var(--f-mono);color:var(--accent)">2</b></div>
     <input type="range" min="0" max="10" value="1" aria-label="размерность">
     <canvas width="700" height="170"></canvas>
-    <div class="m04-st"><div>Ближайшее<b class="m04-mn">—</b></div><div>Наиболее длинный<b class="m04-mx">—</b></div><div>Далеко / близко<b class="m04-rt">—</b></div></div>
+    <div class="m04-st"><div>Ближайший<b class="m04-mn">—</b></div><div>Самый дальний<b class="m04-mx">—</b></div><div>Дальний / ближний<b class="m04-rt">—</b></div></div>
     <p class="m04-tx" style="margin:10px 0 0;font-size:.93rem"></p>
   </div>
   <script>
@@ -1030,16 +1030,16 @@ for nom, m in sorted(zip(X.columns, rf.feature_importances_), key=lambda t: -t[1
   })();
   </script>
 
-  <h4>Выбрать и выйти: двунаправленный</h4>
-  <p>Есть два пути снижения размерности. <b>Отбор признаков</b> (feature selection) — то, что мы видели выше: оставляем часть столбцов, и они сохраняют свой смысл («bmi» всё равно «bmi»). <b>Извлечение признаков</b> (feature extraction) — смешиваем все столбцы и строим небольшое число <b>новых</b> осей. Самый известный метод — <b>PCA</b> (Principal Component Analysis, анализ главных компонент): он находит направления, в которых данные разбросаны сильнее всего. Подробно — в лекции 12; сейчас рассмотрим только идею.</p>
-  <div class="table-wrap"><div class="cap">Таблица 4.3 . Разница между выбором и экстракцией</div>
-  <table><thead><tr><th></th><th>Feature selection</th><th>Экстракция функций (PCA)</th></tr></thead><tbody>
-    <tr><td>Результат</td><td>часть исходных столбцов</td><td>новые столбцы из комбинации исходных</td></tr>
-    <tr><td>Уточненность</td><td>верхний: Цена зависит от площади</td><td>ниже: 1-компонента = 0.4·площадь + 0.3·комната − ...</td></tr>
-    <tr><td>Информация</td><td>информация о выброшенных столбцах исчезнет</td><td>частично сохраняется от всех столбцов</td></tr>
-    <tr><td>Пример</td><td>SelectKBest, RFE, Лассо</td><td>PCA, LDA, t-SNE, автокодер</td></tr>
+  <h4>Отбор и извлечение: два пути</h4>
+  <p>Есть два пути снижения размерности. <b>Отбор признаков</b> (feature selection) — то, что мы видели выше: оставляем часть столбцов, и они сохраняют свой смысл («bmi» остаётся «bmi»). <b>Извлечение признаков</b> (feature extraction) — смешиваем все столбцы и строим небольшое число <b>новых</b> осей. Самый известный метод — <b>PCA</b> (Principal Component Analysis, метод главных компонент): он находит направления, вдоль которых данные разбросаны сильнее всего. Подробно — в 12-й лекции; сейчас рассмотрим только идею.</p>
+  <div class="table-wrap"><div class="cap">Таблица 4.3. Различие между selection и extraction</div>
+  <table><thead><tr><th></th><th>Feature selection</th><th>Feature extraction (PCA)</th></tr></thead><tbody>
+    <tr><td>Результат</td><td>часть исходных столбцов</td><td>новые столбцы из комбинаций исходных</td></tr>
+    <tr><td>Понятность</td><td>высокая: «на цену влияет площадь»</td><td>низкая: «1-я компонента = 0.4·площадь + 0.3·комнаты − …»</td></tr>
+    <tr><td>Информация</td><td>информация из выброшенных столбцов теряется</td><td>понемногу сохраняется из всех столбцов</td></tr>
+    <tr><td>Пример</td><td>SelectKBest, RFE, Lasso</td><td>PCA, LDA, t-SNE, автоэнкодер</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-7" data-tez data-title="PCA: 2 компонента из 13 знаков" data-desc="load_wine 178 образцов вина, 13 химических признаков. PCA предшествует условию StandardScaler (лаборатория 5). Сколько информации хранят первые 2 компонента?">
+  <div class="w-py" id="py-7" data-tez data-title="PCA: из 13 признаков — 2 компоненты" data-desc="load_wine — 178 образцов вина, 13 химических признаков. Перед PCA обязателен StandardScaler (лабораторная 5). Какую долю информации сохраняют первые 2 компоненты?">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_wine
@@ -1057,9 +1057,9 @@ print("Yangi o'lcham:", X2.shape)
 print("Birinchi 3 vino yangi koordinatalarda:\n", np.round(X2[:3], 2))
   </script></div>
 
-  <h4>Опыт шумных знаков: доказательство в цифрах</h4>
-  <p>Теперь мы будем тщательно проверять наблюдение в мастерской. Мы возьмем 100 пациентов с диабетом из данного набора данных и добавим к 10 реальным признакам 0, 20, 50, 80 столбцов случайных колебаний. <b>перекрестная валидация</b> Сравните результаты (вы узнаете в Лаборатории 6).</p>
-  <div class="w-py" id="py-8" data-tez data-title="Больше символов = лучшая модель?" data-desc="Поезд R2 растет, а CV R2 падает (отрицательное R2 означает, что модель хуже средней).">
+  <h4>Эксперимент с шумовыми признаками: доказательство в цифрах</h4>
+  <p>Теперь строго проверим наблюдение из мастерской. Возьмём из датасета diabetes 100 пациентов и к 10 настоящим признакам добавим 0, 20, 50, 80 случайных шумовых столбцов. Сравните R² на обучении и результат 5-fold <b>cross-validation</b> (изучите в лабораторной 6).</p>
+  <div class="w-py" id="py-8" data-tez data-title="Больше признаков = лучше модель?" data-desc="R² на train растёт, а CV R² рушится (отрицательный R² означает, что модель хуже, чем просто называть среднее значение).">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_diabetes
@@ -1077,9 +1077,9 @@ for k in [0, 20, 50, 80]:
     print(f"{k:7} | {Xk.shape[1]:8} | {train:8.3f} | {cv:7.3f}")
   </script></div>
 
-  <div class="callout warn"><span class="ct">:ik-ogoh: Внимание: утечка данных (data leakage)</span><p>Если отобрать признаки по <b>всему датасету</b>, а потом разделить на train/test, тестовая выборка окажется «проголосовавшей» в отборе, и результат будет выглядеть лучше, чем на самом деле. Правильный путь: отбор (а также масштабирование, PCA) делает <code>fit</code> <b>только на обучающей части</b>, а тест — только <code>transform</code>. Инструмент, автоматизирующий это, — <code>Pipeline</code> (лекция 15).</p></div>
+  <div class="callout warn"><span class="ct">:ik-ogoh: Внимание: утечка данных (data leakage)</span><p>Если отбирать признаки по <b>всему датасету</b>, а потом делить на train/test, тестовый набор окажется «проголосовавшим» за отбор и результат будет выглядеть лучше реального. Правильный путь: отбор (а также масштабирование и PCA) обучается (<code>fit</code>) <b>только на обучающей части</b>, а test только преобразуется (<code>transform</code>). Инструмент, который это автоматизирует, — <code>Pipeline</code> (15-я лекция).</p></div>
 
-  <div class="w-match" data-title="Метоль и его семья"><script type="application/json">
+  <div class="w-match" data-title="Метод и его семейство"><script type="application/json">
   [["<code>VarianceThreshold</code>","Filter"],["<code>RFE</code>","Wrapper"],["<code>Lasso</code> (L1)","Embedded"],["<code>PCA</code>","Feature extraction"],["<code>pd.cut</code>","Создание значка (встроенного)"],["<code>PolynomialFeatures</code>","Создание значка (interaction)"]]
   </script></div>
 </section>
@@ -1087,14 +1087,14 @@ for k in [0, 20, 50, 80]:
 <section class="sec" data-toc="Частые ошибки" data-sub="Предупреждение">
   <h2>Частые ошибки</h2>
   <div class="table-wrap"><table><thead><tr><th>Ошибка</th><th>Последствие</th><th>Правильный ответ</th></tr></thead><tbody>
-    <tr><td>Выбор символов по всему набору данных, затем разделение</td><td>Результат теста искусственно высокий (data leakage)</td><td>Сначала <code>train_test_split</code>, выбор только в trainʼda</td></tr>
-    <tr><td>Добавление символа, рассчитанного с целью (например, цена за 1 м2 в прогнозе цены)</td><td>R2 ≈ 1, но в реальной жизни такого преимущества не бывает</td><td>Убедитесь , что знак должен быть известен во время предсказания</td></tr>
-    <tr><td>Оставить дату или идентификатор как число</td><td>Находит бессмысленную ссылку , например модель заказ No 1050 дороже</td><td>Убрать ID; получить значимые части от даты</td></tr>
-    <tr><td>Считать , что сколько символов - лучше</td><td>Оверфитинг, медленное обучение</td><td>Проверка методами отбора и кросс-валидацией</td></tr>
-    <tr><td>Сбросить корреляцию 0 ≈ как бесполезную</td><td>Потеря нелинейной связи (например, U-образная)</td><td><code>mutual_info_regression</code> или важность дерева</td></tr>
-    <tr><td>Не масштабировать перед PCA</td><td>Строка на крупную единицу (оклады в сумме) включает компоненты</td><td>Сначала <code>StandardScaler</code></td></tr>
+    <tr><td>Отобрать признаки по всему датасету, а потом разделить</td><td>Результат на тесте искусственно завышен (data leakage)</td><td>Сначала <code>train_test_split</code>, отбор только на train</td></tr>
+    <tr><td>Добавить признак, вычисленный из target (например, «цена 1 м²» при прогнозе цены)</td><td>R² ≈ 1, но в реальной жизни такого столбца не будет</td><td>Проверяйте, что признак будет известен в момент предсказания</td></tr>
+    <tr><td>Оставить дату или ID в виде числа</td><td>Модель находит бессмысленные связи вроде «заказ № 1050 дороже»</td><td>Уберите ID; из даты извлеките осмысленные части</td></tr>
+    <tr><td>Думать «чем больше признаков, тем лучше»</td><td>Overfitting, медленное обучение</td><td>Проверяйте методами отбора и cross-validation</td></tr>
+    <tr><td>Выбросить признак, считая, что корреляция 0 ≈ «признак бесполезен»</td><td>Теряется нелинейная связь (например, U-образная)</td><td>Посмотрите также <code>mutual_info_regression</code> или важность по деревьям</td></tr>
+    <tr><td>Не масштабировать перед PCA</td><td>Столбец в крупных единицах (зарплата в сумах) «захватывает» компоненты</td><td>Сначала <code>StandardScaler</code></td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-9" data-bug data-title="Паровая шрифт: недействительные символы" data-desc="Программа должна была создать новые символы из таблицы квартир и вывести их: квартира_площадь (площадь/комнаты, окруженные до 1 комнаты) и новое_здание (молодое &lt; Правильный результат: 4 строки, столбцы: квадратные комнаты - молодая комната_площадь - новое здание.">
+  <div class="w-py" id="py-9" data-bug data-title="Bug hunt: негодные признаки" data-desc="Программа должна была создать из таблицы квартир новые признаки и вывести их: «xona_maydoni» (maydon/xonalar, с округлением до 1 знака) и «yangi_bino» (1, если yosh &lt; 10, иначе 0). Есть 3 ошибки. Правильный результат: 4 строки, столбцы: maydon xonalar yosh xona_maydoni yangi_bino.">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1134,12 +1134,12 @@ print(df.to_string(index=False))
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="minut"><h4>// ЗАПОМНИТЕ ЗА 1 МИНУТУ</h4><ol>
-    <li>Знак - столбец таблицы; модель видит мир только через знаки.</li>
-    <li>Создание: соотношение, фрагменты даты, текстовая статистика, группа-агрегат, бининг, взаимодействие, лог.</li>
-    <li>Выберите: <b>фильтр</b> (быстрое, без шаблонов), <b>обертка</b> (RFE, четко, медленно), <b>встроенная</b> (Лассо, важность дерева).</li>
-    <li>Проклятие размеров: много символов, меньше образцов → пространство скудное, расстояния равные, переплетение.</li>
+    <li>Признак — это один столбец таблицы; модель видит мир только через признаки.</li>
+    <li>Создание: отношение, части даты, статистика текста, групповой агрегат, binning, interaction, log.</li>
+    <li>Отбор: <b>filter</b> (быстро, без модели), <b>wrapper</b> (RFE, точно, медленно), <b>embedded</b> (Lasso, важность по деревьям).</li>
+    <li>Проклятие размерности: признаков много, примеров мало → пространство разрежено, расстояния равны, overfitting.</li>
     <li>Selection сохраняет столбцы; extraction (PCA) создаёт новые.</li>
-    <li>Любой выбор/изменение только в train <code>fit</code> будет сделано.</li>
+    <li>Любой отбор или преобразование обучается (<code>fit</code>) только на train.</li>
   </ol></div>
   <div class="hayot">
     <div><span class="e">:ik-savat:</span><b>Uzum Market</b>Признаки «выходной день», «неделя после зарплаты», полученные из даты заказа, — основа прогноза продаж.</div>
@@ -1155,10 +1155,10 @@ print(df.to_string(index=False))
   </script></div>
 </section>
 
-<section class="sec" data-toc="Задания по коду" data-sub="Практика">
-  <h2>Задания по коду</h2>
-  <p class="lead-p">Запишите каждое задание и <b>Проверка</b> Нажмите кнопку <code>input()</code> Первые три - это Python без библиотек, четвертый - scikit-learn.</p>
-  <div class="w-py" id="py-10" data-title="1 . Индекс массы тела (ИМТ)" data-desc="Введите вес (кг, может быть дроби) и рост (см). BMI = вес / (высота_метров) 2. BMI: X (round(..., 1)), а в следующем ряду категория: менее 18,5 Пониженный вес, меньше 25 Средний, меньше 30 Избыточный вес, иначе Чистый." data-stdin="70\n175">
+<section class="sec" data-toc="Задания по программированию" data-sub="Практика">
+  <h2>Задания по программированию</h2>
+  <p class="lead-p">Напишите решение каждого задания и нажмите кнопку <b>Проверить</b>. Используйте <code>input()</code> без текста приглашения. Первые три — Python без библиотек («ручной труд» feature engineering), четвёртое — scikit-learn.</p>
+  <div class="w-py" id="py-10" data-title="1. Индекс массы тела (BMI)" data-desc="Вводятся вес (кг, может быть дробным) и рост (см). BMI = вес / (рост_в_метрах)². Выведите «BMI: X» (round(..., 1)) и на следующей строке категорию: меньше 18.5 — «Kam vazn», меньше 25 — «Me’yor», меньше 30 — «Ortiqcha vazn», иначе — «Semizlik»." data-stdin="70\n175">
   <script type="text/plain" class="kod">
 vazn = float(input())
 boy = float(input())
@@ -1180,7 +1180,7 @@ else:
     print("Semizlik")
   </script></div>
 
-  <div class="w-py" id="py-11" data-title="2 . Отметки с даты" data-desc="Дата вводится в виде «YYYY-MM-DD». Выведите три строки: «oy: M», «hafta_kuni: K» (1 = понедельник … 7 = воскресенье) и «dam_olish: 1» (если суббота или воскресенье) или «dam_olish: 0». Подсказка: datetime.date.fromisoformat(...).isoweekday()." data-stdin="2026-03-08">
+  <div class="w-py" id="py-11" data-title="2. Признаки из даты" data-desc="Дата вводится в виде «YYYY-MM-DD». Выведите три строки: «oy: M», «hafta_kuni: K» (1 = понедельник … 7 = воскресенье) и «dam_olish: 1» (если суббота или воскресенье) или «dam_olish: 0». Подсказка: datetime.date.fromisoformat(...).isoweekday()." data-stdin="2026-03-08">
   <script type="text/plain" class="kod">
 from datetime import date
 s = input()
@@ -1196,7 +1196,7 @@ print("hafta_kuni:", k)
 print("dam_olish:", 1 if k >= 6 else 0)
   </script></div>
 
-  <div class="w-py" id="py-12" data-title="3 , Дисперсионный фильтр (VarianceThreshold)" data-desc="Число символов в строке 1 k. В следующей строке k: название символа и его значения (с пробелами). В последней строке - граница t. Дисперсия (дисперсия популяции: средняя величина квадрата отклонений от середины) вычеркните имена символов, которые больше t, с пробелами в том же порядке, как они были введены. Если не осталось ни одного нет ." data-stdin="3\nshahar 1 1 1 1 0\nmaydon 65 90 38 116 77\nlift 1 1 1 1 1\n0.1">
+  <div class="w-py" id="py-12" data-title="3. Фильтр по дисперсии (VarianceThreshold вручную)" data-desc="В 1-й строке — число признаков k. В следующих k строках: имя признака и его значения (через пробел). В последней строке — порог t. Выведите в одной строке через пробел в порядке ввода имена признаков, дисперсия которых (дисперсия генеральной совокупности: среднее квадратов отклонений от среднего) больше t. Если не остаётся ни одного — «yo‘q»." data-stdin="3\nshahar 1 1 1 1 0\nmaydon 65 90 38 116 77\nlift 1 1 1 1 1\n0.1">
   <script type="text/plain" class="kod">
 k = int(input())
   </script>
@@ -1215,7 +1215,7 @@ for q in qatorlar:
 print(" ".join(qoldi) if qoldi else "yo‘q")
   </script></div>
 
-  <div class="w-py" id="py-13" data-tez data-title="4. SelectKBest: 4 самых сильных символа" data-desc="Выберите наиболее сильный символ k=4 с f_регрессией в наборе данных о диабете. В двух строках выделите: имена отобранных символов (в порядке набора данных) с запятой и пробелом, затем сумму баллов отобранных символов с round(..., 1) Заполнено: X">
+  <div class="w-py" id="py-13" data-tez data-title="4. SelectKBest: 4 самых сильных признака" data-desc="В датасете diabetes выберите с помощью f_regression k=4 самых сильных признака. Выведите две строки: имена выбранных признаков (в порядке датасета) через запятую с пробелом, затем сумму баллов выбранных признаков с round(..., 1): «Yig‘indi: X».">
   <script type="text/plain" class="kod">
 import pandas as pd
 import numpy as np
@@ -1259,22 +1259,22 @@ print("Yig‘indi:", round(float(np.sum(s.scores_[mask])), 1))
 <section class="sec" data-toc="Контрольные вопросы" data-sub="Вопросы и ответы">
   <h2>Контрольные вопросы</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Что такое функция и почему она может быть более важной, чем выбор алгоритма?</summary><p>Измеряемая характеристика объекта (столбец таблицы) Модель видит только заданные признаки: никакой алгоритм не может найти нужную информацию, если она отсутствует в знаках; а хороший знак делает простую модель сильной.</p></details>
-    <details class="qa"><summary>Какие символы можно сделать из искусства?</summary><p>Месяц, день недели, час, выходной, дни до праздника, сезон. Например, в заказах на виноград продажа после выходных и дней зарплаты отличается.</p></details>
-    <details class="qa"><summary>Что такое здание и когда оно полезно?</summary><p>Разделение непрерывного числа на интервалы (pd.cut, pd.qcut) полезно для уменьшения влияния шума и отклонений при пошаговом подключении.</p></details>
-    <details class="qa"><summary>В чем разница между методами фильтра, обертывания и встраивания?</summary><p>Фильтр безмодельная статистическая оценка (быстрая); wrapper выбор наборов в зависимости от результатов моделирования (RFE, точная, медленная); embedded выбор внутри обучения (Лассо, важность дерева).</p></details>
-    <details class="qa"><summary>Как работает RFE?</summary><p>Обучает модель всем символам, отбрасывает наименее значимый и переобучает остальным; повторяется до достижения нужного числа.</p></details>
-    <details class="qa"><summary>Почему Лассо выбирает знак, а Ридж нет?</summary><p>Сумма L1 (сумма w2) уменьшает оптимальное решение на координатной оси и некоторые коэффициенты будут равняться точно 0; сумма L2 (сумма w2) только уменьшает их (подробнее в лекции 10).</p></details>
-    <details class="qa"><summary>Что такое "проклятие размеров"?</summary><p>Проблемы, возникающие при увеличении количества знаков: информация разрежается в пространстве (для точности требуется экспоненциально много образцов) и расстояния концентрируются, а разница между близким и дальним исчезает; в результате усиливается переполнение.</p></details>
-    <details class="qa"><summary>Сравните выбор функции и извлечение функции .</summary><p>Selection сохраняет часть исходных столбцов (понятный); extraction (PCA) создаёт новые комбинации из всех столбцов (сохранит больше информации, но сложнее объяснить).</p></details>
-    <details class="qa"><summary>Как происходит утечка данных при выборе знака и как ее предотвратить?</summary><p>Если выбор выполняется в целом наборе данных, то данные теста влияют на выбор. Предупреждения: быть первым, выбрать только fit train'а, test only transform; выполнять внутри Pipeline и cross-validation.</p></details>
-    <details class="qa"><summary>Знак с корреляцией около 0 всегда бесполезен?</summary><p>Нет. Корреляция Пирсона измеряет только линейную связь; в U-образной связи она может быть равна 0.</p></details>
+    <details class="qa"><summary>Что такое признак (feature) и почему он может быть важнее выбора алгоритма?</summary><p>Измеримое свойство, описывающее объект (столбец таблицы). Модель видит только заданные признаки: если нужной информации в них нет, никакой алгоритм её не найдёт, а хороший признак делает сильной даже простую модель.</p></details>
+    <details class="qa"><summary>Какие признаки можно создать из даты? Приведите три примера.</summary><p>Месяц, день недели, час, признак выходного, дни до праздника, сезон. Например, в заказах Uzum продажи в выходные и после дней зарплаты различаются.</p></details>
+    <details class="qa"><summary>Что такое binning и когда он полезен?</summary><p>Разбиение непрерывного числа на интервалы (pd.cut, pd.qcut). Полезно, когда зависимость ступенчатая, и для уменьшения влияния шума и выбросов.</p></details>
+    <details class="qa"><summary>В чём разница между методами filter, wrapper и embedded?</summary><p>Filter — статистическая оценка без модели (быстро); wrapper — выбор набора по результату модели (RFE, точно, медленно); embedded — отбор внутри обучения (Lasso, важность по деревьям).</p></details>
+    <details class="qa"><summary>Как работает RFE?</summary><p>Обучает модель на всех признаках, выбрасывает наименее значимый и переобучает на остальных; повторяется, пока не останется нужное число.</p></details>
+    <details class="qa"><summary>Почему Lasso отбирает признаки, а Ridge — нет?</summary><p>Штраф L1 (сумма |w|) «притягивает» оптимальное решение к осям координат, и некоторые коэффициенты становятся точно 0; L2 (сумма w²) лишь уменьшает их (подробно в 10-й лекции).</p></details>
+    <details class="qa"><summary>Что такое проклятие размерности? Назовите два его следствия.</summary><p>Проблемы, возникающие с ростом числа признаков: данные разрежаются в пространстве (для плотности нужно экспоненциально больше примеров), расстояния концентрируются и разница «близко/далеко» исчезает; в результате усиливается overfitting.</p></details>
+    <details class="qa"><summary>Сравните feature selection и feature extraction.</summary><p>Selection сохраняет часть исходных столбцов (понятно); extraction (PCA) строит новые комбинации из всех столбцов (сохраняет больше информации, но труднее объяснить).</p></details>
+    <details class="qa"><summary>Как при отборе признаков возникает data leakage и как этого избежать?</summary><p>Если отбор выполняется на всём датасете, тестовые данные влияют на выбор. Как избежать: сначала разделить, отбор обучать (fit) только на train, а test только преобразовывать (transform); выполнять внутри Pipeline и cross-validation.</p></details>
+    <details class="qa"><summary>Всегда ли бесполезен признак с корреляцией, близкой к 0?</summary><p>Нет. Корреляция Пирсона измеряет только линейную связь; при U-образной зависимости она может быть равна 0. Mutual information или важность по деревьям такую связь видят.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Самостоятельная работа" data-sub="Задание">
   <h2>Самостоятельная работа</h2>
-  <p>Темы самостоятельного образования в программе предмета: <b>Инжиниринг функций</b> (4 часа) и <b>Алгоритмы выбора функций</b> (4 часа). Для вопроса Вашего варианта: (1) составить список исходных столбцов; (2) не менее <b>5 новых знаков</b> 3) создать небольшую искусственную таблицу (1530 строк) и посчитать эти символы в панде; 4) сравнить результаты по крайней мере двух различных методов выбора (например, корреляционный фильтр и RFE или Lasso).</p>
+  <p>Темы самостоятельной работы из программы дисциплины: <b>«Методы feature engineering»</b> (4 часа) и <b>«Алгоритмы feature selection»</b> (4 часа). Для задачи из своего варианта: (1) составьте список сырых столбцов; (2) придумайте не менее <b>5 новых признаков</b> и каждый обоснуйте одним предложением — почему он полезен; (3) создайте небольшую искусственную таблицу (15–30 строк) и вычислите эти признаки в pandas; (4) сравните результаты не менее двух разных методов отбора (например, фильтр по корреляции и RFE или Lasso).</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
   ["Grape Market: предсказать время доставки заказа (час). Сырьевые столбцы: дата и время заказа, город, расстояние до склада, количество продуктов, вес.",
    "Yandex Go: прогноз стоимости поездки на такси. Сырьевые столбцы: координаты отправления и назначения, дата-время, погода, тариф.",
@@ -1291,24 +1291,24 @@ print("Yig‘indi:", round(float(np.sum(s.scores_[mask])), 1))
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
-    <tr><td>Не менее 5 новых знаков, каждый из которых обоснован и существует на момент прогноза (нет утечек)</td><td>2</td></tr>
-    <tr><td>Символы в панде правильно рассчитаны, код чистый и комментированный</td><td>1</td></tr>
-    <tr><td>Использованы два различных метода отбора и сопоставлены результаты</td><td>1</td></tr>
-    <tr><td>Резюме: какие признаки оказались наиболее полезными и почему</td><td>1</td></tr>
+    <tr><td>Не менее 5 новых признаков, каждый обоснован и доступен в момент предсказания (без leakage)</td><td>2</td></tr>
+    <tr><td>Признаки правильно вычислены в pandas, код чистый и с комментариями</td><td>1</td></tr>
+    <tr><td>Применены два разных метода отбора, и их результаты сопоставлены</td><td>1</td></tr>
+    <tr><td>Вывод: какие признаки оказались самыми полезными и почему</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Итоги" data-sub="Завершение">
   <h2>Итоги</h2>
   <div class="takeaways">
-    <div><b>Знак глаз модели</b>Модель будет рассматривать только те колонки, которые вы ей задали; хорошая характеристика имеет больше преимуществ, чем алгоритм.</div>
-    <div><b>Создать</b>Соотношение, части даты, текстовая статистика, группа-агрегат, бининг, взаимодействие, журнал изменений.</div>
-    <div><b>Областная наука</b>Самые сильные признаки возникают из вопроса: "На что смотрит специалист?"</div>
-    <div><b>Фильтр</b>VarianceThreshold, корреляция, SelectKBest быстро и без шаблонов.</div>
-    <div><b>Wrapper и встроенные</b>RFE обучает модель снова и снова; Лассо и деревья выполняют подборку внутри обучения.</div>
-    <div><b>Проклятие размеров</b>Много символов, мало образцов overfitting; шумные столбики улучшают поезд и испорчают тест.</div>
-    <div><b>Выбор и экстракция</b>Оставьте столбцы или создайте новые, компактные с помощью PCA.</div>
-    <div><b>Никаких утечек</b>Любые выборы и изменения фигурируют только в поезде.</div>
+    <div><b>Признак — это глаза модели</b>Модель видит только те столбцы, что вы ей дали; хороший признак даёт больше пользы, чем алгоритм.</div>
+    <div><b>Создание</b>Отношение, части даты, статистика текста, групповой агрегат, binning, interaction, лог-преобразование.</div>
+    <div><b>Знание предметной области</b>Самые сильные признаки рождаются из вопроса «на что смотрит специалист?».</div>
+    <div><b>Filter</b>VarianceThreshold, корреляция, SelectKBest — быстро и без модели.</div>
+    <div><b>Wrapper и embedded</b>RFE многократно переобучает модель; Lasso и деревья отбирают прямо во время обучения.</div>
+    <div><b>Проклятие размерности</b>Признаков много, примеров мало — overfitting; шумовые столбцы улучшают train и портят test.</div>
+    <div><b>Selection и extraction</b>Оставить столбцы или построить новые, компактные, с помощью PCA.</div>
+    <div><b>Без leakage</b>Любой отбор и преобразование обучаются (fit) только на train.</div>
   </div>
 </section>
 <section class="final" id="natija">

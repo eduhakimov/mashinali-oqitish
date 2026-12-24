@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/14_Classification_modelini_confusion_matrix_va_classification_re.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/2_Laboratoriya_ishlari/14_Classification_modelini_confusion_matrix_va_classification_re.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/2_Laboratoriya_ishlari/14_Classification_modelini_confusion_matrix_va_classification_re.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/14_Classification_modelini_confusion_matrix_va_classification_re.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/14_Classification_modelini_confusion_matrix_va_classification_re.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "A14", "kind": "laboratoriya", "num": 14, "prog": "ml", "title": "使用混淆矩阵（confusion matrix）和分类报告（classification report）评估分类模型", "lead": "模型给出了 99% 的准确率——很棒吗？如果 1000 名患者中只有 10 人患病，一个回答“所有人都健康”的“模型”也能达到 99%，却找不出任何一个病人。所以分类不能只用一个数字来评价。在本实验课中，我们将手动并用 scikit-learn 构建 <b>confusion matrix</b>（混淆矩阵），先亲手计算 <b>precision、recall、F1</b>，再学习阅读 <b>classification report</b>，并根据任务选择决策<b>阈值</b>（threshold）。", "duration": "2 个学时（80 分钟）", "goals": ["对于二元和多元问题 ，你可以将混矩阵列出并解释其每一个单元格", "您可以通过公式手动计算 accuracy，precision，recall，specificity 和 F1.", "能够解读 sklearn.metrics 中 confusion_matrix 和 classification_report 的结果，并区分 macro 与 weighted 平均", "在不平衡的数据中展示 accuracy 的悖论", "您可以通过调整 predict_proba 和决策边界来控制 precisionrecall 的平衡", "根据错误价格 （FN 和 FP） 可以选择边界"], "plan": ["使用混淆矩阵（confusion matrix）和分类报告（classification report）评估分类模型"], "file": "14_Classification_modelini_confusion_matrix_va_classification_re.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A14", "kind": "laboratoriya", "num": 14, "prog": "ml", "title": "使用混淆矩阵（confusion matrix）和分类报告（classification report）评估分类模型", "lead": "模型给出了 99% 的准确率——很棒吗？如果 1000 名患者中只有 10 人患病，一个回答“所有人都健康”的“模型”也能达到 99%，却找不出任何一个病人。所以分类不能只用一个数字来评价。在本实验课中，我们将手动并用 scikit-learn 构建 <b>confusion matrix</b>（混淆矩阵），先亲手计算 <b>precision、recall、F1</b>，再学习阅读 <b>classification report</b>，并根据任务选择决策<b>阈值</b>（threshold）。", "duration": "2 个学时（80 分钟）", "goals": ["为二分类和多分类问题构建混淆矩阵，并解释其中每个单元格", "按公式手工计算 accuracy、precision、recall、specificity 和 F1", "解读 sklearn.metrics 中 confusion_matrix 和 classification_report 的结果，并区分 macro 与 weighted 平均", "在不平衡数据上演示准确率悖论", "通过调整 predict_proba 的决策阈值来控制 precision 与 recall 的平衡", "根据错误代价（FN 和 FP）选择阈值"], "plan": ["使用混淆矩阵（confusion matrix）和分类报告（classification report）评估分类模型"], "file": "14_Classification_modelini_confusion_matrix_va_classification_re.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>机器学习入门</span></a>
@@ -662,12 +662,12 @@ code{color:var(--accent)}
   </div>
   <div class="num">14</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>对于二元和多元问题 ，你可以将混矩阵列出并解释其每一个单元格</li><li>您可以通过公式手动计算 accuracy，precision，recall，specificity 和 F1.</li><li>能够解读 sklearn.metrics 中 confusion_matrix 和 classification_report 的结果，并区分 macro 与 weighted 平均</li><li>在不平衡的数据中展示 accuracy 的悖论</li><li>您可以通过调整 predict_proba 和决策边界来控制 precisionrecall 的平衡</li><li>根据错误价格 （FN 和 FP） 可以选择边界</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>使用混淆矩阵（confusion matrix）和分类报告（classification report）评估分类模型</li></ol></div></div><div class="pyto"><p>记住每一个指标都是问题. <b>精确度</b>模特说"是的"，你能相信她吗？ <b>召回 （R）</b>：我们发现了多少真实？ 哪个问题更重要：它解决了任务：在垃圾过器中精确，癌症查中的召回.</p></div></section>
-<div class="hook"><b class="q">为什么99%准确的模型可能是无用的？</b><p>大约每一千笔卡交易中就有一项是骗局. 从来没有欺诈行为的程序具有99.9%的准确性，但它并未捕获任何一个盗窃者. <b>分为类型</b> 我们需要计算出哪些模型是错误的，哪些不是. 今天我们将使用这个表：混矩阵.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>为二分类和多分类问题构建混淆矩阵，并解释其中每个单元格</li><li>按公式手工计算 accuracy、precision、recall、specificity 和 F1</li><li>解读 sklearn.metrics 中 confusion_matrix 和 classification_report 的结果，并区分 macro 与 weighted 平均</li><li>在不平衡数据上演示准确率悖论</li><li>通过调整 predict_proba 的决策阈值来控制 precision 与 recall 的平衡</li><li>根据错误代价（FN 和 FP）选择阈值</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>使用混淆矩阵（confusion matrix）和分类报告（classification report）评估分类模型</li></ol></div></div><div class="pyto"><p>把每个指标记成一个问题。<b>Precision</b>：“模型说‘是’时，能相信它吗？”<b>Recall</b>：“真正的‘是’我们找出了多少？”哪个问题更重要由任务决定：垃圾邮件过滤看 precision，癌症筛查看 recall。</p></div></section>
+<div class="hook"><b class="q">准确率 99% 的模型为什么可能毫无用处？</b><p>银行卡交易中大约千分之一是欺诈。一个永远回答“从来没有欺诈”的程序，准确率有 99.9%，却一个小偷也抓不到。要揭穿这种谎言，必须把错误<b>按类型</b>分别统计：模型的哪些“是”是错的，哪些“否”是错的？今天要处理的正是这张表：混淆矩阵（confusion matrix）。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"Confusion matrix","d":"根据实际类 （行） 和预测类 （列） 的对象数量表. 对角正确答案"},
    {"t":"美国","d":"True Positive — to‘g‘ri «ha»; False Positive — noto‘g‘ri «ha» (I tur xato, «yolg‘on signal»); False Negative — noto‘g‘ri «yo‘q» (II tur xato, «o‘tkazib yuborish»); True Negative — to‘g‘ri «yo‘q»."},
@@ -681,51 +681,51 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="操作步骤" data-sub="实验室">
+<section class="sec" data-toc="操作步骤" data-sub="实验">
   <h2>实验课步骤</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">:ik-maqsad: 实验目的</h4><p>使用混矩阵和分类报告对分类模型进行全面评估;手动计算指标并将其与学习结果进行比较;根据任务要求选择决策边界.</p></div>
-    <div class="card"><h4 style="margin-top:0">:ik-asbob: 设备与软件</h4><p>浏览器 （Python： NumPy， scikit-learn 在此页面） 或 Python 3.10+ / Jupyter. 数据集： <code>load_breast_cancer</code>, <code>load_wine</code>, <code>load_digits</code>, <code>make_classification</code>.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-maqsad: 实验目的</h4><p>利用混淆矩阵和分类报告全面评估分类模型；手工计算指标并与 sklearn 结果对比；按任务需求选择决策阈值。</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-asbob: 设备与软件</h4><p>浏览器（本页中的 Python：NumPy、scikit-learn）或 Python 3.10+ / Jupyter。数据集：<code>load_breast_cancer</code>、<code>load_wine</code>、<code>load_digits</code>、<code>make_classification</code>。</p></div>
   </div>
   <ol class="steps">
-    <li><div class="st-title">手动计算</div><p>例1：没有图书馆的混矩阵和指标.</p></li>
-    <li><div class="st-title">使用 scikit-learn 进行检查</div><p>示例2：验证结果是否与手动计算一致.</p></li>
-    <li><div class="st-title">边界模拟器</div><p>移动值，观察矩阵和指标的变化.</p></li>
-    <li><div class="st-title">多类和不平衡</div><p>这样子是35.</p></li>
-    <li><div class="st-title">自主任务、Boss level、报告</div><p>7个任务和错误的成本选择一个边界.</p></li>
+    <li><div class="st-title">手工计算</div><p>示例 1：不用库计算混淆矩阵和指标。</p></li>
+    <li><div class="st-title">用 scikit-learn 验证</div><p>示例 2：确认结果与手工计算一致。</p></li>
+    <li><div class="st-title">阈值模拟器</div><p>拖动阈值，观察矩阵和指标如何变化。</p></li>
+    <li><div class="st-title">多分类与类别不平衡</div><p>示例 3–5。</p></li>
+    <li><div class="st-title">自主题、Boss 关卡、报告</div><p>7 道题，以及按错误代价选择阈值。</p></li>
   </ol>
 </section>
 
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
   <figure class="fig">
-    <svg viewBox="0 0 560 260" role="img" aria-label="两个类混矩阵">
+    <svg viewBox="0 0 560 260" role="img" aria-label="二分类混淆矩阵">
       <g font-family="Inter, sans-serif" font-size="14" text-anchor="middle">
         <text x="350" y="22" fill="#BDB6E2">预测</text>
-        <text x="270" y="48" fill="#BDB6E2">没有 （1）</text><text x="430" y="48" fill="#BDB6E2">负值 （0）</text>
+        <text x="270" y="48" fill="#BDB6E2">Positive (1)</text><text x="430" y="48" fill="#BDB6E2">Negative (0)</text>
         <text x="60" y="150" fill="#BDB6E2" transform="rotate(-90 60 150)">事实</text>
-        <text x="135" y="110" fill="#BDB6E2">没有 （1）</text><text x="135" y="200" fill="#BDB6E2">负值 （0）</text>
+        <text x="135" y="110" fill="#BDB6E2">Positive (1)</text><text x="135" y="200" fill="#BDB6E2">Negative (0)</text>
         <rect x="190" y="60" width="160" height="85" rx="10" fill="rgba(52,211,153,.2)" stroke="#34D399"/>
         <rect x="350" y="60" width="160" height="85" rx="10" fill="rgba(251,113,133,.2)" stroke="#FB7185"/>
         <rect x="190" y="145" width="160" height="85" rx="10" fill="rgba(251,191,36,.2)" stroke="#FBBF24"/>
         <rect x="350" y="145" width="160" height="85" rx="10" fill="rgba(56,189,248,.2)" stroke="#38BDF8"/>
-        <text x="270" y="100" fill="#34D399" font-weight="700">TP</text><text x="270" y="122" fill="#BDB6E2" font-size="12">找到正确的</text>
-        <text x="430" y="100" fill="#FB7185" font-weight="700">FN</text><text x="430" y="122" fill="#BDB6E2" font-size="12">错过 （第二类）</text>
-        <text x="270" y="185" fill="#FBBF24" font-weight="700">FP</text><text x="270" y="207" fill="#BDB6E2" font-size="12">虚假信号 （第一种）</text>
-        <text x="430" y="185" fill="#38BDF8" font-weight="700">TN</text><text x="430" y="207" fill="#BDB6E2" font-size="12">正确的拒绝</text>
+        <text x="270" y="100" fill="#34D399" font-weight="700">TP</text><text x="270" y="122" fill="#BDB6E2" font-size="12">正确检出</text>
+        <text x="430" y="100" fill="#FB7185" font-weight="700">FN</text><text x="430" y="122" fill="#BDB6E2" font-size="12">漏检（第二类错误）</text>
+        <text x="270" y="185" fill="#FBBF24" font-weight="700">FP</text><text x="270" y="207" fill="#BDB6E2" font-size="12">误报（第一类错误）</text>
+        <text x="430" y="185" fill="#38BDF8" font-weight="700">TN</text><text x="430" y="207" fill="#BDB6E2" font-size="12">正确排除</text>
       </g>
     </svg>
-    <figcaption><b>14.1 图</b> 在课堂上，正数第一的位置. 注意： <code>sklearn.metrics.confusion_matrix</code> 排列类以渐进式顺序 二进制状态 <code>[[TN, FP], [FN, TP]]</code>.</figcaption>
+    <figcaption><b>图 14.1.</b> 教材采用的“正类在前”排列。注意：<code>sklearn.metrics.confusion_matrix</code> 按升序排列类别，二分类时为 <code>[[TN, FP], [FN, TP]]</code>。</figcaption>
   </figure>
-  <div class="table-wrap"><div class="cap">表14.1 . 基本指标</div>
-  <table><thead><tr><th>指标</th><th>公式</th><th>问题</th><th>重要的地方</th></tr></thead><tbody>
-    <tr><td>准确率</td><td><code>(TP + TN) / N</code></td><td>总的来说有多少是正确的？</td><td>如果类是平衡的</td></tr>
-    <tr><td>精确率</td><td><code>TP / (TP + FP)</code></td><td>答案是肯定的吗？</td><td>垃圾过器，推，广告 （FP是昂贵的）</td></tr>
-    <tr><td>召回 （R）</td><td><code>TP / (TP + FN)</code></td><td>找到所有的数据了吗？</td><td>疾病查，欺诈 （FN贵）</td></tr>
-    <tr><td>特定性</td><td><code>TN / (TN + FP)</code></td><td>我们是否对待健康人群？</td><td>医疗，质量监督</td></tr>
-    <tr><td>F1</td><td><code>2PR / (P + R)</code></td><td>P 与 R 的平衡</td><td>不平衡的班级，总成绩</td></tr>
+  <div class="table-wrap"><div class="cap">表 14.1. 主要指标</div>
+  <table><thead><tr><th>指标</th><th>公式</th><th>问题</th><th>适用场景</th></tr></thead><tbody>
+    <tr><td>准确率</td><td><code>(TP + TN) / N</code></td><td>总体上对了多少？</td><td>类别均衡时</td></tr>
+    <tr><td>精确率</td><td><code>TP / (TP + FP)</code></td><td>回答“是”时能相信吗？</td><td>垃圾邮件过滤、推荐、广告（FP 代价高）</td></tr>
+    <tr><td>Recall</td><td><code>TP / (TP + FN)</code></td><td>所有的“是”都找到了吗？</td><td>疾病筛查、欺诈（FN 代价高）</td></tr>
+    <tr><td>Specificity</td><td><code>TN / (TN + FP)</code></td><td>健康者是否被正确识别出来？</td><td>医学、质量控制</td></tr>
+    <tr><td>F1</td><td><code>2PR / (P + R)</code></td><td>P 与 R 的平衡</td><td>类别不平衡、综合评价</td></tr>
   </tbody></table></div>
-  <div class="callout def"><span class="ct">多类： 平均</span><p>每个类别分别是正的，P，R，F1. 然后： <b>宏图为</b> 按类的平均值 （每个类均为重量级，小类也会被考虑）; <b>权重的平均值</b> 支持的重量平均值 （高阶层优先）.如果两者之间有很大的差异，那么低阶层是预测不好的.</p></div>
+  <div class="callout def"><span class="ct">多分类：平均方式</span><p>每个类别轮流作为“正类”计算 P、R、F1。然后：<b>macro avg</b> 是各类别的简单平均（每类权重相同，小类别也被计入）；<b>weighted avg</b> 是按 support 加权的平均（大类别占主导）。两者差距很大说明小类别预测得很差。</p></div>
   <div class="w-tf" data-title="热身"><script type="application/json">
   [{"s":"如果调用量增加，准确性通常会下降.","a":true,"e":"为了发现更多的ha，边界被缩小了，假信号 （FP） 的数量增加."},
    {"s":"F1 = (P + R) / 2.","a":false,"e":"F1  Harmonic Average： 2PR/（P+R. 这更接近小数值."},
@@ -734,18 +734,18 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="评估过程" data-sub="实验课 14">
+<section class="sec" data-toc="评估实践" data-sub="实验课 14">
   <h2>使用混淆矩阵（confusion matrix）和分类报告（classification report）评估分类模型</h2>
-  <p class="lead-p">首先要查看所有内容 <b>手动使用</b> 现在，我们可以把它计算成一个黑盒子. 然后选择现实模型，多个类型，不平衡和边界.</p>
+  <p class="lead-p">我们先把一切<b>手工</b>算一遍，这样 sklearn 的结果就不再是“黑箱”。然后再处理真实模型、多分类、类别不平衡和阈值选择。</p>
 
-  <h3>范例任务 1.手动计算指标</h3>
-  <p><b>条件：</b> 电报机器人标记了12条邮件为垃圾邮件 （1） 或非垃圾邮件 （0）. 提供真实的标签和预测. 没有图书馆，计算TP，FP，FN，TN，并计算精度，准确性，回忆，特异性和F1.</p>
+  <h3>示例任务 1. 手工计算指标</h3>
+  <p><b>题目：</b>Telegram 机器人把 12 条消息标记为垃圾邮件（1）或非垃圾邮件（0）。已给出真实标签和预测结果。不用库统计 TP、FP、FN、TN，并计算 accuracy、precision、recall、specificity 和 F1。</p>
   <ol class="steps">
-    <li><div class="st-title">偶数计算</div><p><code>zip(y_true, y_pred)</code> 按每一个对加上四种之一.</p></li>
-    <li><div class="st-title">公式</div><p>分数可能是0 （例如，如果模型从来没有说过1，那么TP+FP=0） 在这种情况下，将该指标设为0 （sklearn也会这样做并警告）.</p></li>
-    <li><div class="st-title">检查</div><p>必须是TP+FP+FN+TN=N.</p></li>
+    <li><div class="st-title">逐对计数</div><p>把 <code>zip(y_true, y_pred)</code> 中的每一对归入四类之一。</p></li>
+    <li><div class="st-title">公式</div><p>分母可能为 0（例如模型从不输出“1”时，TP + FP = 0），这种情况下把指标记为 0（sklearn 也这样处理并给出警告）。</p></li>
+    <li><div class="st-title">检查</div><p>必须满足 TP + FP + FN + TN = N。</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-title="模式 1： 手动计算" data-trace data-desc="在&quot;一步步&quot;的模式下，观看计算过程.">
+  <div class="w-py" id="py-1" data-title="示例 1：手工计算" data-trace data-desc="在“逐步”模式下观察计数过程。">
   <script type="text/plain" class="kod">
 y_true = [1, 0, 1, 1, 0, 0, 1, 0, 0, 1, 0, 0]
 y_pred = [1, 0, 0, 1, 1, 0, 1, 0, 0, 0, 0, 1]
@@ -765,9 +765,9 @@ print(f"accuracy={acc:.3f} precision={prec:.3f} recall={rec:.3f}")
 print(f"specificity={spec:.3f} F1={f1:.3f}")
   </script></div>
 
-  <h3>样本任务 2 . 用scikit-learn进行检查</h3>
-  <p><b>条件：</b> 同一个列表 <code>confusion_matrix</code>, <code>precision_score</code>, <code>recall_score</code>, <code>f1_score</code> 和第 <code>classification_report</code> 现在，我们需要在矩阵中取出值的数字并将其与手动计算结果进行比较.</p>
-  <div class="w-py" id="py-2" data-title="示例 2： 使用sclearn.metrics" data-desc="在 classification_report 中的 1 行应与手动计算的 precision/recall/F1 相匹配.">
+  <h3>示例任务 2. 用 scikit-learn 验证</h3>
+  <p><b>题目：</b>对同样的列表输出 <code>confusion_matrix</code>、<code>precision_score</code>、<code>recall_score</code>、<code>f1_score</code> 和 <code>classification_report</code>，并与手工计算结果比较。注意矩阵中的排列顺序！</p>
+  <div class="w-py" id="py-2" data-title="示例 2：sklearn.metrics" data-desc="classification_report 中的“1”行应与手工计算的 precision/recall/F1 一致。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.metrics import (confusion_matrix, precision_score, recall_score,
@@ -785,10 +785,10 @@ print("recall   :", round(recall_score(y_true, y_pred), 3))
 print("F1       :", round(f1_score(y_true, y_pred), 3))
 print(classification_report(y_true, y_pred, target_names=["oddiy", "spam"], digits=3))
   </script></div>
-  <div class="callout info"><span class="ct">阅读分类报告</span><p>每一个类：精度，回忆，F1和 <b>支持</b> （测试中的同类对象数量）. <b>准确度</b> 一般. <b>宏图为</b> 普通平均，按各个班级划分 <b>权重的平均值</b> 在支架上的重量.</p></div>
+  <div class="callout info"><span class="ct">如何阅读分类报告（classification report）</span><p>每个类别一行：把该类当作“正类”时的 precision、recall、F1，以及 <b>support</b>（测试集中该类的样本数）。<b>accuracy</b> 行是总体值。<b>macro avg</b> 是各类别的简单平均，<b>weighted avg</b> 是按 support 加权的平均。</p></div>
 
-  <h3>模拟器：决策边界和混矩阵</h3>
-  <p>模型给出了每封邮件的"垃圾邮件可能性".在下面的箭头上，有30条邮件按这种概率排列：粉红色是真实的垃圾邮件，色是普通邮件.把边框移动一下：右侧的邮件被认为是"垃圾邮件"，然后观察矩阵，指标和错误价格如何变化.</p>
+  <h3>模拟器：决策阈值与混淆矩阵</h3>
+  <p>模型为每条消息给出一个“垃圾邮件概率”。下面的坐标轴上按该概率排列了 30 条消息：粉色是真正的垃圾邮件，浅蓝色是普通消息。拖动阈值：位于它右侧的被判为“垃圾邮件”。观察矩阵、指标和错误代价如何变化。</p>
   <div class="card" id="a14-cm">
     <style>
       #a14-cm .a14-row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:8px 0}
@@ -809,16 +809,16 @@ print(classification_report(y_true, y_pred, target_names=["oddiy", "spam"], digi
       #a14-cm .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2))}
     </style>
     <h4 style="margin-top:0">:ik-tarozi: 调节阈值试试</h4>
-    <div class="a14-row" style="display:block"><label>门 = <b class="v a14-tv">0.50</b></label><input type="range" class="a14-t" min="0" max="100" value="50"></div>
+    <div class="a14-row" style="display:block"><label>阈值（threshold）= <b class="v a14-tv">0.50</b></label><input type="range" class="a14-t" min="0" max="100" value="50"></div>
     <canvas class="a14-c" width="900" height="150"></canvas>
     <div class="a14-g">
       <div>
-        <table class="a14-m"><tr><th></th><th>预测： 垃圾</th><th>预测： 简单</th></tr>
-          <tr><th>事实： 垃圾邮件</th><td class="c tp a14-TP">0</td><td class="c fn a14-FN">0</td></tr>
-          <tr><th>真相： 简单</th><td class="c fp a14-FP">0</td><td class="c tn a14-TN">0</td></tr></table>
+        <table class="a14-m"><tr><th></th><th>预测：垃圾邮件</th><th>预测：普通邮件</th></tr>
+          <tr><th>实际：垃圾邮件</th><td class="c tp a14-TP">0</td><td class="c fn a14-FN">0</td></tr>
+          <tr><th>实际：普通邮件</th><td class="c fp a14-FP">0</td><td class="c tn a14-TN">0</td></tr></table>
         <div class="a14-row" style="justify-content:center">
-          <label>价格 <input type="range" class="a14-cfn" min="1" max="20" value="5" style="width:110px"><b class="v a14-cfnv">5</b></label>
-          <label>FP 的价格 <input type="range" class="a14-cfp" min="1" max="20" value="1" style="width:110px"><b class="v a14-cfpv">1</b></label>
+          <label>FN 代价 <input type="range" class="a14-cfn" min="1" max="20" value="5" style="width:110px"><b class="v a14-cfnv">5</b></label>
+          <label>FP 代价 <input type="range" class="a14-cfp" min="1" max="20" value="1" style="width:110px"><b class="v a14-cfpv">1</b></label>
         </div>
         <div class="a14-row" style="justify-content:center"><button class="btn sm primary a14-opt" type="button">:ik-maqsad: 找出成本最低的阈值</button><button class="btn sm a14-f1" type="button">:ik-yulduz: 最佳 F1</button></div>
       </div>
@@ -856,15 +856,15 @@ print(classification_report(y_true, y_pred, target_names=["oddiy", "spam"], digi
     draw();
   })();
   </script>
-  <div class="w-trials" data-title="请在模拟器中预测"><script type="application/json">
+  <div class="w-trials" data-title="在模拟器中先做预测"><script type="application/json">
   [{"t":"Chegara 0","task":"<p>Chegarani 0.00 ga qo‘ying.</p>","predict":{"q":"什么是回调和精度？","o":["Recall = 1, precision = spam ulushi (0.4)","Ikkalasi ham 1","Recall = 0, precision = 1","Ikkalasi ham 0"],"a":0},"result":"Recall = 1.000, precision = 0.400.","why":"所有邮件是垃圾邮件：没有任何垃圾邮件被遗漏，但所有普通的邮件都进入了垃圾文件.","more":"说\"是的\"的人会增加回忆力，因此仅靠回忆力就不够."},
    {"t":"Chegara 0.9","task":"<p>Chegarani 0.90 ga qo‘ying.</p>","predict":{"q":"Nima bo‘ladi?","o":["精确度高，回忆力低","召回高，精确度低","Ikkalasi ham 1","Accuracy 0"],"a":0},"result":"Precision = 1.000, recall ≈ 0.25.","why":"只有最值得信赖的3条被认为是垃圾邮件，它们确实是垃圾邮件.","more":"在垃圾邮件过器中，这并不是很糟糕：你可能会错过一封重要电子邮件而不会把它扔到垃圾邮件里."},
    {"t":"FN qimmat","task":"<p>FN narxi = 20, FP narxi = 1 qilib, «Eng arzon chegarani top» ni bosing.</p>","predict":{"q":"这边界会移向何方？","o":["Pastga (0.3 atrofi va undan past)","Yuqoriga (0.9 atrofi)","0.5 da qoladi","1.0 ga"],"a":0},"result":"边界下降了：几乎所有的垃圾邮件都被发现，FP增加.","why":"一个错误就等于20个虚假信号.","more":"医疗查也是如此：错过疾病比额外的检查要贵得多."}]
   </script></div>
 
-  <h3>模范任务3 . 真实模型：乳腺诊断</h3>
-  <p><b>条件：</b> <code>load_breast_cancer</code> 在0是恶性，1是无害的. 运行逻辑回归并生成一个混矩阵和分类报告. 我们应该更担心的是什么错误？</p>
-  <div class="w-py" id="py-3" data-tez data-title="样本 3： breast_cancer 和 分类报告" data-desc="在报告中的&quot;恶性病例&quot;行中，recall是最重要的数字.">
+  <h3>示例任务 3. 真实模型：乳腺癌诊断</h3>
+  <p><b>题目：</b>在 <code>load_breast_cancer</code> 中，0 表示恶性（malignant），1 表示良性（benign）。训练 Logistic Regression，输出混淆矩阵和分类报告。哪种错误更让我们担心：把恶性肿瘤判为“良性”，还是反过来？</p>
+  <div class="w-py" id="py-3" data-tez data-title="示例 3：breast_cancer 与分类报告" data-desc="报告中“malignant”一行的 recall 是最重要的数字。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_breast_cancer
@@ -884,9 +884,9 @@ print(confusion_matrix(y_te, p))
 print(classification_report(y_te, p, target_names=data.target_names, digits=3))
   </script></div>
 
-  <h3>模拟任务 4. 多级混矩阵</h3>
-  <p><b>条件：</b> 手写数字 （<code>load_digits</code>给出k-NN模型的10×10矩阵. 在对角线外找到最大的单元，该模型会混哪些数字？</p>
-  <div class="w-py" id="py-4" data-tez data-title="样式 4： 10×10矩阵" data-desc="纵横是正确的答案. 最常被混的对会自动被发现.">
+  <h3>示例任务 4. 多分类混淆矩阵</h3>
+  <p><b>题目：</b>输出手写数字（<code>load_digits</code>）上 k-NN 模型的 10×10 矩阵。找出对角线以外最大的单元格：模型把哪些数字弄混了？</p>
+  <div class="w-py" id="py-4" data-tez data-title="示例 4：10×10 矩阵" data-desc="对角线是正确答案。混淆次数最多的一对会自动找出。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_digits
@@ -908,9 +908,9 @@ print("macro F1   :", round(f1_score(y_te, p, average="macro"), 3))
 print("weighted F1:", round(f1_score(y_te, p, average="weighted"), 3))
   </script></div>
 
-  <h3>模拟任务5 . 准确性悖论</h3>
-  <p><b>条件：</b> 95%的信息是不平衡的，例如欺诈性交易. <code>DummyClassifier</code>简单的逻辑回归和 <code>class_weight="balanced"</code> li variantni solishtiring.</p>
-  <div class="w-py" id="py-5" data-tez data-title="范例 5： 不平衡的类" data-desc="假模型的准确性和回忆力是多少？">
+  <h3>示例任务 5. 准确率悖论</h3>
+  <p><b>题目：</b>不平衡数据，95% 是“0”、5% 是“1”（例如欺诈交易）。比较总是输出多数类的 <code>DummyClassifier</code>、普通 Logistic Regression 以及带 <code>class_weight="balanced"</code> 的版本。</p>
+  <div class="w-py" id="py-5" data-tez data-title="示例 5：类别不平衡" data-desc="虚拟（dummy）模型的 accuracy 是多少，recall 又是多少？">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import make_classification
@@ -931,11 +931,11 @@ for nom, m in modellar.items():
     print(f"{nom:16} acc={accuracy_score(y_te, p):.3f}  P={precision_score(y_te, p, zero_division=0):.3f}"
           f"  R={recall_score(y_te, p):.3f}  F1={f1_score(y_te, p):.3f}")
   </script></div>
-  <div class="callout warn"><span class="ct">小结</span><p>伪造模型提供了最高的准确性，但是回调=0它无法发现任何一个骗子. <code>class_weight="balanced"</code> 在一个不平衡的问题上，总是有这样的结果：回忆率大增，精度下降. <b>提醒，精确度</b> 这就是为什么我们有AUC.</p></div>
+  <div class="callout warn"><span class="ct">小结</span><p>虚拟模型的准确率属于最高之列，但 recall = 0：它一个欺诈者都找不到。<code>class_weight="balanced"</code> 使少数类错误代价更高：recall 大幅上升，precision 下降。在不平衡问题中一定要看 <b>recall、precision、F1</b>（以及 PR-AUC）。</p></div>
 
-  <h3>范例任务 6. 将边界设置为 predict_proba</h3>
-  <p><b>条件：</b> 在模型3中，将"危险性 （0类） "的边界从0.1调整为0.9，并为恶性病类建立精度和召回表.</p>
-  <div class="w-py" id="py-6" data-tez data-title="样本 6： 门表" data-desc="predict_proba（X） [：，0]  0级 （恶性病的可能性.">
+  <h3>示例任务 6. 用 predict_proba 调整阈值</h3>
+  <p><b>题目：</b>在示例 3 的模型中，把“恶性”（类别 0）概率的阈值从 0.1 调到 0.9，列出 malignant 类的 precision 和 recall 表。</p>
+  <div class="w-py" id="py-6" data-tez data-title="示例 6：阈值表" data-desc="predict_proba(X)[:, 0] 是类别 0（malignant）的概率。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_breast_cancer
@@ -960,8 +960,8 @@ for t in [0.1, 0.2, 0.3, 0.5, 0.7, 0.9]:
 
 <section class="sec" data-toc="自主任务" data-sub="实践">
   <h2>自主任务</h2>
-  <p class="lead-p">在没有图书馆的情况下计算 14 的度量; 57  scikit-learn. <b>检查时间</b> 按一下"开始".</p>
-  <div class="w-py" id="py-7" data-title="1. 计算TP，FP，FN和TN" data-desc="在第1行输入真实标签，在第2行输入预测 （0/1）. TP=... FP=... FN=... TN=...的形式中输出一行." data-stdin="1 0 1 1 0 0 1\n1 1 0 1 0 0 0">
+  <p class="lead-p">第 1–4 题不用库计算指标；第 5–7 题使用 scikit-learn。逐题编写并点击<b>检查</b>。</p>
+  <div class="w-py" id="py-7" data-title="1. 统计 TP、FP、FN、TN" data-desc="第 1 行输入真实标签，第 2 行输入预测值（0/1）。按 «TP=… FP=… FN=… TN=…» 的形式输出一行。" data-stdin="1 0 1 1 0 0 1\n1 1 0 1 0 0 0">
   <script type="text/plain" class="kod">
 y = list(map(int, input().split()))
 p = list(map(int, input().split()))
@@ -978,7 +978,7 @@ TN = sum(1 for a, b in zip(y, p) if a == 0 and b == 0)
 print(f"TP={TP} FP={FP} FN={FN} TN={TN}")
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="2 ， 矩阵中的度量" data-desc="在一行中，输入TPFPFNTN. 取出5行 （最多3个位数;小数为0的0.0）： Accuracy：...， Precision：...， Recall：...， Specificity：...， ..." data-stdin="40 10 5 45">
+  <div class="w-py" id="py-8" data-title="2. 由矩阵计算指标" data-desc="一行输入 TP FP FN TN。输出 5 行（最多 3 位小数；分母为 0 时输出 0.0）：«Accuracy: …»、«Precision: …»、«Recall: …»、«Specificity: …»、«F1: …»。" data-stdin="40 10 5 45">
   <script type="text/plain" class="kod">
 TP, FP, FN, TN = map(int, input().split())
 # davom ettiring
@@ -997,7 +997,7 @@ print("Specificity:", round(bol(TN, TN + FP), 3))
 print("F1:", round(bol(2 * P * R, P + R), 3))
   </script></div>
 
-  <div class="w-py" id="py-9" data-title="3. 多级矩阵和回调" data-desc="在第1行，列数为k类;在第2行是真实的;在第3行是预测的 （0...k−1）. 取出每一行空格的 k×k矩阵 （行真实），然后对每个类来说： recall=... （2个房间;如果支持0则0.0）." data-stdin="3\n0 0 1 1 2 2 2\n0 1 1 1 2 0 2">
+  <div class="w-py" id="py-9" data-title="3. 多分类矩阵与 recall" data-desc="第 1 行输入类别数 k，第 2 行是真实类别，第 3 行是预测类别（0…k−1）。输出 k×k 矩阵（行为真实值），每行以空格分隔，然后对每个类别输出 «sinf i: recall=…»（最多 2 位小数；support 为 0 时输出 0.0）。" data-stdin="3\n0 0 1 1 2 2 2\n0 1 1 1 2 0 2">
   <script type="text/plain" class="kod">
 k = int(input())
 y = list(map(int, input().split()))
@@ -1019,7 +1019,7 @@ for i in range(k):
     print(f"sinf {i}: recall={round(M[i][i] / s, 2) if s else 0.0}")
   </script></div>
 
-  <div class="w-py" id="py-10" data-title="4. 宏和加权F1" data-desc="在第1行有k个类，在下 k 列每一个类的精密召回支持.计算每个类F1 （P+R=0为0） 然后将宏F1：...和权重F1：...增加到3位." data-stdin="3\n0.9 0.8 50\n0.5 0.4 10\n0.95 0.97 140">
+  <div class="w-py" id="py-10" data-title="4. Macro F1 与 weighted F1" data-desc="第 1 行输入类别数 k，接下来 k 行是每个类别的 «precision recall support»。计算每类的 F1（P + R = 0 时为 0），输出 «Macro F1: …» 和 «Weighted F1: …»，保留最多 3 位小数。" data-stdin="3\n0.9 0.8 50\n0.5 0.4 10\n0.95 0.97 140">
   <script type="text/plain" class="kod">
 k = int(input())
 satrlar = [list(map(float, input().split())) for _ in range(k)]
@@ -1038,7 +1038,7 @@ print("Macro F1:", round(sum(f1) / k, 3))
 print("Weighted F1:", round(sum(f * s for f, s in zip(f1, sup)) / sum(sup), 3))
   </script></div>
 
-  <div class="w-py" id="py-11" data-tez data-title="5 ， 分类_报告的数字" data-desc="load_breast_cancer，test_size=0.3，stratify=y，random_state=1。make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))。输出：«CM: [[a, b], [c, d]]»（confusion_matrix(...).tolist()），然后输出 «malignant P=… R=…» 和 «benign P=… R=…»（保留至 3 位小数）。提示：precision_score(..., pos_label=0)。">
+  <div class="w-py" id="py-11" data-tez data-title="5. classification_report 中的数值" data-desc="load_breast_cancer，test_size=0.3，stratify=y，random_state=1。make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))。输出：«CM: [[a, b], [c, d]]»（confusion_matrix(...).tolist()），然后输出 «malignant P=… R=…» 和 «benign P=… R=…»（保留至 3 位小数）。提示：precision_score(..., pos_label=0)。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_breast_cancer
@@ -1069,7 +1069,7 @@ for nom, k in [("malignant", 0), ("benign", 1)]:
     print(f"{nom} P={precision_score(y_te, p, pos_label=k):.3f} R={recall_score(y_te, p, pos_label=k):.3f}")
   </script></div>
 
-  <div class="w-py" id="py-12" data-tez data-title="6. 调用≥ 0.98 的边界" data-desc="任务5中的分类和模型.危险 （0级） 的概率是p_mal = predict_proba（X_te） [：， 0].边界 t = 0.50，0.49， ...， 0.01 （下降，np.round（np.arange（0.50，0.0， -0.01），2） 中的恶性回忆≥0.98 <b>最大的</b> 找到 t. 输出： 边界： ...， 召回： ...，  精度： ... （最多 3 个字节）.">
+  <div class="w-py" id="py-12" data-tez data-title="6. 满足 recall ≥ 0.98 的阈值" data-desc="沿用第 5 题的划分和模型。恶性（类别 0）概率 p_mal = predict_proba(X_te)[:, 0]。在阈值 t = 0.50, 0.49, …, 0.01（递减，np.round(np.arange(0.50, 0.0, -0.01), 2)）中，找出使 malignant recall ≥ 0.98 的<b>最大</b> t。输出：«Chegara: …»、«Recall: …»、«Precision: …»（最多 3 位小数）。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_breast_cancer
@@ -1110,7 +1110,7 @@ for t in np.round(np.arange(0.50, 0.0, -0.01), 2):
         break
   </script></div>
 
-  <div class="w-py" id="py-13" data-tez data-title="7. 葡萄酒：最弱等级" data-desc="load_wine， test_size=0.3， stratify=y， random_state=2. KNeighborsClassifier（n_neighbors=5） 从分类报告中取出每一个F1级别. 输出： 宏F1： ...， 权重F1： ...， ？？ 最弱的类： i （F1=...）  （最多3个房间）.">
+  <div class="w-py" id="py-13" data-tez data-title="7. 葡萄酒：最弱的类别" data-desc="load_wine，test_size=0.3，stratify=y，random_state=2。KNeighborsClassifier(n_neighbors=5) 不做缩放（故意的！）。从 classification_report(..., output_dict=True) 中取每类的 F1。输出：«Macro F1: …»、«Weighted F1: …»、«Eng zaif sinf: i (F1=…)»（最多 3 位小数）。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_wine
@@ -1144,14 +1144,14 @@ print(f"Eng zaif sinf: {i} (F1={f1[i]:.3f})")
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td><code>confusion_matrix(y_pred, y_true)</code></td><td>矩阵转换：FP和FN交换，精确度/回调的反向</td><td>始终是 <code>(y_true, y_pred)</code> 时间：</td></tr>
-    <tr><td>读取图表中的[TP， FN]，[FP， TN] 的 sklearn矩阵</td><td>将 TN 计算为TP</td><td>二进制： <code>tn, fp, fn, tp = cm.ravel()</code></td></tr>
-    <tr><td>在多个类中 <code>precision_score(y, p)</code></td><td><code>ValueError</code>没有指定： average</td><td><code>average="macro"</code> 或根据 <code>"weighted"</code></td></tr>
-    <tr><td>错误的正确类别选择 （breast_cancer中的1=良性！）</td><td>这是一个不对危的指标，而不是对安全的.</td><td><code>pos_label=0</code> 或重新编码标签</td></tr>
-    <tr><td>在不平衡的数据中只使用 accuracy</td><td>准确性悖论</td><td>回忆，精度，F1，PR-AUC</td></tr>
-    <tr><td>在测试集合中选择边界</td><td>测试评价是乐观的</td><td>边界在验证时，测试结束时</td></tr>
+    <tr><td><code>confusion_matrix(y_pred, y_true)</code></td><td>矩阵被转置：FP 与 FN 互换，precision/recall 颠倒</td><td>始终使用 <code>(y_true, y_pred)</code> 的顺序</td></tr>
+    <tr><td>把 sklearn 的矩阵当作教材中的 [[TP, FN], [FP, TN]] 来读</td><td>把 TN 当成 TP</td><td>二分类：<code>tn, fp, fn, tp = cm.ravel()</code></td></tr>
+    <tr><td>多分类时调用 <code>precision_score(y, p)</code></td><td><code>ValueError</code>：未指定 average</td><td><code>average="macro"</code> 或 <code>"weighted"</code></td></tr>
+    <tr><td>正类选错（breast_cancer 中 1 = benign！）</td><td>指标算的是“良性”而不是“恶性”</td><td><code>pos_label=0</code> 或重新编码标签</td></tr>
+    <tr><td>在不平衡数据上只看 accuracy</td><td>准确率悖论</td><td>Recall、precision、F1、PR-AUC</td></tr>
+    <tr><td>在测试集上选阈值</td><td>测试结果偏乐观</td><td>阈值在验证集上选，测试放在最后</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-14" data-tez data-bug data-title="错误的报表" data-desc="该程序应该在乳腺模型中对危险的瘤 （0） 进行回调和精度. 3个错误：参数顺序反向，正等级不正确 （按位数为1），矩阵扩展不当.">
+  <div class="w-py" id="py-14" data-tez data-bug data-title="抓错挑战：错误的报告" data-desc="程序应输出乳腺癌模型中恶性（0）肿瘤的 recall 和 precision。有 3 处错误：参数顺序反了、正类错误（默认为 1）、矩阵解包方式错误。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_breast_cancer
@@ -1192,10 +1192,10 @@ print("Precision (xavfli):", round(precision_score(y_te, p, pos_label=0), 3))
 <section class="sec" data-toc="Boss level" data-sub="项目">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>总裁级别： 以错误成本为限</h3>
-    <p>对于诊所：错过危险瘤的费用 （FN） <b>10</b>，健康患者的额外检查费用 （FP） <b>1</b>. 阳性=危险 （0级）. <code>load_breast_cancer</code> 在日前 <code>test_size=0.3, stratify=y, random_state=7</code> 通过 train/test，然后再使用 train <code>test_size=0.3, stratify=y_tr, random_state=7</code> 分于 train2/val. 在 train2 中读取模型 （StandardScaler + LogisticRegression（max_iter=1000））; 则 t ∈ <code>np.round(np.arange(0.05, 0.96, 0.05), 2)</code> 选择最便宜的价格 （等于或小于）.然后用这个模型和边框来计算价格和矩阵. <span class="xp">+ 60 XP 的时间</span></p>
+    <h3>Boss 关卡：按错误代价选阈值</h3>
+    <p>某诊所场景：漏掉恶性肿瘤（FN）的代价为 <b>10</b>，让健康患者做额外检查（FP）的代价为 <b>1</b>。Positive = 恶性（类别 0）。先用 <code>test_size=0.3, stratify=y, random_state=7</code> 把 <code>load_breast_cancer</code> 划分为 train/test，再用 <code>test_size=0.3, stratify=y_tr, random_state=7</code> 把 train 划分为 train2/val。在 train2 上训练模型（StandardScaler + LogisticRegression(max_iter=1000)）；在 val 上对 t ∈ <code>np.round(np.arange(0.05, 0.96, 0.05), 2)</code> 计算代价，选代价最低者（相同时取较小的 t）。然后用该模型和阈值在 test 上计算代价和矩阵。<span class="xp">+60 XP</span></p>
     <p>输出时间： <code>Chegara: …</code>, <code>Val narx: …</code>, <code>Test narx: …</code>, <code>Test FN=… FP=…</code>.</p>
-    <div class="w-py" id="py-15" data-tez data-title="老板： 价格敏感边界" data-rows="18">
+    <div class="w-py" id="py-15" data-tez data-title="Boss：代价敏感阈值" data-rows="18">
     <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_breast_cancer
@@ -1246,7 +1246,7 @@ print(f"Test FN={fn} FP={fp}")
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"TP = 30, FP = 10, FN = 20. Precision va recall?","o":["P = 0.75, R = 0.6","P = 0.6, R = 0.75","P = 0.75, R = 0.75","P = 0.5, R = 0.6"],"a":0,"e":"P = 30/40, R = 30/50."},
    {"q":"在癌症筛查中，哪个指标最重要？","o":["Recall (sensitivity)","精确率","准确率","Specificity"],"a":0,"e":"错过疾病 （FN） 是最昂贵的错误."},
    {"q":"Qaror chegarasi 0.5 dan 0.3 ga tushirilsa, odatda…","o":["回忆力增加，精度下降","精度增加，回忆减少","两者都会增加","什么都不会改变"],"a":0,"e":"更多的物体被发现是ha."},
@@ -1259,55 +1259,55 @@ print(f"Test FN={fn} FP={fp}")
   <h2>报告格式</h2>
   <ul class="checklist">
     <li data-pts="10">标题页与实验目的</li>
-    <li data-pts="15">样本12：表显示手和脚的结果相同</li>
-    <li data-pts="15">模拟器：至少3个边界的矩阵和度量，根据价格选择</li>
-    <li data-pts="15">样本34：分类报告和10×10矩阵分析 （哪些类混在一起）</li>
-    <li data-pts="15">样本56：准确性悖论和门表，结论</li>
-    <li data-pts="20">独立任务和Boss级屏幕截图</li>
-    <li data-pts="10">摘要：在哪个任务中，哪个指标</li>
+    <li data-pts="15">示例 1–2：展示手工与 sklearn 结果一致的表格</li>
+    <li data-pts="15">模拟器：至少 3 个阈值下的矩阵和指标，按代价做选择</li>
+    <li data-pts="15">示例 3–4：分类报告与 10×10 矩阵分析（哪些类别容易混淆）</li>
+    <li data-pts="15">示例 5–6：准确率悖论与阈值表，结论</li>
+    <li data-pts="20">自主题与 Boss 关卡的截图</li>
+    <li data-pts="10">结论：不同任务用哪个指标</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>什么是混乱矩阵，它的每个单元代表什么？</summary><p>按实际和预测等级的分数表. 在二进制中，TP，FP，FN，TN;对角是正确答案</p></details>
-    <details class="qa"><summary>什么是第一类错误和第二类错误？举个例子.</summary><p>类型I是FP （称健康者为病，简单的邮件称为垃圾邮件）;类型II是FN （称病人为健康，错过欺诈）.</p></details>
-    <details class="qa"><summary>写下精度和召回的公式，并解释它们之间的区别.</summary><p>P = TP/（TP + FP）  答案的可靠性; R = TP/ （（TP + FN） 真实答案的发现比例.</p></details>
-    <details class="qa"><summary>为什么F1是和平均值？</summary><p>和平均值接近小：如果P或R中的任何一个是低的，F1也会很低，这表明"单边"模型不好.</p></details>
-    <details class="qa"><summary>什么是准确性悖论？</summary><p>在不平衡的数据中，一个模型总是能找到大数组的类型会得到很高的准确性，但它根本找不到小数组.</p></details>
-    <details class="qa"><summary>在分类报告中，支持，宏量avg和加权的avg是什么意思？</summary><p>支持类对象的数量;简单平均线按宏级别;权重平均线按支持等级.</p></details>
-    <details class="qa"><summary>如何以及为什么改变你的决策边界？</summary><p><code>predict_proba</code> 通过将结果与其他t相比较而不是0.5. 当错误的价格不等时 （FN值降低边界，FP值提高）.</p></details>
-    <details class="qa"><summary>从多级混矩阵中可以得到哪些有用的教训？</summary><p>对于对角线上的每个类的精确性，在对角线以外的大小单元格中，模型可能会混的类对 （例如数字3和8），即需要新符号或数据的地方.</p></details>
+    <details class="qa"><summary>什么是混淆矩阵？各单元格表示什么？</summary><p>按真实类别与预测类别统计的计数表。二分类时为 TP、FP、FN、TN；对角线是正确答案。</p></details>
+    <details class="qa"><summary>什么是第一类和第二类错误？请举例。</summary><p>第一类是 FP（把健康人判为患病、把普通邮件判为垃圾邮件）；第二类是 FN（把患者判为健康、漏掉欺诈）。</p></details>
+    <details class="qa"><summary>写出 precision 和 recall 的公式，并说明区别。</summary><p>P = TP/(TP + FP) 表示回答“是”的可靠程度；R = TP/(TP + FN) 表示真正的“是”中被找出的比例。</p></details>
+    <details class="qa"><summary>F1 为什么用调和平均？</summary><p>调和平均靠近较小的值：只要 P 或 R 偏低，F1 也会偏低，不会让“偏科”的模型看起来很好。</p></details>
+    <details class="qa"><summary>什么是准确率悖论？</summary><p>在不平衡数据上，总是输出多数类的模型准确率很高，却完全找不出少数类。</p></details>
+    <details class="qa"><summary>分类报告中的 support、macro avg、weighted avg 是什么意思？</summary><p>Support 是该类的样本数；macro 是各类别的简单平均；weighted 是按 support 加权的平均。</p></details>
+    <details class="qa"><summary>你会如何以及为什么调整决策阈值？</summary><p>把 <code>predict_proba</code> 的结果与另一个 t（而非 0.5）比较。当错误代价不相等时需要这样做（FN 代价高就降低阈值，FP 代价高就提高阈值）。</p></details>
+    <details class="qa"><summary>从多分类混淆矩阵中能得出哪些有用的结论？</summary><p>对角线反映各类别的识别准确情况，对角线外的大单元格显示模型混淆的类别对（例如数字 3 和 8），也就是需要新特征或更多数据的地方。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>Classification模型的评估指标</b> （4小时） 根据您的选择，训练模型并编制完整的评估报告：混矩阵，分类报告，至少一个边界分析和结论.</p>
+  <p>课程大纲中的自主学习题目：<b>“Classification 模型的评估指标”</b>（4 学时）。按你的题号训练模型，撰写完整的评估报告：混淆矩阵、分类报告、至少一项阈值分析和结论。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["load_breast_cancer + RandomForest: malignant uchun recall ≥ 0.98 beradigan chegara.","load_iris + LogisticRegression：一个 3×3 矩阵，宏和加权 F1.","load_wine + SVC： 比较没有缩放和缩放的矩阵.","load_digits + KNN： 最常混的3对数字及其图像.","make_classification(weights=[0.97]): Dummy, LogReg, LogReg(class_weight=\"balanced\") — accuracy paradoksi.","make_classification(weights=[0.9]): precision–recall egri chizig‘i (precision_recall_curve) va eng yaxshi F1 chegarasi.","load_breast_cancer： 在FN值5和FP值1的边界 （在验证中选择）.","40条短信和一个简单的密码规则：手持矩阵和指标.","load_digits： 只有找到8的数字 （二进制） 的精度和召回平衡.","load_wine + DecisionTree: max_depth = 1…6 bo‘yicha macro F1 jadvali.","make_moons + LogisticRegression va SVC(rbf): ROC-AUC va F1 solishtirmasi.","load_breast_cancer：是一个5倍矩阵，包含了cross_val_predict和一个分类报告."]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>模型被正确训练，测试被分配</td><td>1</td></tr>
-    <tr><td>混矩阵和指标 （至少一个是手动检查的）</td><td>1</td></tr>
-    <tr><td>分类报告正确解释 （宏/加权）</td><td>1</td></tr>
-    <tr><td>边界或不平衡分析</td><td>1</td></tr>
-    <tr><td>基于对任务的适合性度数选择</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>模型训练正确，已单独划出测试集</td><td>1</td></tr>
+    <tr><td>混淆矩阵与指标（至少一项经手工验证）</td><td>1</td></tr>
+    <tr><td>分类报告解读正确（macro/weighted）</td><td>1</td></tr>
+    <tr><td>阈值或类别不平衡分析</td><td>1</td></tr>
+    <tr><td>所选指标与任务相符且有依据</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>混矩阵</b>TP，FP，FN，TN 是所有这些的度量;在图中[TN，FP]，[FN，TP].</div>
-    <div><b>精确度</b>答案是肯定的： TP/（TP + FP）. 如果FP很贵，那就重要了.</div>
-    <div><b>召回 （R）</b>发现的ha 的比例是：TP/（TP + FN）.</div>
-    <div><b>F1</b>P和R的平衡是对等式平均.</div>
-    <div><b>报告：</b>在每个类的P，R，F1支持;在宏等级的权重支持.</div>
-    <div><b>这是一个悖论</b>在不平衡的数据中，准确性是欺骗性的.</div>
-    <div><b>边界</b>predict_proba + threshold：根据错误值在验证中进行选择</div>
+    <div><b>Confusion matrix</b>TP、FP、FN、TN，所有指标都由它们得出；sklearn 中为 [[TN, FP], [FN, TP]]。</div>
+    <div><b>Precision</b>对“是”的信任程度：TP/(TP + FP)。FP 代价高时很重要。</div>
+    <div><b>Recall</b>找出的“是”的比例：TP/(TP + FN)。FN 代价高时很重要。</div>
+    <div><b>F1</b>调和平均，P 与 R 的平衡。</div>
+    <div><b>Report</b>每个类别的 P、R、F1、support；macro 各类等权，weighted 按 support 加权。</div>
+    <div><b>悖论</b>在不平衡数据上 accuracy 会误导。</div>
+    <div><b>阈值</b>predict_proba + threshold：按错误代价在验证集上选择。</div>
   </div>
 </section>
 <section class="final" id="natija">

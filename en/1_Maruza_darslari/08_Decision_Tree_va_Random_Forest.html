@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/1_Maruza_darslari/08_Decision_Tree_va_Random_Forest.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/1_Maruza_darslari/08_Decision_Tree_va_Random_Forest.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/1_Maruza_darslari/08_Decision_Tree_va_Random_Forest.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/1_Maruza_darslari/08_Decision_Tree_va_Random_Forest.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/1_Maruza_darslari/08_Decision_Tree_va_Random_Forest.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "M08", "kind": "maruza", "num": 8, "prog": "ml", "title": "Decision Tree and Random Forest", "lead": "Remember the game “Akinator”: with a few “yes/no” questions it finds the character you have in mind. A <b>Decision Tree</b> works exactly like that: it asks the most useful question first. A single tree can be wrong, but the “vote” of hundreds of different trees is much more reliable. This is the idea of <b>Random Forest</b> and of <b>ensemble learning</b> in general. Today you will split a tree with your own hands, compute the Gini index and prove why a “forest” is stronger than a single tree.", "duration": "2 academic hours (80 minutes)", "goals": ["you can draw and explain the structure of a decision tree (root, inner node, branch, leaf, depth)", "You can calculate the Gini coefficient and the entropy to choose your best split.", "You can explain the tree's tendency to overfitting and limiting parameters (max_depth, min_samples_leaf, ccp_alpha)", "You can base the idea of ensemble learning on probabilities .", "You can explain the two sources of randomness in bagging, bootstrapping and Random Forest.", "In scikit-learn, you can learn DecisionTreeClassifier and RandomForestClassifier to analyze the importance of characters"], "plan": ["Structure of tree models and foundations of ensemble learning"], "file": "08_Decision_Tree_va_Random_Forest.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M08", "kind": "maruza", "num": 8, "prog": "ml", "title": "Decision Tree and Random Forest", "lead": "Remember the game “Akinator”: with a few “yes/no” questions it finds the character you have in mind. A <b>Decision Tree</b> works exactly like that: it asks the most useful question first. A single tree can be wrong, but the “vote” of hundreds of different trees is much more reliable. This is the idea of <b>Random Forest</b> and of <b>ensemble learning</b> in general. Today you will split a tree with your own hands, compute the Gini index and prove why a “forest” is stronger than a single tree.", "duration": "2 academic hours (80 minutes)", "goals": ["draw and explain the structure of a decision tree (root, internal node, branch, leaf, depth)", "calculate the Gini index and entropy and choose the best split", "describe a tree’s tendency to overfit and the parameters that limit it (max_depth, min_samples_leaf, ccp_alpha)", "justify the idea of ensemble learning, the “wisdom of the crowd”, using probabilities", "explain bagging, bootstrap sampling and the two sources of randomness in Random Forest", "train DecisionTreeClassifier and RandomForestClassifier in scikit-learn and analyse feature importance"], "plan": ["Structure of tree models and the basics of ensemble learning"], "file": "08_Decision_Tree_va_Random_Forest.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>Introduction to Machine Learning</span></a>
@@ -658,16 +658,16 @@ code{color:var(--accent)}
     <span class="chip">:ik-kitob: <b>Lecture 8</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
     <span class="chip">🧠 <b>scikit-learn</b> · in the browser</span>
-    <span class="chip">⚡ Ask a question, then ask the forest</span>
+    <span class="chip">⚡ Ask questions, then ask the forest</span>
   </div>
   <div class="num">08</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>you can draw and explain the structure of a decision tree (root, inner node, branch, leaf, depth)</li><li>You can calculate the Gini coefficient and the entropy to choose your best split.</li><li>You can explain the tree's tendency to overfitting and limiting parameters (max_depth, min_samples_leaf, ccp_alpha)</li><li>You can base the idea of ensemble learning on probabilities .</li><li>You can explain the two sources of randomness in bagging, bootstrapping and Random Forest.</li><li>In scikit-learn, you can learn DecisionTreeClassifier and RandomForestClassifier to analyze the importance of characters</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Structure of tree models and foundations of ensemble learning</li></ol></div></div><div class="pyto"><p>Each end of the tree is a single simple question: is age ≤ 25?. The algorithm will try all possible questions and pick the one that makes the groups most clean. Clear means basically leaves one class in each group. Try it manually on the Gini constructor below!</p></div></section>
-<div class="hook"><b class="q">Why does a bank make decisions through the credit committee instead of one specialist?</b><p>One employee may be tired, in a bad mood, or ignoring something. <b>independently</b> And it's the same with machine learning, where you have to make a decision based on opinion and majority vote. <b>decision tree</b> It's not easy to understand, but it's very subtle. <b>forest</b> And we're going to see both of them inside today.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>draw and explain the structure of a decision tree (root, internal node, branch, leaf, depth)</li><li>calculate the Gini index and entropy and choose the best split</li><li>describe a tree’s tendency to overfit and the parameters that limit it (max_depth, min_samples_leaf, ccp_alpha)</li><li>justify the idea of ensemble learning, the “wisdom of the crowd”, using probabilities</li><li>explain bagging, bootstrap sampling and the two sources of randomness in Random Forest</li><li>train DecisionTreeClassifier and RandomForestClassifier in scikit-learn and analyse feature importance</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Structure of tree models and the basics of ensemble learning</li></ol></div></div><div class="pyto"><p>Every node of a tree is one simple question: “is age ≤ 25?”. The algorithm tries all possible questions and picks the one that makes the groups as “pure” as possible. “Pure” means that a group contains mostly one class. Try doing this by hand in the Gini builder below!</p></div></section>
+<div class="hook"><b class="q">Why does a bank decide through a credit committee rather than a single specialist?</b><p>A single employee may be tired, in a bad mood or overlook some factor. If five people with different experience give their opinions <b>independently</b> and decide by majority vote, the chance of error drops sharply. Machine learning is the same: a single <b>decision tree</b> is easy to understand but “temperamental”. A <b>forest</b> of hundreds of trees is stable and accurate. Today we will look inside both.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
-  <p class="lead-p">First, try to memorize the meaning of a term and then click on it to check.</p>
+  <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
    {"t":"Decision Tree","d":"A model that sequentially divides the data into questions of the form sign ≤ bound?. Works in classification and regression."},
@@ -685,13 +685,13 @@ code{color:var(--accent)}
 </section>
 
 <section class="sec" data-toc="Tree and ensemble" data-sub="Topic 8.1">
-  <h2>Structure of tree models and foundations of ensemble learning</h2>
-  <p class="lead-p">The decision tree chooses the third way: it's going to use data from a table that has been mapped to the k-NN distance in Figure 7. <b>simple questions</b> This is the closest thing we have to human thought.</p>
+  <h2>Structure of tree models and the basics of ensemble learning</h2>
+  <p class="lead-p">In Lecture 7, k-NN relied on distance and SVM on a geometric boundary. A decision tree takes a third way: it splits the data into rectangular pieces using <b>simple questions</b>. It is the model closest to human thinking.</p>
 
-  <h3>1 . Structure of the tree</h3>
-  <p>The mobile operator can specify which subscribers will switch to another operator (in English <i>waste</i>A simple tree can look like this:</p>
+  <h3>1. The structure of a tree</h3>
+  <p>A mobile operator wants to know in advance which subscribers will leave for another operator (in English, <i>churn</i>). A simple tree might look like this:</p>
   <figure class="fig">
-    <svg viewBox="0 0 660 300" role="img" aria-label="Decision tree structure">
+    <svg viewBox="0 0 660 300" role="img" aria-label="Structure of a decision tree">
       <g font-family="Inter, sans-serif" font-size="13">
         <line x1="330" y1="62" x2="170" y2="135" stroke="#8580B0" stroke-width="2"/>
         <line x1="330" y1="62" x2="490" y2="135" stroke="#8580B0" stroke-width="2"/>
@@ -700,54 +700,54 @@ code{color:var(--accent)}
         <line x1="490" y1="172" x2="405" y2="235" stroke="#8580B0" stroke-width="2"/>
         <line x1="490" y1="172" x2="575" y2="235" stroke="#8580B0" stroke-width="2"/>
         <rect x="215" y="20" width="230" height="44" rx="12" fill="#E879F9" fill-opacity=".16" stroke="#E879F9"/>
-        <text x="330" y="40" text-anchor="middle" fill="#F1EEFF" font-weight="700">Is the contract term ≤ 3 months?</text>
-        <text x="330" y="57" text-anchor="middle" fill="#BDB6E2" font-size="11">DAY · 1000 subscribers · Gini is 0.42</text>
+        <text x="330" y="40" text-anchor="middle" fill="#F1EEFF" font-weight="700">Contract length ≤ 3 months?</text>
+        <text x="330" y="57" text-anchor="middle" fill="#BDB6E2" font-size="11">ROOT · 1000 subscribers · Gini 0.42</text>
         <text x="225" y="100" fill="#34D399">ha</text><text x="420" y="100" fill="#FB7185">no</text>
         <rect x="70" y="135" width="200" height="40" rx="12" fill="#38BDF8" fill-opacity=".14" stroke="#38BDF8"/>
-        <text x="170" y="153" text-anchor="middle" fill="#F1EEFF" font-weight="700">Is the Internet quality ≤ 2 points?</text>
-        <text x="170" y="169" text-anchor="middle" fill="#BDB6E2" font-size="11">the inner node is 400</text>
+        <text x="170" y="153" text-anchor="middle" fill="#F1EEFF" font-weight="700">Internet quality ≤ 2 points?</text>
+        <text x="170" y="169" text-anchor="middle" fill="#BDB6E2" font-size="11">internal node · 400</text>
         <rect x="390" y="135" width="200" height="40" rx="12" fill="#38BDF8" fill-opacity=".14" stroke="#38BDF8"/>
-        <text x="490" y="153" text-anchor="middle" fill="#F1EEFF" font-weight="700">Is the monthly payment ≥ 150 thousand?</text>
-        <text x="490" y="169" text-anchor="middle" fill="#BDB6E2" font-size="11">the inner node is 600</text>
+        <text x="490" y="153" text-anchor="middle" fill="#F1EEFF" font-weight="700">Monthly fee ≥ 150 thousand?</text>
+        <text x="490" y="169" text-anchor="middle" fill="#BDB6E2" font-size="11">internal node · 600</text>
         <g font-weight="700"><rect x="25" y="235" width="120" height="40" rx="10" fill="#FB7185" fill-opacity=".2" stroke="#FB7185"/><text x="85" y="260" text-anchor="middle" fill="#FB7185">LEAVES</text>
         <rect x="195" y="235" width="120" height="40" rx="10" fill="#34D399" fill-opacity=".2" stroke="#34D399"/><text x="255" y="260" text-anchor="middle" fill="#34D399">STAYS</text>
         <rect x="345" y="235" width="120" height="40" rx="10" fill="#FB7185" fill-opacity=".2" stroke="#FB7185"/><text x="405" y="260" text-anchor="middle" fill="#FB7185">LEAVES</text>
         <rect x="515" y="235" width="120" height="40" rx="10" fill="#34D399" fill-opacity=".2" stroke="#34D399"/><text x="575" y="260" text-anchor="middle" fill="#34D399">STAYS</text></g>
-        <text x="330" y="295" text-anchor="middle" fill="#8580B0" font-size="11">leaves depth = 2</text>
+        <text x="330" y="295" text-anchor="middle" fill="#8580B0" font-size="11">leaves — depth = 2</text>
       </g>
     </svg>
-    <figcaption><b>Figure 8.1 is shown below.</b> Decision tree: root → inner nodes → leaves. Each path if ... and ... then the rule is ....</figcaption>
+    <figcaption><b>Figure 8.1.</b> A decision tree: root → internal nodes → leaves. Each path is a rule of the form “if … and …, then …”.</figcaption>
   </figure>
-  <div class="table-wrap"><div class="cap">Table 8.1 Tree elements</div>
-  <table><thead><tr><th>Element</th><th>Purpose</th><th>Name in the store</th></tr></thead><tbody>
-    <tr><td>Root of the node</td><td>whole set, first question</td><td><code>tree_.feature[0]</code>, <code>tree_.threshold[0]</code></td></tr>
-    <tr><td>Internal node</td><td>the question: <code>xⱼ ≤ t</code>ha left, no right</td><td><code>feature</code>, <code>threshold</code></td></tr>
-    <tr><td>Branch</td><td>path by question answer</td><td><code>children_left / children_right</code></td></tr>
-    <tr><td>Leaf by leaf</td><td>Prediction: majority class or middle</td><td><code>get_n_leaves()</code></td></tr>
-    <tr><td>Depth</td><td>number of questions in the longest line</td><td><code>get_depth()</code>, <code>max_depth</code></td></tr>
+  <div class="table-wrap"><div class="cap">Table 8.1. Elements of a tree</div>
+  <table><thead><tr><th>Element</th><th>Purpose</th><th>Name in sklearn</th></tr></thead><tbody>
+    <tr><td>Root node</td><td>the whole set, the first question</td><td><code>tree_.feature[0]</code>, <code>tree_.threshold[0]</code></td></tr>
+    <tr><td>Internal node</td><td>a question: <code>xⱼ ≤ t</code>; “yes” goes left, “no” goes right</td><td><code>feature</code>, <code>threshold</code></td></tr>
+    <tr><td>Branch</td><td>the path taken according to the answer</td><td><code>children_left / children_right</code></td></tr>
+    <tr><td>Leaf</td><td>prediction: the majority class or the average</td><td><code>get_n_leaves()</code></td></tr>
+    <tr><td>Depth</td><td>the number of questions on the longest path</td><td><code>get_depth()</code>, <code>max_depth</code></td></tr>
   </tbody></table></div>
-  <div class="callout info"><span class="ct">Geometric meaning</span><p>For each question <code>xⱼ ≤ t</code> to character axis <b>perpendicularly</b> So the tree space is <b>square boxes</b>A tree can only duplicate a diagonal border with many small diagonals.</p></div>
+  <div class="callout info"><span class="ct">Geometric meaning</span><p>Each question <code>xⱼ ≤ t</code> is a cut <b>perpendicular</b> to a feature axis. So the tree divides the space into <b>rectangular boxes</b> and its boundary looks like a “staircase”. A tree can imitate a diagonal boundary only with many small steps.</p></div>
 
-  <h3>2.How to choose the best question: mixing measures</h3>
-  <p>Algorithm on each node <b>all characters</b> and each character <b>all the possible outcomes</b> What questions are the ones most likely to make your children's heads spin? <b>clean</b> There are two common ways of measuring purity.</p>
-  <div class="table-wrap"><div class="cap">Table 8.2: Measurements of impurity</div>
+  <h3>2. How to choose the best question: impurity measures</h3>
+  <p>At each node the algorithm tries <b>all features</b> and <b>all possible thresholds</b> of each feature. The question that makes the child nodes the <b>purest</b> (most homogeneous) is chosen. There are two popular ways of measuring purity.</p>
+  <div class="table-wrap"><div class="cap">Table 8.2. Impurity measures</div>
   <table><thead><tr><th>Measure</th><th>Formula</th><th>[5, 5]</th><th>[8, 2]</th><th>[10, 0]</th><th>sklearn</th></tr></thead><tbody>
-    <tr><td>Gini index</td><td>1 − Σ pi2</td><td>0.5</td><td>0.32</td><td>0</td><td><code>criterion="gini"</code> (short)</td></tr>
-    <tr><td>The entropy</td><td>-Σ pi· log2pi</td><td>1.0</td><td>0.722</td><td>0</td><td><code>criterion="entropy"</code></td></tr>
-    <tr><td>MSE (regression)</td><td>(1/n) · Σ(yi − ) 2</td><td colspan="3">dispersion of values</td><td><code>criterion="squared_error"</code></td></tr>
+    <tr><td>Gini index</td><td>1 − Σ pᵢ²</td><td>0.5</td><td>0.32</td><td>0</td><td><code>criterion="gini"</code> (default)</td></tr>
+    <tr><td>Entropy</td><td>−Σ pᵢ·log₂pᵢ</td><td>1.0</td><td>0.722</td><td>0</td><td><code>criterion="entropy"</code></td></tr>
+    <tr><td>MSE (regression)</td><td>(1/n)·Σ(yᵢ − ȳ)²</td><td colspan="3">variance of the values</td><td><code>criterion="squared_error"</code></td></tr>
   </tbody></table></div>
   <p>Gini for [8, 2]: p₁ = 0.8, p₂ = 0.2 → 1 − (0.64 + 0.04) = <b>0.32</b>. The quality of a split is the <b>weighted average</b> of the children’s impurity:</p>
   <pre class="code"><span class="code-cap">split quality</span>G_bo‘linish = (n_chap / n)·G_chap + (n_o‘ng / n)·G_o‘ng
 Ortish (gain) = G_ota − G_bo‘linish        <span class="tc"># qanchalik katta — shunchalik yaxshi savol</span></pre>
 
-  <h4>Example: 10 subscribers</h4>
-  <p>10 subscribers in the parent node: 5 left, 5 right → Gini = 0.5.</p>
+  <h4>Worked example: 10 subscribers</h4>
+  <p>The parent node has 10 subscribers: 5 “leave” and 5 “stay” → Gini = 0.5. Two candidate questions:</p>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">Question A: term ≤ 3 months?</h4><p style="margin:0">Left: [4 goes away, 1 remains] → 1 − (0.64 + 0.04) = 0.32<br>Right: [1, 4] → 0.32<br>Weighted: 0.5·0.32 + 0.5·0.32 = <b>0.32</b><br>Increase: 0.5 − 0.32 = <b style="color:var(--ok)">0.18</b></p></div>
-    <div class="card"><h4 style="margin-top:0">Question B: is age ≤ 30?</h4><p style="margin:0">To the left: [3, 3] → 0.5<br>Right: [2, 2] → 0.5<br>Weighted: 0.6·0.5 + 0.4·0.5 = <b>0.5</b><br>Increase: 0.5 − 0.5 = <b style="color:var(--bad)">0</b></p></div>
+    <div class="card"><h4 style="margin-top:0">Question A: “term ≤ 3 months?”</h4><p style="margin:0">Left: [4 leave, 1 stays] → 1 − (0.64 + 0.04) = 0.32<br>Right: [1, 4] → 0.32<br>Weighted: 0.5·0.32 + 0.5·0.32 = <b>0.32</b><br>Gain: 0.5 − 0.32 = <b style="color:var(--ok)">0.18</b></p></div>
+    <div class="card"><h4 style="margin-top:0">Question B: “age ≤ 30?”</h4><p style="margin:0">Left: [3, 3] → 0.5<br>Right: [2, 2] → 0.5<br>Weighted: 0.6·0.5 + 0.4·0.5 = <b>0.5</b><br>Gain: 0.5 − 0.5 = <b style="color:var(--bad)">0</b></p></div>
   </div>
-  <p>Question A is selected question B gives nothing, which leaves the groups with the same mixing as before.</p>
-  <div class="w-py" id="py-1" data-title="Gini and entropy in hand" data-desc="Calculate without a library. Try changing the number of classes: [10, 0], [5, 5], [3, 3, 3].">
+  <p>Question A is chosen — question B gives nothing, it leaves the groups just as mixed as before. Now check this in code:</p>
+  <div class="w-py" id="py-1" data-title="Gini and entropy by hand" data-desc="A calculation without libraries. Try changing the class counts: [10, 0], [5, 5], [3, 3, 3].">
   <script type="text/plain" class="kod">
 import math
 
@@ -770,8 +770,8 @@ for nom, chap, ong in [("A: muddat <= 3 oy", [4, 1], [1, 4]), ("B: yosh <= 30", 
     print(f"{nom:18} vaznli Gini = {g:.3f}, ortish = {gini(ota) - g:.3f}")
   </script></div>
 
-  <h3>3 . Interactive area: the partition builder (live Gini)</h3>
-  <p>Now, as the algorithm, you have 40 subscribers with 2 ticks in the field: <b>and x</b> duration of the contract, <b>and</b> monthly internet usage. Push goes up, blue stays down. Select the sign (x or y) and border slider The Gini index of a division and its multiplication are live. <b>Sharing</b> You can click the button to split a page in half; then you can select one of the newly created pages by clicking on the square and splitting it as well. <b>The best boundary</b> See also the algorithm response.</p>
+  <h3>3. Interactive playground: split builder (live Gini)</h3>
+  <p>Now you take the algorithm’s place. The field shows 40 subscribers with 2 features: <b>x</b> is the contract length, <b>y</b> is monthly internet usage. Pink means “leaves”, blue means “stays”. Choose a feature (x or y) and move the threshold slider — the Gini index of the split and the gain are computed live. The <b>“Split”</b> button divides the selected leaf in two; then you can click one of the newly formed leaves on the field to select it and split it as well. Each time, check the algorithm’s answer too with the <b>“Best threshold”</b> button.</p>
   <div class="card" id="m08-sp">
     <style>
       #m08-sp canvas{width:100%;height:auto;border-radius:12px;background:var(--code-bg);display:block;cursor:pointer}
@@ -784,9 +784,9 @@ for nom, chap, ong in [("A: muddat <= 3 oy", [4, 1], [1, 4]), ("B: yosh <= 30", 
       #m08-sp .m08-big{font:700 1.2rem var(--f-mono);color:var(--accent)}
     </style>
     <h4 style="margin-top:0">:ik-daraxt: Split builder</h4>
-    <canvas width="640" height="360" aria-label="Decision tree partition area"></canvas>
+    <canvas width="640" height="360" aria-label="Decision tree split playground"></canvas>
     <div class="m08-bar">
-      <label>Marked by: <select class="m08-f"><option value="0">x term</option><option value="1">y Internet use</option></select></label>
+      <label>Feature: <select class="m08-f"><option value="0">x — term</option><option value="1">y — internet usage</option></select></label>
       <label>Threshold <input type="range" class="m08-t" min="0" max="100" step="0.5" value="50"> <b class="m08-tv">50</b></label>
     </div>
     <div class="m08-bar">
@@ -874,24 +874,24 @@ for nom, chap, ong in [("A: muddat <= 3 oy", [4, 1], [1, 4]), ("B: yosh <= 30", 
     data(); sozla();
   })();
   </script>
-  <div class="callout note"><span class="ct">Experiment</span><p>Keep growing and try to get the errors down to zero. As you grow more leaves, some of them will have less than 12 subscribers tree <b>memorizing individual people</b> This type of tree doesn't work well for new subscribers. <code>max_depth</code> and <code>min_samples_leaf</code> And we need to have some kind of constraint.</p></div>
+  <div class="callout note"><span class="ct">Experiment</span><p>Keep splitting and try to bring the errors down to 0. As the number of leaves grows, some of them are left with just 1–2 subscribers — the tree is <b>memorising individual people</b>. Such a tree works poorly on new subscribers. That is why restrictions such as <code>max_depth</code> and <code>min_samples_leaf</code> are needed.</p></div>
 
-  <h3>4 . CART (growth of the tree algorithm)</h3>
-  <p>scikit-learn <b>CART</b> It uses Classification and Regression Trees. <b>greedy</b> Greedy: at each step, only chooses the best question for the current node without thinking about the future.</p>
+  <h3>4. The tree-growing algorithm (CART)</h3>
+  <p>scikit-learn uses the <b>CART</b> (Classification And Regression Trees) algorithm. It is <b>greedy</b>: at each step it picks the best question only for the current node and does not think about the future.</p>
   <ol class="steps">
-    <li><div class="st-title">Get the collection at the end</div><p>At the beginning , the entire study set (lead).</p></li>
-    <li><div class="st-title">Check the stop condition</div><p>Pure (G = 0)? Depth <code>max_depth</code> What are the samples? <code>min_samples_split</code> Is it less than? <b>the page</b> You have to live with it.</p></li>
-    <li><div class="st-title">Test all the questions</div><p>Calculate the weighted Gini for each character j and each boundary t (the mean of adjacent values).</p></li>
-    <li><div class="st-title">Choose the best and share</div><p>The question that gave the largest increase (j, t) is node.&gt; t) is divided into parts.</p></li>
+    <li><div class="st-title">Take the set in the node</div><p>At the start, the whole training set (the root).</p></li>
+    <li><div class="st-title">Check the stopping condition</div><p>Is the node pure (Gini = 0)? Has the depth reached <code>max_depth</code>? Are there fewer samples than <code>min_samples_split</code>? If so, make a <b>leaf</b>.</p></li>
+    <li><div class="st-title">Try all questions</div><p>For every feature j and every threshold t (the midpoint between neighbouring values), compute the weighted Gini.</p></li>
+    <li><div class="st-title">Choose the best and split</div><p>The question (j, t) with the largest gain becomes the node’s question. The set is split into a left part (≤ t) and a right part (&gt; t).</p></li>
     <li><div class="st-title">Recursion</div><p>Repeat from step 1 for the left and right child.</p></li>
   </ol>
-  <div class="w-order" data-title="Procedure for finding the best boundary for a numeric character" data-desc="Put the steps in the correct order."><script type="application/json">
+  <div class="w-order" data-title="How to find the best threshold for a numeric feature" data-desc="Put the steps in the correct order."><script type="application/json">
   ["Sort the character values in ascending order","Taking the middle of two adjacent values as a candidate boundary","Calculate the Gini index of left and right for each candidate","Calculate the weighted Gini and choose the smallest","Divide the node by this boundary"]
   </script></div>
 
-  <h3>Decision tree in the 5th storey</h3>
-  <p>Classical <code>load_iris</code> 150 flowers, 4 characters and 3 types. <code>export_text</code> produces a tree in the form of agarunda rules this is the greatest advantage of a tree: <b>the interpretation</b>.</p>
-  <div class="w-py" id="py-2" data-tez data-title="DecisionTreeClassifier: iris is used" data-desc="Change max_depth to 1, 2, 3, None, and read the rules.">
+  <h3>5. A decision tree in sklearn</h3>
+  <p>The classic <code>load_iris</code> dataset: 150 flowers, 4 features, 3 species. <code>export_text</code> prints the tree as “if–then” rules — this is the tree’s greatest advantage: <b>interpretability</b>.</p>
+  <div class="w-py" id="py-2" data-tez data-title="DecisionTreeClassifier: iris" data-desc="Change max_depth to 1, 2, 3, None and read the rules.">
   <script type="text/plain" class="kod">
 from sklearn.datasets import load_iris
 from sklearn.model_selection import train_test_split
@@ -908,19 +908,19 @@ print(f"O‘quv aniqligi: {daraxt.score(X_tr, y_tr):.3f}")
 print(f"Test aniqligi:  {daraxt.score(X_te, y_te):.3f}")
 print("Belgilar muhimligi:", dict(zip(iris.feature_names, daraxt.feature_importances_.round(3))))
   </script></div>
-  <div class="callout tip"><span class="ct">Key Priority</span><p>Select the characters for decision tree <b>not required to scale</b>The question is whether the sign x ≤ t will be in soums, or if it's in millions that the boundary simply shifts.</p></div>
+  <div class="callout tip"><span class="ct">An important advantage</span><p>For a decision tree <b>there is no need to scale the features</b>: the question has the form “x ≤ t”, so whether the feature is in soum or in millions, the threshold simply shifts. This differs sharply from k-NN and SVM.</p></div>
 
-  <h3>6. Achilles heel of the tree overfitting</h3>
-  <p>The unlimited tree grows until there is one object left on each leaf , and the learning set <b>100%</b> But it's memorization, not learning. <b>unstable</b>High variance: If you change a few rows in the training set, both the root query and the entire tree may look different (high variance).</p>
-  <div class="table-wrap"><div class="cap">Table 8.3 - Parameters limiting the tree (pre-pruning and post-pruning)</div>
+  <h3>6. The tree’s “Achilles’ heel”: overfitting</h3>
+  <p>An unrestricted tree grows until there is one object in each leaf and gives <b>100%</b> accuracy on the training set. But that is memorising, not learning. Besides, a tree is <b>unstable</b>: change a few rows of the training set and the root question and the whole tree may turn out differently (high variance).</p>
+  <div class="table-wrap"><div class="cap">Table 8.3. Parameters that restrict a tree (pre-pruning and post-pruning)</div>
   <table><thead><tr><th>Parameter</th><th>Meaning</th><th>Effect</th></tr></thead><tbody>
-    <tr><td><code>max_depth</code></td><td>maximum depth</td><td>strongest and simplest constraint</td></tr>
-    <tr><td><code>min_samples_split</code></td><td>Minimal patterns for splitting a node</td><td>small nodes cannot be split</td></tr>
-    <tr><td><code>min_samples_leaf</code></td><td>minimum sample on the page</td><td>1 person leaves are prohibited</td></tr>
-    <tr><td><code>max_leaf_nodes</code></td><td>maximum number of leaves</td><td>limits the size of a tree</td></tr>
-    <tr><td><code>ccp_alpha</code></td><td>complexity penalty (post-pruning) is</td><td>cuts the useless branches from a mature tree</td></tr>
+    <tr><td><code>max_depth</code></td><td>maximum depth</td><td>the strongest and simplest restriction</td></tr>
+    <tr><td><code>min_samples_split</code></td><td>minimum samples needed to split a node</td><td>small nodes are not split</td></tr>
+    <tr><td><code>min_samples_leaf</code></td><td>minimum samples in a leaf</td><td>“one-person” leaves are forbidden</td></tr>
+    <tr><td><code>max_leaf_nodes</code></td><td>maximum number of leaves</td><td>limits the size of the tree</td></tr>
+    <tr><td><code>ccp_alpha</code></td><td>complexity penalty (post-pruning)</td><td>cuts useless branches from the grown tree</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-3" data-tez data-title="Depth and overfitting" data-desc="load_breast_cancer: 569 patients, 30 characters.">
+  <div class="w-py" id="py-3" data-tez data-title="Depth and overfitting" data-desc="load_breast_cancer: 569 patients, 30 features. Watch the gap between training and test accuracy.">
   <script type="text/plain" class="kod">
 from sklearn.datasets import load_breast_cancer
 from sklearn.model_selection import train_test_split
@@ -935,15 +935,15 @@ for d in [1, 2, 3, 5, 8, None]:
     print(f"{str(d):>5} | {m.get_n_leaves():7d} | {m.score(X_tr, y_tr):.3f} | {m.score(X_te, y_te):.3f}")
   </script></div>
 
-  <h3>7 Regression tree</h3>
-  <p>A tree can also predict a numerical value (e.g., the price of an apartment in Andijan). <b>the dispersion (MSE)</b> is reduced, and the class on a page is not the same as <b>middle</b> And the result is a prediction function, which you'll do in detail in Lab 11.</p>
+  <h3>7. Regression tree</h3>
+  <p>A tree can also predict a numeric value (for example, the price of a flat in Andijan). It differs in two places: instead of impurity, the <b>variance (MSE)</b> is reduced, and a leaf holds not a class but the <b>average</b> of the values in that leaf. As a result the prediction is a “staircase” function. You will do this in detail in Lab work 11.</p>
 
-  <h3>Ensemble learning: the wisdom of crowds</h3>
-  <p>Remember the "who wants to be a millionaire" trick in Who Wants To Be A Millionaire? <b>majority</b> And the answer is often right, because everyone has a different set of mistakes and they're all going to be blaming each other.</p>
-  <div class="callout def"><span class="ct">Definition</span><p><strong>Ensemble learning</strong> Methods that combine the predictions of multiple base learners to produce more accurate and consistent results than a single model. <b>sufficiently clear</b> (better than random) and <b>different from each other</b> (not related to errors) should be.</p></div>
-  <p>Mathematical proof. Each of these <b>p = 0.7</b> which is probably the correct answer <b>independently</b> There are 5 models. the probability of most (at least 3) being correct is given by a binomial distribution:</p>
-  <pre class="code"><span class="code-cap">accuracy of the majority vote</span>P = Σ_{k=3..5} C(5, k) ·0.7k·0.35−k = 0.3087 + 0.3602 + 0.1681 = 0.837 This is the same as saying that</pre>
-  <p>That is , 70% of the five models combined <b>83.7%</b> In the simulator below, change the number of models and their accuracy. <b>interconnectedness</b>: if everyone makes the same mistake (correlation 1), the ensemble wins nothing.</p>
+  <h3>8. Ensemble learning: the wisdom of the crowd</h3>
+  <p>Remember the “ask the audience” lifeline in “Who Wants to Be a Millionaire?”: taken one by one, the people in the audience are not great experts, but the answer of the <b>majority</b> is usually right. The reason is that everyone’s mistakes are different and they cancel each other out.</p>
+  <div class="callout def"><span class="ct">Definition</span><p><strong>Ensemble learning</strong> refers to methods that combine the predictions of several base learners to get a more accurate and stable result than a single model. The key condition: the models must be <b>accurate enough</b> (better than random) and <b>different from one another</b> (their errors uncorrelated).</p></div>
+  <p>A mathematical proof. Suppose there are 5 <b>independent</b> models, each answering correctly with probability <b>p = 0.7</b>. The probability that the majority (at least 3) are correct follows the binomial distribution:</p>
+  <pre class="code"><span class="code-cap">accuracy of the majority vote</span>P = Σ_{k=3..5} C(5, k)·0.7ᵏ·0.3⁵⁻ᵏ = 0.3087 + 0.3602 + 0.1681 = 0.837</pre>
+  <p>So five 70% models together give <b>83.7%</b>! In the simulator below, change the number of models and their accuracy. The second slider is the <b>correlation</b> between the models’ errors: if they all make the same mistakes (correlation 1), the ensemble gains nothing.</p>
   <div class="card" id="m08-ens">
     <style>
       #m08-ens .m08-bar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:8px 0}
@@ -955,10 +955,10 @@ for d in [1, 2, 3, 5, 8, None]:
     <h4 style="margin-top:0">:ik-odamlar: Voting simulator</h4>
     <div class="m08-bar">
       <label>Number of models n = <b class="m08-nv">5</b> <input type="range" class="m08-n" min="1" max="101" step="2" value="5"></label>
-      <label>The accuracy of each is p = <b class="m08-pv">0.70</b> <input type="range" class="m08-p" min="0.3" max="0.95" step="0.01" value="0.7"></label>
-      <label>The correlation of errors ρ = <b class="m08-rv">0.00</b> <input type="range" class="m08-r" min="0" max="1" step="0.05" value="0"></label>
+      <label>Accuracy of each p = <b class="m08-pv">0.70</b> <input type="range" class="m08-p" min="0.3" max="0.95" step="0.01" value="0.7"></label>
+      <label>Error correlation ρ = <b class="m08-rv">0.00</b> <input type="range" class="m08-r" min="0" max="1" step="0.05" value="0"></label>
     </div>
-    <svg viewBox="0 0 640 220" class="m08-sv" aria-label="An assembly accuracy graph"></svg>
+    <svg viewBox="0 0 640 220" class="m08-sv" aria-label="Ensemble accuracy chart"></svg>
     <div class="m08-res">…</div>
   </div>
   <script>
@@ -987,8 +987,8 @@ for d in [1, 2, 3, 5, 8, None]:
     [nS,pS,rS].forEach(function(s){ s.addEventListener('input',draw); }); draw();
   })();
   </script>
-  <div class="callout warn"><span class="ct">Attention</span><p>The simulator shows two important conditions: 1) if each model is random <b>worse</b> (p) &lt; 0.5), the majority vote makes things worse; 2) if the models <b>the same</b> if they are wrong (ρ → 1), there is no point in multiplying them. So the main problem with constructing an ensemble <b>the diversity</b>the provision of:</p></div>
-  <div class="w-py" id="py-4" data-title="Binomial count: majority vote" data-desc="Change n (right) and p. At n = 1, the result should be p.">
+  <div class="callout warn"><span class="ct">Attention</span><p>The simulator shows two important conditions: 1) if each model is <b>worse</b> than random (p &lt; 0.5), majority voting makes things even worse; 2) if the models make <b>the same</b> mistakes (ρ → 1), adding more of them is useless. So the main problem in building an ensemble is ensuring <b>diversity</b>.</p></div>
+  <div class="w-py" id="py-4" data-title="Binomial calculation: majority vote" data-desc="Change n (odd) and p. For n = 1 the result should equal p.">
   <script type="text/plain" class="kod">
 from math import comb
 
@@ -1002,10 +1002,10 @@ for m in [1, 3, 11, 25, 101]:
     print(f"n = {m:3d}: {t:.4f}")
   </script></div>
 
-  <h3>9.How to create diversity? Bagging and bootstrap</h3>
-  <p>Trees trained on the same data with the same settings will be identical. <b>other information</b> But we have one package. <b>from bootstrap</b> n lines <b>withdrawal</b> (with replacement) n times random selection. Some rows fall 2×3 times, some do not fall at all.</p>
-  <div class="callout info"><span class="ct">Interesting fact: 63.2%</span><p>The probability that the same row will not be dropped once in n selections is 1 − 1/n. When n is large, this tends to be 1/e ≈ 0.368. <b>63.2%</b> The remaining ~36.8% <b>OOB (out of the bag)</b> rows: they act as a free test set for this tree.</p></div>
-  <div class="w-py" id="py-5" data-title="Bootstrap experience" data-desc="Change random.seed to a ratio of about 63% each time.">
+  <h3>9. How to create diversity: bagging and bootstrap</h3>
+  <p>Trees trained with the same settings on the same data come out identical. The simplest way to make them differ is to train each on <b>different data</b>. But we have only one dataset. The solution is the <b>bootstrap</b>: draw n times at random from the n rows <b>with replacement</b>. Some rows are picked 2–3 times, others not at all.</p>
+  <div class="callout info"><span class="ct">An interesting fact: 63.2%</span><p>The probability that a given row is not picked even once in n draws is (1 − 1/n)ⁿ. For large n this tends to 1/e ≈ 0.368. So each bootstrap sample contains about <b>63.2%</b> of the original rows. The remaining ~36.8% are the <b>OOB (out-of-bag)</b> rows: they serve as a “free test set” for that tree.</p></div>
+  <div class="w-py" id="py-5" data-title="Bootstrap experiment" data-desc="Change random.seed: the share comes out around 63% every time.">
   <script type="text/plain" class="kod">
 import random
 random.seed(42)
@@ -1018,7 +1018,7 @@ for urinish in range(5):
 print(f"Nazariy qiymat: 1 - (1 - 1/n)^n = {1 - (1 - 1 / n) ** n:.4f}")
   </script></div>
   <figure class="fig">
-    <svg viewBox="0 0 660 230" role="img" aria-label="Bagging scheme">
+    <svg viewBox="0 0 660 230" role="img" aria-label="Bagging diagram">
       <g font-family="Inter, sans-serif" font-size="12">
         <rect x="250" y="10" width="160" height="36" rx="10" fill="#E879F9" fill-opacity=".16" stroke="#E879F9"/><text x="330" y="33" text-anchor="middle" fill="#F1EEFF">Training set (n rows)</text>
         <g stroke="#8580B0"><line x1="300" y1="46" x2="95" y2="80"/><line x1="320" y1="46" x2="255" y2="80"/><line x1="340" y1="46" x2="410" y2="80"/><line x1="360" y1="46" x2="565" y2="80"/></g>
@@ -1029,21 +1029,21 @@ print(f"Nazariy qiymat: 1 - (1 - 1/n)^n = {1 - (1 - 1 / n) ** n:.4f}")
         <rect x="230" y="182" width="200" height="36" rx="10" fill="#FBBF24" fill-opacity=".18" stroke="#FBBF24"/><text x="330" y="205" text-anchor="middle" fill="#FBBF24" font-weight="700">Majority vote → A</text>
       </g>
     </svg>
-    <figcaption><b>Figure 8.2 is the result.</b> Bagging: Each model is read in its own bootstrap copy, the results are combined by voting (classification) or averaging (regression).</figcaption>
+    <figcaption><b>Figure 8.2.</b> Bagging: each model is trained on its own bootstrap sample, and the results are combined by voting (classification) or averaging (regression). The models are trained in parallel.</figcaption>
   </figure>
 
-  <h3>10 . Random Forest: the double whammy</h3>
-  <p>Trees that are only bootstrapped will still look the same: if there is one very strong character (like contract expiration), almost all trees ask this question at the root. <b>Random Forest</b> (Leo Breiman, 2001) adds a second randomness: the best question in each node. <b>not among all characters</b>rather than randomly selected <code>max_features</code> It's a search between characters.</p>
-  <div class="table-wrap"><div class="cap">Table 8.4: The main hyperparameters of Random Forest</div>
-  <table><thead><tr><th>Parameter</th><th>Meaning</th><th>Normal value</th></tr></thead><tbody>
-    <tr><td><code>n_estimators</code></td><td>number of trees</td><td>100 (more more stable, but slower; overfitting does not increase)</td></tr>
-    <tr><td><code>max_features</code></td><td>the number of characters that can be seen in each node</td><td>in the classification √d (<code>"sqrt"</code>)</td></tr>
-    <tr><td><code>max_depth</code>, <code>min_samples_leaf</code></td><td>delimit each tree</td><td>unrestricted by silence</td></tr>
-    <tr><td><code>bootstrap</code></td><td>Whether to use bootstrap selection</td><td>True is true</td></tr>
-    <tr><td><code>oob_score</code></td><td>Free evaluation in rows of OOB</td><td>False (Recommended to True)</td></tr>
-    <tr><td><code>n_jobs</code></td><td>number of parallel cores</td><td>None (1 core); -1 all the cores</td></tr>
+  <h3>10. Random Forest: double randomness</h3>
+  <p>Trees built with bootstrap alone still resemble one another: if there is one very strong feature (say, “contract length”), almost all trees ask that question at the root. <b>Random Forest</b> (Leo Breiman, 2001) adds a second source of randomness: at each node the best question is searched <b>not among all features</b> but among <code>max_features</code> features chosen at random.</p>
+  <div class="table-wrap"><div class="cap">Table 8.4. Main hyperparameters of Random Forest</div>
+  <table><thead><tr><th>Parameter</th><th>Meaning</th><th>Typical value</th></tr></thead><tbody>
+    <tr><td><code>n_estimators</code></td><td>number of trees</td><td>100 (more is more stable but slower; overfitting does not increase)</td></tr>
+    <tr><td><code>max_features</code></td><td>number of features considered at each node</td><td>√d in classification (<code>"sqrt"</code>)</td></tr>
+    <tr><td><code>max_depth</code>, <code>min_samples_leaf</code></td><td>restricting each tree</td><td>unrestricted by default</td></tr>
+    <tr><td><code>bootstrap</code></td><td>whether to use a bootstrap sample</td><td>True</td></tr>
+    <tr><td><code>oob_score</code></td><td>free evaluation on the OOB rows</td><td>False (setting True is recommended)</td></tr>
+    <tr><td><code>n_jobs</code></td><td>number of parallel cores</td><td>None (1 core); -1 means all cores</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-6" data-tez data-title="One Tree and a Forest" data-desc="Try n_estimators as 1, 10, 50, 200. It might take a few seconds.">
+  <div class="w-py" id="py-6" data-tez data-title="A single tree and a forest" data-desc="Try n_estimators = 1, 10, 50, 200. It may take a few seconds.">
   <script type="text/plain" class="kod">
 from sklearn.datasets import load_breast_cancer
 from sklearn.model_selection import train_test_split
@@ -1064,14 +1064,14 @@ print("Eng muhim 5 belgi:")
 for imp, nom in top:
     print(f"  {nom:22} {imp:.3f}")
   </script></div>
-  <div class="callout note"><span class="ct">Why is the forest better?</span><p>Overfitting occurs when each tree is separated (top <b>variance of</b>So the average is going to reduce the variance, but it's not going to be equal. <b>biased</b> The cost interpretation: 100 trees cannot be read by the rules of agarunda, so it's not possible to do that. <b>feature_importances_</b> We're going to use common metrics, like the number of deaths.</p></div>
+  <div class="callout note"><span class="ct">Why is a forest better?</span><p>Each tree on its own overfits (high <b>variance</b>), but their errors differ. Averaging reduces the variance, while the <b>bias</b> stays almost unchanged. As a result test accuracy rises and the model becomes stable. The price is interpretability: 100 trees cannot be read as “if–then” rules, so we rely on summary indicators such as <b>feature_importances_</b>.</p></div>
 
-  <h3>11.The Ensemble family: what lies ahead</h3>
-  <div class="table-wrap"><div class="cap">Table 8.5: Three types of ensemble methods (detailed in paper 13)</div>
-  <table><thead><tr><th>Method</th><th>Idea</th><th>Training of models</th><th>What does it reduce ?</th><th>Examples</th></tr></thead><tbody>
-    <tr><td><b>Go to</b></td><td>bootstrap copies + audio</td><td>parallel, independently</td><td>variance</td><td>Classifier, Random Forest and Extra Trees</td></tr>
-    <tr><td><b>Boosting</b></td><td>each subsequent model corrects the errors of its predecessors</td><td>sequential</td><td>bias (and variance)</td><td>AdaBoost, Gradient Boosting, XGBoost and LightGBM are also available.</td></tr>
-    <tr><td><b>Stacking</b></td><td>combines the results of different models meta-model</td><td>two-stage</td><td>both</td><td>This is StackingClassifier</td></tr>
+  <h3>11. The ensemble family: what lies ahead</h3>
+  <div class="table-wrap"><div class="cap">Table 8.5. Three kinds of ensemble methods (details in Lecture 13)</div>
+  <table><thead><tr><th>Method</th><th>Idea</th><th>How models are trained</th><th>What it reduces</th><th>Examples</th></tr></thead><tbody>
+    <tr><td><b>Bagging</b></td><td>bootstrap samples + voting</td><td>in parallel, independently</td><td>variance</td><td>BaggingClassifier, Random Forest, Extra Trees</td></tr>
+    <tr><td><b>Boosting</b></td><td>each next model corrects the errors of the previous ones</td><td>sequential</td><td>bias (and variance)</td><td>AdaBoost, Gradient Boosting, XGBoost, LightGBM</td></tr>
+    <tr><td><b>Stacking</b></td><td>a “meta-model” combines the outputs of different models</td><td>in two stages</td><td>both</td><td>StackingClassifier</td></tr>
   </tbody></table></div>
   <div class="hayot">
     <div><span class="e">:ik-pul:</span><b>Bank scoring</b>Tree models are widely used to assess loan applications: the rules can be explained to an inspector, while forests and boosting raise accuracy.</div>
@@ -1079,7 +1079,7 @@ for imp, nom in top:
     <div><span class="e">:ik-yurak:</span><b>Medicine</b>A decision tree gives a doctor an understandable “examination algorithm”; Random Forest is used to identify risk groups from test results.</div>
   </div>
 
-  <div class="w-tf" data-title="Quick check: trees and forest"><script type="application/json">
+  <div class="w-tf" data-title="Quick check: tree and forest"><script type="application/json">
   [{"s":"The Gini index of a clean node (all objects in the same class) is 0.","a":true,"e":"p = 1 → 1 − 1² = 0."},
    {"s":"It is mandatory to use StandardScaler before a decision tree.","a":false,"e":"The scale does not affect the outcome if the questions are in the form x ≤ t."},
    {"s":"Increasing the number of trees in Random Forest increases overfitting.","a":false,"e":"More trees is a more stable average."},
@@ -1091,13 +1091,13 @@ for imp, nom in top:
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td>Grow a tree without limitations, boasting about reading accuracy</td><td>100% reading, low test overfitting</td><td>max_depth / min_samples_leaf + test or CV</td></tr>
-    <tr><td>Calculate the Gini as a weighted average: (G_left + G_right) / 2</td><td>the smaller clean piece takes false precedence</td><td>weighted: (n_left/n) ·G_left + (n_right/n)·G_right</td></tr>
-    <tr><td>Interpret feature_importances_ as a reason</td><td>false conclusion: relevance is correlation, not causation</td><td>careful interpretation, permutation importance</td></tr>
-    <tr><td>at Random Forest <code>random_state</code> not to give</td><td>different result every time you run, report cannot be returned</td><td><code>random_state=0</code></td></tr>
-    <tr><td>Giving too many category characters (such as ID) to a tree</td><td>calls by tree ID</td><td>Delete ID and similar columns</td></tr>
+    <tr><td>Growing a tree without restrictions and boasting about training accuracy</td><td>100% on training, low on test — overfitting</td><td>max_depth / min_samples_leaf + test or CV</td></tr>
+    <tr><td>Computing Gini as an unweighted average: (G_left + G_right) / 2</td><td>a small “pure” piece gets an unfair advantage</td><td>weighted: (n_left/n)·G_left + (n_right/n)·G_right</td></tr>
+    <tr><td>Interpreting feature_importances_ as a “cause”</td><td>a wrong conclusion: importance is correlation, not causation</td><td>cautious interpretation, permutation importance</td></tr>
+    <tr><td>Not setting <code>random_state</code> in Random Forest</td><td>a different result on every run, the report cannot be reproduced</td><td><code>random_state=0</code></td></tr>
+    <tr><td>Feeding a feature with very many categories (such as an ID) to a tree</td><td>the tree “memorises” by ID</td><td>remove ID and similar columns</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-7" data-bug data-title="Error detector: incorrect Gini" data-desc="The function has 2 errors. Input: number of classes in a row (e.g., 8 2). The correct program will output the Gini index to 3-digit accuracy." data-stdin="8 2">
+  <div class="w-py" id="py-7" data-bug data-title="Bug hunter: wrong Gini" data-desc="The function has 2 errors. Input: class counts on one line (for example “8 2”). The correct program prints the Gini index to 3 decimal places." data-stdin="8 2">
   <script type="text/plain" class="kod">
 sanoq = list(map(int, input().split()))
 n = len(sanoq)
@@ -1116,14 +1116,14 @@ print(f"{g:.3f}")
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="minut"><h4>// REMEMBER IN 1 MINUTE</h4><ol>
-    <li>Tree: root → inner nodes (question) <code>xⱼ ≤ t</code>) → leaves (prophecy).</li>
-    <li>Gini = 1 − Σp2; entropy = −Σp·log2p; both are 0 in the clean node.</li>
-    <li>Best question The one with the most weight gain .</li>
-    <li>Unbounded tree overfitting: max_depth, min_samples_leaf, ccp_alpha.</li>
-    <li>Ensemble: clear + diverse models → the majority voice is better than a single model.</li>
-    <li>Random Forest = bagging (bootstrap) + a random max_features character at each node.</li>
+    <li>Tree: root → internal nodes (question <code>xⱼ ≤ t</code>) → leaves (prediction).</li>
+    <li>Gini = 1 − Σp²; entropy = −Σp·log₂p; both are 0 in a pure node.</li>
+    <li>The best question is the one that reduces weighted impurity the most (the largest gain).</li>
+    <li>An unrestricted tree overfits: max_depth, min_samples_leaf, ccp_alpha.</li>
+    <li>Ensemble: accurate + diverse models → the majority vote beats a single model.</li>
+    <li>Random Forest = bagging (bootstrap) + random max_features features at each node.</li>
   </ol></div>
-  <div class="w-match" data-title="Definition and meaning"><script type="application/json">
+  <div class="w-match" data-title="Concept and its meaning"><script type="application/json">
   [["Barg","Last node to be predicted"],["Gini = 0.5","Mix two classes equally"],["max_depth","Limits tree depth"],["Bootstrap","Randomly select again"],["OOB","Evaluate rows without trees"],["max_features","Number of characters to be displayed at the end"]]
   </script></div>
   <div class="w-trials" data-title="Predict, then check"><script type="application/json">
@@ -1133,10 +1133,10 @@ print(f"{g:.3f}")
   </script></div>
 </section>
 
-<section class="sec" data-toc="Code assignments" data-sub="Practice">
-  <h2>Code assignments</h2>
-  <p class="lead-p">You write all the libraries of tasks and the inner workings of a tree or an ensemble. <code>input()</code> Use the word "invitation" without the invitation text.</p>
-  <div class="w-py" id="py-8" data-title="1. Entropy" data-desc="Give the number of classes in a row (e.g., 9 5). Subtract entropy (log2) to 3-compartment accuracy. A class with 0 objects is not considered." data-stdin="9 5">
+<section class="sec" data-toc="Coding tasks" data-sub="Practice">
+  <h2>Coding tasks</h2>
+  <p class="lead-p">All tasks are done without libraries — you write the “inner mechanism” of a tree and an ensemble yourself. Use <code>input()</code> without a prompt text.</p>
+  <div class="w-py" id="py-8" data-title="1. Entropy" data-desc="One line gives the class counts (for example “9 5”). Print the entropy (log₂) to 3 decimal places. A class with 0 objects is ignored." data-stdin="9 5">
   <script type="text/plain" class="kod">
 import math
 sanoq = list(map(int, input().split()))
@@ -1150,7 +1150,7 @@ h = -sum(c / n * math.log2(c / n) for c in sanoq if c > 0)
 print(f"{abs(h):.3f}")
   </script></div>
 
-  <div class="w-py" id="py-9" data-title="2.Quality of division" data-desc="Two rows: left-child classes and right-child classes (e.g., 4 1 and 1 4). Draw in two rows: Weighted Gini: ... and Swapping: ... (parent = left + right; 3 rooms)." data-stdin="4 1\n1 4">
+  <div class="w-py" id="py-9" data-title="2. Split quality" data-desc="Two lines: the classes of the left child and of the right child (for example “4 1” and “1 4”). Print on two lines: “Vaznli Gini: …” and “Ortish: …” (parent = left + right; 3 decimal places)." data-stdin="4 1\n1 4">
   <script type="text/plain" class="kod">
 chap = list(map(int, input().split()))
 ong = list(map(int, input().split()))
@@ -1169,7 +1169,7 @@ print(f"Vaznli Gini: {gw:.3f}")
 print(f"Ortish: {gini(ota) - gw:.3f}")
   </script></div>
 
-  <div class="w-py" id="py-10" data-title="3 . The optimal boundary" data-desc="The first row is character values, the second is classes (0/1). Test the means of the selected adjacent values to find the boundary at which the weighted Gini is smallest. Output: Boundary: ... (1 cell) and Gini: ... (3 cells). If equal, smaller boundary." data-stdin="22 25 31 35 40 45 52\n0 0 1 1 1 0 0">
+  <div class="w-py" id="py-10" data-title="3. Best threshold" data-desc="The first line holds the feature values, the second the classes (0/1). Try the midpoints between neighbouring sorted values and find the threshold with the smallest weighted Gini. Output: “Chegara: …” (1 decimal place) and “Gini: …” (3 decimal places). If there is a tie, take the smaller threshold." data-stdin="22 25 31 35 40 45 52\n0 0 1 1 1 0 0">
   <script type="text/plain" class="kod">
 x = list(map(float, input().split()))
 y = list(map(int, input().split()))
@@ -1196,7 +1196,7 @@ print(f"Chegara: {eng[1]:.1f}")
 print(f"Gini: {eng[0]:.3f}")
   </script></div>
 
-  <div class="w-py" id="py-11" data-title="4. the voice of the forest" data-desc="In the first row, tree predictions (class names with spaces). Take a majority vote. Output: Result: A (3/5) . Equivalently First class alphabetically." data-stdin="A B A A B">
+  <div class="w-py" id="py-11" data-title="4. Forest vote" data-desc="The first line holds the trees’ predictions (class names separated by spaces). Take the majority vote. Output: “Natija: A (3/5)”. In a tie, the class that comes first alphabetically." data-stdin="A B A A B">
   <script type="text/plain" class="kod">
 bashorat = input().split()
   </script>
@@ -1210,7 +1210,7 @@ eng = sorted(ovoz.items(), key=lambda t: (-t[1], t[0]))[0]
 print(f"Natija: {eng[0]} ({eng[1]}/{len(bashorat)})")
   </script></div>
 
-  <div class="w-py" id="py-12" data-title="5 . Ensemble accuracy" data-desc="Input: The number of models is n (exact) and the accuracy of each model is p. Extract the majority vote accuracy from the independent models to a 3-quadratic precision." data-stdin="5\n0.7">
+  <div class="w-py" id="py-12" data-title="5. Ensemble accuracy" data-desc="Input: the number of models n (odd) and the accuracy p of each. Print the majority-vote accuracy of independent models to 3 decimal places." data-stdin="5\n0.7">
   <script type="text/plain" class="kod">
 from math import comb
 n = int(input())
@@ -1245,27 +1245,27 @@ print(f"{s:.3f}")
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>What are the elements that a decision tree is made of?</summary><p>The root node (the entire collection, the first question), inner nodes (questions), branches (paths to answers) and leaves (predictions).</p></details>
-    <details class="qa"><summary>What is the Gini coefficient versus entropy, and what's the difference?</summary><p>Gini = 1 − Σpi2, entropy = −Σpi·log2pi. Both are maximal at 0 in a pure knot, equal to the mixing. The Gini is calculated slightly faster (no logarithm), so it's actually very close.</p></details>
-    <details class="qa"><summary>What is the Gini coefficient and information overload?</summary><p>The weighted Gini is the average of the children's Gini ratios by sample size. Supplement does not subtract the weighted mixture from the parent node mix; the largest one is selected.</p></details>
-    <details class="qa"><summary>Why is the CART algorithm called a crossroads?</summary><p>In each node, it selects only the best question for that node and ignores future distributions; a global optimal tree is not guaranteed.</p></details>
-    <details class="qa"><summary>Why is a tree prone to overfitting, and how can you limit it?</summary><p>The unlimited tree grows until there is only one object left on each leaf, which memorizes the noise. Restrictions: max_depth, min_samples_split, min_samples _leaf, max_leaf_nodes, ccp_alpha (post-pruning).</p></details>
-    <details class="qa"><summary>How does a regression tree differ from a classification tree?</summary><p>The criterion for division is MSE (dispersion) decrease; the prediction on a page is the average of the values that fall on this page.</p></details>
-    <details class="qa"><summary>Explain the idea of ensemble learning in a probabilistic example.</summary><p>The majority of the 5 independent models, each with an accuracy of p = 0.7, gives a precision of ≈ 0.837. &gt; 0.5) and the errors must be independent.</p></details>
-    <details class="qa"><summary>What are bagging and bootstrapping?</summary><p>Bagging Training each model in a bootstrap copy (re-selection) and combining the results. ~63.2% of rows fall into each copy; ~36.8% do not fall out OOB rows, which act as tests for that model.</p></details>
-    <details class="qa"><summary>What are the two sources of randomness in Random Forest?</summary><p>1) Bootstrap a sample for each tree; 2) search for queries among the max_features in each node.</p></details>
-    <details class="qa"><summary>What's the difference between bagging, boosting and stacking?</summary><p>Bagging parallel, independent models and voice (decreases variance); boosting sequentially, each model corrects the error of its predecessors (decreases bias); stacking combines the results of different models into a meta-model.</p></details>
+    <details class="qa"><summary>What elements does a decision tree consist of?</summary><p>The root node (the whole set, the first question), internal nodes (questions), branches (paths according to the answers) and leaves (predictions). Depth is the number of questions from the root to the farthest leaf.</p></details>
+    <details class="qa"><summary>How are the Gini index and entropy computed? What is the difference?</summary><p>Gini = 1 − Σpᵢ², entropy = −Σpᵢ·log₂pᵢ. Both are 0 in a pure node and maximal in an even mix. Gini is slightly faster to compute (no logarithm), and in practice the results are very close.</p></details>
+    <details class="qa"><summary>What are split quality (weighted Gini) and information gain?</summary><p>Weighted Gini is the average of the children’s Gini indices, weighted by their share of samples. Gain is the parent’s impurity minus the weighted impurity; the largest one is chosen.</p></details>
+    <details class="qa"><summary>Why is the CART algorithm called “greedy”?</summary><p>At each node it picks the best question for that node only and ignores future splits; a globally optimal tree is not guaranteed.</p></details>
+    <details class="qa"><summary>Why is a tree prone to overfitting and how can it be restricted?</summary><p>An unrestricted tree grows until there is one object in each leaf and memorises the noise. Restrictions: max_depth, min_samples_split, min_samples_leaf, max_leaf_nodes, ccp_alpha (post-pruning).</p></details>
+    <details class="qa"><summary>How does a regression tree differ from a classification tree?</summary><p>The split criterion is the reduction of MSE (variance); the prediction in a leaf is the average of the values that fall into it. The result is a staircase function.</p></details>
+    <details class="qa"><summary>Explain the idea of ensemble learning using a probability example.</summary><p>The majority vote of 5 independent models, each with accuracy p = 0.7, gives an accuracy of ≈ 0.837. Condition: the models must be better than random (p &gt; 0.5) and their errors independent.</p></details>
+    <details class="qa"><summary>What are bagging and bootstrap? Where do OOB rows come from?</summary><p>Bagging means training each model on a bootstrap sample (drawn with replacement) and combining the results. Each sample receives about 63.2% of the rows; the ~36.8% left out are the OOB rows, which serve as a test set for that model.</p></details>
+    <details class="qa"><summary>What are the two sources of randomness in Random Forest?</summary><p>1) A bootstrap sample for each tree; 2) at each node, searching for a question among a random subset of features (max_features).</p></details>
+    <details class="qa"><summary>What is the difference between bagging, boosting and stacking?</summary><p>Bagging: parallel, independent models and voting (variance decreases); boosting: sequential, each model corrects the errors of the previous ones (bias decreases); stacking: a meta-model combines the outputs of different models.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subjects of independent education in the science program are: <b>Decision Tree algorithm working principle</b> (4 hours) and <b>Random Forest and ensemble learning</b> (4 hours)</p>
+  <p>Independent work topics from the course syllabus: <b>“How the Decision Tree algorithm works”</b> (4 hours) and <b>“Random Forest and ensemble learning”</b> (4 hours).</p>
   <ol class="num-list">
-    <li>Create a 12×20 row table for your variant problem (or use the given dataset). Check that at least 2 characters per root are in Gini coefficients <b>manually</b> count.</li>
-    <li>In this data <code>DecisionTreeClassifier</code> Read the following article. <code>export_text</code> Compare the result with your hand calculation.</li>
-    <li>Create a read/test accuracy table for max_depth = 1...8 and specify the overfitting starting point.</li>
-    <li><code>RandomForestClassifier</code> (n_estimators = 10, 50, 200); give an OOB estimate and the 3 most important signs.</li>
+    <li>Make a table of 12–20 rows for the problem in your variant (or use the given dataset). Compute the Gini gain of at least 2 features for the root <b>by hand</b>.</li>
+    <li>Train a <code>DecisionTreeClassifier</code> on the same data and compare the <code>export_text</code> output with your hand calculation.</li>
+    <li>Make a table of training/test accuracy for max_depth = 1…8 and show the point where overfitting begins.</li>
+    <li>Compare with <code>RandomForestClassifier</code> (n_estimators = 10, 50, 200); report the OOB score and the 3 most important features.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["Mobile operator: will the subscriber leave? (contractual term, monthly payment, quality of Internet, number of requests).",
@@ -1283,23 +1283,23 @@ print(f"{s:.3f}")
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>Gini/average calculated correctly by hand and matched to the scale</td><td>2</td></tr>
+    <tr><td>Gini/gain are correctly computed by hand and agree with sklearn</td><td>2</td></tr>
     <tr><td>max_depth table and overfitting analysis</td><td>1</td></tr>
-    <tr><td>Comparison with Random Forest, the importance of OOB and characters</td><td>1</td></tr>
-    <tr><td>Conclusion based, code explained, given random_state</td><td>1</td></tr>
+    <tr><td>Comparison with Random Forest, OOB and feature importance</td><td>1</td></tr>
+    <tr><td>The summary is well-argued, the code is commented, random_state is set</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>Repaired</b>Root → inner nodes (xj ≤ t) → leaves; space is divided into rectangular boxes.</div>
-    <div><b>Blending</b>Gini = 1 − Σp2, entropy = −Σp·log2p; MSE in the regression.</div>
-    <div><b>Split up</b>The question that most reduces weighted mixing is selected (CART, greedy).</div>
-    <div><b>Overfitting</b>The tree tends to memorize: max_depth, min_samples_leaf, ccp_alpha.</div>
-    <div><b>Preferred</b>There are clear rules, there's no need to scale up, it's a mix of characters.</div>
-    <div><b>The Ensemble</b>A distinct and diverse group of models is more powerful than a single model.</div>
-    <div><b>Go to</b>Bootstrap (~63.2% of the unique string) + audio; OOB free rate.</div>
+    <div><b>Structure</b>Root → internal nodes (xⱼ ≤ t) → leaves; the space is divided into rectangular boxes.</div>
+    <div><b>Impurity</b>Gini = 1 − Σp², entropy = −Σp·log₂p; MSE in regression.</div>
+    <div><b>Splitting</b>The question that reduces weighted impurity the most is chosen (CART, greedy).</div>
+    <div><b>Overfitting</b>A tree tends to memorise: max_depth, min_samples_leaf, ccp_alpha.</div>
+    <div><b>Advantage</b>Understandable rules, no scaling needed, features of mixed types.</div>
+    <div><b>Ensemble</b>The vote of accurate and diverse models is stronger than a single model.</div>
+    <div><b>Bagging</b>Bootstrap (~63.2% unique rows) + voting; OOB is a free estimate.</div>
     <div><b>Random Forest</b>Bagging + random max_features; variance decreases, the result is stable.</div>
   </div>
 </section>

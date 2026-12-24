@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/03_Missing_values_va_outlierlarni_aniqlash_va_qayta_ishlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/2_Laboratoriya_ishlari/03_Missing_values_va_outlierlarni_aniqlash_va_qayta_ishlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/2_Laboratoriya_ishlari/03_Missing_values_va_outlierlarni_aniqlash_va_qayta_ishlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/03_Missing_values_va_outlierlarni_aniqlash_va_qayta_ishlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/03_Missing_values_va_outlierlarni_aniqlash_va_qayta_ishlash.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "A03", "kind": "laboratoriya", "num": 3, "prog": "ml", "title": "识别并处理缺失值（missing values）和异常值（outliers）", "lead": "真实数据集中几乎总会有空单元格和“奇怪”的值：有人没填楼层，有人把 52 输成了 520，有人给价格多加了一个零。在本实验课中，你将在“脏”公寓数据集中查找并填补缺失值，用 IQR 和 z-score 规则识别异常值，尝试删除、截断或变换它们，最后编写完整的清洗流水线（pipeline）。", "duration": "2 个学时（80 分钟）", "goals": ["能够用 isna、isna().sum()、isna().mean() 按列和按行找出缺失值", "能够应用 dropna（整体删除和使用 subset）、fillna（mean、median、mode）以及分组填充", "能够只在 train 部分上 fit SimpleImputer，并正确应用到 test 部分", "能够用 IQR（带系数 k）和 z-score 规则识别异常值", "能够通过删除、clip（截断）和对数变换处理异常值，并用统计量评估结果", "能够把清洗步骤整合为一个可重复使用的函数（pipeline）"], "plan": ["识别并处理缺失值（missing values）和异常值（outliers）"], "file": "03_Missing_values_va_outlierlarni_aniqlash_va_qayta_ishlash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A03", "kind": "laboratoriya", "num": 3, "prog": "ml", "title": "识别并处理缺失值（missing values）和异常值（outliers）", "lead": "真实数据集中几乎总会有空单元格和“奇怪”的值：有人没填楼层，有人把 52 输成了 520，有人给价格多加了一个零。在本实验课中，你将在“脏”公寓数据集中查找并填补缺失值，用 IQR 和 z-score 规则识别异常值，尝试删除、截断或变换它们，最后编写完整的清洗流水线（pipeline）。", "duration": "2 个学时（80 分钟）", "goals": ["用 isna、isna().sum()、isna().mean() 按列和按行找出缺失值", "应用 dropna（整体删除和使用 subset）、fillna（mean、median、mode）以及分组填充", "只在 train 部分上 fit SimpleImputer，并正确应用到 test 部分", "用 IQR（带系数 k）和 z-score 规则识别异常值", "通过删除、clip（截断）和对数变换处理异常值，并用统计量评估结果", "把清洗步骤整合为一个可重复使用的函数（pipeline）"], "plan": ["识别并处理缺失值（missing values）和异常值（outliers）"], "file": "03_Missing_values_va_outlierlarni_aniqlash_va_qayta_ishlash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>机器学习入门</span></a>
@@ -657,17 +657,17 @@ code{color:var(--accent)}
   <div class="meta">
     <span class="chip">:ik-kitob: <b>实验课 3</b></span>
     <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
-    <span class="chip">🧠 <b>scikit-learn</b> · 在浏览器中</span>
-    <span class="chip">⚡ 每个NaN都是一个问题</span>
+    <span class="chip">🧠 <b>scikit-learn</b> · 浏览器内</span>
+    <span class="chip">⚡ 每个 NaN 都是一个问题</span>
   </div>
   <div class="num">03</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>能够用 isna、isna().sum()、isna().mean() 按列和按行找出缺失值</li><li>能够应用 dropna（整体删除和使用 subset）、fillna（mean、median、mode）以及分组填充</li><li>能够只在 train 部分上 fit SimpleImputer，并正确应用到 test 部分</li><li>能够用 IQR（带系数 k）和 z-score 规则识别异常值</li><li>能够通过删除、clip（截断）和对数变换处理异常值，并用统计量评估结果</li><li>能够把清洗步骤整合为一个可重复使用的函数（pipeline）</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>识别并处理缺失值（missing values）和异常值（outliers）</li></ol></div></div><div class="pyto"><p>今天的规则是： <b>首先测量，然后转换</b>打印每一个清除步骤之前和之后的行数，平均值和中位数，这样你就能立即看到哪个步骤破坏了什么.</p></div></section>
-<div class="hook"><b class="q">为什么平均价格是1344万美元？</b><p>该机构获得了17个广告的新数据集 ，并迅速计算出平均价格： <b>1344万苏姆</b>但这份清单上几乎所有的公寓都价格低于15亿美元. <b>9800</b> 另外，两个广告没有任何价格，三个广告没有楼层或地铁距离，一个广告是520平方米 （实际上是52平方米）.今天我们将逐步处理这个数据集.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>用 isna、isna().sum()、isna().mean() 按列和按行找出缺失值</li><li>应用 dropna（整体删除和使用 subset）、fillna（mean、median、mode）以及分组填充</li><li>只在 train 部分上 fit SimpleImputer，并正确应用到 test 部分</li><li>用 IQR（带系数 k）和 z-score 规则识别异常值</li><li>通过删除、clip（截断）和对数变换处理异常值，并用统计量评估结果</li><li>把清洗步骤整合为一个可重复使用的函数（pipeline）</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>识别并处理缺失值（missing values）和异常值（outliers）</li></ol></div></div><div class="pyto"><p>今天的规则：<b>先测量，再改动</b>。在每个清洗步骤前后打印行数、均值和中位数，这样能立刻看出哪一步破坏了什么。</p></div></section>
+<div class="hook"><b class="q">为什么平均价格算出来是 13.44 亿？</b><p>一家中介拿到了包含 17 条房源的新数据集，很快算出了平均价格：<b>13.44 亿苏姆</b>。可列表中几乎所有公寓都低于 15 亿！原因是：某条房源的价格写成了 <b>9800</b>（实际是 980）。此外，有两条房源根本没有价格，三条没有标明楼层或到地铁的距离，还有一个“面积”是 520 m²（实际是 52）。今天我们就一步步“治疗”这个数据集。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"NaN","d":"«Not a Number» — pandas/NumPy’da yo‘qolgan sonli qiymat belgisi. <code>NaN == NaN</code> har doim False, shuning uchun tekshirish faqat <code>isna()</code> bilan."},
    {"t":"dropna(subset=…)","d":"Faqat ko‘rsatilgan ustunlarda bo‘shlig‘i bor qatorlarni o‘chiradi. Masalan, target bo‘sh qatorlar: <code>dropna(subset=[\"narx\"])</code>."},
@@ -684,42 +684,42 @@ code{color:var(--accent)}
 <section class="sec" data-toc="关于实验课" data-sub="导论">
   <h2>关于实验课</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p>识别数据集中的缺失值和偏差值，运用处理策略并通过描述性统计对比结果以确定最合适的方法.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: 设备与软件</h4><p>浏览器 （pandas，NumPy，scikit-learn，Matplotlib在此页面上运行） 在家：使用 Python 3.10+ 和 Lab 1 的虚拟环境.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p>识别数据集中的缺失值和离群值，应用相应的处理策略，用描述性统计比较结果，并有依据地选出最合适的方法。</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: 设备与软件</h4><p>浏览器（pandas、NumPy、scikit-learn、Matplotlib 可在本页运行）。在家：Python 3.10+ 以及实验课 1 中搭建的虚拟环境。</p></div>
   </div>
   <h3>执行步骤</h3>
   <ol class="num-list">
-    <li>阅读理论注释 （简要的第3讲）.</li>
-    <li>模拟任务13：空白地图 →填充策略 →异常情况.</li>
-    <li>在交互式的"外向检测器"中，改变k和z边界并比较三个处理方法;记录结果在日记上.</li>
-    <li>执行独立任务 （18） <b>检查时间</b> 试着使用按.</li>
-    <li>在boss级别创建一个完整的清理输送机，并编制报告.</li>
+    <li>阅读“理论提要”（第3讲要点）。</li>
+    <li>示例任务 1–3：缺失值分布图 → 填补策略 → 离群点。</li>
+    <li>在交互式“离群点检测器”中调整 k 和 z 阈值，比较三种处理方法，并把结果记在笔记本上。</li>
+    <li>完成自主练习（1–8），并用<b>检查</b>按钮进行测试。</li>
+    <li>在 Boss level 中编写完整的清洗流水线，并撰写报告。</li>
   </ol>
   <h3>报告格式</h3>
   <ul class="checklist">
-    <li data-pts="1">标题：科目，实验室工作号码和主题，个人资料，组</li>
-    <li data-pts="2">差距表 （列，数量，百分比） 和选择策略的理由</li>
-    <li data-pts="2">异常值列表 （根据IQR和z-score），每个结果为错误或正确</li>
-    <li data-pts="2">统计表 （n，平均值，中位数，等）</li>
-    <li data-pts="3">独立任务和Boss级代码，结果截图</li>
+    <li data-pts="1">封面：课程名称、实验课编号与题目、姓名、班级</li>
+    <li data-pts="2">缺失值表（列、个数、百分比）以及所选策略的理由</li>
+    <li data-pts="2">离群点清单（按 IQR 和 z-score），每个给出“错误还是真实值”的结论</li>
+    <li data-pts="2">处理前后的统计表（n、均值、中位数、std）</li>
+    <li data-pts="3">自主练习和 Boss level 的代码及结果截图</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">缺失值 （第3讲）</h4><ul>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">缺失值（讲座 3）</h4><ul>
       <li>检测：<code>df.isna().sum()</code>，百分比：<code>df.isna().mean() * 100</code>。</li>
-      <li>目标空行通常会被删除.</li>
-      <li>数值标志：中位数 （如果是异常值） 或平均值;类别：时尚.</li>
-      <li>按组填写，如果值依赖于组.</li>
-      <li>统计数据仅来自于SimpleImputer .</li>
+      <li>target 缺失的行通常删除。</li>
+      <li>数值特征：中位数（有离群点时）或均值；类别特征：众数。</li>
+      <li>如果取值依赖于分组，就按组填补。</li>
+      <li>统计量只从 train 中计算（SimpleImputer）。</li>
     </ul></div>
     <div class="card"><h4 style="margin-top:0;color:var(--accent-2)">Outliers（第 3 讲）</h4><ul>
-      <li>IQR：[Q1 − k·IQR; Q3 + k·IQR]，通常是k=1.5.</li>
-      <li>Z-score： z = （x − x̄） /s，通常是 &gt; 3 （小数据集中的22.5）.</li>
-      <li>原因：错误 （修复/删除） 或真实 （保存，剪辑，日志）.</li>
-      <li>步骤：首先对外线错误进行纳米化，然后填写.</li>
+      <li>IQR：[Q1 − k·IQR; Q3 + k·IQR]，通常 k = 1.5。</li>
+      <li>Z-score：z = (x − x̄) / s，通常 |z| &gt; 3（小数据集取 2–2.5）。</li>
+      <li>先查原因：是错误（修正/删除）还是真实值（保留、clip、log）。</li>
+      <li>顺序：先把错误的离群值设为 NaN，再进行填补。</li>
     </ul></div>
   </div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
@@ -730,9 +730,9 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="缺失和异常值" data-sub="3.1 实验室">
+<section class="sec" data-toc="缺失值与离群点" data-sub="实验 3.1">
   <h2>识别并处理缺失值（missing values）和异常值（outliers）</h2>
-  <p class="lead-p">工作数据集：公寓 （17个广告;价值 <b>经过思考</b>，故意输入错误）. 空的单元格只是两个点之间的空间： <code>,,</code>.</p>
+  <p class="lead-p">使用的数据集是“脏”公寓数据（17 条房源；数值是<b>虚构的</b>，错误是故意引入的）。CSV 中的空单元格就是两个逗号之间的空白：<code>,,</code>。</p>
   <pre class="code"><span class="code-cap">脏数据集（CSV）</span>tuman,xonalar,maydon,qavat,metro_m,narx
 Chilonzor,2,54,3,600,620
 Yunusobod,3,78,,900,1050
@@ -752,13 +752,13 @@ Yunusobod,2,64,,750,890
 Chilonzor,4,96,9,1000,<b style="color:var(--bad)">9800</b>
 ,2,61,1,1300,590</pre>
 
-  <h3>样本任务1 ，空隙图</h3>
+  <h3>示例任务 1：缺失值分布图</h3>
   <ol class="steps">
-    <li><div class="st-title">按列进行</div><p><code>df.isna().sum()</code>——每列有多少个 NaN；<code>df.isna().mean()*100</code>——所占百分比。低于 5% 通常是安全的，高于 30–50% 时要考虑是否还需保留该列。</p></li>
-    <li><div class="st-title">根据行</div><p><code>df.isna().any(axis=1)</code>——至少有一个缺失值的行。浏览这些行，检查是否有共同原因。</p></li>
-    <li><div class="st-title">一滴水要多少钱？</div><p>我们的17个楼层中只有10个被填满. <code>dropna()</code> 删除40%的数据！所以我们只删除目标空格： <code>dropna(subset=["narx"])</code> → 15 行</p></li>
+    <li><div class="st-title">按列</div><p><code>df.isna().sum()</code>——每列有多少个 NaN；<code>df.isna().mean()*100</code>——所占百分比。低于 5% 通常是安全的，高于 30–50% 时要考虑是否还需保留该列。</p></li>
+    <li><div class="st-title">按行</div><p><code>df.isna().any(axis=1)</code>——至少有一个缺失值的行。浏览这些行，检查是否有共同原因。</p></li>
+    <li><div class="st-title">dropna 会“吃掉”多少数据？</div><p>我们的 17 行中只有 10 行是完整的。<code>dropna()</code> 会删掉 40% 的数据！所以只删除 target 缺失的行：<code>dropna(subset=["narx"])</code> → 15 行。</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-tez data-title="空间地图" data-desc="运行. 在Matplotlib的&quot;热图中&quot;，每个白细胞都是NaN. 哪个列有最多空格？">
+  <div class="w-py" id="py-1" data-tez data-title="缺失值分布图" data-desc="运行代码。在 Matplotlib 的热力图（heatmap）中，每个白色格子都是一个 NaN。哪一列的缺失值最多？">
   <script type="text/plain" class="kod">
 import io, base64, js
 import numpy as np
@@ -810,14 +810,14 @@ ax.set_title("Missing-value heatmap (oq — NaN)")
 korsat(fig)
   </script></div>
 
-  <h3>范例任务2 . 填写策略和SimpleImputer</h3>
+  <h3>示范任务 2：填补策略与 SimpleImputer</h3>
   <ol class="steps">
-    <li><div class="st-title">比较平均值和中位数</div><p>价格列上有9800个异常值：平均值=1344，中位数=620.如果我们用平均值来填充空白的单元，那么空白的单元就会得到130亿美元的虚拟价格.</p></li>
-    <li><div class="st-title">分类列  时尚</div><p><code>df["tuman"].fillna(df["tuman"].mode()[0])</code>. <code>mode()</code> 返回序列 （可能有多个模式），所以 <code>[0]</code>.</p></li>
-    <li><div class="st-title">按组进行</div><p>楼层可能取决于地区 （尤努斯堡有很多高楼）： <code>df["qavat"].fillna(df.groupby("tuman")["qavat"].transform("median"))</code>.</p></li>
-    <li><div class="st-title">没有泄漏： SimpleImputer</div><p>首先分成 train/test，然后输入 <code>fit(X_train)</code> 然后把两部分 <code>transform</code>. <code>statistics_</code> 在属性中，我们将保存所学习的值.</p></li>
+    <li><div class="st-title">比较均值和中位数</div><p>narx 列中有一个离群值 9800：均值 = 1344，中位数 = 620。如果用均值填补，空白单元格里就会出现高达 13 亿的“虚构”价格。</p></li>
+    <li><div class="st-title">类别型列：用众数</div><p><code>df["tuman"].fillna(df["tuman"].mode()[0])</code>。<code>mode()</code> 返回的是一个 Series（众数可能不止一个），所以要加 <code>[0]</code>。</p></li>
+    <li><div class="st-title">按组填补</div><p>楼层可能与所在城区有关（尤努萨巴德区高层建筑较多）：<code>df["qavat"].fillna(df.groupby("tuman")["qavat"].transform("median"))</code>。</p></li>
+    <li><div class="st-title">避免数据泄漏：SimpleImputer</div><p>先划分训练集和测试集，对填补器执行 <code>fit(X_train)</code>，然后对两部分分别做 <code>transform</code>。学到的值保存在 <code>statistics_</code> 属性中。</p></li>
   </ol>
-  <div class="w-py" id="py-2" data-tez data-title="填写和使用SimpleImputer" data-desc="运行它.请注意，SimpleImputer的中位数 （statistics_） 与整个数据集不同，因为它们只来自train.">
+  <div class="w-py" id="py-2" data-tez data-title="fillna 与 SimpleImputer" data-desc="运行代码。注意 SimpleImputer 学到的中位数（statistics_）与整个数据集的中位数不同，因为它们只来自训练集。">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -864,13 +864,13 @@ X_test_t = imp.transform(X_test)
 print("Test’da NaN qoldimi?", np.isnan(X_test_t).any())
   </script></div>
 
-  <h3>样本任务3 . 确定偏差：IQR和z-score</h3>
+  <h3>示范任务 3：用 IQR 和 z-score 检测离群值</h3>
   <ol class="steps">
-    <li><div class="st-title">IQR 的边界</div><p>对于面积，Q1=53，Q3=80.5，IQR=27.5 →边界是11.75...121.75. 520是一个显著的异常值 （可能增加了0到52个）.</p></li>
-    <li><div class="st-title">Z-score 的时间</div><p>对于520的平方，z≈3.69，但是这个偏差将平均值提高到94，使得SDD增加到115 - - 其他公寓的z都被掉了.</p></li>
-    <li><div class="st-title">决策</div><p>输入错误是520和9800 （与其它广告相比较）. 我们将它们作为NaN，然后填写或从源中获取正确的值. 在metro_m上保存25003000真实 （远离Sergei地铁） .</p></li>
+    <li><div class="st-title">IQR 上下界</div><p>对 maydon 列：Q1 = 53，Q3 = 80.5，IQR = 27.5 → 上下界为 11.75 … 121.75。520 显然是离群值（很可能是在 52 后面多打了一个 0）。</p></li>
+    <li><div class="st-title">Z-score</div><p>maydon 列中 520 的 z ≈ 3.69。但这个离群值把均值抬高到 94、标准差抬高到 115，其他房源的 z 值因此被“压扁”了。</p></li>
+    <li><div class="st-title">决策</div><p>520 和 9800 是录入错误（和其他房源信息比较一下就知道）。我们把它们设为 NaN，之后再填补，或者从数据来源取得正确值。而 metro_m 中的 2500–3000 是真实的（谢尔盖利区离地铁很远），应当保留。</p></li>
   </ol>
-  <div class="w-py" id="py-3" data-tez data-title="IQR 和 z-score 在 旁边" data-desc="运行它. 然后把k=1.5换成3.0：在metro_m上的&quot;偏差值&quot;是什么？">
+  <div class="w-py" id="py-3" data-tez data-title="IQR 与 z-score 对照" data-desc="运行代码。然后把 k = 1.5 改为 3.0：metro_m 中的“离群值”怎么样了？">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -913,8 +913,8 @@ for c in ["maydon", "metro_m", "narx"]:
    {"t":"clip","task":"<pre class=\"code\">s = pd.Series([10, 20, 30, 1000])\nprint(s.clip(0, 100).tolist())</pre>","predict":{"q":"Natija?","o":["[10, 20, 30, 100]","[10, 20, 30]","[0, 20, 30, 100]","[10, 20, 30, 1000]"],"a":0},"result":"<code>[10, 20, 30, 100]</code>","why":"Chegaradan chiqqan qiymat chegaraga tenglashtiriladi, qator o‘chirilmaydi."}]
   </script></div>
 
-  <h3>交互式： 外向检测器</h3>
-  <p>选择一个列，用滑块来改变规则 （如IQR或z-score） 和它的边界. 然后选择处理方式并观察统计数据的变化. 最重要的问题总是： <b>这是一个错误值还是真值？</b></p>
+  <h3>互动：离群值检测器</h3>
+  <p>选择一列，选定规则（IQR 或 z-score），用滑块调整其阈值。然后选择一种处理方法，观察统计量如何变化。最重要的问题始终只有一个：<b>这个值是错误的还是真实的？</b></p>
   <div class="card" id="a03-od">
     <style>
       #a03-od .a03-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
@@ -929,17 +929,17 @@ for c in ["maydon", "metro_m", "narx"]:
       #a03-od .a03-v{font:700 .95rem var(--f-mono);color:var(--accent)}
     </style>
     <h4 style="margin-top:0">:ik-qidiruv: 异常值检测器</h4>
-    <div class="a03-bar"><label>列为： <select class="a03-d"></select></label></div>
+    <div class="a03-bar"><label>列： <select class="a03-d"></select></label></div>
     <div class="a03-bar">
       <button class="btn sm on" data-q="iqr" type="button">IQR 规则</button>
-      <button class="btn sm" data-q="z" type="button">Z-score 的时间</button>
+      <button class="btn sm" data-q="z" type="button">Z-score</button>
       <label><span class="a03-lb">k 在</span> = <b class="a03-v">1.5</b> <input type="range" class="a03-s" min="0.5" max="3" step="0.1" value="1.5"></label>
     </div>
-    <svg viewBox="0 0 620 170" aria-label="价格图表"></svg>
-    <div class="a03-bar" style="margin-top:8px"><b style="font-size:.85rem">重复工作：</b>
+    <svg viewBox="0 0 620 170" aria-label="数值分布图"></svg>
+    <div class="a03-bar" style="margin-top:8px"><b style="font-size:.85rem">处理方式：</b>
       <button class="btn sm on" data-a="none" type="button">什么都没有</button>
       <button class="btn sm" data-a="del" type="button">:ik-axlat: 删除</button>
-      <button class="btn sm" data-a="clip" type="button">边框 （剪辑）</button>
+      <button class="btn sm" data-a="clip" type="button">截断（clip）</button>
       <button class="btn sm" data-a="log" type="button">log1p</button>
     </div>
     <table><thead><tr><th></th><th>n</th><th>中等</th><th>mediana</th><th>std</th><th>min</th><th>max</th></tr></thead><tbody class="a03-t"></tbody></table>
@@ -994,14 +994,14 @@ for c in ["maydon", "metro_m", "narx"]:
     draw();
   })();
   </script>
-  <div class="pyto"><p>实验：选择"月收入"，然后在IQR k=1.5中看到3个异常值. 然后点击"log1p"，平均和中间数相近. 然后点击"metro_m"，删除：3个Sergei的公寓消失了. 这是最昂贵的错误：模型不再知道远距离地区.</p></div>
+  <div class="pyto"><p>实验：选择“oylik daromad”，可以看到在 IQR k = 1.5 时出现 3 个离群值。再点击“log1p”，均值和中位数就会彼此接近。接着在“metro_m”上点击“删除”：3 套谢尔盖利区的房子消失了。这是代价最高的错误：模型从此对偏远城区一无所知。</p></div>
 </section>
 
 <section class="sec" data-toc="自主任务" data-sub="实践">
   <h2>自主任务</h2>
-  <p class="lead-p">在所有任务中 <code>df</code> 上面的 17 行数据集 （已在代码块中）. 没有输入邀请文本： <code>input()</code>.</p>
+  <p class="lead-p">所有任务中的 <code>df</code> 都是上面那个 17 行的“脏”数据集（代码块中已备好）。读取输入时不要带提示文字：<code>input()</code>。</p>
 
-  <div class="w-py" id="py-4" data-tez data-title="1. 差距报告" data-desc="每个有空格的列，排列为层：2，最后删除总：7. 没有空格的列不会被删除.">
+  <div class="w-py" id="py-4" data-tez data-title="1. 缺失值报告" data-desc="按列的顺序输出每个含缺失值的列，格式为“qavat: 2”，最后输出“Jami: 7”。没有缺失值的列不输出。">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1061,7 +1061,7 @@ for ustun, soni in bosh.items():
 print("Jami:", bosh.sum())
   </script></div>
 
-  <div class="w-py" id="py-5" data-tez data-title="2 ， 百分比按列计算" data-desc="输入一个列名. 减去其中空格数和百分比 （1位）： 价： 2个 （11.8%）." data-stdin="narx">
+  <div class="w-py" id="py-5" data-tez data-title="2. 某一列的缺失比例" data-desc="输入一个列名。输出该列缺失值的个数和百分比（保留 1 位小数）：“narx: 2 ta (11.8%)”。" data-stdin="narx">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1120,7 +1120,7 @@ n = df[c].isna().sum()
 print(f"{c}: {n} ta ({df[c].isna().mean() * 100:.1f}%)")
   </script></div>
 
-  <div class="w-py" id="py-6" data-tez data-title="3 ， 选择下拉图" data-desc="取出两个行：从完整dropna() 以后的行数和仅价格 （子集） 的下一个 dropna： dropna()： 10 行， dropna （（subset=['price']）： 15 行.">
+  <div class="w-py" id="py-6" data-tez data-title="3. dropna 的几种用法" data-desc="输出两行：完整执行 dropna() 后的行数，以及只按 narx 列（subset）执行 dropna 后的行数：“dropna(): 10 qator”、“dropna(subset=['narx']): 15 qator”。">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1177,7 +1177,7 @@ print(f"dropna(): {len(df.dropna())} qator")
 print(f"dropna(subset=['narx']): {len(df.dropna(subset=['narx']))} qator")
   </script></div>
 
-  <div class="w-py" id="py-7" data-tez data-title="4. 平均值或中位数？" data-desc="输入策略：平均值或中位数.用这些统计数据填写价格列的空白.两个行 （2个房间）：补充值：620.00，新平均值：1258.82." data-stdin="median">
+  <div class="w-py" id="py-7" data-tez data-title="4. 用均值还是中位数？" data-desc="输入一种策略：mean 或 median。用该统计量填补 narx 列的缺失值。输出两行（保留 2 位小数）：“To‘ldiruvchi: 620.00”、“Yangi o‘rtacha: 1258.82”。" data-stdin="median">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1238,7 +1238,7 @@ print(f"To‘ldiruvchi: {qiymat:.2f}")
 print(f"Yangi o‘rtacha: {yangi.mean():.2f}")
   </script></div>
 
-  <div class="w-py" id="py-8" data-tez data-title="5 ， 按组填写" data-desc="输入一个地区的名称. 在楼层列中的空白填写你所在区的楼层中位数 （groupby + transform） 并取出该区的楼层清单： Yunusabad： [6.5， 9.0， 4.0， 6.5]" data-stdin="Yunusobod">
+  <div class="w-py" id="py-8" data-tez data-title="5. 按组填补" data-desc="输入一个城区名称。用各自城区的楼层中位数填补 qavat 列的缺失值（groupby + transform），并输出该城区的楼层列表：“Yunusobod: [6.5, 9.0, 4.0, 6.5]”。" data-stdin="Yunusobod">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1297,7 +1297,7 @@ df["qavat"] = df["qavat"].fillna(df.groupby("tuman")["qavat"].transform("median"
 print(f"{t}:", df[df["tuman"] == t]["qavat"].tolist())
   </script></div>
 
-  <div class="w-py" id="py-9" data-tez data-title="6. IQR检测器" data-desc="输入两个行：列名和k系数. 在不考虑 NaN 的情况下，找到 Q1，Q3 并取出： 边界：11.75 ... 121.75 （2位）， Outlier： [520.0] （成长顺序，排序列表）." data-stdin="maydon\n1.5">
+  <div class="w-py" id="py-9" data-tez data-title="6. IQR 检测器" data-desc="输入两行：列名和系数 k。忽略 NaN（dropna），求出 Q1 和 Q3，并输出：“Chegaralar: 11.75 ... 121.75”（保留 2 位小数）、“Outlierlar: [520.0]”（按升序排列的 sorted 列表）。" data-stdin="maydon\n1.5">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1362,7 +1362,7 @@ print(f"Chegaralar: {past:.2f} ... {yuqori:.2f}")
 print("Outlierlar:", sorted(s[(s < past) | (s > yuqori)].tolist()))
   </script></div>
 
-  <div class="w-py" id="py-10" data-tez data-title="7 ， Z-score检测器" data-desc="输入一个列名和边界t. NaN，我们计算出z= （x-平均值） /std （pandas std）. &gt; 在数据集中的顺序中，取出 t 的值和最大 x ∈ Z （二进制）：" data-stdin="maydon\n3">
+  <div class="w-py" id="py-10" data-tez data-title="7. Z-score 检测器" data-desc="输入列名和阈值 t。对非 NaN 的值计算 z = (x − 均值) / std（使用 pandas 的 std）。按数据集中的顺序输出满足 |z| &gt; t 的值以及最大的 |z|（保留 2 位小数）：“Outlierlar: [520.0], max |z| = 3.69”。" data-stdin="maydon\n3">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1424,7 +1424,7 @@ z = (s - s.mean()) / s.std()
 print(f"Outlierlar: {s[z.abs() > t].tolist()}, max |z| = {z.abs().max():.2f}")
   </script></div>
 
-  <div class="w-py" id="py-11" data-tez data-title="8. 剪辑" data-desc="输入一个列名. 将值剪到 IQR （k = 1.5） 的边框前后，取出最大和中位数 （没有 NaN 的 2 个字节）： 初：max=520.00，平均值=93.94， 后：max=121.75，平均值=69.05." data-stdin="maydon">
+  <div class="w-py" id="py-11" data-tez data-title="8. 截断（clip）" data-desc="输入一个列名。把该列的值截断（clip）到 IQR（k = 1.5）上下界之内。输出处理前后的最大值和均值（保留 2 位小数，不计 NaN）：“Oldin: max = 520.00, o‘rtacha = 93.94”、“Keyin: max = 121.75, o‘rtacha = 69.05”。" data-stdin="maydon">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1491,15 +1491,15 @@ print(f"Keyin: max = {k.max():.2f}, o‘rtacha = {k.mean():.2f}")
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td><code>df[df.narx == np.nan]</code></td><td>无效结果  NaN 不等于</td><td><code>df[df.narx.isna()]</code></td></tr>
-    <tr><td><code>df.fillna(df.mean())</code> 含有文本的列</td><td>在 pandas 2.x 中出现TypeError</td><td><code>df.mean(numeric_only=True)</code> 或分列</td></tr>
-    <tr><td><code>df["tuman"].fillna(df["tuman"].mode())</code></td><td>索引填充数组几乎没有变化</td><td><code>.mode()[0]</code></td></tr>
-    <tr><td><code>df["narx"].fillna(0)</code></td><td>免费公寓  中等和模式破裂</td><td>删除中位数 / 组中位数或行 （如果是目标）</td></tr>
-    <tr><td>在填写完毕后搜索</td><td>由于外界价值的影响而被破坏的补充 （平均）</td><td>首先对错误的外表进行NaN，然后填写</td></tr>
-    <tr><td>将整数 X 拟合到</td><td>数据泄露</td><td><code>imp.fit(X_train)</code>，然后 <code>transform</code></td></tr>
-    <tr><td><code>inplace=True</code> 将结果写到变量： <code>df = df.fillna(0, inplace=True)</code></td><td><code>df</code> 成为None</td><td><code>df = df.fillna(0)</code> （没有inplace）</td></tr>
+    <tr><td><code>df[df.narx == np.nan]</code></td><td>结果为空：NaN 不等于任何值</td><td><code>df[df.narx.isna()]</code></td></tr>
+    <tr><td>含文本列时使用 <code>df.fillna(df.mean())</code></td><td>在 pandas 2.x 中报 TypeError</td><td>用 <code>df.mean(numeric_only=True)</code>，或逐列处理</td></tr>
+    <tr><td><code>df["tuman"].fillna(df["tuman"].mode())</code></td><td>用 Series 填补时按索引对齐，几乎什么都不会改变</td><td><code>.mode()[0]</code></td></tr>
+    <tr><td><code>df["narx"].fillna(0)</code></td><td>出现“免费房子”，均值和模型都被破坏</td><td>用中位数 / 组内中位数填补，或删除该行（若缺的是目标值）</td></tr>
+    <tr><td>填补之后才查找离群值</td><td>填补值（均值）已被离群值扭曲</td><td>先把错误的离群值设为 NaN，再填补</td></tr>
+    <tr><td>用整个 X 对填补器做 fit</td><td>数据泄漏（data leakage）</td><td><code>imp.fit(X_train)</code>，然后 <code>transform</code></td></tr>
+    <tr><td>把带 <code>inplace=True</code> 的调用结果赋给变量：<code>df = df.fillna(0, inplace=True)</code></td><td><code>df</code> 变成了 None</td><td><code>df = df.fillna(0)</code>（不用 inplace）</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-12" data-bug data-tez data-title="蒸汽搜索： 清理步骤" data-desc="该程序应该以时尚填写区间空白，用中位数填充价格空白，然后输出 空白： 0和 平均价格： 1258.82 （我们只使用区块和价格列）. 有3个错误.">
+  <div class="w-py" id="py-12" data-bug data-tez data-title="找 Bug：数据清洗步骤" data-desc="程序应当用众数填补城区的缺失值，用中位数填补 narx 的缺失值，并输出“Bo‘shliqlar: 0”和“narx o‘rtacha: 1258.82”（只处理 tuman 和 narx 两列）。代码中有 3 处错误。">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1567,22 +1567,22 @@ print(f"narx o‘rtacha: {df['narx'].mean():.2f}")
 <section class="sec" data-toc="Boss level" data-sub="项目">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>管理层： 清洁管道</h3>
-    <p>IQR 的系数 <code>k</code> 时间为： <code>tozala(df, k)</code> 写下函数 ，使它按照这个顺序执行以下步骤并返回已清除的数据框架： <span class="xp">+ 70 个XP</span></p>
+    <h3>Boss 关：数据清洗流水线（cleaning pipeline）</h3>
+    <p>输入 IQR 系数 <code>k</code>。编写函数 <code>tozala(df, k)</code>：按照下列顺序依次执行各步骤，并返回清洗后的 DataFrame：<span class="xp">+70 XP</span></p>
     <ol class="num-list">
-      <li>目标 （<code>narx</code>） 删除空的行.</li>
-      <li><code>maydon</code> 在IQR （k） 中 ， <code>NaN</code> （它们是输入错误）.</li>
-      <li>填写所有数列中的空白，以该列的中位数.</li>
-      <li><code>tuman</code> 用时尚填补这些空白.</li>
-      <li><code>narx</code> 在IQR （k） 边界 <code>clip</code> 这是一个很棒的机会.</li>
+      <li>删除目标列（<code>narx</code>）为空的行。</li>
+      <li>把 <code>maydon</code> 列中超出 IQR 上下界（用系数 k）的值设为 <code>NaN</code>（它们是录入错误）。</li>
+      <li>用各列自身的中位数填补所有数值列的缺失值。</li>
+      <li>用众数填补 <code>tuman</code> 列的缺失值。</li>
+      <li>用 <code>clip</code> 把 <code>narx</code> 截断到 IQR 上下界（用系数 k）之内。</li>
     </ol>
-    <p>以这样的方式计算结果 （平均值2位）：</p>
+    <p>按如下格式输出结果（均值保留 2 位小数）：</p>
     <pre class="code">Qatorlar: 15
 Bo‘shliqlar: 0
 maydon o‘rtacha: 63.40
 narx o‘rtacha: 808.83
 Eng ko‘p tuman: Chilonzor</pre>
-    <div class="w-py" id="py-13" data-tez data-title="主持人： 清洁输送机" data-stdin="1.5" data-rows="16">
+    <div class="w-py" id="py-13" data-tez data-title="Boss：数据清洗流水线" data-stdin="1.5" data-rows="16">
     <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1674,7 +1674,7 @@ print("Eng ko‘p tuman:", t["tuman"].mode()[0])
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"Target (narx) ustuni bo‘sh bo‘lgan qatorlar bilan odatda nima qilinadi?","o":["O‘chiriladi","O‘rtacha bilan to‘ldiriladi","0 bilan to‘ldiriladi","Test qismiga o‘tkaziladi"],"a":0,"e":"Model to‘qib chiqarilgan javobni o‘rganmasligi uchun bunday qatorlar chiqariladi."},
    {"q":"<code>s.quantile(0.25) = 52</code>, <code>s.quantile(0.75) = 80</code>, k = 1.5. Yuqori chegara:","o":["122","108","94","80"],"a":0,"e":"IQR = 28; 80 + 1.5 × 28 = 122."},
    {"q":"Qaysi usul obyektni saqlab, faqat uning chetki qiymatini o‘zgartiradi?","o":["clip","dropna","drop_duplicates","SimpleImputer"],"a":0,"e":"clip qiymatni chegaraga tenglaydi."},
@@ -1686,37 +1686,37 @@ print("Eng ko‘p tuman:", t["tuman"].mode()[0])
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>如何查找数据集中的空白 （3种方法）？</summary><p><code>df.isna().sum()</code>——按列统计数量，<code>df.isna().mean()</code>——占比，<code>df[df.isna().any(axis=1)]</code>——含缺失值的行；可视化用 heatmap。</p></details>
-    <details class="qa"><summary>什么是 dropna() 和 dropna（subset=[...]） 的区别？</summary><p>首先删除任何包含至少一个 NaN 的行;其次只删除列中包含 NaN 的行.</p></details>
-    <details class="qa"><summary>什么时候你会用中位数来填充，什么时候你可以用平均值来填充？</summary><p>如果分布狭窄或异常，则是中位数;如果分布对称且清晰，则是平均值. 类型性时尚.</p></details>
-    <details class="qa"><summary>如何使用groupby+transform填写？</summary><p><code>transform("median")</code> 返回每个行其组的中位数 （原长串）; <code>fillna</code> ga beriladi.</p></details>
-    <details class="qa"><summary>如何正确使用SimpleImputer？</summary><p>训练/测试后 <code>fit(X_train)</code>，然后 <code>transform(X_train)</code> 和第 <code>transform(X_test)</code>; 统计 <code>statistics_</code> 没有.</p></details>
-    <details class="qa"><summary>比较IQR和z-score的方法.</summary><p>IQR是基于四分位数的，对异常值很耐受，并且不太依赖于分布形式;z-score是基于平均和 std 的，在正常分布中很好，但异常值本身可能会破坏它.</p></details>
-    <details class="qa"><summary>什么样的方法可以处理外表，以及何时？</summary><p>修复 （错误和正确值已知），删除 （错误，数据足够），剪辑 （真实但减少影响），日志 （有趣的分发），保存 （重要的罕见事件）.</p></details>
-    <details class="qa"><summary>为什么清洁的顺序如此重要？</summary><p>例如，如果我们不先对异常值进行NaN化，那么补充统计就会被破坏;如果在扩展之前留下异常值，那么Min-Max数量级将被删除.</p></details>
+    <details class="qa"><summary>如何发现数据集中的缺失值（3 种方法）？</summary><p><code>df.isna().sum()</code>——按列统计数量，<code>df.isna().mean()</code>——占比，<code>df[df.isna().any(axis=1)]</code>——含缺失值的行；可视化用 heatmap。</p></details>
+    <details class="qa"><summary>dropna() 与 dropna(subset=[...]) 有什么区别？</summary><p>前者删除任何含有至少一个 NaN 的行；后者只删除指定列中有 NaN 的行。</p></details>
+    <details class="qa"><summary>什么时候用中位数填补，什么时候用均值填补？</summary><p>分布偏斜或存在离群值时用中位数；分布对称且干净时用均值。类别型数据用众数。</p></details>
+    <details class="qa"><summary>用 groupby + transform 填补是如何工作的？</summary><p><code>transform("median")</code> 为每一行返回其所在组的中位数（与原数据等长的 Series），再把它传给 <code>fillna</code>。</p></details>
+    <details class="qa"><summary>应当如何正确使用 SimpleImputer？</summary><p>划分训练集和测试集之后：先 <code>fit(X_train)</code>，再执行 <code>transform(X_train)</code> 和 <code>transform(X_test)</code>；统计量保存在 <code>statistics_</code> 中。</p></details>
+    <details class="qa"><summary>比较 IQR 和 z-score 两种方法。</summary><p>IQR 基于四分位数，对离群值稳健，对分布形状没有要求；z-score 基于均值和标准差，适合正态分布，但离群值本身可能使它失真。</p></details>
+    <details class="qa"><summary>处理离群值有哪些方法？分别在什么情况下使用？</summary><p>修正（是错误且知道正确值）、删除（是错误且数据充足）、clip 截断（是真实值但要减弱其影响）、取对数（分布偏斜）、保留（重要的罕见事件）。</p></details>
+    <details class="qa"><summary>为什么清洗步骤的顺序很重要？</summary><p>例如，如果不先把错误的离群值设为 NaN，用于填补的统计量就会失真；如果缩放前离群值还在，Min-Max 的尺度就会被“压缩”。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的自主教育专题包括： <b>处理丢失数据的策略</b> 和第 <b>发现和处理Outlier的方法</b> （每次4个小时）</p>
+  <p>课程大纲中的自主学习课题：<b>“缺失数据的处理策略”</b>和<b>“离群值的检测与处理方法”</b>（各 4 学时）。</p>
   <ol class="num-list">
-    <li>根据您的选择，创建至少30行，4个数字和1个分类列数据集;故意输入812%的空格和23个异常值 （至少一个是错误的，一个是正确的）.</li>
-    <li>使用至少 4 种不同的填充策略 （dropna， mean， median， by-group或 SimpleImputer） 并将结果与平均值，中位数和 std 的表格进行比较.</li>
-    <li>通过IQR （k = 1.5和3） 和z-score （ &gt; 通过2和3） 来确定;根据每一个，写出错误或正确的结论.</li>
-    <li>使用删除，剪贴和log1p方法绘制前后框图.</li>
-    <li>与主级一样 <code>tozala()</code> 写下一个函数，并解释每个步骤.</li>
+    <li>按照你的题目变体构造一个至少 30 行、含 4 个数值列和 1 个类别列的数据集；有意加入 8–12% 的缺失值和 2–3 个离群值（至少一个是错误值，一个是真实值）。</li>
+    <li>应用至少 4 种不同的填补策略（dropna、mean、median、按组填补或 SimpleImputer），并用表格按均值、中位数和标准差比较结果。</li>
+    <li>分别用 IQR（k = 1.5 和 3）和 z-score（|z| &gt; 2 和 3）检测离群值；对每个离群值写出结论：“是错误还是真实值”。</li>
+    <li>应用删除、clip 和 log1p 方法，并绘制处理前后的箱线图。</li>
+    <li>仿照 Boss 关，为你自己的数据集编写 <code>tozala()</code> 函数，并为每一步写注释。</li>
   </ol>
-  <div class="w-variant" data-title="个人任务 （数据集）"><script type="application/json">
+  <div class="w-variant" data-title="个人任务（数据集）"><script type="application/json">
   ["Talabalar: yosh, GPA, davomat %, haftalik o‘qish soati, fakultet","Bank mijozlari: yosh, oylik daromad, kredit summasi, staj, viloyat","Avtomobil e’lonlari: yil, probeg, dvigatel hajmi, narx, marka","Taksi safarlari: masofa, davomiylik, narx, choy puli, tuman","Onlayn do‘kon: narx, chegirma %, sotuvlar soni, reyting, toifa","Elektr iste’moli: maydon, aholi, oylik kVt·soat, to‘lov, mahalla","Ob-havo stansiyasi: harorat, namlik, bosim, shamol, oy","Fitnes ilovasi: qadamlar, kaloriya, uyqu soati, puls, hafta kuni","Mobil abonentlar: daqiqalar, GB, SMS, oylik to‘lov, tarif","Kafe buyurtmalari: summa, taomlar soni, kutish vaqti, choy puli, filial","Fermerlar: maydon (ga), hosil (s/ga), suv sarfi, o‘g‘it, ekin turi","Kutubxona: sahifalar, o‘qilgan marta, reyting, nashr yili, janr"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>数据集符合要求，差距和异常被正确确定</td><td>1</td></tr>
-    <tr><td>使用填充策略，在表中进行合理的比较</td><td>1</td></tr>
-    <tr><td>两种方法确定了异常值 ，并对每一种都给出了结论</td><td>1</td></tr>
-    <tr><td>重制方法和盒子 （前/后）</td><td>1</td></tr>
-    <tr><td>没有错误的函数和解释</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>数据集符合要求，缺失值和离群值识别正确</td><td>1</td></tr>
+    <tr><td>应用了填补策略，并在表格中做了有依据的比较</td><td>1</td></tr>
+    <tr><td>用两种方法检测离群值，并对每个给出结论</td><td>1</td></tr>
+    <tr><td>处理方法与箱线图（处理前后）</td><td>1</td></tr>
+    <tr><td>tozala() 函数运行无误且带有注释</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
@@ -1725,12 +1725,12 @@ print("Eng ko‘p tuman:", t["tuman"].mode()[0])
   <div class="takeaways">
     <div><b>先度量</b>isna().sum()、isna().mean()、heatmap——首先弄清缺多少、缺在哪里。</div>
     <div><b>Target</b>target 为空的行——dropna(subset=["target"])。</div>
-    <div><b>填写时间</b>中位数 （），平均值 （对称），模式 （（） [0] （分类），组变换.</div>
-    <div><b>没有泄漏</b>简单的Imputer：适合列车，转换列车和测试.</div>
-    <div><b>IQR</b>Q1 − k·IQR ... Q3 + k·IQR; k = 1.5 经典， 3 极端.</div>
-    <div><b>Z-score 的时间</b>|z| &gt; 3 （在小数据集中是2）;异常可能存在.</div>
-    <div><b>重复工作</b>错误是修复/NaN;真实是保存，剪辑或日志.</div>
-    <div><b>管道</b>一个函数的清除步骤是可重复和检查的.</div>
+    <div><b>填补</b>median（偏斜分布）、mean（对称分布）、mode()[0]（类别型）、按组用 transform。</div>
+    <div><b>避免泄漏</b>SimpleImputer：fit 只用训练集，transform 用于训练集和测试集。</div>
+    <div><b>IQR</b>Q1 − k·IQR … Q3 + k·IQR；k = 1.5 为经典取值，3 用于极端值。</div>
+    <div><b>Z-score</b>|z| &gt; 3（小数据集取 2）；离群值可能把自己“藏起来”。</div>
+    <div><b>处理</b>错误值：修正或设为 NaN；真实值：保留、clip 或 log1p。</div>
+    <div><b>Pipeline</b>把清洗步骤放进一个函数：可重复、可检查。</div>
   </div>
 </section>
 <section class="final" id="natija">

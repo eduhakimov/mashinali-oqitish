@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/1_Maruza_darslari/14_Model_optimization.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/1_Maruza_darslari/14_Model_optimization.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/1_Maruza_darslari/14_Model_optimization.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/1_Maruza_darslari/14_Model_optimization.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/1_Maruza_darslari/14_Model_optimization.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "M14", "kind": "maruza", "num": 14, "prog": "ml", "title": "Model optimization", "lead": "The model is built, but how do you tune its “knobs”: tree depth, number of neighbors, C and gamma? If you keep picking them at random and checking on the test set, in the end you will “memorize” the test set as well. In this lesson you will learn methods for evaluating a model honestly (hold-out, k-fold, stratified and time-series cross-validation) and searching hyperparameters systematically (grid search, random search), and you will see the data leakage trap with your own eyes.", "duration": "2 academic hours (80 minutes)", "goals": ["you can distinguish between model parameters and hyperparameters", "Explain the function of train, validation and test packages and why they should not be used in setting up a test package", "You can use k-fold, stratified k-fold, leave-one-out and TimeSeriesSplit", "You can interpret the results of cross_val_score and cross_validate (mean ± std)", "You can prevent data leakage within cross-validation with a pipeline", "With GridSearchCV and RandomizedSearchCV , you can select hyperparameters and read the results", "Can you explain why random search is often more effective than grid search"], "plan": ["Cross-validation, grid search, random search and hyperparameter tuning are also available."], "file": "14_Model_optimization.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M14", "kind": "maruza", "num": 14, "prog": "ml", "title": "Model optimization", "lead": "The model is built, but how do you tune its “knobs”: tree depth, number of neighbors, C and gamma? If you keep picking them at random and checking on the test set, in the end you will “memorize” the test set as well. In this lesson you will learn methods for evaluating a model honestly (hold-out, k-fold, stratified and time-series cross-validation) and searching hyperparameters systematically (grid search, random search), and you will see the data leakage trap with your own eyes.", "duration": "2 academic hours (80 minutes)", "goals": ["distinguish model parameters from hyperparameters", "explain the purpose of the train, validation and test sets and why the test set must not be used for tuning", "apply the k-fold, stratified k-fold, leave-one-out and TimeSeriesSplit methods", "interpret the results of cross_val_score and cross_validate (mean ± std)", "prevent data leakage inside cross-validation using Pipeline", "select hyperparameters with GridSearchCV and RandomizedSearchCV and read their results", "explain why random search is often more efficient than grid search"], "plan": ["Cross-validation, grid search, random search and hyperparameter tuning"], "file": "14_Model_optimization.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>Introduction to Machine Learning</span></a>
@@ -662,12 +662,12 @@ code{color:var(--accent)}
   </div>
   <div class="num">14</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>you can distinguish between model parameters and hyperparameters</li><li>Explain the function of train, validation and test packages and why they should not be used in setting up a test package</li><li>You can use k-fold, stratified k-fold, leave-one-out and TimeSeriesSplit</li><li>You can interpret the results of cross_val_score and cross_validate (mean ± std)</li><li>You can prevent data leakage within cross-validation with a pipeline</li><li>With GridSearchCV and RandomizedSearchCV , you can select hyperparameters and read the results</li><li>Can you explain why random search is often more effective than grid search</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Cross-validation, grid search, random search and hyperparameter tuning are also available.</li></ol></div></div><div class="pyto"><p>The golden rule: <b>test set in the safe</b>You open it only once, at the very end, to evaluate the final selected model, and for choosing hyperparameters just cross-validation within a train.</p></div></section>
-<div class="hook"><b class="q">Does a student's score of 5, which is based on their prior knowledge of the test questions, indicate that they know something?</b><p>The same is true for the model: if we change the hyperparameters over and over again depending on the test result, then the model actually <b>by matching the test set</b> And in the real world, when it comes to new clients, new paintings, new transactions, they perform worse than expected. Another problem is that there are a lot of adjustable handles -- five-six at Random Forest and eight-ten at Gradient Boosting -- and it takes hours to turn them around manually.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>distinguish model parameters from hyperparameters</li><li>explain the purpose of the train, validation and test sets and why the test set must not be used for tuning</li><li>apply the k-fold, stratified k-fold, leave-one-out and TimeSeriesSplit methods</li><li>interpret the results of cross_val_score and cross_validate (mean ± std)</li><li>prevent data leakage inside cross-validation using Pipeline</li><li>select hyperparameters with GridSearchCV and RandomizedSearchCV and read their results</li><li>explain why random search is often more efficient than grid search</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Cross-validation, grid search, random search and hyperparameter tuning</li></ol></div></div><div class="pyto"><p>The golden rule: <b>the test set stays in the safe</b>. You open it only once, at the very end, to evaluate the chosen final model. For choosing hyperparameters use only cross-validation inside the train set.</p></div></section>
+<div class="hook"><b class="q">Does a top mark from a student who knew the exam questions in advance show what they know?</b><p>Of course not. It is the same with a model: if we change hyperparameters again and again based on the test result, the model in effect <b>adapts to the test set</b> and in real life, when new clients, new images and new transactions arrive, works worse than expected. Another problem: there are many tuning “knobs”, 5–6 in Random Forest and 8–10 in Gradient Boosting. Turning them by hand takes hours. Today we learn to evaluate a model honestly and to tune the knobs automatically and on a scientific basis.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
-  <p class="lead-p">First, try to memorize the meaning of a term and then click on it to check.</p>
+  <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
    {"t":"Parameter of the model","d":"The model learns from the data what it's learning: linear regression coefficients, partition boundaries in a tree."},
@@ -685,36 +685,36 @@ code{color:var(--accent)}
 </section>
 
 <section class="sec" data-toc="CV and hyperparameters" data-sub="Topic 14.1">
-  <h2>Cross-validation, grid search, random search and hyperparameter tuning are also available.</h2>
-  <p class="lead-p">In the previous lessons , we have used models once <code>train_test_split</code> So we're going to systematize this process: how do you evaluate, what do you adjust, and how do you search?</p>
+  <h2>Cross-validation, grid search, random search and hyperparameter tuning</h2>
+  <p class="lead-p">In earlier lessons we evaluated models with a single <code>train_test_split</code> (and lab work 6 gave a first acquaintance with cross-validation). Now we make this process systematic: how to evaluate, what to tune and how to search.</p>
 
-  <h3>1 . Parameter and hyperparameter</h3>
-  <div class="table-wrap"><div class="cap">Table 14.1 - Parameters to be studied and hyperparameters to be adjusted</div>
-  <table><thead><tr><th>Model</th><th>Parameters (fit (() finds by itself)</th><th>Hyperparameters (you can choose)</th></tr></thead><tbody>
-    <tr><td>Linear / Ridge regression</td><td>The coefficients w, b</td><td><code>alpha</code> (regularizing force)</td></tr>
+  <h3>1. Parameter and hyperparameter</h3>
+  <div class="table-wrap"><div class="cap">Table 14.1. Learned parameters and tuned hyperparameters</div>
+  <table><thead><tr><th>Model</th><th>Parameters (found by fit() itself)</th><th>Hyperparameters (you choose them)</th></tr></thead><tbody>
+    <tr><td>Linear / Ridge regression</td><td>Coefficients w, b</td><td><code>alpha</code> (regularization strength)</td></tr>
     <tr><td>Logistic regression</td><td>Coefficients</td><td><code>C</code>, <code>penalty</code>, <code>solver</code></td></tr>
-    <tr><td>k-NN</td><td>(remembers data)</td><td><code>n_neighbors</code>, <code>weights</code>, <code>metric</code></td></tr>
-    <tr><td>Decision tree</td><td>Division marks and boundaries</td><td><code>max_depth</code>, <code>min_samples_leaf</code>, <code>criterion</code></td></tr>
-    <tr><td>SVM (RBF)</td><td>Base vectors and their coefficients</td><td><code>C</code>, <code>gamma</code></td></tr>
-    <tr><td>Gradient Boosting</td><td>Structure of trees</td><td><code>n_estimators</code>, <code>learning_rate</code>, <code>max_depth</code>, <code>subsample</code></td></tr>
+    <tr><td>k-NN</td><td>— (memorizes the data)</td><td><code>n_neighbors</code>, <code>weights</code>, <code>metric</code></td></tr>
+    <tr><td>Decision tree</td><td>Split features and thresholds</td><td><code>max_depth</code>, <code>min_samples_leaf</code>, <code>criterion</code></td></tr>
+    <tr><td>SVM (RBF)</td><td>Support vectors and their coefficients</td><td><code>C</code>, <code>gamma</code></td></tr>
+    <tr><td>Gradient Boosting</td><td>Structure of the trees</td><td><code>n_estimators</code>, <code>learning_rate</code>, <code>max_depth</code>, <code>subsample</code></td></tr>
   </tbody></table></div>
-  <p>The hyperparameter is the handle that controls model complexity. Remember the bias-variance equation in lesson 10: <code>max_depth</code> The optimal value depends on the data, and can only be estimated by <b>experience</b> And we can do that with validation.</p>
+  <p>A hyperparameter is a “knob” that controls model complexity. Recall the bias-variance balance from Lecture 10: <code>max_depth</code> too small means underfitting, too large means overfitting. The optimal value depends on the data and can only be found by <b>experiment</b> (validation).</p>
 
-  <h3>2.Train, validation and test: why the three sets?</h3>
+  <h3>2. Train, validation and test: why three sets?</h3>
   <figure class="fig">
-    <svg viewBox="0 0 660 150" role="img" aria-label="Train, validation and test partition">
+    <svg viewBox="0 0 660 150" role="img" aria-label="Split into train, validation and test">
       <g font-family="Inter, sans-serif" font-size="13">
-        <rect x="20" y="30" width="380" height="44" rx="8" fill="rgba(232,121,249,.22)" stroke="#E879F9"/><text x="210" y="57" fill="#F1EEFF" text-anchor="middle">Train (60%) learning the parameters</text>
+        <rect x="20" y="30" width="380" height="44" rx="8" fill="rgba(232,121,249,.22)" stroke="#E879F9"/><text x="210" y="57" fill="#F1EEFF" text-anchor="middle">Train (60%): learning the parameters</text>
         <rect x="405" y="30" width="120" height="44" rx="8" fill="rgba(56,189,248,.22)" stroke="#38BDF8"/><text x="465" y="50" fill="#F1EEFF" text-anchor="middle">Validation (20%)</text><text x="465" y="66" fill="#BDB6E2" text-anchor="middle" font-size="11">giperparametrlar</text>
-        <rect x="530" y="30" width="110" height="44" rx="8" fill="rgba(251,191,36,.22)" stroke="#FBBF24"/><text x="585" y="50" fill="#F1EEFF" text-anchor="middle">Testing (20%)</text><text x="585" y="66" fill="#BDB6E2" text-anchor="middle" font-size="11">the final estimate, 1 time</text>
-        <text x="20" y="104" fill="#BDB6E2" font-size="12">In cross-validation, the train + validation part is split k different times; the test set is left untouched.</text>
-        <text x="20" y="128" fill="#BDB6E2" font-size="12">It's much more reliable to use a k-fold CV instead of separate validation on small data (a few hundred lines).</text>
+        <rect x="530" y="30" width="110" height="44" rx="8" fill="rgba(251,191,36,.22)" stroke="#FBBF24"/><text x="585" y="50" fill="#F1EEFF" text-anchor="middle">Test (20%)</text><text x="585" y="66" fill="#BDB6E2" text-anchor="middle" font-size="11">final evaluation, once</text>
+        <text x="20" y="104" fill="#BDB6E2" font-size="12">In cross-validation the train + validation part is split k times in different ways; the test set is not touched at all.</text>
+        <text x="20" y="128" fill="#BDB6E2" font-size="12">On small data (a few hundred rows), using k-fold CV instead of a separate validation set is much more reliable.</text>
       </g>
     </svg>
-    <figcaption><b>Figure 14.1 is shown below.</b> Three sets and their function.</figcaption>
+    <figcaption><b>Figure 14.1.</b> The three sets and their roles.</figcaption>
   </figure>
-  <p>Hold-out problem is the result of <b>dependency on random distribution</b>In a small data set, one division may be successful and another unsuccessful.</p>
-  <div class="w-py" id="py-1" data-title="How much does the hold-out drop?" data-desc="The same model, the same data just a different random_state.">
+  <p>The problem with hold-out is that the result <b>depends on the random split</b>. On small data one split may be lucky and another unlucky. If you do not believe it, check:</p>
+  <div class="w-py" id="py-1" data-title="How much does hold-out “jump around”?" data-desc="The same model and the same data, only random_state differs. How much does the accuracy change?">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_wine
@@ -731,10 +731,10 @@ for rs in range(10):
 print(f"Eng kichik: {min(natija):.3f}, eng katta: {max(natija):.3f}")
   </script></div>
 
-  <h3>3 K-fold cross-validation</h3>
-  <p><b>K-fold CV</b>: the data is divided into k parts; the model is read out k times each time one part is validated, and the remaining k − 1 is train. <b>middle</b> (quality) and <b>standard deviation</b> Each object is validated exactly once.</p>
-  <div class="callout def"><span class="ct">Formula</span><p>CV = (1/k) · Σ<sub>i=1..k</sub> value of<sub>and</sub>. Always write 0.953 ± 0.021 in the report. k is usually 5 or 10; as k increases, computation becomes more expensive by k.</p></div>
-  <p>20 objects in the lower visualizer <b>sorted by class</b> (First 12 A's, then 8 B's) In the real world, files often come in this order.</p>
+  <h3>3. K-fold cross-validation</h3>
+  <p><b>K-fold CV</b>: the data is divided into k parts; the model is trained k times, each time with one part for validation and the other k − 1 for training. The result is k scores, their <b>mean</b> (quality) and <b>standard deviation</b> (stability). Every object takes part in validation exactly once.</p>
+  <div class="callout def"><span class="ct">Formula</span><p>CV = (1/k) · Σ<sub>i=1..k</sub> score<sub>i</sub>. In a report always write it as “0.953 ± 0.021”. k is usually 5 or 10; as k grows, the computation becomes k times more expensive.</p></div>
+  <p>In the visualizer below, 20 objects are <b>sorted by class</b> (first 12 of class A, then 8 of class B); in real life files often come in this order too. Switch the modes and find which split leaves only one class in validation.</p>
   <div class="card" id="m14-kf">
     <style>
       #m14-kf .m14-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
@@ -756,11 +756,11 @@ print(f"Eng kichik: {min(natija):.3f}, eng katta: {max(natija):.3f}")
       <button class="btn sm m14-tab on" data-m="kf" type="button">KFold</button>
       <button class="btn sm m14-tab" data-m="ks" type="button">KFold + shuffle</button>
       <button class="btn sm m14-tab" data-m="sk" type="button">StratifiedKFold</button>
-      <button class="btn sm m14-tab" data-m="ts" type="button">TimeSeriesSplit is used</button>
-      <button class="btn sm m14-tab" data-m="lo" type="button">Leave-One-Out is</button>
+      <button class="btn sm m14-tab" data-m="ts" type="button">TimeSeriesSplit</button>
+      <button class="btn sm m14-tab" data-m="lo" type="button">Leave-One-Out</button>
     </div>
-    <div class="m14-row"><span>k (n_ splits):</span><input class="m14-k" type="range" min="2" max="10" value="5" aria-label="Number of folders"><span class="m14-v">5</span>
-      <span style="font-size:.85rem;color:var(--text-2)">colored validation (yellow box), purple train, dashed not used</span></div>
+    <div class="m14-row"><span>k (n_splits):</span><input class="m14-k" type="range" min="2" max="10" value="5" aria-label="Number of folds"><span class="m14-v">5</span>
+      <span style="font-size:.85rem;color:var(--text-2)">colored: validation (yellow frame), faint: train, dashed: not used</span></div>
     <div class="m14-gr"></div>
     <div class="m14-st" aria-live="polite"></div>
   </div>
@@ -795,15 +795,15 @@ print(f"Eng kichik: {min(natija):.3f}, eng katta: {max(natija):.3f}")
     w.querySelector('.m14-k').addEventListener('input',draw); draw();
   })();
   </script>
-  <div class="table-wrap"><div class="cap">Table 14.2 . Types of cross-validation (sklearn.model_selection)</div>
+  <div class="table-wrap"><div class="cap">Table 14.2. Types of cross-validation (sklearn.model_selection)</div>
   <table><thead><tr><th>Method</th><th>When it is used</th><th>sklearn</th></tr></thead><tbody>
-    <tr><td>K-fold</td><td>Regression, if the data is mixed</td><td><code>KFold(n_splits=5, shuffle=True, random_state=0)</code></td></tr>
-    <tr><td>Stratified k-fold</td><td>Classification (especially disproportionate classes)</td><td><code>StratifiedKFold(5, shuffle=True, random_state=0)</code></td></tr>
-    <tr><td>Leave-One-Out is</td><td>Very small data (several dozen objects)</td><td><code>LeaveOneOut()</code></td></tr>
-    <tr><td>Group k-fold</td><td>Objects belonging to the same group (several pictures of a single patient) should not be divided</td><td><code>GroupKFold(5)</code></td></tr>
-    <tr><td>Time series split</td><td>Timelines: sales, currency exchange rate, weather</td><td><code>TimeSeriesSplit(5)</code></td></tr>
+    <tr><td>K-fold</td><td>Regression, if the data is shuffled</td><td><code>KFold(n_splits=5, shuffle=True, random_state=0)</code></td></tr>
+    <tr><td>Stratified k-fold</td><td>Classification (especially with imbalanced classes)</td><td><code>StratifiedKFold(5, shuffle=True, random_state=0)</code></td></tr>
+    <tr><td>Leave-One-Out</td><td>Very small data (a few dozen objects)</td><td><code>LeaveOneOut()</code></td></tr>
+    <tr><td>Group k-fold</td><td>Objects belonging to one group (several images of one patient) must not be split apart</td><td><code>GroupKFold(5)</code></td></tr>
+    <tr><td>Time series split</td><td>Time series: sales, exchange rates, weather</td><td><code>TimeSeriesSplit(5)</code></td></tr>
   </tbody></table></div>
-  <div class="callout tip"><span class="ct">Find out</span><p><code>cross_val_score(model, X, y, cv=5)</code> automatically for classifiers <b>StratifiedKFold</b> If you want to shuffle, the regression function uses a simple KFold. <code>cv=</code> If you need more than one metric <code>cross_validate(model, X, y, cv=5, scoring=["accuracy", "f1"])</code>.</p></div>
+  <div class="callout tip"><span class="ct">Good to know</span><p><code>cross_val_score(model, X, y, cv=5)</code> automatically uses <b>StratifiedKFold</b> (shuffle=False) for classifiers and plain KFold for regressors. If you need shuffling, pass the object to <code>cv=</code> yourself. If you need several metrics, use <code>cross_validate(model, X, y, cv=5, scoring=["accuracy", "f1"])</code>.</p></div>
   <div class="w-py" id="py-2" data-title="cross_val_score and cross_validate" data-rows="14">
   <script type="text/plain" class="kod">
 import numpy as np
@@ -824,9 +824,9 @@ for m in ["test_accuracy", "test_recall", "test_f1"]:
     print(f"{m:14s} {r[m].mean():.3f}")
   </script></div>
 
-  <h3>4. data leakage: the most dangerous error</h3>
-  <p>Leakage is the leaking of data about a validation folder into training. <b>the whole</b> Scaling or character selection in the data, then cross-validation. train part of each fold will actually be viewing validation data as well. <b>completely random</b> There's a label and random labels, so the actual accuracy should be about 50%.</p>
-  <div class="w-py" id="py-3" data-tez data-title="Leakage experience: a good model from random noise" data-desc="There are two approaches: (1) selecting characters in the entire data, then CV; (2) inserting character selection into a Pipeline." data-rows="16">
+  <h3>4. Data leakage: the most dangerous mistake</h3>
+  <p>Leakage means that information about the validation fold seeps into training. The classic example: scaling or feature selection on the <b>whole</b> dataset followed by cross-validation. Then the “train” part of every fold has in fact already “seen” the validation data. The experiment below has 1000 <b>completely random</b> features and random labels, so the true accuracy should be around 50%. With leakage, however…</p>
+  <div class="w-py" id="py-3" data-tez data-title="Leakage experiment: a “good” model out of random noise" data-desc="Two approaches: (1) select features on the whole dataset, then run CV; (2) put the feature selection inside a Pipeline." data-rows="16">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.feature_selection import SelectKBest, f_classif
@@ -848,17 +848,17 @@ togri = cross_val_score(pipe, X, y, cv=5).mean()
 print(f"Leakage bilan:  {xato:.3f}")
 print(f"Pipeline bilan: {togri:.3f}  (tasodifiy taxmin ≈ 0.5)")
   </script></div>
-  <div class="callout warn"><span class="ct">Rule</span><p>Any step that learns something from the data <code>StandardScaler</code>, <code>SimpleImputer</code>, <code>SelectKBest</code>, <code>PCA</code>, target encoding <b>Within the Pipeline</b> So the CV and grid search in each folder would only have to be used on the train part. <code>fit</code> He does.</p></div>
+  <div class="callout warn"><span class="ct">Rule</span><p>Every step that “learns” something from the data (<code>StandardScaler</code>, <code>SimpleImputer</code>, <code>SelectKBest</code>, <code>PCA</code>, target encoding) must be <b>inside the Pipeline</b>. Then CV and grid search <code>fit</code> it in each fold on the train part only.</p></div>
 
-  <h3>5 . Grid search: all combinations</h3>
-  <p><b>Search by CV</b> cross-validates all the combinations in a given lattice. number of combinations is equal to the number of values for each parameter <b>product of</b>: 4 values for C, 4 values for gamma and cv = 5 → 4 · 4 · 5 = 80 trainings (+1 retrain the best one in the whole train), <code>refit=True</code>).</p>
+  <h3>5. Grid search: all combinations</h3>
+  <p><b>GridSearchCV</b> tries all combinations of the given grid with cross-validation. The number of combinations is the <b>product</b> of the numbers of values of each parameter: 4 values for C, 4 for gamma and cv = 5 → 4 · 4 · 5 = 80 training runs (+1 for retraining the best one on the whole train set, <code>refit=True</code>).</p>
   <ol class="steps">
-    <li><div class="st-title">Pipeline and Net</div><p>Refer to the name of a pipeline step: <code>{"svc__C": [0.1, 1, 10, 100], "svc__gamma": [0.001, 0.01, 0.1, 1]}</code> two underscores means step__parameter.</p></li>
+    <li><div class="st-title">Pipeline and grid</div><p>Pipeline steps are addressed by name: <code>{"svc__C": [0.1, 1, 10, 100], "svc__gamma": [0.001, 0.01, 0.1, 1]}</code>; a double underscore means “step__parameter”.</p></li>
     <li><div class="st-title">Search</div><p><code>gs = GridSearchCV(pipe, param_grid, cv=5, scoring="accuracy")</code>, then <code>gs.fit(X_train, y_train)</code>.</p></li>
-    <li><div class="st-title">Results of the</div><p><code>gs.best_params_</code> the best combination, <code>gs.best_score_</code> his CV, <code>gs.best_estimator_</code> model with retraining, <code>gs.cv_results_</code> The table of all combinations.</p></li>
-    <li><div class="st-title">Final grade</div><p>Just open the safe: <code>gs.score(X_test, y_test)</code>This number is written in the report.</p></li>
+    <li><div class="st-title">Results</div><p><code>gs.best_params_</code> is the best combination, <code>gs.best_score_</code> its CV score, <code>gs.best_estimator_</code> the retrained model, and <code>gs.cv_results_</code> the table of all combinations.</p></li>
+    <li><div class="st-title">Final grade</div><p>Only now do we open the safe: <code>gs.score(X_test, y_test)</code>. This is the number that goes into the report.</p></li>
   </ol>
-  <div class="w-py" id="py-4" data-tez data-title="GridSearchCV: C and gamma for SVM" data-desc="16 combinations times 5 folds = 80 training sessions." data-rows="18">
+  <div class="w-py" id="py-4" data-tez data-title="GridSearchCV: C and gamma for SVM" data-desc="16 combinations × 5 folds = 80 training runs. It takes a few seconds." data-rows="18">
   <script type="text/plain" class="kod">
 import warnings
 warnings.filterwarnings("ignore")
@@ -880,10 +880,10 @@ print("Test (yakuniy, bir marta):", round(gs.score(Xte, yte), 3))
 jad = pd.DataFrame(gs.cv_results_).pivot_table(index="param_svc__C", columns="param_svc__gamma", values="mean_test_score")
 print(jad.round(3))
   </script></div>
-  <div class="callout note"><span class="ct">Read the result</span><p>Look at the table: The best combination (C = 100 , gamma = 0.001) of the grid <b>in the corner</b> This is a signal that may be outside the true optimum lattice. The next step: expand the lattice in this direction (C = 100, 1000, 10 000; gamma = 0.0001, 0.001) and repeat the search. Also, for column gamma = 1, the precision is around 0.63 which is always the majority class level: If the gamma is too large, then the RBF-SVM will pick up each point individually and fail at new points.</p></div>
+  <div class="callout note"><span class="ct">Read the result</span><p>Look at the table: the best combination (C = 100, gamma = 0.001) is in the <b>corner</b> of the grid. This signals that the real optimum may lie outside the grid. The next step is to extend the grid in that direction (C = 100, 1000, 10 000; gamma = 0.0001, 0.001) and repeat the search. Also, in the gamma = 1 column the accuracy is about 0.63, the level of “always predict the majority class”: if gamma is too large, RBF-SVM “memorizes” each point separately and is helpless on new points.</p></div>
 
-  <h3>6. random search and the effect of critical parameter</h3>
-  <p>Grid search has two weaknesses. <b>explosion</b>The second is more subtle: typically only one or two of the parameters are really important. A 3 × 3 grid gives 9 tests, but it's possible that only a small fraction of the most important parameter is actually relevant. <b>3 units</b> And 9 random dots are going to give you the probability of getting a different value. <b>9 people</b> See this in the widget below: color validation accuracy; horizontal parameter is important, vertical almost unaffected.</p>
+  <h3>6. Random search and the “important parameter” effect</h3>
+  <p>Grid search has two weaknesses. The first is the <b>explosion</b>: 5 parameters with 5 values each → 5⁵ = 3125 combinations. The second is more subtle: usually only one or two of the parameters really matter. A 3 × 3 grid gives 9 trials but tests only <b>3</b> different values of the important parameter, while 9 random points test <b>9</b> different values of it (Bergstra and Bengio, 2012). See this in the widget below: color is validation accuracy; the horizontal parameter matters, the vertical one has almost no effect.</p>
   <div class="card" id="m14-gs">
     <style>
       #m14-gs .m14-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
@@ -896,7 +896,7 @@ print(jad.round(3))
     </style>
     <h4 style="margin-top:0">:ik-qidiruv: Grid search and random search: the same budget</h4>
     <div class="m14-row">
-      <label>budget (number of tests): <select class="m14-b" aria-label="Budget"><option value="2">4</option><option value="3" selected>9</option><option value="4">16</option><option value="5">25</option><option value="6">36</option></select></label>
+      <label>budget (number of trials): <select class="m14-b" aria-label="Budget"><option value="2">4</option><option value="3" selected>9</option><option value="4">16</option><option value="5">25</option><option value="6">36</option></select></label>
       <button class="btn sm m14-new" type="button">:ik-takror: New random points</button>
       <button class="btn sm primary m14-rep" type="button">Repeat 500 times</button>
     </div>
@@ -932,8 +932,8 @@ print(jad.round(3))
     newR(); draw();
   })();
   </script>
-  <p><code>RandomizedSearchCV</code> instead of a list of ga values <b>allocation</b> is issued: <code>scipy.stats.loguniform(1e-3, 1e2)</code> For order-important parameters such as C and gamma (0.001, 0.01, 0.1 ... with equal probability), <code>randint(1, 20)</code> for whole numbers. <code>n_iter</code> number of trials, i.e., budget; you set that regardless of the number of parameters.</p>
-  <div class="w-py" id="py-5" data-tez data-title="RandomizedSearchCV: Random Forest" data-desc="20 random combinations times 5 folds. It takes a few seconds." data-rows="16">
+  <p><code>RandomizedSearchCV</code> is given a <b>distribution</b> instead of a list of values: <code>scipy.stats.loguniform(1e-3, 1e2)</code> for parameters where the order of magnitude matters, such as C and gamma (0.001, 0.01, 0.1 … with equal probability), <code>randint(1, 20)</code> for integers. <code>n_iter</code> is the number of trials, that is, the budget; you set it yourself regardless of the number of parameters.</p>
+  <div class="w-py" id="py-5" data-tez data-title="RandomizedSearchCV: Random Forest" data-desc="20 random combinations × 5 folds. It takes a few seconds." data-rows="16">
   <script type="text/plain" class="kod">
 import warnings
 warnings.filterwarnings("ignore")
@@ -957,9 +957,9 @@ print("Eng yaxshi:", rs.best_params_)
 print("CV aniqlik:", round(rs.best_score_, 3))
   </script></div>
 
-  <h3>7 . Validation curve: rotating one handle</h3>
-  <p>Grid search is the best, but <b>why ?</b> It doesn't show that it is. <code>validation_curve</code> returns train and validation values for a single hyperparameter you can see underfitting and overfitting zones (a practical form of the bias-variance graph in Figure 10).</p>
-  <div class="w-py" id="py-6" data-title="validation_curve: depth of tree" data-rows="12">
+  <h3>7. Validation curve: turning a single knob</h3>
+  <p>Grid search gives “the best” but does not show <b>why</b>. <code>validation_curve</code> returns train and validation scores over one hyperparameter, so you see the underfitting and overfitting zones with your own eyes (the practical form of the bias-variance graph from Lecture 10).</p>
+  <div class="w-py" id="py-6" data-title="validation_curve: tree depth" data-rows="12">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_breast_cancer
@@ -974,20 +974,20 @@ for d, a, b in zip(chuq, tr.mean(axis=1), va.mean(axis=1)):
     print(f"max_depth={d:2d}  train={a:.3f}  val={b:.3f}  farq={a - b:.3f}  " + "#" * int((b - 0.85) * 200))
   </script></div>
 
-  <h3>8 . Nested cross-validation and modern methods</h3>
-  <p>If the grid search is <code>best_score_</code>It's a little bit more complicated than that, but it's not the same. <b>optimistic</b> We've picked out the best ones in each of those categories. <b>nested CV</b>: evaluates the outer folders, selects an inner grid search hyperparameter in the train portion of each outer folder. <code>cross_val_score(GridSearchCV(...), X, y, cv=5)</code>.</p>
-  <div class="callout info"><span class="ct">Did you know?</span><p>And the big models, grid and random search are also expensive. <b>Bayes optimization</b> It selects the next "ball point" based on the results of previous tests. <b>successive solving</b> and (in sq . <code>HalvingGridSearchCV</code>Experimental, as of 2026) will test many candidates on a small budget and eliminate the bad ones early.</p></div>
-  <div class="table-wrap"><div class="cap">Table 14.3 Hyperparameter search methods</div>
+  <h3>8. Nested cross-validation and modern methods</h3>
+  <p>If we announce the <code>best_score_</code> of grid search as the final score of the model, it will be somewhat <b>optimistic</b>: we picked the best one on those very folds. For an honest score use <b>nested CV</b>: the outer folds evaluate, and on the train part of each outer fold an inner grid search chooses the hyperparameters. In sklearn this is written very briefly: <code>cross_val_score(GridSearchCV(...), X, y, cv=5)</code>.</p>
+  <div class="callout info"><span class="ct">Did you know?</span><p>For large models even grid and random search are expensive. So <b>Bayesian optimization</b> (libraries such as Optuna and Hyperopt) chooses the next “promising” point based on the results of earlier trials, while <b>successive halving</b> (<code>HalvingGridSearchCV</code> in sklearn, experimental as of 2026) tries many candidates on a small budget and eliminates the bad ones early.</p></div>
+  <div class="table-wrap"><div class="cap">Table 14.3. Hyperparameter search methods</div>
   <table><thead><tr><th>Method</th><th>Idea</th><th>Advantage</th><th>Drawback</th></tr></thead><tbody>
-    <tr><td>Manually set</td><td>Experience and Intuition</td><td>Helps to Understand</td><td>Slow, subjective risk of adapting to the test</td></tr>
-    <tr><td>Grid search</td><td>All combinations are</td><td>Complete, simple and repeatable</td><td>Combination explosion; low value of the critical parameter</td></tr>
-    <tr><td>Random search</td><td>n_ter selections from distributions</td><td>Budget control, continuous settings</td><td>Dependent on success (insert random_state)</td></tr>
-    <tr><td>Bayes optimization</td><td>Select the next point based on results model</td><td>Good result with less testing</td><td>More complex, additional library</td></tr>
-    <tr><td>Successive solving</td><td>Many candidates, step by step selection</td><td>Fast</td><td>The favorite candidate on a small budget is not always the best</td></tr>
+    <tr><td>Manual tuning</td><td>Experience and intuition</td><td>Helps to build understanding</td><td>Slow, subjective, risk of adapting to the test set</td></tr>
+    <tr><td>Grid search</td><td>All combinations</td><td>Complete, simple, reproducible</td><td>Explosion of combinations; few values of the important parameter</td></tr>
+    <tr><td>Random search</td><td>n_iter draws from distributions</td><td>Budget control, continuous parameters</td><td>Depends on luck (set random_state)</td></tr>
+    <tr><td>Bayesian optimization</td><td>Choosing the next point based on a model of the results</td><td>Good results with few trials</td><td>More complex, needs an extra library</td></tr>
+    <tr><td>Successive halving</td><td>Many candidates, filtered stage by stage</td><td>Fast</td><td>A candidate that looks good on a small budget is not always the best</td></tr>
   </tbody></table></div>
 
-  <h3>9 . Practical working procedure</h3>
-  <div class="w-order" data-title="The correct order of the model configuration" data-desc="Put the steps in the correct order."><script type="application/json">
+  <h3>9. Practical workflow</h3>
+  <div class="w-order" data-title="The correct order for tuning a model" data-desc="Put the steps in the correct order."><script type="application/json">
   ["Ma’lumotni train va test ga bo‘lish (stratify=y, random_state) — test seyfga","Gather all pre-processing steps and model into a Pipeline","Obtaining a simple base model estimate for comparison with cross-validation","Specify the grid or distribution of hyperparameters","Running GridSearchCV or RandomizedSearchCV on a train","Analyzing the best_params_ , cv_results_ and validation curve","Evaluate and report the selected model once in a test set"]
   </script></div>
   <div class="w-tf" data-title="Quick check: Topic 14.1"><script type="application/json">
@@ -998,10 +998,10 @@ for d, a, b in zip(chuq, tr.mean(axis=1), va.mean(axis=1)):
   </script></div>
 </section>
 
-<section class="sec" data-toc="Code assignments" data-sub="Practice">
-  <h2>Code assignments</h2>
-  <p class="lead-p">Writing and <b>Checking out</b> The output format should be as specified.</p>
-  <div class="w-py" id="py-7" data-title="1 . KFold indexes" data-desc="Enter n and k. then divide like KFold ((shuffle=False): the first n % k contains n // k + 1 objects, the rest are n // k objects with consecutive indices. Subtract each fold validation index as i: ... (out of i 1)." data-stdin="10\n3">
+<section class="sec" data-toc="Coding tasks" data-sub="Practice">
+  <h2>Coding tasks</h2>
+  <p class="lead-p">Write the code and press the <b>Check</b> button. The output format must be as stated in the task.</p>
+  <div class="w-py" id="py-7" data-title="1. KFold indices" data-desc="n and k are given as input. Split as sklearn KFold(shuffle=False) does: the first n % k folds contain n // k + 1 objects, the rest n // k, with consecutive indices. Print the validation indices of each fold as «i: …» (i starts from 1)." data-stdin="10\n3">
   <script type="text/plain" class="kod">
 n = int(input())
 k = int(input())
@@ -1017,7 +1017,7 @@ for i in range(k):
     bosh += olcham
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="2 . Reporting the result of CV" data-desc="In the first row, you enter fold values. CV: subtract (3 cells) as mean ± std; std is the population standard deviation (divided by n, like in numpy). The next row has the worst fold number (out of 1) Worst fold: i." data-stdin="0.95 0.92 0.97 0.90 0.96">
+  <div class="w-py" id="py-8" data-title="2. Writing a CV result into a report" data-desc="The fold scores are given on one line. Print them as «CV: o‘rtacha ± std» (3 decimal places); std is the population standard deviation (divided by n, as in numpy). On the next line print the number of the worst fold (from 1): «Eng yomon fold: i»." data-stdin="0.95 0.92 0.97 0.90 0.96">
   <script type="text/plain" class="kod">
 s = list(map(float, input().split()))
   </script>
@@ -1030,7 +1030,7 @@ print(f"CV: {o:.3f} ± {sd:.3f}")
 print("Eng yomon fold:", s.index(min(s)) + 1)
   </script></div>
 
-  <div class="w-py" id="py-9" data-title="3. how much does grid search cost?" data-desc="In row 1, the number of values for each hyperparameter (with spaces), in row 2, cv. Eliminate: Combinations: ..., CV training: ... and Total (with refit): ...." data-stdin="4 4\n5">
+  <div class="w-py" id="py-9" data-title="3. How much does grid search cost?" data-desc="Line 1 contains the number of values for each hyperparameter (separated by spaces), line 2 cv. Print: «Kombinatsiyalar: …», «CV o‘qitishlar: …» and «Jami (refit bilan): …»." data-stdin="4 4\n5">
   <script type="text/plain" class="kod">
 sonlar = list(map(int, input().split()))
 cv = int(input())
@@ -1047,7 +1047,7 @@ print("CV o‘qitishlar:", k * cv)
 print("Jami (refit bilan):", k * cv + 1)
   </script></div>
 
-  <div class="w-py" id="py-10" data-tez data-title="4 . GridSearchCV: the grid for k-NN" data-desc="load_wine. Pipeline: StandardScaler + KNeighborsClassifier. Grid: n_neighbors = [1, 3, 5, 9, 15, 21, 31], weights = [&quot;uniform&quot;, &quot;distance&quot;]. cv = StratifiedKFold(5, shuffle=True, random_state=0). Print: «k = …, weights = …» and «CV: …» (3 decimal places)." data-rows="14">
+  <div class="w-py" id="py-10" data-tez data-title="4. GridSearchCV: a grid for k-NN" data-desc="load_wine. Pipeline: StandardScaler + KNeighborsClassifier. Grid: n_neighbors = [1, 3, 5, 9, 15, 21, 31], weights = [&quot;uniform&quot;, &quot;distance&quot;]. cv = StratifiedKFold(5, shuffle=True, random_state=0). Print: «k = …, weights = …» and «CV: …» (3 decimal places)." data-rows="14">
   <script type="text/plain" class="kod">
 import warnings
 warnings.filterwarnings("ignore")
@@ -1080,7 +1080,7 @@ print(f"k = {p['knn__n_neighbors']}, weights = {p['knn__weights']}")
 print(f"CV: {gs.best_score_:.3f}")
   </script></div>
 
-  <div class="w-py" id="py-11" data-tez data-title="RandomizedSearchCV: the effect of budget" data-desc="n_iter is given as input. load_breast_cancer, Pipeline: StandardScaler + SVC. Distributions: svc__C ~ loguniform(1e-3, 1e3), svc__gamma ~ loguniform(1e-5, 1e1). cv=5, random_state=1. Print: «n_iter = …» and «CV: …» (4 decimal places)." data-stdin="10" data-rows="14">
+  <div class="w-py" id="py-11" data-tez data-title="5. RandomizedSearchCV: the effect of the budget" data-desc="n_iter is given as input. load_breast_cancer, Pipeline: StandardScaler + SVC. Distributions: svc__C ~ loguniform(1e-3, 1e3), svc__gamma ~ loguniform(1e-5, 1e1). cv=5, random_state=1. Print: «n_iter = …» and «CV: …» (4 decimal places)." data-stdin="10" data-rows="14">
   <script type="text/plain" class="kod">
 import warnings
 warnings.filterwarnings("ignore")
@@ -1120,31 +1120,31 @@ print(f"CV: {rs.best_score_:.4f}")
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>What happens</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td>Select hyperparameter based on test result</td><td>The test score is optimistic, the real-life model is worse.</td><td>Select in CV, test once at the end</td></tr>
-    <tr><td><code>StandardScaler().fit_transform(X)</code>, then <code>cross_val_score</code></td><td>Leakage (small, but present); very large when selecting a character</td><td>Within the Pipeline</td></tr>
-    <tr><td>Given a linear scale of C in the grid: [1, 2, 3, 4, 5]</td><td>Important rows (0.01 ... 100) are not tested</td><td>Logarithmic: [0.01, 0.1, 1, 10, 100] or <code>loguniform</code></td></tr>
-    <tr><td>The best value is at the edge of the grid , so stop</td><td>Optimum may be off-grid</td><td>Expand the grid in that direction</td></tr>
-    <tr><td>Configure with accuracy in odd classes</td><td>Always like the majority class model</td><td><code>scoring="f1"</code>, <code>"roc_auc"</code>, <code>"balanced_accuracy"</code> and StratifiedKFold</td></tr>
-    <tr><td>On the timeline <code>shuffle=True</code></td><td>Future data helps predict the past</td><td><code>TimeSeriesSplit</code></td></tr>
-    <tr><td><code>best_score_</code>to declare the final estimate</td><td>Slightly optimistic (selection was in these folders)</td><td>Separate test or nested CV</td></tr>
+    <tr><td>Choosing a hyperparameter based on the test result</td><td>The test score is optimistic; in real life the model is worse</td><td>Choose on CV, use the test set once at the end</td></tr>
+    <tr><td><code>StandardScaler().fit_transform(X)</code>, then <code>cross_val_score</code></td><td>Leakage (small but present); with feature selection it is very large</td><td>Inside the Pipeline</td></tr>
+    <tr><td>Giving C in the grid on a linear scale: [1, 2, 3, 4, 5]</td><td>The important orders of magnitude (0.01 … 100) are not tried</td><td>Logarithmic: [0.01, 0.1, 1, 10, 100] or <code>loguniform</code></td></tr>
+    <tr><td>The best value came out at the edge of the grid and you stop there</td><td>The optimum may lie outside the grid</td><td>Extend the grid in that direction</td></tr>
+    <tr><td>Tuning by accuracy with imbalanced classes</td><td>An “always predict the majority class” model looks good</td><td><code>scoring="f1"</code>, <code>"roc_auc"</code>, <code>"balanced_accuracy"</code> and StratifiedKFold</td></tr>
+    <tr><td><code>shuffle=True</code> on a time series</td><td>Data from the future “helps” to predict the past</td><td><code>TimeSeriesSplit</code></td></tr>
+    <tr><td>Announcing <code>best_score_</code> as the final score</td><td>Somewhat optimistic (the choice was made on these folds)</td><td>A separate test set or nested CV</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="minut"><h4>// REMEMBER IN 1 MINUTE</h4><ol>
-    <li>The model learns the parameters, and you (or search) choose the hyperparameters.</li>
-    <li>Train learning, validation/CV adjustment, test one time and the final grade.</li>
-    <li>K-fold: k values → mean ± std; StratifiedKFold in the classification, TimeSeriesSplit in the time series.</li>
-    <li>Every step that learns from the data has no leakage in the pipeline.</li>
-    <li>Grid: all combinations (multiples); Random: n_iter budget, the multiple of a major parameter.</li>
+    <li>The model learns the parameters itself; you (or a search) choose the hyperparameters.</li>
+    <li>Train for learning, validation/CV for tuning, test once for the final score.</li>
+    <li>K-fold: k scores → “mean ± std”; StratifiedKFold for classification, TimeSeriesSplit for time series.</li>
+    <li>Every step that learns from data goes inside the Pipeline: no leakage.</li>
+    <li>Grid: all combinations (the product); Random: an n_iter budget, many values of the important parameter.</li>
   </ol></div>
   <div class="hayot">
     <div><span class="e">:ik-telefon:</span><b>Mobile app recommendations</b>The hyperparameters of a recommendation model are chosen with offline CV and then verified with an A/B test.</div>
     <div><span class="e">:ik-osish:</span><b>Sales forecasting</b>A retail chain uses TimeSeriesSplit to forecast tomorrow's demand: it trains on the past and validates on the future.</div>
     <div><span class="e">:ik-yurak:</span><b>Medicine</b>GroupKFold is used so that several tests of the same patient do not end up in different folds; otherwise the model “recognizes” the patient.</div>
   </div>
-  <div class="w-match" data-title="The situation and the correct CV style"><script type="application/json">
+  <div class="w-match" data-title="The situation and the correct CV method"><script type="application/json">
   [["Credit fraud: 1% is fraudulent, 99% is honest.","StratifiedKFold"],["Forecasting the exchange rate for tomorrow","TimeSeriesSplit"],["20 x-rays of one patient","GroupKFold"],["Experimental data for only 25 objects","Leave-One-Out"],["Housing prices in the mixed order (regression)","KFold(shuffle=True)"]]
   </script></div>
 </section>
@@ -1168,22 +1168,22 @@ print(f"CV: {rs.best_score_:.4f}")
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Explain the difference between a parameter and a hyperparameter with examples.</summary><p>The parameter fit (() is the value (regression coefficients) it finds in the data; the hyperparameter is a pre-training setting (max_depth, C, n_neighbors).</p></details>
-    <details class="qa"><summary>Why shouldn't the test set be used to select a hyperparameter?</summary><p>Otherwise , the selection matches the test and the test score does not reflect the true quality of the new data (it is optimistic).</p></details>
-    <details class="qa"><summary>How does K-fold cross-validation work?</summary><p>The data is divided into k parts; k times: one part validation, the rest train; k evaluations are mean and standard deviation.</p></details>
-    <details class="qa"><summary>When do you need a stratified k-fold?</summary><p>In a classification, especially if the classes are imbalanced each fold preserves the class's proportion.</p></details>
-    <details class="qa"><summary>How is TimeSeriesSplit different from a regular k-fold?</summary><p>The train is always in the time interval before validation; it's not interfered with; the train window expands.</p></details>
-    <details class="qa"><summary>What is data leakage? Give me an example.</summary><p>How validation/testing information is incorporated into the training, e.g., selecting or scaling a character across all of the data and then CV.</p></details>
-    <details class="qa"><summary>Specify the main result attributes of GridSearchCV.</summary><p>best_params_, best_score_, best_estimator_, cv_results_; refit=True if gs can predict/score by itself</p></details>
-    <details class="qa"><summary>When is random search better than grid search?</summary><p>When there are many parameters, and it's continuous, and only a few of them matter; when you need to control the budget with n_iter precision.</p></details>
-    <details class="qa"><summary>What does the validation curve show?</summary><p>Train and validate the estimates of underfitting and overfitting zones on a single hyperparameter value.</p></details>
-    <details class="qa"><summary>How do I create nested cross-validation?</summary><p>For evaluating the outer CV folders; a hyperparameter is selected with an inner CV in each outer train section. sklearn: cross_val_score ((GridSearchCV...), X, y).</p></details>
+    <details class="qa"><summary>Explain the difference between a parameter and a hyperparameter with examples.</summary><p>A parameter is a value that fit() finds from the data (regression coefficients); a hyperparameter is a setting chosen before training (max_depth, C, n_neighbors).</p></details>
+    <details class="qa"><summary>Why must the test set not be used for choosing hyperparameters?</summary><p>Otherwise the choice adapts to the test set and the test score does not show the real quality on new data (it becomes optimistic).</p></details>
+    <details class="qa"><summary>How does K-fold cross-validation work?</summary><p>The data is divided into k parts; k times one part is used for validation and the rest for training; the mean and standard deviation of the k scores are computed.</p></details>
+    <details class="qa"><summary>When is stratified k-fold needed?</summary><p>In classification, especially when classes are imbalanced: the class proportions are preserved in every fold.</p></details>
+    <details class="qa"><summary>How does TimeSeriesSplit differ from ordinary k-fold?</summary><p>The train set is always in the time interval before the validation set; no shuffling; the train window keeps expanding.</p></details>
+    <details class="qa"><summary>What is data leakage? Give an example.</summary><p>Information about validation/test getting into training. Example: feature selection or scaling on the whole dataset, followed by CV.</p></details>
+    <details class="qa"><summary>Name the main result attributes of GridSearchCV.</summary><p>best_params_, best_score_, best_estimator_, cv_results_; with refit=True, gs itself can predict/score.</p></details>
+    <details class="qa"><summary>When is random search preferable to grid search?</summary><p>When there are many continuous parameters and only some of them matter; when the budget needs to be controlled precisely with n_iter.</p></details>
+    <details class="qa"><summary>What does a validation curve show?</summary><p>Train and validation scores over the values of one hyperparameter: the underfitting and overfitting zones.</p></details>
+    <details class="qa"><summary>How is nested cross-validation organized?</summary><p>The outer CV folds are for evaluation; on each outer train part the hyperparameters are chosen with an inner CV. sklearn: cross_val_score(GridSearchCV(...), X, y).</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Cross-validation and hyperparameter optimization</b> (4 hours). Depending on your option: (1) train/test; (2) design a pipeline; (3) compare GridSearchCV and RandomizedSearchCV with equal budgets; (4) draw a validation curve; (5) evaluate the final model once per test. In the report, each result should be in the form of mean ± std .</p>
+  <p>Independent work topic from the course syllabus: <b>“Cross-validation and hyperparameter optimization”</b> (4 hours). For your variant: (1) split into train/test; (2) build a Pipeline; (3) compare GridSearchCV and RandomizedSearchCV with an equal budget; (4) draw a validation curve; (5) evaluate the final model on the test set once. In the report every result should be given as “mean ± std”.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["load_breast_cancer + SVC: C va gamma, scoring=\"roc_auc\".",
    "load_wine + KNeighborsClassifier: n_neighbors, weights, p (Manhattan/Euklid)  most commonly-used names.",
@@ -1200,24 +1200,24 @@ print(f"CV: {rs.best_score_:.4f}")
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>Pipeline, correct type of CV, random_state; no leakage</td><td>2</td></tr>
+    <tr><td>Pipeline, the correct CV type, random_state; no leakage</td><td>2</td></tr>
     <tr><td>Grid and random search compared (budget, result, time)</td><td>1</td></tr>
     <tr><td>Validation curve and its interpretation</td><td>1</td></tr>
-    <tr><td>Final grade and conclusion in the test</td><td>1</td></tr>
+    <tr><td>Final evaluation on the test set and conclusion</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>The handles</b>Hyperparameters govern the complexity of a model; they can only be selected experimentally.</div>
-    <div><b>Three collections</b>Train to learn, CV to customize, test once for the final grade.</div>
-    <div><b>K-fold</b>Average ± std; Stratified, Group, TimeSeries options as the case may be.</div>
-    <div><b>Leakage</b>All of the steps to learn from data are in the pipeline.</div>
-    <div><b>Grid search</b>All combinations; logarithmic lattice; extending the lattice in an extreme optimum.</div>
-    <div><b>Random search</b>Budget n_iter; tests multiple values of an important parameter.</div>
-    <div><b>The analysis</b>cv_results_, a validation curve answering the question of why.</div>
-    <div><b>The next step</b>Module 15: Storing the tuned model as a pipeline, annotating it and implementing it in a real system.</div>
+    <div><b>Knobs</b>Hyperparameters control model complexity; they can only be chosen by experiment.</div>
+    <div><b>Three sets</b>Train for learning, CV for tuning, test once for the final score.</div>
+    <div><b>K-fold</b>“Mean ± std”; Stratified, Group and TimeSeries variants depending on the situation.</div>
+    <div><b>Leakage</b>All steps that learn from data go inside the Pipeline.</div>
+    <div><b>Grid search</b>All combinations; a logarithmic grid; extend the grid if the optimum is at the edge.</div>
+    <div><b>Random search</b>An n_iter budget; tries many values of the important parameter.</div>
+    <div><b>Analysis</b>cv_results_ and the validation curve answer the question “why”.</div>
+    <div><b>Next step</b>Lecture 15: saving the tuned model as a pipeline, explaining it and deploying it in a real system.</div>
   </div>
 </section>
 <section class="final" id="natija">

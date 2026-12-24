@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/13_SVM_classification_va_kernel_funksiyalaridan_foydalanish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/2_Laboratoriya_ishlari/13_SVM_classification_va_kernel_funksiyalaridan_foydalanish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/2_Laboratoriya_ishlari/13_SVM_classification_va_kernel_funksiyalaridan_foydalanish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/13_SVM_classification_va_kernel_funksiyalaridan_foydalanish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/13_SVM_classification_va_kernel_funksiyalaridan_foydalanish.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "A13", "kind": "laboratoriya", "num": 13, "prog": "ml", "title": "SVM: classification и использование kernel-функций", "lead": "В лекции 7 вы познакомились с идеей SVM: провести между классами <b>самую широкую «улицу»</b>. Сегодня вы построите это на практике: найдёте опорные векторы, будете управлять шириной «улицы» параметром C и — самое интересное — с помощью <b>kernel trick</b> разделите данные, неразделимые прямой, «подняв» их в пространство большей размерности. В 3D-симуляторе вы увидите это волшебство своими глазами.", "duration": "2 академических часа (80 минут)", "goals": ["Вы можете создавать и читать модель SVC с линейными, поли, rbf и сигмоидными ядрами", "Вы можете практически представить значение support-векторов, маржинала и функции решения w·x + b", "Вы можете экспериментально определить влияние гиперпараметров C и гамма на переустройство/недоустройство", "Вы можете объяснить идею kernel trick на примере 2D → 3D перехода", "Докажите , что для SVM требуется масштабирование символов и вы можете использовать Pipeline", "Вы можете вручную вычислить ядро функций и гильзы"], "plan": ["SVM: classification и использование kernel-функций"], "file": "13_SVM_classification_va_kernel_funksiyalaridan_foydalanish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A13", "kind": "laboratoriya", "num": 13, "prog": "ml", "title": "SVM: classification и использование kernel-функций", "lead": "В лекции 7 вы познакомились с идеей SVM: провести между классами <b>самую широкую «улицу»</b>. Сегодня вы построите это на практике: найдёте опорные векторы, будете управлять шириной «улицы» параметром C и — самое интересное — с помощью <b>kernel trick</b> разделите данные, неразделимые прямой, «подняв» их в пространство большей размерности. В 3D-симуляторе вы увидите это волшебство своими глазами.", "duration": "2 академических часа (80 минут)", "goals": ["создавать и обучать модель SVC с ядрами linear, poly, rbf и sigmoid", "показывать на практике смысл опорных векторов, зазора (margin) и решающей функции w·x + b", "экспериментально определять влияние гиперпараметров C и gamma на переобучение и недообучение", "объяснять идею kernel trick на примере перехода 2D → 3D", "доказывать необходимость масштабирования признаков для SVM и использовать Pipeline", "вручную вычислять ядерные функции и hinge loss"], "plan": ["SVM: classification и использование kernel-функций"], "file": "13_SVM_classification_va_kernel_funksiyalaridan_foydalanish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>Введение в машинное обучение</span></a>
@@ -662,8 +662,8 @@ code{color:var(--accent)}
   </div>
   <div class="num">13</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>Вы можете создавать и читать модель SVC с линейными, поли, rbf и сигмоидными ядрами</li><li>Вы можете практически представить значение support-векторов, маржинала и функции решения w·x + b</li><li>Вы можете экспериментально определить влияние гиперпараметров C и гамма на переустройство/недоустройство</li><li>Вы можете объяснить идею kernel trick на примере 2D → 3D перехода</li><li>Докажите , что для SVM требуется масштабирование символов и вы можете использовать Pipeline</li><li>Вы можете вручную вычислить ядро функций и гильзы</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>SVM: classification и использование kernel-функций</li></ol></div></div><div class="pyto"><p>SVM очень чувствительна к расстояниям, поэтому первое правило: <b>StandardScaler + SVC</b> Второе правило: выбирайте C и Gamma не визуально, а с помощью перекрестной проверки.</p></div></section>
-<div class="hook"><b class="q">Как можно разделить два круга на плоскости прямой линией?</b><p>На столе красные монеты в центре, а синие окружают их как кольцо. Их невозможно разделить по одной вертикальной линии. Теперь представьте: вы нажимаете на центр стола и он становится воронкой Красные монеты опускаются, синие - поднимаются <b>плоский лист</b> Именно так работает ядро SVM, только он не подсчитывает словосочетание, а представляет его.</p></div>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы сможете…</h4><ul class="clean"><li>создавать и обучать модель SVC с ядрами linear, poly, rbf и sigmoid</li><li>показывать на практике смысл опорных векторов, зазора (margin) и решающей функции w·x + b</li><li>экспериментально определять влияние гиперпараметров C и gamma на переобучение и недообучение</li><li>объяснять идею kernel trick на примере перехода 2D → 3D</li><li>доказывать необходимость масштабирования признаков для SVM и использовать Pipeline</li><li>вручную вычислять ядерные функции и hinge loss</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>SVM: classification и использование kernel-функций</li></ol></div></div><div class="pyto"><p>SVM — модель, очень чувствительная к расстоянию. Поэтому первое правило: <b>StandardScaler + SVC</b> всегда вместе, внутри Pipeline. Второе правило: выбирайте C и gamma не на глаз, а с помощью cross-validation.</p></div></section>
+<div class="hook"><b class="q">Как разделить прямой линией два кольца на плоскости?</b><p>На столе красные монеты лежат в центре, а синие окружают их кольцом. Одной прямой линейкой их не разделить. А теперь представьте: вы продавили центр стола вниз, и он стал воронкой — красные монеты опустились, синие «поднялись» вверх. Теперь их легко разделить <b>плоским листом</b>! Именно так работает kernel trick в SVM — только он не вычисляет «воронку», а действует, подразумевая её.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
   <h2>Ключевые понятия</h2>
@@ -681,35 +681,35 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Порядок работы" data-sub="Лаборатория">
+<section class="sec" data-toc="Порядок работы" data-sub="Лабораторная">
   <h2>Порядок лабораторной работы</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">:ik-maqsad: Цель работы</h4><p>Построение классификатора SVM с различными ядерными функциями, изучение влияния гиперпараметров C и гамма, понимание сути трюка ядра и правильная оценка модели путем ее масштабирования.</p></div>
-    <div class="card"><h4 style="margin-top:0">:ik-asbob: Оборудование и программы</h4><p>Браузер (на этой странице Python: NumPy, scikit-learn) или Python 3.10+ / Jupyter. <code>make_blobs</code>, <code>make_circles</code>, <code>make_moons</code>, <code>load_breast_cancer</code>, <code>load_digits</code> без интернета.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-maqsad: Цель работы</h4><p>Построение SVM-классификатора с разными ядерными функциями, исследование влияния гиперпараметров C и gamma, понимание сути kernel trick и корректная оценка модели с масштабированием.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-asbob: Оборудование и программы</h4><p>Браузер (Python на этой странице: NumPy, scikit-learn) или Python 3.10+ / Jupyter. Датасеты: <code>make_blobs</code>, <code>make_circles</code>, <code>make_moons</code>, <code>load_breast_cancer</code>, <code>load_digits</code> — интернет не нужен.</p></div>
   </div>
   <ol class="steps">
-    <li><div class="st-title">Повторить теорию</div><p>Маржи, поддерживающие векторы, C, ядра.</p></li>
-    <li><div class="st-title">Примерные задания</div><p>Сделайте 4 пробы, запишите результаты в отчет.</p></li>
-    <li><div class="st-title">Симулятор трюков ядра</div><p>Найдите разделительную плоскость, следуя подъему 2D → 3D.</p></li>
+    <li><div class="st-title">Повторите теорию</div><p>Margin, опорные векторы, C, ядра.</p></li>
+    <li><div class="st-title">Примерные задания</div><p>Выполните 4 примера и занесите результаты в отчёт.</p></li>
+    <li><div class="st-title">Симулятор kernel trick</div><p>Наблюдая за подъёмом из 2D в 3D, найдите разделяющую плоскость.</p></li>
     <li><div class="st-title">Самостоятельные задания и Boss level</div><p>7 заданий и поиск гиперпараметров.</p></li>
-    <li><div class="st-title">Отчёт</div><p>Отправьте отчет по форме.</p></li>
+    <li><div class="st-title">Отчёт</div><p>Сдайте по форме отчёта.</p></li>
   </ol>
 </section>
 
 <section class="sec" data-toc="Теоретическая справка" data-sub="Повторение">
   <h2>Теоретическая справка</h2>
-  <p>Решающая функция линейного SVM: <code>f(x) = w·x + b</code>, класс — <code>sign(f(x))</code>. Разделяющая плоскость <code>f(x) = 0</code>, границы margin <code>f(x) = ±1</code>, ширина «улицы» <code>2/||w||</code>. Soft margin SVM минимизирует следующее:</p>
-  <div class="callout def"><span class="ct">Вопрос оптимизации</span><p><code>½·||w||² + C · Σ max(0, 1 − yᵢ·(w·xᵢ + b))</code><br>Первое слагаемое расширяет улицу (малое ||w||), второе — штраф за ошибки по hinge loss. <b>C</b> задаёт баланс между ними: C ≈ 1/α (обратно регуляризации).</p></div>
-  <div class="table-wrap"><div class="cap">Таблица 13.1 . Ядерные функции в scikit-learn</div>
-  <table><thead><tr><th>Ядро</th><th>Формула K ((x, z)</th><th>Параметры</th><th>Когда</th></tr></thead><tbody>
-    <tr><td><code>linear</code></td><td><code>x · z</code></td><td>С . В</td><td>множество символов (текст), выделяется линией данных</td></tr>
-    <tr><td><code>poly</code></td><td><code>(γ·x·z + r)^d</code></td><td>C, степень, гамма, коэффициент</td><td>взаимодействие символов важно</td></tr>
-    <tr><td><code>rbf</code> (профиль)</td><td><code>exp(−γ·||x − z||²)</code></td><td>C, гамма</td><td>универсальный выбор, неограниченные границы</td></tr>
-    <tr><td><code>sigmoid</code></td><td><code>tanh(γ·x·z + r)</code></td><td>C, гамма, коэффициент</td><td>используется редко, как нейронная сеть</td></tr>
+  <p>Решающая функция линейного SVM: <code>f(x) = w·x + b</code>, класс — <code>sign(f(x))</code>. Разделяющая плоскость <code>f(x) = 0</code>, границы margin <code>f(x) = ±1</code>, ширина «улицы» <code>2/||w||</code>. SVM с мягким зазором (soft margin) минимизирует следующее:</p>
+  <div class="callout def"><span class="ct">Задача оптимизации</span><p><code>½·||w||² + C · Σ max(0, 1 − yᵢ·(w·xᵢ + b))</code><br>Первое слагаемое расширяет улицу (малое ||w||), второе — штраф за ошибки по hinge loss. <b>C</b> задаёт баланс между ними: C ≈ 1/α (обратно регуляризации).</p></div>
+  <div class="table-wrap"><div class="cap">Таблица 13.1. Ядерные функции в scikit-learn</div>
+  <table><thead><tr><th>Ядро</th><th>Формула K(x, z)</th><th>Параметры</th><th>Когда</th></tr></thead><tbody>
+    <tr><td><code>linear</code></td><td><code>x · z</code></td><td>С . В</td><td>много признаков (текст), данные линейно разделимы</td></tr>
+    <tr><td><code>poly</code></td><td><code>(γ·x·z + r)^d</code></td><td>C, degree, gamma, coef0</td><td>важны взаимодействия признаков</td></tr>
+    <tr><td><code>rbf</code> (по умолчанию)</td><td><code>exp(−γ·||x − z||²)</code></td><td>C, gamma</td><td>универсальный выбор, нелинейные границы</td></tr>
+    <tr><td><code>sigmoid</code></td><td><code>tanh(γ·x·z + r)</code></td><td>C, gamma, coef0</td><td>применяется редко, похоже на нейронную сеть</td></tr>
   </tbody></table></div>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">C большая</h4><p>Ошибка дорогая → узкий марж, закрывается на train', support векторов мало → <b>переплетение</b> опасность.</p></div>
-    <div class="card"><h4 style="margin-top:0">C малая</h4><p>Терпимость к ошибкам → широкий маржин, гладкая граница, много векторов поддержки → <b>несовместимость</b> опасность.</p></div>
+    <div class="card"><h4 style="margin-top:0">C большое</h4><p>Ошибка стоит дорого → узкий margin, прилипает к train, опорных векторов мало → риск <b>overfitting</b>.</p></div>
+    <div class="card"><h4 style="margin-top:0">C малое</h4><p>Терпимость к ошибкам → широкий margin, гладкая граница, много опорных векторов → риск <b>underfitting</b>.</p></div>
   </div>
   <div class="w-tf" data-title="Разминка"><script type="application/json">
   [{"s":"Масштабирование символов важно для SVM.","a":true,"e":"Yadro va margin masofaga bog‘liq; katta birlikdagi belgi hammasini egallab oladi."},
@@ -719,19 +719,19 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Операция SVM" data-sub="Лабораторная 13">
+<section class="sec" data-toc="Практика по SVM" data-sub="Лабораторная 13">
   <h2>SVM: classification и использование kernel-функций</h2>
-  <p class="lead-p">Пять этапов: (1) просмотр линейной SVM, (2) трюк ядра, (3) сопоставление ядер, (4) С и гамма, (5) масштабирование в реальных данных.</p>
+  <p class="lead-p">Пять этапов: (1) взгляд внутрь линейного SVM, (2) kernel trick, (3) сравнение ядер, (4) C и gamma, (5) масштабирование на реальных данных.</p>
 
-  <h3>Примерное задание 1.Линейные SVM: w, b и support векторы</h3>
-  <p><b>Условие:</b> две группы точек (<code>make_blobs</code>) на сумму <code>SVC(kernel="linear")</code> и учил их. <code>coef_</code> (у) пункта 1 <code>intercept_</code> (б) статью <code>support_vectors_</code> Попробуйте изменить C на 0,01 и 100 и посмотрите, как изменяется число поддерживающих векторов.</p>
+  <h3>Типовое задание 1. Линейный SVM: w, b и опорные векторы</h3>
+  <p><b>Условие:</b> для двух скоплений точек (<code>make_blobs</code>) обучите <code>SVC(kernel="linear")</code> и выведите <code>coef_</code> (w), <code>intercept_</code> (b), <code>support_vectors_</code> и ширину margin. Измените C на 0.01 и 100 и посмотрите, как меняется число опорных векторов.</p>
   <ol class="steps">
-    <li><div class="st-title">Модель</div><p><code>SVC(kernel="linear", C=1.0)</code> является линейным ядром, можно получить w непосредственно.</p></li>
-    <li><div class="st-title">Атрибуты</div><p><code>coef_[0]</code> в <code>intercept_[0]</code> б, <code>n_support_</code> количество поддерживающих векторов в каждом классе.</p></li>
-    <li><div class="st-title">Маржа</div><p><code>2 / np.linalg.norm(w)</code>.</p></li>
-    <li><div class="st-title">Проверка</div><p>Поддержка для векторов <code>|f(x)| ≤ 1</code> должно быть <code>decision_function</code> Проверьте это.</p></li>
+    <li><div class="st-title">Модель</div><p><code>SVC(kernel="linear", C=1.0)</code> — линейное ядро, w можно получить напрямую.</p></li>
+    <li><div class="st-title">Атрибуты</div><p><code>coef_[0]</code> — w, <code>intercept_[0]</code> — b, <code>n_support_</code> — число опорных векторов в каждом классе.</p></li>
+    <li><div class="st-title">Зазор</div><p><code>2 / np.linalg.norm(w)</code>.</p></li>
+    <li><div class="st-title">Проверка</div><p>Для опорных векторов должно быть <code>|f(x)| ≤ 1</code> — проверьте с помощью <code>decision_function</code>.</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-title="Образец 1: внутри линейной SVM" data-desc="Попробуйте изменить список C: [0.001, 0.01, 1, 100].">
+  <div class="w-py" id="py-1" data-title="Пример 1: внутри линейного SVM" data-desc="Попробуйте изменить список C: [0.001, 0.01, 1, 100].">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import make_blobs
@@ -745,10 +745,10 @@ for C in [0.01, 1, 100]:
     print(f"C={C:<6} w={np.round(w, 3)}  b={b:.3f}  margin={2/np.linalg.norm(w):.3f}  "
           f"SV soni={m.n_support_.sum():2}  max|f(SV)|={np.abs(f).max():.2f}")
   </script></div>
-  <div class="callout info"><span class="ct">Читать результат</span><p>Если C маленькая, маржинальная широта и много векторов поддержки (много точек на улице). Если C большая, маргинальная узкость, мало векторов поддержки. В выделяемых скоплениях большая C приближается к SVM с жесткой границей.</p></div>
+  <div class="callout info"><span class="ct">Прочитайте результат</span><p>При малом C margin широкий и опорных векторов много (много точек на «улице»). При большом C margin узкий, опорных векторов мало. На разделимых скоплениях большое C приближается к hard-margin SVM.</p></div>
 
   <h3>Симулятор: kernel trick 2D → 3D</h3>
-  <p>Слева два кольца в плоскости, которые не могут быть разделены прямой линией. <code>z = x² + y²</code> с правилом перегружен. Нажмите на слайдер Перегрузка, затем жёлтый <b>плоскость</b> Вы можете разделить классы, настроив их по высоте. Круг слева - это отпечаток того же горизонта в обратном направлении.</p>
+  <p>Слева — два кольца на плоскости: прямой их не разделить. Справа — те же точки, «поднятые» в третье измерение по правилу <code>z = x² + y²</code>. Подвигайте слайдер «Подъём», затем настройте высоту жёлтой <b>плоскости</b> и разделите классы. Окружность слева — след этой плоскости при возвращении на плоскость. 3D-вид можно вращать мышью.</p>
   <div class="card" id="a13-kern">
     <style>
       #a13-kern .a13-row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:8px 0}
@@ -764,10 +764,10 @@ for C in [0.01, 1, 100]:
     </style>
     <h4 style="margin-top:0">:ik-kubik: Лаборатория kernel trick</h4>
     <div class="a13-row">
-      <label>Переместить <input type="range" class="a13-t" min="0" max="100" value="0"><b class="v a13-tv">0%</b></label>
-      <label>Уровень z = <input type="range" class="a13-c" min="5" max="200" value="120"><b class="v a13-cv">1.20</b></label>
-      <label>Поворачивать <input type="range" class="a13-az" min="0" max="360" value="35"></label>
-      <label>Приблизительно <input type="range" class="a13-el" min="0" max="90" value="65"></label>
+      <label>Подъём <input type="range" class="a13-t" min="0" max="100" value="0"><b class="v a13-tv">0%</b></label>
+      <label>Плоскость z = <input type="range" class="a13-c" min="5" max="200" value="120"><b class="v a13-cv">1.20</b></label>
+      <label>Поворот <input type="range" class="a13-az" min="0" max="360" value="35"></label>
+      <label>Наклон <input type="range" class="a13-el" min="0" max="90" value="65"></label>
     </div>
     <div class="a13-row">
       <button class="btn sm primary a13-anim" type="button">:ik-ijro: Анимация подъёма</button>
@@ -818,15 +818,15 @@ for C in [0.01, 1, 100]:
     gen();draw();
   })();
   </script>
-  <div class="callout def"><span class="ct">Краткое описание трюка ядра</span><p>В симуляторе мы <code>φ(x, y) = (x, y, x² + y²)</code> подчеркнуть <b>конкретный</b> СВМ никогда не вычисляет φ: в его формулах точки являются просто скалярными множителями <code>φ(a)·φ(b)</code> и это множественная функция ядра <code>K(a, b)</code> Например, если мы говорим о том, что <code>K(a, b) = (a·b + 1)²</code> В 2D это равно скалярному умножению в 6-мерном пространстве, а RBF соответствует ядру бесконечного пространства.</p></div>
+  <div class="callout def"><span class="ct">Kernel trick вкратце</span><p>В симуляторе мы <b>явно</b> вычислили отображение <code>φ(x, y) = (x, y, x² + y²)</code>. SVM же никогда не вычисляет φ: в его формулах точки участвуют только в виде скалярного произведения <code>φ(a)·φ(b)</code>, а это произведение вычисляется напрямую ядерной функцией <code>K(a, b)</code>. Например, <code>K(a, b) = (a·b + 1)²</code> в 2D равно скалярному произведению в 6-мерном пространстве, а RBF-ядро соответствует бесконечномерному пространству.</p></div>
   <div class="w-trials" data-title="Сделайте прогноз в симуляторе"><script type="application/json">
   [{"t":"Ko‘tarishsiz","task":"<p>Поднимайтесь на 0%.</p>","predict":{"q":"Какова наилучшая точность?","o":["100%","≈ 50%","≈ 90%","0%"],"a":1},"result":"≈ 50% коэффициент броска монеты.","why":"Hamma nuqta z = 0 da: tekislik yo hammasidan yuqori, yo pastda.","more":"Линейный SVM также неспособен в реальном 2D-пространстве."},
    {"t":"To‘liq ko‘tarish","task":"<p>Нажмите Лучшая плоскость.</p>","predict":{"q":"Как выглядит граница в 2D?","o":["To‘g‘ri chiziq","Aylana","Parabola","Ko‘rinmaydi"],"a":1},"result":"Вращение между кольцами, точность ≈ 100%.","why":"Tekislik z = c ning asl fazodagi izi — x² + y² = c, ya’ni aylana.","more":"Yuqori o‘lchamdagi chiziqli chegara = asl fazodagi nochiziqli chegara."}]
   </script></div>
 
-  <h3>Типовое задание 2 . Сравнение ядра</h3>
-  <p><b>Условие:</b> для данных в трех формах линейные разделяемые группы, луны и кольца проверить четыре ядра и записать точность теста на таблице.</p>
-  <div class="w-py" id="py-2" data-tez data-title="Образец 2: четыре ядра × три данные" data-desc="Каждая информация масштабируется с помощью StandardScaler (Pipeline).">
+  <h3>Типовое задание 2. Сравнение ядер</h3>
+  <p><b>Условие:</b> для данных трёх разных форм — линейно разделимые скопления, «луны» и кольца — испытайте четыре ядра и занесите точность на тесте в таблицу.</p>
+  <div class="w-py" id="py-2" data-tez data-title="Пример 2: четыре ядра × три набора данных" data-desc="Каждый набор масштабируется StandardScaler (Pipeline).">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import make_blobs, make_moons, make_circles
@@ -850,9 +850,9 @@ for nom, (X, y) in malumotlar.items():
     print(qator)
   </script></div>
 
-  <h3>Типовое задание 3 . Круг C и гамма</h3>
-  <p><b>Условие:</b> Запишите в таблице точность train и test, а также количество support векторов для ядра RBF в комбинациях C ∈ {0.1, 1, 10, 100} и gamma ∈ {0.1,1, 1, 10, 100} в данном случае months. Найдите области overfitting и underfitting.</p>
-  <div class="w-py" id="py-3" data-tez data-title="Образец 3: C × гамма" data-desc="В каждой ячейке: train/test (количество SV).">
+  <h3>Типовое задание 3. Сетка C и gamma</h3>
+  <p><b>Условие:</b> на данных «лун» для RBF-ядра занесите в таблицу точность на train и test и число опорных векторов для комбинаций C ∈ {0.1, 1, 10, 100} и gamma ∈ {0.1, 1, 10, 100}. Найдите области overfitting и underfitting.</p>
+  <div class="w-py" id="py-3" data-tez data-title="Пример 3: C × gamma" data-desc="В каждой ячейке: train/test (число SV).">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import make_moons
@@ -869,11 +869,11 @@ for C in [0.1, 1, 10, 100]:
         qator += f"   {m.score(X_tr, y_tr):.2f}/{m.score(X_te, y_te):.2f} ({m.n_support_.sum():3})"
     print(qator)
   </script></div>
-  <div class="callout tip"><span class="ct">Читать таблицу</span><p>Нижний правый угол (большой C, большая гамма) train ≈ 1.00, тест снижается: <b>переплетение</b>. Верхний левый (маленькая C, малая гамма) оба низкие, поддерживающих векторов очень много: <b>несовместимость</b>Лучшие ячейки, как правило, расположены по диагонали C и gamma выбираются вместе.</p></div>
+  <div class="callout tip"><span class="ct">Как читать таблицу</span><p>Правый нижний угол (большое C, большое gamma) — train ≈ 1.00, test упал: <b>overfitting</b>. Левый верхний (малое C, малое gamma) — оба низкие, опорных векторов очень много: <b>underfitting</b>. Лучшие ячейки обычно лежат вдоль диагонали — C и gamma подбирают вместе.</p></div>
 
-  <h3>Типовое задание 4.Реальные данные: существует ли масштабирование?</h3>
-  <p><b>Условие:</b> <code>load_breast_cancer</code> символы в разных единицах (радиус ≈ 1030, area ≈ 1002500). <code>StandardScaler</code> Сравните это с тем, что происходит внутри Pipeline.</p>
-  <div class="w-py" id="py-4" data-tez data-title="Пример 4: влияние масштабирования" data-desc="Какая разница в процентах?">
+  <h3>Типовое задание 4. Реальные данные: с масштабированием или без?</h3>
+  <p><b>Условие:</b> признаки <code>load_breast_cancer</code> имеют разные единицы (radius ≈ 10–30, area ≈ 100–2500). Сравните RBF-SVM без масштабирования и со <code>StandardScaler</code> внутри Pipeline.</p>
+  <div class="w-py" id="py-4" data-tez data-title="Пример 4: влияние масштабирования" data-desc="На сколько процентов получилась разница?">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_breast_cancer
@@ -894,8 +894,8 @@ for nom, m in [("Masshtabsiz", xom), ("StandardScaler", toza)]:
 
 <section class="sec" data-toc="Самостоятельные задания" data-sub="Практика">
   <h2>Самостоятельные задания</h2>
-  <p class="lead-p">13 математику SVM в чистом Python; 47 scikit-learn. <b>Проверка</b> Нажмите на кнопку</p>
-  <div class="w-py" id="py-5" data-title="1 . Функция решения и маржин" data-desc="В 1-й строке вводится w (2 числа), во 2-й — b, в 3-й — точки в виде «x,y». Для каждой точки вычислите f = w·x + b и выведите строку «f=… sinf=+1» или «f=… sinf=-1» (f — до 2 знаков; +1, если f ≥ 0). В конце «Margin: …» = 2/||w|| (до 3 знаков)." data-stdin="1 -1\n0.5\n2,1 0,3 1,1.5">
+  <p class="lead-p">1–3 — математика SVM на чистом Python; 4–7 — scikit-learn. Напишите и нажмите <b>Проверить</b>.</p>
+  <div class="w-py" id="py-5" data-title="1. Решающая функция и margin" data-desc="В 1-й строке вводится w (2 числа), во 2-й — b, в 3-й — точки в виде «x,y». Для каждой точки вычислите f = w·x + b и выведите строку «f=… sinf=+1» или «f=… sinf=-1» (f — до 2 знаков; +1, если f ≥ 0). В конце «Margin: …» = 2/||w|| (до 3 знаков)." data-stdin="1 -1\n0.5\n2,1 0,3 1,1.5">
   <script type="text/plain" class="kod">
 w = list(map(float, input().split()))
 b = float(input())
@@ -913,7 +913,7 @@ for p in P:
 print("Margin:", round(2 / (w[0] ** 2 + w[1] ** 2) ** 0.5, 3))
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="2 . Вычислить ядерные функции" data-desc="В 1-й строке вводится вектор a, во 2-й — вектор b, в 3-й — gamma. Выведите (до 4 знаков): «linear: a·b», «poly: (a·b + 1)^2», «rbf: exp(−gamma·||a − b||²)»." data-stdin="1 2\n2 0\n0.5">
+  <div class="w-py" id="py-6" data-title="2. Вычислите ядерные функции" data-desc="В 1-й строке вводится вектор a, во 2-й — вектор b, в 3-й — gamma. Выведите (до 4 знаков): «linear: a·b», «poly: (a·b + 1)^2», «rbf: exp(−gamma·||a − b||²)»." data-stdin="1 2\n2 0\n0.5">
   <script type="text/plain" class="kod">
 import math
 a = list(map(float, input().split()))
@@ -934,7 +934,7 @@ print("poly:", round((dot + 1) ** 2, 4))
 print("rbf:", round(math.exp(-g * d2), 4))
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="3 . Hinge loss" data-desc="В строке 1 вводятся значения действительных значков (+1 или −1), в строке 2 - значения f(x). Вывести: Hinge: ... средний max ((0, 1 − y·f) (до 3 комнат), Ошибка: ... y·f &lt; Число 0 в пределах Маржина: ... 0 ≤ y·f &lt; Это число равно 1." data-stdin="1 1 -1 -1 1\n2.0 0.5 -1.5 0.3 -0.2">
+  <div class="w-py" id="py-7" data-title="3. Hinge loss" data-desc="В 1-й строке истинные метки (+1 или −1), во 2-й значения f(x). Выведите: «Hinge: …» — среднее max(0, 1 − y·f) (до 3 знаков), «Xato: …» — число объектов с y·f &lt; 0, «Margin ichida: …» — число объектов с 0 ≤ y·f &lt; 1." data-stdin="1 1 -1 -1 1\n2.0 0.5 -1.5 0.3 -0.2">
   <script type="text/plain" class="kod">
 y = list(map(int, input().split()))
 f = list(map(float, input().split()))
@@ -950,7 +950,7 @@ print("Xato:", sum(1 for v in m if v < 0))
 print("Margin ichida:", sum(1 for v in m if 0 <= v < 1))
   </script></div>
 
-  <div class="w-py" id="py-8" data-tez data-title="4 . Лучшее ядро для колец" data-desc="make_circles(n_samples=400, noise=0.1, factor=0.5, random_state=3), test_size=0.3, random_state=3. Для ядра [linear, poly, rbf] выберите SVC ((kernel=k) с точностью теста в виде k: ... (до 3 ячеек), на конце - Win: ... (при равенстве первое в списке).">
+  <div class="w-py" id="py-8" data-tez data-title="4. Лучшее ядро для колец" data-desc="make_circles(n_samples=400, noise=0.1, factor=0.5, random_state=3), test_size=0.3, random_state=3. Для ядер [linear, poly, rbf] выведите точность SVC(kernel=k) на тесте в виде «k: …» (до 3 знаков), в конце «G‘olib: …» (при равенстве — первое в списке).">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import make_circles
@@ -978,7 +978,7 @@ for k in ["linear", "poly", "rbf"]:
 print("G‘olib:", eng)
   </script></div>
 
-  <div class="w-py" id="py-9" data-tez data-title="5. количество векторов C и support" data-desc="make_moons(n_samples=200, noise=0.25, random_state=4) в полной версии SVC(kernel=&quot;rbf (всего)&quot;, gamma=1, C=C) для C ∈ [0.01, 0.1, 1, 10, 100]. Для каждого из них, выделите C=...: SV=..., train=... (для точности поезда до 3 квадратов).">
+  <div class="w-py" id="py-9" data-tez data-title="5. C и число опорных векторов" data-desc="На всех данных make_moons(n_samples=200, noise=0.25, random_state=4) обучите SVC(kernel=&quot;rbf&quot;, gamma=1, C=C) для C ∈ [0.01, 0.1, 1, 10, 100]. Для каждого выведите «C=…: SV=…, train=…» (точность на train до 3 знаков).">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import make_moons
@@ -999,7 +999,7 @@ for C in [0.01, 0.1, 1, 10, 100]:
     print(f"C={C}: SV={m.n_support_.sum()}, train={m.score(X, y):.3f}")
   </script></div>
 
-  <div class="w-py" id="py-10" data-tez data-title="6. грудная железа: СВМ с трубопроводом" data-desc="load_breast_cancer, test_size=0.25, stratify=y, random_state=0. make_pipeline ((StandardScaler))), SVC ((kernel) =&quot;rbf (всего)&quot;, C=10, гамма=0.01)) вывод: Test: ... (до 3 комнат) и SV число: ....">
+  <div class="w-py" id="py-10" data-tez data-title="6. Рак молочной железы: SVM с Pipeline" data-desc="load_breast_cancer, test_size=0.25, stratify=y, random_state=0. Обучите make_pipeline(StandardScaler(), SVC(kernel=&quot;rbf&quot;, C=10, gamma=0.01)). Выведите: «Test: …» (до 3 знаков) и «SV soni: …».">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_breast_cancer
@@ -1027,7 +1027,7 @@ print("Test:", round(m.score(X_te, y_te), 3))
 print("SV soni:", m[-1].n_support_.sum())
   </script></div>
 
-  <div class="w-py" id="py-11" data-tez data-title="7 . Многоклассный SVM: ручные цифры" data-desc="load_digits, test_size=0.25, stratify=y, random_state=0 SVC(kernel=&quot;rbf (всего)&quot;, гамма=0.001, C=10) (в диапазоне пикселей 016, не требуется масштабирования). Вывод: Тест: ... (до 3 комнат) и Ошибки: N Количество неверных прогнозов в тесте.">
+  <div class="w-py" id="py-11" data-tez data-title="7. Многоклассовый SVM: рукописные цифры" data-desc="load_digits, test_size=0.25, stratify=y, random_state=0. Обучите SVC(kernel=&quot;rbf&quot;, gamma=0.001, C=10) (пиксели в диапазоне 0–16, масштабирование не нужно). Выведите: «Test: …» (до 3 знаков) и «Xatolar: N» — число неверных предсказаний на тесте.">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_digits
@@ -1051,20 +1051,20 @@ p = m.predict(X_te)
 print("Test:", round(m.score(X_te, y_te), 3))
 print("Xatolar:", int(np.sum(p != y_te)))
   </script></div>
-  <div class="callout info"><span class="ct">Как работает многоклассный класс?</span><p>SVM по своей природе двусортный. <code>SVC</code> в нескольких классах <b>one-vs-one (один против одного)</b> использует схему: отдельная модель для каждой пары классов (класс 10 → модель 45), окончательный ответ голосование. <code>LinearSVC</code> а также <b>one-vs-rest (один отдых)</b> ishlatadi.</p></div>
+  <div class="callout info"><span class="ct">Как работает многоклассовость?</span><p>SVM по природе бинарный. Для многих классов <code>SVC</code> использует схему <b>one-vs-one</b>: отдельная модель для каждой пары классов (10 классов → 45 моделей), итоговый ответ — голосованием. <code>LinearSVC</code> же использует <b>one-vs-rest</b>.</p></div>
 </section>
 
 <section class="sec" data-toc="Частые ошибки" data-sub="Предупреждение">
   <h2>Частые ошибки</h2>
   <div class="table-wrap"><table><thead><tr><th>Ошибка</th><th>Последствие</th><th>Правильный ответ</th></tr></thead><tbody>
     <tr><td>SVM без масштабирования</td><td>Точность резко падает, обучение замедляется</td><td><code>make_pipeline(StandardScaler(), SVC())</code></td></tr>
-    <tr><td><code>scaler.fit(X)</code> до разделения</td><td>Извлечение информации из теста</td><td>Scaler fit только в train (Pipeline)</td></tr>
-    <tr><td>Очень большие гамма и С</td><td>Train 1.00, test past overfitting (поезд 1,00 , тест ниже)</td><td>Grid search + CV (лекция 14)</td></tr>
-    <tr><td>В линейном ядре <code>coef_</code> вместо rbfʼda <code>coef_</code> спросить</td><td><code>AttributeError</code>: coef_ только в линейном ядре</td><td>для rbf <code>dual_coef_</code>, <code>support_vectors_</code></td></tr>
-    <tr><td>Большие данные (100 000+ строк) <code>SVC</code></td><td>Очень медленно: сложность n2 n3</td><td><code>LinearSVC</code>, <code>SGDClassifier</code> или другой модели</td></tr>
-    <tr><td>Вероятность нужна, но <code>predict_proba</code> вызвать</td><td>Ошибка: отключено по умолчанию</td><td><code>SVC(probability=True)</code> либо <code>decision_function</code></td></tr>
+    <tr><td><code>scaler.fit(X)</code> до разбиения</td><td>Происходит утечка информации из теста</td><td>Scaler обучается только на train (Pipeline)</td></tr>
+    <tr><td>Слишком большие gamma и C</td><td>Train 1.00, test низкий — overfitting</td><td>Grid search + CV (14-я лекция)</td></tr>
+    <tr><td>Запрашивать <code>coef_</code> при rbf, хотя <code>coef_</code> есть только у линейного ядра</td><td><code>AttributeError</code>: coef_ есть только у линейного ядра</td><td>Для rbf — <code>dual_coef_</code>, <code>support_vectors_</code></td></tr>
+    <tr><td><code>SVC</code> на больших данных (100 000+ строк)</td><td>Очень медленно: сложность n² – n³</td><td><code>LinearSVC</code>, <code>SGDClassifier</code> или другая модель</td></tr>
+    <tr><td>Нужна вероятность, и вызывают <code>predict_proba</code></td><td>Ошибка: по умолчанию отключено</td><td><code>SVC(probability=True)</code> или <code>decision_function</code></td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-12" data-tez data-bug data-title="Поиск по бугу: SVM pipeline" data-desc="Программа должна правильно оценить SVM в данных о вине. 3 ошибки: масштабирование было сделано на всю информацию до сплита, C неправильный (не может быть 0, пусть будет 1.0) и точность тестирования рассчитана на train. Исправьте это с помощью Pipeline.">
+  <div class="w-py" id="py-12" data-tez data-bug data-title="Охота на ошибки: SVM pipeline" data-desc="Программа должна правильно оценить SVM на данных о вине. 3 ошибки: масштабирование сделано на всех данных до разбиения, неверное C (не может быть 0, пусть будет 1.0), точность на тесте посчитана по train. Исправьте с помощью Pipeline.">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_wine
@@ -1098,10 +1098,10 @@ print("Test:", round(m.score(X_te, y_te), 3))
 <section class="sec" data-toc="Boss level" data-sub="Проект">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: Найти C и гамма с помощью сетевого поиска вручную</h3>
-    <p><code>load_breast_cancer</code> (порядок введения <code>test_size=0.25, stratify=y, random_state=1</code> Для всех 16 комбинаций C ∈ {0.1, 1, 10, 100} и гамма ∈ {0.001, 0.01, 0.1, 1} <code>make_pipeline(StandardScaler(), SVC(kernel="rbf", C=C, gamma=g))</code> (порядок введения <b>только train</b>Выберите пару с наибольшим средним значением CV (равно первым найденным; циклическая последовательность: внешняя C, внутренняя gamma), обучитесь на тренировке и оценивайте в тесте. <span class="xp">+ 60 ОК</span></p>
-    <p>Выход: <code>Eng yaxshi: C=…, gamma=…</code>, <code>CV: …</code>, <code>Test: …</code> (определенности до 3 комнат).</p>
-    <div class="w-py" id="py-13" data-tez data-title="Начальник: SVM grid search" data-rows="16">
+    <h3>Уровень босса: найдите C и gamma ручным grid search</h3>
+    <p>Разделите <code>load_breast_cancer</code> с <code>test_size=0.25, stratify=y, random_state=1</code>. Для всех 16 комбинаций C ∈ {0.1, 1, 10, 100} и gamma ∈ {0.001, 0.01, 0.1, 1} оцените <code>make_pipeline(StandardScaler(), SVC(kernel="rbf", C=C, gamma=g))</code> с помощью 5-fold CV <b>только на train</b>. Выберите пару с наибольшим средним CV (при равенстве — найденную первой; порядок циклов: внешний — C, внутренний — gamma), обучите на train и оцените на тесте. <span class="xp">+60 XP</span></p>
+    <p>Вывод: <code>Eng yaxshi: C=…, gamma=…</code>, <code>CV: …</code>, <code>Test: …</code> (точности до 3 знаков).</p>
+    <div class="w-py" id="py-13" data-tez data-title="Boss: SVM grid search" data-rows="16">
     <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_breast_cancer
@@ -1155,42 +1155,42 @@ print("Test:", round(m.score(X_te, y_te), 3))
   <h2>Форма отчёта</h2>
   <ul class="checklist">
     <li data-pts="10">Титульный лист и цель работы</li>
-    <li data-pts="15">Образец 1: таблица числа C margin SV и комментарий</li>
-    <li data-pts="15">Симулятор трюков ядра: скриншот и объяснение 34 предложений</li>
-    <li data-pts="15">Образец 2: ядро × таблица данных, победитель ядра для каждой информации</li>
-    <li data-pts="15">Образец 34: С × гамма-схема (области оверфита / андерфита), эффект масштабирования</li>
-    <li data-pts="20">Независимые задания и скриншоты Boss level</li>
-    <li data-pts="10">Вывод: когда выбирается SVM, а когда нет</li>
+    <li data-pts="15">Пример 1: таблица C — margin — число SV и комментарий</li>
+    <li data-pts="15">Симулятор kernel trick: скриншот и объяснение в 3–4 предложения</li>
+    <li data-pts="15">Пример 2: таблица ядро × данные, победившее ядро для каждого набора</li>
+    <li data-pts="15">Примеры 3–4: таблица C × gamma (области overfit/underfit), влияние масштабирования</li>
+    <li data-pts="20">Скриншоты самостоятельных заданий и уровня босса</li>
+    <li data-pts="10">Вывод: когда выбирают SVM, а когда нет</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="Контрольные вопросы" data-sub="Вопросы и ответы">
   <h2>Контрольные вопросы</h2>
   <div class="qa-list">
-    <details class="qa"><summary>В чем суть SVM?</summary><p>Выбор максимального расстояния (маржины) от ближайшей точки внутри гиперплоскости, разделяющей классы.</p></details>
-    <details class="qa"><summary>Что такое векторы поддержки и почему они важны?</summary><p>Точки, лежащие в пределах границы или внутри нее; решение определяется только через них.</p></details>
-    <details class="qa"><summary>В чем разница между жесткой и мягкой маржинальностью?</summary><p>Жесткая маржина не допускает ошибок (только в линейно разделяемых данных); мягкая маржина позволяет некоторые ошибки через C и hinge loss.</p></details>
-    <details class="qa"><summary>Как параметр C влияет на модель?</summary><p>Большая С ошибки дорогостоящие, узкий марж, риск перенапряжения; маленькая С широкий марж, гладкая граница, риск недопряжения.</p></details>
-    <details class="qa"><summary>Что такое трюк ядра?</summary><p>Вычислить скалярное умножение на ядро без учета высокомерного отражения φ. Например, для колец: φ = (x, y, x2 + y2), RBF - ядро.</p></details>
-    <details class="qa"><summary>Что означает гамма в ядре RBF?</summary><p>В обратном направлении от радиуса воздействия каждой точки обработки: большая гамма узкий эффект, кривая граница; маленькая широкий эффект, гладкая граница.</p></details>
-    <details class="qa"><summary>Почему необходимо масштабирование до SVM?</summary><p>Маржи и ядра основаны на расстоянии; более крупные символы занимают большее расстояние, искажая результат.</p></details>
-    <details class="qa"><summary>В чем недостатки SVM?</summary><p>Медленно в больших данных; C, гамма, ядро чувствительны к выбору; не дают прямых возможностей; сложно интерпретировать.</p></details>
+    <details class="qa"><summary>В чём основная идея SVM?</summary><p>Среди гиперплоскостей, разделяющих классы, выбрать ту, у которой расстояние (margin) до ближайших точек максимально.</p></details>
+    <details class="qa"><summary>Что такое опорные векторы и почему они важны?</summary><p>Точки, лежащие на границе margin или внутри него; решение определяется только ими.</p></details>
+    <details class="qa"><summary>Чем отличаются hard margin и soft margin?</summary><p>Hard margin не допускает ошибок (только для линейно разделимых данных); soft margin через hinge loss и C разрешает часть ошибок.</p></details>
+    <details class="qa"><summary>Как параметр C влияет на модель?</summary><p>Большое C — ошибки дороги, узкий margin, риск overfitting; малое C — широкий margin, гладкая граница, риск underfitting.</p></details>
+    <details class="qa"><summary>Что такое kernel trick? Приведите пример.</summary><p>Вычисление скалярного произведения через ядро без вычисления многомерного отображения φ. Пример: для колец φ = (x, y, x² + y²), RBF-ядро.</p></details>
+    <details class="qa"><summary>Что означает gamma в RBF-ядре?</summary><p>Величина, обратная «радиусу» влияния каждой обучающей точки: большое gamma — узкое влияние, извилистая граница; малое — широкое влияние, гладкая граница.</p></details>
+    <details class="qa"><summary>Почему перед SVM необходимо масштабирование?</summary><p>Margin и ядра основаны на расстоянии; признаки с крупными единицами захватывают расстояние и портят результат.</p></details>
+    <details class="qa"><summary>Каковы недостатки SVM?</summary><p>Медленный на больших данных; чувствителен к выбору C, gamma и ядра; не даёт вероятности напрямую; трудно интерпретировать.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Самостоятельная работа" data-sub="Задание">
   <h2>Самостоятельная работа</h2>
-  <p>Тема самостоятельного образования в программе предмета: <b>Поддержка функций Vector Machine и ядра</b> Проведите эксперимент SVM по вашему варианту и подготовьте отчет.</p>
+  <p>Тема самостоятельной работы из программы дисциплины: <b>«Support Vector Machine и ядерные функции»</b> (4 часа). Проведите эксперимент с SVM по своему варианту и подготовьте отчёт.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
   ["load_iris (2 символа: petal length, width): начертите границы решения ядра линейных, поли, rbf.","make_moons(noise=0.25): gamma = 0.01…100 bo‘yicha validation curve.","make_circles: polinomial yadro, degree = 1…6 bo‘yicha test aniqligi.","load_breast_cancer: SVC va LogisticRegression; CV va ROC-AUC solishtirmasi.","load_wine: сравнение one-vs-one SVC и LinearSVC (one-vs-rest).","load_digits: C = 0.1…100, gamma = 0.0001…0.01 jadvali.","make_classification(n_samples=2000, n_features=20): SVC va LinearSVC o‘qitish vaqti va aniqligi.","load_diabetes: SVR (rbf) va LinearRegression; epsilon parametri ta’siri.","make_blobs (ajraladigan): C = 1000 (hard margin) da support vektorlarni chizib, ularni sanang.","load_breast_cancer: сравнение SVM с StandardScaler и MinMaxScaler без масштабирования.","make_moons + 10% шума с замены ярлыков: влияние C на перефункционирование","Yadro funksiyasi K(a,b) = (a·b + 1)² uchun 2D da φ(x) ni qo‘lda yozib, K(a,b) = φ(a)·φ(b) ekanini 3 ta misolda tekshiring."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
-    <tr><td>SVM правильно смонтирован, масштабирование в Pipeline</td><td>1</td></tr>
-    <tr><td>Таблица/график ядерного или гиперпараметрического исследования</td><td>1</td></tr>
-    <tr><td>Анализ областей Overfitting/underfitting</td><td>1</td></tr>
+    <tr><td>SVM построен правильно, масштабирование в Pipeline</td><td>1</td></tr>
+    <tr><td>Таблица/график исследования ядра или гиперпараметра</td><td>1</td></tr>
+    <tr><td>Анализ областей overfitting/underfitting</td><td>1</td></tr>
     <tr><td>Честное сравнение с другой моделью</td><td>1</td></tr>
-    <tr><td>Описание трюка ядра или маржина в ваших собственных словах</td><td>1</td></tr>
+    <tr><td>Смысл kernel trick или margin объяснён своими словами</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
@@ -1198,12 +1198,12 @@ print("Test:", round(m.score(X_te, y_te), 3))
   <h2>Итоги</h2>
   <div class="takeaways">
     <div><b>Идея</b>Самый широкий margin: f(x) = w·x + b, ширина улицы 2/||w||.</div>
-    <div><b>Векторы поддержки</b>Только точки на границе определяют модель.</div>
-    <div><b>С . В</b>Штраф за ошибку: большой узкий марж (оверфит), маленький широкий марж (ундерфит).</div>
-    <div><b>Трик ядра</b>Линейная в верхнем измерении = нелинейная в пространстве; рассчитывается по К(a, b).</div>
-    <div><b>Ядра</b>линейный, поли, rbf (суккут), сигмоид; кривая границы гамма в rbf.</div>
-    <div><b>Масштабы</b>StandardScaler + SVC всегда находится в Pipeline.</div>
-    <div><b>Выбрать</b>С и гамма вместе с CV; LinearSVC в больших данных.</div>
+    <div><b>Опорные векторы</b>Модель определяют только точки на границе.</div>
+    <div><b>C</b>Штраф за ошибку: большое — узкий margin (overfit), малое — широкий margin (underfit).</div>
+    <div><b>Kernel trick</b>Линейное в высокой размерности = нелинейное в исходном пространстве; вычисляется через K(a, b).</div>
+    <div><b>Ядра</b>linear, poly, rbf (по умолчанию), sigmoid; в rbf gamma — изогнутость границы.</div>
+    <div><b>Масштаб</b>StandardScaler + SVC всегда внутри Pipeline.</div>
+    <div><b>Выбор</b>C и gamma вместе с помощью CV; на больших данных LinearSVC.</div>
   </div>
 </section>
 <section class="final" id="natija">

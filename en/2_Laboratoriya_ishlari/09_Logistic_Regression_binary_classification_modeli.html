@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/09_Logistic_Regression_binary_classification_modeli.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/2_Laboratoriya_ishlari/09_Logistic_Regression_binary_classification_modeli.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/2_Laboratoriya_ishlari/09_Logistic_Regression_binary_classification_modeli.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/09_Logistic_Regression_binary_classification_modeli.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/09_Logistic_Regression_binary_classification_modeli.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "A09", "kind": "laboratoriya", "num": 9, "prog": "ml", "title": "Logistic Regression: a binary classification model", "lead": "“Will I pass the exam?” The answer to this question is “yes” or “no”. But a smart model does not simply say “yes”; it says <b>“your probability of passing is 83%”</b>. Today we will build the <b>logistic regression</b> from lecture 6 by hand and in scikit-learn: the sigmoid function, log-loss, gradient descent, interpretation of coefficients (odds), threshold selection and full evaluation. At the boss stage: a small bank scoring system.", "duration": "2 academic hours (80 minutes)", "goals": ["You can calculate probability using the sigmoid function and logit", "you can calculate log-loss (binary cross-entropy) manually and explain what it means", "you can manually update the logistic regression parameters with gradient descent", "You can train a LogisticRegression model to interpret coef_ and intercept_ as odds ratios", "predict_proba and threshold allow you to make binary decisions", "You can evaluate the model using a matrix of accuracy, precision, recall and confusion."], "plan": ["Logistic Regression: a binary classification model"], "file": "09_Logistic_Regression_binary_classification_modeli.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A09", "kind": "laboratoriya", "num": 9, "prog": "ml", "title": "Logistic Regression: a binary classification model", "lead": "“Will I pass the exam?” The answer to this question is “yes” or “no”. But a smart model does not simply say “yes”; it says <b>“your probability of passing is 83%”</b>. Today we will build the <b>logistic regression</b> from lecture 6 by hand and in scikit-learn: the sigmoid function, log-loss, gradient descent, interpretation of coefficients (odds), threshold selection and full evaluation. At the boss stage: a small bank scoring system.", "duration": "2 academic hours (80 minutes)", "goals": ["calculate a probability through the sigmoid function and the logit", "calculate log-loss (binary cross-entropy) by hand and explain what it means", "update logistic regression parameters by hand using gradient descent", "train a LogisticRegression model and interpret coef_ and intercept_ through the odds ratio", "make a binary decision using predict_proba and a threshold", "evaluate a model with accuracy, precision, recall and a confusion matrix"], "plan": ["Logistic Regression: a binary classification model"], "file": "09_Logistic_Regression_binary_classification_modeli.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>Introduction to Machine Learning</span></a>
@@ -662,8 +662,8 @@ code{color:var(--accent)}
   </div>
   <div class="num">09</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can calculate probability using the sigmoid function and logit</li><li>you can calculate log-loss (binary cross-entropy) manually and explain what it means</li><li>you can manually update the logistic regression parameters with gradient descent</li><li>You can train a LogisticRegression model to interpret coef_ and intercept_ as odds ratios</li><li>predict_proba and threshold allow you to make binary decisions</li><li>You can evaluate the model using a matrix of accuracy, precision, recall and confusion.</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Logistic Regression: a binary classification model</li></ol></div></div><div class="pyto"><p>Logistic regression has a name called "regression", but it's not <b>classification of</b> In this model, there is a linear regression (z = w·x + b), but the result passes through the sigmoid filter and becomes a probability between 0 and 1.</p></div></section>
-<div class="hook"><b class="q">What does a bank consider before granting you a loan?</b><p>Income, current liabilities, work experience -- each of these factors contributes to the likelihood of a return in some way. <b>and sigmoid</b> And if it's larger than the limit, then you probably have a validation. Today, we're going to build this thing from start to finish by hand.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>calculate a probability through the sigmoid function and the logit</li><li>calculate log-loss (binary cross-entropy) by hand and explain what it means</li><li>update logistic regression parameters by hand using gradient descent</li><li>train a LogisticRegression model and interpret coef_ and intercept_ through the odds ratio</li><li>make a binary decision using predict_proba and a threshold</li><li>evaluate a model with accuracy, precision, recall and a confusion matrix</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Logistic Regression: a binary classification model</li></ol></div></div><div class="pyto"><p>Logistic regression has “regression” in its name, but it is a <b>classification</b> model. Inside it lives linear regression (z = w·x + b); the result simply passes through the sigmoid “filter” and turns into a probability between 0 and 1.</p></div></section>
+<div class="hook"><b class="q">What does a bank calculate before giving you a loan?</b><p>Income, current debts, length of employment… Each of these features contributes more or less to the “probability of repayment”. Logistic regression works exactly like this: it adds up the features with weights, “squeezes” the result into the 0–1 range with the <b>sigmoid</b> and gives a probability. If the probability is above the threshold, the answer is “approve”. Today you will assemble this mechanism from start to finish with your own hands.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -681,28 +681,28 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Passport of the laboratory" data-sub="Order">
-  <h2>Passport of laboratory work</h2>
+<section class="sec" data-toc="Lab passport" data-sub="Procedure">
+  <h2>Lab work passport</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">:ik-maqsad: Aim of the work</h4><p style="margin:0">Build a model of binary classification based on logistic regression, interpret its parameters, select the decision limit and evaluate the model with classification metrics.</p></div>
-    <div class="card"><h4 style="margin-top:0">:ik-asbob: Equipment and software</h4><ul style="margin:0"><li>This page (Python: numpy, pandas, scikit-learn in the browser)</li><li>Optional: Jupyter Notebook / Google Colab, also known as matplotlib</li><li>Information: hours of study, duration and exam results of 24 students; <code>load_breast_cancer</code>credit applications (within the code)</li></ul></div>
+    <div class="card"><h4 style="margin-top:0">:ik-maqsad: Aim of the work</h4><p style="margin:0">Build a binary classification model based on logistic regression, interpret its parameters, choose the decision threshold and evaluate the model with classification metrics.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-asbob: Equipment and software</h4><ul style="margin:0"><li>This page (Python in the browser: numpy, pandas, scikit-learn)</li><li>Optional: Jupyter Notebook / Google Colab, matplotlib</li><li>Data: study hours, attendance and exam results of 24 students; <code>load_breast_cancer</code>; loan applications (inside the code)</li></ul></div>
   </div>
   <h3>Procedure</h3>
   <ol class="steps">
-    <li><div class="st-title">Sigmoid and log-loss</div><p>Write the formulas by hand (without a library) and check with numbers.</p></li>
-    <li><div class="st-title">One-character model</div><p>Read the pattern time → past, and find your clock.</p></li>
-    <li><div class="st-title">Double-checked model</div><p>Scaling, training/testing, evaluation, perhaps for the first student.</p></li>
-    <li><div class="st-title">Boundaries and metrics</div><p>Compare the precision and recall for t = 0.3, 0.5, 0.7.</p></li>
-    <li><div class="st-title">Real data</div><p>load_breast_cancer has a full pipeline and highlights.</p></li>
-    <li><div class="st-title">Report</div><p>Form the results in the following list.</p></li>
+    <li><div class="st-title">Sigmoid and log-loss</div><p>Write the formulas by hand (without libraries) and check them with numbers.</p></li>
+    <li><div class="st-title">A one-feature model</div><p>Train the “study hours → passed” model and find the threshold number of hours.</p></li>
+    <li><div class="st-title">A two-feature model</div><p>Scaling, train/test split, evaluation, the probability for a new student.</p></li>
+    <li><div class="st-title">Threshold and metrics</div><p>Compare precision and recall for t = 0.3, 0.5, 0.7.</p></li>
+    <li><div class="st-title">Real data</div><p>A full pipeline on load_breast_cancer and the most important features.</p></li>
+    <li><div class="st-title">Report</div><p>Write up the results according to the list below.</p></li>
   </ol>
   <h3>Report format</h3>
   <ul class="checklist">
-    <li data-pts="1">Sigmoid, log-loss and one gradient step calculated manually (table or code)</li>
-    <li data-pts="1">Uniform model: w, b, boundary clock and its interpretation</li>
-    <li data-pts="2">The two-character model: accuracy, confusion matrix, precision, recall; probability for the first student</li>
-    <li data-pts="1">Boundary table (t = 0.3 / 0.5 / 0.7) and choice of boundary appropriate to the problem</li>
-    <li data-pts="1">Interpretation of coefficients (odds ratio), screenshots from independent tasks</li>
+    <li data-pts="1">Sigmoid, log-loss and one gradient step calculated by hand (a table or code)</li>
+    <li data-pts="1">A one-feature model: w, b, the threshold hours and their interpretation</li>
+    <li data-pts="2">A two-feature model: accuracy, confusion matrix, precision, recall; the probability for a new student</li>
+    <li data-pts="1">A threshold table (t = 0.3 / 0.5 / 0.7) and the choice of a threshold suited to the problem</li>
+    <li data-pts="1">Interpretation of the coefficients (odds ratio), screenshots of the independent tasks</li>
   </ul>
 </section>
 
@@ -713,12 +713,12 @@ p = σ(z) = 1 / (1 + e⁻ᶻ)             <span class="tc"># ijobiy sinf ehtimol
 ŷ = 1, agar p ≥ t (odatda t = 0.5)  <span class="tc"># qaror</span>
 Loss = −(1/n)·Σ [yᵢ·ln pᵢ + (1 − yᵢ)·ln(1 − pᵢ)]
 ∂Loss/∂w = (1/n)·Σ (pᵢ − yᵢ)·xᵢ,   ∂Loss/∂b = (1/n)·Σ (pᵢ − yᵢ)</pre>
-  <div class="table-wrap"><div class="cap">Table 9.1 Sigmoid values to remember</div>
+  <div class="table-wrap"><div class="cap">Table 9.1. Sigmoid values to remember</div>
   <table><thead><tr><th>z</th><th>−4</th><th>−2</th><th>−1</th><th>0</th><th>1</th><th>2</th><th>4</th></tr></thead><tbody>
-    <tr><td>and σ (z)</td><td>0.018</td><td>0.119</td><td>0.269</td><td><b>0.500</b></td><td>0.731</td><td>0.881</td><td>0.982</td></tr>
+    <tr><td>σ(z)</td><td>0.018</td><td>0.119</td><td>0.269</td><td><b>0.500</b></td><td>0.731</td><td>0.881</td><td>0.982</td></tr>
   </tbody></table></div>
-  <div class="callout def"><span class="ct">Why log-loss and not MSE?</span><p>A sigmoid with MSE is a non-convex function (multiple concave), and the gradient descent can be confusing. log-loss is convex single minimum. Also, if the model says p = 0.01 for y = 1, then the MSE penalty is only 0.98, while log-loss is −ln{\displaystyle -ln}0.01. <b>4.6</b> The mistake of believing in oneself is severely punished.</p></div>
-  <div class="callout info"><span class="ct">Interpretation of odds</span><p>When w1 = 0.8, the log-odds increase by one when x1 increases, and the odds are e0·8 ≈ <b>2.23 times</b> In a scaled model, the modulus of coefficients allows us to compare how important characters are.</p></div>
+  <div class="callout def"><span class="ct">Why log-loss and not MSE?</span><p>With a sigmoid, MSE gives a “non-convex” function (with many dips), and gradient descent may get lost. Log-loss is convex: it has a single minimum. Moreover, if the model says p = 0.01 when y = 1, the MSE penalty is only 0.98, while log-loss gives −ln(0.01) ≈ <b>4.6</b>: a “confident mistake” is punished severely.</p></div>
+  <div class="callout info"><span class="ct">Interpreting odds</span><p>If w₁ = 0.8, then when x₁ increases by one unit the log-odds rise by 0.8 and the odds rise e⁰·⁸ ≈ <b>2.23 times</b>. If the features are scaled, “one unit” = “one standard deviation”. In a scaled model the absolute values of the coefficients let you compare the importance of the features.</p></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
   [{"s":"σ(0) = 0.5.","a":true,"e":"e⁰ = 1 → 1 / (1 + 1) = 0.5."},
    {"s":"Logistik regressiyaning qaror chegarasi (t = 0.5) ikki belgida egri chiziq bo‘ladi.","a":false,"e":"w₁x₁ + w₂x₂ + b = 0 — to‘g‘ri chiziq. Egri chegara uchun polinom belgilar kerak."},
@@ -729,8 +729,8 @@ Loss = −(1/n)·Σ [yᵢ·ln pᵢ + (1 − yᵢ)·ln(1 − pᵢ)]
 
 <section class="sec" data-toc="Logistic Regression" data-sub="Topic 9.1">
   <h2>Logistic Regression: a binary classification model</h2>
-  <p class="lead-p">Our baseline data is 24 students (structured for learning purposes): weekly hours of independent study, attendance (%) and test scores (1 passed, 0 failed).</p>
-  <div class="table-wrap"><div class="cap">Table 9.2 Student data (first 8 rows)</div>
+  <p class="lead-p">Our main data is 24 students (compiled for teaching purposes): weekly self-study hours, attendance (%) and the exam result (1 = passed, 0 = failed). Do the worked tasks in order.</p>
+  <div class="table-wrap"><div class="cap">Table 9.2. Student data (first 8 rows)</div>
   <table><thead><tr><th>hour</th><th>attendance</th><th>otdi</th><th></th><th>hour</th><th>attendance</th><th>otdi</th></tr></thead><tbody>
     <tr><td>1</td><td>50</td><td>0</td><td></td><td>3</td><td>90</td><td>1</td></tr>
     <tr><td>2</td><td>60</td><td>0</td><td></td><td>4</td><td>65</td><td>0</td></tr>
@@ -738,13 +738,13 @@ Loss = −(1/n)·Σ [yᵢ·ln pᵢ + (1 − yᵢ)·ln(1 − pᵢ)]
     <tr><td>3</td><td>55</td><td>0</td><td></td><td>5</td><td>40</td><td>0</td></tr>
   </tbody></table></div>
 
-  <h3>Sample assignment 1: Sigmoid and log-loss manually</h3>
+  <h3>Worked task 1. Sigmoid and log-loss by hand</h3>
   <ol class="steps">
-    <li><div class="st-title">The Sigmoid</div><p><code>1 / (1 + math.exp(-z))</code>. In large negative z <code>exp</code> So we're going to use a pretty stable formula for our numbers, so that they don't get crowded.</p></li>
-    <li><div class="st-title">Log loss</div><p>For each object: −ln p if y = 1, −ln(1 − p) if y = 0; then the average.</p></li>
-    <li><div class="st-title">Conviction and fine</div><p>Correct but hesitant answer (p = 0.6) small fine; incorrect with confidence (p = 0.01) large fine.</p></li>
+    <li><div class="st-title">Sigmoid</div><p><code>1 / (1 + math.exp(-z))</code>. In practice stable forms are used so that <code>exp</code> does not overflow for large negative z; for our numbers the simple formula is enough.</p></li>
+    <li><div class="st-title">Log-loss</div><p>For each object: −ln p if y = 1, −ln(1 − p) if y = 0; then the average.</p></li>
+    <li><div class="st-title">Confidence and penalty</div><p>A correct but hesitant answer (p = 0.6) gets a small penalty; a confident mistake (p = 0.01) gets a large one.</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-title="Example 1: sigmoid and log-loss" data-desc="Change the values in list p and see how log-loss changes.">
+  <div class="w-py" id="py-1" data-title="Example 1: sigmoid and log-loss" data-desc="Change the values in the list p and watch how the log-loss changes.">
   <script type="text/plain" class="kod">
 import math
 
@@ -761,9 +761,9 @@ print(f"\nLog-loss = {loss:.4f}")
 print(f"Ishonch bilan xato (y=1, p=0.01) jarimasi: {-math.log(0.01):.3f}")
   </script></div>
 
-  <h3>Gradient descent manually</h3>
-  <p>sklearn finds the parameters using a more sophisticated method (lbfgs), but the idea is the same: small steps on the log-loss gradient.</p>
-  <div class="w-py" id="py-2" data-title="Example 2: gradient descent" data-desc="Let's say lr is 0.01 and 0.5 - how does the convergence rate change?">
+  <h3>Worked task 2. Gradient descent by hand</h3>
+  <p>sklearn finds the parameters with a more sophisticated method (lbfgs), but the idea is the same: small steps along the gradient of the log-loss. 2,000 steps for one feature (hours):</p>
+  <div class="w-py" id="py-2" data-title="Example 2: gradient descent" data-desc="Try setting lr (the learning rate) to 0.01 and 0.5: how does the speed of convergence change?">
   <script type="text/plain" class="kod">
 import math
 soat = [1, 2, 2, 3, 3, 4, 4, 5, 5, 5, 6, 6, 7, 7, 8, 8, 9, 10, 1, 3, 4, 6, 9, 2]
@@ -784,8 +784,8 @@ for qadam in range(1, 2001):
 print(f"Chegaraviy soat (p = 0.5): {-b / w:.2f}")
   </script></div>
 
-  <h3>Interactive: the sigmoid constructor</h3>
-  <p>Now we ' ll set the parameters manually . In the bottom box , each student is a point: those who passed are at the top (y = 1), and those who didn ' t pass are at the bottom (y = 0). <b>and</b> (expense) and <b>(b) the</b> The (gliding) sliders change the sigmoid curve; log-loss and accuracy are live. Try to achieve the lowest log-loss, then <b>The gradient step</b> And then you can see how the algorithm works with these buttons. <b>Boundary t</b> The slider moves the decision line (the vertical yellow line).</p>
+  <h3>Worked task 3. Interactive: sigmoid builder</h3>
+  <p>Now we “tune” the parameters by hand. In the field below each student is a point: those who passed at the top (y = 1), those who failed at the bottom (y = 0). The <b>w</b> (slope) and <b>b</b> (shift) sliders change the sigmoid curve; log-loss and accuracy are computed live. Try to reach the smallest log-loss, then use the <b>“Gradient step”</b> buttons to see how the algorithm moves. The <b>Threshold t</b> slider shifts the decision line (the vertical yellow line).</p>
   <div class="card" id="a09-sig">
     <style>
       #a09-sig svg{width:100%;height:auto;display:block;background:var(--code-bg);border-radius:12px}
@@ -842,15 +842,15 @@ print(f"Chegaraviy soat (p = 0.5): {-b / w:.2f}")
     draw();
   })();
   </script>
-  <div class="callout note"><span class="ct">Observe</span><p>Even with the smallest log-loss, some students are misclassified (e.g., a student who hasn't studied for 8 hours). This is normal: there is noise in the data, and one character (the clock) doesn't explain everything. Adding a second character duration improves the situation (example 4).</p></div>
+  <div class="callout note"><span class="ct">Observe</span><p>Even when the log-loss is at its smallest, some students are still misclassified (for example, a student who studied 8 hours and did not pass). This is normal: the data contains noise, and a single feature (hours) does not explain everything. Adding a second feature, attendance, improves the situation (example 4).</p></div>
 
-  <h3>Model assignment 4th column: one-character model</h3>
+  <h3>Worked task 4. sklearn: a one-feature model</h3>
   <ol class="steps">
-    <li><div class="st-title">Model</div><p><code>LogisticRegression()</code> is the L2 regularization over silence (C = 1) Therefore, the coefficients are slightly smaller than the sof gradient descent in sample 2.</p></li>
-    <li><div class="st-title">Probability</div><p><code>predict_proba(X)[:, 1]</code> probability of passing; <code>predict</code> and t = 0.5.</p></li>
-    <li><div class="st-title">Boundary clock</div><p>p = 0.5 w·x + b = 0 x* = −b / w.</p></li>
+    <li><div class="st-title">Model</div><p><code>LogisticRegression()</code> uses L2 regularization by default (C = 1). That is why the coefficients come out slightly smaller than with the “pure” gradient descent of example 2.</p></li>
+    <li><div class="st-title">Probability</div><p><code>predict_proba(X)[:, 1]</code> is the probability of passing; <code>predict</code> gives the class with t = 0.5.</p></li>
+    <li><div class="st-title">Threshold hours</div><p>p = 0.5 ⇔ w·x + b = 0 ⇔ x* = −b / w.</p></li>
   </ol>
-  <div class="w-py" id="py-3" data-tez data-title="Example 4: LogisticRegression (1 character)" data-desc="The first time you run it, scikit-learn loads. let's say C is 0.1 and 100 w changes how?">
+  <div class="w-py" id="py-3" data-tez data-title="Example 4: LogisticRegression (1 feature)" data-desc="On the first run scikit-learn is loaded. Try setting C to 0.1 and 100: how does w change?">
   <script type="text/plain" class="kod">
 import io
 import math
@@ -893,9 +893,9 @@ for s in [2, 5, 8]:
     print(f"{s} soat: P(o‘tadi) = {p:.3f}")
   </script></div>
 
-  <h3>Sample assignment 5 Two signs, scaling and evaluation</h3>
-  <p>Now we're going to add the duration, and these are all on a different scale (110 hours, duration 4095), so <code>StandardScaler</code> We use , which makes the adjustment fair and allows us to compare coefficients. <code>stratify=y</code> Equal share of classes in learning and testing.</p>
-  <div class="w-py" id="py-4" data-tez data-title="Sample 5: two-character model" data-desc="Change the new student's information and track the probability.">
+  <h3>Worked task 5. Two features, scaling and evaluation</h3>
+  <p>Now we add attendance too. The features are on different scales (hours 1–10, attendance 40–95), so we apply <code>StandardScaler</code>: this makes regularization fair and lets us compare the coefficients. <code>stratify=y</code> keeps the class proportions the same in training and test.</p>
+  <div class="w-py" id="py-4" data-tez data-title="Example 5: a two-feature model" data-desc="Change the new student's data and watch the probability.">
   <script type="text/plain" class="kod">
 import io
 import pandas as pd
@@ -921,11 +921,11 @@ print("Precision:", round(precision_score(y_te, pred), 3), " Recall:", round(rec
 yangi = pd.DataFrame({"soat": [5], "davomat": [85]})
 print(f"Yangi talaba (5 soat, 85%): P(o‘tadi) = {model.predict_proba(yangi)[0, 1]:.3f}")
   </script></div>
-  <div class="callout warn"><span class="ct">Small test set</span><p>25% of the 24 rows have only 6 students. In a small test like this, accuracy is going to be 0.5, 0.67, 0.83, and it's highly dependent on random_state. A real project requires at least hundreds of rows and cross-validation you can see that in sample 6.</p></div>
+  <div class="callout warn"><span class="ct">A small test set</span><p>25% of 24 rows is just 6 students. On such a small test the accuracy “jumps” between values like 0.5, 0.67, 0.83 and depends heavily on random_state. A real project needs at least hundreds of rows and cross-validation; you will see this on the real dataset in example 6.</p></div>
 
-  <h3>Sample assignment 6 Real data: load_breast_cancer</h3>
-  <p>569 patients, 30 signs -- and here again we're going to do positive class (1) for a "hazardous" tumor.</p>
-  <div class="w-py" id="py-5" data-tez data-title="Example 6: Full pipeline" data-desc="It might take a few seconds. Try adding 0.1 to your list of limits.">
+  <h3>Worked task 6. Real data: load_breast_cancer</h3>
+  <p>569 patients, 30 features. Here too we make the “dangerous” tumour the positive class (1). The pipeline, 5-fold CV and the effect of the threshold:</p>
+  <div class="w-py" id="py-5" data-tez data-title="Example 6: the full pipeline" data-desc="It may take a few seconds. Try adding 0.1 to the list of thresholds.">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_breast_cancer
@@ -964,9 +964,9 @@ print("Eng ta’sirli belgilar:", [(data.feature_names[i], round(w[i], 2)) for i
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">Eight tasks in easy → difficult order. <code>input()</code> Write the first check without a prompt, round up the numbers as you're told.</p>
+  <p class="lead-p">8 tasks ordered from easy to hard. Write <code>input()</code> without a prompt string and round the numbers as stated. In the sklearn tasks the first check is a bit slow because the library is loading.</p>
 
-  <div class="w-py" id="py-6" data-title="1 Sigmoid" data-desc="Input: subtract z. σ(z) to the fourth power." data-stdin="0">
+  <div class="w-py" id="py-6" data-title="1. Sigmoid" data-desc="Input: z. Print σ(z) to 4 decimals." data-stdin="0">
   <script type="text/plain" class="kod">
 import math
 z = float(input())
@@ -978,7 +978,7 @@ z = float(input())
 print(f"{1 / (1 + math.exp(-z)):.4f}")
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="Log-loss is" data-desc="Two rows: the real classes (0/1) and positive class probabilities. subtract the average log-loss to four decimal places (natural logarithm)." data-stdin="1 1 0 0\n0.9 0.6 0.2 0.01">
+  <div class="w-py" id="py-7" data-title="2. Log-loss" data-desc="Two lines: the true classes (0/1) and the probabilities of the positive class. Print the mean log-loss to 4 decimals (natural logarithm)." data-stdin="1 1 0 0\n0.9 0.6 0.2 0.01">
   <script type="text/plain" class="kod">
 import math
 y = list(map(int, input().split()))
@@ -993,7 +993,7 @@ L = -sum(t * math.log(q) + (1 - t) * math.log(1 - q) for t, q in zip(y, p)) / le
 print(f"{L:.4f}")
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="3 . Decision with ready model" data-desc="The model is trained: z = −9 + 0.9·hour + 0.06·time. Input: time duration and boundary t (two rows). Output: P = ... (3 rooms) and either outcome: passes or outcome: does not pass (p ≥ t)." data-stdin="5 85\n0.5">
+  <div class="w-py" id="py-8" data-title="3. A decision with a ready model" data-desc="The model is already trained: z = −9 + 0.9·soat + 0.06·davomat. Input: “soat davomat” and the threshold t (two lines). Output: “P = …” (3 decimals) and “Natija: o‘tadi” or “Natija: o‘tmaydi” (p ≥ t)." data-stdin="5 85\n0.5">
   <script type="text/plain" class="kod">
 import math
 soat, davomat = map(float, input().split())
@@ -1010,7 +1010,7 @@ print(f"P = {p:.3f}")
 print("Natija: o‘tadi" if p >= t else "Natija: o‘tmaydi")
   </script></div>
 
-  <div class="w-py" id="py-9" data-title="4. Odds and probabilities" data-desc="Input: probability p (in the first row) and coefficient w (in the second row). Subtract three rows: Odds: ... (p/(1−p)), New odds: ... (odds·e^w), New p: ... The probability of a sign increasing by 1 is 3 rooms." data-stdin="0.5\n0.693">
+  <div class="w-py" id="py-9" data-title="4. Odds and probability" data-desc="Input: a probability p (on one line) and a coefficient w (on the second line). Print three lines: “Odds: …” (p/(1−p)), “Yangi odds: …” (odds·e^w), “Yangi p: …”, the probability after the feature increases by 1 unit. All to 3 decimals." data-stdin="0.5\n0.693">
   <script type="text/plain" class="kod">
 import math
 p = float(input())
@@ -1028,7 +1028,7 @@ print(f"Yangi odds: {yangi:.3f}")
 print(f"Yangi p: {yangi / (1 + yangi):.3f}")
   </script></div>
 
-  <div class="w-py" id="py-10" data-title="5 . Gradient descent" data-desc="Input: the training step is lr and the number of steps are n (two rows). The subset is given in code. Starting with w = b = 0, do a gradient descent over the entire set (as in sample 2) and extract w = ... b = ... at 4 cells precision." data-stdin="0.1\n1">
+  <div class="w-py" id="py-10" data-title="5. Gradient descent" data-desc="Input: the learning rate lr and the number of steps n (two lines). A small dataset is given in the code. Starting from w = b = 0, run gradient descent over the whole set (as in example 2) and print “w = … b = …” to 4 decimals." data-stdin="0.1\n1">
   <script type="text/plain" class="kod">
 import math
 x = [1, 2, 3, 4, 5, 6]
@@ -1056,7 +1056,7 @@ for _ in range(n):
 print(f"w = {w + 0.0:.4f} b = {b + 0.0:.4f}")
   </script></div>
 
-  <div class="w-py" id="py-11" data-title="6th column: probability of passing" data-desc="The students' data is in code. Read the LogisticRegression (() only on the hour sign (slow settings) across the entire data. Input: hour. P ((looks like) = ... out to 3 quarters accuracy." data-stdin="5">
+  <div class="w-py" id="py-11" data-title="6. sklearn: the probability of passing" data-desc="The student data is in the code. Train LogisticRegression() (default settings) on the whole dataset using only the “soat” feature. Input: the hours. Print “P(o‘tadi) = …” to 3 decimals." data-stdin="5">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1082,7 +1082,7 @@ p = m.predict_proba(pd.DataFrame({"soat": [s]}))[0, 1]
 print(f"P(o‘tadi) = {p:.3f}")
   </script></div>
 
-  <div class="w-py" id="py-12" data-title="7th floor: two signs and a pipeline" data-desc="Read make_pipeline{StandardScaler}, LogisticRegression{()) in the student data as a whole by two characters (hour, duration). Input: hour duration. Output: Sinf: 1 or Sinf: 0 and P = ... (3 rooms)." data-stdin="5 85">
+  <div class="w-py" id="py-12" data-title="7. sklearn: two features and a pipeline" data-desc="On the student data, train make_pipeline(StandardScaler(), LogisticRegression()) on the two features (soat, davomat) over the whole dataset. Input: “soat davomat”. Output: “Sinf: 1” or “Sinf: 0” and “P = …” (3 decimals)." data-stdin="5 85">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1113,7 +1113,7 @@ print("Sinf:", m.predict(yangi)[0])
 print(f"P = {m.predict_proba(yangi)[0, 1]:.3f}")
   </script></div>
 
-  <div class="w-py" id="py-13" data-title="8 . Select a boundary" data-desc="Two rows: probabilities and actual classes. In step 0.05, test the limits of t = 0.05, 0.10, ..., 0.95, and find F1 as largest (t is smaller than if equal). Subtract t = ... F1 = ... (t 2 cells, F1 3 cells)." data-stdin="0.95 0.85 0.7 0.62 0.55 0.45 0.4 0.3 0.2 0.1\n1 1 0 1 1 0 1 0 0 0">
+  <div class="w-py" id="py-13" data-title="8. Choosing the threshold" data-desc="Two lines: the probabilities and the true classes. Try thresholds t = 0.05, 0.10, …, 0.95 with a step of 0.05 and find the one with the largest F1 (in a tie, the smaller t). Print “t = … F1 = …” (t to 2 decimals, F1 to 3)." data-stdin="0.95 0.85 0.7 0.62 0.55 0.45 0.4 0.3 0.2 0.1\n1 1 0 1 1 0 1 0 0 0">
   <script type="text/plain" class="kod">
 p = list(map(float, input().split()))
 y = list(map(int, input().split()))
@@ -1139,14 +1139,14 @@ print(f"t = {eng_t:.2f} F1 = {eng_f:.3f}")
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td><code>predict_proba(X)</code> use it as a direct probability</td><td>two-column array: [P(0), P(1) ]</td><td><code>predict_proba(X)[:, 1]</code></td></tr>
-    <tr><td>Comparing coefficients with unsorted characters</td><td>Misconception about importance</td><td>Comparing after StandardScaler</td></tr>
-    <tr><td>Ignore the ConvergenceWarning</td><td>unfinished optimization, parameters unclear</td><td>and / or <code>max_iter=1000</code></td></tr>
-    <tr><td>Use LogisticRegression to predict the number</td><td>error: ValueError if y is continuous</td><td>for the number LinearRegression</td></tr>
-    <tr><td>Always leave the threshold at 0.5</td><td>recall is too low in a disproportionate matter</td><td>select t on F1/recall in validation or <code>class_weight="balanced"</code></td></tr>
-    <tr><td>Log-loss is <code>log(0)</code></td><td>- inf / error</td><td>truncating the probabilities to [1e-15, 1 − 1e-15] (<code>np.clip</code>)</td></tr>
+    <tr><td>Using <code>predict_proba(X)</code> directly as the probability</td><td>a two-column array: [P(0), P(1)]</td><td><code>predict_proba(X)[:, 1]</code></td></tr>
+    <tr><td>Comparing coefficients with unscaled features</td><td>a wrong conclusion about “importance”</td><td>Compare after StandardScaler</td></tr>
+    <tr><td>Ignoring a ConvergenceWarning</td><td>optimization has not finished, the parameters are imprecise</td><td>scaling and/or <code>max_iter=1000</code></td></tr>
+    <tr><td>Using LogisticRegression for regression (predicting a number)</td><td>error: ValueError if y is continuous</td><td>for a number, use LinearRegression</td></tr>
+    <tr><td>Always leaving the threshold at 0.5</td><td>on an imbalanced problem recall is very low</td><td>choose t by F1/recall on validation, or <code>class_weight="balanced"</code></td></tr>
+    <tr><td><code>log(0)</code> in log-loss</td><td>−inf / error</td><td>clip the probabilities to the range [1e-15, 1 − 1e-15] (<code>np.clip</code>)</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-14" data-bug data-title="Error detector: logistic prediction" data-desc="The program has 3 errors: the sigmoid formula, calculation of z and decision condition. Model: z = −4 + 0.8·x. Input: x. Correct result: P = ... (3 rooms) and Sinf: 1/0 (p ≥ 0.5 → 1)." data-stdin="6">
+  <div class="w-py" id="py-14" data-bug data-title="Bug hunt: logistic prediction" data-desc="The program has 3 errors: the sigmoid formula, the calculation of z and the decision condition. The model: z = −4 + 0.8·x. Input: x. The correct result: “P = …” (3 decimals) and “Sinf: 1/0” (p ≥ 0.5 → 1)." data-stdin="6">
   <script type="text/plain" class="kod">
 import math
 x = float(input())
@@ -1169,10 +1169,10 @@ print("Sinf:", 1 if p >= 0.5 else 0)
 <section class="sec" data-toc="Boss level" data-sub="Project">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: scoring of microcredit</h3>
-    <p>30 historical applications (educational data) of small microfinance organizations are issued in the code: <code>daromad</code> (million soums / month), <code>yuk</code> (ratio of monthly payments to income, %), <code>staj</code> (year), <code>qaytardi</code> (1 / 0) The task: <code>make_pipeline(StandardScaler(), LogisticRegression())</code> and <b>the whole</b> Read through the information and decide on a new application. Input: earnings loaded internship. <b>t = 0.7</b> He is the one who made it so. <span class="xp">+ 50 of XP</span></p>
-    <p>Output (three rows): <code>P(qaytaradi) = …</code> (3 rooms), <code>Qaror: TASDIQLANDI</code> or <code>Qaror: RAD ETILDI</code>, <code>The most powerful character: ...</code> is the name of the character with the largest modulus among its scaled coefficients.</p>
-    <div class="w-py" id="py-15" data-tez data-title="Credit score" data-stdin="6 30 4" data-rows="14">
+    <h3>Boss level: microcredit scoring</h3>
+    <p>30 past applications of a small microfinance organisation (teaching data) are given in the code: <code>daromad</code> (million soum/month), <code>yuk</code> (ratio of monthly payments to income, %), <code>staj</code> (years), <code>qaytardi</code> (1/0). The task: train <code>make_pipeline(StandardScaler(), LogisticRegression())</code> on the <b>whole</b> dataset and give a decision for a new application. Input: “daromad yuk staj”. To reduce risk, the bank has set the threshold at <b>t = 0.7</b>. <span class="xp">+50 XP</span></p>
+    <p>Output (three lines): <code>P(qaytaradi) = …</code> (3 decimals), <code>Qaror: TASDIQLANDI</code> or <code>Qaror: RAD ETILDI</code>, <code>Eng ta’sirli belgi: …</code>, the name of the feature whose scaled coefficient has the largest absolute value.</p>
+    <div class="w-py" id="py-15" data-tez data-title="Credit scoring" data-stdin="6 30 4" data-rows="14">
     <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1284,20 +1284,20 @@ print("Eng ta’sirli belgi:", belgilar[int(np.argmax(np.abs(w)))])
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Why is logistic regression a classification model?</summary><p>It converts the linear combination to a probability between 01 over the sigmoid and gives a class with boundary; the target is the class, not the number.</p></details>
-    <details class="qa"><summary>Give the formula and properties of the sigmoid function.</summary><p>σ(z) = 1/(1 + e⁻ᶻ); its values lie in (0; 1), σ(0) = 0.5, it is monotonically increasing, σ(−z) = 1 − σ(z).</p></details>
-    <details class="qa"><summary>How is log-loss calculated, and why is it used instead of MSE?</summary><p>−(1/n)·Σ[y·ln p + (1 − y) ·ln{1 − p) ]. It is convex (single minimum) and punishes a confident error; sigmoid + MSE is not convex.</p></details>
-    <details class="qa"><summary>How do w and b update as the gradient descends?</summary><p>w ← w − lr·(1/n)·Σ(pᵢ − yᵢ)xᵢ, b ← b − lr·(1/n)·Σ(pᵢ − yᵢ). lr is the learning rate.</p></details>
-    <details class="qa"><summary>How would you interpret the odds ratio as a coefficient?</summary><p>The odds change e^w times as the sign increases by one (the others remain unchanged); w &gt; 0 increases the probability, w &lt; It decreases by 0.</p></details>
-    <details class="qa"><summary>What is the shape of a decision boundary?</summary><p>A straight line in 2D, hyperplanarity in many dimensions at t = 0.5 and adding polynomial signs to the curved boundary.</p></details>
-    <details class="qa"><summary>What's the difference between predict and predict_proba?</summary><p>predict class (0/1) with t = 0.5; predict_proba the probability of each class, allowing you to choose your limit.</p></details>
-    <details class="qa"><summary>What is the C parameter and regularization in a skeleton?</summary><p>C L2 is the inverse of the regularization force. Regularization keeps weights small, reduces overfitting and prevents infinite growth of w in pure separated data.</p></details>
+    <details class="qa"><summary>Why is logistic regression considered a classification model?</summary><p>It turns a linear combination into a probability between 0 and 1 through the sigmoid and gives a class using a threshold; the goal is a class, not a number.</p></details>
+    <details class="qa"><summary>State the formula and properties of the sigmoid function.</summary><p>σ(z) = 1/(1 + e⁻ᶻ); its values lie in (0; 1), σ(0) = 0.5, it is monotonically increasing, σ(−z) = 1 − σ(z).</p></details>
+    <details class="qa"><summary>How is log-loss calculated and why is it used instead of MSE?</summary><p>−(1/n)·Σ[y·ln p + (1 − y)·ln(1 − p)]. It is convex (a single minimum) and severely punishes a mistake made with confidence, whereas sigmoid + MSE is not convex.</p></details>
+    <details class="qa"><summary>How are w and b updated in gradient descent?</summary><p>w ← w − lr·(1/n)·Σ(pᵢ − yᵢ)xᵢ, b ← b − lr·(1/n)·Σ(pᵢ − yᵢ). lr is the learning rate.</p></details>
+    <details class="qa"><summary>How do you interpret a coefficient through the odds ratio?</summary><p>When a feature increases by one unit (others unchanged), the odds change e^w times; w &gt; 0 means the probability rises, w &lt; 0 that it falls.</p></details>
+    <details class="qa"><summary>What shape does the decision boundary have?</summary><p>At t = 0.5 it is w·x + b = 0: a straight line in 2D and a hyperplane in many dimensions. For a curved boundary you need to add polynomial features.</p></details>
+    <details class="qa"><summary>What is the difference between predict and predict_proba?</summary><p>predict gives the class (0/1) at t = 0.5; predict_proba gives the probability of each class and lets you choose the threshold yourself.</p></details>
+    <details class="qa"><summary>What are the C parameter in sklearn and regularization needed for?</summary><p>C is the inverse of the L2 regularization strength. Regularization keeps the weights small, reduces overfitting and prevents w from growing without limit on cleanly separable data.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Issues of logistic regression and classification</b> (4 hours) Perform a binary classification problem on your variant, prepare at least 2 character data (20×40 rows or ready dataset), construct a logistic regression model, interpret the coefficients by odds and evaluate the model with accuracy, precision, recall, F1, and at least 3 constraints.</p>
+  <p>Independent work topic from the course syllabus: <b>“Logistic Regression and classification problems”</b> (4 hours). Following your variant, state a binary classification problem, prepare data with at least 2 features (20–40 rows or a ready dataset), build a logistic regression model, interpret the coefficients through odds and evaluate the model with accuracy, precision, recall, F1 and at least 3 thresholds.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["Did the student qualify for a grant?",
    "Does the customer open a bank deposit? (age, monthly income, number of previous calls).",
@@ -1314,10 +1314,10 @@ print("Eng ta’sirli belgi:", belgilar[int(np.argmax(np.abs(w)))])
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>Data and pipeline are correct (scaling, train/test, stratify), model is working</td><td>2</td></tr>
-    <tr><td>Coefficients correctly interpreted by odds</td><td>1</td></tr>
-    <tr><td>Metrics and at least 3 boundary tables, based on the selection of</td><td>1</td></tr>
-    <tr><td>Summary and code quality (notes, random_state)</td><td>1</td></tr>
+    <tr><td>The data and pipeline are correct (scaling, train/test, stratify), the model works</td><td>2</td></tr>
+    <tr><td>The coefficients are correctly interpreted through odds</td><td>1</td></tr>
+    <tr><td>A table of metrics and at least 3 thresholds, with the threshold choice justified</td><td>1</td></tr>
+    <tr><td>Conclusion and code quality (comments, random_state)</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
@@ -1325,12 +1325,12 @@ print("Eng ta’sirli belgi:", belgilar[int(np.argmax(np.abs(w)))])
   <h2>Summary</h2>
   <div class="takeaways">
     <div><b>Model</b>p = σ(w·x + b); the sigmoid maps any number into (0; 1).</div>
-    <div><b>Log loss</b>−[y·ln p + (1−y) ·ln(1−p) ]; is concave, severely punishing the confidence trick.</div>
-    <div><b>Training</b>The gradient is (p − y) · x; the slope is lbfgs + L2 regularization (C).</div>
-    <div><b>The Talkin</b>e^w is the odds multiplier; scaled symbols are used to compare coefficients.</div>
-    <div><b>Boundary</b>x* = −b/w (t = 0.5); select t based on the cost of the problem.</div>
-    <div><b>Rate it</b>predict_proba[:, 1], confusion matrix, precision, recall, F1, ROC-AUC.  methods for estimating AUC.</div>
-    <div><b>Operating</b>This is a list of all the different ways Pipeline ((StandardScaler, LogisticRegression) is credited in the database.</div>
+    <div><b>Log-loss</b>−[y·ln p + (1−y)·ln(1−p)]; convex, severely punishes a confident mistake.</div>
+    <div><b>Training</b>Gradient: (p − y)·x; sklearn uses lbfgs + L2 regularization (C).</div>
+    <div><b>Interpretation</b>e^w is the odds multiplier; with scaled features the coefficients can be compared.</div>
+    <div><b>Threshold</b>x* = −b/w (t = 0.5); choose t according to the cost of errors in the problem.</div>
+    <div><b>Evaluation</b>predict_proba[:, 1], confusion matrix, precision, recall, F1, ROC-AUC.</div>
+    <div><b>Practice</b>Pipeline(StandardScaler, LogisticRegression), stratify, cross-validation.</div>
   </div>
 </section>
 <section class="final" id="natija">

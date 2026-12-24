@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/20_Ensemble_learning_Gradient_Boosting_va_AdaBoost_modellarini_t.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/2_Laboratoriya_ishlari/20_Ensemble_learning_Gradient_Boosting_va_AdaBoost_modellarini_t.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/2_Laboratoriya_ishlari/20_Ensemble_learning_Gradient_Boosting_va_AdaBoost_modellarini_t.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/20_Ensemble_learning_Gradient_Boosting_va_AdaBoost_modellarini_t.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/20_Ensemble_learning_Gradient_Boosting_va_AdaBoost_modellarini_t.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "A20", "kind": "laboratoriya", "num": 20, "prog": "ml", "title": "Ensemble learning: comparing Gradient Boosting and AdaBoost models", "lead": "A single “dumb” little tree (a stump) is barely better than a coin toss: 52.6%. But if we string 200 of them <b>in sequence</b>, so that each learns from the mistakes of the previous one, we get 87%. Today we will watch the <b>AdaBoost</b> (gives weight to misclassified points) and <b>Gradient Boosting</b> (corrects residuals sequentially) algorithms round by round, compute them by hand and compare them honestly in scikit-learn: accuracy, speed, learning rate, early stopping and robustness to noise.", "duration": "2 academic hours (80 minutes)", "goals": ["Explain the difference between bagging and boosting (parallel and sequential ensemble)", "You can manually calculate one round of AdaBoost: error (ε), volume (α) and new weights", "You can manually and visually show how Gradient Boosting sequentially corrects residuals", "You can create a learning curve with staged_predict by training AdaBoostClassifier and GradientBoostingClassifier/Regressor", "you can use the learning_rate and n_estimators relationship and early stopping", "You can honestly cross-validate the same model and interpret it with std.", "You can see that boosting doesn't always win (e.g., in linear linking)."], "plan": ["Ensemble learning: comparing Gradient Boosting and AdaBoost models"], "file": "20_Ensemble_learning_Gradient_Boosting_va_AdaBoost_modellarini_t.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A20", "kind": "laboratoriya", "num": 20, "prog": "ml", "title": "Ensemble learning: comparing Gradient Boosting and AdaBoost models", "lead": "A single “dumb” little tree (a stump) is barely better than a coin toss: 52.6%. But if we string 200 of them <b>in sequence</b>, so that each learns from the mistakes of the previous one, we get 87%. Today we will watch the <b>AdaBoost</b> (gives weight to misclassified points) and <b>Gradient Boosting</b> (corrects residuals sequentially) algorithms round by round, compute them by hand and compare them honestly in scikit-learn: accuracy, speed, learning rate, early stopping and robustness to noise.", "duration": "2 academic hours (80 minutes)", "goals": ["explain the difference between bagging and boosting (parallel and sequential ensembles)", "calculate one round of AdaBoost by hand: the error (ε), the voting power (α) and the new weights", "show by hand and visually how Gradient Boosting corrects residuals step by step", "train AdaBoostClassifier and GradientBoostingClassifier/Regressor and plot a learning curve with staged_predict", "apply the relationship between learning_rate and n_estimators, as well as early stopping, in practice", "compare models fairly using the same cross-validation and interpret the result with std", "justify with an example that boosting does not always win (for instance, with a linear relationship)"], "plan": ["Ensemble learning: comparing Gradient Boosting and AdaBoost models"], "file": "20_Ensemble_learning_Gradient_Boosting_va_AdaBoost_modellarini_t.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>Introduction to Machine Learning</span></a>
@@ -662,8 +662,8 @@ code{color:var(--accent)}
   </div>
   <div class="num">20</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>Explain the difference between bagging and boosting (parallel and sequential ensemble)</li><li>You can manually calculate one round of AdaBoost: error (ε), volume (α) and new weights</li><li>You can manually and visually show how Gradient Boosting sequentially corrects residuals</li><li>You can create a learning curve with staged_predict by training AdaBoostClassifier and GradientBoostingClassifier/Regressor</li><li>you can use the learning_rate and n_estimators relationship and early stopping</li><li>You can honestly cross-validate the same model and interpret it with std.</li><li>You can see that boosting doesn't always win (e.g., in linear linking).</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Ensemble learning: comparing Gradient Boosting and AdaBoost models</li></ol></div></div><div class="pyto"><p>Boosting is a team effort: each new player previous <b>where they made a mistake</b> But be careful: too many players and a high learning rate can also make the noise of the team.</p></div></section>
-<div class="hook"><b class="q">How do you go from 52% of students to 87% of the team?</b><p>Imagine that in a class preparing for the SAT, no one is an expert: everyone knows only one simple rule (if 3 is greater than 0.4 answer A). <b>red marks questions that are incorrect</b>The second reader is more likely to focus on the red questions, and the third reader -- they're both confused -- eventually everyone votes, so the stronger student has a heavier voice. <b>AdaBoost is</b>Today, you can see for yourself that this team is able to outperform the single tree (76%) and compete with Random Forest on a classic Hastie score of 2,000.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>explain the difference between bagging and boosting (parallel and sequential ensembles)</li><li>calculate one round of AdaBoost by hand: the error (ε), the voting power (α) and the new weights</li><li>show by hand and visually how Gradient Boosting corrects residuals step by step</li><li>train AdaBoostClassifier and GradientBoostingClassifier/Regressor and plot a learning curve with staged_predict</li><li>apply the relationship between learning_rate and n_estimators, as well as early stopping, in practice</li><li>compare models fairly using the same cross-validation and interpret the result with std</li><li>justify with an example that boosting does not always win (for instance, with a linear relationship)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Ensemble learning: comparing Gradient Boosting and AdaBoost models</li></ol></div></div><div class="pyto"><p>Boosting is teamwork: each new “player” comes onto the field after seeing <b>where the earlier ones went wrong</b>. But be careful: too many players and a large learning rate — and the team “memorizes” the noise too.</p></div></section>
+<div class="hook"><b class="q">How do you assemble an 87% team out of 52% students?</b><p>Imagine a class preparing for the DTM test where nobody is a top student: each one knows only a single simple rule (“if feature 3 is greater than 0.4, the answer is A”). The first student answers, and the teacher <b>marks in red the questions he got wrong</b>. The second student pays more attention to exactly those red questions. The third — to the ones both got wrong… At the end everyone votes, and a stronger student’s vote weighs more. That is <b>AdaBoost</b>. Today you will see with your own eyes how this “team” leaves a single tree (76%) behind on the classic Hastie problem with 2000 points and can compete with Random Forest.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -683,21 +683,21 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
-  <p>In the 13th lecture, we saw two families of ensembles. <b>linking</b> We've worked with Random Forest: many deep-leaved trees are taught independently, and their "noisy" errors kill each other. <b>boosting</b>: many smooth trees are read one after the other, and each fixes what the previous ones did not.</p>
+  <p>In Lecture 13 we saw two families of ensembles. In Lab work 12 we worked with <b>bagging</b> (Random Forest): many deep trees are trained independently and their “noisy” errors cancel each other out. Today it is the second family, <b>boosting</b>: many shallow trees are trained one after another, and each corrects what the earlier ones did not.</p>
   <figure class="fig">
-    <svg viewBox="0 0 760 220" role="img" aria-label="Bagging and boosting scheme">
+    <svg viewBox="0 0 760 220" role="img" aria-label="Diagram of bagging and boosting">
       <defs><marker id="a20ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E879F9"/></marker></defs>
       <g font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">
-        <text x="180" y="18" fill="#38BDF8" font-size="12">BACK (parallel) is</text>
+        <text x="180" y="18" fill="#38BDF8" font-size="12">BAGGING (parallel)</text>
         <rect x="20" y="40" width="90" height="34" rx="8" fill="rgba(56,189,248,.12)" stroke="#38BDF8"/><text x="65" y="61" fill="#38BDF8">bootstrap 1</text>
         <rect x="20" y="88" width="90" height="34" rx="8" fill="rgba(56,189,248,.12)" stroke="#38BDF8"/><text x="65" y="109" fill="#38BDF8">bootstrap 2</text>
         <rect x="20" y="136" width="90" height="34" rx="8" fill="rgba(56,189,248,.12)" stroke="#38BDF8"/><text x="65" y="157" fill="#38BDF8">bootstrap 3</text>
         <rect x="140" y="40" width="90" height="34" rx="8" fill="rgba(56,189,248,.2)" stroke="#38BDF8"/><text x="185" y="61" fill="#F1EEFF">deep tree</text>
         <rect x="140" y="88" width="90" height="34" rx="8" fill="rgba(56,189,248,.2)" stroke="#38BDF8"/><text x="185" y="109" fill="#F1EEFF">deep tree</text>
         <rect x="140" y="136" width="90" height="34" rx="8" fill="rgba(56,189,248,.2)" stroke="#38BDF8"/><text x="185" y="157" fill="#F1EEFF">deep tree</text>
-        <rect x="262" y="88" width="88" height="34" rx="8" fill="rgba(52,211,153,.14)" stroke="#34D399"/><text x="306" y="109" fill="#34D399">weighted average</text>
+        <rect x="262" y="88" width="88" height="34" rx="8" fill="rgba(52,211,153,.14)" stroke="#34D399"/><text x="306" y="109" fill="#34D399">voting/average</text>
         <path d="M110 57H136M110 105H136M110 153H136M230 57L258 100M230 105H258M230 153L258 112" stroke="#38BDF8" stroke-width="1.5" fill="none" marker-end="url(#a20ar)"/>
-        <text x="185" y="198" fill="#BDB6E2" font-size="10">variance ↓ (noise is off)</text>
+        <text x="185" y="198" fill="#BDB6E2" font-size="10">variance ↓ (noise cancels out)</text>
         <line x1="380" y1="20" x2="380" y2="200" stroke="rgba(255,255,255,.15)"/>
         <text x="575" y="18" fill="#E879F9" font-size="12">BOOSTING (sequential)</text>
         <rect x="400" y="80" width="70" height="44" rx="8" fill="rgba(232,121,249,.14)" stroke="#E879F9"/><text x="435" y="100" fill="#F1EEFF">stump 1</text><text x="435" y="116" fill="#BDB6E2" font-size="9">α₁</text>
@@ -706,23 +706,23 @@ code{color:var(--accent)}
         <text x="705" y="107" fill="#E879F9" font-size="14">…</text>
         <path d="M470 102H496M570 102H596M670 102H690" stroke="#E879F9" stroke-width="1.5" fill="none" marker-end="url(#a20ar)"/>
         <text x="485" y="70" fill="#FBBF24" font-size="9">errors</text><text x="585" y="70" fill="#FBBF24" font-size="9">errors</text>
-        <rect x="470" y="150" width="210" height="32" rx="8" fill="rgba(52,211,153,.14)" stroke="#34D399"/><text x="575" y="170" fill="#34D399">F ((x) = Σ αm·hm (x)) (weighted sound)</text>
-        <text x="575" y="205" fill="#BDB6E2" font-size="10">bias ↓ (complex boundary from simple models)</text>
+        <rect x="470" y="150" width="210" height="32" rx="8" fill="rgba(52,211,153,.14)" stroke="#34D399"/><text x="575" y="170" fill="#34D399">F(x) = Σ αₘ·hₘ(x)  (weighted vote)</text>
+        <text x="575" y="205" fill="#BDB6E2" font-size="10">bias ↓ (a complex boundary out of simple models)</text>
       </g>
     </svg>
-    <figcaption><b>This is a picture of 20.1.</b> Bagging trains models independently, whereas boosting trains them sequentially: each subsequent model is directed to the errors of its predecessor.</figcaption>
+    <figcaption><b>Fig. 20.1.</b> Bagging trains models independently, boosting sequentially: each next model is directed at the errors of the earlier ones</figcaption>
   </figure>
-  <div class="table-wrap"><div class="cap">AdaBoost and Gradient Boosting: step by step</div>
-  <table><thead><tr><th>Step</th><th>AdaBoost (Freund and Schapire, 1997)</th><th>Gradient Boosting by Friedman, 2001</th></tr></thead><tbody>
-    <tr><td>Start</td><td>all weights are equal: <code>wᵢ = 1/n</code></td><td>continuous forecast: <code>F₀ = mean(y)</code> (regression) or log-odds</td></tr>
-    <tr><td>Read in each round</td><td>stump <b>weighted</b> in the data</td><td>small tree <b>in residues</b> <code>r = y − F</code> (gradient of loss)</td></tr>
-    <tr><td>Model contribution</td><td><code>α = ½·ln((1−ε)/ε)</code>, ε weighted error</td><td><code>learning_rate × tree (x)</code></td></tr>
-    <tr><td>Preparing for the Next Round</td><td>weight of fault points × e<sup>α</sup>, linear × e<sup>−α</sup>, normalization</td><td>re-calculated residues</td></tr>
-    <tr><td>Final forecast</td><td><code>sign(Σ αₘ hₘ(x))</code></td><td><code>F0 + lr·Σ tree m(x)</code></td></tr>
-    <tr><td>Loss function</td><td>Exponential highly sensitive to outliers (mislabelled)</td><td>Any differentiable: the quadratic, log loss, Huber...</td></tr>
-    <tr><td>classes of storehouses</td><td><code>AdaBoostClassifier</code>, <code>AdaBoostRegressor</code></td><td><code>GradientBoostingClassifier/Regressor</code>, fast <code>HistGradientBoosting…</code></td></tr>
+  <div class="table-wrap"><div class="cap">Table 20.1. AdaBoost and Gradient Boosting: step by step</div>
+  <table><thead><tr><th>Step</th><th>AdaBoost (Freund, Schapire, 1997)</th><th>Gradient Boosting (Friedman, 2001)</th></tr></thead><tbody>
+    <tr><td>Start</td><td>all weights are equal: <code>wᵢ = 1/n</code></td><td>constant prediction: <code>F₀ = mean(y)</code> (regression) or log-odds</td></tr>
+    <tr><td>Trained in every round</td><td>a stump — on <b>weighted</b> data</td><td>a shallow tree — on the <b>residuals</b> <code>r = y − F</code> (the loss gradient)</td></tr>
+    <tr><td>Model contribution</td><td><code>α = ½·ln((1−ε)/ε)</code>, ε — weighted error</td><td><code>learning_rate × tree (x)</code></td></tr>
+    <tr><td>Preparing for the next round</td><td>weights of misclassified points × e<sup>α</sup>, correct ones × e<sup>−α</sup>, normalization</td><td>the residuals are recalculated</td></tr>
+    <tr><td>Final prediction</td><td><code>sign(Σ αₘ hₘ(x))</code></td><td><code>F₀ + lr·Σ daraxtₘ(x)</code></td></tr>
+    <tr><td>Loss function</td><td>exponential — very sensitive to outlying (mislabeled) points</td><td>any differentiable one: squared, log-loss, Huber…</td></tr>
+    <tr><td>sklearn classes</td><td><code>AdaBoostClassifier</code>, <code>AdaBoostRegressor</code></td><td><code>GradientBoostingClassifier/Regressor</code>, fast <code>HistGradientBoosting…</code></td></tr>
   </tbody></table></div>
-  <div class="callout note"><b>This is a version memo.</b> scikit-learn 1.4 in the browser <code>AdaBoostClassifier</code> The default algorithm SAMME.R is out of date, so we're going to be looking everywhere <code>algorithm="SAMME"</code> In newer versions (1.6+) this setting is marked as obsolete, and in more recent versions it's been removed entirely <code>TypeError: unexpected keyword argument 'algorithm'</code> and <code>algorithm="SAMME"</code> Remove (the result will not change). The base model parameter has also been renamed: old <code>base_estimator=</code> → new <code>estimator=</code>. The SAMME formula of the graph is written without a factor of 1⁄2 (<code>α = ln((1−ε)/ε)</code>) All of the alphas are doubled, but the sound output and normalized weights are exactly the same.</div>
+  <div class="callout note"><b>Version note.</b> In scikit-learn 1.4 in the browser, <code>AdaBoostClassifier</code> warns that the default algorithm “SAMME.R” is deprecated, so we write <code>algorithm="SAMME"</code> everywhere. In newer versions (1.6+) this parameter is marked as deprecated, and in the latest versions it has been removed entirely — if you get a warning or <code>TypeError: unexpected keyword argument 'algorithm'</code> on your computer, remove <code>algorithm="SAMME"</code> (the result does not change). The base model parameter was also renamed: the old <code>base_estimator=</code> → the new <code>estimator=</code>. sklearn’s SAMME formula is written without the factor ½ (<code>α = ln((1−ε)/ε)</code>) — all α values are doubled, but the vote and the normalized weights are exactly the same.</div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
   [{"s":"Boosting allows you to train trees in parallel, just like with Random Forest.","a":false,"e":"Each subsequent model is a training sequence that depends on the outcome of the preceding ones. (You can parallelize calculations within one tree, but not rounds.)"},
    {"s":"AdaBoost’da og‘irlikli xatosi ε = 0.5 bo‘lgan stump ovozi α = 0 bo‘ladi.","a":true,"e":"ln(0.5/0.5) = ln 1 = 0. Tanga tashlashdek model ansamblga hech narsa qo‘shmaydi."},
@@ -734,32 +734,32 @@ code{color:var(--accent)}
 <section class="sec" data-toc="Aim and procedure" data-sub="Lab">
   <h2>Aim and procedure</h2>
   <div class="grid c2">
-    <div class="card"><h4>:ik-maqsad: Aim of the work</h4><p>To learn the principle of operation of AdaBoost and Gradient Boosting algorithms through manual calculation and visualization, to train them in scikit-learn, compare under the same conditions (similarity, CV, metrics) and interpret the result based on it.</p></div>
-    <div class="card"><h4>:ik-asbob: Equipment and software</h4><p>Browser Python (Python: numpy, pandas, scikit-learn) or locally written Python 3.10+ and scikit-learn. <code>make_hastie_10_2</code> (classic boosting test, generator internet not required), <code>load_breast_cancer</code>, <code>load_diabetes</code>, <code>load_wine</code>.</p></div>
+    <div class="card"><h4>:ik-maqsad: Aim of the work</h4><p>Master how the AdaBoost and Gradient Boosting algorithms work through hand calculation and visualization, train them in scikit-learn, compare them under identical conditions (the same split, CV, metrics) and interpret the result with justification.</p></div>
+    <div class="card"><h4>:ik-asbob: Equipment and software</h4><p>Browser Python (Pyodide: numpy, pandas, scikit-learn) or local Python 3.10+ and scikit-learn. Datasets: <code>make_hastie_10_2</code> (the classic boosting test, a generator — no internet needed), <code>load_breast_cancer</code>, <code>load_diabetes</code>, <code>load_wine</code>.</p></div>
   </div>
   <ol class="steps">
-    <li><div class="st-title">Base line</div><p>Write down the result of an individual stump and a single deep tree that's how ensemble success is measured.</p></li>
-    <li><div class="st-title">AdaBoost is</div><p><code>AdaBoostClassifier(n_estimators=…, algorithm="SAMME")</code>; <code>staged_predict</code> and accuracy over rounds.</p></li>
-    <li><div class="st-title">Gradient Boosting</div><p><code>learning_rate</code> × of <code>n_estimators</code> ahead and stop early.</p></li>
-    <li><div class="st-title">Fair comparison</div><p>The same <code>KFold(shuffle=True, random_state=0)</code> with all models; mean ± std.</p></li>
-    <li><div class="st-title">Summary</div><p>A chart and recommendations for accuracy, timing, ease of adjustment, noise resistance.</p></li>
+    <li><div class="st-title">Baseline</div><p>Write down the results of a single stump and a single deep tree — the gain of the ensemble is measured against them.</p></li>
+    <li><div class="st-title">AdaBoost</div><p><code>AdaBoostClassifier(n_estimators=…, algorithm="SAMME")</code>; accuracy round by round with <code>staged_predict</code>.</p></li>
+    <li><div class="st-title">Gradient Boosting</div><p>A <code>learning_rate</code> × <code>n_estimators</code> table, early stopping.</p></li>
+    <li><div class="st-title">Fair comparison</div><p>All models with the same <code>KFold(shuffle=True, random_state=0)</code>; mean ± std.</p></li>
+    <li><div class="st-title">Summary</div><p>A table and recommendation on accuracy, time, ease of tuning and robustness to noise.</p></li>
   </ol>
   <h3>Report format</h3>
   <ul class="checklist">
-    <li data-pts="1">Results from basic models (stump, tree)</li>
-    <li data-pts="1">Manual count of one round of AdaBoost (ε, α, new weights)</li>
-    <li data-pts="1">AdaBoost and GB learning curves (staged_predict) table or graph</li>
-    <li data-pts="1">learning_rate experience and early stopping result</li>
-    <li data-pts="1">CV comparison table (mean ± std) and reasoned conclusion</li>
+    <li data-pts="1">Results of the baseline models (stump, tree)</li>
+    <li data-pts="1">Hand calculation of one AdaBoost round (ε, α, new weights)</li>
+    <li data-pts="1">Learning curves of AdaBoost and GB (staged_predict) — table or plot</li>
+    <li data-pts="1">The learning_rate experiment and the early stopping result</li>
+    <li data-pts="1">CV comparison table (mean ± std) and a justified conclusion</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="AdaBoost and GB" data-sub="Topic 20.1">
   <h2>Ensemble learning: comparing Gradient Boosting and AdaBoost models</h2>
-  <p class="lead-p">First, we follow the algorithms round-around in the visualizer, then four sample experiments in scikit-learn: AdaBoost's learning curve, Gradient Boosting's learning rate and early stopping, noise experiment and regression.</p>
+  <p class="lead-p">First we watch the algorithms round by round in the visualizer, then run four sample experiments in scikit-learn: the AdaBoost learning curve, Gradient Boosting’s learning rate and early stopping, a noise experiment and regression. In the browser each experiment takes 1–3 seconds.</p>
 
-  <h3>Lab: boosting round-around</h3>
-  <p><b>AdaBoost is</b> mode 40 points: inside the circle pink (+1), outside orange (−1). Each stump can only draw one straight line (vertical or horizontal) never separates the circle by itself. Next round button: point size its weight (misclassified ones enlarge), background ensemble resolution. <b>Gradient Boosting</b> In learning-rate mode, the curve regression: each round a new stump reduces the remaining yellow lines.</p>
+  <h3>Lab work: boosting round by round</h3>
+  <p>In <b>AdaBoost</b> mode there are 40 points: those inside the circle are pink (+1), those outside are light blue (−1). Each stump can draw only one straight line (vertical or horizontal) — on its own it can never separate the circle. Press the “Next round” button: the size of a point is its weight (misclassified ones grow), the background is the ensemble’s decision. In <b>Gradient Boosting</b> mode it is curve regression: in each round a new stump shortens the yellow residual lines. Try moving the learning rate slider.</p>
   <div class="card" id="a20-bv">
     <style>
       #a20-bv .a20-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
@@ -778,15 +778,15 @@ code{color:var(--accent)}
     </style>
     <h4 style="margin-top:0">:ik-takror: Boosting visualizer</h4>
     <div class="a20-tabs">
-      <button class="btn sm on" type="button" data-r="ada">AdaBoost (classified as)</button>
+      <button class="btn sm on" type="button" data-r="ada">AdaBoost (classification)</button>
       <button class="btn sm" type="button" data-r="gb">Gradient Boosting (regression)</button>
     </div>
     <div class="a20-g">
-      <div><svg class="a20-main" viewBox="0 0 300 300" aria-label="Main chart"></svg></div>
+      <div><svg class="a20-main" viewBox="0 0 300 300" aria-label="Main plot"></svg></div>
       <div>
         <div>Round: <span class="a20-m">0</span></div>
-        <div class="a20-info">Click the Next round button.</div>
-        <svg class="a20-ch" viewBox="0 0 300 90" aria-label="The error plot" style="margin-top:8px"></svg>
+        <div class="a20-info">Press the “Next round” button.</div>
+        <svg class="a20-ch" viewBox="0 0 300 90" aria-label="Error graph" style="margin-top:8px"></svg>
         <div class="a20-tbl"></div>
       </div>
     </div>
@@ -889,16 +889,16 @@ code{color:var(--accent)}
     draw();
   })();
   </script>
-  <p>Notes: <b>(1)</b> In AdaBoost, the first stumps draw big lines while the next ones close to hard points on the edge of a circle as they get bigger. <b>(2)</b> Dozens of straight lines together form a circle-like polygon from simple patterns to complex boundaries. <b>(3)</b> At lr = 1 in GB, the MSE descends rapidly but also drives away curve noise; at lr = 0.1 it is slow but smooth.</p>
+  <p>Observations: <b>(1)</b> in AdaBoost the first stumps draw the “big” lines, and the later ones “stick” to the hard points at the edge of the circle — those keep growing. <b>(2)</b> A few dozen straight lines together form a polygon resembling a circle — a complex boundary out of simple models. <b>(3)</b> In GB with lr = 1 the MSE falls fast, but the curve also chases the noise; with lr = 0.1 it is slow but smooth.</p>
 
-  <h3>AdaBoost: from single stump to ensemble</h3>
-  <p><b>Condition:</b> <code>make_hastie_10_2(n_samples=2000, random_state=1)</code> 10 normally distributed characters, class: <code>Σxⱼ² &gt; 9.34</code> If you're going to do a single stump, compare a single tree and a 200-round AdaBoost. <code>staged_predict</code> Draw a learning curve.</p>
+  <h3>Sample task 1. AdaBoost: from a single stump to an ensemble</h3>
+  <p><b>Task:</b> <code>make_hastie_10_2(n_samples=2000, random_state=1)</code> — 10 normally distributed features; the class is +1 if <code>Σxⱼ² &gt; 9.34</code>, otherwise −1 (that is, inside/outside a 10-dimensional “ball”). Compare a single stump, a single tree and AdaBoost with 200 rounds, and print the learning curve with <code>staged_predict</code>.</p>
   <ol class="steps">
-    <li><div class="st-title">Why this particular dataset?</div><p>This is a test case in the classic books on boosting (ESL, Chapter 10). The boundary is spherical and the stump cuts along only one axis A single stump is almost random (≈ 52%).</p></li>
-    <li><div class="st-title"><code>staged_predict</code></div><p>Generator: Returns the ensemble prediction sequentially after round 1, 2, ..., m.</p></li>
-    <li><div class="st-title"><code>estimator_weights_</code>, <code>estimator_errors_</code></div><p>The α-value and the weighting error of each stump. The first stump: ε ≈ 0.458 is slightly better than flipping a coin.</p></li>
+    <li><div class="st-title">Why this particular dataset?</div><p>This is the test problem for boosting from the classic books (ESL, chapter 10). The boundary is spherical, while a stump cuts along only one axis — a single stump is almost random (≈ 52%).</p></li>
+    <li><div class="st-title"><code>staged_predict</code></div><p>A generator: it returns, one by one, the ensemble’s prediction after rounds 1, 2, …, m. We get the learning curve without retraining.</p></li>
+    <li><div class="st-title"><code>estimator_weights_</code>, <code>estimator_errors_</code></div><p>The α and weighted error of each stump. The first stump: ε ≈ 0.458 — slightly better than tossing a coin.</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-title="Example 1: AdaBoost learning curve" data-tez data-desc="Try n_estimators as 50 and 400. How does the accuracy of the test change over time?">
+  <div class="w-py" id="py-1" data-title="Sample 1: the AdaBoost learning curve" data-tez data-desc="Try setting n_estimators to 50 and 400. How does the test accuracy change as the number of rounds grows?">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import make_hastie_10_2
@@ -920,17 +920,17 @@ for m, p in enumerate(ada.staged_predict(X_te), 1):
         print(f"  raund {m:>3}: test {np.mean(p == y_te):.3f}  " + "#" * int(np.mean(p == y_te) * 40))
 print("Birinchi 3 stump: xato =", np.round(ada.estimator_errors_[:3], 3), " alfa =", np.round(ada.estimator_weights_[:3], 3))
   </script></div>
-  <p>The result is: stump 0.526 → tree 0.762 → AdaBoost 0.874 in 200 rounds, and the curve continues to grow ~0.90 in 300 rounds.</p>
+  <p>Result: stump 0.526 → tree 0.762 → AdaBoost with 200 rounds 0.874. The curve is still rising — about 0.90 at 300 rounds. A single deep tree has 1.000 on train and 0.762 on test: overfit. AdaBoost, by contrast, combines shallow models and generalizes.</p>
 
-  <h3>Gradient Boosting: learning rate and early stopping</h3>
-  <p><b>Condition:</b> in the same data <code>GradientBoostingClassifier</code> And I'm going to tell you a little bit more about this.</p>
+  <h3>Sample task 2. Gradient Boosting: learning rate and early stopping</h3>
+  <p><b>Task:</b> on the same data, train <code>GradientBoostingClassifier</code> with three different learning rates and with early stopping.</p>
   <ol class="steps">
-    <li><div class="st-title">Default settings</div><p><code>n_estimators=100</code>, <code>learning_rate=0.1</code>, <code>max_depth=3</code> (Unlike AdaBoost, is not a stump; it's a 3-tiered tree: the characters also capture interaction.)</p></li>
-    <li><div class="st-title">lr = 0.01</div><p>Less than 100 rounds: the model is still halfway underfit (test ≈ 0.75).</p></li>
-    <li><div class="st-title">lr = 1.0</div><p>train has started to memorize 1.000 ; test lr = 0.1 is not good.</p></li>
-    <li><div class="st-title">Early stopping</div><p><code>n_iter_no_change=10, validation_fraction=0.1</code>10% of the train is devoted to internal validation, 10 rounds and it stops if there's no improvement. <code>n_estimators_</code> number of trees actually planted.</p></li>
+    <li><div class="st-title">Default settings</div><p><code>n_estimators=100</code>, <code>learning_rate=0.1</code>, <code>max_depth=3</code> (unlike AdaBoost — not stumps but small trees 3 levels deep: they also capture feature interactions).</p></li>
+    <li><div class="st-title">lr = 0.01</div><p>100 rounds are too few: the model is still “halfway there” — underfit (test ≈ 0.75).</p></li>
+    <li><div class="st-title">lr = 1.0</div><p>train 1.000 — memorization has begun; the test result is no better than with lr = 0.1.</p></li>
+    <li><div class="st-title">Early stopping</div><p><code>n_iter_no_change=10, validation_fraction=0.1</code>: 10% of train is set aside for internal validation, and training stops if there is no improvement for 10 rounds. <code>n_estimators_</code> is the number of trees actually built.</p></li>
   </ol>
-  <div class="w-py" id="py-2" data-title="Example 2: lr × n_estimators and early stopping" data-tez>
+  <div class="w-py" id="py-2" data-title="Sample 2: lr × n_estimators and early stopping" data-tez>
   <script type="text/plain" class="kod">
 from sklearn.datasets import make_hastie_10_2
 from sklearn.model_selection import train_test_split
@@ -948,9 +948,9 @@ es.fit(X_tr, y_tr)
 print(f"Early stopping: {es.n_estimators_} ta daraxtda to‘xtadi, test={es.score(X_te, y_te):.3f}")
   </script></div>
 
-  <h3>Sample assignment 3 . Practice with noisy labels</h3>
-  <p><b>Condition:</b> intentionally reverse 0%, 10%, 20% of the train labels (e.g., operator input errors) and evaluate both models on a clean test set.</p>
-  <div class="w-py" id="py-3" data-title="Sample 3: resistance to noise" data-tez data-desc="It's about 5 to the power of 8 seconds.">
+  <h3>Sample task 3. An experiment with noisy labels</h3>
+  <p><b>Task:</b> deliberately flip 0%, 10% and 20% of the train labels (for example, data entered wrongly by an operator) and evaluate both models on a clean test set.</p>
+  <div class="w-py" id="py-3" data-title="Sample 3: robustness to noise" data-tez data-desc="About 5–8 seconds. Try raising the fractions up to 0.3.">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import make_hastie_10_2
@@ -968,11 +968,11 @@ for ulush in [0.0, 0.1, 0.2]:
     gb = GradientBoostingClassifier(n_estimators=200, random_state=0).fit(X_tr, y_sh)
     print(f"shovqin {ulush:.0%}: AdaBoost={ada.score(X_te, y_te):.3f}  GB={gb.score(X_te, y_te):.3f}")
   </script></div>
-  <p>In this experiment, both models lost about 8 percentage points at 20% noise (AdaBoost 0.874 → 0.792, GB 0.920 → 0.836). In theory, AdaBoost's exponential loss increases the weight to mislabeled points very quickly, so it is often considered more sensitive to noise. But the result depends on the dataset <b>one experiment is not a universal law</b>. Use such careful expressions in your report.</p>
+  <p>In this experiment both models lost about 8 percentage points at 20% noise (AdaBoost 0.874 → 0.792, GB 0.920 → 0.836). In theory, AdaBoost’s exponential loss increases the weight of mislabeled points very quickly, so it is often considered more sensitive to noise. But the result depends on the dataset — <b>one experiment is not a general law</b>. Use such cautious wording in your report.</p>
 
-  <h3>Regression: Does boosting always win?</h3>
-  <p><b>Condition:</b> <code>load_diabetes</code> Compare the tree, AdaBoostRegressor, GradientBoostingRegressor and LinearRegression in a dataset (442 patients, 10 characters, disease progression one year later) with respect to R2 and MAE.</p>
-  <div class="w-py" id="py-4" data-title="Example 4: Diabetes regression">
+  <h3>Sample task 4. Regression: does boosting always win?</h3>
+  <p><b>Task:</b> on the <code>load_diabetes</code> dataset (442 patients, 10 features, disease progression after one year), compare a tree, AdaBoostRegressor, GradientBoostingRegressor and LinearRegression by R² and MAE.</p>
+  <div class="w-py" id="py-4" data-title="Sample 4: diabetes regression">
   <script type="text/plain" class="kod">
 from sklearn.datasets import load_diabetes
 from sklearn.model_selection import train_test_split
@@ -994,23 +994,23 @@ for nom, m in modellar.items():
     p = m.fit(X_tr, y_tr).predict(X_te)
     print(f"{nom:<20} R2={r2_score(y_te, p):.3f}  MAE={mean_absolute_error(y_te, p):.1f}")
   </script></div>
-  <p>Unexpected result: <b>linear regression winner</b> (R2 ≈ 0.485). A single tree explains almost nothing (R2 ≈0.01), boosting it improves it dramatically (≈0.420.45), but because the linkage is mostly linear and there are few samples (331 trains) a simple model wins. <b>always compare a simple base model</b>.</p>
-  <div class="callout info"><b>You know what?</b> In recent years (as of 2026), the most winning methods for spreadsheet data in Kaggle competitions are gradient boosting accelerated libraries: XGBoost, LightGBM, CatBoost. scikit-learn <code>HistGradientBoostingClassifier</code> LightGBM is also based on the idea of splitting characters into histogram savat, which works much faster in large datasets and recycles empty values (NaN) itself.</div>
+  <p>A surprising result: <b>linear regression wins</b> (R² ≈ 0.485). A single tree explains almost nothing (R² ≈ 0.01), and boosting improves it sharply (≈ 0.42–0.45), but since the relationship is mostly linear and there are few samples (331 for train), the simple model wins. The lesson: <b>always compare with a plain baseline model too</b>.</p>
+  <div class="callout info"><b>Did you know?</b> In recent years (as of 2026), the methods that have most often won Kaggle competitions on tabular data are the fast gradient boosting libraries: XGBoost, LightGBM and CatBoost. <code>HistGradientBoostingClassifier</code> in scikit-learn is also based on the LightGBM idea: by splitting features into histogram “bins” it runs much faster on large datasets and handles missing values (NaN) by itself.</div>
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
   [{"t":"Where do the weights go?","task":"<p>10 ta nuqta, og‘irliklar teng (0.1). Birinchi stump 3 ta nuqtada xato qildi (ε = 0.3).</p>","predict":{"q":"What is the weight of each point after normalization?","o":["≈ 0.167","0.1 (o‘zgarmaydi)","≈ 0.071","0.3"],"a":0},"result":"<b>≈ 0.167</b> (to‘g‘rilari ≈ 0.071)","why":"AdaBoost’dan keyin xato nuqtalarning umumiy og‘irligi har doim 0.5 ga teng bo‘ladi: 0.5 / 3 ≈ 0.167; to‘g‘rilari: 0.5 / 7 ≈ 0.071.","more":"That is, for the next stump, old errors and old truths are equally strong."},
    {"t":"Eskirgan parametr","task":"<pre class=\"code\">AdaBoostClassifier(base_estimator=DecisionTreeClassifier(max_depth=1))</pre>","predict":{"q":"scikit-learn 1.4 da nima bo‘ladi?","o":["TypeError: unexpected keyword argument ' base_estimator ' is not supported","Ishlaydi, ogohlantirishsiz","Faqat ogohlantirish","base_estimator is ignored"],"a":0},"result":"<b>TypeError</b>","why":"Parametr 1.2 versiyada <code>estimator</code> ga qayta nomlangan va 1.4 da eski nom butunlay olib tashlangan.","more":"Internetdagi eski darsliklardan kod ko‘chirganda versiyaga e’tibor bering: <code>import sklearn; print(sklearn.__version__)</code>."},
    {"t":"GB first round","task":"<pre class=\"code\">gb = GradientBoostingClassifier(learning_rate=0.1).fit(X_tr, y_tr)\np1 = next(gb.staged_predict(X_te))</pre>","predict":{"q":"In an unbalanced dataset (63%/37%), what does the model predict after round one?","o":["Often a classroom for everyone","Allaqachon 95% aniqlik","Tasodifiy javoblar","Xato beradi"],"a":0},"result":"In most cases <b>one class for all points</b>","why":"F₀ — ko‘pchilik sinf tomoniga og‘gan log-odds. lr = 0.1 bilan bitta kichik daraxt uni nol chegaradan oshira olmaydi.","more":"load_breast_cancer’da 1-raund aniqligi aynan 0.629 — bu ko‘pchilik sinf ulushi."},
-   {"t":"Very high learning rate","task":"<pre class=\"code\">GradientBoostingClassifier(learning_rate=50, n_estimators=100)</pre>","predict":{"q":"Nima kutiladi?","o":["The model sakrab could be worse than random.","Best result","Xato (ValueError)","lr is automatically reduced by 1"],"a":0},"result":"Hastie’da test ≈ <b>0.446</b>","why":"Each step oscillates around the over-large optimum, with no decrease in loss. sklearn lr &gt; 0 is accepted, not restricted.","more":"Amalda lr 0.01–0.3 oralig‘ida tanlanadi va n_estimators bilan birga sozlanadi (19-laboratoriya)."}]
+   {"t":"A learning rate that is too large","task":"<pre class=\"code\">GradientBoostingClassifier(learning_rate=50, n_estimators=100)</pre>","predict":{"q":"Nima kutiladi?","o":["The model sakrab could be worse than random.","Best result","Xato (ValueError)","lr is automatically reduced by 1"],"a":0},"result":"Hastie’da test ≈ <b>0.446</b>","why":"Each step oscillates around the over-large optimum, with no decrease in loss. sklearn lr &gt; 0 is accepted, not restricted.","more":"Amalda lr 0.01–0.3 oralig‘ida tanlanadi va n_estimators bilan birga sozlanadi (19-laboratoriya)."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">8 tasks. 12 Manually performing algorithms in pure Python, 38 scikit-learn. <code>random_state</code> So, if you have the exact same output format that we've specified, it will be duplicated.</p>
+  <p class="lead-p">8 tasks. 1–2 are carrying out the algorithms by hand in pure Python, 3–8 use scikit-learn. <code>random_state</code> is fixed everywhere, so the results are reproducible. Follow the output format exactly.</p>
 
-  <div class="w-py" id="py-5" data-title="AdaBoost: one round manually" data-desc="In row 1, the actual labels are n, in row 2, they're y (+1/−1), and in row 3, the stump predictions are h. The weights are equal (1/n). Eliminate: Error (epsilon): 0.xxx, then Complete classifier if ε = 0, otherwise Alpha: 0.xxx (α = 1⁄2·ln(1−ε) /ε)) and New weights: ... (wi·e^−(α·yi·hi), normalized, with 3 rooms, probel)." data-stdin="10\n1 1 1 -1 -1 1 -1 1 -1 -1\n1 1 -1 -1 -1 1 1 1 -1 1">
+  <div class="w-py" id="py-5" data-title="1. AdaBoost: one round by hand" data-desc="Line 1 has n, line 2 the true labels y (+1/−1), line 3 the stump predictions h. The weights are equal (1/n). Print: «Xato (epsilon): 0.xxx», then if ε = 0 «Mukammal klassifikator», otherwise «Alfa: 0.xxx» (α = ½·ln((1−ε)/ε)) and «Yangi og‘irliklar: …» (wᵢ·e^(−α·yᵢ·hᵢ), normalized, 3 decimals, separated by spaces)." data-stdin="10\n1 1 1 -1 -1 1 -1 1 -1 -1\n1 1 -1 -1 -1 1 1 1 -1 1">
   <script type="text/plain" class="kod">
 import math
 n = int(input())
@@ -1036,9 +1036,9 @@ else:
     w = [v / s for v in w]
     print("Yangi og‘irliklar:", " ".join(f"{v:.3f}" for v in w))
   </script></div>
-  <p>Note that ε &gt; If 0.5 is α negative , the ensemble can calculate the answer to this stump <b>to the reverse</b> In practice, the glutton stops the round in this position.</p>
+  <p>Note: if ε &gt; 0.5, α is negative — the ensemble uses this stump’s answer <b>reversed</b>. In practice sklearn stops the round in such a case.</p>
 
-  <div class="w-py" id="py-6" data-title="2 . Gradient Boosting manually (with stumps)" data-desc="Line 1 holds the x values, line 2 the y values, line 3 lr, line 4 the number of rounds M. F₀ = mean(y). In each round: r = y − F; among the midpoints between the sorted unique x values (from smallest to largest) find the threshold t that gives the smallest SSE of the residuals (if tied, the first one); take the mean of r for the left part (x ≤ t) and the right part; F ← F + lr·(that mean). Print: «Boshlang‘ich: F0=… MSE=…», then for each round «m=K: chegara=T MSE=…» (t with 2 decimal places, the rest with 3)." data-stdin="1 2 3 4 5 6 7 8\n3 4 5 9 10 11 4 3\n0.5\n3">
+  <div class="w-py" id="py-6" data-title="2. Gradient Boosting by hand (with stumps)" data-desc="Line 1 holds the x values, line 2 the y values, line 3 lr, line 4 the number of rounds M. F₀ = mean(y). In each round: r = y − F; among the midpoints between the sorted unique x values (from smallest to largest) find the threshold t that gives the smallest SSE of the residuals (if tied, the first one); take the mean of r for the left part (x ≤ t) and the right part; F ← F + lr·(that mean). Print: «Boshlang‘ich: F0=… MSE=…», then for each round «m=K: chegara=T MSE=…» (t with 2 decimal places, the rest with 3)." data-stdin="1 2 3 4 5 6 7 8\n3 4 5 9 10 11 4 3\n0.5\n3">
   <script type="text/plain" class="kod">
 x = [float(t) for t in input().split()]
 y = [float(t) for t in input().split()]
@@ -1075,7 +1075,7 @@ for m in range(1, M + 1):
     print(f"m={m}: chegara={t:.2f} MSE={mse():.3f}")
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="3. stump, tree and AdaBoost" data-desc="make_hastie_10_2(n_samples=2000, random_state=1), train_test_split(test_size=0.25, random_state=42). Train in the order of the dictionary and print the test accuracy as «Nom: 0.xxx»: «Stump»: DecisionTreeClassifier(max_depth=1), «Daraxt»: DecisionTreeClassifier(random_state=0), «AdaBoost»: AdaBoostClassifier(n_estimators=200, algorithm=&quot;SAMME&quot;, random_state=0)." data-tez>
+  <div class="w-py" id="py-7" data-title="3. Stump, tree and AdaBoost" data-desc="make_hastie_10_2(n_samples=2000, random_state=1), train_test_split(test_size=0.25, random_state=42). Train in the order of the dictionary and print the test accuracy as «Nom: 0.xxx»: «Stump»: DecisionTreeClassifier(max_depth=1), «Daraxt»: DecisionTreeClassifier(random_state=0), «AdaBoost»: AdaBoostClassifier(n_estimators=200, algorithm=&quot;SAMME&quot;, random_state=0)." data-tez>
   <script type="text/plain" class="kod">
 from sklearn.datasets import make_hastie_10_2
 from sklearn.model_selection import train_test_split
@@ -1104,7 +1104,7 @@ for nom, m in modellar.items():
     print(f"{nom}: {m.score(X_te, y_te):.3f}")
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="4. staged_predict: by rounds" data-desc="The split from task 3 and AdaBoost(n_estimators=200, algorithm=&quot;SAMME&quot;, random_state=0). With staged_predict(X_test) print the test accuracy at rounds 1, 10, 50, 100, 200 as «raund M: 0.xxx». At the end: «1-stump alfa: 0.xxx, xato: 0.xxx» (from estimator_weights_ and estimator_errors_)." data-tez>
+  <div class="w-py" id="py-8" data-title="4. staged_predict: round by round" data-desc="The split from task 3 and AdaBoost(n_estimators=200, algorithm=&quot;SAMME&quot;, random_state=0). With staged_predict(X_test) print the test accuracy at rounds 1, 10, 50, 100, 200 as «raund M: 0.xxx». At the end: «1-stump alfa: 0.xxx, xato: 0.xxx» (from estimator_weights_ and estimator_errors_)." data-tez>
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import make_hastie_10_2
@@ -1129,9 +1129,9 @@ for m, p in enumerate(ada.staged_predict(X_te), 1):
         print(f"raund {m}: {np.mean(p == y_te):.3f}")
 print(f"1-stump alfa: {ada.estimator_weights_[0]:.3f}, xato: {ada.estimator_errors_[0]:.3f}")
   </script></div>
-  <p>Question: Why is alpha 0.168, 1⁄2·ln(0.542/0.458) ≈ not 0.084? The answer is in the version commentary on "Theoretical Note":</p>
+  <p>Question: why is alpha 0.168 and not ½·ln(0.542/0.458) ≈ 0.084? The answer is in the version note in the “Theoretical note”: sklearn’s SAMME formula has no ½.</p>
 
-  <div class="w-py" id="py-9" data-title="5 . Table of learning_rate" data-tez data-desc="The same split. For lr ∈ [0.01, 0.1, 1.0] train GradientBoostingClassifier(n_estimators=100, learning_rate=lr, random_state=0). For each print «lr=LR: train=0.xxx test=0.xxx». At the end, the lr with the highest test score: «Eng yaxshi lr: LR» (if tied, the smaller one).">
+  <div class="w-py" id="py-9" data-title="5. learning_rate table" data-tez data-desc="The same split. For lr ∈ [0.01, 0.1, 1.0] train GradientBoostingClassifier(n_estimators=100, learning_rate=lr, random_state=0). For each print «lr=LR: train=0.xxx test=0.xxx». At the end, the lr with the highest test score: «Eng yaxshi lr: LR» (if tied, the smaller one).">
   <script type="text/plain" class="kod">
 from sklearn.datasets import make_hastie_10_2
 from sklearn.model_selection import train_test_split
@@ -1158,9 +1158,9 @@ for lr in [0.01, 0.1, 1.0]:
         eng_lr, eng = lr, te
 print("Eng yaxshi lr:", eng_lr)
   </script></div>
-  <p>Here we use the test to select lr for training purposes only. In a real project, this selection includes CV (Lab 19: <code>GridSearchCV</code>) is made.</p>
+  <p>Here we chose lr using the test set — for learning purposes only. In a real project this choice is made with CV (Lab work 19: <code>GridSearchCV</code>).</p>
 
-  <div class="w-py" id="py-10" data-title="6 . Early stopping" data-tez data-desc="The same split. GradientBoostingClassifier(n_estimators=1000, n_iter_no_change=10, validation_fraction=0.1, random_state=0). Print: «To‘xtagan raund: N» (n_estimators_) and «Test: 0.xxx».">
+  <div class="w-py" id="py-10" data-title="6. Early stopping" data-tez data-desc="The same split. GradientBoostingClassifier(n_estimators=1000, n_iter_no_change=10, validation_fraction=0.1, random_state=0). Print: «To‘xtagan raund: N» (n_estimators_) and «Test: 0.xxx».">
   <script type="text/plain" class="kod">
 from sklearn.datasets import make_hastie_10_2
 from sklearn.model_selection import train_test_split
@@ -1184,7 +1184,7 @@ print("To‘xtagan raund:", gb.n_estimators_)
 print(f"Test: {gb.score(X_te, y_te):.3f}")
   </script></div>
 
-  <div class="w-py" id="py-11" data-title="Regression: Rating by R2" data-desc="load_diabetes, train_test_split(test_size=0.25, random_state=42). Four models: «Daraxt» DecisionTreeRegressor(random_state=0), «AdaBoost» AdaBoostRegressor(random_state=0), «GradientBoosting» GradientBoostingRegressor(random_state=0), «Linear» LinearRegression(). Print «1. Nom: R2=0.xxx» in descending order of test R².">
+  <div class="w-py" id="py-11" data-title="7. Regression: ranking by R²" data-desc="load_diabetes, train_test_split(test_size=0.25, random_state=42). Four models: «Daraxt» DecisionTreeRegressor(random_state=0), «AdaBoost» AdaBoostRegressor(random_state=0), «GradientBoosting» GradientBoostingRegressor(random_state=0), «Linear» LinearRegression(). Print «1. Nom: R2=0.xxx» in descending order of test R².">
   <script type="text/plain" class="kod">
 from sklearn.datasets import load_diabetes
 from sklearn.model_selection import train_test_split
@@ -1222,7 +1222,7 @@ for i, (r2, nom) in enumerate(natija, 1):
     print(f"{i}. {nom}: R2={r2:.3f}")
   </script></div>
 
-  <div class="w-py" id="py-12" data-title="8. What signs are important?" data-desc="data = load_breast_cancer(), train on all the data: AdaBoostClassifier(n_estimators=100, algorithm=&quot;SAMME&quot;, random_state=0) and GradientBoostingClassifier(random_state=0). For each, print the top 3 features by feature_importances_ as «Model: nom1 (0.xxx), nom2 (0.xxx), nom3 (0.xxx)» (np.argsort(...)[::-1])." data-tez>
+  <div class="w-py" id="py-12" data-title="8. Which features are important?" data-desc="data = load_breast_cancer(), train on all the data: AdaBoostClassifier(n_estimators=100, algorithm=&quot;SAMME&quot;, random_state=0) and GradientBoostingClassifier(random_state=0). For each, print the top 3 features by feature_importances_ as «Model: nom1 (0.xxx), nom2 (0.xxx), nom3 (0.xxx)» (np.argsort(...)[::-1])." data-tez>
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_breast_cancer
@@ -1245,21 +1245,21 @@ for nom, m in [("AdaBoost", AdaBoostClassifier(n_estimators=100, algorithm="SAMM
     top = np.argsort(m.feature_importances_)[::-1][:3]
     print(nom + ":", ", ".join(f"{data.feature_names[i]} ({m.feature_importances_[i]:.3f})" for i in top))
   </script></div>
-  <p>The two models captured similar information (the size and shape of the name) using different characters: AdaBoost stumps extend the meaning to multiple characters, while GB captures a single strong character (<code>worst radius</code>(Radius, perimeter, area) can be used interchangeably Don't interpret feature importance as a cause and effect (Lecture 15, Interpretation).</p>
+  <p>The two models captured similar information (tumor size and shape) through different features: the AdaBoost stumps “spread” the importance over many features, while GB relies on one strong feature (<code>worst radius</code>). Correlated features (radius, perimeter, area) can substitute for one another — do not interpret feature importance as cause and effect (Lecture 15, interpretation).</p>
 </section>
 
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td><code>base_estimator=</code> (from old textbooks)</td><td>and 1.4+: <code>TypeError</code></td><td><code>estimator=DecisionTreeClassifier(max_depth=1)</code></td></tr>
-    <tr><td>Giving deep trees to AdaBoost (<code>max_depth=None</code>)</td><td>the first tree itself is faultless in the train, ε = 0 stops boosting, overfit</td><td>stump or <code>max_depth</code> 1–3</td></tr>
-    <tr><td>Too large <code>learning_rate</code> (5, 50)</td><td>the loss doesn't decrease, accuracy is worse than randomness</td><td>0.010.3 and matching <code>n_estimators</code></td></tr>
-    <tr><td>Small lr + small tree (0.01 and 100)</td><td>underfit: model halfway through</td><td>If lr ↓, n_estimators ↑ or early stopping</td></tr>
-    <tr><td>Measure the result in a train</td><td>boosting train goes to 1,000 fast doesn ' t mean anything</td><td>test or CV</td></tr>
-    <tr><td>Comparing models in different divisions</td><td>The difference could be due to chance, not a model.</td><td>the same <code>KFold(shuffle=True, random_state=0)</code>, mean ± std</td></tr>
-    <tr><td><code>algorithm</code> not specified (sklearn 1.4)</td><td>Warning SAMME.R deprecated is blocking the output</td><td><code>algorithm="SAMME"</code></td></tr>
+    <tr><td><code>base_estimator=</code> (from old textbooks)</td><td>sklearn 1.4+: <code>TypeError</code></td><td><code>estimator=DecisionTreeClassifier(max_depth=1)</code></td></tr>
+    <tr><td>Giving AdaBoost a deep tree (<code>max_depth=None</code>)</td><td>the very first tree is already error-free on train, ε = 0 — boosting stops, overfit</td><td>a stump or <code>max_depth</code> 1–3</td></tr>
+    <tr><td>Too large a <code>learning_rate</code> (5, 50)</td><td>the loss does not decrease, accuracy is worse than random</td><td>0.01–0.3 and a matching <code>n_estimators</code></td></tr>
+    <tr><td>A small lr + few trees (0.01 and 100)</td><td>underfit: the model is “halfway there”</td><td>if lr ↓, then n_estimators ↑ or early stopping</td></tr>
+    <tr><td>Measuring the result on train</td><td>boosting quickly reaches 1.000 on train — that means nothing</td><td>test or CV</td></tr>
+    <tr><td>Comparing models on different splits</td><td>the difference may be due to chance, not the model</td><td>the same <code>KFold(shuffle=True, random_state=0)</code>, mean ± std</td></tr>
+    <tr><td><code>algorithm</code> is not specified (sklearn 1.4)</td><td>the “SAMME.R deprecated” warning clutters the output</td><td><code>algorithm="SAMME"</code></td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-13" data-bug data-title="Bug hunt: Both 100%" data-desc="The student declared both models to be close to 100%. 3 errors in the code: outdated parameter name (TypeError), learning_rate=50, result measured in train set. Correct: estimator=..., learning_rate=0.1, evaluate in test set. Output: AdaBoost: 0.xxx and GB: 0.xxx." data-tez>
+  <div class="w-py" id="py-13" data-bug data-title="Bug hunt: “both are 100%”" data-desc="A student announced that both models were close to 100%. The code has 3 errors: an outdated parameter name (TypeError), learning_rate=50, and the result measured on the train set. Fix it: estimator=…, learning_rate=0.1, evaluate on the test set. Output: «AdaBoost: 0.xxx» and «GB: 0.xxx»." data-tez>
   <script type="text/plain" class="kod">
 from sklearn.datasets import make_hastie_10_2
 from sklearn.model_selection import train_test_split
@@ -1297,11 +1297,11 @@ print(f"GB: {gb.score(X_te, y_te):.3f}")
 <section class="sec" data-toc="Boss level" data-sub="Project">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: free tournament 4 models, one CV</h3>
-    <p>The question of "who is stronger?" cannot be answered with a single train/test. <b>exactly the same</b> Evaluate it by a factor of 5 and interpret the result as standard deviation. <span class="xp">+ 60 XP</span></p>
+    <h3>Boss level: a fair tournament — 4 models, one CV</h3>
+    <p>You cannot answer “Which is stronger?” with a single train/test split. Evaluate all models on <b>exactly the same</b> 5 folds and interpret the result with the standard deviation. <span class="xp">+60 XP</span></p>
     <p><b>Condition:</b> <code>X, y = make_hastie_10_2(n_samples=1200, random_state=1)</code>, <code>cv = KFold(n_splits=5, shuffle=True, random_state=0)</code>. Models (create in this order): Tree <code>DecisionTreeClassifier(random_state=0)</code>, RandomForest <code>RandomForestClassifier(n_estimators=100, random_state=0)</code>, AdaBoost <code>AdaBoostClassifier(n_estimators=200, algorithm="SAMME", random_state=0)</code>, GradientBoosting <code>GradientBoostingClassifier(n_estimators=200, random_state=0)</code>.</p>
-    <p>Output: 1 in decreasing average accuracy. Name: 0.xxx ± 0.xxx (4 rows), then Winner: NAME. Difference: 0.xxx. Reliable if the difference between 1st and 2nd place is greater than winner's std, otherwise within std. Launch ~10 seconds.</p>
-    <div class="w-py" id="py-14" data-title="Halol tournament" data-tez data-rows="16">
+    <p>Output: in order of decreasing mean accuracy «1. Nom: 0.xxx ± 0.xxx» (4 lines), then «G‘olib: NOM | farq: 0.xxx | ishonchli» if the gap between 1st and 2nd place is larger than the winner’s std, otherwise «| std ichida». Running takes about 10 seconds.</p>
+    <div class="w-py" id="py-14" data-title="A fair tournament" data-tez data-rows="16">
     <script type="text/plain" class="kod">
 from sklearn.datasets import make_hastie_10_2
 from sklearn.model_selection import cross_val_score, KFold
@@ -1337,15 +1337,15 @@ for i, (o, sd, nom) in enumerate(natija, 1):
 farq = natija[0][0] - natija[1][0]
 print("G‘olib:", natija[0][2], "| farq:", f"{farq:.3f}", "| ishonchli" if farq > natija[0][1] else "| std ichida")
     </script></div>
-    <p><b>Think about this:</b> GB is 3.7 points ahead of AdaBoost, and that's a difference greater than std (2.1). The difference between RF and AdaBoost (1.2 points) in std would be more accurate to call them equal. In this case boosting won because the border is smooth and spherical: many small steps bring it closer together.</p>
+    <p><b>Think about it:</b> GB is 3.7 points ahead of AdaBoost, and this gap is larger than the std (2.1). The gap between RF and AdaBoost (1.2 points), however, is within the std — it is more correct to call them “equal”. Boosting won this problem because the boundary is smooth and spherical: many small steps approximate it well.</p>
   </div>
 </section>
 
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="minut"><h4>// REMEMBER IN 1 MINUTE</h4>
-    <p><b>AdaBoost is</b> weights: errors are magnified, α = 1⁄2·ln (((1−ε) /ε), stumps. <b>Gradient Boosting</b> residuals: each tree learns r = y − F, where F += lr·tree. <b>lr ↓ ⇒ n_estimators ↑</b>Comparison with the same CV, mean ± std, and of course a simple base model.</p></div>
-  <div class="hayot"><b>In life:</b> One of the most common workhorses is gradient boosting (XGBoost/LightGBM/CatBoost) in table data. AdaBoost was historically used in the popular Viola Jones (2001) face detector: early generations of facial framing functionality on digital cameras relied on this idea.</div>
+    <p><b>AdaBoost</b> — weights: errors are enlarged, α = ½·ln((1−ε)/ε), stumps. <b>Gradient Boosting</b> — residuals: each tree learns r = y − F, F += lr·daraxt. <b>lr ↓ ⇒ n_estimators ↑</b>, and early stopping chooses the number of trees itself. Compare with the same CV, mean ± std, and always against a plain baseline model too.</p></div>
+  <div class="hayot"><b>In real life:</b> bank scoring systems (whether to grant a loan), churn prediction at telecom operators, “you may also like” rankings in online stores — on tabular data gradient boosting (XGBoost/LightGBM/CatBoost) is one of the most widespread workhorses. AdaBoost, historically, was used in the famous Viola–Jones (2001) face detector: the first generations of the face-framing feature in digital cameras relied on this idea.</div>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
   [{"q":"In AdaBoost, which points gain weight when you move on to the next round?","o":["The current stump misclassification points","The number of correctly classified points","The number of randomly selected","All points are the same"],"a":0,"e":"The error points are × e^α, the correct ones are × e^(−α), then normalize."},
    {"q":"What does the tree in Gradient Boosting ' s m-round read (in square loss)?","o":["Qoldiqlarga: y − F_{m−1}(x)","Asl y ga","Og‘irlikli nuqtalarga","Bootstrap tanlanmaga"],"a":0,"e":"The negative gradient of quadratic loss is the same thing as the residual."},
@@ -1358,22 +1358,22 @@ print("G‘olib:", natija[0][2], "| farq:", f"{farq:.3f}", "| ishonchli" if farq
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>How is boosting different from spanking?</summary><p>Bagging trains models independently and in parallel on bootstrap samples to average (variance ↓). Boosting trains them sequentially: each new model is biased against the errors of its predecessors (bias ↓).</p></details>
+    <details class="qa"><summary>How does boosting differ from bagging?</summary><p>Bagging trains models independently and in parallel on bootstrap samples and averages them (variance ↓). Boosting trains them one after another: each new model is directed at the errors of the earlier ones (bias ↓).</p></details>
     <details class="qa"><summary>Explain one round of AdaBoost step by step.</summary><p>A stump is trained on the weighted data → weighted error ε → α = ½·ln((1−ε)/ε) → weights of misclassified points × e^α, of correct ones × e^(−α) → normalization. The final decision is sign(Σ α·h).</p></details>
-    <details class="qa"><summary>Why is AdaBoost typically stumped?</summary><p>Boosting takes advantage of weak, high-throughput models that memorize the deep tree train instantly, yielding ε ≈ 0 and leaving next rounds with nothing left to learn.</p></details>
-    <details class="qa"><summary>What does the word "gradient" mean in Gradient Boosting?</summary><p>Each new tree is read to the predicted negative gradient (pseudo-residual) of the loss function , which is a gradient descent in phase functions.</p></details>
-    <details class="qa"><summary>How are learning_rate and n_estimators related?</summary><p>Conversely, a smaller lr reduces the contribution of each tree, so you need more trees, but it's usually better to generalize by setting them together or using early stopping.</p></details>
-    <details class="qa"><summary><code>staged_predict</code> Why do we need it?</summary><p>It allows you to get an ensemble prediction after each round without having to retrain the model to find a learning curve and optimal number of rounds.</p></details>
-    <details class="qa"><summary>How does early stopping work, and what are the settings that enable it?</summary><p><code>validation_fraction</code> allocates part of it for internal validation; <code>n_iter_no_change</code> improvement during the round (<code>tol</code> The result is: <code>n_estimators_</code>.</p></details>
-    <details class="qa"><summary>What are some things to consider when comparing models?</summary><p>The same being/CV, the same metric, mean ± std, basic (simple) model, training and prediction time, adjustment complexity.</p></details>
-    <details class="qa"><summary>When might a simple linear model be preferable to boosting?</summary><p>The linkage is mostly linear, with few samples and when interpretation is important or speed is critical (e.g., LinearRegression lost in load_diabetes).</p></details>
+    <details class="qa"><summary>Why are stumps usually used in AdaBoost?</summary><p>Boosting benefits from weak, high-bias models. A deep tree memorizes train at once, gives ε ≈ 0, and there is nothing left for later rounds to “learn”.</p></details>
+    <details class="qa"><summary>What does the word “gradient” mean in Gradient Boosting?</summary><p>Each new tree is fitted to the negative gradient of the loss function with respect to the prediction (the pseudo-residual) — this is gradient descent in function space. With squared loss it is the ordinary residual y − F.</p></details>
+    <details class="qa"><summary>How are learning_rate and n_estimators related?</summary><p>Inversely: a small lr reduces each tree’s contribution, so more trees are needed, but generalization is usually better. Tune them together or use early stopping.</p></details>
+    <details class="qa"><summary>What is <code>staged_predict</code> for?</summary><p>It lets you get the ensemble’s prediction after each round without retraining the model — to find the learning curve and the optimal number of rounds.</p></details>
+    <details class="qa"><summary>How does early stopping work and which parameters turn it on?</summary><p>It sets aside a <code>validation_fraction</code> share for internal validation; if there is no improvement (greater than <code>tol</code>) for <code>n_iter_no_change</code> rounds, it stops. The result is <code>n_estimators_</code>.</p></details>
+    <details class="qa"><summary>What should you pay attention to when comparing models?</summary><p>The same split/CV, the same metric, mean ± std, a baseline (simple) model, training and prediction time, tuning complexity. Do not declare a difference within the std a “win”.</p></details>
+    <details class="qa"><summary>When can a simple linear model be preferable to boosting?</summary><p>When the relationship is mostly linear, there are few samples, interpretation matters or speed is critical (for example, LinearRegression won on load_diabetes).</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Algorithms for Bagging, Boosting and Stacking</b> (4 hours)</p>
-  <p>On one dataset of your choice <b>four</b> Compare the model: one bagging (RandomForest or BaggingClassifier), two boosting (AdaBoost and GradientBoosting) and <b>stacking</b> (<code>StackingClassifier</code>/<code>StackingRegressor</code>: at least 2 basic models + meta-models) The same <code>KFold(5, shuffle=True, random_state=42)</code>, mean ± std, training time (<code>cross_validate</code> → <code>fit_time</code>lr experience and staged curve for a boosting model.</p>
+  <p>Independent study topic from the course syllabus: <b>“Bagging, Boosting and Stacking algorithms”</b> (4 hours).</p>
+  <p>According to your variant, compare <b>four</b> models on one dataset: one bagging (RandomForest or BaggingClassifier), two boosting (AdaBoost and GradientBoosting) and <b>stacking</b> (<code>StackingClassifier</code>/<code>StackingRegressor</code>: at least 2 base models + a meta-model). The same <code>KFold(5, shuffle=True, random_state=42)</code>, mean ± std, training time (<code>cross_validate</code> → <code>fit_time</code>). For one boosting model, an lr experiment and a staged curve.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["make_hastie_10_2(n_samples=3000): klassifikatsiya; stacking: LogisticRegression + KNN + Tree → LogisticRegression.",
    "load_breast_cancer: klassifikatsiya; metrika — recall (xavfli sinf), boosting uchun early stopping.",
@@ -1390,25 +1390,25 @@ print("G‘olib:", natija[0][2], "| farq:", f"{farq:.3f}", "| ishonchli" if farq
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>The four models (bagging, 2 boosting, stacking) are configured correctly</td><td>1</td></tr>
-    <tr><td>The same CV, mean ± std and fit_time table</td><td>1</td></tr>
-    <tr><td>learning_rate experience and staged curve</td><td>1</td></tr>
-    <tr><td>Theoretical explanation of the differences between bagging, boosting and stacking (in your own words)</td><td>1</td></tr>
-    <tr><td>Key takeaway: winner, credibility of difference, practical advice</td><td>1</td></tr>
+    <tr><td>Four models (bagging, 2 boosting, stacking) configured correctly</td><td>1</td></tr>
+    <tr><td>A table with the same CV, mean ± std and fit_time</td><td>1</td></tr>
+    <tr><td>The learning_rate experiment and the staged (round by round) curve</td><td>1</td></tr>
+    <tr><td>A theoretical explanation of the differences between bagging, boosting and stacking (in your own words)</td><td>1</td></tr>
+    <tr><td>A justified conclusion: the winner, the reliability of the gap, a practical recommendation</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>Boosting</b>A sequence of weak models: each correcting the errors of its predecessor; bias ↓.</div>
-    <div><b>AdaBoost is</b>Weights: the error points increase; α = 1⁄2·ln(1−ε)/ε); usually a stump.</div>
-    <div><b>Gradient Boosting</b>Remains (gradient): F ← F + lr·tree; any loss function</div>
-    <div><b>learning_rate</b>The smaller lr the more tree, usually a better generalization; the larger lr the vibration and overfit.</div>
-    <div><b>staged_predict</b>A curve through rounds without retraining; early stopping selects the number of trees.</div>
-    <div><b>Fair comparison</b>The same CV, mean ± std; the difference in std is durang.</div>
-    <div><b>Basic model</b>Boosting doesn't always win: linear regression won in diabetes.</div>
-    <div><b>Versions are</b><code>estimator=</code> (not the base_estimator), see page 1.4 <code>algorithm="SAMME"</code>.</div>
+    <div><b>Boosting</b>Weak models in sequence: each corrects the errors of the earlier ones; bias ↓.</div>
+    <div><b>AdaBoost</b>Weights: wrong points “grow”; α = ½·ln((1−ε)/ε); usually stumps.</div>
+    <div><b>Gradient Boosting</b>Residuals (gradient): F ← F + lr·daraxt; any loss function.</div>
+    <div><b>learning_rate</b>Small lr — more trees, usually better generalization; large lr — oscillation and overfit.</div>
+    <div><b>staged_predict</b>A round-by-round curve without retraining; early stopping chooses the number of trees itself.</div>
+    <div><b>Fair comparison</b>The same CV, mean ± std; a difference within the std is a “draw”.</div>
+    <div><b>Baseline model</b>Boosting does not always win: on diabetes linear regression won.</div>
+    <div><b>Versions</b><code>estimator=</code> (not base_estimator), <code>algorithm="SAMME"</code> in sklearn 1.4.</div>
   </div>
 </section>
 <section class="final" id="natija">

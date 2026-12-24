@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/13_SVM_classification_va_kernel_funksiyalaridan_foydalanish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/2_Laboratoriya_ishlari/13_SVM_classification_va_kernel_funksiyalaridan_foydalanish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/2_Laboratoriya_ishlari/13_SVM_classification_va_kernel_funksiyalaridan_foydalanish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/13_SVM_classification_va_kernel_funksiyalaridan_foydalanish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/13_SVM_classification_va_kernel_funksiyalaridan_foydalanish.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "A13", "kind": "laboratoriya", "num": 13, "prog": "ml", "title": "SVM：分类与核函数（kernel）的使用", "lead": "在第 7 讲中你了解了 SVM 的思想：在类别之间开辟<b>最宽的“街道”</b>。今天你将动手实现它：找出支持向量，用参数 C 控制“街道”的宽度，最有趣的部分是借助 <b>kernel trick</b>，把无法用直线分开的数据“抬升”到更高维度再分开。在 3D 模拟器中，你将亲眼见到这一魔法。", "duration": "2 个学时（80 分钟）", "goals": ["您可以使用线性，多元化，rbf 和 sigmoid 中核来创建和读取 SVC 模型", "支持向量，边际和决策函数w·x + b的实际含义", "你可以在实验中测量C和gamma超值参数对过度调整/不足的影响", "你可以用 2D → 3D 转换的例子来解释内核技巧", "证明SVM需要标记缩放并使用Pipeline", "您可以手动计算核心函数和值"], "plan": ["SVM：分类与核函数（kernel）的使用"], "file": "13_SVM_classification_va_kernel_funksiyalaridan_foydalanish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A13", "kind": "laboratoriya", "num": 13, "prog": "ml", "title": "SVM：分类与核函数（kernel）的使用", "lead": "在第 7 讲中你了解了 SVM 的思想：在类别之间开辟<b>最宽的“街道”</b>。今天你将动手实现它：找出支持向量，用参数 C 控制“街道”的宽度，最有趣的部分是借助 <b>kernel trick</b>，把无法用直线分开的数据“抬升”到更高维度再分开。在 3D 模拟器中，你将亲眼见到这一魔法。", "duration": "2 个学时（80 分钟）", "goals": ["创建并训练使用 linear、poly、rbf 和 sigmoid 核的 SVC 模型", "在实践中展示支持向量、间隔（margin）和决策函数 w·x + b 的含义", "通过实验确定超参数 C 和 gamma 对过拟合/欠拟合的影响", "以 2D → 3D 的映射为例解释核技巧的思想", "论证 SVM 必须进行特征缩放，并使用 Pipeline", "手工计算核函数和 hinge loss"], "plan": ["SVM：分类与核函数（kernel）的使用"], "file": "13_SVM_classification_va_kernel_funksiyalaridan_foydalanish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>机器学习入门</span></a>
@@ -658,16 +658,16 @@ code{color:var(--accent)}
     <span class="chip">:ik-kitob: <b>实验课 13</b></span>
     <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
     <span class="chip">🧠 <b>scikit-learn</b> · 在浏览器中</span>
-    <span class="chip">⚡ 找到最宽的街道</span>
+    <span class="chip">⚡ 找出最宽的街道</span>
   </div>
   <div class="num">13</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>您可以使用线性，多元化，rbf 和 sigmoid 中核来创建和读取 SVC 模型</li><li>支持向量，边际和决策函数w·x + b的实际含义</li><li>你可以在实验中测量C和gamma超值参数对过度调整/不足的影响</li><li>你可以用 2D → 3D 转换的例子来解释内核技巧</li><li>证明SVM需要标记缩放并使用Pipeline</li><li>您可以手动计算核心函数和值</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>SVM：分类与核函数（kernel）的使用</li></ol></div></div><div class="pyto"><p>SVM 是一个非常敏感的模型，所以第一条规则是： <b>标准Scaler + SVC</b> 规则二：使用交叉验证，而不是用视觉.</p></div></section>
-<div class="hook"><b class="q">如何在平面上将两个圆与直线相隔？</b><p>桌子上的红色硬币是中心的，蓝色硬币则环绕着它们.你不能用直线来区分它们.现在想象一下：你把桌子的中心按下去，它变成了一个圆圈 - - 红色硬币向下移动，蓝色硬币向上移动. <b>平板纸</b> 这就是SVM的内核技巧，只是它不计算"字符"，而是想象.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>创建并训练使用 linear、poly、rbf 和 sigmoid 核的 SVC 模型</li><li>在实践中展示支持向量、间隔（margin）和决策函数 w·x + b 的含义</li><li>通过实验确定超参数 C 和 gamma 对过拟合/欠拟合的影响</li><li>以 2D → 3D 的映射为例解释核技巧的思想</li><li>论证 SVM 必须进行特征缩放，并使用 Pipeline</li><li>手工计算核函数和 hinge loss</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>SVM：分类与核函数（kernel）的使用</li></ol></div></div><div class="pyto"><p>SVM 是一个对距离非常敏感的模型。因此第一条规则：<b>StandardScaler + SVC</b> 永远一起放进 Pipeline。第二条规则：C 和 gamma 不要凭眼睛选，要用交叉验证。</p></div></section>
+<div class="hook"><b class="q">平面上的两个圆环怎样用直线分开？</b><p>桌上红色硬币在中央，蓝色硬币围成一圈把它们包住。用一把直尺是分不开的。现在想象：你把桌子中心向下压，桌面变成漏斗形，红硬币沉下去，蓝硬币被“抬”了起来。现在用一张<b>平整的纸</b>就能轻松分开它们！SVM 的核技巧正是这样工作的，只是它并不真正计算出这个“漏斗”，而是在隐含它存在的前提下运算。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"支持向量机 （SVM）","d":"寻求分离超平面模型，其中类间距离 （边际） 是最大的. 分类是SVC，回归是SVR."},
    {"t":"边际 （边界区间）","d":"Ajratuvchi tekislikdan eng yaqin nuqtalargacha bo‘lgan «ko‘cha» kengligi: <code>2 / ||w||</code>."},
@@ -681,35 +681,35 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="操作步骤" data-sub="实验室">
+<section class="sec" data-toc="操作步骤" data-sub="实验">
   <h2>实验课步骤</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">:ik-maqsad: 实验目的</h4><p>通过构建具有不同核心函数的 SVM 分类器，研究 C 和 gamma 超参数的影响，理解内核技巧的本质以及对模型进行正确的扩展评估.</p></div>
-    <div class="card"><h4 style="margin-top:0">:ik-asbob: 设备与软件</h4><p>浏览器 （Python： NumPy， scikit-learn 在此页面） 或 Python 3.10+ / Jupyter. 数据集： <code>make_blobs</code>, <code>make_circles</code>, <code>make_moons</code>, <code>load_breast_cancer</code>, <code>load_digits</code> 不需要互联网.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-maqsad: 实验目的</h4><p>用不同核函数构建 SVM 分类器，研究超参数 C 和 gamma 的影响，理解核技巧的本质，并在缩放的前提下正确评估模型。</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-asbob: 设备与软件</h4><p>浏览器（本页中的 Python：NumPy、scikit-learn）或 Python 3.10+ / Jupyter。数据集：<code>make_blobs</code>、<code>make_circles</code>、<code>make_moons</code>、<code>load_breast_cancer</code>、<code>load_digits</code>，无需联网。</p></div>
   </div>
   <ol class="steps">
-    <li><div class="st-title">复制理论</div><p>边缘，支向量，C，核心.</p></li>
-    <li><div class="st-title">示例任务</div><p>完成四个实验，并将结果记录在报告中.</p></li>
-    <li><div class="st-title">核心技巧模拟器</div><p>通过观察二维→三维的升高，找出分离平面.</p></li>
-    <li><div class="st-title">自主任务与 Boss level</div><p>7个任务和一个超参数搜索.</p></li>
-    <li><div class="st-title">报告</div><p>按照表格提交报告</p></li>
+    <li><div class="st-title">复习理论</div><p>间隔（margin）、支持向量、C、核函数。</p></li>
+    <li><div class="st-title">示例任务</div><p>完成 4 个示例，把结果写入报告。</p></li>
+    <li><div class="st-title">核技巧模拟器</div><p>观察从 2D 到 3D 的提升，找出分隔平面。</p></li>
+    <li><div class="st-title">自主任务与 Boss level</div><p>7 道题和超参数搜索。</p></li>
+    <li><div class="st-title">报告</div><p>按报告格式提交。</p></li>
   </ol>
 </section>
 
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
-  <p>线性 SVM 的决策函数为 <code>f(x) = w·x + b</code>，类别为 <code>sign(f(x))</code>。分隔平面为 <code>f(x) = 0</code>，margin 边界为 <code>f(x) = ±1</code>，“街道”宽度为 <code>2/||w||</code>。软间隔 SVM 最小化下式：</p>
+  <p>线性 SVM 的决策函数为 <code>f(x) = w·x + b</code>，类别为 <code>sign(f(x))</code>。分隔平面是 <code>f(x) = 0</code>，间隔边界是 <code>f(x) = ±1</code>，“街道”宽度为 <code>2/||w||</code>。软间隔 SVM 最小化下式：</p>
   <div class="callout def"><span class="ct">优化问题</span><p><code>½·||w||² + C · Σ max(0, 1 − yᵢ·(w·xᵢ + b))</code><br>第一项使街道变宽（||w|| 小），第二项按 hinge loss 惩罚错误。<b>C</b> 是两者之间的平衡：C ≈ 1/α（与正则化成反比）。</p></div>
-  <div class="table-wrap"><div class="cap">13.1 表. scikit-learn 中的核心函数</div>
-  <table><thead><tr><th>内核</th><th>公式是K （x，z）</th><th>参数</th><th>何时</th></tr></thead><tbody>
-    <tr><td><code>linear</code></td><td><code>x · z</code></td><td>C 类型</td><td>多字符 （文本），以数据线分离</td></tr>
-    <tr><td><code>poly</code></td><td><code>(γ·x·z + r)^d</code></td><td>C，degree，gamma，coef0 这是一个很好的方法.</td><td>标志的相互影响是重要的</td></tr>
-    <tr><td><code>rbf</code> （一个字节）</td><td><code>exp(−γ·||x − z||²)</code></td><td>C，玛</td><td>全面选择，没有边界</td></tr>
-    <tr><td><code>sigmoid</code></td><td><code>tanh(γ·x·z + r)</code></td><td>C，马的系数</td><td>它们很少被使用，就像神经元网络一样.</td></tr>
+  <div class="table-wrap"><div class="cap">表 13.1. scikit-learn 中的核函数</div>
+  <table><thead><tr><th>内核</th><th>公式 K(x, z)</th><th>挂载参数</th><th>适用场合</th></tr></thead><tbody>
+    <tr><td><code>linear</code></td><td><code>x · z</code></td><td>C 类型</td><td>特征多（文本）、数据线性可分</td></tr>
+    <tr><td><code>poly</code></td><td><code>(γ·x·z + r)^d</code></td><td>C, degree, gamma, coef0</td><td>特征之间的交互很重要</td></tr>
+    <tr><td><code>rbf</code>（默认）</td><td><code>exp(−γ·||x − z||²)</code></td><td>C, gamma</td><td>通用选择，非线性边界</td></tr>
+    <tr><td><code>sigmoid</code></td><td><code>tanh(γ·x·z + r)</code></td><td>C, gamma, coef0</td><td>较少使用，类似神经网络</td></tr>
   </tbody></table></div>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">大的C</h4><p>错误是昂贵的 → 边缘狭窄，关闭列车，支持向量不多 → <b>过拟合</b> 这是一个危险.</p></div>
-    <div class="card"><h4 style="margin-top:0">小C 的</h4><p>宽容 → 宽，边界滑，支持向量多 → <b>不适合的</b> 这是一个危险.</p></div>
+    <div class="card"><h4 style="margin-top:0">C 大</h4><p>错误代价高 → 间隔窄、紧贴训练数据、支持向量少 → <b>过拟合</b>风险。</p></div>
+    <div class="card"><h4 style="margin-top:0">C 小</h4><p>容忍错误 → 间隔宽、边界平滑、支持向量多 → <b>欠拟合</b>风险。</p></div>
   </div>
   <div class="w-tf" data-title="热身"><script type="application/json">
   [{"s":"在SVM中，字符的缩放非常重要.","a":true,"e":"Yadro va margin masofaga bog‘liq; katta birlikdagi belgi hammasini egallab oladi."},
@@ -719,19 +719,19 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="SVM 操作" data-sub="实验课 13">
+<section class="sec" data-toc="SVM 实践" data-sub="实验课 13">
   <h2>SVM：分类与核函数（kernel）的使用</h2>
-  <p class="lead-p">五个步骤： （1） 在线性SVM中查看， （2） 内核技巧， （3） 核心比较， （4） C与gamma， （5） 在实时数据上进行扩展.</p>
+  <p class="lead-p">五个阶段：(1) 窥视线性 SVM 内部，(2) 核技巧，(3) 比较核函数，(4) C 与 gamma，(5) 在真实数据上做缩放。</p>
 
-  <h3>样本任务 1. 线性SVM： w，b和支持向量</h3>
-  <p><b>条件：</b> 两个点群 （<code>make_blobs</code>） 的 <code>SVC(kernel="linear")</code> 他教导他们， <code>coef_</code> （三） 法律 <code>intercept_</code> （二） 在 <code>support_vectors_</code> 取出边际的宽度，将 C 变为 0.01 和 100，然后观察支向量数的变化.</p>
+  <h3>示例任务 1. 线性 SVM：w、b 与支持向量</h3>
+  <p><b>题目：</b>对两团点（<code>make_blobs</code>）训练 <code>SVC(kernel="linear")</code>，输出 <code>coef_</code>（w）、<code>intercept_</code>（b）、<code>support_vectors_</code> 和间隔宽度。把 C 改为 0.01 和 100，观察支持向量数量如何变化。</p>
   <ol class="steps">
-    <li><div class="st-title">模型</div><p><code>SVC(kernel="linear", C=1.0)</code> 是线性核，可以直接取出w.</p></li>
-    <li><div class="st-title">属性</div><p><code>coef_[0]</code> w, <code>intercept_[0]</code> b, <code>n_support_</code> 每个类的支向量数.</p></li>
-    <li><div class="st-title">边缘值</div><p><code>2 / np.linalg.norm(w)</code>.</p></li>
-    <li><div class="st-title">检查</div><p>支持向量 <code>|f(x)| ≤ 1</code> 应该是 <code>decision_function</code> 现在我们可以</p></li>
+    <li><div class="st-title">模型</div><p><code>SVC(kernel="linear", C=1.0)</code> 是线性核，可以直接得到 w。</p></li>
+    <li><div class="st-title">属性</div><p><code>coef_[0]</code> 是 w，<code>intercept_[0]</code> 是 b，<code>n_support_</code> 是每个类别的支持向量数。</p></li>
+    <li><div class="st-title">间隔</div><p><code>2 / np.linalg.norm(w)</code>.</p></li>
+    <li><div class="st-title">检查</div><p>支持向量应满足 <code>|f(x)| ≤ 1</code>，请用 <code>decision_function</code> 验证。</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-title="样本 1： 在线性SVM中" data-desc="尝试修改列表 C： [0.001，0.01，1，100].">
+  <div class="w-py" id="py-1" data-title="示例 1：线性 SVM 内部" data-desc="试着修改 C 的列表：[0.001, 0.01, 1, 100]。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import make_blobs
@@ -745,10 +745,10 @@ for C in [0.01, 1, 100]:
     print(f"C={C:<6} w={np.round(w, 3)}  b={b:.3f}  margin={2/np.linalg.norm(w):.3f}  "
           f"SV soni={m.n_support_.sum():2}  max|f(SV)|={np.abs(f).max():.2f}")
   </script></div>
-  <div class="callout info"><span class="ct">阅读结果</span><p>如果C小，边缘宽，支持向量多 （许多点在街道上）.如果C大，边缘窄，支持向量少. 在分离群中，大的C接近硬边际SVM.</p></div>
+  <div class="callout info"><span class="ct">解读结果</span><p>C 小时间隔宽、支持向量多（很多点落在“街道”内）。C 大时间隔窄、支持向量少。在可分的点团上，大的 C 会趋近硬间隔 SVM。</p></div>
 
-  <h3>模拟器： 内核技巧 2D → 3D</h3>
-  <p>左边是平面上的两个环，不能用直线分开.右边是相同的点在三维上 <code>z = x² + y²</code> 上传. 点击滑块"上传"，然后点击黄色 <b>平面的</b> 通过调整高度来分隔各个层. 左边的圆圈是该平面回落到平面上的轨迹. 你可以用鼠标旋转3D视图.</p>
+  <h3>模拟器：核技巧 2D → 3D</h3>
+  <p>左侧是平面上的两个环：直线无法把它们分开。右侧是按 <code>z = x² + y²</code> 规则“抬升”到第三维的同一批点。拖动“提升”滑块，再调整黄色<b>平面</b>的高度，把类别分开。左侧的圆就是该平面投回二维后的痕迹。3D 视图可以用鼠标旋转。</p>
   <div class="card" id="a13-kern">
     <style>
       #a13-kern .a13-row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:8px 0}
@@ -765,9 +765,9 @@ for C in [0.01, 1, 100]:
     <h4 style="margin-top:0">:ik-kubik: Kernel trick 实验室</h4>
     <div class="a13-row">
       <label>提升 <input type="range" class="a13-t" min="0" max="100" value="0"><b class="v a13-tv">0%</b></label>
-      <label>平面度为 z = <input type="range" class="a13-c" min="5" max="200" value="120"><b class="v a13-cv">1.20</b></label>
-      <label>转动 <input type="range" class="a13-az" min="0" max="360" value="35"></label>
-      <label>大概 <input type="range" class="a13-el" min="0" max="90" value="65"></label>
+      <label>平面 z = <input type="range" class="a13-c" min="5" max="200" value="120"><b class="v a13-cv">1.20</b></label>
+      <label>旋转 <input type="range" class="a13-az" min="0" max="360" value="35"></label>
+      <label>倾角 <input type="range" class="a13-el" min="0" max="90" value="65"></label>
     </div>
     <div class="a13-row">
       <button class="btn sm primary a13-anim" type="button">:ik-ijro: 抬升动画</button>
@@ -818,15 +818,15 @@ for C in [0.01, 1, 100]:
     gen();draw();
   })();
   </script>
-  <div class="callout def"><span class="ct">核心技巧简介</span><p>在模拟器中，我们 <code>φ(x, y) = (x, y, x² + y²)</code> 突出表示 <b>的确</b> 而SVM从来没有计算过φ：它的公式中，点只是一个梯度乘法 <code>φ(a)·φ(b)</code> 这是一个乘数核函数. <code>K(a, b)</code> 这就是我们现在所说的， <code>K(a, b) = (a·b + 1)²</code> 在2D中，它是6维空间的标数乘法，而 RBF 核则适用于无限维空间.</p></div>
-  <div class="w-trials" data-title="请在模拟器中预测"><script type="application/json">
+  <div class="callout def"><span class="ct">核技巧简介</span><p>在模拟器中我们<b>显式</b>计算了映射 <code>φ(x, y) = (x, y, x² + y²)</code>。而 SVM 从不计算 φ：在它的公式中，点只以内积 <code>φ(a)·φ(b)</code> 的形式出现，这个内积由核函数 <code>K(a, b)</code> 直接算出。例如，2D 中的 <code>K(a, b) = (a·b + 1)²</code> 等于 6 维空间中的内积，而 RBF 核对应无穷维空间。</p></div>
+  <div class="w-trials" data-title="在模拟器中先做预测"><script type="application/json">
   [{"t":"Ko‘tarishsiz","task":"<p>升值为0%.把平面设置在任意的高度.</p>","predict":{"q":"最好的准确度是多少？","o":["100%","≈ 50%","≈ 90%","0%"],"a":1},"result":"≈50%的硬币投率.","why":"Hamma nuqta z = 0 da: tekislik yo hammasidan yuqori, yo pastda.","more":"线性SVM在真实的二维空间中也是如此."},
    {"t":"To‘liq ko‘tarish","task":"<p>点击\"最好的平面\".</p>","predict":{"q":"在二维空间，边界是什么样子的？","o":["To‘g‘ri chiziq","Aylana","Parabola","Ko‘rinmaydi"],"a":1},"result":"在环间旋转，准确度约为100%.","why":"Tekislik z = c ning asl fazodagi izi — x² + y² = c, ya’ni aylana.","more":"Yuqori o‘lchamdagi chiziqli chegara = asl fazodagi nochiziqli chegara."}]
   </script></div>
 
-  <h3>范例任务 2 ，核对照</h3>
-  <p><b>条件：</b> 测试四个核的三种形状数据：线性分离，月和环，并记录测试准确度.</p>
-  <div class="w-py" id="py-2" data-tez data-title="样本 2： 四个核心 × 三个数据" data-desc="每个数据都使用Pipeline进行了扩展 .">
+  <h3>示例任务 2. 比较核函数</h3>
+  <p><b>题目：</b>在三种形状的数据上（线性可分的点团、“月牙”和圆环）尝试四种核，把测试准确率填入表格。</p>
+  <div class="w-py" id="py-2" data-tez data-title="示例 2：四种核 × 三组数据" data-desc="每组数据都用 StandardScaler 缩放（Pipeline）。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import make_blobs, make_moons, make_circles
@@ -850,9 +850,9 @@ for nom, (X, y) in malumotlar.items():
     print(qator)
   </script></div>
 
-  <h3>范例任务 3. C 和玛圆</h3>
-  <p><b>条件：</b> 在月数据中，在C ∈ {0.1， 1， 10， 100} 和gamma ∈ {0.1，1， 1， 10， 100} 的RBF核心中，输入列和测试精度以及支持向量的数量. 找到超拟合和不足的区域.</p>
-  <div class="w-py" id="py-3" data-tez data-title="样式 3： C × gamma" data-desc="在每个单元格中： train/test （SV数）">
+  <h3>示例任务 3. C 与 gamma 网格</h3>
+  <p><b>题目：</b>在“月牙”数据上，对 RBF 核的 C ∈ {0.1, 1, 10, 100} 与 gamma ∈ {0.1, 1, 10, 100} 各组合，把训练和测试准确率及支持向量数填入表格。找出过拟合和欠拟合区域。</p>
+  <div class="w-py" id="py-3" data-tez data-title="示例 3：C × gamma" data-desc="每个单元格：训练/测试（SV 数量）。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import make_moons
@@ -869,11 +869,11 @@ for C in [0.1, 1, 10, 100]:
         qator += f"   {m.score(X_tr, y_tr):.2f}/{m.score(X_te, y_te):.2f} ({m.n_support_.sum():3})"
     print(qator)
   </script></div>
-  <div class="callout tip"><span class="ct">读取表格</span><p>下右角 （大C，大gamma）  train ≈ 1.00，测试下降： <b>过拟合</b>. 左上 （小 C，小 gamma） 两者都是低的，支持向量太多： <b>不适合的</b>最好的单元格通常是对角 C和gamma.</p></div>
+  <div class="callout tip"><span class="ct">如何读表</span><p>右下角（C 大、gamma 大）：训练 ≈ 1.00，测试下降：<b>过拟合</b>。左上角（C 小、gamma 小）：两者都低，支持向量非常多：<b>欠拟合</b>。最好的单元格通常沿对角线分布，因此 C 和 gamma 要联合选择。</p></div>
 
-  <h3>模拟任务 4. 真实数据：是否有分级？</h3>
-  <p><b>条件：</b> <code>load_breast_cancer</code> 标志不同单位 （半径≈1030，面积≈1002500）. RBF-SVM是无调度的和 <code>StandardScaler</code> 现在，我们将把它与 Pipeline 的数据进行比较.</p>
-  <div class="w-py" id="py-4" data-tez data-title="示例 4： 缩放的影响" data-desc="差异是多少？">
+  <h3>示例任务 4. 真实数据：缩放还是不缩放？</h3>
+  <p><b>题目：</b><code>load_breast_cancer</code> 的特征量纲不同（radius ≈ 10–30，area ≈ 100–2500）。比较不缩放的 RBF-SVM 与在 Pipeline 中使用 <code>StandardScaler</code> 的版本。</p>
+  <div class="w-py" id="py-4" data-tez data-title="示例 4：缩放的影响" data-desc="两者相差百分之多少？">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_breast_cancer
@@ -894,8 +894,8 @@ for nom, m in [("Masshtabsiz", xom), ("StandardScaler", toza)]:
 
 <section class="sec" data-toc="自主任务" data-sub="实践">
   <h2>自主任务</h2>
-  <p class="lead-p">13 用纯粹的 Python 来编写 SVM 数学; 47  scikit-learn. <b>检查时间</b> 按一下"开始".</p>
-  <div class="w-py" id="py-5" data-title="1. 决策功能和利" data-desc="第 1 行输入 w（2 个数），第 2 行输入 b，第 3 行以“x,y”的形式输入各点。对每个点计算 f = w·x + b，并输出一行 «f=… sinf=+1» 或 «f=… sinf=-1»（f 保留至 2 位小数；f ≥ 0 时为 +1）。最后输出 «Margin: …» = 2/||w||（保留至 3 位小数）。" data-stdin="1 -1\n0.5\n2,1 0,3 1,1.5">
+  <p class="lead-p">第 1–3 题用纯 Python 实现 SVM 的数学原理；第 4–7 题使用 scikit-learn。编写后点击<b>检查</b>。</p>
+  <div class="w-py" id="py-5" data-title="1. 决策函数与间隔" data-desc="第 1 行输入 w（2 个数），第 2 行输入 b，第 3 行以“x,y”的形式输入各点。对每个点计算 f = w·x + b，并输出一行 «f=… sinf=+1» 或 «f=… sinf=-1»（f 保留至 2 位小数；f ≥ 0 时为 +1）。最后输出 «Margin: …» = 2/||w||（保留至 3 位小数）。" data-stdin="1 -1\n0.5\n2,1 0,3 1,1.5">
   <script type="text/plain" class="kod">
 w = list(map(float, input().split()))
 b = float(input())
@@ -934,7 +934,7 @@ print("poly:", round((dot + 1) ** 2, 4))
 print("rbf:", round(math.exp(-g * d2), 4))
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="3 ， 降低" data-desc="在第 1 行输入实际标签 （+1 或 −1），在第 2 行输入 f （x） 的值. 输出： Hinge： ... 平均 max （（0， 1 - y·f） （3 个房间）， 错误： ...  y·f &lt; 0的数量，在边界内： ...  0 ≤ y·f &lt; 这就是1的数量." data-stdin="1 1 -1 -1 1\n2.0 0.5 -1.5 0.3 -0.2">
+  <div class="w-py" id="py-7" data-title="3. Hinge loss" data-desc="第 1 行输入真实标签（+1 或 −1），第 2 行输入 f(x) 的值。输出：«Hinge: …»，即 max(0, 1 − y·f) 的平均值（最多 3 位小数）；«Xato: …»，即 y·f &lt; 0 的个数；«Margin ichida: …»，即 0 ≤ y·f &lt; 1 的个数。" data-stdin="1 1 -1 -1 1\n2.0 0.5 -1.5 0.3 -0.2">
   <script type="text/plain" class="kod">
 y = list(map(int, input().split()))
 f = list(map(float, input().split()))
@@ -950,7 +950,7 @@ print("Xato:", sum(1 for v in m if v < 0))
 print("Margin ichida:", sum(1 for v in m if 0 <= v < 1))
   </script></div>
 
-  <div class="w-py" id="py-8" data-tez data-title="4. 环的最佳核心" data-desc="make_circles（n_samples=400， noise=0.1， factor=0.5， random_state=3）， test_size=0.3， random_state=3. 给[线性，多元，rbf]核的SVC{kernel=k） 测试精度以k： ... （最多3个房间），最后用Win： ... （如果是等数的话，则列表中的第一个）.">
+  <div class="w-py" id="py-8" data-tez data-title="4. 适合圆环的最佳核" data-desc="make_circles(n_samples=400, noise=0.1, factor=0.5, random_state=3)，test_size=0.3，random_state=3。对核 [linear, poly, rbf]，以 «k: …» 的形式输出 SVC(kernel=k) 的测试准确率（最多 3 位小数），最后输出 «G‘olib: …»（相同时取列表中靠前者）。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import make_circles
@@ -978,7 +978,7 @@ for k in ["linear", "poly", "rbf"]:
 print("G‘olib:", eng)
   </script></div>
 
-  <div class="w-py" id="py-9" data-tez data-title="5. C 和支向量数" data-desc="make_moons（n_samples=200， noise=0.25， random_state=4） 在完整的数据中表示SVC&quot;rbf 的值&quot;，读出 C ∈ [0.01， 0.1， 1， 10， 100] 的gamma=1，C=C. 在每一个数值中，C=...：SV=...， train=... （列车精度为3位）">
+  <div class="w-py" id="py-9" data-tez data-title="5. C 与支持向量数量" data-desc="在完整的 make_moons(n_samples=200, noise=0.25, random_state=4) 数据上，对 C ∈ [0.01, 0.1, 1, 10, 100] 训练 SVC(kernel=&quot;rbf&quot;, gamma=1, C=C)。每个 C 输出 «C=…: SV=…, train=…»（训练准确率最多 3 位小数）。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import make_moons
@@ -999,7 +999,7 @@ for C in [0.01, 0.1, 1, 10, 100]:
     print(f"C={C}: SV={m.n_support_.sum()}, train={m.score(X, y):.3f}")
   </script></div>
 
-  <div class="w-py" id="py-10" data-tez data-title="6. 乳腺：用管道进行SVM" data-desc="load_breast_cancer，test_size=0.25，stratify=y，random_state=0. make_pipeline（StandardScaler()，SVC（kernel= 为了让我们了解这个问题&quot;rbf 的值&quot;输出： 试验： ... （到3个房间） 和 SV数量： ....">
+  <div class="w-py" id="py-10" data-tez data-title="6. 乳腺癌：使用 Pipeline 的 SVM" data-desc="load_breast_cancer，test_size=0.25，stratify=y，random_state=0。训练 make_pipeline(StandardScaler(), SVC(kernel=&quot;rbf&quot;, C=10, gamma=0.01))。输出：«Test: …»（最多 3 位小数）和 «SV soni: …»。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_breast_cancer
@@ -1027,7 +1027,7 @@ print("Test:", round(m.score(X_te, y_te), 3))
 print("SV soni:", m[-1].n_support_.sum())
   </script></div>
 
-  <div class="w-py" id="py-11" data-tez data-title="7. 多类SVM：手写数字" data-desc="load_digits，test_size=0.25，stratify=y，random_state=0. SVC（kernel= 在这个例子中，我们可以使用&quot;rbf 的值&quot;， gamma=0.001， C=10） 读取 （像素为016之间，不需要缩放）. 输出： 测试： ... （3个房间） 和 错误： N 在测试中的错误预测数.">
+  <div class="w-py" id="py-11" data-tez data-title="7. 多分类 SVM：手写数字" data-desc="load_digits，test_size=0.25，stratify=y，random_state=0。训练 SVC(kernel=&quot;rbf&quot;, gamma=0.001, C=10)（像素在 0–16 之间，无需缩放）。输出：«Test: …»（最多 3 位小数）和 «Xatolar: N»，即测试集上的错误预测数。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_digits
@@ -1051,20 +1051,20 @@ p = m.predict(X_te)
 print("Test:", round(m.score(X_te, y_te), 3))
 print("Xatolar:", int(np.sum(p != y_te)))
   </script></div>
-  <div class="callout info"><span class="ct">多个类是如何工作的？</span><p>简单的说来，SVM是个双类系统. <code>SVC</code> 在多个类中 <b>一个对一个</b> 使用一个模型：每个类对单独的模型 （10类 → 45个模型），最终答案是投票. <code>LinearSVC</code> 其他 <b>一个-vs-rest</b> 现在，我们可以</p></div>
+  <div class="callout info"><span class="ct">多分类是如何实现的？</span><p>SVM 本质上是二分类的。面对多个类别，<code>SVC</code> 采用 <b>one-vs-one</b> 方案：每一对类别训练一个模型（10 类 → 45 个模型），最终通过投票决定。<code>LinearSVC</code> 则使用 <b>one-vs-rest</b>。</p></div>
 </section>
 
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td>没有分级的SVM</td><td>精度下降，学习速度减慢</td><td><code>make_pipeline(StandardScaler(), SVC())</code></td></tr>
-    <tr><td><code>scaler.fit(X)</code> 在分开之前</td><td>从测试中获取信息</td><td>只有在Pipeline上使用Scaler</td></tr>
-    <tr><td>非常大的马和C</td><td>列车1.00 ，测试下方过量</td><td>网格搜索 + 简历 （第14讲）</td></tr>
-    <tr><td>在线核心中 <code>coef_</code> 在 rbf 里面 <code>coef_</code> 询问</td><td><code>AttributeError</code>： coef_ 只有在线性内核中</td><td>在 rbf 中 <code>dual_coef_</code>, <code>support_vectors_</code></td></tr>
-    <tr><td>大数据 （100，000+ 行） <code>SVC</code></td><td>非常慢： n2  n3 的复杂度</td><td><code>LinearSVC</code>, <code>SGDClassifier</code> 或其他模型</td></tr>
-    <tr><td>这可能是有必要的，但 <code>predict_proba</code> 调用</td><td>错误：默认关闭</td><td><code>SVC(probability=True)</code> 或根据 <code>decision_function</code></td></tr>
+    <tr><td>不做缩放的 SVM</td><td>准确率急剧下降，训练变慢</td><td><code>make_pipeline(StandardScaler(), SVC())</code></td></tr>
+    <tr><td>在划分之前执行 <code>scaler.fit(X)</code></td><td>测试集信息发生泄露</td><td>缩放器只在训练集上 fit（Pipeline）</td></tr>
+    <tr><td>过大的 gamma 和 C</td><td>训练 1.00、测试低，即过拟合</td><td>Grid search + CV（第14讲）</td></tr>
+    <tr><td>对 rbf 核请求 <code>coef_</code>，而 <code>coef_</code> 只适用于线性核</td><td><code>AttributeError</code>：coef_ 只在线性核中存在</td><td>rbf 核使用 <code>dual_coef_</code>、<code>support_vectors_</code></td></tr>
+    <tr><td>在大数据（10 万行以上）上使用 <code>SVC</code></td><td>非常慢：复杂度 n² – n³</td><td><code>LinearSVC</code>、<code>SGDClassifier</code> 或其他模型</td></tr>
+    <tr><td>需要概率却直接调用 <code>predict_proba</code></td><td>报错：默认是关闭的</td><td><code>SVC(probability=True)</code> 或 <code>decision_function</code></td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-12" data-tez data-bug data-title="搜索： SVM 的管道" data-desc="应用程序需要正确地评估葡萄酒数据中的SVM. 3个错误：分区前对整个数据进行了缩放，C是不正确的 （不能为0而是1.0），测试精度计算在train中. 使用Pipeline修复">
+  <div class="w-py" id="py-12" data-tez data-bug data-title="抓错挑战：SVM pipeline" data-desc="程序应在葡萄酒数据上正确评估 SVM。有 3 处错误：划分之前就对全部数据做了缩放；C 不对（不能为 0，改为 1.0）；测试准确率是在训练集上算的。请用 Pipeline 修正。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_wine
@@ -1098,10 +1098,10 @@ print("Test:", round(m.score(X_te, y_te), 3))
 <section class="sec" data-toc="Boss level" data-sub="项目">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>用手动网格搜索找到C和gamma</h3>
-    <p><code>load_breast_cancer</code> 时间： <code>test_size=0.25, stratify=y, random_state=1</code> 分于 C ∈ {0.1， 1， 10， 100} 和 gamma ∈ {0.001， 0.01， 0.1， 1} 的所有 16 种组合 <code>make_pipeline(StandardScaler(), SVC(kernel="rbf", C=C, gamma=g))</code> 时间： <b>仅限火车</b>在5倍的CV中，选择最高CV平均值的一对 （等于是第一个发现的;循环顺序：外C，内gamma），然后在训练中进行测试. <span class="xp">+ 60 XP 的时间</span></p>
-    <p>输出时间： <code>Eng yaxshi: C=…, gamma=…</code>, <code>CV: …</code>, <code>Test: …</code> （具体情况为3房间）</p>
-    <div class="w-py" id="py-13" data-tez data-title="主管： 搜索SVM网格" data-rows="16">
+    <h3>Boss 关卡：手写网格搜索找出 C 和 gamma</h3>
+    <p>按 <code>test_size=0.25, stratify=y, random_state=1</code> 划分 <code>load_breast_cancer</code>。对 C ∈ {0.1, 1, 10, 100} 与 gamma ∈ {0.001, 0.01, 0.1, 1} 的全部 16 种组合，<b>只在训练集</b>上用 5 折 CV 评估 <code>make_pipeline(StandardScaler(), SVC(kernel="rbf", C=C, gamma=g))</code>。选 CV 均值最大的一组（相同时取最先找到的；循环顺序：外层 C，内层 gamma），在训练集上训练，在测试集上评估。<span class="xp">+60 XP</span></p>
+    <p>输出：<code>Eng yaxshi: C=…, gamma=…</code>、<code>CV: …</code>、<code>Test: …</code>（准确率最多 3 位小数）。</p>
+    <div class="w-py" id="py-13" data-tez data-title="Boss：SVM 网格搜索" data-rows="16">
     <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_breast_cancer
@@ -1142,7 +1142,7 @@ print("Test:", round(m.score(X_te, y_te), 3))
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"什么是SVM最大化的大小？","o":["调整类间边缘","支持向量数","Train aniqligini","Yadro darajasini"],"a":0,"e":"Margin = 2/||w||; ||w|| ni kamaytirish margin’ni oshiradi."},
    {"q":"w = (3, 4) bo‘lsa, margin kengligi qancha?","o":["0.4","2","5","0.2"],"a":0,"e":"2 / √(9 + 16) = 2/5 = 0.4."},
    {"q":"如何修复RBF-SVM过拟合？","o":["减少C和/或玛","增加C和gamma","Yadroni poly ga almashtirib, degree=10","删除分级"],"a":0,"e":"越小C，边缘就越宽;越小马，边界就越光滑."},
@@ -1155,42 +1155,42 @@ print("Test:", round(m.score(X_te, y_te), 3))
   <h2>报告格式</h2>
   <ul class="checklist">
     <li data-pts="10">标题页与实验目的</li>
-    <li data-pts="15">例1： C  margin  SV 数表和说明</li>
-    <li data-pts="15">内核技巧模拟器：屏幕截图和34句解释</li>
-    <li data-pts="15">示例 2：核心 × 数据表，每个数据的获胜核心</li>
-    <li data-pts="15">样本34：C × gamma图表 （过量/不足区域），缩放效应</li>
-    <li data-pts="20">独立任务和Boss级屏幕截图</li>
-    <li data-pts="10">摘要：什么时候选择SVM，什么时候不</li>
+    <li data-pts="15">示例 1：C — 间隔 — SV 数量表格及说明</li>
+    <li data-pts="15">核技巧模拟器：截图及 3–4 句说明</li>
+    <li data-pts="15">示例 2：核 × 数据表格，每组数据的最优核</li>
+    <li data-pts="15">示例 3–4：C × gamma 表格（过拟合/欠拟合区域）、缩放的影响</li>
+    <li data-pts="20">自主题与 Boss 关卡的截图</li>
+    <li data-pts="10">结论：什么时候选 SVM，什么时候不选</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>什么是SVM的基本思想？</summary><p>选择最大的距离 （边际） 从分隔类中的超平面到最近点.</p></details>
-    <details class="qa"><summary>支持向量是什么，它们为什么很重要？</summary><p>边界的边缘或边境内的点;只有通过它们才能找到解决方案.</p></details>
-    <details class="qa"><summary>什么是硬利和软利的区别？</summary><p>硬边缘不会产生错误 （仅在线分数据中）;软边缘允许通过 hinge loss 和 C 来实现一些错误.</p></details>
-    <details class="qa"><summary>参数C如何影响模型？</summary><p>大C错误的成本高，收窄的利率，可能会超额;小C宽的利率，平滑的边界，可能会不合适.</p></details>
-    <details class="qa"><summary>核心的技巧是什么？给一个例子.</summary><p>在高维的反射中，我们不计算 φ，而是用核心来计算梯形乘法. 例如：对于环，φ= （x，y，x2 + y2），RBF是核心.</p></details>
-    <details class="qa"><summary>核中的RBF指的是什么？</summary><p>每个焦点的影响与半径相反的大小：大玛窄的影响，曲线边界;小宽影响，光滑边界.</p></details>
-    <details class="qa"><summary>为什么在SVM之前需要扩展？</summary><p>边缘和核心是基于距离;如果数字的单位较大，就会占据距离并破坏结果.</p></details>
-    <details class="qa"><summary>什么是SVM的缺点？</summary><p>大数据缓慢; C，马，核选择敏感; 不直接提供概率; 难以解释.</p></details>
+    <details class="qa"><summary>SVM 的基本思想是什么？</summary><p>在能分隔各类别的超平面中，选取到最近点的距离（间隔）最大的那一个。</p></details>
+    <details class="qa"><summary>什么是支持向量？它们为什么重要？</summary><p>位于间隔边界上或间隔内部的点；解只由它们决定。</p></details>
+    <details class="qa"><summary>硬间隔和软间隔有什么区别？</summary><p>硬间隔不允许出错（仅适用于线性可分数据）；软间隔通过 hinge loss 和 C 允许部分错误。</p></details>
+    <details class="qa"><summary>参数 C 对模型有什么影响？</summary><p>C 大：错误代价高、间隔窄、有过拟合风险；C 小：间隔宽、边界平滑、有欠拟合风险。</p></details>
+    <details class="qa"><summary>什么是核技巧？请举例。</summary><p>不计算高维映射 φ，而用核函数直接算出内积。例如：对圆环 φ = (x, y, x² + y²)，RBF 核。</p></details>
+    <details class="qa"><summary>RBF 核中的 gamma 表示什么？</summary><p>它与每个训练点影响“半径”成反比：gamma 大则影响范围窄、边界弯曲；小则影响范围宽、边界平滑。</p></details>
+    <details class="qa"><summary>为什么在 SVM 之前必须做缩放？</summary><p>间隔和核函数都基于距离；单位数值大的特征会主导距离，破坏结果。</p></details>
+    <details class="qa"><summary>SVM 有哪些缺点？</summary><p>大数据上很慢；对 C、gamma 和核的选择敏感；不直接给出概率；难以解释。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>支持矢量机和内核函数</b> （4小时）. 根据您的选择进行SVM实验并编制报告.</p>
+  <p>课程大纲中的自主学习题目：<b>“支持向量机（Support Vector Machine）与核函数”</b>（4 学时）。按你的题号完成一个 SVM 实验并撰写报告。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["load_iris （2 个字符：花长，宽）：划出线性，多元，rbf 核心的边界.","make_moons(noise=0.25): gamma = 0.01…100 bo‘yicha validation curve.","make_circles: polinomial yadro, degree = 1…6 bo‘yicha test aniqligi.","load_breast_cancer: SVC va LogisticRegression; CV va ROC-AUC solishtirmasi.","load_wine：一个对一SVC和LinearSVC （one-vs-rest） 的比较","load_digits: C = 0.1…100, gamma = 0.0001…0.01 jadvali.","make_classification(n_samples=2000, n_features=20): SVC va LinearSVC o‘qitish vaqti va aniqligi.","load_diabetes: SVR (rbf) va LinearRegression; epsilon parametri ta’siri.","make_blobs (ajraladigan): C = 1000 (hard margin) da support vektorlarni chizib, ularni sanang.","load_breast_cancer：SVM与StandardScaler和MinMaxScaler的比较，没有缩放.","make_moons + 10% 标签被替换的噪音：C对溢出的影响","Yadro funksiyasi K(a,b) = (a·b + 1)² uchun 2D da φ(x) ni qo‘lda yozib, K(a,b) = φ(a)·φ(b) ekanini 3 ta misolda tekshiring."]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>正确构建的SVM，在Pipeline进行扩展</td><td>1</td></tr>
-    <tr><td>核或超参数研究表/图</td><td>1</td></tr>
-    <tr><td>分析过拟合/不适应领域</td><td>1</td></tr>
-    <tr><td>公平地与其他模型进行比较</td><td>1</td></tr>
-    <tr><td>用您自己的话来解释内核技巧或边缘</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>SVM 构建正确，缩放放在 Pipeline 中</td><td>1</td></tr>
+    <tr><td>核函数或超参数研究的表格/图</td><td>1</td></tr>
+    <tr><td>过拟合/欠拟合区域分析</td><td>1</td></tr>
+    <tr><td>与其他模型的公平比较</td><td>1</td></tr>
+    <tr><td>用自己的话解释核技巧或间隔的含义</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
@@ -1198,12 +1198,12 @@ print("Test:", round(m.score(X_te, y_te), 3))
   <h2>小结</h2>
   <div class="takeaways">
     <div><b>思想</b>最宽的 margin：f(x) = w·x + b，街道宽度 2/||w||。</div>
-    <div><b>支持向量</b>只有边界的点才能定义模型.</div>
-    <div><b>C 类型</b>错误的罚款：大窄边际 （过剩），小宽边缘 （不足）.</div>
-    <div><b>核心的技巧</b>在高尺度上有线 = 实际空间中没有线;用K （a，b） 来计算.</div>
-    <div><b>核心的</b>线性，多元，rbf()，西格莫形; rbf 的gamma边界的曲率.</div>
-    <div><b>级别：</b>标准Scaler + SVC总是在管道中.</div>
-    <div><b>选择一个</b>在大数据中使用LinearSVC.</div>
+    <div><b>支持向量</b>只有边界上的点决定模型。</div>
+    <div><b>C</b>错误惩罚：大则间隔窄（过拟合），小则间隔宽（欠拟合）。</div>
+    <div><b>核技巧</b>高维中的线性 = 原空间中的非线性；通过 K(a, b) 计算。</div>
+    <div><b>核函数</b>linear、poly、rbf（默认）、sigmoid；rbf 中 gamma 决定边界的弯曲程度。</div>
+    <div><b>缩放</b>StandardScaler + SVC 始终放在 Pipeline 中。</div>
+    <div><b>选择</b>C 和 gamma 一起用 CV 选择；大数据用 LinearSVC。</div>
   </div>
 </section>
 <section class="final" id="natija">

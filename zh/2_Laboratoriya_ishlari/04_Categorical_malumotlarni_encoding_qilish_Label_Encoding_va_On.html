@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/04_Categorical_malumotlarni_encoding_qilish_Label_Encoding_va_On.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/2_Laboratoriya_ishlari/04_Categorical_malumotlarni_encoding_qilish_Label_Encoding_va_On.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/2_Laboratoriya_ishlari/04_Categorical_malumotlarni_encoding_qilish_Label_Encoding_va_On.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/04_Categorical_malumotlarni_encoding_qilish_Label_Encoding_va_On.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/04_Categorical_malumotlarni_encoding_qilish_Label_Encoding_va_On.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "A04", "kind": "laboratoriya", "num": 4, "prog": "ml", "title": "对类别型（categorical）数据进行编码。Label Encoding 与 One-Hot Encoding", "lead": "模型只懂数字，而表格里却是“Andijon”、“Payme”、“oltin”这样的词。今天你将学习把它们转换成数字——<b>encoding</b>：什么时候给一个简单编号即可（Label/Ordinal），什么时候要为每个类别单开一列（One-Hot），并分别手动、用 pandas 和 scikit-learn 实现。最后你将基于 Uzum 订单，采用完整的编码构建一个“客户会不会退货？”的模型。", "duration": "2 个学时（80 分钟）", "goals": ["您可以将分类符号分为名义，顺序和二进制，并选择适合它们的编码方法.", "您可以使用LabelEncoder，OrdinalEncoder或手动进行标签编码和正规编码", "能够手动、用 pd.get_dummies 和 OneHotEncoder 完成 One-Hot Encoding", "假变量陷，新 （未知） 分类和高枢纽性问题", "使用ColumnTransformer，您可以使用不同的编码来构建完整的模型"], "plan": ["编码分类数据", "标签编码和单热编码"], "file": "04_Categorical_malumotlarni_encoding_qilish_Label_Encoding_va_On.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A04", "kind": "laboratoriya", "num": 4, "prog": "ml", "title": "对类别型（categorical）数据进行编码。Label Encoding 与 One-Hot Encoding", "lead": "模型只懂数字，而表格里却是“Andijon”、“Payme”、“oltin”这样的词。今天你将学习把它们转换成数字——<b>encoding</b>：什么时候给一个简单编号即可（Label/Ordinal），什么时候要为每个类别单开一列（One-Hot），并分别手动、用 pandas 和 scikit-learn 实现。最后你将基于 Uzum 订单，采用完整的编码构建一个“客户会不会退货？”的模型。", "duration": "2 个学时（80 分钟）", "goals": ["将类别特征分为名义型、有序型和二元型，并为每类选择合适的编码方法", "手工及用 LabelEncoder、OrdinalEncoder 完成 Label Encoding 和 Ordinal Encoding", "手动、用 pd.get_dummies 和 OneHotEncoder 完成 One-Hot Encoding", "解决虚拟变量陷阱（dummy variable trap）、新（未知）类别和高基数等问题", "借助 ColumnTransformer 对不同列采用不同编码，构建完整模型"], "plan": ["类别数据编码", "Label Encoding 与 One-Hot Encoding"], "file": "04_Categorical_malumotlarni_encoding_qilish_Label_Encoding_va_On.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>机器学习入门</span></a>
@@ -662,12 +662,12 @@ code{color:var(--accent)}
   </div>
   <div class="num">04</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>您可以将分类符号分为名义，顺序和二进制，并选择适合它们的编码方法.</li><li>您可以使用LabelEncoder，OrdinalEncoder或手动进行标签编码和正规编码</li><li>能够手动、用 pd.get_dummies 和 OneHotEncoder 完成 One-Hot Encoding</li><li>假变量陷，新 （未知） 分类和高枢纽性问题</li><li>使用ColumnTransformer，您可以使用不同的编码来构建完整的模型</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>编码分类数据</li><li>标签编码和单热编码</li></ol></div></div><div class="pyto"><p>今天的黄金规则： <b>已有条例</b> 分类 （铜 &lt; 银色 &lt; 金）  普通， <b>没有顺序</b> 标签编码主要是针对目标 （y）.</p></div></section>
-<div class="hook"><b class="q">东京是3个，安第是0个. 所以东京大于安第的3倍吗？</b><p>学生按字母顺序编号城市：安迪0，费尔干1，纳曼甘2，塔什干3.模型认真对待这些数字，认为"南曼甘"是安迪和塔什干的区别. <b>中间</b>塔什干比安第最远. 这种顺序在生活中是不存在的，它只来自于字母表. 因此模型学习了无意义规律. 今天我们将学习如何把类别转换为数字而不欺骗模型.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>将类别特征分为名义型、有序型和二元型，并为每类选择合适的编码方法</li><li>手工及用 LabelEncoder、OrdinalEncoder 完成 Label Encoding 和 Ordinal Encoding</li><li>手动、用 pd.get_dummies 和 OneHotEncoder 完成 One-Hot Encoding</li><li>解决虚拟变量陷阱（dummy variable trap）、新（未知）类别和高基数等问题</li><li>借助 ColumnTransformer 对不同列采用不同编码，构建完整模型</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>类别数据编码</li><li>Label Encoding 与 One-Hot Encoding</li></ol></div></div><div class="pyto"><p>今天的黄金法则：<b>有顺序的</b>类别（铜 &lt; 银 &lt; 金）用 Ordinal 编码，<b>没有顺序的</b>类别（安集延、塔什干、纳曼干）用 One-Hot。Label Encoding 主要用于目标变量（y）。</p></div></section>
+<div class="hook"><b class="q">塔什干 = 3，安集延 = 0。那么塔什干是安集延的“3 倍大”吗？</b><p>一名学生按字母顺序给城市编号：安集延 0、费尔干纳 1、纳曼干 2、塔什干 3。模型却把这些数字当真了：在它看来，“纳曼干”位于安集延和塔什干的<b>正中间</b>，而塔什干离安集延“最远”。现实中并不存在这样的顺序，它只是来自字母表。结果模型学到了毫无意义的规律。今天我们就来学习如何在不误导模型的前提下把类别变成数字。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"Kategoriyali belgi","d":"价值不是数字，而是类别：城市，支付方式，肤色，教育程度."},
    {"t":"Nominal","d":"Tartibi yo‘q kategoriyalar: Andijon, Toshkent, Namangan; Payme, Click, Naqd."},
@@ -681,42 +681,42 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="操作步骤" data-sub="实验室">
+<section class="sec" data-toc="操作步骤" data-sub="实验">
   <h2>关于实验课</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p style="margin:0">通过 Label，Ordinal 和 One-Hot Encoding 分离类型数据并将其数字化;实验编码选择对模型质量的影响.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: 设备与软件</h4><p style="margin:0">电脑或智能手机，本页面的浏览器是Python. 可选：计算机上使用 Python 3.10+，Jupiter Notebook 或 VS Code， <code>pip install pandas scikit-learn</code>.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p style="margin:0">区分类别型数据的种类，并用 Label、Ordinal 和 One-Hot 编码把它们转换为数值；通过实验观察编码方式的选择对模型质量的影响。</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: 设备与软件</h4><p style="margin:0">电脑或智能手机，本页面中的浏览器版 Python（Pyodide：pandas、scikit-learn）。可选：在电脑上安装 Python 3.10+、Jupyter Notebook 或 VS Code，并执行 <code>pip install pandas scikit-learn</code>。</p></div>
   </div>
   <h3>执行步骤</h3>
   <ol class="num-list">
-    <li>阅读理论笔记并在Encoding table模拟器中比较三种方法 （10分钟）.</li>
-    <li>在 4.1 和 4.2 节中逐步执行示例任务，在测试工作中预测结果.</li>
-    <li>写出独立的任务 （7个） 并将每一个 <b>检查时间</b> 按一下测试键.</li>
-    <li>完成一个 Boss level 葡萄订单模型.</li>
-    <li>用下面的形式编写报告，并将其发送到 Discord 上的课堂.</li>
+    <li>阅读理论提要，并在“编码台”模拟器中比较三种方法（10 分钟）。</li>
+    <li>逐步完成 4.1 和 4.2 节的示范任务，在试练题中先预测结果。</li>
+    <li>完成自主练习（共 7 题），并用<b>检查</b>按钮逐一测试。</li>
+    <li>Boss 关：完成 Uzum 订单模型。</li>
+    <li>按以下格式准备报告，发送到 Discord 中本节课的帖子下。</li>
   </ol>
   <h3>报告格式</h3>
   <ul class="checklist">
     <li data-pts="1">标题页：姓名、小组、实验课名称和日期</li>
-    <li data-pts="1">数据集中的每个类别的列类型 （名义/正数/二进制） 表</li>
-    <li data-pts="2">独立任务：代码和测试结果 （屏幕截图）</li>
-    <li data-pts="2">主人级别： 准确性和新订单的可能性</li>
-    <li data-pts="1">总结： Label 和 One-Hot编码在哪个情况下给出了什么</li>
+    <li data-pts="1">数据集中每个类别列的类型表（名义/有序/二元）</li>
+    <li data-pts="2">自主练习：代码和测试结果（截图）</li>
+    <li data-pts="2">Boss 关：ColumnTransformer 代码、accuracy 以及新订单的概率</li>
+    <li data-pts="1">结论：Label 和 One-Hot 编码在各种情况下的效果</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
-  <p>大多数ML算法 （如线性和逻辑回归，k-NN，SVM，神经网络） <b>只有数字</b> 它们可以乘法，加法和测量距离.所以有文字的类别会被预先转换成数字.这取决于哪种方法是正确的类型.</p>
-  <div class="table-wrap"><div class="cap">表 4.1 . 类型和相应的编码</div>
-  <table><thead><tr><th>类型</th><th>示例</th><th>有没有规则？</th><th>推的方法</th></tr></thead><tbody>
-    <tr><td><b>二进制</b></td><td>性别 （E/A）， 是否居住在宿舍</td><td>—</td><td>0/1 （单个列）</td></tr>
-    <tr><td><b>名义</b></td><td>城市，支付方式，电话品牌，颜色</td><td>否</td><td><b>一个热</b> （如果卡丁数小）</td></tr>
-    <tr><td><b>顺序式</b></td><td>忠诚度级别 （铜/银/金），服装尺寸，价格 （满意/好/优秀）</td><td>有</td><td><b>顺序式</b> （请自行订购）</td></tr>
-    <tr><td><b>目标 （y）</b></td><td>类名称：西托萨，白色，维吉尼卡</td><td>—</td><td><b>标签编码器</b></td></tr>
-    <tr><td>高卡通性</td><td>马哈拉 （千），产品ID</td><td>否</td><td>频率/目标编码，分组，哈希</td></tr>
+  <p>大多数机器学习算法（线性回归和逻辑回归、k-NN、SVM、神经网络）<b>只能处理数字</b>：它们做乘法、加法、计算距离。因此文本类别要事先转换为数字。哪种方法正确，取决于类别的类型。</p>
+  <div class="table-wrap"><div class="cap">表 4.1 类别类型与相应的编码方式</div>
+  <table><thead><tr><th>类型</th><th>示例</th><th>是否有顺序？</th><th>推荐方法</th></tr></thead><tbody>
+    <tr><td><b>二元</b></td><td>性别（男/女）、“是/否”、是否住宿舍</td><td>—</td><td>0/1（一列）</td></tr>
+    <tr><td><b>名义</b></td><td>城市、支付方式、手机品牌、颜色</td><td>否</td><td><b>One-Hot</b>（基数较小时）</td></tr>
+    <tr><td><b>有序</b></td><td>会员等级（铜/银/金）、服装尺码、成绩（及格/良好/优秀）</td><td>有</td><td><b>Ordinal</b>（顺序由你指定）</td></tr>
+    <tr><td><b>目标变量（y）</b></td><td>类别名称：setosa、versicolor、virginica</td><td>—</td><td><b>LabelEncoder</b></td></tr>
+    <tr><td>高基数</td><td>马哈拉社区（数以千计）、商品 ID</td><td>否</td><td>频率编码 / 目标编码、分组、哈希</td></tr>
   </tbody></table></div>
-  <div class="callout info"><span class="ct">:ik-info: 树模型是例外</span><p>决策树和随机森林 （1112实验室） 不会增加数字，只能得到 &lt; c？.因此，它们通常也能很好地使用标签/普通代码的标记符号.对于线型模型和基于距离的模型来说，标识符需要One-Hot.</p></div>
+  <div class="callout info"><span class="ct">:ik-info: 树模型是例外</span><p>Decision Tree 和 Random Forest（实验课 11–12）不对数字做乘法，只按“x &lt; c？”进行划分。因此，即使名义特征用 Label/Ordinal 编码，它们通常也能很好地工作。而对线性模型和基于距离的模型，名义特征必须使用 One-Hot。</p></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
   [{"s":"服装尺寸 （S，M，L，XL） 是一个顺序符号.","a":true,"e":"时间： &lt; M &lt; L &lt; XL  有一个自然的顺序."},
    {"s":"支付方式 （Payme，Click，现金） 的代码为0，1，2与线性模型相符.","a":false,"e":"一个名字符：0，1，2 产生虚假的顺序和距离.需要一个热门."},
@@ -725,18 +725,18 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="编码类型" data-sub="主题 4.1">
-  <h2>编码分类数据</h2>
-  <p class="lead-p">在这里，我们可以找到类别列，确定它们的类型并感受到编码的概念. 信息：葡萄酒市场的40个假订单：城市，支付方式，客户忠诚度，产品类别，金额和客户选择产品 <b>是否返回了</b> (1/0).</p>
+<section class="sec" data-toc="编码的种类" data-sub="主题 4.1">
+  <h2>类别数据编码</h2>
+  <p class="lead-p">本节我们找出类别列，判断它们的类型，并亲手体会编码的思路。数据是 Uzum Market 的 40 条模拟订单：城市、支付方式、客户会员等级、商品类别、金额，以及客户是否<b>退货</b>（1/0）。</p>
 
-  <h3>样本任务 1.查找和分析类别列</h3>
+  <h3>示范任务 1：查找并分析类别列</h3>
   <ol class="steps">
-    <li><div class="st-title">查看类型</div><p><code>df.dtypes</code> 文本列 <code>object</code> 这些人是候选人.</p></li>
-    <li><div class="st-title">测量主角值</div><p><code>df.nunique()</code> 每个列有多少个不同的值. 2 二进制， 3 15  one-hot 有几百种其他方法.</p></li>
-    <li><div class="st-title">查看值分布</div><p><code>value_counts()</code> 有哪些非常罕见的类别？它们可以被合并为"其他类型".</p></li>
-    <li><div class="st-title">确定顺序</div><p>每个列的问题： 值之间 <b>大 - 小</b> 它们之间有联系吗？ 有，是排序式的;没有，是名义式的.</p></li>
+    <li><div class="st-title">查看数据类型</div><p><code>df.dtypes</code>：文本列的类型是 <code>object</code>。它们就是候选列。</p></li>
+    <li><div class="st-title">衡量基数</div><p><code>df.nunique()</code> 给出每列有多少个不同的值。2 个是二元，3–15 个适合 one-hot，成百上千个就需要别的方法。</p></li>
+    <li><div class="st-title">查看取值分布</div><p><code>value_counts()</code>：是否存在极少出现的类别？以后可以把它们合并到“其他”组。</p></li>
+    <li><div class="st-title">判断是否有顺序</div><p>对每一列都问一句：“取值之间有<b>大小</b>关系吗？”有就是有序型，没有就是名义型。</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-title="样本 1： 分类列分析" data-desc="熊猫将被加载 （几秒钟）. select_dtypes（include=\"object\") faqat matnli ustunlarni tanlaydi.">
+  <div class="w-py" id="py-1" data-title="示例 1：分析类别列" data-desc="正在加载 pandas（需几秒钟）。select_dtypes(include=\"object\") faqat matnli ustunlarni tanlaydi.">
   <script type="text/plain" class="kod">
 import io
 import pandas as pd
@@ -758,8 +758,8 @@ print("Kardinallik:", df[kat].nunique().to_dict())
 print("\nTo'lov usullari:\n", df["tolov"].value_counts())
   </script></div>
 
-  <h3>模拟任务 2 ，编码表：并排查看三种方法</h3>
-  <p>在模拟器中，有6个订单. 选择一个模式并观察表格的变化. 然后 <b>按一下两行</b> 模拟器计算了它们之间的欧几里德距离 （k-NN和K-Means是这个距离）. 在标签编码中，安迪乔恩塔什干和安迪乔恩 ？？ 法尔冈的距离是否相同？</p>
+  <h3>示范任务 2：编码台——并排比较三种方法</h3>
+  <p>模拟器中有 6 条订单。选择一种方法，观察表格如何变化。然后<b>点击两行</b>，模拟器会计算它们之间的欧几里得距离（k-NN 和 K-Means 看的正是这个距离）。在 Label 编码下，“安集延–塔什干”和“安集延–费尔干纳”的距离相等吗？</p>
   <div class="card" id="a04-enc">
     <style>
       #a04-enc .a04-bt{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
@@ -776,10 +776,10 @@ print("\nTo'lov usullari:\n", df["tolov"].value_counts())
     <h4 style="margin-top:0">:ik-royxat: 编码工作台</h4>
     <div class="a04-bt">
       <button class="btn sm on" data-m="xom" type="button">原始表格</button>
-      <button class="btn sm" data-m="label" type="button">标签 （字母）</button>
-      <button class="btn sm" data-m="ord" type="button">顺序 + 标签</button>
-      <button class="btn sm" data-m="oh" type="button">一个热</button>
-      <button class="btn sm" data-m="ohd" type="button">一热 （drop_first）</button>
+      <button class="btn sm" data-m="label" type="button">Label（按字母顺序）</button>
+      <button class="btn sm" data-m="ord" type="button">Ordinal + Label</button>
+      <button class="btn sm" data-m="oh" type="button">One-Hot</button>
+      <button class="btn sm" data-m="ohd" type="button">One-Hot（drop_first）</button>
     </div>
     <div class="a04-tw"><table><thead></thead><tbody></tbody></table></div>
     <div class="a04-info"></div>
@@ -825,14 +825,14 @@ print("\nTo'lov usullari:\n", df["tolov"].value_counts())
   })();
   </script>
 
-  <h3>模范任务 3. 顺序编码：我们自己给出顺序</h3>
-  <p><b>条件：</b> 忠诚度级别 <code>bronza &lt; kumush &lt; oltin</code> 和衣服的尺寸 <code>S &lt; M &lt; L &lt; XL</code>. 在保持顺序的情况下编码它们.</p>
+  <h3>示范任务 3：Ordinal 编码——顺序由我们指定</h3>
+  <p><b>条件：</b>会员等级 <code>铜 &lt; 银 &lt; 金</code>，服装尺码 <code>S &lt; M &lt; L &lt; XL</code>。请在保持顺序的前提下对它们编码。</p>
   <ol class="steps">
-    <li><div class="st-title">不相信自动排序</div><p>标签编码器按字母顺序排列：L，M，S，XL → L=0，M=1，S=2，XL=3. 这就是 <b>错误的</b>： S 必须是最小值.</p></li>
-    <li><div class="st-title">汉字 （熊猫）</div><p><code>df["olcham"].map({"S": 0, "M": 1, "L": 2, "XL": 3})</code> 是最简单，最明确的方法.</p></li>
-    <li><div class="st-title">使用 OrdinalEncoder （sklearn）</div><p><code>OrdinalEncoder(categories=[["bronza","kumush","oltin"]])</code> 是以列表形式提供. 它可以在管道中使用.</p></li>
+    <li><div class="st-title">不要相信自动排出的顺序</div><p>LabelEncoder 按字母顺序排序：“L, M, S, XL” → L=0, M=1, S=2, XL=3。这是<b>错误的</b>：S 应当是最小的。</p></li>
+    <li><div class="st-title">用字典（pandas）</div><p><code>df["olcham"].map({"S": 0, "M": 1, "L": 2, "XL": 3})</code> 是最简单，最明确的方法.</p></li>
+    <li><div class="st-title">用 OrdinalEncoder（sklearn）</div><p><code>OrdinalEncoder(categories=[["bronza","kumush","oltin"]])</code>：顺序以列表形式给出，便于在 Pipeline 中使用。</p></li>
   </ol>
-  <div class="w-py" id="py-2" data-title="示例 3： map 和 OrdinalEncoder 的使用" data-desc="与 LabelEncoder 的结果进行比较：请检查是否有尺寸错误.">
+  <div class="w-py" id="py-2" data-title="示例 3：map 与 OrdinalEncoder" data-desc="与 LabelEncoder 的结果比较一下：可以看到尺码顺序被打乱了。">
   <script type="text/plain" class="kod">
 import numpy as np
 import pandas as pd
@@ -848,20 +848,20 @@ df["olcham_LABEL"] = LabelEncoder().fit_transform(df["olcham"])   # alifbo: L, M
 print(df.to_string(index=False))
   </script></div>
 
-  <div class="w-trials" data-title="测试：请先预测"><script type="application/json">
+  <div class="w-trials" data-title="试练题：先预测"><script type="application/json">
   [{"t":"LabelEncoder tartibi","task":"<pre class=\"code\">from sklearn.preprocessing import LabelEncoder\nle = LabelEncoder().fit([\"Payme\", \"Naqd\", \"Click\", \"Payme\"])\nprint(le.transform([\"Payme\"]))</pre>","predict":{"q":"Nima chiqadi?","o":["[0]","[1]","[2]","[3]"],"a":2},"result":"<code>[2]</code>","why":"LabelEncoder kategoriyalarni alifbo bo‘yicha saralaydi: Click=0, Naqd=1, Payme=2. Birinchi uchrash tartibi emas!","more":"<code>le.classes_</code> — kodlar tartibini ko‘rsatadi."},
    {"t":"Noma’lum kategoriya","task":"<p>OrdinalEncoder Andijon, Namangan, Toshkent bilan o‘qitildi. Keyin <code>transform([[\"Xiva\"]])</code> chaqirildi (sukut sozlamalar).</p>","predict":{"q":"Nima bo‘ladi?","o":["值错误： 未知类别","Xiva = 3 deb kodlanadi","Xiva = 0","Xiva = -1"],"a":0},"result":"<b>错误值</b>找到了未知类别：","why":"Sukut bo‘yicha <code>handle_unknown=\"error\"</code>. Real tizimda yangi shahar har doim paydo bo‘lishi mumkin!","more":"<code>OrdinalEncoder(handle_unknown=\"use_encoded_value\", unknown_value=-1)</code> yoki OneHotEncoder’da <code>handle_unknown=\"ignore\"</code>."},
    {"t":"文件和没有密钥","task":"<pre class=\"code\">s = pd.Series([\"S\", \"M\", \"XXL\"])\nprint(s.map({\"S\": 0, \"M\": 1, \"L\": 2}).tolist())</pre>","predict":{"q":"Natija?","o":["[0, 1, 2]","[0, 1, nan]","KeyError","[0, 1, -1]"],"a":1},"result":"<code>[0.0, 1.0, nan]</code>","why":"词典中没有值 <code>NaN</code> 没有错误，但是模型会从NaN中落.","more":"map’dan keyin <code>isna().sum()</code> bilan tekshirish odat bo‘lsin."}]
   </script></div>
 </section>
 
-<section class="sec" data-toc="标签和一个热" data-sub="主题 4.2">
-  <h2>标签编码和单热编码</h2>
-  <p class="lead-p">现在我们将对图书馆进行全面的分析，并将它们与同一个模型相比较.</p>
+<section class="sec" data-toc="Label 与 One-Hot" data-sub="主题 4.2">
+  <h2>Label Encoding 与 One-Hot Encoding</h2>
+  <p class="lead-p">现在我们用库完整实现两种主要方法，并在同一个模型上进行比较。</p>
 
-  <h3>范例任务4 . LabelEncoder： target 和 inverse_transform</h3>
-  <p><code>LabelEncoder</code> 在 scikit-learn <b>目标 （y）</b> 它只需要一个列，然后给出0...K−1的代码. <code>inverse_transform</code> 而模型的预测则会返回名称，这样用户就能看到"virginica"，而不是"2".</p>
-  <div class="w-py" id="py-3" data-title="样本 4： 标签编码器" data-desc="class_ 代码中的索引. inverse_transform 将代码转换为名称">
+  <h3>示范任务 4：LabelEncoder——目标变量与 inverse_transform</h3>
+  <p>在 scikit-learn 中，<code>LabelEncoder</code> 是为<b>目标变量（y）</b>设计的：它接收一列数据，给出 0 … K−1 的编码。<code>inverse_transform</code> 则把模型的预测结果还原为名称，让用户看到的是“virginica”而不是“2”。</p>
+  <div class="w-py" id="py-3" data-title="示例 4：LabelEncoder" data-desc="在 classes_ 数组中的索引就是编码。inverse_transform 把编码重新变回名称。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.preprocessing import LabelEncoder
@@ -875,14 +875,14 @@ print("qaytarish:", le.inverse_transform([2, 0, 1]))
 print("Har sinf soni:", dict(zip(le.classes_, np.bincount(kod))))
   </script></div>
 
-  <h3>典型任务 5. 使用 One-Hot： pd.get_dummies 和 OneHotEncoder</h3>
+  <h3>示范任务 5：One-Hot——pd.get_dummies 与 OneHotEncoder</h3>
   <ol class="steps">
-    <li><div class="st-title">快速分析  pd.get_dummies</div><p><code>pd.get_dummies(df, columns=["shahar"], drop_first=True, dtype=int)</code>很容易，但它不会忽略测试集中的类别：列车和测试可能有不同的列数.</p></li>
-    <li><div class="st-title">一个模板的 OneHotEncoder</div><p>在火车上 <code>fit</code>在测试和新数据中 <code>transform</code>. <code>handle_unknown="ignore"</code> 未知类别的所有列为0 <code>sparse_output=False</code> 返回一个简单的.</p></li>
-    <li><div class="st-title">名称：</div><p><code>get_feature_names_out()</code> 新列名称 （<code>shahar_Andijon</code>, …).</p></li>
-    <li><div class="st-title">drop</div><p><code>OneHotEncoder(drop="first")</code> 对于线性回归的假陷. 在树和调整模型中，通常是不必要的.</p></li>
+    <li><div class="st-title">快速分析：pd.get_dummies</div><p><code>pd.get_dummies(df, columns=["shahar"], drop_first=True, dtype=int)</code>。很方便，但它不会为测试集“记住”类别：训练集和测试集得到的列数可能不同。</p></li>
+    <li><div class="st-title">建模时用 OneHotEncoder</div><p>在训练集上 <code>fit</code>，在测试集和新数据上 <code>transform</code>。<code>handle_unknown="ignore"</code>：遇到未知类别时所有列都为 0。<code>sparse_output=False</code>：返回普通数组。</p></li>
+    <li><div class="st-title">列名</div><p><code>get_feature_names_out()</code> 返回新列的名称（<code>shahar_Andijon</code>……）。</p></li>
+    <li><div class="st-title">drop</div><p><code>OneHotEncoder(drop="first")</code> 用于避免虚拟变量陷阱（在线性回归中）。对树模型和带正则化的模型通常不需要。</p></li>
   </ol>
-  <div class="w-py" id="py-4" data-title="示例 5： get_dummies 和 OneHotEncoder 的使用" data-desc="注意： 测试数据显示了Xiva. get_dummies 打开了一个新列，而 OneHotEncoder 保存了该列的数量.">
+  <div class="w-py" id="py-4" data-title="示例 5：get_dummies 与 OneHotEncoder" data-desc="注意：测试数据中出现了“Xiva”。get_dummies 多开出了一个新列，而 OneHotEncoder 保持了列数不变。">
   <script type="text/plain" class="kod">
 import numpy as np
 import pandas as pd
@@ -900,26 +900,26 @@ print(ohe.transform(test))
 print("\ndrop='first' bilan:", OneHotEncoder(drop="first").fit(train).get_feature_names_out())
   </script></div>
 
-  <h3>范例任务 6. ColumnTransformer：每个列都有自己的方法</h3>
-  <p>实表有不同的列：名义 （one-hot），顺序 （ordered） 和数值 （scaled）. <code>ColumnTransformer</code> 它将它们整合到一个单一的物体中. <code>Pipeline</code> 它将编码和模型连接到一个管 <code>fit</code> 只有在火车上， <code>predict</code> 它们可以处理原始数据.</p>
+  <h3>示范任务 6：ColumnTransformer——每列用各自的方法</h3>
+  <p>真实的表格中有各种各样的列：名义型（one-hot）、有序型（按顺序编码）和数值型（缩放）。<code>ColumnTransformer</code> 把它们整合为一个对象，<code>Pipeline</code> 则把编码和模型接成一条“管道”：<code>fit</code> 只在训练集上进行，<code>predict</code> 直接接收原始数据。</p>
   <figure class="fig">
-    <svg viewBox="0 0 720 200" role="img" aria-label="列转换器图表">
+    <svg viewBox="0 0 720 200" role="img" aria-label="ColumnTransformer 示意图">
       <defs><marker id="a04ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#BDB6E2"/></marker></defs>
       <g font-family="Inter, sans-serif" font-size="12" text-anchor="middle">
-        <rect x="10" y="70" width="120" height="60" rx="12" fill="rgba(255,255,255,.05)" stroke="#8580B0"/><text x="70" y="96" fill="#F1EEFF" font-weight="700">原料X</text><text x="70" y="114" fill="#BDB6E2" font-size="11">文本 + 数字</text>
-        <rect x="190" y="15" width="190" height="44" rx="10" fill="rgba(232,121,249,.12)" stroke="#E879F9"/><text x="285" y="34" fill="#F1EEFF">一个热码符</text><text x="285" y="50" fill="#BDB6E2" font-size="11">城市，乡镇，类别</text>
-        <rect x="190" y="78" width="190" height="44" rx="10" fill="rgba(167,139,250,.12)" stroke="#A78BFA"/><text x="285" y="97" fill="#F1EEFF">编码器</text><text x="285" y="113" fill="#BDB6E2" font-size="11">级别：铜 &lt; 银色 &lt; 金色的</text>
-        <rect x="190" y="141" width="190" height="44" rx="10" fill="rgba(56,189,248,.12)" stroke="#38BDF8"/><text x="285" y="160" fill="#F1EEFF">标准Scaler</text><text x="285" y="176" fill="#BDB6E2" font-size="11">金额</text>
-        <rect x="440" y="70" width="120" height="60" rx="12" fill="rgba(255,255,255,.05)" stroke="#8580B0"/><text x="500" y="96" fill="#F1EEFF" font-weight="700">12 个号</text><text x="500" y="114" fill="#BDB6E2" font-size="11">列</text>
-        <rect x="610" y="70" width="100" height="60" rx="12" fill="rgba(52,211,153,.12)" stroke="#34D399"/><text x="660" y="96" fill="#F1EEFF" font-weight="700">后勤服务</text><text x="660" y="114" fill="#BDB6E2" font-size="11">回归方式</text>
+        <rect x="10" y="70" width="120" height="60" rx="12" fill="rgba(255,255,255,.05)" stroke="#8580B0"/><text x="70" y="96" fill="#F1EEFF" font-weight="700">原始 X</text><text x="70" y="114" fill="#BDB6E2" font-size="11">文本 + 数值</text>
+        <rect x="190" y="15" width="190" height="44" rx="10" fill="rgba(232,121,249,.12)" stroke="#E879F9"/><text x="285" y="34" fill="#F1EEFF">OneHotEncoder</text><text x="285" y="50" fill="#BDB6E2" font-size="11">shahar, tolov, kategoriya</text>
+        <rect x="190" y="78" width="190" height="44" rx="10" fill="rgba(167,139,250,.12)" stroke="#A78BFA"/><text x="285" y="97" fill="#F1EEFF">OrdinalEncoder</text><text x="285" y="113" fill="#BDB6E2" font-size="11">daraja: bronza &lt; kumush &lt; oltin</text>
+        <rect x="190" y="141" width="190" height="44" rx="10" fill="rgba(56,189,248,.12)" stroke="#38BDF8"/><text x="285" y="160" fill="#F1EEFF">StandardScaler</text><text x="285" y="176" fill="#BDB6E2" font-size="11">金额</text>
+        <rect x="440" y="70" width="120" height="60" rx="12" fill="rgba(255,255,255,.05)" stroke="#8580B0"/><text x="500" y="96" fill="#F1EEFF" font-weight="700">12 个数值</text><text x="500" y="114" fill="#BDB6E2" font-size="11">列</text>
+        <rect x="610" y="70" width="100" height="60" rx="12" fill="rgba(52,211,153,.12)" stroke="#34D399"/><text x="660" y="96" fill="#F1EEFF" font-weight="700">Logistic</text><text x="660" y="114" fill="#BDB6E2" font-size="11">回归</text>
         <path d="M132 95 L186 40" stroke="#BDB6E2" stroke-width="1.6" marker-end="url(#a04ar)" fill="none"/><path d="M132 100 H186" stroke="#BDB6E2" stroke-width="1.6" marker-end="url(#a04ar)"/><path d="M132 105 L186 160" stroke="#BDB6E2" stroke-width="1.6" marker-end="url(#a04ar)" fill="none"/>
         <path d="M382 37 L436 92" stroke="#BDB6E2" stroke-width="1.6" marker-end="url(#a04ar)" fill="none"/><path d="M382 100 H436" stroke="#BDB6E2" stroke-width="1.6" marker-end="url(#a04ar)"/><path d="M382 163 L436 108" stroke="#BDB6E2" stroke-width="1.6" marker-end="url(#a04ar)" fill="none"/>
         <path d="M562 100 H606" stroke="#BDB6E2" stroke-width="1.6" marker-end="url(#a04ar)"/>
       </g>
     </svg>
-    <figcaption><b>图 4.1 这里</b> ColumnTransformer：每个列组都通过了自己的变量，结果被并行整合</figcaption>
+    <figcaption><b>图 4.1</b> ColumnTransformer：每组列经过各自的转换器，结果按列并排拼接</figcaption>
   </figure>
-  <div class="w-py" id="py-5" data-tez data-title="6 个示例： ColumnTransformer + Pipeline" data-desc="40个订单. 首先使用正确的编码，然后用LabelEncoder来编码所有内容，并比较5倍交叉验证结果.">
+  <div class="w-py" id="py-5" data-tez data-title="示例 6：ColumnTransformer + Pipeline" data-desc="40 条订单。比较 5 折交叉验证的结果：先用正确的编码方式，再把所有列都用 LabelEncoder 编码。">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -989,14 +989,14 @@ yomon = Pipeline([("sc", StandardScaler()), ("model", LogisticRegression())])
 print("Hammasi Label,   CV accuracy:", round(cross_val_score(yomon, XL, y, cv=5).mean(), 3))
 print("Yangi ustunlar:", ct.fit(X).get_feature_names_out())
   </script></div>
-  <div class="callout tip"><span class="ct">:ik-miya: 遇到高基数该怎么办？</span><p>如果在塔什干达500多个马哈拉尔或1万种产品的ID被一个人删除，那么这个表就会升到成千上万个列中.<code>OneHotEncoder(min_frequency=10)</code>); (2) <b>频率编码</b> 类别的占比; （3） <b>目标编码</b> 类别目标的平均值 （仅在火车和交叉验证中，否则会有泄漏！）; （4） 逻辑分组：小区 → 地区.</p></div>
+  <div class="callout tip"><span class="ct">:ik-miya: 遇到高基数该怎么办？</span><p>如果对塔什干的 500 多个马哈拉社区或 10 000 个商品 ID 做 one-hot 编码，表格会“爆炸”成数千列。可选做法：(1) 把罕见类别合并为“其他”（<code>OneHotEncoder(min_frequency=10)</code>）；(2) <b>频率编码</b>：用类别出现的占比代替类别；(3) <b>目标编码</b>：按类别计算目标值的均值（只能在训练集上、在交叉验证内部做，否则就是数据泄漏！）；(4) 逻辑分组：马哈拉社区 → 城区。</p></div>
 </section>
 
 <section class="sec" data-toc="自主任务" data-sub="实践">
   <h2>自主任务</h2>
-  <p class="lead-p">七个任务，顺序是轻易→难度. 14 没有库的 Python （编码的内在机制）， 57  pandas 和 scikit-learn. <code>input()</code> 没有提示文本. 类别是用空格输入一行.</p>
+  <p class="lead-p">7 道由易到难的题目。第 1–4 题用不带库的纯 Python（编码的“内部机制”），第 5–7 题用 pandas 和 scikit-learn。<code>input()</code> 不带提示文字。类别在一行中输入，用空格分隔。</p>
 
-  <div class="w-py" id="py-6" data-title="1. 手动使用标签编码" data-desc="列中的类别. 就像 LabelEncoder：以字母顺序 （Python sorted） 从 0 来编号不同的值. 在第 1 行中，将词典以空格对kat=code的形式排出来，在第 2 行中，输出加密序列." data-stdin="Payme Naqd Click Payme Click">
+  <div class="w-py" id="py-6" data-title="1. 手动实现 Label Encoding" data-desc="一行类别。仿照 LabelEncoder：把不同的取值按字母顺序（Python sorted）从 0 开始编号。第 1 行以“kat=kod”键值对的形式输出字典，用空格分隔；第 2 行输出编码后的序列。" data-stdin="Payme Naqd Click Payme Click">
   <script type="text/plain" class="kod">
 k = input().split()
   </script>
@@ -1009,7 +1009,7 @@ print(" ".join(f"{c}={kod[c]}" for c in kat))
 print(" ".join(str(kod[c]) for c in k))
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="2 ，使用One-Hot" data-desc="一行是类别 （列名   city）. 在第 1 行，列名为 city_X （以字母顺序 X ） 用空格，然后在每条记录的单独一行中用0/1值的空格." data-stdin="Andijon Toshkent Andijon Namangan">
+  <div class="w-py" id="py-7" data-title="2. 手动实现 One-Hot" data-desc="一行类别（列名为“shahar”）。第 1 行输出列名“shahar_X”（X 按字母顺序），用空格分隔；随后每条记录单独一行输出 0/1 值，用空格分隔。" data-stdin="Andijon Toshkent Andijon Namangan">
   <script type="text/plain" class="kod">
 k = input().split()
   </script>
@@ -1022,7 +1022,7 @@ for v in k:
     print(" ".join("1" if v == c else "0" for c in kat))
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="3. 顺序编码和未知值" data-desc="在第1行，排序 （从小到大），在第2行，取值. 替换每个值的顺序索引，如果没有顺序，则取出-1 （单行以空格）. 在第2行， 不知数：n" data-stdin="S M L XL\nM XL S XXL L">
+  <div class="w-py" id="py-8" data-title="3. Ordinal 编码与未知值" data-desc="第 1 行是顺序（从小到大），第 2 行是取值。把每个值换成它在顺序中的索引，若不在顺序中则输出 -1（一行内，用空格分隔）。第 2 行输出“Noma’lum: n”。" data-stdin="S M L XL\nM XL S XXL L">
   <script type="text/plain" class="kod">
 tartib = input().split()
 qiymat = input().split()
@@ -1036,7 +1036,7 @@ print(" ".join(map(str, kod)))
 print("Noma’lum:", kod.count(-1))
   </script></div>
 
-  <div class="w-py" id="py-9" data-title="4. 频率编码" data-desc="一行中的类别. 在列表中，每一行取而代之的是它在整个列表中遇到的比例 （round（...， 2）） 和空格的一行. 排名第2最常见的类别 （如果等于的话是字母顺序上的第一位）： 最多： X" data-stdin="Payme Click Payme Naqd Payme">
+  <div class="w-py" id="py-9" data-title="4. 频率编码" data-desc="一行类别。把每个类别替换为它在整个列表中出现的占比（round(..., 2)），在一行内用空格分隔输出。第 2 行输出出现最多的类别（并列时取字母顺序靠前者）：“Eng ko‘p: X”。" data-stdin="Payme Click Payme Naqd Payme">
   <script type="text/plain" class="kod">
 k = input().split()
   </script>
@@ -1052,7 +1052,7 @@ eng = sorted(soni, key=lambda c: (-soni[c], c))[0]
 print("Eng ko‘p:", eng)
   </script></div>
 
-  <div class="w-py" id="py-10" data-tez data-title="5. get_dummies：有多少个列？" data-desc="用pd.get_dummies（...，drop_first=True，dtype=int） 编码小表 （包含所有文本的列）. 在两行中输出： 列： N和以点和空格表示的列名 （按照Pandas提供的顺序）.">
+  <div class="w-py" id="py-10" data-tez data-title="5. get_dummies：有多少列？" data-desc="用 pd.get_dummies(..., drop_first=True, dtype=int) 对一个小表格进行编码（所有文本列）。输出两行：“Ustunlar: N”，以及用逗号加空格分隔的列名（按 pandas 给出的顺序）。">
   <script type="text/plain" class="kod">
 import numpy as np
 import pandas as pd
@@ -1074,7 +1074,7 @@ print("Ustunlar:", d.shape[1])
 print(", ".join(d.columns))
   </script></div>
 
-  <div class="w-py" id="py-11" data-tez data-title="6. 一个HotEncoder 和一个新城市" data-desc="OneHotEncoder(handle_unknown=\"ignore\", sparse_output=False) ni train shaharlarida o‘qiting va test shaharlarini kodlang. Har bir test shahri uchun alohida qatorda «shahar: 0 0 1 0» ko‘rinishida chiqaring (butun sonlar, bo‘sh joy bilan).">
+  <div class="w-py" id="py-11" data-tez data-title="6. OneHotEncoder 与新城市" data-desc="OneHotEncoder(handle_unknown=\"ignore\", sparse_output=False) ni train shaharlarida o‘qiting va test shaharlarini kodlang. Har bir test shahri uchun alohida qatorda «shahar: 0 0 1 0» ko‘rinishida chiqaring (butun sonlar, bo‘sh joy bilan).">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.preprocessing import OneHotEncoder
@@ -1094,7 +1094,7 @@ for nom, qator in zip(test[:, 0], ohe.transform(test).astype(int)):
     print(nom + ":", " ".join(map(str, qator)))
   </script></div>
 
-  <div class="w-py" id="py-12" data-tez data-title="7. ColumnTransformer：有多少个字符？" data-desc="为表设置ColumnTransformer： 城市和国家名"first\"), daraja — OrdinalEncoder (bronza &lt; kumush &lt; oltin), summa — o‘zgarishsiz (\"passthrough\"). fit_transform natijasining shaklini «Shakl: (q, u)» va 1-qator qiymatlarini (butun sonlar, bo‘sh joy bilan) chiqaring.">
+  <div class="w-py" id="py-12" data-tez data-title="7. ColumnTransformer：有多少个特征？" data-desc="为表格构建 ColumnTransformer：shahar 和 tolov 使用 OneHotEncoder(drop=\"first\"), daraja — OrdinalEncoder (bronza &lt; kumush &lt; oltin), summa — o‘zgarishsiz (\"passthrough\"). fit_transform natijasining shaklini «Shakl: (q, u)» va 1-qator qiymatlarini (butun sonlar, bo‘sh joy bilan) chiqaring.">
   <script type="text/plain" class="kod">
 import numpy as np
 import pandas as pd
@@ -1131,14 +1131,14 @@ print(" ".join(str(int(v)) for v in Z[0]))
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td>标签编码器 （用于线型 / k-NN）</td><td>虚假顺序和距离：塔什干特 &gt; 纳曼干 &gt; 安地</td><td>一个热</td></tr>
-    <tr><td>顺序符号的字母顺序 （L，M，S，XL）</td><td>破坏尺寸顺序</td><td><code>OrdinalEncoder(categories=[[…]])</code> 或根据 <code>map</code></td></tr>
-    <tr><td>单独使用Train和Test <code>get_dummies</code> 进行</td><td>列数/顺序不匹配</td><td><code>OneHotEncoder</code>在Fit Train和Transform测试中</td></tr>
-    <tr><td>在整个数据集中编码 <code>fit</code> 进行</td><td>测试类别： 预先知道的 （leakage）</td><td>管道内，只有在火车上</td></tr>
-    <tr><td><code>handle_unknown</code> 忘记了</td><td>在生成中出现新类别时 ，程序会崩</td><td><code>handle_unknown="ignore"</code></td></tr>
-    <tr><td>在线性回归中 ，所有虚拟列 + 交点</td><td>多线性 （虚拟陷），系数不稳定</td><td><code>drop="first"</code> 或调节</td></tr>
+    <tr><td>对名义特征使用 LabelEncoder（用于线性模型 / k-NN）</td><td>虚假的顺序和距离：“塔什干 &gt; 纳曼干 &gt; 安集延”</td><td>One-Hot</td></tr>
+    <tr><td>对有序特征使用字母顺序（L, M, S, XL）</td><td>尺码顺序被打乱</td><td><code>OrdinalEncoder(categories=[[…]])</code> 或 <code>map</code></td></tr>
+    <tr><td>对训练集和测试集分别做 <code>get_dummies</code></td><td>列的数量或顺序对不上</td><td><code>OneHotEncoder</code>：训练集上 fit，测试集上 transform</td></tr>
+    <tr><td>在整个数据集上对编码器做 <code>fit</code></td><td>测试集的类别被“提前获知”（数据泄漏）</td><td>放在 Pipeline 中，只在训练集上 fit</td></tr>
+    <tr><td>忘记设置 <code>handle_unknown</code></td><td>上线后一遇到新类别程序就崩溃</td><td><code>handle_unknown="ignore"</code></td></tr>
+    <tr><td>线性回归中保留全部虚拟列并带截距项</td><td>多重共线性（虚拟变量陷阱），系数不稳定</td><td><code>drop="first"</code> 或正则化</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-13" data-bug data-tez data-title="错误编码：" data-desc="该程序必须编码尺寸以正确的顺序 （S=0，M=1，L=2，XL=3），将城市进行 one-hot，并输出三个行： 形状： （5，4） ，列名列表和大小列值列表. 有2个错误 （一个会导致该程序失败，另一个则只能提供错误结果）.">
+  <div class="w-py" id="py-13" data-bug data-tez data-title="找 Bug：编码中的错误" data-desc="程序应当按正确顺序（S=0, M=1, L=2, XL=3）对尺码编码，对城市做 one-hot 编码，并输出三行：“Shakl: (5, 4)”、列名列表以及 olcham 列的取值列表。代码中有 2 处错误（一处让程序崩溃，另一处悄悄给出错误结果）。">
   <script type="text/plain" class="kod">
 import numpy as np
 import pandas as pd
@@ -1165,15 +1165,15 @@ print("Shakl:", df.shape)
 print(list(df.columns))
 print(df["olcham"].tolist())
   </script></div>
-  <p style="font-size:.92rem;color:var(--muted)">建议： <code>columns</code> 参数等待列表; LabelEncoder则将尺寸编码为字母 （L， M， S， XL）.</p>
+  <p style="font-size:.92rem;color:var(--muted)">提示：<code>columns</code> 参数要求传入列表；而 LabelEncoder 按字母顺序（L, M, S, XL）对尺码编码。</p>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="项目">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>主管级别： 客户是否会返回产品？</h3>
-    <p>葡萄酒有40个订单. 建一个完整的模型： <code>ColumnTransformer</code> （城市，地区，类别） <code>OneHotEncoder(handle_unknown="ignore")</code>; 年级 <code>OrdinalEncoder</code> 青铜 &lt; 银色 &lt; 黄金; 总额 <code>StandardScaler</code>） 和第 <code>LogisticRegression()</code> 时间： <code>Pipeline</code> 您可以将数据 <code>train_test_split(X, y, test_size=0.25, random_state=0, stratify=y)</code> 分为三行： <code>Test accuracy: …</code> （第3轮），新订单 <b>（纳曼，现金，铜器，服装，900000）</b> 对于 <code>P(qaytaradi) = …</code> （第3轮） 和 <b>（希瓦，现金，黄金，书籍，200000）</b> ，这不是在火车上！ <span class="xp">+ 50 XP 的时间</span></p>
-    <div class="w-py" id="py-14" data-tez data-title="返回模式" data-rows="22">
+    <h3>Boss 关：“客户会退货吗？”模型</h3>
+    <p>给定 Uzum 的 40 条订单。请搭建完整模型：把 <code>ColumnTransformer</code>（shahar、tolov、kategoriya 用 <code>OneHotEncoder(handle_unknown="ignore")</code>；daraja 用 <code>OrdinalEncoder</code>，顺序为 bronza &lt; kumush &lt; oltin；summa 用 <code>StandardScaler</code>）与 <code>LogisticRegression()</code> 接入 <code>Pipeline</code>。用 <code>train_test_split(X, y, test_size=0.25, random_state=0, stratify=y)</code> 划分数据。输出三行：<code>Test accuracy: …</code>（round 3）；针对新订单 <b>(Namangan, Naqd, bronza, kiyim, 900000)</b> 输出 <code>P(qaytaradi) = …</code>（round 3）；对 <b>(Xiva, Naqd, oltin, kitob, 200000)</b> 也同样处理：训练集中没有 Xiva！<span class="xp">+50 XP</span></p>
+    <div class="w-py" id="py-14" data-tez data-title="退货模型" data-rows="22">
     <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1302,7 +1302,7 @@ for p in pipe.predict_proba(yangi)[:, 1]:
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"学历：本科，士，博士学位是如何编码的？","o":["编码器 （顺序）","一热 （无关序）","不需要编码","Frequency encoding"],"a":0,"e":"有一个自然的顺序：本科 &lt; 大专 &lt; 我是一名博士生."},
    {"q":"如果将 5 个品牌打成 One-Hot （没有 drop_first），会产生多少列？","o":["5","4","1","25"],"a":0,"e":"每个类别一个列."},
    {"q":"<code>OneHotEncoder(handle_unknown=\"ignore\")</code> noma’lum kategoriyani qanday kodlaydi?","o":["Barcha ustunlar 0","Xato beradi","打开一个新列","最常见的类别"],"a":0,"e":"不属于任何特定类别 总数为 0."},
@@ -1314,21 +1314,21 @@ for p in pipe.predict_proba(yangi)[:, 1]:
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>为什么我们需要编码分类数据？</summary><p>大多数的ML算法只能处理数量和距离，它们只接受数字.</p></details>
-    <details class="qa"><summary>用例子区分名义和顺序类别.</summary><p>名义上的是无序的 （城市，颜色，支付方式）; 顺序中的是自然的 （服装尺寸，忠诚度级别，价格）.</p></details>
-    <details class="qa"><summary>标签编码是如何工作的，它有什么危险？</summary><p>给每个类别0...K-1一个整数 （按字母顺序）. 在名义符号中创建虚假的顺序和距离.</p></details>
-    <details class="qa"><summary>一热编码是如何工作的？优点和缺点？</summary><p>每个类别的0/1列. 优点没有假排序;缺点，如果卡丁数较大，则有太多列.</p></details>
-    <details class="qa"><summary>什么是虚拟变量陷，我们如何摆脱它？</summary><p>一热列的总和始终与它们的交点线性相关. 在线性回归中，抛弃一个列 （drop_first / drop="first"） 或调整.</p></details>
-    <details class="qa"><summary>pd.get_dummies 和 OneHotEncoder 的区别是什么？</summary><p>get_dummies 为快速分析，不会保存状态; OneHotEncoder 会记住在列车中学习的类别，管理新的类别，连接到Pipeline.</p></details>
-    <details class="qa"><summary>在OrdinalEncoder中，你如何给出序列？</summary><p><code>categories=[["bronza", "kumush", "oltin"]]</code> 每个列的小到大列表.</p></details>
-    <details class="qa"><summary>为什么我们需要ColumnTransformer？</summary><p>通过对不同列进行不同的调整 （one-hot，ordinal，scaling），将结果合并到一个矩阵中;与Pipeline一起防止泄漏.</p></details>
-    <details class="qa"><summary>如何处理高卡因数的符号？</summary><p>频率编码，目标编码 （仅在CV内），逻辑分组或散列.</p></details>
+    <details class="qa"><summary>为什么要对类别型数据进行编码？</summary><p>大多数机器学习算法依靠算术运算和距离计算，只接受数字。</p></details>
+    <details class="qa"><summary>举例说明名义类别与有序类别的区别。</summary><p>名义类别没有顺序（城市、颜色、支付方式）；有序类别有天然顺序（服装尺码、会员等级、成绩）。</p></details>
+    <details class="qa"><summary>Label Encoding 如何工作？它有什么风险？</summary><p>它按字母顺序给每个类别分配一个 0 … K−1 的整数。对名义特征会造成虚假的顺序和距离。</p></details>
+    <details class="qa"><summary>One-Hot Encoding 如何工作？优缺点是什么？</summary><p>每个类别对应一个 0/1 列。优点是没有虚假顺序；缺点是基数很大时列数会急剧膨胀。</p></details>
+    <details class="qa"><summary>什么是虚拟变量陷阱？如何避免？</summary><p>one-hot 各列之和恒为 1，因此与截距项线性相关。在线性回归中应去掉一列（drop_first / drop="first"）或使用正则化。</p></details>
+    <details class="qa"><summary>pd.get_dummies 与 OneHotEncoder 有什么区别？</summary><p>get_dummies 用于快速分析，不保存状态；OneHotEncoder 能记住在训练集上学到的类别、处理新类别，并可接入 Pipeline。</p></details>
+    <details class="qa"><summary>在 OrdinalEncoder 中如何指定顺序？</summary><p><code>categories=[["bronza", "kumush", "oltin"]]</code>：为每一列给出一个从小到大的列表。</p></details>
+    <details class="qa"><summary>ColumnTransformer 有什么用？</summary><p>它对不同的列应用不同的变换（one-hot、ordinal、缩放），并把结果合并为一个矩阵；与 Pipeline 配合可防止数据泄漏。</p></details>
+    <details class="qa"><summary>如何处理高基数特征？</summary><p>把罕见类别合并为“其他”（min_frequency）、频率编码、目标编码（仅在 CV 内部）、逻辑分组或哈希。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>特征工程方法</b> （4小时）. 根据您的选择，构建2040行表 （至少有2个名字，1个顺序和1个数字列以及目标）. 基于每个类别的列类型，以相应的方式编码 （手动或用脚本），然后 <code>ColumnTransformer + Pipeline</code> 建立一个模型，并与Label的交叉验证结果进行比较.</p>
+  <p>课程大纲中的自主学习课题：<b>“特征工程方法”</b>（4 学时）。按照你的题目变体构造一个 20–40 行的表格（至少 2 个名义列、1 个有序列、1 个数值列，外加目标列）。说明每个类别列的类型依据，用合适的方法编码（手动和用 sklearn 各做一次），然后用 <code>ColumnTransformer + Pipeline</code> 建模，并把交叉验证结果与“全部用 Label 编码”的方案进行比较。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["学生：学科，宿舍 （是/不是），课程 （14），语言水平 （A1C1） → 学期GPA.",
    "汽车广告 （OLX）：品牌，颜色，变速箱，状态 （坏/中等/好/不错） →价格.",
@@ -1344,25 +1344,25 @@ for p in pipe.predict_proba(yangi)[:, 1]:
    "书店：类型，语言 （乌兹别克/俄语/英语），封面类型，出版年份 → 销量."]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>每个列类型都被正确地定义和证明</td><td>1</td></tr>
-    <tr><td>编码是正确的 （保留了顺序）</td><td>2</td></tr>
-    <tr><td>运行ColumnTransformer + Pipeline模型，已考虑未知类别</td><td>1</td></tr>
-    <tr><td>所有与 Label 的比较和结论</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>每列的类型判断正确且有依据</td><td>1</td></tr>
+    <tr><td>手动和 sklearn 编码均正确（有序类别的顺序得以保持）</td><td>2</td></tr>
+    <tr><td>ColumnTransformer + Pipeline 模型能运行，且考虑了未知类别</td><td>1</td></tr>
+    <tr><td>与“全部用 Label 编码”的方案比较并给出结论</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>为什么编码</b>模型使用数值，将文本类别转换为数字.</div>
-    <div><b>确定类型</b>二进制，名义式 （无序），顺序式 （有序），高枢机性.</div>
-    <div><b>标签：</b>在字母表中0...K−1;主要是针对target;给名符号一个虚拟的顺序.</div>
+    <div><b>为什么要编码</b>模型处理的是数字，文本类别要转换为数字。</div>
+    <div><b>判断类型</b>二元、名义（无顺序）、有序、高基数。</div>
+    <div><b>Label</b>按字母顺序编为 0 … K−1；主要用于目标变量；会给名义特征带来虚假顺序。</div>
     <div><b>Ordinal</b>顺序由你自己指定：map 或 OrdinalEncoder(categories=…)。</div>
-    <div><b>一个热</b>每个类别的0/1 列; get_dummies用于分析， OneHotEncoder用于模型.</div>
-    <div><b>不知类别</b>handle_unknown="ignore" 所有列都是0; 在生成中是必需的.</div>
-    <div><b>虚拟陷</b>在线模型中，drop="first";在树和调整中不需要.</div>
-    <div><b>列转换器 + 管道</b>每个柱子都有自己的方式，只有没有漏水.</div>
+    <div><b>One-Hot</b>每个类别是一个 0/1 列；分析用 get_dummies，建模用 OneHotEncoder。</div>
+    <div><b>未知类别</b>handle_unknown="ignore" 使所有列为 0；上线系统中必不可少。</div>
+    <div><b>虚拟变量陷阱</b>线性模型中用 drop="first"；树模型和正则化时无需如此。</div>
+    <div><b>ColumnTransformer + Pipeline</b>每列用各自的方法，fit 只在训练集上进行：没有数据泄漏。</div>
   </div>
 </section>
 <section class="final" id="natija">

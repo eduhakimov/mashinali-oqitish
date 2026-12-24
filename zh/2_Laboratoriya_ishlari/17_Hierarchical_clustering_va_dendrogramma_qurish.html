@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/17_Hierarchical_clustering_va_dendrogramma_qurish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/2_Laboratoriya_ishlari/17_Hierarchical_clustering_va_dendrogramma_qurish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/2_Laboratoriya_ishlari/17_Hierarchical_clustering_va_dendrogramma_qurish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/17_Hierarchical_clustering_va_dendrogramma_qurish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/17_Hierarchical_clustering_va_dendrogramma_qurish.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "A17", "kind": "laboratoriya", "num": 17, "prog": "ml", "title": "层次聚类（Hierarchical clustering）与树状图（dendrogram）绘制", "lead": "一家配送服务要为市内 12 家合作商店开设几个仓库：2 个、4 个还是 5 个？与 K-Means 不同，层次聚类给出的答案不是一个数字，而是一整棵<b>“家族树”</b>——树状图：在任意高度切开它，就能得到任意数量的组。今天你先用交互式“剪刀”切割树状图，再手动并用纯 Python 完成合并，然后用 SciPy 和 scikit-learn 做真正的分析。", "duration": "2 个学时（80 分钟）", "goals": ["您可以手动执行 agglomerative hierarchical clustering算法的步骤", "通过计算距离矩阵，你可以找到最近的对.", "你可以区分单个，完整的，平均的和 ward 的链接", "你可以使用SciPy链接，fcluster和dendrogram函数", "你可以根据切割高度或集群数量测试", "可以将结果与 sklearn 的 AgglomerativeClustering 进行比较", "您可以评估与共因关系的联系方式"], "plan": ["层次聚类（Hierarchical clustering）与树状图（dendrogram）绘制"], "file": "17_Hierarchical_clustering_va_dendrogramma_qurish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A17", "kind": "laboratoriya", "num": 17, "prog": "ml", "title": "层次聚类（Hierarchical clustering）与树状图（dendrogram）绘制", "lead": "一家配送服务要为市内 12 家合作商店开设几个仓库：2 个、4 个还是 5 个？与 K-Means 不同，层次聚类给出的答案不是一个数字，而是一整棵<b>“家族树”</b>——树状图：在任意高度切开它，就能得到任意数量的组。今天你先用交互式“剪刀”切割树状图，再手动并用纯 Python 完成合并，然后用 SciPy 和 scikit-learn 做真正的分析。", "duration": "2 个学时（80 分钟）", "goals": ["手工执行凝聚层次聚类算法的各个步骤", "计算距离矩阵并找出距离最近的一对", "区分 single、complete、average 和 ward 连接（linkage）方法", "使用 SciPy 的 linkage、fcluster 和 dendrogram 函数", "按切割高度或簇的数量切割树状图", "将结果与 sklearn AgglomerativeClustering 进行对比", "用共表型相关系数评价连接方法"], "plan": ["层次聚类（Hierarchical clustering）与树状图（dendrogram）绘制"], "file": "17_Hierarchical_clustering_va_dendrogramma_qurish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>机器学习入门</span></a>
@@ -662,8 +662,8 @@ code{color:var(--accent)}
   </div>
   <div class="num">17</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>您可以手动执行 agglomerative hierarchical clustering算法的步骤</li><li>通过计算距离矩阵，你可以找到最近的对.</li><li>你可以区分单个，完整的，平均的和 ward 的链接</li><li>你可以使用SciPy链接，fcluster和dendrogram函数</li><li>你可以根据切割高度或集群数量测试</li><li>可以将结果与 sklearn 的 AgglomerativeClustering 进行比较</li><li>您可以评估与共因关系的联系方式</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>层次聚类（Hierarchical clustering）与树状图（dendrogram）绘制</li></ol></div></div><div class="pyto"><p>在树突图中 <b>垂直的高度</b> 叶子是从左到右排列的，而不是在横线上排列：这只是为了方便绘制.你可以根据连接它们的"桥梁"的高度来判断两片叶子之间的相似程度.</p></div></section>
-<div class="hook"><b class="q">为什么生物学家将动物分为种子 → 品种 → 家庭 → 类型？</b><p>因为相似性 <b>层次式</b>狮子和老虎是非常相似的，它们与猫在同一家庭中，而猫与狗则属于同一个类型.数据也是如此：附近的商店彼此接近，社区结合到区块链，区块链结合到城市.层次化集发现了这种"内部结构"，并将其作为一个单独的数据库. <b>树枝图</b> （希腊语） <i>树枝</i> 在 K-Means 中，你需要预测 k. 这里，你只能建立一棵树一次，然后再做决定.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>手工执行凝聚层次聚类算法的各个步骤</li><li>计算距离矩阵并找出距离最近的一对</li><li>区分 single、complete、average 和 ward 连接（linkage）方法</li><li>使用 SciPy 的 linkage、fcluster 和 dendrogram 函数</li><li>按切割高度或簇的数量切割树状图</li><li>将结果与 sklearn AgglomerativeClustering 进行对比</li><li>用共表型相关系数评价连接方法</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>层次聚类（Hierarchical clustering）与树状图（dendrogram）绘制</li></ol></div></div><div class="pyto"><p>在树状图中重要的是<b>垂直高度</b>，而不是水平顺序：叶节点从左到右的排列只是为了方便绘图。两个叶节点有多相似，要看连接它们的“桥”有多高。</p></div></section>
+<div class="hook"><b class="q">为什么生物学家把动物按“种 → 属 → 科 → 目”分类？</b><p>因为自然界中的相似性是<b>层次化</b>的：狮子和老虎非常相似，它们与猫同属一个科，而猫科与犬科又同属一个目。数据也一样：同一街区的商店彼此靠近，街区组成区，区组成城市。层次聚类正是要发现这种“层层嵌套”的结构，并把它画成<b>树状图（dendrogram）</b>（希腊语 <i>dendron</i> 意为树）。K-Means 要事先给出 k，而这里只需建一次树，之后再做决定。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
@@ -682,32 +682,32 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="实验目的与设备" data-sub="实验室">
-  <h2>实验室工作的目的和设备</h2>
+<section class="sec" data-toc="实验目的与设备" data-sub="实验">
+  <h2>实验课的目标与设备</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">:ik-maqsad: 实验目的</h4><p>通过手动和软件实现聚合层次的集群;比较连接方式;构建，读取和切断树状图;为配送服务提供库存数量依据.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-maqsad: 实验目的</h4><p>通过手工和编程掌握凝聚型层次聚类；比较各种连接方法；构建、阅读并切割树状图；为配送服务论证仓库数量。</p></div>
     <div class="card"><h4 style="margin-top:0">:ik-asbob: 设备与软件</h4><ul class="clean">
-      <li>浏览器 Python （Python）：numpy，scipy （<code>scipy.cluster.hierarchy</code>），学会学习.</li>
-      <li>任选：使用计算机上的Jupiter笔记本电脑和绘图器来绘制形象.</li>
-      <li>数据： 12 个商店的条件坐标 （公里）  A ... L .</li>
+      <li>浏览器版 Python（Pyodide）：numpy、scipy（<code>scipy.cluster.hierarchy</code>）、scikit-learn。</li>
+      <li>可选：电脑上的 Jupyter Notebook 和 matplotlib，用于把树状图画成图片。</li>
+      <li>数据：12 家商店（A … L）的虚构坐标（km）。</li>
     </ul></div>
   </div>
   <h3>执行步骤</h3>
   <ol class="num-list">
-    <li>尝试在交互式树突图中画出四种结合方式的切线.</li>
-    <li>在本书中手动运行5点的距离矩阵和单链接组合.</li>
-    <li>14任务：距离矩阵，最近对，连接距离和整个算法在纯粹的Python中.</li>
-    <li>58任务：使用SciPy和scikit-learn进行分层，切割和评估.</li>
-    <li>老板：用最大跳法自动切断树.</li>
+    <li>在交互式树状图中尝试四种连接方法，并拖动切割线。</li>
+    <li>在笔记本上为 5 个点手工完成距离矩阵和 single-linkage 合并。</li>
+    <li>第 1–4 题：用纯 Python 实现距离矩阵、最近点对、连接距离和完整算法。</li>
+    <li>第 5–8 题：用 SciPy 和 scikit-learn 做层次聚类、切割与评估。</li>
+    <li>Boss：按“最大跳跃”规则自动切割树状图。</li>
     <li>请准备好报告，并发送到 Discord 上的课程帖子。</li>
   </ol>
   <h3>报告格式</h3>
   <ul class="checklist">
-    <li data-pts="1">手动完成的距离矩阵和连接序列 （图）</li>
-    <li data-pts="2">屏幕截图显示 14任务 所有测试都通过了</li>
-    <li data-pts="2">58任务结果：四种连接方式对比表</li>
-    <li data-pts="2">领导：选择的集群数量及其理由</li>
-    <li data-pts="1">摘要： K-Means 和等级分类在哪些情况下是最适合的 （35句）</li>
+    <li data-pts="1">手工完成的距离矩阵与合并顺序（图片）</li>
+    <li data-pts="2">第 1–4 题：显示全部测试通过的截图</li>
+    <li data-pts="2">第 5–8 题结果：四种连接方法的对比表</li>
+    <li data-pts="2">Boss：选定的簇数及其依据</li>
+    <li data-pts="1">结论：K-Means 和层次聚类分别适合什么情况（3–5 句）</li>
   </ul>
 </section>
 
@@ -721,20 +721,20 @@ code{color:var(--accent)}
      ularni bitta klasterga birlashtirish: A ∪ B   (dendrogrammaga ko‘prik, balandligi = D(A, B))
      yangi klasterdan qolganlarigacha masofalarni qayta hisoblash
 4. Bitta klaster qolganda to‘xtash → dendrogramma tayyor</pre>
-  <div class="table-wrap"><div class="cap">表17.1 链接方式</div>
-  <table><thead><tr><th>方法</th><th>D （A，B） = 没有</th><th>特点</th></tr></thead><tbody>
-    <tr><td><b>一个</b></td><td>千 d（a，b）  最接近的对</td><td>它可以找到曲的集群，但它有链式效应.</td></tr>
-    <tr><td><b>完成</b></td><td>max d（a，b） 最长的一对</td><td>密集，直径小的群;对外界敏感</td></tr>
-    <tr><td><b>平均值</b></td><td>平均 d（a，b）  在所有对</td><td>在single和complete之间进行调解的方法</td></tr>
-    <tr><td><b>一个</b></td><td>聚合时集群内平方的总和增加了多少</td><td>类似于K-Means的等尺寸形集群;只有欧几里德距离</td></tr>
+  <div class="table-wrap"><div class="cap">表 17.1. 连接（linkage）方法</div>
+  <table><thead><tr><th>方法</th><th>D(A, B) =</th><th>特点</th></tr></thead><tbody>
+    <tr><td><b>single</b></td><td>min d(a, b)：最近的点对</td><td>能发现细长弯曲的簇，但易出现“链式效应”</td></tr>
+    <tr><td><b>complete</b></td><td>max d(a, b)：最远的点对</td><td>簇紧凑、直径小；对离群值敏感</td></tr>
+    <tr><td><b>average</b></td><td>所有点对的 d(a, b) 平均值</td><td>介于 single 与 complete 之间的折中方法</td></tr>
+    <tr><td><b>ward</b></td><td>合并后簇内平方和增加多少</td><td>类似 K-Means，得到大小相近的球状簇；只能用欧氏距离</td></tr>
   </tbody></table></div>
-  <div class="table-wrap"><div class="cap">17.2表 . K-Means和层次的集群</div>
-  <table><thead><tr><th>标准</th><th>K-Means 的时间</th><th>聚合层次结构</th></tr></thead><tbody>
-    <tr><td>提前给出 k</td><td>条件</td><td>不必  将树木砍伐以后</td></tr>
-    <tr><td>结果</td><td>一个分区</td><td>所有级别 （图）</td></tr>
-    <tr><td>可重复性</td><td>关联于主中心</td><td>确定性 （相同的数据相同的树）</td></tr>
-    <tr><td>计算成本</td><td>对于每次大n的方便性，约为O （（n·k·d）</td><td>通常是O（n2） 存储和O（n2）...O（n3） 时间到数以万计的对象</td></tr>
-    <tr><td>预测一个新对象</td><td>有</td><td>没有 （需要重建树）</td></tr>
+  <div class="table-wrap"><div class="cap">表 17.2. K-Means 与层次聚类</div>
+  <table><thead><tr><th>评分标准</th><th>K-Means</th><th>凝聚型层次聚类</th></tr></thead><tbody>
+    <tr><td>是否需要事先给出 k</td><td>条件</td><td>不需要，之后再切割树</td></tr>
+    <tr><td>结果</td><td>一种划分</td><td>所有层级（树状图）</td></tr>
+    <tr><td>可复现性</td><td>依赖初始中心</td><td>确定性（数据相同则树相同）</td></tr>
+    <tr><td>计算成本</td><td>每次迭代约 O(n·k·d)，适合大 n</td><td>通常占用 O(n²) 内存、O(n²)…O(n³) 时间，最多处理数万个对象</td></tr>
+    <tr><td>对新对象使用 predict()</td><td>有</td><td>没有（需要重新构树）</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
   [{"s":"在聚合集群中，对于n个对象，我们会得到正是n-1个结合.","a":true,"e":"每个合并都会将集群数量减少一个：从n到1n-1步."},
@@ -744,12 +744,12 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="层次分类" data-sub="主题 17.1">
+<section class="sec" data-toc="层次聚类" data-sub="主题 17.1">
   <h2>层次聚类（Hierarchical clustering）与树状图（dendrogram）绘制</h2>
-  <p class="lead-p">四个示例任务是： （1） 交互式树木图和; （2） 手动的距离矩阵和合并在Python中; （3） SciPy： linkage，fcluster，dendrogram; （4） 比较链接方式和Sclearn AgglomerativeClustering.</p>
+  <p class="lead-p">四个示例任务：(1) 交互式树状图与“剪刀”；(2) 距离矩阵与合并，手工和 Python 两种方式；(3) SciPy：linkage、fcluster、dendrogram；(4) 比较连接方法与 sklearn 的 AgglomerativeClustering。</p>
 
-  <h3>示例任务 1. 交互式树状图：绘制切线</h3>
-  <p><b>条件：</b> 左边是城市地图上的12家商店 （A...L，坐标处于千米），右边是它们的树状图. 选择连接方式 <b>切割高度</b> 移动滑块：每一个线下的一个网络是一个集群 （单个仓库区域），并在地图上涂上自己的颜色. 在"链"集合中，请参阅单一和分区方法的不同.</p>
+  <h3>示例任务 1. 交互式树状图：拖动切割线</h3>
+  <p><b>题目：</b>左边是城市地图上的 12 家商店（A … L，坐标单位为 km），右边是它们的树状图。选择一种连接方法，拖动<b>切割高度</b>滑块：线下方保留的每个分支成为一个簇（一个仓库服务区），并在地图上涂成各自的颜色。在“链状”数据集中看看 single 与 ward 方法有何不同。</p>
   <div class="card" id="a17-dg">
     <style>
       #a17-dg .a17-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:10px;margin-top:8px}
@@ -763,12 +763,12 @@ code{color:var(--accent)}
     </style>
     <h4 style="margin-top:0">:ik-daraxt: 树状图“剪刀”</h4>
     <div class="a17-row">
-      <select class="a17-ds" aria-label="数据集"><option value="d">商店 （12 家）</option><option value="z">链+2组</option></select>
-      <select class="a17-lk" aria-label="连接方式"><option value="ward">ward</option><option value="single">single</option><option value="complete">complete</option><option value="average">average</option></select>
-      <button class="btn sm a17-k2" type="button">2 个集群</button><button class="btn sm a17-k3" type="button">3</button><button class="btn sm a17-k5" type="button">5</button>
+      <select class="a17-ds" aria-label="数据集"><option value="d">商店（12 家）</option><option value="z">链状 + 2 组</option></select>
+      <select class="a17-lk" aria-label="连接方法"><option value="ward">ward</option><option value="single">single</option><option value="complete">complete</option><option value="average">average</option></select>
+      <button class="btn sm a17-k2" type="button">2 个簇</button><button class="btn sm a17-k3" type="button">3</button><button class="btn sm a17-k5" type="button">5</button>
     </div>
     <div class="a17-row"><span>切割高度：</span><input class="a17-h" type="range" min="0" max="1000" value="500" aria-label="切割高度"><span class="a17-v"></span></div>
-    <div class="a17-g"><canvas class="a17-map" width="340" height="320" aria-label="商店地图"></canvas><canvas class="a17-tr" width="440" height="320" aria-label="树突图"></canvas></div>
+    <div class="a17-g"><canvas class="a17-map" width="340" height="320" aria-label="商店地图"></canvas><canvas class="a17-tr" width="440" height="320" aria-label="树状图"></canvas></div>
     <div class="a17-st" aria-live="polite"></div>
   </div>
   <script>
@@ -831,17 +831,17 @@ code{color:var(--accent)}
     build(); setK(5);
   })();
   </script>
-  <div class="callout note"><span class="ct">请观察</span><p>（1） 集团"商店"有5个与区分的群体：ABC，DE，FGH，IJ，KL. 这五个是社区. 如果你把切片移到上面，你会看到ABC和DE （3.07高度），然后FGH和IJ （4.48高度） 结合在一起，社区变成地区. （2） 在Zanjir集合中 <b>一个</b> 这种方法连接链中的点：线变成一个长的集群 （链效应）. <b>一个</b> （3个集群） 将连锁链分为两部分，将两个小组合成一个集群因为长链的平方和非常大. 哪一个是正确的取决于问题：对于沿线商店来说，连锁也可能是一个自然集团.</p></div>
+  <div class="callout note"><span class="ct">请观察</span><p>(1) 在“商店”数据集中，ward 得到 5 个簇：ABC、DE、FGH、IJ、KL，即五个“街区”。把切割线上移，先是 ABC 与 DE 合并（高度 3.07），再是 FGH 与 IJ 合并（高度 4.48）：街区变成了区。(2) 在“链状”数据集中，<b>single</b> 方法把链上的点依次相连：整条线成为一个长簇（链式效应）。<b>ward</b>（3 个簇）则把链条一分为二，并把两个小组合成一个簇，因为长链的平方和非常大。哪种“正确”取决于问题：对于沿路分布的商店，链状也可能是一个自然的群体。</p></div>
 
-  <h3>范例任务 2 ，手动测量距离矩阵和结合</h3>
-  <p><b>题目：</b>5 家商店：A(1, 1)、B(1.4, 1.3)、C(1.1, 2.2)、D(3, 1.2)、E(3.3, 1.8)。用 single-linkage 完成合并过程。</p>
+  <h3>示例任务 2. 手工计算距离矩阵与合并</h3>
+  <p><b>题目：</b>5 家商店：A(1, 1)、B(1.4, 1.3)、C(1.1, 2.2)、D(3, 1.2)、E(3.3, 1.8)。用 single-linkage 完成合并。</p>
   <ol class="steps">
-    <li><div class="st-title">距离矩阵</div><p>d ((A,B) = √(0.16 + 0.09) = <b>0.50</b>;d(A,C) = √(0.01 + 1.44) = 1.20;d(D,E) = √( 0.09 + 0.36) = <b>0.67</b>; d（B，C） = √（0.09 + 0.81） = 0.95; d（B，D） = √（2.56 + 0.01） = 1.60;其他的都比这大.</p></li>
-    <li><div class="st-title">一 ， 统一</div><p>最小的距离d（A，B） = 0.50 → {A，B}. 在单链接中，到达新集群的距离 = 到最近的一个成员： d（{A，B}，C） = min（1.20，0.95） = 0.95.</p></li>
-    <li><div class="st-title">2 和 3 合并</div><p>现在，最小的d （A，B） = 0.67 → {D，E}. 然后是d （A，B），C） = 0.95 → {A，B，C}.</p></li>
-    <li><div class="st-title">4 ， 整合</div><p>剩下的两个群体是{A，B，C}和{D，E}.单个距离=min d =d（B，D） =1.60.树状图的高度： 0.50， 0.67， 0.95， 1.60.切断点为1.0，则2个群.</p></li>
+    <li><div class="st-title">距离矩阵</div><p>d(A,B) = √(0.16 + 0.09) = <b>0.50</b>；d(A,C) = √(0.01 + 1.44) = 1.20；d(D,E) = √(0.09 + 0.36) = <b>0.67</b>；d(B,C) = √(0.09 + 0.81) = 0.95；d(B,D) = √(2.56 + 0.01) = 1.60；其余更大。</p></li>
+    <li><div class="st-title">第 1 次合并</div><p>最小距离是 d(A,B) = 0.50 → {A,B}。single-linkage 中到新簇的距离 = 到其最近成员的距离：d({A,B}, C) = min(1.20, 0.95) = 0.95。</p></li>
+    <li><div class="st-title">第 2、3 次合并</div><p>此时最小的是 d(D,E) = 0.67 → {D,E}。然后 d({A,B}, C) = 0.95 → {A,B,C}。</p></li>
+    <li><div class="st-title">第 4 次合并</div><p>剩下两个簇：{A,B,C} 和 {D,E}。single 距离 = min d = d(B,D) = 1.60。树状图高度：0.50、0.67、0.95、1.60。在 1.0 处切割得到 2 个簇。</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-title="示例 2： 一个链接逐步" data-desc="运行代码并将连接与您的帐户记录进行比较. 也可以尝试将 linkage 变量替换为 complete">
+  <div class="w-py" id="py-1" data-title="示例 2：single-linkage 逐步演示" data-desc="运行代码，把合并过程与你在笔记本上的计算对照。再试试把 linkage 变量改为“complete”。">
   <script type="text/plain" class="kod">
 import math
 nom = "ABCDE"
@@ -870,13 +870,13 @@ while len(C) > 1:
     del C[j]
   </script></div>
 
-  <h3>模型任务3：SciPy：链接，fcluster，dendrogram</h3>
+  <h3>示例任务 3. SciPy：linkage、fcluster、dendrogram</h3>
   <ol class="steps">
-    <li><div class="st-title">linkage</div><p><code>Z = linkage(X, method="ward")</code> （n−1） × 4 的矩阵.每行是一个连接： <code>[klaster1, klaster2, balandlik, a’zolar_soni]</code>. 数量大于 n 的集群 先前创建的集群 （n + row_number）.</p></li>
-    <li><div class="st-title">fcluster</div><p><code>fcluster(Z, t=3, criterion="distance")</code> 3 高度切割; <code>fcluster(Z, t=4, criterion="maxclust")</code> 最多有4个集群.标签从1开始.</p></li>
-    <li><div class="st-title">dendrogram</div><p><code>dendrogram(Z, labels=nomlar)</code> 他可以用笔画. <code>no_plot=True</code> 图像不会被画出来，但是叶子的排序 （<code>"ivl"</code>返回 （） 我们将其打印在此页面上.</p></li>
+    <li><div class="st-title">linkage</div><p><code>Z = linkage(X, method="ward")</code> 是一个 (n−1)×4 矩阵。每一行是一次合并：<code>[簇1, 簇2, 高度, 成员数]</code>。编号大于 n 的簇是之前生成的簇（n + 行号）。</p></li>
+    <li><div class="st-title">fcluster</div><p><code>fcluster(Z, t=3, criterion="distance")</code> 在高度 3 处切割；<code>fcluster(Z, t=4, criterion="maxclust")</code> 最多得到 4 个簇。标签从 1 开始。</p></li>
+    <li><div class="st-title">dendrogram</div><p><code>dendrogram(Z, labels=nomlar)</code> 用 matplotlib 绘图。传入 <code>no_plot=True</code> 时不绘图，但会返回叶节点顺序（<code>"ivl"</code>），本页就把它打印出来。</p></li>
   </ol>
-  <div class="w-py" id="py-2" data-title="示例 3： 使用SciPy进行分层集群" data-desc="在第一次启动时，numpy和scipy被加载." data-rows="14">
+  <div class="w-py" id="py-2" data-title="示例 3：用 SciPy 做层次聚类" data-desc="首次运行时会加载 numpy 和 scipy。" data-rows="14">
   <script type="text/plain" class="kod">
 import numpy as np
 from scipy.cluster.hierarchy import linkage, fcluster, dendrogram
@@ -899,11 +899,11 @@ for k in sorted(set(lab)):
 d = dendrogram(Z, labels=nom, no_plot=True)
 print("Barglar tartibi:", " ".join(d["ivl"]))
   </script></div>
-  <div class="callout tip"><span class="ct">在电脑上绘制</span><p>在木星上 <code>import matplotlib.pyplot as plt</code>， 然后 <code>dendrogram(Z, labels=nom, color_threshold=4)</code> 和第 <code>plt.axhline(4, ls="--")</code> 切线会产生彩色的树突图. 请将这张图片添加到报告中.</p></div>
+  <div class="callout tip"><span class="ct">在电脑上绘图</span><p>在 Jupyter 中执行 <code>import matplotlib.pyplot as plt</code>，再执行 <code>dendrogram(Z, labels=nom, color_threshold=4)</code> 和 <code>plt.axhline(4, ls="--")</code>，即可得到带切割线的彩色树状图。把这张图加入报告。</p></div>
 
-  <h3>范例任务4 . 结合方法和聚合集群</h3>
-  <p>在 scikit-learn 中 <code>AgglomerativeClustering(n_clusters=k, linkage="ward")</code> 执行相同的算法，但它会直接返回标签而不是树 （<code>fit_predict</code>). <code>distance_threshold</code> 也可以用参数给出切断高度而不是k （那么 <code>n_clusters=None</code>） 并且有形相关性表明树保持了原始距离的程度.</p>
-  <div class="w-py" id="py-3" data-title="示例4：比较四种方法" data-rows="14">
+  <h3>示例任务 4. 连接方法与 AgglomerativeClustering</h3>
+  <p>scikit-learn 中的 <code>AgglomerativeClustering(n_clusters=k, linkage="ward")</code> 执行同样的算法，但不返回树，而是直接返回标签（<code>fit_predict</code>）。也可以用 <code>distance_threshold</code> 参数给出切割高度来代替 k（此时 <code>n_clusters=None</code>）。共表型相关系数（cophenetic correlation）则反映树对原始距离的保持程度。</p>
+  <div class="w-py" id="py-3" data-title="示例 4：比较四种方法" data-rows="14">
   <script type="text/plain" class="kod">
 import numpy as np
 from scipy.cluster.hierarchy import linkage, cophenet, fcluster
@@ -935,9 +935,9 @@ print("sklearn, 3 klaster:", lab)
 
 <section class="sec" data-toc="自主任务" data-sub="实践">
   <h2>自主任务</h2>
-  <p class="lead-p">14 纯的 Python （<code>math.dist</code> 58  SciPy 和 scikit-learn. 点数 <code>x,y</code> 这样一来，我们可以用一个空格给出它们的位置. <b>索引为小的</b> 选择一个配对.</p>
+  <p class="lead-p">第 1–4 题用纯 Python（可以使用 <code>math.dist</code>），第 5–8 题用 SciPy 和 scikit-learn。点以 <code>x,y</code> 形式给出，用空格分隔。距离相等时选<b>下标较小</b>的点对。</p>
 
-  <div class="w-py" id="py-4" data-title="1. 距离矩阵" data-desc="输入一行点. 绘制欧几里德距离矩阵：每行中的数字为 f&quot;{d:.2f}&quot; 这里有空格." data-stdin="1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8">
+  <div class="w-py" id="py-4" data-title="1. 距离矩阵" data-desc="一行输入各点。输出欧氏距离矩阵：每行中的数按 f&quot;{d:.2f}&quot; 格式输出，以空格分隔。" data-stdin="1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8">
   <script type="text/plain" class="kod">
 import math
 P = [tuple(map(float, p.split(","))) for p in input().split()]
@@ -950,7 +950,7 @@ for p in P:
     print(" ".join(f"{math.dist(p, q):.2f}" for q in P))
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="2. 最接近的对" data-desc="输入一个点.我们可以将最近两个点的索引 （i &lt; j） 和距离ij：d （d 2位）.如果等于，则是第一个遇到的对 （i，然后按照j）." data-stdin="1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8">
+  <div class="w-py" id="py-5" data-title="2. 最近的点对" data-desc="输入各点。以 «i j: d» 的形式输出最近两点的下标（i &lt; j）和距离（d 保留 2 位小数）。相同时取最先遇到的点对（先按 i，再按 j）。" data-stdin="1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8">
   <script type="text/plain" class="kod">
 import math
 P = [tuple(map(float, p.split(","))) for p in input().split()]
@@ -968,7 +968,7 @@ for i in range(len(P)):
 print(f"{best[1]} {best[2]}: {best[0]:.2f}")
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="3. 集群之间的距离" data-desc="列1是点数，列2是集群指数1，列3是集群指数2. 在三行中取出： single：...， complete：...， average：... （2位）." data-stdin="1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8\n0 1 2\n3 4">
+  <div class="w-py" id="py-6" data-title="3. 簇间距离" data-desc="第 1 行是点，第 2 行是簇 1 的下标，第 3 行是簇 2 的下标。分三行输出：«single: …»、«complete: …»、«average: …»（2 位小数）。" data-stdin="1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8\n0 1 2\n3 4">
   <script type="text/plain" class="kod">
 import math
 P = [tuple(map(float, p.split(","))) for p in input().split()]
@@ -987,7 +987,7 @@ print(f"complete: {max(m):.2f}")
 print(f"average: {sum(m) / len(m):.2f}")
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="4. 聚合算法从零开始" data-desc="在第1行是点，第2行是连接 （单一或完整），第3行是k. 将最近的两个集群结合起来，直到集群数量减少到k （如果等于列表中的第一对; 结合的集群将留在小索引位置，会员被排序）. 每个组合中，[成员] + [成员] = d （d  2 间），最后是结果：，每个集群都在单行列." data-stdin="1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8\nsingle\n2" data-rows="16">
+  <div class="w-py" id="py-7" data-title="4. 从零实现凝聚算法" data-desc="第 1 行是点，第 2 行是连接方式（single 或 complete），第 3 行是 k。不断合并最近的两个簇，直到簇数降为 k（相同时取列表中第一对；合并后的簇留在下标较小的位置，成员排序）。每次合并输出 «[a’zolar] + [a’zolar] = d»（d 保留 2 位小数），最后输出 «Natija:»，各簇分别单独一行。" data-stdin="1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8\nsingle\n2" data-rows="16">
   <script type="text/plain" class="kod">
 import math
 P = [tuple(map(float, p.split(","))) for p in input().split()]
@@ -1023,7 +1023,7 @@ for c in C:
     print(c)
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="5 . SciPy链接：高度和页面" data-desc="输入连接方式 （单个，完整的，平均或病房）. 为12家商店建立链接. 输出： 高点： ... （每个为2轮，带有空格） 和 顺序： ... （dendrogram（...， no_plot=True中的页面，带有空格）." data-stdin="ward" data-rows="12">
+  <div class="w-py" id="py-8" data-title="5. SciPy linkage：高度与叶节点" data-desc="输入连接方法（single、complete、average 或 ward）。为 12 家商店构建 linkage。输出：«Balandliklar: …»（各值 round 2，以空格分隔）和 «Tartib: …»（dendrogram(..., no_plot=True) 中的叶节点，以空格分隔）。" data-stdin="ward" data-rows="12">
   <script type="text/plain" class="kod">
 import numpy as np
 from scipy.cluster.hierarchy import linkage, dendrogram
@@ -1049,7 +1049,7 @@ print("Balandliklar:", *[round(float(h), 2) for h in Z[:, 2]])
 print("Tartib:", *dendrogram(Z, labels=nom, no_plot=True)["ivl"])
   </script></div>
 
-  <div class="w-py" id="py-9" data-title="6. 按高度切割 （fcluster）" data-desc="输入切断高度t. 将 ward linkage 的 fcluster（Z，t，criterion=&quot;距离&quot;切出：集群：n和组：... 每个集群成员的字母是拼写 （ABC），分别按其第一个成员排序，并用空格隔开." data-stdin="3" data-rows="12">
+  <div class="w-py" id="py-9" data-title="6. 按高度切割（fcluster）" data-desc="输入切割高度 t。用 fcluster(Z, t, criterion=&quot;distance&quot;) 切割 ward linkage。输出：«Klasterlar: n» 和 «Guruhlar: …»，每个簇的成员用字母连写（ABC），各组按首个成员排序并以空格分隔。" data-stdin="3" data-rows="12">
   <script type="text/plain" class="kod">
 import numpy as np
 from scipy.cluster.hierarchy import linkage, fcluster
@@ -1080,7 +1080,7 @@ print("Klasterlar:", len(g))
 print("Guruhlar:", *g)
   </script></div>
 
-  <div class="w-py" id="py-10" data-title="7. 聚合集群：不同方法" data-desc="在第 1 行 k，在第 2 行 linkage （ward， single， complete， average）. 通过 sklearn AgglomerativeClustering （（n_clusters=k， linkage=...） 将链集合进行分类并以下降顺序排列出集群的大小： 大小： ...." data-stdin="3\nsingle" data-rows="12">
+  <div class="w-py" id="py-10" data-title="7. AgglomerativeClustering：方法差异" data-desc="第 1 行是 k，第 2 行是 linkage（ward、single、complete、average）。用 sklearn AgglomerativeClustering(n_clusters=k, linkage=…) 对“链状”数据集聚类，按降序输出各簇大小：«Hajmlar: …»。" data-stdin="3\nsingle" data-rows="12">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.cluster import AgglomerativeClustering
@@ -1105,7 +1105,7 @@ lab = AgglomerativeClustering(n_clusters=k, linkage=usul).fit_predict(X)
 print("Hajmlar:", *sorted(np.bincount(lab), reverse=True))
   </script></div>
 
-  <div class="w-py" id="py-11" data-title="8. 语法相关性" data-desc="在12个商店中，以方法：c （第3轮） 的形式计算单项，完整的，平均的和分期的共因关系. 最好是..." data-rows="12">
+  <div class="w-py" id="py-11" data-title="8. 共表型相关系数" data-desc="对 12 家商店，按此顺序以 «usul: c»（round 3）形式输出 single、complete、average、ward 方法的共表型相关系数，最后输出 «Eng yaxshi: …»。" data-rows="12">
   <script type="text/plain" class="kod">
 import numpy as np
 from scipy.cluster.hierarchy import linkage, cophenet
@@ -1138,14 +1138,14 @@ print("Eng yaxshi:", eng)
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td>读取象形图中的水平近距离为相似性</td><td>错误的结论：D和E是相邻的 ，这意味着它们最像.</td><td>仅查看桥梁高度</td></tr>
-    <tr><td>不等级的不同单位符号</td><td>一个符号占据距离</td><td>就像K-Means一样 <code>StandardScaler</code></td></tr>
-    <tr><td><code>linkage(D, ...)</code> 给出平方距离的矩阵</td><td>SciPy认为这是一个观察矩阵 错误结果</td><td><code>linkage(X)</code> 或压缩 <code>pdist(X)</code></td></tr>
-    <tr><td>区与曼哈顿的距离</td><td>理论上不正确 （sklearn返回错误）</td><td>ward 只有欧几里德</td></tr>
-    <tr><td>直接比较fcluster标签与 sklearn标签</td><td>从1和0开始，错误的结论是数字交换不是.</td><td>组的组成或 <code>adjusted_rand_score</code>进行比较</td></tr>
-    <tr><td>对于非常大的n （100，000+） 的等级方法</td><td>缺少内存：距离矩阵增长n2</td><td>采样，K-Means或MiniBatchKMeans</td></tr>
+    <tr><td>把树状图中的水平靠近当作相似</td><td>错误结论：“D 和 E 挨在一起，所以最相似”</td><td>只看连接桥的高度</td></tr>
+    <tr><td>单位不同的特征却不做缩放</td><td>某一个特征主导距离</td><td>像 K-Means 一样使用 <code>StandardScaler</code></td></tr>
+    <tr><td>把方形距离矩阵传给 <code>linkage(D, ...)</code></td><td>SciPy 会把它当作观测矩阵，结果错误</td><td>用 <code>linkage(X)</code> 或压缩形式的 <code>pdist(X)</code></td></tr>
+    <tr><td>把 ward 与曼哈顿距离一起使用</td><td>理论上是错误的（sklearn 会报错）</td><td>ward 只能用欧氏距离</td></tr>
+    <tr><td>直接比较 fcluster 标签与 sklearn 标签</td><td>一个从 1 开始、一个从 0 开始，编号对调，从而错误地认为“不一致”</td><td>比较各组的成员构成或 <code>adjusted_rand_score</code></td></tr>
+    <tr><td>对超大 n（10 万以上）使用层次聚类</td><td>内存不足：距离矩阵按 n² 增长</td><td>抽样、K-Means 或 MiniBatchKMeans</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-12" data-bug data-title="错误追踪： complete-linkage 中有 2 次错误" data-desc="程序必须将第1行中的点连接到完整链接，然后在一行中生成每个结合的高度 （2位）. 当前代码将进入无限循环引擎会停止它. 找到2个错误" data-stdin="1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8">
+  <div class="w-py" id="py-12" data-bug data-title="找错：complete-linkage 中的 2 处错误" data-desc="程序应使用 complete-linkage 将第 1 行中的点一直合并到底，并把每次合并的高度（保留 2 位小数）输出在一行。当前代码会陷入无限循环，引擎会将其终止。请找出 2 处错误。" data-stdin="1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8">
   <script type="text/plain" class="kod">
 import math
 P = [tuple(map(float, p.split(","))) for p in input().split()]
@@ -1188,13 +1188,13 @@ print(*h)
   <h2>Boss level</h2>
   <div class="boss">
     <h3>:ik-toj: Boss 关卡：自动确定仓库数量</h3>
-    <p>公司进入新城市： <code>make_blobs(n_samples=30, centers=4, cluster_std=0.8, random_state=7)</code> 30个商店的坐标.建立 ward linkage （<code>h = Z[:, 2]</code> 高度）. 用两个规则找到并比较集群数量：</p>
+    <p>一家公司正在进入一座新城市：<code>make_blobs(n_samples=30, centers=4, cluster_std=0.8, random_state=7)</code> 给出 30 家门店的坐标。构建 ward linkage（<code>h = Z[:, 2]</code> 为高度）。用两条规则确定簇的数量并进行比较：</p>
     <ol class="num-list">
-      <li><b>绝对跳转：</b> 最大的差异 <code>h[i+1] − h[i]</code> 如果我们把树砍在这里，那么就会留下 k = n − （i+1） 的集群.</li>
-      <li><b>相对跳转：</b> 最大比率 <code>h[i+1] / h[i]</code>，但只有 k = 2 ... 10 的切线间 （i = n−11... n−3）. 在一个区块中，最后的结合总是很高，因此绝对差异通常会产生较少的集群;比率对此不那么敏感.</li>
+      <li><b>绝对跳跃：</b>最大的差值 <code>h[i+1] − h[i]</code>（遍历所有 i）。若在这一区间切割树，则剩下 k = n − (i+1) 个簇。</li>
+      <li><b>相对跳跃：</b>最大的比值 <code>h[i+1] / h[i]</code>，但只在能得到 k = 2 … 10 的切割中选取（i = n−11 … n−3）。在 Ward 方法中，最后几次合并的高度总是非常大，所以绝对差值往往给出过少的簇；比值对此不那么敏感。</li>
     </ol>
-    <p>输出 （数量为2个房间）： <code>Mutlaq sakrash: 1.23 -> 4.56, k = …</code>, <code>Nisbiy sakrash: … -> …, k = …</code> 和相对规则的集群规模： <code>Hajmlar: …</code> （以减少的顺序） <span class="xp">+ 60 XP 的时间</span></p>
-    <p><b>建议：</b> <code>np.diff(h)</code>, <code>np.argmax(...)</code>; <code>max(range(n - 11, n - 2), key=lambda j: h[j + 1] / h[j])</code>; 集群 <code>fcluster(Z, k, criterion="maxclust")</code>， 大小 <code>np.bincount</code> （请记住，字母是从1开始的）.</p>
+    <p>请输出（数值保留 2 位小数）：<code>Mutlaq sakrash: 1.23 -> 4.56, k = …</code>、<code>Nisbiy sakrash: … -> …, k = …</code>，以及按相对规则得到的各簇大小：<code>Hajmlar: …</code>（按从大到小排列）。<span class="xp">+60 XP</span></p>
+    <p><b>提示：</b><code>np.diff(h)</code>、<code>np.argmax(...)</code>；<code>max(range(n - 11, n - 2), key=lambda j: h[j + 1] / h[j])</code>；簇标签用 <code>fcluster(Z, k, criterion="maxclust")</code>，大小用 <code>np.bincount</code>（别忘了标签从 1 开始）。</p>
     <div class="w-py" id="py-13" data-title="仓库数量" data-rows="14">
     <script type="text/plain" class="kod">
 import numpy as np
@@ -1228,18 +1228,18 @@ print("Hajmlar:", *sorted(np.bincount(lab)[1:], reverse=True))
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="minut"><h4>// 1 分钟记住</h4><ol>
-    <li>聚合性：每个对象是集群; n − 1 次将最近的两个相结合.</li>
-    <li>连接：单 （最小），完整 （最大），平均 ， ward .</li>
-    <li>在树突图中相似度的倍数 <b>高度为</b> 切线是横线.</li>
-    <li>在 SciPy： <code>linkage</code> → <code>fcluster</code> （距离或最大） → <code>dendrogram</code>.</li>
-    <li>标题： <code>AgglomerativeClustering(n_clusters, linkage)</code>; 没有新对象的预测.</li>
+    <li>凝聚式：每个对象是一个簇；把最近的两个簇合并，共进行 n − 1 次。</li>
+    <li>Linkage：single（最小值）、complete（最大值）、average（平均值）、ward（平方和的增量）。</li>
+    <li>在树状图中，相似程度由连接桥的<b>高度</b>表示；切割就是一条水平线。</li>
+    <li>SciPy：<code>linkage</code> → <code>fcluster</code>（distance 或 maxclust） → <code>dendrogram</code>。</li>
+    <li>sklearn：<code>AgglomerativeClustering(n_clusters, linkage)</code>；没有用于新对象的 predict。</li>
   </ol></div>
   <div class="hayot">
     <div><span class="e">:ik-sumka:</span><b>物流</b>按社区 → 区 → 地区层级对商店分组，并选择仓库数量。</div>
-    <div><span class="e">:ik-miya:</span><b>生物与医学</b>按基因表达划分相似患者群体、系统发生树。</div>
+    <div><span class="e">:ik-miya:</span><b>生物学与医学</b>按基因表达划分的相似患者群体、系统发育树。</div>
     <div><span class="e">:ik-hujjat:</span><b>文本</b>按“主题 → 子主题”对新闻进行层层嵌套分组。</div>
   </div>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"在单一链接中，如何确定两个集群之间的距离？","o":["最近的两个成员之间的距离","两个长项之间的最大距离","中心间距离","所有对的平均值"],"a":0,"e":"single = min; complete = max; average = o‘rtacha."},
    {"q":"20个对象的SciPy链接矩阵有多少行？","o":["19","20","190","400"],"a":0,"e":"n − 1 ta birlashtirish."},
    {"q":"什么是SciPy函数，它可以切出树枝图的高度？","o":["fcluster(Z, t, criterion=\"distance\")","linkage(Z, t)","pdist(Z)","cophenet(Z)"],"a":0,"e":"fcluster — daraxtdan yorliqlar oladi; maxclust mezoni esa klasterlar sonini cheklaydi."},
@@ -1251,20 +1251,20 @@ print("Hajmlar:", *sorted(np.bincount(lab)[1:], reverse=True))
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>什么是聚合和分类等级集群的区别？</summary><p>聚合式：从下到上，每个物体是分开的，然后被组合在一起. 分割式：从上到下，一个集群被连续地分割.</p></details>
-    <details class="qa"><summary>如何读取树枝图？</summary><p>叶子物体;每个U形桥连接;桥的高度连接距离.每一个下面的链条一个集群，当它与水平线相交时.</p></details>
-    <details class="qa"><summary>描述四种连接方式.</summary><p>single 最接近的对;完整 最远的对;平均 所有对的中位数; ward 合后集群内平方总和的增长.</p></details>
-    <details class="qa"><summary>如何构建SciPy的链接矩阵 （Z）？</summary><p>n − 1 行，4 列：两个合并的集群数，合并高度和新集群中的对象数.</p></details>
-    <details class="qa"><summary>fcluster 的 distance 和 maxclust 标准有什么不同？</summary><p>distance  在给定的高度切断; maxclust  将集群数量切割到不超过给定边.</p></details>
-    <details class="qa"><summary>如何根据树枝图来选择群集的数量？</summary><p>在最大的"跳槽"中切割，并结合高度;通过对象关系，图形和问题的内容进行检查.</p></details>
-    <details class="qa"><summary>阶层集群的优点和缺点是什么？</summary><p>缺点： n2 的内存，大数据缓慢，没有对新物体的预测.</p></details>
-    <details class="qa"><summary>为什么我们需要一个共因关系？</summary><p>通过不同的连接方法，比较哪个树更好地保持了原始距离.</p></details>
+    <details class="qa"><summary>凝聚式层次聚类与分裂式层次聚类有什么区别？</summary><p>凝聚式是自下而上：先让每个对象单独成簇，再逐步合并。分裂式是自上而下：把一个大簇逐步拆分。</p></details>
+    <details class="qa"><summary>如何解读树状图？</summary><p>叶子代表对象；每个 U 形连接桥代表一次合并；桥的高度就是合并距离。用水平线切割后，线下方的每个分支就是一个簇。</p></details>
+    <details class="qa"><summary>请描述四种连接方法。</summary><p>single——最近的点对；complete——最远的点对；average——所有点对的平均值；ward——合并后簇内平方和的增量。</p></details>
+    <details class="qa"><summary>SciPy 的 linkage 矩阵（Z）是如何组织的？</summary><p>共 n − 1 行、4 列：被合并的两个簇的编号、合并高度以及新簇中的对象数量。</p></details>
+    <details class="qa"><summary>fcluster 的“distance”和“maxclust”准则有什么区别？</summary><p>distance 在给定高度处切割；maxclust 切割时保证簇的数量不超过给定值。</p></details>
+    <details class="qa"><summary>如何根据树状图选择簇的数量？</summary><p>在合并高度出现最大“跳跃”的区间切割；并用共表型相关系数、轮廓系数和问题的实际含义加以检验。</p></details>
+    <details class="qa"><summary>与 K-Means 相比，层次聚类有哪些优缺点？</summary><p>优点：无需事先指定 k，结果是确定性的，能得到所有层级的结构。缺点：需要 n² 的内存，大数据上速度慢，没有用于新对象的 predict。</p></details>
+    <details class="qa"><summary>共表型相关系数有什么用？</summary><p>用于比较用不同 linkage 方法构建的树中，哪一棵更好地保留了原始距离。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>DBSCAN 和层次聚类</b> （4小时） 创建一个1540对象的学习数据集，使用四种连接方法建立一个树状图 （计算机打印和绘制），比较共因关系，切出树. <code>sklearn.cluster.DBSCAN</code> 通过对数据进行分类和比较 （<code>eps</code> 和第 <code>min_samples</code> 记录选择过程）.</p>
+  <p>课程大纲中的自主学习主题：<b>“DBSCAN and Hierarchical clustering”</b>（4 学时）。按照你的变式编制一个包含 15–40 个对象的教学数据集，用四种 linkage 方法构建树状图（在计算机上用 matplotlib 绘图），比较共表型相关系数，并有理有据地切割树。另外：用 <code>sklearn.cluster.DBSCAN</code> 对同一数据聚类并比较结果（写出选择 <code>eps</code> 和 <code>min_samples</code> 的过程）。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["确定该市20家药店的夜间值班区域.",
    "30名学生在4个科目中分别获得成绩，形成学习小组.",
@@ -1280,25 +1280,25 @@ print("Hajmlar:", *sorted(np.bincount(lab)[1:], reverse=True))
    "20个Telegram频道的订阅人数，每日帖子和平均浏览量 （有条件）."]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>数据构建，扩展; 建立了四种连接方式</td><td>2</td></tr>
-    <tr><td>基因图形和切割高度</td><td>1</td></tr>
-    <tr><td>与 DBSCAN 相比较和对象关系</td><td>1</td></tr>
-    <tr><td>集群的解释和结论</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>数据已整理并缩放；已用四种方法构建 linkage</td><td>2</td></tr>
+    <tr><td>树状图图片及有依据的切割高度</td><td>1</td></tr>
+    <tr><td>共表型相关系数以及与 DBSCAN 的比较</td><td>1</td></tr>
+    <tr><td>簇的解读与结论</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>聚合物</b>每个对象是集群; n − 1 次，最接近的对被组合在一起.</div>
-    <div><b>树突图</b>结合树;相似度桥的高度.</div>
-    <div><b>链接</b>单一链，完整紧密，平均宽松，病房接近K-Means.</div>
-    <div><b>截止时间</b>根据距离或集群数量 （maxclust）.</div>
-    <div><b>最大的跳跃</b>是集群数量的自然候选者.</div>
-    <div><b>符号相关性</b>树可以测量它保持原来的距离.</div>
-    <div><b>SciPy和sclearn可以</b>链接/fcluster/dendrogram 和聚合集群是相同的概念.</div>
-    <div><b>限制</b>n2 记忆 大数据采样或其他方法.</div>
+    <div><b>凝聚式</b>每个对象是一个簇；最近的点对合并 n − 1 次。</div>
+    <div><b>树状图</b>合并过程构成的树；相似程度即连接桥的高度。</div>
+    <div><b>Linkage</b>single——链状，complete——紧凑，average——折中，ward——接近 K-Means。</div>
+    <div><b>切割</b>按高度（distance）或按簇的数量（maxclust）。</div>
+    <div><b>最大跳跃</b>高度之间的最大差值是确定簇数量的自然候选。</div>
+    <div><b>共表型相关系数</b>衡量树对原始距离的保留程度。</div>
+    <div><b>SciPy 与 sklearn</b>linkage/fcluster/dendrogram 与 AgglomerativeClustering 是同一种思想。</div>
+    <div><b>局限</b>需要 n² 内存——数据量大时应抽样或改用其他方法。</div>
   </div>
 </section>
 <section class="final" id="natija">

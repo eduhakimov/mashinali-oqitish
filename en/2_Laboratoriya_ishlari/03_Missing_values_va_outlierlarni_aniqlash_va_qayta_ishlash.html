@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/03_Missing_values_va_outlierlarni_aniqlash_va_qayta_ishlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/2_Laboratoriya_ishlari/03_Missing_values_va_outlierlarni_aniqlash_va_qayta_ishlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/2_Laboratoriya_ishlari/03_Missing_values_va_outlierlarni_aniqlash_va_qayta_ishlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/03_Missing_values_va_outlierlarni_aniqlash_va_qayta_ishlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/03_Missing_values_va_outlierlarni_aniqlash_va_qayta_ishlash.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "A03", "kind": "laboratoriya", "num": 3, "prog": "ml", "title": "Detecting and handling missing values and outliers", "lead": "A real dataset almost always has empty cells and “strange” values: someone did not write down the floor, someone entered 520 instead of 52, someone added an extra zero to the price. In this lab you will find and fill the missing values in a “dirty” apartments dataset, detect outliers with the IQR and z-score rules, try removing, clipping or transforming them, and finally write a complete cleaning pipeline.", "duration": "2 academic hours (80 minutes)", "goals": ["you can identify missing values by columns and rows with isna, isna().sum(), isna().mean()", "you can apply dropna (fully and with subset), fillna (mean, median, mode) and group-wise filling", "you can fit SimpleImputer on the train part only and apply it correctly to the test part", "you can detect outliers with the IQR rule (with coefficient k) and the z-score rule", "you can handle outliers by removal, clipping and log transformation and evaluate the result with statistics", "you can combine the cleaning steps into a single reusable function (pipeline)"], "plan": ["Detecting and handling missing values and outliers"], "file": "03_Missing_values_va_outlierlarni_aniqlash_va_qayta_ishlash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A03", "kind": "laboratoriya", "num": 3, "prog": "ml", "title": "Detecting and handling missing values and outliers", "lead": "A real dataset almost always has empty cells and “strange” values: someone did not write down the floor, someone entered 520 instead of 52, someone added an extra zero to the price. In this lab you will find and fill the missing values in a “dirty” apartments dataset, detect outliers with the IQR and z-score rules, try removing, clipping or transforming them, and finally write a complete cleaning pipeline.", "duration": "2 academic hours (80 minutes)", "goals": ["identify missing values by columns and rows with isna, isna().sum(), isna().mean()", "apply dropna (fully and with subset), fillna (mean, median, mode) and group-wise filling", "fit SimpleImputer on the train part only and apply it correctly to the test part", "detect outliers with the IQR rule (with coefficient k) and the z-score rule", "handle outliers by removal, clipping and log transformation and evaluate the result with statistics", "combine the cleaning steps into a single reusable function (pipeline)"], "plan": ["Detecting and handling missing values and outliers"], "file": "03_Missing_values_va_outlierlarni_aniqlash_va_qayta_ishlash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>Introduction to Machine Learning</span></a>
@@ -662,8 +662,8 @@ code{color:var(--accent)}
   </div>
   <div class="num">03</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>you can identify missing values by columns and rows with isna, isna().sum(), isna().mean()</li><li>you can apply dropna (fully and with subset), fillna (mean, median, mode) and group-wise filling</li><li>you can fit SimpleImputer on the train part only and apply it correctly to the test part</li><li>you can detect outliers with the IQR rule (with coefficient k) and the z-score rule</li><li>you can handle outliers by removal, clipping and log transformation and evaluate the result with statistics</li><li>you can combine the cleaning steps into a single reusable function (pipeline)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Detecting and handling missing values and outliers</li></ol></div></div><div class="pyto"><p>Today ' s rule: <b>Measure first, then convert</b>Print out the number of rows, mean and median before and after each cleaning step so you can see immediately which step broke what.</p></div></section>
-<div class="hook"><b class="q">Why did the average cost go to $1,344 million?</b><p>The agency obtained a new dataset of 17 ads and quickly calculated the average price: <b>1344 million soums</b>But almost all of the apartments on this list are less than $1.5 billion! <b>9800</b> In addition, two ads don't have a price tag at all, three don't show the distance to the floor or subway, and one square is 520 (actually 52).</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>identify missing values by columns and rows with isna, isna().sum(), isna().mean()</li><li>apply dropna (fully and with subset), fillna (mean, median, mode) and group-wise filling</li><li>fit SimpleImputer on the train part only and apply it correctly to the test part</li><li>detect outliers with the IQR rule (with coefficient k) and the z-score rule</li><li>handle outliers by removal, clipping and log transformation and evaluate the result with statistics</li><li>combine the cleaning steps into a single reusable function (pipeline)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Detecting and handling missing values and outliers</li></ol></div></div><div class="pyto"><p>Today’s rule: <b>measure first, then change</b>. Print the number of rows, the mean and the median before and after every cleaning step, so you see at once which step broke what.</p></div></section>
+<div class="hook"><b class="q">Why did the average price come out as 1 billion 344 million?</b><p>An agency received a new dataset of 17 listings and quickly calculated the average price: <b>1344 million soum</b>. But almost all the apartments on the list are cheaper than 1.5 billion! The reason: in one listing the price is written as <b>9800</b> (actually 980). In addition, two listings have no price at all, three do not state the floor or the distance to the metro, and one “area” is 520 m² (actually 52). Today we “treat” this dataset step by step.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -684,42 +684,42 @@ code{color:var(--accent)}
 <section class="sec" data-toc="About the lab work" data-sub="Introduction">
   <h2>About the lab work</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Aim of the work</h4><p>Identify missing values and outliers in the dataset, apply strategies to recover them, and compare results using descriptive statistics to determine the most appropriate method.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Equipment and software</h4><p>Browser (pandas, NumPy, scikit-learn, Matplotlib runs on this page) Home: Python 3.10+ and a virtual environment built in Lab 1.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Aim of the work</h4><p>Identify missing and outlying values in a dataset, apply strategies for handling them, compare the results with descriptive statistics and justify the choice of the most suitable method.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Equipment and software</h4><p>A browser (pandas, NumPy, scikit-learn and Matplotlib run on this page). At home: Python 3.10+ and the virtual environment prepared in lab work 1.</p></div>
   </div>
   <h3>Procedure</h3>
   <ol class="num-list">
-    <li>Read the theoretical note (summary of lecture 3).</li>
-    <li>Sample tasks 13: mapping the gaps → fill strategies → outliers.</li>
-    <li>Change the k and z boundaries in an interactive "Outlier detector" to compare the three processing methods; write the results in a log.</li>
-    <li>Perform independent tasks (18) and <b>Checking out</b> and then try the button.</li>
-    <li>Write a complete cleaning conveyor at the boss level and prepare a report.</li>
+    <li>Read the “Theory note” (a summary of Lecture 3).</li>
+    <li>Sample tasks 1–3: a map of missing values → filling strategies → outliers.</li>
+    <li>In the interactive “Outlier detector” change the k and z thresholds and compare the three handling methods; write the results in your notebook.</li>
+    <li>Complete the independent tasks (1–8) and test them with the <b>Check</b> button.</li>
+    <li>In the Boss level write a complete cleaning pipeline and prepare the report.</li>
   </ol>
   <h3>Report format</h3>
   <ul class="checklist">
-    <li data-pts="1">Title: subject, number and topic of laboratory work, F.I.S., group</li>
-    <li data-pts="2">Table of gaps (column, number, percentage) and justification for the chosen strategy</li>
-    <li data-pts="2">List of outliers (by IRR and z-score), with a error or true conclusion for each</li>
-    <li data-pts="2">Table of statistics before and after rework (n, mean, median, etc.)</li>
-    <li data-pts="3">Code for independent tasks and Boss level, screenshots of results</li>
+    <li data-pts="1">Title page: subject, lab work number and topic, full name, group</li>
+    <li data-pts="2">A table of missing values (column, count, percentage) and justification of the chosen strategy</li>
+    <li data-pts="2">A list of outliers (by IQR and z-score) with an “error or genuine” conclusion for each</li>
+    <li data-pts="2">A table of statistics before and after processing (n, mean, median, std)</li>
+    <li data-pts="3">Code of the independent tasks and the Boss level, screenshots of the results</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Missing values (Message 3)</h4><ul>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Missing values (Lecture 3)</h4><ul>
       <li>Detection: <code>df.isna().sum()</code>, percentage: <code>df.isna().mean() * 100</code>.</li>
-      <li>Target Blank rows are typically deleted.</li>
-      <li>The numerical sign: median (if there is an outlier) or mean; the categorical: trend.</li>
-      <li>If the value is group-dependent, fill in by group.</li>
-      <li>The statistics are only from the train (SimpleImputer).</li>
+      <li>Rows with a missing target are usually deleted.</li>
+      <li>Numeric feature: median (if there are outliers) or mean; categorical: mode.</li>
+      <li>If the value depends on a group, fill by group.</li>
+      <li>Statistics come from train only (SimpleImputer).</li>
     </ul></div>
     <div class="card"><h4 style="margin-top:0;color:var(--accent-2)">Outliers (lecture 3)</h4><ul>
-      <li>IQR: [Q1 − k·IQR; Q3 + k·IQR], where usually k = 1.5.</li>
-      <li>Z-score: z = (x − x̄) /s, which is typically the value of &gt; 3 (22.5 in the small dataset).</li>
-      <li>First cause: error (correction/delete) or true (save, clip, log).</li>
-      <li>Procedure: First annotate the outlier errors, and then fill in.</li>
+      <li>IQR: [Q1 − k·IQR; Q3 + k·IQR], usually k = 1.5.</li>
+      <li>Z-score: z = (x − x̄) / s, usually |z| &gt; 3 (2–2.5 on small datasets).</li>
+      <li>Find the cause first: an error (fix/delete) or genuine (keep, clip, log).</li>
+      <li>Order: first turn outlier errors into NaN, then fill.</li>
     </ul></div>
   </div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
@@ -730,9 +730,9 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Missing and outliers" data-sub="3.1 lab">
+<section class="sec" data-toc="Missing values and outliers" data-sub="3.1-lab">
   <h2>Detecting and handling missing values and outliers</h2>
-  <p class="lead-p">Working dataset Apartments with flats (17 ads; values) <b>well thought out</b>The empty cell is simply the space between two commas in CSV: <code>,,</code>.</p>
+  <p class="lead-p">The working dataset is the “dirty” apartments (17 listings; the values are <b>made up</b> and the errors introduced deliberately). An empty cell in CSV is simply the gap between two commas: <code>,,</code>.</p>
   <pre class="code"><span class="code-cap">dirty dataset (CSV)</span>tuman,xonalar,maydon,qavat,metro_m,narx
 Chilonzor,2,54,3,600,620
 Yunusobod,3,78,,900,1050
@@ -752,13 +752,13 @@ Yunusobod,2,64,,750,890
 Chilonzor,4,96,9,1000,<b style="color:var(--bad)">9800</b>
 ,2,61,1,1300,590</pre>
 
-  <h3>Sample assignment 1 . Map of the gaps</h3>
+  <h3>Sample task 1. A map of missing values</h3>
   <ol class="steps">
-    <li><div class="st-title">Column by column</div><p><code>df.isna().sum()</code>: how many NaN in each column; <code>df.isna().mean()*100</code>: the percentage. Below 5% is usually safe; above 30–50%, think about whether the column should be kept.</p></li>
-    <li><div class="st-title">By Rows</div><p><code>df.isna().any(axis=1)</code>: rows with at least one gap. Look through them and check whether there is a common cause.</p></li>
-    <li><div class="st-title">How much does a drop cost?</div><p>We have only 10 of the 17 floors full. <code>dropna()</code> So we're deleting only the target empty rows: <code>dropna(subset=["narx"])</code> → 15 rows</p></li>
+    <li><div class="st-title">By columns</div><p><code>df.isna().sum()</code>: how many NaN in each column; <code>df.isna().mean()*100</code>: the percentage. Below 5% is usually safe; above 30–50%, think about whether the column should be kept.</p></li>
+    <li><div class="st-title">By rows</div><p><code>df.isna().any(axis=1)</code>: rows with at least one gap. Look through them and check whether there is a common cause.</p></li>
+    <li><div class="st-title">How much does dropna “eat”?</div><p>Only 10 of our 17 rows are complete. <code>dropna()</code> would delete 40% of the data! So we delete only the rows with a missing target: <code>dropna(subset=["narx"])</code> → 15 rows.</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-tez data-title="Map of Spaces" data-desc="Run it. Heatmap in Matplotlib has each white cell NaN. Which column has the most space?">
+  <div class="w-py" id="py-1" data-tez data-title="Missing-value map" data-desc="Run it. In the Matplotlib heatmap every white cell is a NaN. Which column has the most gaps?">
   <script type="text/plain" class="kod">
 import io, base64, js
 import numpy as np
@@ -810,14 +810,14 @@ ax.set_title("Missing-value heatmap (oq — NaN)")
 korsat(fig)
   </script></div>
 
-  <h3>Example assignment 2 - Completion strategies and the SimpleImputer</h3>
+  <h3>Worked task 2. Imputation strategies and SimpleImputer</h3>
   <ol class="steps">
-    <li><div class="st-title">Compare mean and median</div><p>If we fill in the mean, the empty cells will have an imaginary price of 1.3 billion.</p></li>
-    <li><div class="st-title">Category column fashion</div><p><code>df["tuman"].fillna(df["tuman"].mode()[0])</code>. <code>mode()</code> Returns the series (there can be multiple modes), so <code>[0]</code>.</p></li>
-    <li><div class="st-title">By group</div><p>The floor may depend on the neighborhood (high-rise buildings are common in Junusobad): <code>df["qavat"].fillna(df.groupby("tuman")["qavat"].transform("median"))</code>.</p></li>
-    <li><div class="st-title">Leakage- free: SimpleImputer</div><p>Divide first into train/test, imputer <code>fit(X_train)</code> And then we're going to do this in both directions. <code>transform</code>. <code>statistics_</code> the studied values are stored in the attribute.</p></li>
+    <li><div class="st-title">Compare the mean and the median</div><p>The narx column has an outlier of 9800: mean = 1344, median = 620. If we fill with the mean, the empty cells get an “imaginary” price of 1.3 billion.</p></li>
+    <li><div class="st-title">Categorical column: the mode</div><p><code>df["tuman"].fillna(df["tuman"].mode()[0])</code>. <code>mode()</code> returns a Series (there may be several modes), hence <code>[0]</code>.</p></li>
+    <li><div class="st-title">By group</div><p>The floor may depend on the district (Yunusobod has many tall buildings): <code>df["qavat"].fillna(df.groupby("tuman")["qavat"].transform("median"))</code>.</p></li>
+    <li><div class="st-title">Without leakage: SimpleImputer</div><p>First split into train/test, run <code>fit(X_train)</code> on the imputer, then <code>transform</code> both parts. The <code>statistics_</code> attribute stores the learned values.</p></li>
   </ol>
-  <div class="w-py" id="py-2" data-tez data-title="fillna and SimpleImputer" data-desc="Run it. Note that the medians (statistics_) learned by SimpleImputer differ from those of the entire dataset because they are only derived from the train.">
+  <div class="w-py" id="py-2" data-tez data-title="fillna and SimpleImputer" data-desc="Run it. Notice that the medians learned by SimpleImputer (statistics_) differ from those of the whole dataset, because they are taken from train only.">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -864,13 +864,13 @@ X_test_t = imp.transform(X_test)
 print("Test’da NaN qoldimi?", np.isnan(X_test_t).any())
   </script></div>
 
-  <h3>Sample assignment 3 Identifying outliers: IQR and z-score</h3>
+  <h3>Worked task 3. Detecting outliers: IQR and z-score</h3>
   <ol class="steps">
-    <li><div class="st-title">Boundaries of IQR</div><p>for the area Q1 = 53, Q3 = 80.5, IQR = 27.5 → boundaries 11.75 ... 121.75. 520 is an explicit outlier (possibly with a 0 added to 52 in excess).</p></li>
-    <li><div class="st-title">Z-score</div><p>But this outlier raises the mean to 94 and the std to 115 so that z of all the other quarters is negligible.</p></li>
-    <li><div class="st-title">Decision</div><p>520 and 9800 input errors (compare with the rest of the announcements). We'll make them NaN, then fill them in or get the correct value from the source. 25003000 in metro_m will retain the true (distant from Sergey)</p></li>
+    <li><div class="st-title">IQR bounds</div><p>For maydon: Q1 = 53, Q3 = 80.5, IQR = 27.5 → bounds 11.75 … 121.75. 520 is a clear outlier (probably an extra 0 added to 52).</p></li>
+    <li><div class="st-title">Z-score</div><p>For 520 in maydon, z ≈ 3.69. But this outlier has raised the mean to 94 and the std to 115, so the z values of the other flats are “squeezed” together.</p></li>
+    <li><div class="st-title">Decision</div><p>520 and 9800 are data-entry errors (compare them with the other listings). We turn them into NaN and fill them later, or take the correct value from the source. The 2500–3000 in metro_m, however, are real (Sergeli is far from the metro), so we keep them.</p></li>
   </ol>
-  <div class="w-py" id="py-3" data-tez data-title="IQR and z-score side by side" data-desc="Then change k = 1.5 to 3.0: what happened to the outliers in metro_m?">
+  <div class="w-py" id="py-3" data-tez data-title="IQR and z-score side by side" data-desc="Run it. Then change k = 1.5 to 3.0: what happened to the “outliers” in metro_m?">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -913,8 +913,8 @@ for c in ["maydon", "metro_m", "narx"]:
    {"t":"clip","task":"<pre class=\"code\">s = pd.Series([10, 20, 30, 1000])\nprint(s.clip(0, 100).tolist())</pre>","predict":{"q":"Natija?","o":["[10, 20, 30, 100]","[10, 20, 30]","[0, 20, 30, 100]","[10, 20, 30, 1000]"],"a":0},"result":"<code>[10, 20, 30, 100]</code>","why":"Chegaradan chiqqan qiymat chegaraga tenglashtiriladi, qator o‘chirilmaydi."}]
   </script></div>
 
-  <h3>Interactive: detector of outliers</h3>
-  <p>Select a column, change the rule (IQR or z-score) and its boundary with a slider. Then choose an editing method to see how the statistics change. The most important question is always one: <b>is this value an error or true?</b></p>
+  <h3>Interactive: outlier detector</h3>
+  <p>Choose a column, then change the rule (IQR or z-score) and its threshold with the slider. Next, pick a handling method and watch how the statistics change. The most important question is always the same: <b>is this value an error or is it real?</b></p>
   <div class="card" id="a03-od">
     <style>
       #a03-od .a03-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
@@ -935,14 +935,14 @@ for c in ["maydon", "metro_m", "narx"]:
       <button class="btn sm" data-q="z" type="button">Z-score</button>
       <label><span class="a03-lb">and k</span> = <b class="a03-v">1.5</b> <input type="range" class="a03-s" min="0.5" max="3" step="0.1" value="1.5"></label>
     </div>
-    <svg viewBox="0 0 620 170" aria-label="Schedule of prices"></svg>
-    <div class="a03-bar" style="margin-top:8px"><b style="font-size:.85rem">Reworked:</b>
+    <svg viewBox="0 0 620 170" aria-label="Value chart"></svg>
+    <div class="a03-bar" style="margin-top:8px"><b style="font-size:.85rem">Handling:</b>
       <button class="btn sm on" data-a="none" type="button">Nothing</button>
       <button class="btn sm" data-a="del" type="button">:ik-axlat: Delete</button>
-      <button class="btn sm" data-a="clip" type="button">Bound (clip)</button>
+      <button class="btn sm" data-a="clip" type="button">Clipping (clip)</button>
       <button class="btn sm" data-a="log" type="button">log1p</button>
     </div>
-    <table><thead><tr><th></th><th>n</th><th>average</th><th>mediana</th><th>std</th><th>min</th><th>max</th></tr></thead><tbody class="a03-t"></tbody></table>
+    <table><thead><tr><th></th><th>n</th><th>medium</th><th>mediana</th><th>std</th><th>min</th><th>max</th></tr></thead><tbody class="a03-t"></tbody></table>
     <div class="a03-m"></div>
   </div>
   <script>
@@ -994,14 +994,14 @@ for c in ["maydon", "metro_m", "narx"]:
     draw();
   })();
   </script>
-  <div class="pyto"><p>Experiment: Select Monthly Income and see if 3 outliers appear at IQR k = 1.5. Now press log1p to get the mean and median closer together. Then press Delete on metro_m to lose three Sergei blocks. This is The most expensive mistake: the model no longer knows distant neighborhoods.</p></div>
+  <div class="pyto"><p>Experiment: choose “oylik daromad” and see that IQR with k = 1.5 gives 3 outliers. Now press “log1p”: the mean and median move closer together. Then on “metro_m” press “Delete”: 3 Sergeli flats disappear. This is the most expensive mistake: the model no longer knows anything about remote districts.</p></div>
 </section>
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">On all assignments <code>df</code> The above 17-line iflos dataset (ready in the code block). Without an input invitation text: <code>input()</code>.</p>
+  <p class="lead-p">In all tasks <code>df</code> is the 17-row “dirty” dataset shown above (ready in the code block). Read input without a prompt string: <code>input()</code>.</p>
 
-  <div class="w-py" id="py-4" data-tez data-title="1 . Report of the gaps" data-desc="Subtract each column that has a space in the order of floor: 2, with total: 7 at the end. Columns without spaces are not subtracted.">
+  <div class="w-py" id="py-4" data-tez data-title="1. Missing-value report" data-desc="Print every column that has gaps, in column order, in the form “qavat: 2”, and at the end “Jami: 7”. Columns without gaps are not printed.">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1061,7 +1061,7 @@ for ustun, soni in bosh.items():
 print("Jami:", bosh.sum())
   </script></div>
 
-  <div class="w-py" id="py-5" data-tez data-title="2 . Percentage by column" data-desc="Enter a column name. Subtract the number and percentage of spaces in it (1 cell): price: 2 units (11.8%)" data-stdin="narx">
+  <div class="w-py" id="py-5" data-tez data-title="2. Percentage for a column" data-desc="A column name is entered. Print the number of gaps in it and their percentage (1 decimal place): “narx: 2 ta (11.8%)”." data-stdin="narx">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1120,7 +1120,7 @@ n = df[c].isna().sum()
 print(f"{c}: {n} ta ({df[c].isna().mean() * 100:.1f}%)")
   </script></div>
 
-  <div class="w-py" id="py-6" data-tez data-title="3. drop-down options" data-desc="Subtract two rows: the number of rows after full drop ({\displaystyle {\\sqrt {drop}}}) and only by price (subset) drop ({\displaystyle {\sqrt }): row 10, drop ({\sqrt {subset}} =['price']): row 15.">
+  <div class="w-py" id="py-6" data-tez data-title="3. dropna variants" data-desc="Print two lines: the number of rows after a full dropna() and after dropna on narx only (subset): “dropna(): 10 qator”, “dropna(subset=['narx']): 15 qator”.">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1177,7 +1177,7 @@ print(f"dropna(): {len(df.dropna())} qator")
 print(f"dropna(subset=['narx']): {len(df.dropna(subset=['narx']))} qator")
   </script></div>
 
-  <div class="w-py" id="py-7" data-tez data-title="4. mean or median?" data-desc="Enter the strategy: mean or median. Fill in the blanks of the price column with this statistic. Two rows (2 cells): Fill in: 620.00, New average: 1258.82" data-stdin="median">
+  <div class="w-py" id="py-7" data-tez data-title="4. Mean or median?" data-desc="A strategy is entered: mean or median. Fill the gaps in the narx column with this statistic. Print two lines (2 decimals): “To‘ldiruvchi: 620.00”, “Yangi o‘rtacha: 1258.82”." data-stdin="median">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1238,7 +1238,7 @@ print(f"To‘ldiruvchi: {qiymat:.2f}")
 print(f"Yangi o‘rtacha: {yangi.mean():.2f}")
   </script></div>
 
-  <div class="w-py" id="py-8" data-tez data-title="5 . Group-based filling" data-desc="Enter the name of the district. Fill in the blanks in the floor column with the median of your district's floors (groupby + transform) and extract a list of floors in that district: Yunusabad: [6.5, 9.0, 4.0, 6.5]" data-stdin="Yunusobod">
+  <div class="w-py" id="py-8" data-tez data-title="5. Filling by group" data-desc="A district name is entered. Fill the gaps in the qavat column with the median floor of the row's own district (groupby + transform) and print the list of floors in the entered district: “Yunusobod: [6.5, 9.0, 4.0, 6.5]”." data-stdin="Yunusobod">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1297,7 +1297,7 @@ df["qavat"] = df["qavat"].fillna(df.groupby("tuman")["qavat"].transform("median"
 print(f"{t}:", df[df["tuman"] == t]["qavat"].tolist())
   </script></div>
 
-  <div class="w-py" id="py-9" data-tez data-title="6. detector of IQR" data-desc="Enter two rows: column name and k coefficient. Find (drop) Q1, Q3, excluding NaN, and extract: Boundaries: 11.75 ... 121.75 (2 rooms), Outliers: [520.0] (in ascending order, sorted list)." data-stdin="maydon\n1.5">
+  <div class="w-py" id="py-9" data-tez data-title="6. IQR detector" data-desc="Two lines are entered: a column name and the coefficient k. Ignoring NaN values (dropna), find Q1 and Q3 and print: “Chegaralar: 11.75 ... 121.75” (2 decimals), “Outlierlar: [520.0]” (a sorted list in ascending order)." data-stdin="maydon\n1.5">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1362,7 +1362,7 @@ print(f"Chegaralar: {past:.2f} ... {yuqori:.2f}")
 print("Outlierlar:", sorted(s[(s < past) | (s > yuqori)].tolist()))
   </script></div>
 
-  <div class="w-py" id="py-10" data-tez data-title="7 . Z-score detector" data-desc="Enter a column name and boundary t. you calculate NaN for the values z = (x − mean) /std (pandas std). &gt; Retrieve the values of t in order from the dataset, and then extract the maximum xz value (in 2 digits): Outliers: [520.0], max z = 3.69." data-stdin="maydon\n3">
+  <div class="w-py" id="py-10" data-tez data-title="7. Z-score detector" data-desc="A column name and a threshold t are entered. For the non-NaN values compute z = (x − mean) / std (pandas std). Print the values with |z| &gt; t in dataset order and the largest |z| (2 decimals): “Outlierlar: [520.0], max |z| = 3.69”." data-stdin="maydon\n3">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1424,7 +1424,7 @@ z = (s - s.mean()) / s.std()
 print(f"Outlierlar: {s[z.abs() > t].tolist()}, max |z| = {z.abs().max():.2f}")
   </script></div>
 
-  <div class="w-py" id="py-11" data-tez data-title="8 . Boundary (clip)" data-desc="Enter a column name. Clip the values to the IQR (k = 1.5) boundary. Prime and then subtract the maximum and middle (2 cells, without NaN): First: max = 520.00, mean = 93.94, Next: max = 121.75, mean = 69.05" data-stdin="maydon">
+  <div class="w-py" id="py-11" data-tez data-title="8. Clipping (clip)" data-desc="A column name is entered. Clip its values to the IQR (k = 1.5) bounds. Print the maximum and mean before and after (2 decimals, excluding NaN): “Oldin: max = 520.00, o‘rtacha = 93.94”, “Keyin: max = 121.75, o‘rtacha = 69.05”." data-stdin="maydon">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1491,15 +1491,15 @@ print(f"Keyin: max = {k.max():.2f}, o‘rtacha = {k.mean():.2f}")
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td><code>df[df.narx == np.nan]</code></td><td>null result NaN is nothing</td><td><code>df[df.narx.isna()]</code></td></tr>
-    <tr><td><code>df.fillna(df.mean())</code> with text columns</td><td>TypeError in the pandas 2.x</td><td><code>df.mean(numeric_only=True)</code> or column by column</td></tr>
-    <tr><td><code>df["tuman"].fillna(df["tuman"].mode())</code></td><td>Complete the series by index Virtually nothing changes</td><td><code>.mode()[0]</code></td></tr>
-    <tr><td><code>df["narx"].fillna(0)</code></td><td>Free apartments Average and model breaks</td><td>Delete the median / group median or row (if target)</td></tr>
-    <tr><td>Search after filling outlier</td><td>distorted by the impact of a complementary (average) outlier</td><td>NaN the wrong outliers first, then fill in</td></tr>
-    <tr><td>Fit imputer to integer X</td><td>data leakage</td><td><code>imp.fit(X_train)</code>, then <code>transform</code></td></tr>
-    <tr><td><code>inplace=True</code> write the result to a variable: <code>df = df.fillna(0, inplace=True)</code></td><td><code>df</code> Becomes None</td><td><code>df = df.fillna(0)</code> (without inplace)</td></tr>
+    <tr><td><code>df[df.narx == np.nan]</code></td><td>empty result: NaN is not equal to anything</td><td><code>df[df.narx.isna()]</code></td></tr>
+    <tr><td><code>df.fillna(df.mean())</code> with text columns</td><td>TypeError in pandas 2.x</td><td><code>df.mean(numeric_only=True)</code> or column by column</td></tr>
+    <tr><td><code>df["tuman"].fillna(df["tuman"].mode())</code></td><td>filling with a Series goes by index, so almost nothing changes</td><td><code>.mode()[0]</code></td></tr>
+    <tr><td><code>df["narx"].fillna(0)</code></td><td>“free flats” that ruin the mean and the model</td><td>median / group median, or delete the row (if it is the target)</td></tr>
+    <tr><td>Looking for outliers after imputation</td><td>the filler value (the mean) has been distorted by the outlier</td><td>first turn erroneous outliers into NaN, then fill</td></tr>
+    <tr><td>Fitting the imputer on the whole of X</td><td>data leakage</td><td><code>imp.fit(X_train)</code>, then <code>transform</code></td></tr>
+    <tr><td>Assigning the result of <code>inplace=True</code> to a variable: <code>df = df.fillna(0, inplace=True)</code></td><td><code>df</code> ends up as None</td><td><code>df = df.fillna(0)</code> (without inplace)</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-12" data-bug data-tez data-title="Bug hunt: cleaning steps" data-desc="The program should fill the district gaps with fashion, the price gaps with median, and output Gaps: 0 and Price average: 1258.82 (we're only working with the district and price columns).">
+  <div class="w-py" id="py-12" data-bug data-tez data-title="Bug hunt: cleaning steps" data-desc="The program should fill district gaps with the mode and narx gaps with the median, then print “Bo‘shliqlar: 0” and “narx o‘rtacha: 1258.82” (we work only with the tuman and narx columns). There are 3 errors.">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1568,21 +1568,21 @@ print(f"narx o‘rtacha: {df['narx'].mean():.2f}")
   <h2>Boss level</h2>
   <div class="boss">
     <h3>Boss level: cleaning pipeline</h3>
-    <p>Coefficient of IQR <code>k</code> is entered. <code>tozala(df, k)</code> Write a function that performs the following steps in the same order and returns a cleaned DataFrame: <span class="xp">+ 70 XP</span></p>
+    <p>The IQR coefficient <code>k</code> is entered. Write the function <code>tozala(df, k)</code>: it must perform the following steps in exactly this order and return the cleaned DataFrame: <span class="xp">+70 XP</span></p>
     <ol class="num-list">
-      <li>Target (<code>narx</code>) to delete empty rows.</li>
-      <li><code>maydon</code> values that exceed the limit of IQR (with k) <code>NaN</code> (these are input errors).</li>
-      <li>Fill in the blanks in all numbered columns with the median of that column.</li>
-      <li><code>tuman</code> It's about filling the voids with fashion.</li>
-      <li><code>narx</code> to the boundaries of IQR (with k) <code>clip</code> I'm going to do it.</li>
+      <li>Delete rows where the target (<code>narx</code>) is empty.</li>
+      <li>In <code>maydon</code>, turn values outside the IQR bounds (using k) into <code>NaN</code> (they are data-entry errors).</li>
+      <li>Fill the gaps in all numeric columns with the median of that column.</li>
+      <li>Fill the gaps in <code>tuman</code> with the mode.</li>
+      <li><code>clip</code> <code>narx</code> to the IQR bounds (using k).</li>
     </ol>
-    <p>Extract the result as follows (averages 2 cells):</p>
+    <p>Print the result like this (means with 2 decimals):</p>
     <pre class="code">Qatorlar: 15
 Bo‘shliqlar: 0
 maydon o‘rtacha: 63.40
 narx o‘rtacha: 808.83
 Eng ko‘p tuman: Chilonzor</pre>
-    <div class="w-py" id="py-13" data-tez data-title="Boss: cleaning conveyor" data-stdin="1.5" data-rows="16">
+    <div class="w-py" id="py-13" data-tez data-title="Boss: cleaning pipeline" data-stdin="1.5" data-rows="16">
     <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1686,37 +1686,37 @@ print("Eng ko‘p tuman:", t["tuman"].mode()[0])
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>How do you identify gaps in the dataset (3 ways)?</summary><p><code>df.isna().sum()</code>: count by columns, <code>df.isna().mean()</code>: share, <code>df[df.isna().any(axis=1)]</code>: rows with gaps; visually: a heatmap.</p></details>
-    <details class="qa"><summary>What's the difference between dropna ((() and dropna (((subset=[...])?</summary><p>The former deletes any row with at least one NaN; the latter only those rows that have NaNs in the specified column.</p></details>
-    <details class="qa"><summary>When do you fill in the median, when do you fill in the mean?</summary><p>Median if the distribution is narrow or has an outlier; median if it is symmetrical and clear.</p></details>
-    <details class="qa"><summary>How does groupby + transform filling work?</summary><p><code>transform("median")</code> returns the median of its original-length series for each row; it <code>fillna</code> ga beriladi.</p></details>
-    <details class="qa"><summary>How to use SimpleImputer correctly?</summary><p>After being trained/tested <code>fit(X_train)</code>, then <code>transform(X_train)</code> and <code>transform(X_test)</code>and statistics; <code>statistics_</code> It's the same.</p></details>
-    <details class="qa"><summary>Compare IQR and z-score methods.</summary><p>The IQR is based on quartiles, tolerant of outliers and uncritical to the form of distribution; the z-score is based on mean and std, good in a normal distribution but can be broken by the outlier itself.</p></details>
-    <details class="qa"><summary>What are the ways to recycle an outlier, and when is one?</summary><p>Correction (error and correct value are known), deletion (error, information is sufficient), clip (true but minimizing impact), log (short distribution), save (critical rare event).</p></details>
-    <details class="qa"><summary>Why is the order of cleaning steps important?</summary><p>For example, if we don't NaN outlier errors first, the complementary statistic is broken; if an outlier remains before scaling, then the Min-Max scale is dropped.</p></details>
+    <details class="qa"><summary>How do you detect gaps in a dataset (3 methods)?</summary><p><code>df.isna().sum()</code>: count by columns, <code>df.isna().mean()</code>: share, <code>df[df.isna().any(axis=1)]</code>: rows with gaps; visually: a heatmap.</p></details>
+    <details class="qa"><summary>What is the difference between dropna() and dropna(subset=[...])?</summary><p>The first deletes any row that has at least one NaN; the second deletes only rows with NaN in the listed columns.</p></details>
+    <details class="qa"><summary>When do you fill with the median and when with the mean?</summary><p>If the distribution is skewed or has outliers, use the median; if it is symmetric and clean, use the mean. For categorical data, use the mode.</p></details>
+    <details class="qa"><summary>How does filling with groupby + transform work?</summary><p><code>transform("median")</code> returns for each row the median of its own group (a Series of the original length); it is passed to <code>fillna</code>.</p></details>
+    <details class="qa"><summary>How should SimpleImputer be used correctly?</summary><p>After the train/test split: <code>fit(X_train)</code>, then <code>transform(X_train)</code> and <code>transform(X_test)</code>; the statistics are in <code>statistics_</code>.</p></details>
+    <details class="qa"><summary>Compare the IQR and z-score methods.</summary><p>IQR is based on quartiles, is robust to outliers and makes no demands on the shape of the distribution; z-score is based on the mean and std and works well for a normal distribution, but the outlier itself can distort it.</p></details>
+    <details class="qa"><summary>What ways of handling outliers are there, and when is each used?</summary><p>Correction (an error, and the right value is known), deletion (an error, and there is enough data), clip (real, but you want to reduce its influence), log (skewed distribution), keeping it (an important rare event).</p></details>
+    <details class="qa"><summary>Why does the order of the cleaning steps matter?</summary><p>For example, if erroneous outliers are not turned into NaN first, the filler statistic is distorted; if an outlier remains before scaling, the Min-Max scale gets “squashed”.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subjects of independent education in the science program are: <b>Strategies for dealing with missing data</b> and <b>Outlier detection and processing methods</b> (each 4 hours).</p>
+  <p>Independent work topics from the course syllabus: <b>“Strategies for working with missing data”</b> and <b>“Methods of detecting and handling outliers”</b> (4 hours each).</p>
   <ol class="num-list">
-    <li>Create a dataset with at least 30 rows, 4 digits and 1 column in your choice; intentionally include 812% space and 23 outliers (at least one false, one true).</li>
-    <li>Use at least 4 different filling strategies (drop, mean, median, by group or SimpleImputer) and compare the results in a table to average, median, and above.</li>
-    <li>Outliers can be measured by IQR (k = 1.5 and 3) and z-score (z = &gt; Determine with 2 and 3; write a false or true conclusion for each.</li>
-    <li>Draw before/after boxplots using the delete, clip and log1p methods.</li>
-    <li>As in Boss level <code>tozala()</code> Write a function for your dataset and explain each step.</li>
+    <li>Following your variant, build a dataset of at least 30 rows with 4 numeric columns and 1 categorical column; deliberately introduce 8–12% gaps and 2–3 outliers (at least one erroneous and one real).</li>
+    <li>Apply at least 4 different imputation strategies (dropna, mean, median, by group or SimpleImputer) and compare the results in a table by mean, median and std.</li>
+    <li>Detect outliers with IQR (k = 1.5 and 3) and z-score (|z| &gt; 2 and 3); for each one write a conclusion: “error or real”.</li>
+    <li>Apply deletion, clip and log1p, and draw the before/after boxplots.</li>
+    <li>Write a <code>tozala()</code> function like the one in the Boss level for your own dataset and comment on every step.</li>
   </ol>
-  <div class="w-variant" data-title="Individual assignment (data set)"><script type="application/json">
+  <div class="w-variant" data-title="Individual assignment (dataset)"><script type="application/json">
   ["Talabalar: yosh, GPA, davomat %, haftalik o‘qish soati, fakultet","Bank mijozlari: yosh, oylik daromad, kredit summasi, staj, viloyat","Avtomobil e’lonlari: yil, probeg, dvigatel hajmi, narx, marka","Taksi safarlari: masofa, davomiylik, narx, choy puli, tuman","Onlayn do‘kon: narx, chegirma %, sotuvlar soni, reyting, toifa","Elektr iste’moli: maydon, aholi, oylik kVt·soat, to‘lov, mahalla","Ob-havo stansiyasi: harorat, namlik, bosim, shamol, oy","Fitnes ilovasi: qadamlar, kaloriya, uyqu soati, puls, hafta kuni","Mobil abonentlar: daqiqalar, GB, SMS, oylik to‘lov, tarif","Kafe buyurtmalari: summa, taomlar soni, kutish vaqti, choy puli, filial","Fermerlar: maydon (ga), hosil (s/ga), suv sarfi, o‘g‘it, ekin turi","Kutubxona: sahifalar, o‘qilgan marta, reyting, nashr yili, janr"]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>The dataset matches the requirement, with gaps and outliers correctly identified</td><td>1</td></tr>
-    <tr><td>Comparisons in the table are reasonable using filling strategies</td><td>1</td></tr>
-    <tr><td>Outliers were identified by two methods , each with a conclusion</td><td>1</td></tr>
-    <tr><td>Recycling methods and boxplots (before/after)</td><td>1</td></tr>
-    <tr><td>cleaning () function is error-free and explained</td><td>1</td></tr>
+    <tr><td>The dataset meets the requirements; gaps and outliers are identified correctly</td><td>1</td></tr>
+    <tr><td>Imputation strategies are applied and compared in a well-reasoned table</td><td>1</td></tr>
+    <tr><td>Outliers are detected by two methods, with a conclusion for each</td><td>1</td></tr>
+    <tr><td>Handling methods and boxplots (before/after)</td><td>1</td></tr>
+    <tr><td>The tozala() function runs without errors and is commented</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
@@ -1725,12 +1725,12 @@ print("Eng ko‘p tuman:", t["tuman"].mode()[0])
   <div class="takeaways">
     <div><b>Measure</b>isna().sum(), isna().mean(), heatmap: first how many and where.</div>
     <div><b>Target</b>Rows with an empty target: dropna(subset=["target"]).</div>
-    <div><b>Filling in</b>The median, mean, mode (() [0] (categorical), group transform.</div>
-    <div><b>Leakage free</b>SimpleImputer: fit train, transform train and then test.</div>
-    <div><b>IQR</b>Q1 − k·QR ... Q3 + k·QR; k = 1.5 is classical, 3 is extreme.</div>
-    <div><b>Z-score</b>|z| &gt; 3 (2 in the smaller dataset); an outlier may be self-contained.</div>
-    <div><b>Reworking</b>Error correct/NaN; true save, clip or log1p.</div>
-    <div><b>The pipeline</b>Repeatable and verifiable cleaning steps for a single function.</div>
+    <div><b>Imputation</b>median (skewed), mean (symmetric), mode()[0] (categorical), by group with transform.</div>
+    <div><b>No leakage</b>SimpleImputer: fit on train, transform on train and test.</div>
+    <div><b>IQR</b>Q1 − k·IQR … Q3 + k·IQR; k = 1.5 is classic, 3 means extreme.</div>
+    <div><b>Z-score</b>|z| &gt; 3 (2 for a small dataset); an outlier can “hide” itself.</div>
+    <div><b>Handling</b>Error: correct it or set NaN; real: keep it, clip or log1p.</div>
+    <div><b>Pipeline</b>Put the cleaning steps into one function: repeatable and verifiable.</div>
   </div>
 </section>
 <section class="final" id="natija">

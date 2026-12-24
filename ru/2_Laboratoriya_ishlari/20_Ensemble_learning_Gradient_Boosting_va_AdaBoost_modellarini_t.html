@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/20_Ensemble_learning_Gradient_Boosting_va_AdaBoost_modellarini_t.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/2_Laboratoriya_ishlari/20_Ensemble_learning_Gradient_Boosting_va_AdaBoost_modellarini_t.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/2_Laboratoriya_ishlari/20_Ensemble_learning_Gradient_Boosting_va_AdaBoost_modellarini_t.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/20_Ensemble_learning_Gradient_Boosting_va_AdaBoost_modellarini_t.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/20_Ensemble_learning_Gradient_Boosting_va_AdaBoost_modellarini_t.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "A20", "kind": "laboratoriya", "num": 20, "prog": "ml", "title": "Ensemble learning: сравнение моделей Gradient Boosting и AdaBoost", "lead": "Один «глупый» пенёк (stump) едва лучше подбрасывания монеты: 52.6%. А если нанизать 200 таких <b>последовательно</b>, чтобы каждый учился на ошибках предыдущего, получим 87%. Сегодня мы раунд за раундом проследим за алгоритмами <b>AdaBoost</b> (придаёт вес ошибочно классифицированным точкам) и <b>Gradient Boosting</b> (последовательно исправляет остатки), посчитаем их вручную и честно сравним в scikit-learn: точность, скорость, learning rate, early stopping и устойчивость к шуму.", "duration": "2 академических часа (80 минут)", "goals": ["Вы можете объяснить разницу между багинг и бустинг (параллельный или последовательный ансамбль)", "Вы можете подсчитать один раунд AdaBoost вручную: погрешность (ε), громкость (α) и новые веса", "Вы можете вручную и визуально показать последовательность исправления остатков Gradient Boosting", "Вы можете создать кривую обучения с помощью AdaBoostClassifier и GradientBoostingClassifier/Regressor", "Вы можете использовать early stopping , а также связь между learning_rate и n_estimators", "Вы можете честно сравнить модели с той же кросс-валидацией и интерпретировать результаты в std.", "Вы можете доказать, что повышение не всегда выигрывает (например, при линейной ссылке)."], "plan": ["Ensemble learning: сравнение моделей Gradient Boosting и AdaBoost"], "file": "20_Ensemble_learning_Gradient_Boosting_va_AdaBoost_modellarini_t.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A20", "kind": "laboratoriya", "num": 20, "prog": "ml", "title": "Ensemble learning: сравнение моделей Gradient Boosting и AdaBoost", "lead": "Один «глупый» пенёк (stump) едва лучше подбрасывания монеты: 52.6%. А если нанизать 200 таких <b>последовательно</b>, чтобы каждый учился на ошибках предыдущего, получим 87%. Сегодня мы раунд за раундом проследим за алгоритмами <b>AdaBoost</b> (придаёт вес ошибочно классифицированным точкам) и <b>Gradient Boosting</b> (последовательно исправляет остатки), посчитаем их вручную и честно сравним в scikit-learn: точность, скорость, learning rate, early stopping и устойчивость к шуму.", "duration": "2 академических часа (80 минут)", "goals": ["объяснять разницу между bagging и boosting (параллельный и последовательный ансамбль)", "вручную просчитывать один раунд AdaBoost: ошибку (ε), силу голоса (α) и новые веса", "показывать вручную и наглядно, как Gradient Boosting последовательно исправляет остатки (residuals)", "обучать AdaBoostClassifier и GradientBoostingClassifier/Regressor и строить кривую обучения с помощью staged_predict", "применять на практике связь между learning_rate и n_estimators и early stopping", "честно сравнивать модели на одной и той же cross-validation и интерпретировать результат с учётом std", "обосновывать на примере, что boosting не всегда выигрывает (например, при линейной зависимости)"], "plan": ["Ensemble learning: сравнение моделей Gradient Boosting и AdaBoost"], "file": "20_Ensemble_learning_Gradient_Boosting_va_AdaBoost_modellarini_t.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>Введение в машинное обучение</span></a>
@@ -662,8 +662,8 @@ code{color:var(--accent)}
   </div>
   <div class="num">20</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>Вы можете объяснить разницу между багинг и бустинг (параллельный или последовательный ансамбль)</li><li>Вы можете подсчитать один раунд AdaBoost вручную: погрешность (ε), громкость (α) и новые веса</li><li>Вы можете вручную и визуально показать последовательность исправления остатков Gradient Boosting</li><li>Вы можете создать кривую обучения с помощью AdaBoostClassifier и GradientBoostingClassifier/Regressor</li><li>Вы можете использовать early stopping , а также связь между learning_rate и n_estimators</li><li>Вы можете честно сравнить модели с той же кросс-валидацией и интерпретировать результаты в std.</li><li>Вы можете доказать, что повышение не всегда выигрывает (например, при линейной ссылке).</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Ensemble learning: сравнение моделей Gradient Boosting и AdaBoost</li></ol></div></div><div class="pyto"><p>Boosting это командная работа: каждый новый игрок предыдущие <b>где они ошиблись</b> Но будьте осторожны: слишком много игроков, высокий уровень обучения - это может привести к шуму команды.</p></div></section>
-<div class="hook"><b class="q">Как из 52% учащихся создать команду, состоящую из 87%?</b><p>Представьте, что в классе по подготовке к ЕГЭ никто не отличается: каждый знает только одно простое правило ( ответ А, если значение 3 больше 0,4). <b>красным отмечает ошибочные вопросы</b>Второй ученик уделяет больше внимания красному вопросу. Третий обоим заблудшим... В конце все голосуют, и голос сильнее всего учащегося тяжелее. <b>AdaBoost</b>Сегодня вы увидите, что эта команда может превзойти одно дерево (76%) и конкурировать с Random Forest в классическом Hastie на 2000 очков.</p></div>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы сможете…</h4><ul class="clean"><li>объяснять разницу между bagging и boosting (параллельный и последовательный ансамбль)</li><li>вручную просчитывать один раунд AdaBoost: ошибку (ε), силу голоса (α) и новые веса</li><li>показывать вручную и наглядно, как Gradient Boosting последовательно исправляет остатки (residuals)</li><li>обучать AdaBoostClassifier и GradientBoostingClassifier/Regressor и строить кривую обучения с помощью staged_predict</li><li>применять на практике связь между learning_rate и n_estimators и early stopping</li><li>честно сравнивать модели на одной и той же cross-validation и интерпретировать результат с учётом std</li><li>обосновывать на примере, что boosting не всегда выигрывает (например, при линейной зависимости)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Ensemble learning: сравнение моделей Gradient Boosting и AdaBoost</li></ol></div></div><div class="pyto"><p>Boosting — это командная работа: каждый новый «игрок» выходит на поле, увидев, <b>где ошиблись предыдущие</b>. Но осторожно: слишком много игроков и большой learning rate — и команда «заучит» даже шум.</p></div></section>
+<div class="hook"><b class="q">Как из учеников с 52% собрать команду на 87%?</b><p>Представьте класс, готовящийся к тесту DTM, где отличников нет: каждый знает только одно простое правило («если 3-й признак больше 0.4 — ответ A»). Первый ученик отвечает, учитель <b>отмечает красным вопросы, где он ошибся</b>. Второй ученик уделяет больше внимания именно этим красным вопросам. Третий — тем, где ошиблись оба… В конце все голосуют, и голос более сильного ученика весомее. Это и есть <b>AdaBoost</b>. Сегодня вы своими глазами увидите, как эта «команда» на классической задаче Хасти с 2000 точек обходит одиночное дерево (76%) и может соперничать с Random Forest.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
   <h2>Ключевые понятия</h2>
@@ -683,21 +683,21 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="Теоретическая справка" data-sub="Повторение">
   <h2>Теоретическая справка</h2>
-  <p>В лекции 13 мы рассмотрели два семейства ансамблей. В лабораторной 12 работали с <b>bagging</b> (Random Forest): много глубоких деревьев обучаются независимо, и их «шумные» ошибки взаимно гасятся. Сегодня — второе семейство, <b>boosting</b>: много неглубоких деревьев обучаются последовательно, и каждое исправляет то, что не исправили предыдущие.</p>
+  <p>На 13-й лекции мы познакомились с двумя семействами ансамблей. В лабораторной работе 12 работали с <b>bagging</b> (Random Forest): много глубоких деревьев обучаются независимо, и их «шумные» ошибки взаимно гасятся. Сегодня — второе семейство, <b>boosting</b>: много неглубоких деревьев обучаются последовательно, и каждое исправляет то, что не исправили предыдущие.</p>
   <figure class="fig">
-    <svg viewBox="0 0 760 220" role="img" aria-label="Схема багирования и повышения">
+    <svg viewBox="0 0 760 220" role="img" aria-label="Схема bagging и boosting">
       <defs><marker id="a20ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E879F9"/></marker></defs>
       <g font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">
-        <text x="180" y="18" fill="#38BDF8" font-size="12">BAGGING (параллельный)</text>
-        <rect x="20" y="40" width="90" height="34" rx="8" fill="rgba(56,189,248,.12)" stroke="#38BDF8"/><text x="65" y="61" fill="#38BDF8">загрузка 1</text>
-        <rect x="20" y="88" width="90" height="34" rx="8" fill="rgba(56,189,248,.12)" stroke="#38BDF8"/><text x="65" y="109" fill="#38BDF8">загрузка 2</text>
-        <rect x="20" y="136" width="90" height="34" rx="8" fill="rgba(56,189,248,.12)" stroke="#38BDF8"/><text x="65" y="157" fill="#38BDF8">загрузка 3</text>
+        <text x="180" y="18" fill="#38BDF8" font-size="12">BAGGING (параллельно)</text>
+        <rect x="20" y="40" width="90" height="34" rx="8" fill="rgba(56,189,248,.12)" stroke="#38BDF8"/><text x="65" y="61" fill="#38BDF8">bootstrap 1</text>
+        <rect x="20" y="88" width="90" height="34" rx="8" fill="rgba(56,189,248,.12)" stroke="#38BDF8"/><text x="65" y="109" fill="#38BDF8">bootstrap 2</text>
+        <rect x="20" y="136" width="90" height="34" rx="8" fill="rgba(56,189,248,.12)" stroke="#38BDF8"/><text x="65" y="157" fill="#38BDF8">bootstrap 3</text>
         <rect x="140" y="40" width="90" height="34" rx="8" fill="rgba(56,189,248,.2)" stroke="#38BDF8"/><text x="185" y="61" fill="#F1EEFF">глубокое дерево</text>
         <rect x="140" y="88" width="90" height="34" rx="8" fill="rgba(56,189,248,.2)" stroke="#38BDF8"/><text x="185" y="109" fill="#F1EEFF">глубокое дерево</text>
         <rect x="140" y="136" width="90" height="34" rx="8" fill="rgba(56,189,248,.2)" stroke="#38BDF8"/><text x="185" y="157" fill="#F1EEFF">глубокое дерево</text>
-        <rect x="262" y="88" width="88" height="34" rx="8" fill="rgba(52,211,153,.14)" stroke="#34D399"/><text x="306" y="109" fill="#34D399">голос / средний</text>
+        <rect x="262" y="88" width="88" height="34" rx="8" fill="rgba(52,211,153,.14)" stroke="#34D399"/><text x="306" y="109" fill="#34D399">голосование/среднее</text>
         <path d="M110 57H136M110 105H136M110 153H136M230 57L258 100M230 105H258M230 153L258 112" stroke="#38BDF8" stroke-width="1.5" fill="none" marker-end="url(#a20ar)"/>
-        <text x="185" y="198" fill="#BDB6E2" font-size="10">variance ↓ (подавление)</text>
+        <text x="185" y="198" fill="#BDB6E2" font-size="10">variance ↓ (шум гасится)</text>
         <line x1="380" y1="20" x2="380" y2="200" stroke="rgba(255,255,255,.15)"/>
         <text x="575" y="18" fill="#E879F9" font-size="12">BOOSTING (последовательно)</text>
         <rect x="400" y="80" width="70" height="44" rx="8" fill="rgba(232,121,249,.14)" stroke="#E879F9"/><text x="435" y="100" fill="#F1EEFF">stump 1</text><text x="435" y="116" fill="#BDB6E2" font-size="9">α₁</text>
@@ -706,23 +706,23 @@ code{color:var(--accent)}
         <text x="705" y="107" fill="#E879F9" font-size="14">…</text>
         <path d="M470 102H496M570 102H596M670 102H690" stroke="#E879F9" stroke-width="1.5" fill="none" marker-end="url(#a20ar)"/>
         <text x="485" y="70" fill="#FBBF24" font-size="9">ошибки</text><text x="585" y="70" fill="#FBBF24" font-size="9">ошибки</text>
-        <rect x="470" y="150" width="210" height="32" rx="8" fill="rgba(52,211,153,.14)" stroke="#34D399"/><text x="575" y="170" fill="#34D399">F ((x) = Σ αm·hm ((x)) (весовой звук)</text>
-        <text x="575" y="205" fill="#BDB6E2" font-size="10">bias ↓ (сложная граница от простых моделей)</text>
+        <rect x="470" y="150" width="210" height="32" rx="8" fill="rgba(52,211,153,.14)" stroke="#34D399"/><text x="575" y="170" fill="#34D399">F(x) = Σ αₘ·hₘ(x)  (взвешенное голосование)</text>
+        <text x="575" y="205" fill="#BDB6E2" font-size="10">bias ↓ (сложная граница из простых моделей)</text>
       </g>
     </svg>
-    <figcaption><b>Рисунок 20.1 .</b> Багинг обучает модели самостоятельно, а бустинг - последовательно: каждая следующая модель ориентируется на ошибки предыдущей</figcaption>
+    <figcaption><b>Рис. 20.1.</b> Bagging обучает модели независимо, а boosting — последовательно: каждая следующая модель направляется на ошибки предыдущих</figcaption>
   </figure>
-  <div class="table-wrap"><div class="cap">Таблица 20.1 AdaBoost и Gradient Boosting: шаг за шагом</div>
-  <table><thead><tr><th>Шаг</th><th>AdaBoost (Freund, Schapire, 1997)</th><th>Градиентный подъем (Friedman, 2001)</th></tr></thead><tbody>
-    <tr><td>Начало</td><td>все веса равны: <code>wᵢ = 1/n</code></td><td>постоянный прогноз: <code>F₀ = mean(y)</code> (регрессия) или log-odds</td></tr>
-    <tr><td>Читается в каждом раунде</td><td>stump <b>тяжелые</b> в сведениях</td><td>дерево <b>в остатках</b> <code>r = y − F</code> (градиент потери)</td></tr>
-    <tr><td>Модельный вклад</td><td><code>α = ½·ln((1−ε)/ε)</code>, ε тяжелая ошибка</td><td><code>learning_rate × daraxt(x)</code></td></tr>
-    <tr><td>Подготовка к следующему раунду</td><td>масса точек погрешности × е<sup>α</sup>, прямые × е<sup>−α</sup>, нормализация</td><td>перерасчет остатков</td></tr>
-    <tr><td>Окончательный прогноз</td><td><code>sign(Σ αₘ hₘ(x))</code></td><td><code>F0 + lr·Σ деревоm(x)</code></td></tr>
-    <tr><td>Функция удаления</td><td>экспоненциальная очень чувствительна к отклонениям (неправильно обозначенным)</td><td>любая дифференциация: квадратная, лог-лосс, Хубер...</td></tr>
-    <tr><td>классы склярен</td><td><code>AdaBoostClassifier</code>, <code>AdaBoostRegressor</code></td><td><code>GradientBoostingClassifier/Regressor</code>, оперативный <code>HistGradientBoosting…</code></td></tr>
+  <div class="table-wrap"><div class="cap">Таблица 20.1. AdaBoost и Gradient Boosting: шаг за шагом</div>
+  <table><thead><tr><th>Шаг</th><th>AdaBoost (Freund, Schapire, 1997)</th><th>Gradient Boosting (Friedman, 2001)</th></tr></thead><tbody>
+    <tr><td>Старт</td><td>все веса равны: <code>wᵢ = 1/n</code></td><td>постоянный прогноз: <code>F₀ = mean(y)</code> (регрессия) или log-odds</td></tr>
+    <tr><td>В каждом раунде обучается</td><td>stump — на <b>взвешенных</b> данных</td><td>неглубокое дерево — на <b>остатках</b> <code>r = y − F</code> (градиент потерь)</td></tr>
+    <tr><td>Вклад модели</td><td><code>α = ½·ln((1−ε)/ε)</code>, ε — взвешенная ошибка</td><td><code>learning_rate × daraxt(x)</code></td></tr>
+    <tr><td>Подготовка к следующему раунду</td><td>веса ошибочных точек × e<sup>α</sup>, правильных × e<sup>−α</sup>, нормировка</td><td>остатки пересчитываются</td></tr>
+    <tr><td>Итоговый прогноз</td><td><code>sign(Σ αₘ hₘ(x))</code></td><td><code>F₀ + lr·Σ daraxtₘ(x)</code></td></tr>
+    <tr><td>Функция потерь</td><td>экспоненциальная — очень чувствительна к выбросам (неверно размеченным точкам)</td><td>любая дифференцируемая: квадратичная, log-loss, Huber…</td></tr>
+    <tr><td>Классы sklearn</td><td><code>AdaBoostClassifier</code>, <code>AdaBoostRegressor</code></td><td><code>GradientBoostingClassifier/Regressor</code>, оперативный <code>HistGradientBoosting…</code></td></tr>
   </tbody></table></div>
-  <div class="callout note"><b>Заметка о версии.</b> В браузере scikit-learn 1.4 <code>AdaBoostClassifier</code> стандартный алгоритм SAMME.R устарел, поэтому мы повсюду <code>algorithm="SAMME"</code> В более поздних версиях (1.6+) эта опция была помечена как устаревшая, а в последних версиях полностью удалена предупреждение или <code>TypeError: unexpected keyword argument 'algorithm'</code> chiqsa, <code>algorithm="SAMME"</code> удаление (результат не изменится). Параметр базовой модели также переименован: старый <code>base_estimator=</code> → новое <code>estimator=</code>. Формула SAMME склерна записывается без множителя 1⁄2 (<code>α = ln((1−ε)/ε)</code>) все α удваиваются, но звуковой эффект и нормированные веса одинаковы.</div>
+  <div class="callout note"><b>Замечание о версиях.</b> В scikit-learn 1.4 в браузере <code>AdaBoostClassifier</code> предупреждает, что алгоритм по умолчанию «SAMME.R» устарел, поэтому мы везде пишем <code>algorithm="SAMME"</code>. В новых версиях (1.6+) этот параметр помечен как устаревший, а в самых последних удалён совсем — если на вашем компьютере появится предупреждение или <code>TypeError: unexpected keyword argument 'algorithm'</code>, уберите <code>algorithm="SAMME"</code> (результат не изменится). Параметр базовой модели тоже переименован: старый <code>base_estimator=</code> → новый <code>estimator=</code>. Формула SAMME в sklearn записана без множителя ½ (<code>α = ln((1−ε)/ε)</code>) — все α вдвое больше, но результат голосования и нормированные веса в точности те же.</div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
   [{"s":"В Boosting можно одновременно обучать деревья, как в Random Forest.","a":false,"e":"Каждая последующая модель зависит от результатов предыдущих последовательности обучения (вы можете параллелизировать вычисления в одном дереве, но не раунды)."},
    {"s":"AdaBoost’da og‘irlikli xatosi ε = 0.5 bo‘lgan stump ovozi α = 0 bo‘ladi.","a":true,"e":"ln(0.5/0.5) = ln 1 = 0. Tanga tashlashdek model ansamblga hech narsa qo‘shmaydi."},
@@ -731,35 +731,35 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Цель и порядок работы" data-sub="Лаборатория">
+<section class="sec" data-toc="Цель и порядок работы" data-sub="Лабораторная">
   <h2>Цель и порядок работы</h2>
   <div class="grid c2">
-    <div class="card"><h4>:ik-maqsad: Цель работы</h4><p>Обучение принципу работы алгоритмов AdaBoost и Gradient Boosting с помощью ручных вычислений и визуализации, обучение их в scikit-learn, сравнение при одинаковых условиях (одинаковость, резюме, метрики) и интерпретация результатов.</p></div>
-    <div class="card"><h4>:ik-asbob: Оборудование и программы</h4><p>Браузерный Python (Python: numpy, pandas, scikit-learn) или локальный Python 3.10+ и scikit-learn. <code>make_hastie_10_2</code> (классический тест повышения, генератор интернет необязателен), <code>load_breast_cancer</code>, <code>load_diabetes</code>, <code>load_wine</code>.</p></div>
+    <div class="card"><h4>:ik-maqsad: Цель работы</h4><p>Освоить принцип работы алгоритмов AdaBoost и Gradient Boosting через ручной расчёт и визуализацию, обучить их в scikit-learn, сравнить в одинаковых условиях (одно разделение, CV, метрики) и обоснованно истолковать результат.</p></div>
+    <div class="card"><h4>:ik-asbob: Оборудование и программы</h4><p>Python в браузере (Pyodide: numpy, pandas, scikit-learn) или локальный Python 3.10+ и scikit-learn. Датасеты: <code>make_hastie_10_2</code> (классический тест для boosting, генератор — интернет не нужен), <code>load_breast_cancer</code>, <code>load_diabetes</code>, <code>load_wine</code>.</p></div>
   </div>
   <ol class="steps">
-    <li><div class="st-title">Базовая линия</div><p>Запишите результаты отдельных стволов и одиночных глубоких деревьев , по которым измеряется успех ансамбля.</p></li>
-    <li><div class="st-title">AdaBoost</div><p><code>AdaBoostClassifier(n_estimators=…, algorithm="SAMME")</code>; <code>staged_predict</code> с точностью по раундам.</p></li>
-    <li><div class="st-title">Повышение градиента</div><p><code>learning_rate</code> × (для <code>n_estimators</code> график, раннее остановка.</p></li>
-    <li><div class="st-title">Честное сравнение</div><p>Одинаковые <code>KFold(shuffle=True, random_state=0)</code> с всеми моделями; среднее ± std .</p></li>
-    <li><div class="st-title">Итоги</div><p>График и рекомендации по точности, времени, удобству настройки, шумостойкости.</p></li>
+    <li><div class="st-title">Базовый уровень</div><p>Запишите результаты одиночного stump и одиночного глубокого дерева — выигрыш ансамбля измеряется относительно них.</p></li>
+    <li><div class="st-title">AdaBoost</div><p><code>AdaBoostClassifier(n_estimators=…, algorithm="SAMME")</code>; точность по раундам через <code>staged_predict</code>.</p></li>
+    <li><div class="st-title">Gradient Boosting</div><p>Таблица <code>learning_rate</code> × <code>n_estimators</code>, early stopping.</p></li>
+    <li><div class="st-title">Честное сравнение</div><p>Все модели с одним и тем же <code>KFold(shuffle=True, random_state=0)</code>; среднее ± std.</p></li>
+    <li><div class="st-title">Итоги</div><p>Таблица и рекомендация по точности, времени, удобству настройки и устойчивости к шуму.</p></li>
   </ol>
   <h3>Форма отчёта</h3>
   <ul class="checklist">
-    <li data-pts="1">Результаты базовых моделей (стомб, дерево)</li>
-    <li data-pts="1">Ручной подсчет одного раунда AdaBoost (ε, α, новые веса)</li>
-    <li data-pts="1">AdaBoost и кривая обучения GB (staged_predict) таблица или график</li>
-    <li data-pts="1">опыт learning_rate и результат early stopping</li>
-    <li data-pts="1">Сравнительная таблица CV (в среднем ± std) и обоснованное заключение</li>
+    <li data-pts="1">Результаты базовых моделей (stump, дерево)</li>
+    <li data-pts="1">Ручной расчёт одного раунда AdaBoost (ε, α, новые веса)</li>
+    <li data-pts="1">Кривые обучения AdaBoost и GB (staged_predict) — таблица или график</li>
+    <li data-pts="1">Эксперимент с learning_rate и результат early stopping</li>
+    <li data-pts="1">Сравнительная таблица CV (среднее ± std) и обоснованный вывод</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="AdaBoost и GB" data-sub="Тема 20.1">
   <h2>Ensemble learning: сравнение моделей Gradient Boosting и AdaBoost</h2>
-  <p class="lead-p">Сначала мы наблюдаем за алгоритмами в визуализаторе, а затем четыре эксперимента в скит-леарне: кривая обучения AdaBoost; скорость обучения и ранняя остановка Gradient Boosting; эксперимент шума и регрессия.</p>
+  <p class="lead-p">Сначала понаблюдаем за алгоритмами раунд за раундом в визуализаторе, затем проведём в scikit-learn четыре примерных эксперимента: кривая обучения AdaBoost, learning rate и early stopping в Gradient Boosting, эксперимент с шумом и регрессия. В браузере каждый эксперимент занимает 1–3 секунды.</p>
 
-  <h3>Лаборатория: раунд-бараунд повышения</h3>
-  <p><b>AdaBoost</b> в режиме 40 точек: внутри круга розовый (+1), снаружи коричневый (−1). Каждый из стомпов может нарисовать только одну прямую линию (вертикальную или горизонтальную) никогда не сможет разделить круг по отдельности. Нажмите кнопку Следующий раунд: размер точки ее вес (ошибочно классифицированные увеличиваются), фон решение ансамбля. <b>Повышение градиента</b> в режиме кривой регрессии: с каждым раундом новый стоп сокращает желтые остаточные линии. попробуйте изменить слайдер скорости обучения.</p>
+  <h3>Лабораторная: boosting раунд за раундом</h3>
+  <p>В режиме <b>AdaBoost</b> — 40 точек: внутри круга розовые (+1), снаружи голубые (−1). Каждый stump может провести только одну прямую (вертикальную или горизонтальную) — в одиночку отделить круг он не сможет никогда. Нажимайте кнопку «Следующий раунд»: размер точки — её вес (ошибочно классифицированные растут), фон — решение ансамбля. А в режиме <b>Gradient Boosting</b> — регрессия кривой: в каждом раунде новый stump укорачивает жёлтые линии остатков. Попробуйте двигать ползунок learning rate.</p>
   <div class="card" id="a20-bv">
     <style>
       #a20-bv .a20-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
@@ -779,14 +779,14 @@ code{color:var(--accent)}
     <h4 style="margin-top:0">:ik-takror: Визуализатор бустинга</h4>
     <div class="a20-tabs">
       <button class="btn sm on" type="button" data-r="ada">AdaBoost (классификация)</button>
-      <button class="btn sm" type="button" data-r="gb">Регрессия</button>
+      <button class="btn sm" type="button" data-r="gb">Gradient Boosting (регрессия)</button>
     </div>
     <div class="a20-g">
       <div><svg class="a20-main" viewBox="0 0 300 300" aria-label="Основной график"></svg></div>
       <div>
         <div>Раунд: <span class="a20-m">0</span></div>
-        <div class="a20-info">Нажмите кнопку Следующий раунд.</div>
-        <svg class="a20-ch" viewBox="0 0 300 90" aria-label="График ошибок" style="margin-top:8px"></svg>
+        <div class="a20-info">Нажмите кнопку «Следующий раунд».</div>
+        <svg class="a20-ch" viewBox="0 0 300 90" aria-label="График ошибки" style="margin-top:8px"></svg>
         <div class="a20-tbl"></div>
       </div>
     </div>
@@ -796,7 +796,7 @@ code{color:var(--accent)}
       <button class="btn sm a20-p10" type="button">+10</button>
       <button class="btn sm a20-auto" type="button">:ik-ijro: Авто</button>
       <button class="btn sm a20-reset" type="button">:ik-takror: Заново</button>
-      <label class="a20-lr">learning_rate = уровень обучения <b class="a20-lrv">0.30</b> <input type="range" min="0.05" max="1" step="0.05" value="0.3" aria-label="learning rate (уровень обучения)"></label>
+      <label class="a20-lr">learning_rate = <b class="a20-lrv">0.30</b> <input type="range" min="0.05" max="1" step="0.05" value="0.3" aria-label="learning rate"></label>
     </div>
   </div>
   <script>
@@ -889,16 +889,16 @@ code{color:var(--accent)}
     draw();
   })();
   </script>
-  <p>Примечания: <b>(1)</b> В AdaBoost первые ступни рисуют "большие" линии, а следующие примыкают к трудным точкам на краю круга - они становятся больше. <b>(2)</b> Несколько десятков прямых вместе образуют многоугольник, похожий на круг от простой модели до сложной границы. <b>(3)</b> При lr = 1 в ГБ MSE падает быстро, но также отталкивает кривую; при lr = 0.1 медленно, но плавно.</p>
+  <p>Наблюдения: <b>(1)</b> в AdaBoost первые stump проводят «крупные» линии, а следующие «прилипают» к трудным точкам на краю круга — те всё растут. <b>(2)</b> Несколько десятков прямых вместе образуют многоугольник, похожий на круг, — сложная граница из простых моделей. <b>(3)</b> В GB при lr = 1 MSE падает быстро, но кривая гонится и за шумом; при lr = 0.1 — медленно, но гладко.</p>
 
-  <h3>Типовое задание 1 . AdaBoost: от одиночного стомпа до ансамбля</h3>
-  <p><b>Условие:</b> <code>make_hastie_10_2(n_samples=2000, random_state=1)</code> 10 знаков с нормальным распределением, класс: <code>Σxⱼ² &gt; 9.34</code> Если вы используете AdaBoost в одном раунде, то это будет +1, а если нет - -1 (то есть 10-мерный shar внутри/вне). <code>staged_predict</code> Нарисуйте кривую обучения.</p>
+  <h3>Примерное задание 1. AdaBoost: от одного stump до ансамбля</h3>
+  <p><b>Условие:</b> <code>make_hastie_10_2(n_samples=2000, random_state=1)</code> — 10 нормально распределённых признаков; класс +1, если <code>Σxⱼ² &gt; 9.34</code>, иначе −1 (то есть внутри/вне 10-мерного «шара»). Сравните одиночный stump, одиночное дерево и AdaBoost с 200 раундами, выведите кривую обучения с помощью <code>staged_predict</code>.</p>
   <ol class="steps">
-    <li><div class="st-title">Почему именно этот набор данных?</div><p>Это тест-вопрос в классических книгах по бустинг (ESL, глава 10). Граница является сферической, а стоп пересекает только одну ось одиночный стоп почти случайный (≈ 52%).</p></li>
-    <li><div class="st-title"><code>staged_predict</code></div><p>Генератор: 1-, 2-, ..., возвращает предсказание ансамбля последовательно после m-раундов.</p></li>
-    <li><div class="st-title"><code>estimator_weights_</code>, <code>estimator_errors_</code></div><p>Первый ступ: ε ≈ 0.458 немного лучше, чем бросание монеты.</p></li>
+    <li><div class="st-title">Почему именно этот датасет?</div><p>Это тестовая задача для boosting из классических учебников (ESL, глава 10). Граница сферическая, а stump режет только по одной оси — одиночный stump почти случаен (≈ 52%).</p></li>
+    <li><div class="st-title"><code>staged_predict</code></div><p>Генератор: по очереди возвращает прогноз ансамбля после 1-го, 2-го, …, m-го раунда. Получаем кривую обучения без переобучения.</p></li>
+    <li><div class="st-title"><code>estimator_weights_</code>, <code>estimator_errors_</code></div><p>α и взвешенная ошибка каждого stump. Первый stump: ε ≈ 0.458 — чуть лучше подбрасывания монеты.</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-title="Образец 1: Кривая обучения AdaBoost" data-tez data-desc="Попробуйте сделать n_estimators 50 и 400. Как точность теста изменится по мере увеличения числа раундов?">
+  <div class="w-py" id="py-1" data-title="Пример 1: кривая обучения AdaBoost" data-tez data-desc="Попробуйте n_estimators равным 50 и 400. Как меняется точность на тесте с ростом числа раундов?">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import make_hastie_10_2
@@ -920,15 +920,15 @@ for m, p in enumerate(ada.staged_predict(X_te), 1):
         print(f"  raund {m:>3}: test {np.mean(p == y_te):.3f}  " + "#" * int(np.mean(p == y_te) * 40))
 print("Birinchi 3 stump: xato =", np.round(ada.estimator_errors_[:3], 3), " alfa =", np.round(ada.estimator_weights_[:3], 3))
   </script></div>
-  <p>Результат: стоп 0.526 → дерево 0.762 → AdaBoost 0.874 за 200 раундов. кривая продолжает увеличиваться ~0.90 в 300 раундах.</p>
+  <p>Результат: stump 0.526 → дерево 0.762 → AdaBoost за 200 раундов 0.874. Кривая всё ещё растёт — на 300 раундах около 0.90. Одиночное глубокое дерево на train даёт 1.000, на тесте 0.762: overfit. AdaBoost же, объединяя неглубокие модели, обобщает.</p>
 
-  <h3>Примерное задание 2 . Gradient Boosting: learning rate и early stopping</h3>
-  <p><b>Условие:</b> в той же информации <code>GradientBoostingClassifier</code> с тремя типами обучения и ранней остановкой.</p>
+  <h3>Примерное задание 2. Gradient Boosting: learning rate и early stopping</h3>
+  <p><b>Условие:</b> на тех же данных обучите <code>GradientBoostingClassifier</code> с тремя разными learning rate и с early stopping.</p>
   <ol class="steps">
-    <li><div class="st-title">Стандартные настройки</div><p><code>n_estimators=100</code>, <code>learning_rate=0.1</code>, <code>max_depth=3</code> (В отличие от AdaBoost, не является стопом, а 3-слойными деревьями: символы также фиксируют взаимодействие).</p></li>
-    <li><div class="st-title">lr = 0,01</div><p>100 раундов меньше: модель все еще в середине пути underfit (тест ≈ 0.75).</p></li>
-    <li><div class="st-title">lr = 1.0</div><p>train начал запоминать 1.000 ; test lr = 0.1 не лучше.</p></li>
-    <li><div class="st-title">Early stopping</div><p><code>n_iter_no_change=10, validation_fraction=0.1</code>10% от тренинга будет потрачено на внутреннюю валидацию, 10 раундов - прекращение без улучшения. <code>n_estimators_</code> количество фактически построенных деревьев.</p></li>
+    <li><div class="st-title">Стандартные настройки</div><p><code>n_estimators=100</code>, <code>learning_rate=0.1</code>, <code>max_depth=3</code> (в отличие от AdaBoost — не stump, а небольшие деревья глубиной 3: они улавливают и взаимодействия признаков).</p></li>
+    <li><div class="st-title">lr = 0.01</div><p>100 раундов мало: модель ещё «на полпути» — underfit (test ≈ 0.75).</p></li>
+    <li><div class="st-title">lr = 1.0</div><p>train 1.000 — началось заучивание; на тесте не лучше, чем при lr = 0.1.</p></li>
+    <li><div class="st-title">Early stopping</div><p><code>n_iter_no_change=10, validation_fraction=0.1</code>: 10% train выделяется на внутреннюю валидацию, и если 10 раундов нет улучшения — обучение останавливается. <code>n_estimators_</code> — число реально построенных деревьев.</p></li>
   </ol>
   <div class="w-py" id="py-2" data-title="Пример 2: lr × n_estimators и early stopping" data-tez>
   <script type="text/plain" class="kod">
@@ -948,9 +948,9 @@ es.fit(X_tr, y_tr)
 print(f"Early stopping: {es.n_estimators_} ta daraxtda to‘xtadi, test={es.score(X_te, y_te):.3f}")
   </script></div>
 
-  <h3>Типовое задание No 3 . Опыт шумовых ярлыков</h3>
-  <p><b>Условие:</b> намеренно переверните 0%, 10%, 20% таблиц train (например, ошибки оператора) и оцените обе модели в чистом наборе тестов.</p>
-  <div class="w-py" id="py-3" data-title="Образец 3: Шумостойкость" data-tez data-desc="Попробуйте увеличить доли примерно на 0,3.">
+  <h3>Примерное задание 3. Эксперимент с зашумлёнными метками</h3>
+  <p><b>Условие:</b> намеренно переверните 0%, 10%, 20% меток train (например, данные, ошибочно введённые оператором) и оцените обе модели на чистой тестовой выборке.</p>
+  <div class="w-py" id="py-3" data-title="Пример 3: устойчивость к шуму" data-tez data-desc="Примерно 5–8 секунд. Попробуйте увеличить доли до 0.3.">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import make_hastie_10_2
@@ -968,11 +968,11 @@ for ulush in [0.0, 0.1, 0.2]:
     gb = GradientBoostingClassifier(n_estimators=200, random_state=0).fit(X_tr, y_sh)
     print(f"shovqin {ulush:.0%}: AdaBoost={ada.score(X_te, y_te):.3f}  GB={gb.score(X_te, y_te):.3f}")
   </script></div>
-  <p>В этом эксперименте обе модели потеряли около 8 процентных пунктов при 20% шума (AdaBoost 0.874 → 0.792, GB 0.920 → 0.836). В теории экспоненциальная потеря AdaBoost увеличивает вес в неправильно обозначенные точки очень быстро, поэтому ее часто считают более чувствительной к шуму. <b>один опыт не является общим законом</b>. Используйте такие осторожные выражения в отчете.</p>
+  <p>В этом эксперименте обе модели при 20% шума потеряли примерно 8 процентных пунктов (AdaBoost 0.874 → 0.792, GB 0.920 → 0.836). В теории экспоненциальные потери AdaBoost очень быстро увеличивают вес неверно размеченных точек, поэтому его часто считают более чувствительным к шуму. Но результат зависит от датасета — <b>один эксперимент не общий закон</b>. В отчёте используйте такие осторожные формулировки.</p>
 
-  <h3>Регрессия: Бустинг всегда побеждает?</h3>
-  <p><b>Условие:</b> <code>load_diabetes</code> Сравните дерево, AdaBoostRegressor, GradientBoostingRegressor и LinearRegression по R2 и MAE в данном наборе данных (442 пациента, 10 признаков, развитие заболевания через год).</p>
-  <div class="w-py" id="py-4" data-title="Пример 4: регрессия диабета">
+  <h3>Примерное задание 4. Регрессия: всегда ли побеждает boosting?</h3>
+  <p><b>Условие:</b> на датасете <code>load_diabetes</code> (442 пациента, 10 признаков, развитие болезни через год) сравните дерево, AdaBoostRegressor, GradientBoostingRegressor и LinearRegression по R² и MAE.</p>
+  <div class="w-py" id="py-4" data-title="Пример 4: регрессия diabetes">
   <script type="text/plain" class="kod">
 from sklearn.datasets import load_diabetes
 from sklearn.model_selection import train_test_split
@@ -994,23 +994,23 @@ for nom, m in modellar.items():
     p = m.fit(X_tr, y_tr).predict(X_te)
     print(f"{nom:<20} R2={r2_score(y_te, p):.3f}  MAE={mean_absolute_error(y_te, p):.1f}")
   </script></div>
-  <p>Неожиданный результат: <b>победитель линейной регрессии</b> (R2 ≈ 0.485). Одиночное дерево почти ничего не объясняет (R2 ≈ 0,01), усиление резко улучшает его (≈ 0,420,45), но, поскольку связь в основном линейная и образцов мало (331 поезд), простая модель проигрывает. <b>всегда сравнивать и простую базовую модель</b>.</p>
-  <div class="callout info"><b>Знаете что?</b> В последние годы (по состоянию на 2026 год) наиболее популярными методами для табличных данных в соревнованиях Kaggle являются библиотеки ускоренного градиентного усиления: XGBoost, LightGBM, CatBoost. scikit-learn <code>HistGradientBoostingClassifier</code> LightGBM также основана на идее, что символы можно разделить на гистограммные "части", которые работают быстрее в больших наборах данных и обрабатывают пустые значения (NaN) самостоятельно.</div>
+  <p>Неожиданный результат: <b>побеждает линейная регрессия</b> (R² ≈ 0.485). Одиночное дерево почти ничего не объясняет (R² ≈ 0.01), boosting резко его улучшает (≈ 0.42–0.45), но так как связь в основном линейная, а объектов мало (331 в train), выигрывает простая модель. Урок: <b>всегда сравнивайте и с простой базовой моделью</b>.</p>
+  <div class="callout info"><b>А знаете ли вы?</b> В последние годы (по состоянию на 2026 год) на соревнованиях Kaggle по табличным данным чаще всего побеждают быстрые библиотеки gradient boosting: XGBoost, LightGBM, CatBoost. <code>HistGradientBoostingClassifier</code> из scikit-learn тоже основан на идее LightGBM: разбивая признаки на «корзины» гистограммы, он работает намного быстрее на больших датасетах и сам обрабатывает пропуски (NaN).</div>
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
   [{"t":"Куда деваются тяготы?","task":"<p>10 ta nuqta, og‘irliklar teng (0.1). Birinchi stump 3 ta nuqtada xato qildi (ε = 0.3).</p>","predict":{"q":"Какова масса каждой точки погрешности после нормализации?","o":["≈ 0.167","0.1 (o‘zgarmaydi)","≈ 0.071","0.3"],"a":0},"result":"<b>≈ 0.167</b> (to‘g‘rilari ≈ 0.071)","why":"AdaBoost’dan keyin xato nuqtalarning umumiy og‘irligi har doim 0.5 ga teng bo‘ladi: 0.5 / 3 ≈ 0.167; to‘g‘rilari: 0.5 / 7 ≈ 0.071.","more":"Это означает, что старые ошибки и старые верные будут столь же сильными для следующего стумпа."},
    {"t":"Eskirgan parametr","task":"<pre class=\"code\">AdaBoostClassifier(base_estimator=DecisionTreeClassifier(max_depth=1))</pre>","predict":{"q":"scikit-learn 1.4 da nima bo‘ladi?","o":["TypeError: unexpected keyword аргумент ' base_estimator ' (неожиданное ключевое слово)","Ishlaydi, ogohlantirishsiz","Faqat ogohlantirish","base_estimator будет проигнорирован"],"a":0},"result":"<b>TypeError</b>","why":"Parametr 1.2 versiyada <code>estimator</code> ga qayta nomlangan va 1.4 da eski nom butunlay olib tashlangan.","more":"Internetdagi eski darsliklardan kod ko‘chirganda versiyaga e’tibor bering: <code>import sklearn; print(sklearn.__version__)</code>."},
    {"t":"GB первый раунд","task":"<pre class=\"code\">gb = GradientBoostingClassifier(learning_rate=0.1).fit(X_tr, y_tr)\np1 = next(gb.staged_predict(X_te))</pre>","predict":{"q":"Что прогнозирует модель после первого раунда в неуравновешенном наборе данных (63% / 37%)?","o":["Обычно для всех - групповой класс","Allaqachon 95% aniqlik","Tasodifiy javoblar","Xato beradi"],"a":0},"result":"Чаще всего <b>один класс для всех точек</b>","why":"F₀ — ko‘pchilik sinf tomoniga og‘gan log-odds. lr = 0.1 bilan bitta kichik daraxt uni nol chegaradan oshira olmaydi.","more":"load_breast_cancer’da 1-raund aniqligi aynan 0.629 — bu ko‘pchilik sinf ulushi."},
-   {"t":"Очень высокий learning rate","task":"<pre class=\"code\">GradientBoostingClassifier(learning_rate=50, n_estimators=100)</pre>","predict":{"q":"Nima kutiladi?","o":["Модель сакраб может быть хуже, чем случайность.","Лучший результат","Xato (ValueError)","lr автоматически уменьшается на 1"],"a":0},"result":"Hastie’da test ≈ <b>0.446</b>","why":"Каждый шаг колеблется вокруг слишком большого оптимального, и потеря не уменьшается. &gt; Принимает 0, не ограничивает.","more":"Amalda lr 0.01–0.3 oralig‘ida tanlanadi va n_estimators bilan birga sozlanadi (19-laboratoriya)."}]
+   {"t":"Слишком большой learning rate","task":"<pre class=\"code\">GradientBoostingClassifier(learning_rate=50, n_estimators=100)</pre>","predict":{"q":"Nima kutiladi?","o":["Модель сакраб может быть хуже, чем случайность.","Лучший результат","Xato (ValueError)","lr автоматически уменьшается на 1"],"a":0},"result":"Hastie’da test ≈ <b>0.446</b>","why":"Каждый шаг колеблется вокруг слишком большого оптимального, и потеря не уменьшается. &gt; Принимает 0, не ограничивает.","more":"Amalda lr 0.01–0.3 oralig‘ida tanlanadi va n_estimators bilan birga sozlanadi (19-laboratoriya)."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Самостоятельные задания" data-sub="Практика">
   <h2>Самостоятельные задания</h2>
-  <p class="lead-p">8 заданий. 12 ручное выполнение алгоритмов на чистом Python, 38 scikit-learn. <code>random_state</code> И если вы используете один из этих форм, то результаты будут повторяться.</p>
+  <p class="lead-p">8 заданий. 1–2 — выполнить алгоритмы вручную на чистом Python, 3–8 — scikit-learn. Везде зафиксирован <code>random_state</code>, результаты воспроизводимы. Строго соблюдайте формат вывода.</p>
 
-  <div class="w-py" id="py-5" data-title="1 . AdaBoost: один раунд вручную" data-desc="В 1-й строке n, в 2-й строке действительные таблицы y (+1/−1), в 3-й строке прогнозы стопы h. Веса равны (1/n). Вывод: Ошибка (эпсилон): 0.xxx, затем если ε = 0, то Полный классификатор, иначе Альфа: 0.xxx (α = 1⁄2·ln(1−ε) /ε)) и Новые весы: ... (wi·e^−(α·yi·hi), нормализованная, 3 комната с пробелом)." data-stdin="10\n1 1 1 -1 -1 1 -1 1 -1 -1\n1 1 -1 -1 -1 1 1 1 -1 1">
+  <div class="w-py" id="py-5" data-title="1. AdaBoost: один раунд вручную" data-desc="В строке 1 — n, в строке 2 — истинные метки y (+1/−1), в строке 3 — прогнозы stump h. Веса равны (1/n). Выведите: «Xato (epsilon): 0.xxx», затем, если ε = 0, «Mukammal klassifikator», иначе «Alfa: 0.xxx» (α = ½·ln((1−ε)/ε)) и «Yangi og‘irliklar: …» (wᵢ·e^(−α·yᵢ·hᵢ), нормированные, 3 знака, через пробел)." data-stdin="10\n1 1 1 -1 -1 1 -1 1 -1 -1\n1 1 -1 -1 -1 1 1 1 -1 1">
   <script type="text/plain" class="kod">
 import math
 n = int(input())
@@ -1036,9 +1036,9 @@ else:
     w = [v / s for v in w]
     print("Yangi og‘irliklar:", " ".join(f"{v:.3f}" for v in w))
   </script></div>
-  <p>Заметьте: ε &gt; Если 0.5 , то α - ансамбль может определить ответ на этот стомп <b>в обратном направлении</b> На самом деле, в таком положении склеарн останавливает раунд.</p>
+  <p>Обратите внимание: если ε &gt; 0.5, α отрицательна — ансамбль использует ответ этого stump <b>наоборот</b>. На практике sklearn в таком случае останавливает раунд.</p>
 
-  <div class="w-py" id="py-6" data-title="2 . Градиентное повышение вручную (с стопками)" data-desc="В 1-й строке — значения x, во 2-й — y, в 3-й — lr, в 4-й — число раундов M. F₀ = mean(y). В каждом раунде: r = y − F; среди середин между отсортированными уникальными x (от меньшего к большему) найдите порог t с наименьшей SSE остатков (при равенстве — первый); возьмите среднее r для левой части (x ≤ t) и правой; F ← F + lr·(это среднее). Выведите: «Boshlang‘ich: F0=… MSE=…», затем для каждого раунда «m=K: chegara=T MSE=…» (t — 2 знака, остальное — 3 знака)." data-stdin="1 2 3 4 5 6 7 8\n3 4 5 9 10 11 4 3\n0.5\n3">
+  <div class="w-py" id="py-6" data-title="2. Gradient Boosting вручную (со stump)" data-desc="В 1-й строке — значения x, во 2-й — y, в 3-й — lr, в 4-й — число раундов M. F₀ = mean(y). В каждом раунде: r = y − F; среди середин между отсортированными уникальными x (от меньшего к большему) найдите порог t с наименьшей SSE остатков (при равенстве — первый); возьмите среднее r для левой части (x ≤ t) и правой; F ← F + lr·(это среднее). Выведите: «Boshlang‘ich: F0=… MSE=…», затем для каждого раунда «m=K: chegara=T MSE=…» (t — 2 знака, остальное — 3 знака)." data-stdin="1 2 3 4 5 6 7 8\n3 4 5 9 10 11 4 3\n0.5\n3">
   <script type="text/plain" class="kod">
 x = [float(t) for t in input().split()]
 y = [float(t) for t in input().split()]
@@ -1075,7 +1075,7 @@ for m in range(1, M + 1):
     print(f"m={m}: chegara={t:.2f} MSE={mse():.3f}")
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="3.Стумп, дерево и AdaBoost" data-desc="make_hastie_10_2(n_samples=2000, random_state=1), train_test_split(test_size=0.25, random_state=42). Обучите модели в порядке словаря и выведите точность на тесте в виде «Nom: 0.xxx»: «Stump» — DecisionTreeClassifier(max_depth=1), «Daraxt» — DecisionTreeClassifier(random_state=0), «AdaBoost» — AdaBoostClassifier(n_estimators=200, algorithm=&quot;SAMME&quot;, random_state=0)." data-tez>
+  <div class="w-py" id="py-7" data-title="3. Stump, дерево и AdaBoost" data-desc="make_hastie_10_2(n_samples=2000, random_state=1), train_test_split(test_size=0.25, random_state=42). Обучите модели в порядке словаря и выведите точность на тесте в виде «Nom: 0.xxx»: «Stump» — DecisionTreeClassifier(max_depth=1), «Daraxt» — DecisionTreeClassifier(random_state=0), «AdaBoost» — AdaBoostClassifier(n_estimators=200, algorithm=&quot;SAMME&quot;, random_state=0)." data-tez>
   <script type="text/plain" class="kod">
 from sklearn.datasets import make_hastie_10_2
 from sklearn.model_selection import train_test_split
@@ -1129,9 +1129,9 @@ for m, p in enumerate(ada.staged_predict(X_te), 1):
         print(f"raund {m}: {np.mean(p == y_te):.3f}")
 print(f"1-stump alfa: {ada.estimator_weights_[0]:.3f}, xato: {ada.estimator_errors_[0]:.3f}")
   </script></div>
-  <p>Вопрос: почему альфа 0.168, 1⁄2·ln ((0.542/0.458) ≈ не 0.084?</p>
+  <p>Вопрос: почему alpha равна 0.168, а не ½·ln(0.542/0.458) ≈ 0.084? Ответ — в замечании о версиях в «Теоретической заметке»: формула SAMME в sklearn без ½.</p>
 
-  <div class="w-py" id="py-9" data-title="Таблица learning_rate 5" data-tez data-desc="То же разбиение. Для lr ∈ [0.01, 0.1, 1.0] обучите GradientBoostingClassifier(n_estimators=100, learning_rate=lr, random_state=0). Для каждого — «lr=LR: train=0.xxx test=0.xxx». В конце lr с наивысшим результатом на тесте: «Eng yaxshi lr: LR» (при равенстве — меньший).">
+  <div class="w-py" id="py-9" data-title="5. Таблица learning_rate" data-tez data-desc="То же разбиение. Для lr ∈ [0.01, 0.1, 1.0] обучите GradientBoostingClassifier(n_estimators=100, learning_rate=lr, random_state=0). Для каждого — «lr=LR: train=0.xxx test=0.xxx». В конце lr с наивысшим результатом на тесте: «Eng yaxshi lr: LR» (при равенстве — меньший).">
   <script type="text/plain" class="kod">
 from sklearn.datasets import make_hastie_10_2
 from sklearn.model_selection import train_test_split
@@ -1158,9 +1158,9 @@ for lr in [0.01, 0.1, 1.0]:
         eng_lr, eng = lr, te
 print("Eng yaxshi lr:", eng_lr)
   </script></div>
-  <p>В настоящем проекте это выбор с резюме (лаборатория 19: <code>GridSearchCV</code>)</p>
+  <p>Здесь мы выбрали lr по тесту — только в учебных целях. В настоящем проекте этот выбор делают через CV (лабораторная работа 19: <code>GridSearchCV</code>).</p>
 
-  <div class="w-py" id="py-10" data-title="6 . Ранняя остановка" data-tez data-desc="То же разбиение. GradientBoostingClassifier(n_estimators=1000, n_iter_no_change=10, validation_fraction=0.1, random_state=0). Выведите: «To‘xtagan raund: N» (n_estimators_) и «Test: 0.xxx».">
+  <div class="w-py" id="py-10" data-title="6. Early stopping" data-tez data-desc="То же разбиение. GradientBoostingClassifier(n_estimators=1000, n_iter_no_change=10, validation_fraction=0.1, random_state=0). Выведите: «To‘xtagan raund: N» (n_estimators_) и «Test: 0.xxx».">
   <script type="text/plain" class="kod">
 from sklearn.datasets import make_hastie_10_2
 from sklearn.model_selection import train_test_split
@@ -1184,7 +1184,7 @@ print("To‘xtagan raund:", gb.n_estimators_)
 print(f"Test: {gb.score(X_te, y_te):.3f}")
   </script></div>
 
-  <div class="w-py" id="py-11" data-title="7.Регрессия: Рейтинг по R2" data-desc="load_diabetes, train_test_split(test_size=0.25, random_state=42). Четыре модели: «Daraxt» DecisionTreeRegressor(random_state=0), «AdaBoost» AdaBoostRegressor(random_state=0), «GradientBoosting» GradientBoostingRegressor(random_state=0), «Linear» LinearRegression(). Выведите «1. Nom: R2=0.xxx» в порядке убывания R² на тесте.">
+  <div class="w-py" id="py-11" data-title="7. Регрессия: рейтинг по R²" data-desc="load_diabetes, train_test_split(test_size=0.25, random_state=42). Четыре модели: «Daraxt» DecisionTreeRegressor(random_state=0), «AdaBoost» AdaBoostRegressor(random_state=0), «GradientBoosting» GradientBoostingRegressor(random_state=0), «Linear» LinearRegression(). Выведите «1. Nom: R2=0.xxx» в порядке убывания R² на тесте.">
   <script type="text/plain" class="kod">
 from sklearn.datasets import load_diabetes
 from sklearn.model_selection import train_test_split
@@ -1245,21 +1245,21 @@ for nom, m in [("AdaBoost", AdaBoostClassifier(n_estimators=100, algorithm="SAMM
     top = np.argsort(m.feature_importances_)[::-1][:3]
     print(nom + ":", ", ".join(f"{data.feature_names[i]} ({m.feature_importances_[i]:.3f})" for i in top))
   </script></div>
-  <p>Две модели фиксируют одинаковую информацию (размер и форму имени) с помощью разных символов: AdaBoost-стомпы расширяют значение на множество символов, в то время как GB - на один сильный символ (<code>worst radius</code>Относящиеся друг к другу признаки (радиус, периметр, площадь) могут быть взаимозаменяемыми feature importance' не следует трактовать как причину или следствие (15-я лекция, интерпретация).</p>
+  <p>Две модели уловили схожую информацию (размер и форму опухоли) через разные признаки: stump в AdaBoost «размазывают» важность по многим признакам, а GB опирается на один сильный (<code>worst radius</code>). Коррелирующие признаки (radius, perimeter, area) могут заменять друг друга — не толкуйте feature importance как причинно-следственную связь (15-я лекция, интерпретация).</p>
 </section>
 
 <section class="sec" data-toc="Частые ошибки" data-sub="Предупреждение">
   <h2>Частые ошибки</h2>
   <div class="table-wrap"><table><thead><tr><th>Ошибка</th><th>Последствие</th><th>Правильный ответ</th></tr></thead><tbody>
-    <tr><td><code>base_estimator=</code> (из старых учебников)</td><td>склеарн 1.4+: <code>TypeError</code></td><td><code>estimator=DecisionTreeClassifier(max_depth=1)</code></td></tr>
-    <tr><td>Присвоение АдаБоосту глубокого дерева (<code>max_depth=None</code>)</td><td>Первое дерево не ошибается в своем тренде, ε = 0 прекращает усиление, overfit</td><td>stump или <code>max_depth</code> 1–3</td></tr>
-    <tr><td>Слишком большой <code>learning_rate</code> (5, 50)</td><td>потеря не уменьшается, точность хуже случайности</td><td>0.010.3 и соответственно <code>n_estimators</code></td></tr>
-    <tr><td>Маленький лр + мало дерево (0,01 и 100)</td><td>underfit: модель в середине пути</td><td>Если lr ↓, n_estimators ↑ или early stopping</td></tr>
-    <tr><td>Измерить результат в строке</td><td>в boosting train скорость увеличивается до 1000 ничего не значит</td><td>тест или CV</td></tr>
-    <tr><td>Сравнение моделей в разных разделах</td><td>Это может быть не модель, а случай.</td><td>одно и то же <code>KFold(shuffle=True, random_state=0)</code>, среднее ± std</td></tr>
-    <tr><td><code>algorithm</code> не указано (sklearn 1.4)</td><td>Предупреждение SAMMME.R deprecated препятствует выходу</td><td><code>algorithm="SAMME"</code></td></tr>
+    <tr><td><code>base_estimator=</code> (из старых учебников)</td><td>sklearn 1.4+: <code>TypeError</code></td><td><code>estimator=DecisionTreeClassifier(max_depth=1)</code></td></tr>
+    <tr><td>Давать AdaBoost глубокое дерево (<code>max_depth=None</code>)</td><td>уже первое дерево безошибочно на train, ε = 0 — boosting останавливается, overfit</td><td>stump или <code>max_depth</code> 1–3</td></tr>
+    <tr><td>Слишком большой <code>learning_rate</code> (5, 50)</td><td>потери не уменьшаются, точность хуже случайной</td><td>0.01–0.3 и соответствующее <code>n_estimators</code></td></tr>
+    <tr><td>Маленький lr + мало деревьев (0.01 и 100)</td><td>underfit: модель «на полпути»</td><td>если lr ↓, то n_estimators ↑ или early stopping</td></tr>
+    <tr><td>Измерять результат на train</td><td>boosting быстро выходит на 1.000 на train — это ничего не значит</td><td>тест или CV</td></tr>
+    <tr><td>Сравнивать модели на разных разделениях</td><td>разница может объясняться случайностью, а не моделью</td><td>один и тот же <code>KFold(shuffle=True, random_state=0)</code>, среднее ± std</td></tr>
+    <tr><td><code>algorithm</code> не указан (sklearn 1.4)</td><td>предупреждение «SAMME.R deprecated» засоряет вывод</td><td><code>algorithm="SAMME"</code></td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-13" data-bug data-title="Bug hunt: оба 100%" data-desc="Студент заявил, что обе модели приблизились к 100%. 3 ошибки в коде: устаревшее название параметра (TypeError), learning_rate=50, результат измерен на наборе train. Исправление: estimator=..., learning_rate=0.1, оценка на наборе test. Выход: AdaBoost: 0.xxx и GB: 0.xxx." data-tez>
+  <div class="w-py" id="py-13" data-bug data-title="Охота на баги: «у обеих 100%»" data-desc="Студент объявил, что обе модели близки к 100%. В коде 3 ошибки: устаревшее имя параметра (TypeError), learning_rate=50, результат измерен на обучающей выборке. Исправьте: estimator=…, learning_rate=0.1, оценивайте на тестовой выборке. Вывод: «AdaBoost: 0.xxx» и «GB: 0.xxx»." data-tez>
   <script type="text/plain" class="kod">
 from sklearn.datasets import make_hastie_10_2
 from sklearn.model_selection import train_test_split
@@ -1297,11 +1297,11 @@ print(f"GB: {gb.score(X_te, y_te):.3f}")
 <section class="sec" data-toc="Boss level" data-sub="Проект">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: халол турнир 4 модели, одно CV</h3>
-    <p>Нельзя ответить на вопрос "Кто сильнее?" одним поездом. <b>точно такой же</b> Оцените в 5 раз и интерпретируйте результат со стандартным отклонением. <span class="xp">+ 60 ОК</span></p>
+    <h3>Уровень босса: честный турнир — 4 модели, один CV</h3>
+    <p>На вопрос «Кто сильнее?» нельзя ответить одним разделением train/test. Оцените все модели на <b>в точности одних и тех же</b> 5 фолдах и толкуйте результат со стандартным отклонением. <span class="xp">+60 XP</span></p>
     <p><b>Условие:</b> <code>X, y = make_hastie_10_2(n_samples=1200, random_state=1)</code>, <code>cv = KFold(n_splits=5, shuffle=True, random_state=0)</code>. Модели (создать в таком порядке): Дерево <code>DecisionTreeClassifier(random_state=0)</code>, RandomForest <code>RandomForestClassifier(n_estimators=100, random_state=0)</code>, AdaBoost <code>AdaBoostClassifier(n_estimators=200, algorithm="SAMME", random_state=0)</code>, GradientBoosting <code>GradientBoostingClassifier(n_estimators=200, random_state=0)</code>.</p>
-    <p>Выход: 1 в убывающей средней точности. Имя: 0.xxx ± 0.xxx (4 строки), затем Победитель: ИМЕ. Различие: 0.xxx. Достоверный если разница между первым и вторым местом больше std победителя, иначе в пределах std. Запуск ~10 секунд.</p>
-    <div class="w-py" id="py-14" data-title="Халалский турнир" data-tez data-rows="16">
+    <p>Вывод: по убыванию средней точности «1. Nom: 0.xxx ± 0.xxx» (4 строки), затем «G‘olib: NOM | farq: 0.xxx | ishonchli» — если разница между 1-м и 2-м местом больше std победителя, иначе «| std ichida». Запуск занимает около 10 секунд.</p>
+    <div class="w-py" id="py-14" data-title="Честный турнир" data-tez data-rows="16">
     <script type="text/plain" class="kod">
 from sklearn.datasets import make_hastie_10_2
 from sklearn.model_selection import cross_val_score, KFold
@@ -1337,15 +1337,15 @@ for i, (o, sd, nom) in enumerate(natija, 1):
 farq = natija[0][0] - natija[1][0]
 print("G‘olib:", natija[0][2], "| farq:", f"{farq:.3f}", "| ishonchli" if farq > natija[0][1] else "| std ichida")
     </script></div>
-    <p><b>Задумайтесь:</b> GB опережает AdaBoost на 3,7 пункта, и разница больше чем std (2,1 балла). Разница между RF и AdaBoost (1,2 балла) в std более правильная. В этом случае Boosting проиграл, потому что граница гладкая и сферическая: много маленьких шагов приближают ее к цели.</p>
+    <p><b>Подумайте:</b> GB опережает AdaBoost на 3.7 пункта, и эта разница больше std (2.1). А разница между RF и AdaBoost (1.2 пункта) — в пределах std: правильнее назвать их «равными». В этой задаче boosting победил потому, что граница гладкая и сферическая: множество мелких шагов хорошо её приближают.</p>
   </div>
 </section>
 
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="minut"><h4>// ЗАПОМНИТЕ ЗА 1 МИНУТУ</h4>
-    <p><b>AdaBoost</b> тяжести: ошибки увеличиваются, α = 1⁄2·ln((1−ε)/ε), ступни. <b>Повышение градиента</b> остатки: каждое дерево изучает r = y − F, F += lr·дерево. <b>lr ↓ ⇒ n_estimators ↑</b>Сравнение с тем же CV, средним ± std, и конечно же простой базовой моделью.</p></div>
-  <div class="hayot"><b>В жизни:</b> Системы банковского скоринга (кредитование или не кредитование), прогнозирование ухода абонентов в телекоммуникационных операторах, градиентный бустинг (XGBoost/LightGBM/CatBoost) - один из самых распространенных рабочих лошадей. AdaBoost исторически использовался в популярном детекторе распознавания лиц ViolaJones (2001): первые поколения функций рамки лица в цифровых фотоаппаратах опирались на эту идею.</div>
+    <p><b>AdaBoost</b> — веса: ошибки увеличиваются, α = ½·ln((1−ε)/ε), stump. <b>Gradient Boosting</b> — остатки: каждое дерево учит r = y − F, F += lr·daraxt. <b>lr ↓ ⇒ n_estimators ↑</b>, early stopping сам выбирает число деревьев. Сравнение — одинаковый CV, среднее ± std и обязательно с простой базовой моделью.</p></div>
+  <div class="hayot"><b>В жизни:</b> банковские скоринговые системы (выдавать ли кредит), прогноз оттока абонентов (churn) у операторов связи, рейтинги «вам может понравиться» в интернет-магазинах — на табличных данных gradient boosting (XGBoost/LightGBM/CatBoost) одна из самых распространённых «рабочих лошадок». А AdaBoost исторически применялся в знаменитом детекторе лиц Viola–Jones (2001): первые поколения функции обведения лица рамкой в цифровых фотоаппаратах опирались на эту идею.</div>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
   [{"q":"Какие очки на AdaBoost становятся более важными при переходе в следующий раунд?","o":["Показатели текущей ошибки классификации стержней","Показатели правильно классифицированных точек","Показать выделенные точки","Все точки одинаковые"],"a":0,"e":"Ошибки х e^α, верные х e^(−α), затем нормализация."},
    {"q":"На что будет учиться дерево в m-раунде Gradient Boosting (квадратная убыль)?","o":["Qoldiqlarga: y − F_{m−1}(x)","Asl y ga","Og‘irlikli nuqtalarga","Bootstrap tanlanmaga"],"a":0,"e":"Отрицательный градиент квадратического убывания - это остаток."},
@@ -1358,22 +1358,22 @@ print("G‘olib:", natija[0][2], "| farq:", f"{farq:.3f}", "| ishonchli" if farq
 <section class="sec" data-toc="Контрольные вопросы" data-sub="Вопросы и ответы">
   <h2>Контрольные вопросы</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Чем повышение отличается от подтягивания?</summary><p>Баггинг обучает модели самостоятельно и параллельно в загрузочных выборках (variance ↓). Бустинг обучает их последовательно: каждая новая модель ориентируется на ошибки предыдущих (bias ↓).</p></details>
-    <details class="qa"><summary>Объясните пошаговый ход одного раунда AdaBoost.</summary><p>На взвешенных данных обучается пенёк → взвешенная ошибка ε → α = ½·ln((1−ε)/ε) → веса ошибочных точек × e^α, правильных × e^(−α) → нормализация. Итоговое решение — sign(Σ α·h).</p></details>
-    <details class="qa"><summary>Почему в AdaBoost обычно используется стопка?</summary><p>Бустинг использует слабые модели с высокой степенью вероятности, которые запоминают глубокое дерево сразу и дают ε ≈ 0, не оставляя ничего для изучения в следующих раундах.</p></details>
-    <details class="qa"><summary>Что означает слово "градиент" в Gradient Boosting?</summary><p>Каждое новое дерево обучается отрицательному градиенту (псевдо-резидуалу) функции убыли по прогнозу , которая является простым остатком y − F при квадратической убыли.</p></details>
-    <details class="qa"><summary>Как learning_rate и n_estimators связаны?</summary><p>И наоборот: меньший lr уменьшает долю каждого дерева, поэтому вам нужно больше деревьев, но обычно лучше обобщить.</p></details>
-    <details class="qa"><summary><code>staged_predict</code> Зачем это нужно?</summary><p>Это позволяет получить прогноз ансамбля после каждого раунда, не переобучая модель для определения кривой обучения и оптимального количества раундов.</p></details>
-    <details class="qa"><summary>Как работает ранняя остановка и какие параметры включаются?</summary><p><code>validation_fraction</code> выделяет часть на внутреннюю валидацию; <code>n_iter_no_change</code> улучшения в течение раунда (<code>tol</code> , и в итоге получаем: <code>n_estimators_</code>.</p></details>
-    <details class="qa"><summary>Что нужно учитывать при сравнении моделей?</summary><p>Одинаковость в CV, одинаковая метрика, среднее ± std, базовая (простая) модель, время обучения и прогнозирования, сложность настройки. Не объявлять разницу внутри Std победой.</p></details>
-    <details class="qa"><summary>Когда линейная модель может быть предпочтительнее, чем повышение?</summary><p>Ссылка в основном линейная, с небольшим количеством образцов, где интерпретация важна или скорость критична (например, LinearRegression проиграла load_diabetes).</p></details>
+    <details class="qa"><summary>Чем boosting отличается от bagging?</summary><p>Bagging обучает модели независимо и параллельно на bootstrap-выборках и усредняет их (variance ↓). Boosting обучает их последовательно: каждая новая модель направляется на ошибки предыдущих (bias ↓).</p></details>
+    <details class="qa"><summary>Объясните по шагам один раунд AdaBoost.</summary><p>На взвешенных данных обучается пенёк → взвешенная ошибка ε → α = ½·ln((1−ε)/ε) → веса ошибочных точек × e^α, правильных × e^(−α) → нормализация. Итоговое решение — sign(Σ α·h).</p></details>
+    <details class="qa"><summary>Почему в AdaBoost обычно используют stump?</summary><p>Boosting получает пользу от слабых моделей с высоким bias. Глубокое дерево сразу заучивает train, даёт ε ≈ 0, и следующим раундам нечего «учить».</p></details>
+    <details class="qa"><summary>Что означает слово «gradient» в Gradient Boosting?</summary><p>Каждое новое дерево обучается на отрицательном градиенте функции потерь по прогнозу (pseudo-residual) — это градиентный спуск в пространстве функций. При квадратичных потерях это обычный остаток y − F.</p></details>
+    <details class="qa"><summary>Как связаны learning_rate и n_estimators?</summary><p>Обратно: маленький lr уменьшает вклад каждого дерева, поэтому деревьев нужно больше, но обобщение обычно лучше. Настраивайте их вместе или используйте early stopping.</p></details>
+    <details class="qa"><summary>Для чего нужен <code>staged_predict</code>?</summary><p>Позволяет получить прогноз ансамбля после каждого раунда без переобучения модели — чтобы построить кривую обучения и найти оптимальное число раундов.</p></details>
+    <details class="qa"><summary>Как работает early stopping и какими параметрами он включается?</summary><p>Выделяет долю <code>validation_fraction</code> на внутреннюю валидацию; если в течение <code>n_iter_no_change</code> раундов нет улучшения (больше <code>tol</code>) — останавливается. Результат: <code>n_estimators_</code>.</p></details>
+    <details class="qa"><summary>На что обращать внимание при сравнении моделей?</summary><p>Одинаковое разделение/CV, одна метрика, среднее ± std, базовая (простая) модель, время обучения и прогноза, сложность настройки. Не объявляйте разницу в пределах std «победой».</p></details>
+    <details class="qa"><summary>Когда простая линейная модель может быть лучше boosting?</summary><p>Когда связь в основном линейная, объектов мало, важна интерпретация или критична скорость (например, на load_diabetes победила LinearRegression).</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Самостоятельная работа" data-sub="Задание">
   <h2>Самостоятельная работа</h2>
-  <p>Тема самостоятельного образования в программе предмета: <b>Алгоритмы Bagging, Boosting и Stacking</b> (4 часа).</p>
-  <p>На одном наборе данных по вашему выбору <b>четырех</b> Сравните модели: одно багирование (RandomForest или BaggingClassifier), два повышения (AdaBoost и GradientBoosting) и <b>укладка</b> (<code>StackingClassifier</code>/<code>StackingRegressor</code>: не менее 2 базовых моделей + мета-модели). <code>KFold(5, shuffle=True, random_state=42)</code>, среднее ± std, время обучения (<code>cross_validate</code> → <code>fit_time</code>Для одной модели стимулирования используется эксперимент lr и построенная кривая.</p>
+  <p>Тема самостоятельной работы из программы дисциплины: <b>«Алгоритмы Bagging, Boosting и Stacking»</b> (4 часа).</p>
+  <p>По своему варианту сравните на одном датасете <b>четыре</b> модели: один bagging (RandomForest или BaggingClassifier), два boosting (AdaBoost и GradientBoosting) и <b>stacking</b> (<code>StackingClassifier</code>/<code>StackingRegressor</code>: не менее 2 базовых моделей + мета-модель). Один и тот же <code>KFold(5, shuffle=True, random_state=42)</code>, среднее ± std, время обучения (<code>cross_validate</code> → <code>fit_time</code>). Для одной модели boosting — эксперимент с lr и staged-кривая.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
   ["make_hastie_10_2(n_samples=3000): klassifikatsiya; stacking: LogisticRegression + KNN + Tree → LogisticRegression.",
    "load_breast_cancer: klassifikatsiya; metrika — recall (xavfli sinf), boosting uchun early stopping.",
@@ -1390,25 +1390,25 @@ print("G‘olib:", natija[0][2], "| farq:", f"{farq:.3f}", "| ishonchli" if farq
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
-    <tr><td>Четыре модели (bagging, 2 boosting, stacking) правильно настроены</td><td>1</td></tr>
-    <tr><td>Одинаковая таблица CV, среднее ± std и fit_time</td><td>1</td></tr>
-    <tr><td>learning_rate и staged (по раундам)</td><td>1</td></tr>
-    <tr><td>Теоретическое объяснение различий между багинг, бустинг и стекинг (своими словами)</td><td>1</td></tr>
-    <tr><td>Основные выводы: победитель, достоверность отличия, практические рекомендации</td><td>1</td></tr>
+    <tr><td>Четыре модели (bagging, 2 boosting, stacking) настроены правильно</td><td>1</td></tr>
+    <tr><td>Таблица с одним CV, средним ± std и fit_time</td><td>1</td></tr>
+    <tr><td>Эксперимент с learning_rate и staged-кривая (по раундам)</td><td>1</td></tr>
+    <tr><td>Теоретическое объяснение различий bagging, boosting и stacking (своими словами)</td><td>1</td></tr>
+    <tr><td>Обоснованный вывод: победитель, надёжность разницы, практическая рекомендация</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Итоги" data-sub="Завершение">
   <h2>Итоги</h2>
   <div class="takeaways">
-    <div><b>Повышение</b>Последовательность слабых моделей: каждая исправляет ошибки предыдущих; bias ↓.</div>
-    <div><b>AdaBoost (по умолчанию)</b>Весы: погрешности увеличиваются; α = 1⁄2·ln((1−ε)/ε); обычно stump.</div>
-    <div><b>Повышение градиента</b>Остаток (градиент): F ← F + lr·дерево; любая убыточная функция.</div>
-    <div><b>learning_rate</b>Меньше лр больше дерева, обычно лучше обобщение; больший lr колебание и overfit.</div>
-    <div><b>staged_predict</b>Кривая по раундам без повторного обучения; early stopping выбирает количество деревьев.</div>
-    <div><b>Честное сравнение</b>Одинаковый CV, среднее ± std; разница в std durang.</div>
-    <div><b>Базовая модель</b>Усиление не всегда выигрывает: в диабете побеждает линейная регрессия.</div>
-    <div><b>Версии</b><code>estimator=</code> (не base_estimator), в таблице 1.4 <code>algorithm="SAMME"</code>.</div>
+    <div><b>Boosting</b>Слабые модели последовательно: каждая исправляет ошибки предыдущих; bias ↓.</div>
+    <div><b>AdaBoost</b>Веса: ошибочные точки «растут»; α = ½·ln((1−ε)/ε); обычно stump.</div>
+    <div><b>Gradient Boosting</b>Остатки (градиент): F ← F + lr·daraxt; любая функция потерь.</div>
+    <div><b>learning_rate</b>Маленький lr — больше деревьев, обычно лучше обобщение; большой lr — колебания и overfit.</div>
+    <div><b>staged_predict</b>Кривая по раундам без переобучения; early stopping сам выбирает число деревьев.</div>
+    <div><b>Честное сравнение</b>Один CV, среднее ± std; разница в пределах std — «ничья».</div>
+    <div><b>Базовая модель</b>Boosting побеждает не всегда: на diabetes победила линейная регрессия.</div>
+    <div><b>Версии</b><code>estimator=</code> (а не base_estimator), в sklearn 1.4 — <code>algorithm="SAMME"</code>.</div>
   </div>
 </section>
 <section class="final" id="natija">

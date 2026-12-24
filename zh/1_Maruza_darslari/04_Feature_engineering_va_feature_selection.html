@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>讲座 4. 特征工程（feature engineering）与特征选择（feature selection） — 机器学习入门</title>
+<title>讲座 4. 特征工程与特征选择 — 机器学习导论</title>
 <meta name="description" content="无论模型多么“聪明”，它只能看到你给它的那些列。Uzum 订单中的日期只是一个字符串，但从中可以得到“是否周末”、“月份”、“距节日还有几天”这样的强特征。本课你将学习创建新特征、筛选并剔除多余特征，以及降低维度——全部在本页面上用 pandas 和 scikit-learn 完成。">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/mashinali-oqitish/zh/1_Maruza_darslari/04_Feature_engineering_va_feature_selection.html">
@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/1_Maruza_darslari/04_Feature_engineering_va_feature_selection.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/1_Maruza_darslari/04_Feature_engineering_va_feature_selection.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/1_Maruza_darslari/04_Feature_engineering_va_feature_selection.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/1_Maruza_darslari/04_Feature_engineering_va_feature_selection.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/1_Maruza_darslari/04_Feature_engineering_va_feature_selection.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "M04", "kind": "maruza", "num": 4, "prog": "ml", "title": "特征工程（feature engineering）与特征选择（feature selection）", "lead": "无论模型多么“聪明”，它只能看到你给它的那些列。Uzum 订单中的日期只是一个字符串，但从中可以得到“是否周末”、“月份”、“距节日还有几天”这样的强特征。本课你将学习<b>创建</b>新特征、<b>筛选并剔除</b>多余特征，以及<b>降低</b>维度——全部在本页面上用 pandas 和 scikit-learn 完成。", "duration": "2 个学时（80 分钟）", "goals": ["您可以区分特征，特征工程和特征选择，并解释它们对模型质量的影响", "您可以使用日期，文本，比率，组合值，引数和交互方式来创建新的符号.", "您可以使用过 （分散，相关性，SelectKBest），包裹 （RFE） 和嵌入式 （Lasso，树重量）", "您可以证明尺寸的诅咒和杂的字符是如何导致过度排列的", "您可以通过示例来说明选择和提取之间的区别吗？", "在选择字符时 ，您可以识别数据泄露的风险"], "plan": ["创建，选择和缩小标志"], "file": "04_Feature_engineering_va_feature_selection.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M04", "kind": "maruza", "num": 4, "prog": "ml", "title": "特征工程（feature engineering）与特征选择（feature selection）", "lead": "无论模型多么“聪明”，它只能看到你给它的那些列。Uzum 订单中的日期只是一个字符串，但从中可以得到“是否周末”、“月份”、“距节日还有几天”这样的强特征。本课你将学习<b>创建</b>新特征、<b>筛选并剔除</b>多余特征，以及<b>降低</b>维度——全部在本页面上用 pandas 和 scikit-learn 完成。", "duration": "2 个学时（80 分钟）", "goals": ["区分特征（feature）、特征工程和特征选择的概念，并解释它们对模型质量的影响", "利用日期、文本、比值、分组聚合、分箱和特征交互（interaction）构造新特征", "运用过滤式（方差、相关性、SelectKBest）、包裹式（RFE）和嵌入式（Lasso、树的特征重要性）特征选择方法", "论证“维度灾难”（curse of dimensionality）和噪声特征如何导致过拟合", "举例说明特征选择（selection）与特征提取（extraction，PCA）的区别", "识别特征选择中的数据泄漏（data leakage）风险"], "plan": ["特征构造、特征选择与降维"], "file": "04_Feature_engineering_va_feature_selection.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>机器学习入门</span></a>
@@ -662,13 +662,13 @@ code{color:var(--accent)}
   </div>
   <div class="num">04</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>您可以区分特征，特征工程和特征选择，并解释它们对模型质量的影响</li><li>您可以使用日期，文本，比率，组合值，引数和交互方式来创建新的符号.</li><li>您可以使用过 （分散，相关性，SelectKBest），包裹 （RFE） 和嵌入式 （Lasso，树重量）</li><li>您可以证明尺寸的诅咒和杂的字符是如何导致过度排列的</li><li>您可以通过示例来说明选择和提取之间的区别吗？</li><li>在选择字符时 ，您可以识别数据泄露的风险</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>创建，选择和缩小标志</li></ol></div></div><div class="pyto"><p>在教师中，有一句很有名的话说："数据和符号是模型的顶端，而算法只能接近这个极限". 今天我们将提升这一极限.</p></div></section>
-<div class="hook"><b class="q">为什么同一个算法在某个学生的准确率为60%，而另一个则是90%？</b><p>两名学生在预测塔什干的公寓价格. 一个给他一个图表，另一个先考虑一下：房间有多少平方米？ <b>新的列</b> 算法是相同的. <code>LinearRegression</code>. 区别在于 <b>在符号中</b>这就是机器学习的大部分时间.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>区分特征（feature）、特征工程和特征选择的概念，并解释它们对模型质量的影响</li><li>利用日期、文本、比值、分组聚合、分箱和特征交互（interaction）构造新特征</li><li>运用过滤式（方差、相关性、SelectKBest）、包裹式（RFE）和嵌入式（Lasso、树的特征重要性）特征选择方法</li><li>论证“维度灾难”（curse of dimensionality）和噪声特征如何导致过拟合</li><li>举例说明特征选择（selection）与特征提取（extraction，PCA）的区别</li><li>识别特征选择中的数据泄漏（data leakage）风险</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>特征构造、特征选择与降维</li></ol></div></div><div class="pyto"><p>老师们当中流传着一句话：“数据和特征决定了模型的上限，算法只是让你逼近这个上限”。今天我们就来抬高这个上限。</p></div></section>
+<div class="hook"><b class="q">为什么同一个算法，一个学生得到 60% 的准确率，另一个得到 90%？</b><p>两个学生在预测塔什干的房价。一个把表格“原样”交给了模型。另一个先想了想：“每个房间摊到多少 m²？楼龄几年？在哪个区？”——从这些问题出发造出了<b>新的列</b>，并删掉了无用的列。算法一样——<code>LinearRegression</code>。区别只在<b>特征</b>上。在机器学习实践中，大部分时间正是花在这项工作上。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <p class="lead-p">首先，请记住这个词的意思，然后点击查看.</p>
-  <div class="w-flip" data-title="10个基本术语"><script type="application/json">
+  <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
+  <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
    {"t":"Belgi (feature)","d":"一个可测量特征描述了这个物体：图中的一个列：面积，房间数量，区域."},
    {"t":"Feature engineering","d":"从原始数据中创建新的符号，并修改现有的符号."},
@@ -684,12 +684,12 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="处理符号" data-sub="主题 4.1">
-  <h2>创建，选择和缩小标志</h2>
+<section class="sec" data-toc="处理特征" data-sub="主题 4.1">
+  <h2>特征构造、特征选择与降维</h2>
   <p class="lead-p">第2讲中我们把数据集的列分为<b>feature</b>和<b>target</b>，第3讲对它们做了清洗。下一步是从清洗后的列中组合出最能向模型“说明问题”的特征集。这项工作分三部分——<b>构造</b>、<b>选择</b>和<b>降维</b>。</p>
 
   <figure class="fig">
-    <svg viewBox="0 0 760 190" role="img" aria-label="特性工程过程">
+    <svg viewBox="0 0 760 190" role="img" aria-label="特征工程流程">
       <defs>
         <linearGradient id="m04g1" x1="0" x2="1"><stop offset="0" stop-color="#E879F9"/><stop offset="1" stop-color="#38BDF8"/></linearGradient>
         <marker id="m04ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#BDB6E2"/></marker>
@@ -697,19 +697,19 @@ code{color:var(--accent)}
       <g font-family="Inter, sans-serif" font-size="13" text-anchor="middle">
         <rect x="10" y="55" width="130" height="80" rx="14" fill="rgba(255,255,255,.05)" stroke="#8580B0"/>
         <text x="75" y="85" fill="#F1EEFF" font-weight="700">原始数据</text>
-        <text x="75" y="105" fill="#BDB6E2" font-size="11">日期，文本，数量</text>
+        <text x="75" y="105" fill="#BDB6E2" font-size="11">日期、文本、数值、</text>
         <text x="75" y="120" fill="#BDB6E2" font-size="11">kategoriya</text>
         <rect x="185" y="55" width="130" height="80" rx="14" fill="rgba(232,121,249,.12)" stroke="#E879F9"/>
         <text x="250" y="85" fill="#F1EEFF" font-weight="700">1. 创建</text>
-        <text x="250" y="105" fill="#BDB6E2" font-size="11">比率，日期的部分</text>
-        <text x="250" y="120" fill="#BDB6E2" font-size="11">这里，互动</text>
+        <text x="250" y="105" fill="#BDB6E2" font-size="11">比值、日期拆分、</text>
+        <text x="250" y="120" fill="#BDB6E2" font-size="11">分箱、交互项</text>
         <rect x="360" y="55" width="130" height="80" rx="14" fill="rgba(167,139,250,.12)" stroke="#A78BFA"/>
-        <text x="425" y="85" fill="#F1EEFF" font-weight="700">2 ， 选择</text>
-        <text x="425" y="105" fill="#BDB6E2" font-size="11">过器，包装器</text>
+        <text x="425" y="85" fill="#F1EEFF" font-weight="700">2. 特征选择</text>
+        <text x="425" y="105" fill="#BDB6E2" font-size="11">filter、wrapper、</text>
         <text x="425" y="120" fill="#BDB6E2" font-size="11">embedded</text>
         <rect x="535" y="55" width="130" height="80" rx="14" fill="rgba(56,189,248,.12)" stroke="#38BDF8"/>
-        <text x="600" y="85" fill="#F1EEFF" font-weight="700">3. 减少</text>
-        <text x="600" y="105" fill="#BDB6E2" font-size="11">在PCA中</text>
+        <text x="600" y="85" fill="#F1EEFF" font-weight="700">3. 降维</text>
+        <text x="600" y="105" fill="#BDB6E2" font-size="11">PCA，更紧凑</text>
         <text x="600" y="120" fill="#BDB6E2" font-size="11">图像</text>
         <circle cx="725" cy="95" r="26" fill="url(#m04g1)"/>
         <text x="725" y="100" fill="#13112E" font-weight="700">模型</text>
@@ -717,38 +717,38 @@ code{color:var(--accent)}
         <path d="M317 95 H355" stroke="#BDB6E2" stroke-width="2" marker-end="url(#m04ar)"/>
         <path d="M492 95 H530" stroke="#BDB6E2" stroke-width="2" marker-end="url(#m04ar)"/>
         <path d="M667 95 H696" stroke="#BDB6E2" stroke-width="2" marker-end="url(#m04ar)"/>
-        <text x="425" y="30" fill="#E879F9" font-size="12">列数：增加 →减少 →缩小</text>
-        <text x="425" y="172" fill="#8580B0" font-size="11">每个步骤只在训练部分学习 ，测试部分保留为最后的考试</text>
+        <text x="425" y="30" fill="#E879F9" font-size="12">列数：  增多  →  减少  →  更紧凑</text>
+        <text x="425" y="172" fill="#8580B0" font-size="11">每一步都只在训练部分上“学习”——测试部分留给最后的考试</text>
       </g>
     </svg>
-    <figcaption><b>图 4.1 这里</b> 三个阶段的符号处理</figcaption>
+    <figcaption><b>图 4.1。</b>特征处理的三个阶段</figcaption>
   </figure>
 
   <h3>:ik-maqsad: 什么是特征，为什么它比算法更重要？</h3>
-  <p>只有模型世界 <b>标志符号</b> 如果说房价的最大影响力在于距离，那么最精明的算法也无法找到它. 相反，一个正确选择的字符可以比复杂的神经网络更好地构建一个简单的线性模型.</p>
-  <div class="callout def"><span class="ct">定义</span><p><strong>功能工程</strong> （符号工程） 是一种基于数据分析和实践的过程，它是从原始数据中创建，修改和选择有用的模型符号. 它由两个大部分组成： <b>创建一个</b> （建设） 和 <b>选择一个</b> 选择，而减小尺寸将它们填补.</p></div>
+  <p>模型只能通过<b>特征</b>来看世界。如果对房价影响最大的是“离地铁远近”，而表里没有这样一列，再好的算法也“找”不出来。反之，一个选得好的特征能让简单的线性模型胜过复杂的神经网络。</p>
+  <div class="callout def"><span class="ct">定义</span><p><strong>特征工程（feature engineering）</strong>是依据领域知识和数据分析，从原始数据中创造、变换并筛选对模型有用的特征的过程。它分为两大部分：<b>构造</b>（construction）和<b>选择</b>（selection）；降维（dimensionality reduction）则是对它们的补充。</p></div>
   <div class="grid c3">
-    <div class="feature"><div class="ic">:ik-qalam:</div><h4>创建</h4><p>从已有的列中创建新的： <code>narx / maydon</code>，自 年 月 日 <code>oy</code>， 部分内容 <code>单词数</code>.</p></div>
-    <div class="feature"><div class="ic">:ik-qidiruv:</div><h4>选择</h4><p>留下最有用的字母，而不是更改列： 10分之3</p></div>
-    <div class="feature"><div class="ic">:ik-olcham:</div><h4>减少</h4><p>将多个列加到少量的新列中： 13 个 → 2 个 PCA 组件.</p></div>
+    <div class="feature"><div class="ic">:ik-qalam:</div><h4>创建</h4><p>从现有列生成新列：<code>narx / maydon</code>、从日期中取<code>oy</code>、从文本中取<code>词数</code>。</p></div>
+    <div class="feature"><div class="ic">:ik-qidiruv:</div><h4>选择</h4><p>不改变列本身，只保留最有用的：10 列中留 3 列。</p></div>
+    <div class="feature"><div class="ic">:ik-olcham:</div><h4>减少</h4><p>把许多列“压缩”成少数新列：13 列 → 2 个 PCA 主成分。</p></div>
   </div>
 
   <h3>:ik-qalam: 第1部分：构造特征</h3>
-  <p>在创建新标志时 ，最重要的问题是： <b>一个熟悉这个领域的人在评估成本 （或结果） 的时候会看什么？</b> 房地产经纪人不仅可以提供公共空间， <b>一个房间的面积</b> 银行贷款不是以收入为主， <b>月付与收入的比例</b> 这就是人类的思维，变成了标志.</p>
-  <div class="table-wrap"><div class="cap">表4.1 . 标志创建的主要方法</div>
-  <table><thead><tr><th>方法</th><th>实例 （原始 → 新）</th><th>什么时候有用</th></tr></thead><tbody>
-    <tr><td>算法 / 比率</td><td><code>maydon / xonalar</code> → 房间的面积; <code>narx / maydon</code> → 1平方米的价格</td><td>当比例比绝对值更重要时</td></tr>
-    <tr><td>日期和时间部分</td><td><code>"2026-03-08 19:40"</code> → 月份=3，周日=7，小时=19，假期=1</td><td>当季节性，每周和每天的节奏 （Uzum，出租车，点击）</td></tr>
-    <tr><td>文字中的符号</td><td>评论文本 →长度，！数量，有没有强，坏</td><td>评论，短信和电报</td></tr>
-    <tr><td>组合集成</td><td>客户 → 平均支票，过去 30 天的订单数</td><td>当一个对象需要多个记录 （交易）</td></tr>
-    <tr><td>Binning (diskretlash)</td><td>年龄组 19 → 1824</td><td>在连接阶段时，降低噪音</td></tr>
-    <tr><td>交互 / 多项式</td><td><code>面积 × 地层</code>, <code>maydon²</code></td><td>两个符号的协同作用或曲解</td></tr>
-    <tr><td>数学转换</td><td><code>log(daromad)</code>, <code>距离的平方</code></td><td>如果分发太紧 （收入，价格，订阅者）</td></tr>
-    <tr><td>分类编码</td><td>区 → 一个热门的列</td><td>文本类别 （在实验室4详细）</td></tr>
+  <p>创造新特征时的核心问题是：<b>“懂这一行的人在评估价格（或结果）时会看什么？”</b>房产中介不只看总面积，还看<b>每个房间分到的面积</b>。银行放贷时看的不是收入本身，而是<b>月供与收入之比</b>。这种“人的判断”就会变成特征。</p>
+  <div class="table-wrap"><div class="cap">表 4.1 创造特征的主要方法</div>
+  <table><thead><tr><th>方法</th><th>示例（原始 → 新特征）</th><th>适用场合</th></tr></thead><tbody>
+    <tr><td>算术运算 / 比值</td><td><code>maydon / xonalar</code> → “房间面积”；<code>narx / maydon</code> → “每平方米价格”</td><td>当比值比绝对值更有意义时</td></tr>
+    <tr><td>日期和时间的组成部分</td><td><code>"2026-03-08 19:40"</code> → 月=3，星期几=7，小时=19，周末=1</td><td>存在季节性、周节奏和日节奏时（Uzum、出租车、Click）</td></tr>
+    <tr><td>来自文本的特征</td><td>评论文本 → 长度、“!”的个数、是否含有“zo‘r”“yomon”这类词</td><td>评论、短信、Telegram 消息</td></tr>
+    <tr><td>分组聚合</td><td>客户 → 平均消费额、最近 30 天的订单数</td><td>一个对象对应多条记录时（交易）</td></tr>
+    <tr><td>Binning (diskretlash)</td><td>年龄 19 → “18–24”组</td><td>关系呈阶梯状时，用于降低噪声</td></tr>
+    <tr><td>交互项 / 多项式</td><td><code>maydon × qavat</code>、<code>maydon²</code></td><td>两个特征共同作用或关系呈曲线时</td></tr>
+    <tr><td>数学变换</td><td><code>log(daromad)</code>、<code>√masofa</code></td><td>分布严重偏斜时（收入、价格、粉丝数）</td></tr>
+    <tr><td>类别编码</td><td>区 → one-hot 列</td><td>文本类别（实验课4详述）</td></tr>
   </tbody></table></div>
 
-  <p>在下面的代码中，我们将从 Vine 中的小订单表创建四个新字符. 运行它并与每个新的列计算方式进行比较. 在第一次启动时，熊猫会被加载 （几秒钟）.</p>
-  <div class="w-py" id="py-1" data-title="葡萄订单中的新标志" data-desc="pd.to_datetime理解日期，通过 .dt获取其部分. 尝试在最后添加一个字符：比如晚点 （小时>=18）.">
+  <p>下面的代码用一张小型的 Uzum 订单表生成四个新特征。运行它，对照代码看看每一个新列是怎么算出来的。第一次运行时会加载 pandas（几秒钟）。</p>
+  <div class="w-py" id="py-1" data-title="从 Uzum 订单中生成新特征" data-desc="pd.to_datetime 能识别日期，通过 .dt 提取它的各个部分。最后试着自己再加一个特征：例如晚间订单（soat >= 18）。">
   <script type="text/plain" class="kod">
 import io
 import pandas as pd
@@ -771,9 +771,9 @@ df["undov"] = df["sharh"].str.count("!")
 print(df.drop(columns=["sana", "sharh"]).to_string(index=False))
   </script></div>
 
-  <h4>引入和更改日志</h4>
-  <p>有时候，这个数字并不是一个真实的数值. <b>在哪个区间</b> 例如，保险费用与年龄的关系是渐进式的，而不是直线性的. <code>pd.cut</code> （您的界限） 和 <code>pd.qcut</code> 我们可以看到一些非常微妙的分布，比如收入或订阅者数量. <code>np.log1p</code> 这样一来，千元和百万元之间的差异是3和6.</p>
-  <div class="w-py" id="py-2" data-title="pd.cut，pd.qcut 和 log1p" data-desc="试着修改 bins列表. qcut 会设法让每个群体中的人数大致相同.">
+  <h4>分箱与对数变换</h4>
+  <p>有时重要的不是数字的确切值，而是<b>它落在哪个区间</b>。例如，保险费用与年龄不是线性关系，而是阶梯关系。pandas 为此提供了 <code>pd.cut</code>（自己给定边界）和 <code>pd.qcut</code>（人数相等的组，即分位数）。对收入、粉丝数这类严重“偏斜”的分布，用 <code>np.log1p</code> 压缩很有用：1 000 和 1 000 000 之间的差距变成了“3 和 6”。</p>
+  <div class="w-py" id="py-2" data-title="pd.cut、pd.qcut 与 log1p" data-desc="试着修改 bins 列表。qcut 会尽量让每组的人数大致相等。">
   <script type="text/plain" class="kod">
 import numpy as np
 import pandas as pd
@@ -789,9 +789,9 @@ obunachi = np.array([120, 950, 4300, 18000, 250000, 3200000])
 print("\nlog1p:", np.round(np.log1p(obunachi), 2))
   </script></div>
 
-  <h4>交互和多项式符号</h4>
-  <p>图形模型可以将每个符号的作用 <b>一个单独</b> 但在我们的生活中， <b>根据</b> 如果一个大空间的公寓是楼上的，那么窗户的价格会再增加. <code>面积 × 地层</code> 在 scikit-learn 中 <code>PolynomialFeatures</code> 它会自动生成所有的平方和偶乘法. ，在实验室8 （多项回归） 你将完全使用它.</p>
-  <div class="w-py" id="py-3" data-title="多项式Features： 2个符号中的5个" data-desc="设置degrees=3，字符的数量会增加多少？这就是第一个表示数字迅速增长的标志.">
+  <h4>交互特征与多项式特征</h4>
+  <p>线性模型是把每个特征的影响<b>分别</b>相加。但现实中影响常常是<b>共同</b>起作用的：如果大面积的房子又在高楼层，因为视野好价格还会更高。要让模型“看到”这一点，就加一列 <code>maydon × qavat</code>。scikit-learn 中的 <code>PolynomialFeatures</code> 会自动生成所有平方项和两两乘积——在实验课8（Polynomial Regression）中你会充分用到它。</p>
+  <div class="w-py" id="py-3" data-title="PolynomialFeatures：2 个特征变成 5 个" data-desc="试试 degree=3：特征数会增加到多少？这是维数快速“爆炸”的第一个信号。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.preprocessing import PolynomialFeatures
@@ -803,9 +803,9 @@ print(pf.get_feature_names_out(["maydon", "qavat"]))
 print(X2)
   </script></div>
 
-  <div class="callout tip"><span class="ct">:ik-miya: 领域知识是最强的武器</span><p>最好的成绩通常不是来自公式， <b>从问题</b> 对于出租车的价格，交通时间，对贷款的收益比率，足球比赛的分数，在过去5个月中获得的积分. 在你尝试模拟某一领域之前，请与专家交谈15分钟.</p></div>
+  <div class="callout tip"><span class="ct">:ik-miya: 领域知识是最强的武器</span><p>最好的特征通常不是来自公式，而是来自<b>问题</b>。对出租车费是“拥堵时段”，对贷款是“还款/收入比”，对足球比赛结果是“最近 5 场的积分”。在某个领域建模之前，先和该领域的专家聊上 15 分钟。</p></div>
 
-  <div class="w-tf" data-title="快速检查：创建字符"><script type="application/json">
+  <div class="w-tf" data-title="快速检查：创造特征"><script type="application/json">
   [{"s":"Sanani <code>\"2026-03-08\"</code> satri ko‘rinishida qoldirsak, chiziqli model undan mavsumiylikni o‘zi topadi.","a":false,"e":"模型不能看到行. 我们必须自动创建数字符号，如日期，月份，周日和假日符号."},
    {"s":"<code>maydon / xonalar</code> 是一个工程符的例子.","a":true,"e":"这两个柱子形成了一个新的，有意义的比率."},
    {"s":"<code>PolynomialFeatures(degree=2)</code> 2 ta belgidan (bias’siz) 5 ta belgi yasaydi.","a":true,"e":"这就是我们所说的\"a，b，a2，ab，b2\"."},
@@ -813,18 +813,18 @@ print(X2)
   </script></div>
 
   <h3>:ik-qidiruv: 第2部分：选择特征</h3>
-  <p>不是吗？ 没有. 每个不必要的字符都会被转换成一个模型， <b>没有噪音</b> 模型将随机的匹配记得为"超合规律"，这会让训练变慢，并且很难解释结果. <b>选择一个</b> 方法可以分为三大类.</p>
-  <div class="table-wrap"><div class="cap">表4.2 三个标志选择方法家族</div>
-  <table><thead><tr><th>家族</th><th>如何工作</th><th>在scikit-learn中</th><th>优点 / 缺点</th></tr></thead><tbody>
-    <tr><td><b>Filter</b></td><td>通过无模型的统计数据来评估每个标志.</td><td><code>VarianceThreshold</code>, <code>SelectKBest(f_regression | chi2 | mutual_info_…)</code></td><td>速度很快; 但符号不会相互影响</td></tr>
-    <tr><td><b>包装器</b></td><td>通过反复训练模型来对比符号集</td><td><code>RFE</code>, <code>SequentialFeatureSelector</code></td><td>确实，但速度很慢，在小数据集中倾向于超标</td></tr>
-    <tr><td><b>嵌入式</b></td><td>选择是在训练过程中</td><td><code>Lasso</code> （L1） 树木的 <code>feature_importances_</code>, <code>SelectFromModel</code></td><td>速度与精度之间的平衡</td></tr>
+  <p>难道不是特征越多越好吗？不是。每个多余的特征都会给模型添加<b>噪声</b>：模型把偶然的巧合当成“规律”记住（overfitting），训练变慢，结果更难解释。因此创造之后是<b>选择</b>。方法分为三大类。</p>
+  <div class="table-wrap"><div class="cap">表 4.2 特征选择方法的三大类</div>
+  <table><thead><tr><th>家族</th><th>工作原理</th><th>scikit-learn 中</th><th>优点 / 缺点</th></tr></thead><tbody>
+    <tr><td><b>Filter</b></td><td>不用模型，用统计指标给每个特征打分</td><td><code>VarianceThreshold</code>, <code>SelectKBest(f_regression | chi2 | mutual_info_…)</code></td><td>非常快；但看不到特征之间的相互作用</td></tr>
+    <tr><td><b>Wrapper</b>（包裹式）</td><td>反复训练模型来比较不同的特征子集</td><td><code>RFE</code>, <code>SequentialFeatureSelector</code></td><td>准确；但速度慢，小数据集上容易过拟合</td></tr>
+    <tr><td><b>Embedded</b>（嵌入式）</td><td>选择在训练过程内部完成</td><td><code>Lasso</code>（L1）、树模型的 <code>feature_importances_</code>、<code>SelectFromModel</code></td><td>在速度与准确度之间取得平衡</td></tr>
   </tbody></table></div>
 
-  <h4>过器：分散和相关性</h4>
-  <p>最简单的过器 <b>几乎不变</b> 如果每1000名学生中，有998个是安迪的城市，那么这个列几乎没有任何意义. <code>VarianceThreshold</code> 散度从给定的边界删除小的符号. 下一步是每一个符号 <b>与 target 的相关性</b>测量：在回归中使用皮尔森相关性或F-test （<code>f_regression</code>），分类中的 <code>chi2</code> 或根据 <code>f_classif</code>， 对于无线连接 <code>mutual_info_regression</code>.</p>
-  <p>下面是 scikit-learn 附带的 <b>糖尿病</b> 我们使用一个数据库 （442名患者，10个特征：年龄，性别，体重指数） <code>bmi</code>， 血压 <code>bp</code>， 血液检查 <code>s1…s6</code>它不是从互联网上下载的，它是在图书馆里面.</p>
-  <div class="w-py" id="py-4" data-tez data-title="SelectKBest： 10个中最强的3个符号" data-desc="试着把k换成5. scores_ 每个符号的F统计：与目标的线性关系越大，就越强.">
+  <h4>Filter：方差与相关性</h4>
+  <p>最简单的过滤法是丢掉<b>几乎不变化</b>的列。如果 1000 名学生中有 998 名“城市 = 安集延”，这一列几乎什么信息都没有。<code>VarianceThreshold</code> 会删除方差低于给定阈值的特征。下一步是衡量每个特征<b>与 target 的关联</b>：回归用 Pearson 相关系数或 F 检验（<code>f_regression</code>），分类用 <code>chi2</code> 或 <code>f_classif</code>，非线性关系用 <code>mutual_info_regression</code>。</p>
+  <p>下面使用 scikit-learn 自带的 <b>diabetes</b> 数据集（442 名患者、10 个特征：年龄、性别、体重指数 <code>bmi</code>、血压 <code>bp</code>、血液检验 <code>s1…s6</code>；target 是一年后病情发展指标）。它不从网上下载——就存放在库里。</p>
+  <div class="w-py" id="py-4" data-tez data-title="SelectKBest：从 10 个中选出最强的 3 个特征" data-desc="试着把 k 改成 5。scores_ 是每个特征的 F 统计量：值越大，与 target 的线性关系越强。">
   <script type="text/plain" class="kod">
 import pandas as pd
 from sklearn.datasets import load_diabetes
@@ -839,12 +839,12 @@ for nom, ball in sorted(zip(X.columns, tanlov.scores_), key=lambda t: -t[1]):
 print("Tanlandi:", list(X.columns[tanlov.get_support()]))
   </script></div>
 
-  <h4>删除： RFE 后退</h4>
-  <p><b>RFE</b> 这样做是这样的：训练模型使用所有的符号 → 删除最少值的一个符号 → 重复训练所有其他符号 → ...直到达到正确的数字.这就像"谁想成为百万富翁？"游戏中的50到50一样，只要每次删除一个选项.</p>
-  <div class="w-order" data-title="排序 RFE 的步骤" data-desc="按正确的顺序排列这些步骤 （点击滑动或 ↑ ↓）."><script type="application/json">
+  <h4>Wrapper：RFE——逐步向后剔除</h4>
+  <p><b>RFE</b>（Recursive Feature Elimination，递归特征消除）是这样工作的：用全部特征训练模型 → 丢掉最不重要的特征（系数最小的）→ 用剩下的重新训练 → ……直到达到所需数量。这有点像《谁想成为百万富翁？》里的“去掉两个错误答案”，只不过每次只去掉一个。</p>
+  <div class="w-order" data-title="给 RFE 的步骤排序" data-desc="把步骤按正确顺序排列（拖动，或按 ↑ ↓）。"><script type="application/json">
   ["训练所有符号的模型","Har bir belgining ahamiyatini (|koeffitsient| yoki muhimlik) hisoblash","从集合中删除最不重要的标记","通过剩余的符号重新训练模型","当符号达到所需数量时停止"]
   </script></div>
-  <div class="w-py" id="py-5" data-tez data-title="RFE和拉索：两条不同的道路" data-desc="拉萨的α值越高，它就越接近零.这些符号会自动换.请观察alpha值的变化.">
+  <div class="w-py" id="py-5" data-tez data-title="RFE 与 Lasso：两条不同的路" data-desc="在 Lasso 中，alpha 越大，就有越多系数恰好降到 0——这些特征会被自动“丢掉”。改变 alpha 的值观察一下。">
   <script type="text/plain" class="kod">
 import pandas as pd
 from sklearn.datasets import load_diabetes
@@ -862,11 +862,11 @@ for alpha in [0.1, 0.5, 1.0]:
     qoldi = list(X.columns[lasso.coef_ != 0])
     print(f"Lasso alpha={alpha}: {len(qoldi)} ta belgi qoldi -> {qoldi}")
   </script></div>
-  <div class="callout info"><span class="ct">:ik-info: 你知道吗？</span><p>三重方式 <code>SelectKBest</code>, <code>RFE</code> 和第 <code>Lasso</code> 在糖尿病数据库中 <code>bmi</code> 和第 <code>s5</code> 不同的方法只要有相同的符号，那么它们是可信的. 如果没有一致性，则可能存在关联 （比如， <code>s1</code> 和第 <code>s2</code> 两者都与胆固醇有关）.</p></div>
+  <div class="callout info"><span class="ct">:ik-info: 你知道吗？</span><p>三种方法——<code>SelectKBest</code>、<code>RFE</code> 和 <code>Lasso</code>——在 diabetes 数据集上都一定会选中 <code>bmi</code> 和 <code>s5</code> 这两个特征。如果不同方法都给同一个特征“投票”，就可以信任它。它们意见不一致的地方，特征之间可能彼此相关（例如 <code>s1</code> 和 <code>s2</code> 都与胆固醇有关）。</p></div>
 
-  <h4>嵌入式：树模型自动评估字符</h4>
-  <p>决策树和随机森林 （第8讲） 在训练过程中计算出每个符号的分数是多少. <code>feature_importances_</code>总和为 1 的重量分数. <code>SelectFromModel</code> 您可以使用它来选择.</p>
-  <div class="w-py" id="py-6" data-tez data-title="随机森林符号的重要性" data-desc="在浏览器中，计算可能需要 25 秒.请与 SelectKBest 进行比较.">
+  <h4>Embedded：树模型自己评估特征</h4>
+  <p>Decision Tree 和 Random Forest（第8讲）在训练过程中会记录每个特征带来了多“有用的划分”。结果就是 <code>feature_importances_</code>：总和为 1 的重要性占比。可以借助 <code>SelectFromModel</code> 用它来做特征选择。</p>
+  <div class="w-py" id="py-6" data-tez data-title="Random Forest 的特征重要性" data-desc="浏览器里的计算可能需要 2–5 秒。把结果与 SelectKBest 比较一下。">
   <script type="text/plain" class="kod">
 import pandas as pd
 from sklearn.datasets import load_diabetes
@@ -878,8 +878,8 @@ for nom, m in sorted(zip(X.columns, rf.feature_importances_), key=lambda t: -t[1
     print(f"{nom:>4} {m:.3f} " + "#" * int(m * 100))
   </script></div>
 
-  <h4>实验室：符号工作坊</h4>
-  <p>现在，让我们做一个"特征工程师". 下面是塔什干的30个公寓 （有20个需要模拟，10个需要检查）. <b>没有噪音</b> 在每一次变化中 ，线性回归会被重新读取，并得到两个值： <b>在教学中的R2</b> 和第 <b>在测试中的R2</b> 任务是： （1） 将测试R2提高到尽可能高的水平; （2） 然后将噪音增加10，15，18次，只留下"无空间";如果列车R2增长了，测试R2会变成什么？</p>
+  <h4>实验室：特征工坊</h4>
+  <p>现在你来当一回“特征工程师”。下面是塔什干的 30 套房子（20 套用于训练模型，10 套用于检验）。开关各个特征，创造新特征，并添加<b>噪声</b>。每次改动后线性回归都会重新训练，并给出两个指标：<b>训练 R²</b> 和 <b>测试 R²</b>（越接近 1 越好）。任务：（1）尽可能提高测试 R²；（2）然后只保留“面积”，把噪声增加到 10、15、18——训练 R² 如何上升，测试 R² 又会怎样？</p>
   <div class="card" id="m04-lab">
     <style>
       #m04-lab .m04-g{display:grid;grid-template-columns:1.1fr 1fr;gap:16px}
@@ -897,25 +897,25 @@ for nom, m in sorted(zip(X.columns, rf.feature_importances_), key=lambda t: -t[1
     <h4 style="margin-top:0">:ik-asbob: 特征工坊（线性回归，20套训练 + 10套测试公寓）</h4>
     <div class="m04-g">
       <div>
-        <div class="m04-grp">原始标记</div>
-        <label><input type="checkbox" data-f="maydon" checked> 面积 （平方米）</label>
-        <label><input type="checkbox" data-f="xonalar"> 房间数量</label>
+        <div class="m04-grp">原始特征</div>
+        <label><input type="checkbox" data-f="maydon" checked> 面积（m²）</label>
+        <label><input type="checkbox" data-f="xonalar"> 房间数</label>
         <label><input type="checkbox" data-f="qavat"> 楼层</label>
-        <label><input type="checkbox" data-f="yosh"> 建筑年龄 （年）</label>
-        <label><input type="checkbox" data-f="tuman"> 地区 （one-hot，第3列）</label>
-        <div class="m04-grp">创建的字符</div>
-        <label><input type="checkbox" data-f="xm"> 房间面积 = 空间 / 房间</label>
-        <label><input type="checkbox" data-f="m2"> 字段2 （斜链接）</label>
-        <div class="m04-grp">噪音 （随机，无意义的列）： <b class="m04-nz">0</b> 这</div>
-        <input type="range" min="0" max="20" value="0" class="m04-noise" aria-label="噪声柱数">
+        <label><input type="checkbox" data-f="yosh"> 楼龄（年）</label>
+        <label><input type="checkbox" data-f="tuman"> 区（one-hot，3 列）</label>
+        <div class="m04-grp">构造的特征</div>
+        <label><input type="checkbox" data-f="xm"> 房间面积 = maydon / xonalar</label>
+        <label><input type="checkbox" data-f="m2"> maydon²（曲线关系）</label>
+        <div class="m04-grp">噪声（随机、无意义的列）：<b class="m04-nz">0</b> 个</div>
+        <input type="range" min="0" max="20" value="0" class="m04-noise" aria-label="噪声列数">
       </div>
       <div>
-        <div>标记的数量： <span class="m04-n m04-p">1</span></div>
-        <div style="margin-top:8px">训练中的R2 （火车）</div>
+        <div>特征数：<span class="m04-n m04-p">1</span></div>
+        <div style="margin-top:8px">训练 R²（train）</div>
         <div class="m04-bar"><i class="m04-tr" style="background:linear-gradient(90deg,var(--accent-2),var(--accent))"></i><span class="m04-trv">—</span></div>
-        <div>测试中的R2 （新公寓）</div>
+        <div>测试 R²（新房源）</div>
         <div class="m04-bar"><i class="m04-te" style="background:linear-gradient(90deg,var(--ok),var(--accent-2))"></i><span class="m04-tev">—</span></div>
-        <div>测试中的平均误差 （MAE）： <b class="m04-mae">—</b> 一千美元</div>
+        <div>测试平均误差（MAE）：<b class="m04-mae">—</b> 千美元</div>
         <div class="m04-msg" style="margin-top:10px"></div>
         <div class="row" style="margin-top:10px"><button class="btn sm m04-best" type="button">:ik-kalit: 我的建议</button> <button class="btn sm m04-rst" type="button">:ik-takror: 从头开始</button></div>
       </div>
@@ -983,12 +983,12 @@ for nom, m in sorted(zip(X.columns, rf.feature_importances_), key=lambda t: -t[1
   </script>
 
   <h3>:ik-olcham: 第3部分：降维</h3>
-  <p>在实验室中，如果给20个公寓多于20个字符，模型可以记住每一个公寓. <b>尺寸的诅咒</b> 这就是维度的诅咒，它有两个面：</p>
+  <p>你在工坊里已经看到：如果给 20 套房子 20 个以上的特征，模型就会把每套房子“背下来”。这种现象的学名是<b>维数灾难</b>（curse of dimensionality，R. Bellman 提出的术语）。它有两个方面：</p>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-joy: 空间变得稀疏</h4><p style="margin:0">一维的[0，1]可以被10个点覆盖.二维需要100个，十维需要1000亿个点！不管数据有多大，在更大的空间中它会散落到空洞里面.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-kompas: 距离失去意义</h4><p style="margin:0">在高维度时，最近邻居和最远邻居的距离大致相同. 基于距离的算法 （k-NN，K-Means） 不能分辨出谁是最近的.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-joy: 空间变得稀疏</h4><p style="margin:0">在 1 维中，用 10 个点就能把区间 [0, 1] 密集覆盖。2 维中要达到同样密度需要 100 个点，10 维则需要 100 亿个点！不管数据有多少，在高维空间里它们都稀稀拉拉地散落在“空荡荡”的空间中。</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-kompas: 距离失去意义</h4><p style="margin:0">在高维空间里，最近邻和最远邻的距离几乎相同。依赖距离的算法（k-NN、K-Means）就分辨不出“谁更近”了。</p></div>
   </div>
-  <p>试着看第二个场景. [0，1]模拟器<sup>在</sup> 在立方体中创建300个随机点，并测量从一个点到其余的距离. 放大尺寸，观察最近/最远比例.</p>
+  <p>亲眼看看第二种现象。模拟器在立方体 [0, 1]<sup>d</sup> 中生成 300 个随机点，并测量某一点到其余各点的距离。增大维数，观察“最近 / 最远”的比值。</p>
   <div class="card" id="m04-dim">
     <style>
       #m04-dim input[type=range]{width:100%;accent-color:var(--accent-2)}
@@ -998,10 +998,10 @@ for nom, m in sorted(zip(X.columns, rf.feature_importances_), key=lambda t: -t[1
       #m04-dim .m04-st b{display:block;font:700 1.2rem var(--f-mono);color:var(--accent-2)}
     </style>
     <h4 style="margin-top:0">:ik-kubik: 维度灾难模拟器</h4>
-    <div>尺寸d = <b class="m04-d" style="font:700 1.3rem var(--f-mono);color:var(--accent)">2</b></div>
+    <div>维数 d = <b class="m04-d" style="font:700 1.3rem var(--f-mono);color:var(--accent)">2</b></div>
     <input type="range" min="0" max="10" value="1" aria-label="维度">
     <canvas width="700" height="170"></canvas>
-    <div class="m04-st"><div>最接近的<b class="m04-mn">—</b></div><div>最长时间<b class="m04-mx">—</b></div><div>远 / 近<b class="m04-rt">—</b></div></div>
+    <div class="m04-st"><div>最近距离<b class="m04-mn">—</b></div><div>最远距离<b class="m04-mx">—</b></div><div>最远 / 最近<b class="m04-rt">—</b></div></div>
     <p class="m04-tx" style="margin:10px 0 0;font-size:.93rem"></p>
   </div>
   <script>
@@ -1030,16 +1030,16 @@ for nom, m in sorted(zip(X.columns, rf.feature_importances_), key=lambda t: -t[1
   })();
   </script>
 
-  <h4>选择和退出：双行</h4>
-  <p>有两种方法可以缩小尺寸. <b>选择一个标志</b> （特征选择） 上图：我们将部分列删除，但它们仍然保留了它们的含义. <b>删除标记</b> （feature extraction） 把所有的列都混在一起，少了 <b>新的</b> 让我们做箭头.最受欢迎的是 <b>PCA</b> 主要组件分析 （Principal Component Analysis）：它发现了最常见的数据流向. 详细信息在第12期报告中;我们现在只是想说一下这个概念.</p>
+  <h4>选择与提取：两条路</h4>
+  <p>降维有两条路。<b>特征选择</b>（feature selection）就是上面看到的做法：保留一部分列，它们仍保持原来的含义（“bmi”还是“bmi”）。<b>特征提取</b>（feature extraction）则是把所有列混合起来，构造少量<b>新的</b>坐标轴。最著名的方法是 <b>PCA</b>（Principal Component Analysis，主成分分析）：它找出数据分布最分散的方向。详细内容见第12讲；现在只看它的思想。</p>
   <div class="table-wrap"><div class="cap">表 4.3 选择与提取的区别</div>
-  <table><thead><tr><th></th><th>特征选择</th><th>特征提取 （PCA）</th></tr></thead><tbody>
-    <tr><td>结果</td><td>部分原始列</td><td>新的列从原始列组合</td></tr>
-    <tr><td>可理解性</td><td>上方： 价格受地形影响</td><td>下： 1元件 = 0.4·面积 + 0.3·室内 - ...</td></tr>
-    <tr><td>信息</td><td>丢弃的列信息将会消失</td><td>所有列的部分存储</td></tr>
-    <tr><td>示例</td><td>SelectKBest， RFE， 拉索</td><td>通过PCA，LDA，t-SNE和自动编码器</td></tr>
+  <table><thead><tr><th></th><th>特征选择</th><th>特征提取（PCA）</th></tr></thead><tbody>
+    <tr><td>结果</td><td>原始列的一部分</td><td>由原始列组合而成的新列</td></tr>
+    <tr><td>可解释性</td><td>高：“面积影响价格”</td><td>低：“第 1 主成分 = 0.4·面积 + 0.3·房间数 − ……”</td></tr>
+    <tr><td>信息</td><td>被丢弃列的信息会丢失</td><td>所有列的信息都保留一点</td></tr>
+    <tr><td>示例</td><td>SelectKBest、RFE、Lasso</td><td>PCA、LDA、t-SNE、自编码器</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-7" data-tez data-title="PCA： 13 个符号中的 2 个组件" data-desc="load_wine  178个葡萄酒样品，13个化学标记. PCA之前的标准Scaler条件 （实验室5）. 前两个组件能存储多少信息？">
+  <div class="w-py" id="py-7" data-tez data-title="PCA：13 个特征变成 2 个主成分" data-desc="load_wine——178 个葡萄酒样本、13 个化学特征。PCA 之前必须做 StandardScaler（实验课5）。前 2 个主成分保留了多少信息？">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_wine
@@ -1057,9 +1057,9 @@ print("Yangi o'lcham:", X2.shape)
 print("Birinchi 3 vino yangi koordinatalarda:\n", np.round(X2[:3], 2))
   </script></div>
 
-  <h4>噪音标志的实验：数字证明</h4>
-  <p>现在，我们将在实验室进行严格的测试. 我们从糖尿病数据库中取100名患者并加上0，20，50，80个随机响应列中的10个真实的符号. 在训练中R2和5-fold <b>交叉验证</b> 通过实验室6进行比较.</p>
-  <div class="w-py" id="py-8" data-tez data-title="更多的字符=更好的模型？" data-desc="列车R2上升，而CV R2下降 （负R2意味着模型的平均值还不好）.">
+  <h4>噪声特征实验：用数字说话</h4>
+  <p>现在来严格检验在工坊里观察到的现象。从 diabetes 数据集中取 100 名患者，在 10 个真实特征上再加 0、20、50、80 个随机噪声列。比较训练 R² 和 5 折 <b>cross-validation</b>（交叉验证，实验课6中学习）的结果。</p>
+  <div class="w-py" id="py-8" data-tez data-title="特征越多模型越好吗？" data-desc="训练 R² 不断上升，而 CV R² 却急剧下跌（R² 为负说明模型还不如直接猜平均值）。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_diabetes
@@ -1077,9 +1077,9 @@ for k in [0, 20, 50, 80]:
     print(f"{k:7} | {Xk.shape[1]:8} | {train:8.3f} | {cv:7.3f}")
   </script></div>
 
-  <div class="callout warn"><span class="ct">:ik-ogoh: 注意：数据泄漏（data leakage）</span><p>标记是 <b>整个数据集</b> 如果我们选择了"测试组"，然后再进行训练/测试，那么测试组就会对这个选择做出投票，让结果看起来更好. 正确的方法是：选择 （和调整） <b>仅在教学部分</b> <code>fit</code> 测试的目的是 <code>transform</code> 这是一个自动化工具. <code>Pipeline</code> （第15讲）.</p></div>
+  <div class="callout warn"><span class="ct">:ik-ogoh: 注意：数据泄漏（data leakage）</span><p>如果先在<b>整个数据集</b>上选特征，再划分 train/test，测试集就等于给选择“投了票”，结果看起来会比实际好。正确做法是：特征选择（以及缩放、PCA）<b>只在训练部分上</b>做 <code>fit</code>，测试部分只做 <code>transform</code>。能自动完成这件事的工具是 <code>Pipeline</code>（第15讲）。</p></div>
 
-  <div class="w-match" data-title="梅苏尔及其家族"><script type="application/json">
+  <div class="w-match" data-title="方法与所属类别"><script type="application/json">
   [["<code>VarianceThreshold</code>","Filter"],["<code>RFE</code>","Wrapper"],["<code>Lasso</code> (L1)","Embedded"],["<code>PCA</code>","Feature extraction"],["<code>pd.cut</code>","创建标志 （内）"],["<code>PolynomialFeatures</code>","创建标签 （交互）"]]
   </script></div>
 </section>
@@ -1087,14 +1087,14 @@ for k in [0, 20, 50, 80]:
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td>在整个数据集中选择标记，然后分割</td><td>测试结果被人为高 （数据泄露）</td><td>在此之前 <code>train_test_split</code>仅在列车中选择</td></tr>
-    <tr><td>添加目标计算的符号 （例如，预测价格时1平方米）</td><td>R2 ≈ 1，但在现实生活中没有这样的优势</td><td>检查预言时标志必须是可知的</td></tr>
-    <tr><td>保持日期或ID为数值</td><td>模型会发现一个无意义的链接 ，比如"订单号1050更贵"</td><td>抛弃 ID; 从日期中获取有意义的部分</td></tr>
-    <tr><td>多些字符，你会觉得这很好</td><td>过度调整，慢训练</td><td>选择方法和交叉验证</td></tr>
-    <tr><td>抛弃相关性为 0 ≈</td><td>失去了无线连接 （例如U型）</td><td><code>mutual_info_regression</code> 也可以查看树的重要性</td></tr>
-    <tr><td>在PCA之前不进行调整</td><td>大单元 （金额工资） 列的组件</td><td>在此之前 <code>StandardScaler</code></td></tr>
+    <tr><td>先在整个数据集上选特征，再划分</td><td>测试结果虚高（data leakage）</td><td>先 <code>train_test_split</code>，只在训练集上选特征</td></tr>
+    <tr><td>加入由 target 算出的特征（例如预测价格时用“每平方米价格”）</td><td>R² ≈ 1，但现实中不会有这样一列</td><td>检查该特征在预测时必须是已知的</td></tr>
+    <tr><td>把日期或 ID 当作数字保留</td><td>模型会发现“第 1050 号订单更贵”之类毫无意义的关系</td><td>丢掉 ID；从日期中提取有意义的部分</td></tr>
+    <tr><td>认为“特征越多越好”</td><td>过拟合、训练缓慢</td><td>用特征选择方法和交叉验证检验</td></tr>
+    <tr><td>认为相关系数为 0 ≈“特征无用”而把它丢掉</td><td>丢失非线性关系（例如 U 形）</td><td>也看看 <code>mutual_info_regression</code> 或树模型的重要性</td></tr>
+    <tr><td>PCA 之前不做缩放</td><td>单位数值大的列（以苏姆计的工资）会“霸占”主成分</td><td>在此之前 <code>StandardScaler</code></td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-9" data-bug data-title="错误的字符：" data-desc="该程序需要从公寓表中创建新的符号并将其删除： 房间_区块 （区域/房间，包含1个房间） 和 新建筑 （年轻 &lt; 10 是 1，否则是 0）. 有 3 个错误. 正确的结果： 4 行，列：正方形房间年轻房间_正方形新建筑物.">
+  <div class="w-py" id="py-9" data-bug data-title="Bug hunt：有问题的特征" data-desc="程序本应从房源表中构造新特征并输出：“xona_maydoni”（maydon/xonalar，保留 1 位小数）和“yangi_bino”（若 yosh &lt; 10 为 1，否则为 0）。代码中有 3 处错误。正确结果：4 行，列为：maydon xonalar yosh xona_maydoni yangi_bino。">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1134,12 +1134,12 @@ print(df.to_string(index=False))
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="minut"><h4>// 1 分钟记住</h4><ol>
-    <li>符号是表中的一个列;模型只能通过符号来看待世界.</li>
-    <li>创建：比率，日期部分，文本统计数据，组合值，binary，交互量，记录.</li>
-    <li>选择： <b>过器</b> （快速，没有模式） <b>包装器</b> （RFE，清晰，缓慢） <b>嵌入式</b> 这是一个非常重要的树.</li>
-    <li>尺寸的诅咒：字符多，样本少 → 空间稀疏，距离相等，过量.</li>
-    <li>选择保存列;提取 （PCA） 会创建新的列.</li>
-    <li>只有在列车内进行任何选择/更改 <code>fit</code> 这样就好了.</li>
+    <li>特征是表格的一列；模型只能通过特征看世界。</li>
+    <li>构造：比值、日期拆分、文本统计、分组聚合、分箱、交互项、对数。</li>
+    <li>选择：<b>filter</b>（快，不需模型）、<b>wrapper</b>（RFE，准确但慢）、<b>embedded</b>（Lasso、树模型重要性）。</li>
+    <li>维数灾难：特征多、样本少 → 空间稀疏、距离趋同、过拟合。</li>
+    <li>选择保留原有列；提取（PCA）生成新列。</li>
+    <li>任何选择或变换都只在训练集上做 <code>fit</code>。</li>
   </ol></div>
   <div class="hayot">
     <div><span class="e">:ik-savat:</span><b>Uzum Market</b>从订单日期提取“是否周末”“发薪后一周”等特征——这是销售预测的基础。</div>
@@ -1155,10 +1155,10 @@ print(df.to_string(index=False))
   </script></div>
 </section>
 
-<section class="sec" data-toc="代码任务" data-sub="实践">
-  <h2>代码任务</h2>
-  <p class="lead-p">记录每一个任务 <b>检查时间</b> 按一下"开始"按 <code>input()</code> 首先，使用 Python 没有函数.前三种是无库的 Python （功能工程），第四种是 scikit-learn.</p>
-  <div class="w-py" id="py-10" data-title="1. 体重指数 （BMI）" data-desc="输入体重 （kg，可能是分数） 和身高 （cm）.BMI =体重/ （身高_米） 2. BMI：X （圆（...， 1）），下一行类别为：18.5以下 低体重，25以下 中等体重，30以下 超重，否则 肥胖." data-stdin="70\n175">
+<section class="sec" data-toc="编程题" data-sub="实践">
+  <h2>编程题</h2>
+  <p class="lead-p">编写每道题的程序并按<b>检查</b>按钮。<code>input()</code> 不要带提示文字。前三题用纯 Python（不用库，特征工程的“手工活”），第四题用 scikit-learn。</p>
+  <div class="w-py" id="py-10" data-title="1. 体重指数（BMI）" data-desc="输入体重（kg，可为小数）和身高（cm）。BMI = 体重 / (身高_米)²。输出“BMI: X”（round(..., 1)），下一行输出类别：小于 18.5 为“Kam vazn”，小于 25 为“Me’yor”，小于 30 为“Ortiqcha vazn”，否则为“Semizlik”。" data-stdin="70\n175">
   <script type="text/plain" class="kod">
 vazn = float(input())
 boy = float(input())
@@ -1180,7 +1180,7 @@ else:
     print("Semizlik")
   </script></div>
 
-  <div class="w-py" id="py-11" data-title="2 ， 标志从日期开始" data-desc="日期按«YYYY-MM-DD»格式输入。输出三行：«oy: M»、«hafta_kuni: K»（1 = 星期一 … 7 = 星期日）以及«dam_olish: 1»（如果是星期六或星期日）或«dam_olish: 0»。提示：datetime.date.fromisoformat(...).isoweekday()。" data-stdin="2026-03-08">
+  <div class="w-py" id="py-11" data-title="2. 从日期中提取特征" data-desc="日期按«YYYY-MM-DD»格式输入。输出三行：«oy: M»、«hafta_kuni: K»（1 = 星期一 … 7 = 星期日）以及«dam_olish: 1»（如果是星期六或星期日）或«dam_olish: 0»。提示：datetime.date.fromisoformat(...).isoweekday()。" data-stdin="2026-03-08">
   <script type="text/plain" class="kod">
 from datetime import date
 s = input()
@@ -1196,7 +1196,7 @@ print("hafta_kuni:", k)
 print("dam_olish:", 1 if k >= 6 else 0)
   </script></div>
 
-  <div class="w-py" id="py-12" data-title="3 ， 散射过器 （手动使用）" data-desc="在第1行，字符的数量为k. 下一行是k：字符名称及其值 （含空格）. 最后一行是边界t. 散布 （人口分散：平均差异平方的中位） 的字符名大于t，按输入顺序排列一个字符的名字，并加上空格. 如果没有任何一个，则 无." data-stdin="3\nshahar 1 1 1 1 0\nmaydon 65 90 38 116 77\nlift 1 1 1 1 1\n0.1">
+  <div class="w-py" id="py-12" data-title="3. 方差过滤（手工实现 VarianceThreshold）" data-desc="第 1 行是特征个数 k。接下来 k 行：特征名及其取值（用空格分隔）。最后一行是阈值 t。把方差（总体方差：与均值之差的平方的平均值）大于 t 的特征名按输入顺序在一行中用空格分隔输出。如果一个都没有，输出“yo‘q”。" data-stdin="3\nshahar 1 1 1 1 0\nmaydon 65 90 38 116 77\nlift 1 1 1 1 1\n0.1">
   <script type="text/plain" class="kod">
 k = int(input())
   </script>
@@ -1215,7 +1215,7 @@ for q in qatorlar:
 print(" ".join(qoldi) if qoldi else "yo‘q")
   </script></div>
 
-  <div class="w-py" id="py-13" data-tez data-title="4. SelectKBest： 最强的四个标志" data-desc="在糖尿病数据集中，选择最强的符号 k=4 与f_regression. 列出两个行：在数据集中的顺序下 （以点和空格），然后将选定的符号的分数加成一个圆 （（...， 1））： 完结： X">
+  <div class="w-py" id="py-13" data-tez data-title="4. SelectKBest：最强的 4 个特征" data-desc="在 diabetes 数据集上用 f_regression 选出 k=4 个最强特征。输出两行：所选特征名（按数据集中的顺序），用逗号加空格分隔；然后是所选特征得分之和，用 round(..., 1)：“Yig‘indi: X”。">
   <script type="text/plain" class="kod">
 import pandas as pd
 import numpy as np
@@ -1259,22 +1259,22 @@ print("Yig‘indi:", round(float(np.sum(s.scores_[mask])), 1))
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>什么是特征，为什么它可能比算法选择更重要？</summary><p>描述一个对象的可测量属性 （表列）.模型只能看到给定的符号：如果需要的信息不在符号中，则没有算法可以找到它;而好的符号使得简单的模型更强大.</p></details>
-    <details class="qa"><summary>你能用什么样的数字来创建符号呢？举三个例子.</summary><p>月份，周日，时间，假期标志，节日剩余的几天，季节.例如，在葡萄酒订单中，周末和工资后的销售不同.</p></details>
-    <details class="qa"><summary>什么是建筑物，何时才有用？</summary><p>将连续数分为间隔 （pd.cut， pd.qcut）. 当连接是阶段性的时，这有助于减少噪音和异常的影响.</p></details>
-    <details class="qa"><summary>过器，包裹和嵌入式的区别在哪里？</summary><p>选无模型的统计评估 （快速）; 包裹式选择基于模型结果的套件 （RFE，精确，缓慢）; 嵌入式选择在训练中 （Lasso，树重量）.</p></details>
-    <details class="qa"><summary>如何使用RFE？</summary><p>用所有符号训练模型，丢弃最不重要的符号，然后用其他符号重新训练; 循环到达所需数.</p></details>
-    <details class="qa"><summary>为什么拉索选择了这个符号而里奇没有呢？</summary><p>L1的总和将最佳解在坐标轴上，使得一些系数为0;L2 （w2的总和） 则只会缩小它们 （详见第10讲）.</p></details>
-    <details class="qa"><summary>什么是尺寸的诅咒？给出两个后果.</summary><p>随着符号数量的增加，数据在空间中变得稀疏 （需要指数级多的样本才能精确），并且距离被集中起来，接近/远距离差异消失了;因此过加剧.</p></details>
-    <details class="qa"><summary>比较特征选择和提取</summary><p>选择保留部分原始列 （可解释）;提取 （PCA） 从所有列中创建新的组合 （保存更多信息，但难以解释）.</p></details>
-    <details class="qa"><summary>如何避免数据泄露，以及在标签的选择过程中发生什么？</summary><p>如果在整个数据集中进行选择，测试数据会影响选择. 隐藏：先入为主，只在列车内做合适的选择，仅在变换中进行测试; 在管道和交叉验证中执行.</p></details>
-    <details class="qa"><summary>一个与0相关的符号总是无用的吗？</summary><p>不. 皮尔森的相关性仅测量了线性关系; U型关系中，它可能是0. 互惠信息或树重点会考虑这种关系.</p></details>
+    <details class="qa"><summary>什么是特征（feature）？为什么它可能比算法选择更重要？</summary><p>描述对象的可测量属性（表格的一列）。模型只能看到给定的特征：如果所需信息不在特征里，任何算法都找不出来；而一个好特征能让简单模型也变得强大。</p></details>
+    <details class="qa"><summary>可以从日期中构造哪些特征？举三个例子。</summary><p>月份、星期几、小时、是否周末、距节日天数、季节。例如 Uzum 订单中，周末以及发薪日之后的销售情况不同。</p></details>
+    <details class="qa"><summary>什么是分箱（binning）？什么时候有用？</summary><p>把连续数值划分为若干区间（pd.cut、pd.qcut）。当关系呈阶梯状时，以及在减小噪声和离群值影响时很有用。</p></details>
+    <details class="qa"><summary>filter、wrapper 和 embedded 方法有什么区别？</summary><p>Filter——不用模型的统计打分（快）；wrapper——根据模型效果挑选特征子集（RFE，准确但慢）；embedded——在训练内部完成选择（Lasso、树模型重要性）。</p></details>
+    <details class="qa"><summary>RFE 是如何工作的？</summary><p>用全部特征训练模型，丢掉最不重要的一个，再用其余特征重新训练；重复直到达到所需数量。</p></details>
+    <details class="qa"><summary>为什么 Lasso 能选择特征，而 Ridge 不能？</summary><p>L1 惩罚（|w| 之和）把最优解“拉”到坐标轴上，使某些系数恰好为 0；L2（w² 之和）只是把它们缩小（第10讲详述）。</p></details>
+    <details class="qa"><summary>什么是维数灾难？说出它的两个后果。</summary><p>随着特征数增加而出现的问题：数据在空间中变得稀疏（要保持密度需要指数级增加的样本），距离趋于集中，远近差别消失；结果过拟合加剧。</p></details>
+    <details class="qa"><summary>比较特征选择（feature selection）和特征提取（feature extraction）。</summary><p>选择保留原始列的一部分（易于理解）；提取（PCA）用所有列构造新的组合（保留更多信息，但难以解释）。</p></details>
+    <details class="qa"><summary>特征选择中数据泄漏是怎样发生的？如何避免？</summary><p>如果在整个数据集上做选择，测试数据就会影响选择结果。避免办法：先划分，只在训练集上 fit 特征选择，测试集只做 transform；在 Pipeline 和交叉验证内部完成。</p></details>
+    <details class="qa"><summary>相关系数接近 0 的特征一定没用吗？</summary><p>不是。Pearson 相关系数只衡量线性关系；U 形关系时它可能为 0。互信息（mutual information）或树模型重要性能发现这种关系。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的自主教育专题包括： <b>特征工程方法</b> （4小时） 和 <b>特征选择算法</b> （4小时）. 对于你选择的问题： （1） 编写原始列表; （2） 至少 <b>5个新标志</b> （3） 创建一个小的人工表 （1530行） 并在熊猫上计算这些符号; （4） 比较至少两种选择方法 （例如，相关性过器和RFE或Lasso） 的结果.</p>
+  <p>课程大纲中的自主学习主题：<b>“特征工程方法”</b>（4 学时）和<b>“特征选择算法”</b>（4 学时）。针对你那份题目中的任务：（1）列出原始列清单；（2）设想至少 <b>5 个新特征</b>，并用一句话说明每个为什么有用；（3）构造一个小型人工表格（15–30 行），在 pandas 中计算这些特征；（4）比较至少两种不同特征选择方法的结果（例如相关性过滤与 RFE 或 Lasso）。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["葡萄市场：预测订单的交货时间 （小时）. 原始列：订单日期和时间，城市，仓库距离，产品数量，重量.",
    "德克斯Go：预测出租车的票价. 原始列：起点和目的地坐标，时间日期，天气，费用.",
@@ -1290,25 +1290,25 @@ print("Yig‘indi:", round(float(np.sum(s.scores_[mask])), 1))
    "农业：对费尔干谷的棉花产量进行预测. 原料柱是种植面积，灌数量，肥料含量，温度和降雨量."]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>至少有5个新的标志，每个都已被证实并且存在于预测时 （没有泄漏）</td><td>2</td></tr>
-    <tr><td>符号在 pandas 中是正确计算的，代码清晰且有解释</td><td>1</td></tr>
-    <tr><td>采用了两种选择方法并比较结果</td><td>1</td></tr>
-    <tr><td>摘要：哪些标志是最有用的 ，为什么</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>至少 5 个新特征，每个都有依据且预测时可获得（无泄漏）</td><td>2</td></tr>
+    <tr><td>特征在 pandas 中计算正确，代码整洁并有注释</td><td>1</td></tr>
+    <tr><td>使用了两种不同的选择方法并比较了结果</td><td>1</td></tr>
+    <tr><td>结论：哪些特征最有用，为什么</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>标志模型眼</b>模型只能看到你给出的列;一个好的标志比算法更有价值.</div>
-    <div><b>创建一个</b>比率，日期部分，文本统计数据，组-汇总值，binary，交互，更改记录.</div>
-    <div><b>专业知识</b>最强烈的信号来自于"专家在看什么？"</div>
-    <div><b>过器</b>VarianceThreshold，相关性，SelectKBest 快速且没有模式.</div>
-    <div><b>包裹和嵌入式</b>RFE将模型重复训练; 拉索和树在训练中进行选择.</div>
-    <div><b>尺寸的诅咒</b>标志多，样本少过量;噪音的柱子使列车变得更好，破坏测试.</div>
-    <div><b>选择和提取</b>留下这些列，或者使用PCA创建新的小型列.</div>
-    <div><b>没有泄漏</b>任何选择和更改只能在列车中进行.</div>
+    <div><b>特征是模型的眼睛</b>模型只能看到你给它的列；一个好特征带来的收益比算法更大。</div>
+    <div><b>构造</b>比值、日期拆分、文本统计、分组聚合、分箱、交互项、对数变换。</div>
+    <div><b>领域知识</b>最强的特征来自这个问题：“专家会看什么？”。</div>
+    <div><b>Filter</b>VarianceThreshold、相关性、SelectKBest——快速且无需模型。</div>
+    <div><b>Wrapper 与 embedded</b>RFE 反复训练模型；Lasso 和树模型在训练过程中完成选择。</div>
+    <div><b>维数灾难</b>特征多、样本少会导致过拟合；噪声列让训练结果变好、测试结果变差。</div>
+    <div><b>选择与提取</b>保留原有列，或用 PCA 构造新的紧凑列。</div>
+    <div><b>避免泄漏</b>任何选择和变换都只在训练集上 fit。</div>
   </div>
 </section>
 <section class="final" id="natija">

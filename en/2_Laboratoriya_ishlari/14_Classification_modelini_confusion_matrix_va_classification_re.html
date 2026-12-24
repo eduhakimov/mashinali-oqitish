@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/14_Classification_modelini_confusion_matrix_va_classification_re.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/2_Laboratoriya_ishlari/14_Classification_modelini_confusion_matrix_va_classification_re.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/2_Laboratoriya_ishlari/14_Classification_modelini_confusion_matrix_va_classification_re.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/14_Classification_modelini_confusion_matrix_va_classification_re.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/14_Classification_modelini_confusion_matrix_va_classification_re.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "A14", "kind": "laboratoriya", "num": 14, "prog": "ml", "title": "Evaluating a classification model with a confusion matrix and classification report", "lead": "The model gave 99% accuracy: great? If only 10 out of 1,000 patients are ill, a “model” that answers “everyone is healthy” also reaches 99% and does not find a single sick person. That is why classification cannot be evaluated with one number. In this lab we will build a <b>confusion matrix</b> by hand and in scikit-learn, first compute <b>precision, recall, F1</b> ourselves, then learn to read the <b>classification report</b> and to choose the decision <b>threshold</b> to suit the task.", "duration": "2 academic hours (80 minutes)", "goals": ["for two- and multi-class problems , you can compute the confusion matrix and interpret each of its cells", "You can calculate accuracy, precision, recall, specificity and F1 by hand using formulas", "you can read the results of confusion_matrix and classification_report in sklearn.metrics and distinguish macro from weighted averaging", "you can show the accuracy paradox in unbalanced data", "You can control the precisionrecall balance by changing predict_proba and decision boundary", "you can select a limit based on the cost of errors (FN and FP)"], "plan": ["Evaluating a classification model with a confusion matrix and classification report"], "file": "14_Classification_modelini_confusion_matrix_va_classification_re.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A14", "kind": "laboratoriya", "num": 14, "prog": "ml", "title": "Evaluating a classification model with a confusion matrix and classification report", "lead": "The model gave 99% accuracy: great? If only 10 out of 1,000 patients are ill, a “model” that answers “everyone is healthy” also reaches 99% and does not find a single sick person. That is why classification cannot be evaluated with one number. In this lab we will build a <b>confusion matrix</b> by hand and in scikit-learn, first compute <b>precision, recall, F1</b> ourselves, then learn to read the <b>classification report</b> and to choose the decision <b>threshold</b> to suit the task.", "duration": "2 academic hours (80 minutes)", "goals": ["build a confusion matrix for binary and multiclass problems and interpret each of its cells", "calculate accuracy, precision, recall, specificity and F1 by hand from their formulas", "read the results of confusion_matrix and classification_report in sklearn.metrics and distinguish macro from weighted averaging", "demonstrate the accuracy paradox on imbalanced data", "control the precision–recall balance by changing predict_proba’s decision threshold", "choose a threshold according to the cost of errors (FN and FP)"], "plan": ["Evaluating a classification model with a confusion matrix and classification report"], "file": "14_Classification_modelini_confusion_matrix_va_classification_re.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>Introduction to Machine Learning</span></a>
@@ -662,8 +662,8 @@ code{color:var(--accent)}
   </div>
   <div class="num">14</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>for two- and multi-class problems , you can compute the confusion matrix and interpret each of its cells</li><li>You can calculate accuracy, precision, recall, specificity and F1 by hand using formulas</li><li>you can read the results of confusion_matrix and classification_report in sklearn.metrics and distinguish macro from weighted averaging</li><li>you can show the accuracy paradox in unbalanced data</li><li>You can control the precisionrecall balance by changing predict_proba and decision boundary</li><li>you can select a limit based on the cost of errors (FN and FP)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Evaluating a classification model with a confusion matrix and classification report</li></ol></div></div><div class="pyto"><p>Remember each metric as a question. <b>Precision is</b>If the model says yes, can you believe her? <b>Recall the ...</b>: How many of the real ones have we found? Which question is more important Solves a problem: precision in spam filtering, recall in cancer screening.</p></div></section>
-<div class="hook"><b class="q">Why would a 99% accuracy model be useless?</b><p>Approximately one in a thousand credit card transactions is fraudulent. The software that says there's never been any fraud has 99.9% accuracy but it doesn't catch a single thief. <b>by type</b> So we have to figure out which part of the model is wrong, and which part isn't.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>build a confusion matrix for binary and multiclass problems and interpret each of its cells</li><li>calculate accuracy, precision, recall, specificity and F1 by hand from their formulas</li><li>read the results of confusion_matrix and classification_report in sklearn.metrics and distinguish macro from weighted averaging</li><li>demonstrate the accuracy paradox on imbalanced data</li><li>control the precision–recall balance by changing predict_proba’s decision threshold</li><li>choose a threshold according to the cost of errors (FN and FP)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Evaluating a classification model with a confusion matrix and classification report</li></ol></div></div><div class="pyto"><p>Remember each metric as a question. <b>Precision</b>: “when the model says “yes”, can you trust it?” <b>Recall</b>: “how many of the real “yes” cases did we find?” Which question matters more depends on the task: precision for a spam filter, recall for cancer screening.</p></div></section>
+<div class="hook"><b class="q">Why can a model with 99% accuracy be useless?</b><p>About one in a thousand bank card transactions is fraud. A program that always answers “there is never any fraud” has 99.9% accuracy, yet it does not catch a single thief. To expose such a lie you have to count the errors <b>by type</b>: which of the model's “yes” answers are wrong and which of its “no” answers are wrong? Today we work with exactly this table, the confusion matrix.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -684,22 +684,22 @@ code{color:var(--accent)}
 <section class="sec" data-toc="Work procedure" data-sub="Lab">
   <h2>Lab work procedure</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">:ik-maqsad: Aim of the work</h4><p>Comprehensive evaluation of the classification model using a confusion matrix and classification report; manual calculation of metrics to compare with the results of the study; selection of decision thresholds according to task requirements.</p></div>
-    <div class="card"><h4 style="margin-top:0">:ik-asbob: Equipment and software</h4><p>The browser (Python: NumPy, scikit-learn on this page) or Python 3.10+ / Jupyter. <code>load_breast_cancer</code>, <code>load_wine</code>, <code>load_digits</code>, <code>make_classification</code>.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-maqsad: Aim of the work</h4><p>Evaluating a classification model from all sides with a confusion matrix and classification report; computing the metrics by hand and comparing them with sklearn results; choosing the decision threshold to suit the needs of the task.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-asbob: Equipment and software</h4><p>A browser (the Python on this page: NumPy, scikit-learn) or Python 3.10+ / Jupyter. Datasets: <code>load_breast_cancer</code>, <code>load_wine</code>, <code>load_digits</code>, <code>make_classification</code>.</p></div>
   </div>
   <ol class="steps">
-    <li><div class="st-title">Calculate by hand</div><p>Example 1: Confusion matrix and metrics without a library.</p></li>
-    <li><div class="st-title">check with scikit-learn</div><p>Example 2: Verify that the results match a manual calculation.</p></li>
-    <li><div class="st-title">Simulator of the boundary</div><p>Push the threshold and see how the matrix and metrics change.</p></li>
-    <li><div class="st-title">Multiple classes and imbalances</div><p>The pattern is 3 over 5.</p></li>
-    <li><div class="st-title">Independent assignments, Boss level, reporting</div><p>Choose a limit on the cost of 7 tasks and errors.</p></li>
+    <li><div class="st-title">Computing by hand</div><p>Example 1: the confusion matrix and metrics without libraries.</p></li>
+    <li><div class="st-title">Checking with scikit-learn</div><p>Example 2: confirming that the results match the hand calculation.</p></li>
+    <li><div class="st-title">Threshold simulator</div><p>Move the threshold and watch how the matrix and the metrics change.</p></li>
+    <li><div class="st-title">Multiclass and imbalance</div><p>Examples 3–5.</p></li>
+    <li><div class="st-title">Independent tasks, Boss level, report</div><p>7 tasks and choosing a threshold by the cost of errors.</p></li>
   </ol>
 </section>
 
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
   <figure class="fig">
-    <svg viewBox="0 0 560 260" role="img" aria-label="Two-class confusion matrix">
+    <svg viewBox="0 0 560 260" role="img" aria-label="The binary confusion matrix">
       <g font-family="Inter, sans-serif" font-size="14" text-anchor="middle">
         <text x="350" y="22" fill="#BDB6E2">Prediction</text>
         <text x="270" y="48" fill="#BDB6E2">Positive (1)</text><text x="430" y="48" fill="#BDB6E2">Negative (0)</text>
@@ -709,23 +709,23 @@ code{color:var(--accent)}
         <rect x="350" y="60" width="160" height="85" rx="10" fill="rgba(251,113,133,.2)" stroke="#FB7185"/>
         <rect x="190" y="145" width="160" height="85" rx="10" fill="rgba(251,191,36,.2)" stroke="#FBBF24"/>
         <rect x="350" y="145" width="160" height="85" rx="10" fill="rgba(56,189,248,.2)" stroke="#38BDF8"/>
-        <text x="270" y="100" fill="#34D399" font-weight="700">TP</text><text x="270" y="122" fill="#BDB6E2" font-size="12">true found</text>
-        <text x="430" y="100" fill="#FB7185" font-weight="700">FN</text><text x="430" y="122" fill="#BDB6E2" font-size="12">missed (type 2)</text>
-        <text x="270" y="185" fill="#FBBF24" font-weight="700">FP</text><text x="270" y="207" fill="#BDB6E2" font-size="12">false signal (type I)</text>
+        <text x="270" y="100" fill="#34D399" font-weight="700">TP</text><text x="270" y="122" fill="#BDB6E2" font-size="12">correctly found</text>
+        <text x="430" y="100" fill="#FB7185" font-weight="700">FN</text><text x="430" y="122" fill="#BDB6E2" font-size="12">missed (type II)</text>
+        <text x="270" y="185" fill="#FBBF24" font-weight="700">FP</text><text x="270" y="207" fill="#BDB6E2" font-size="12">false alarm (type I)</text>
         <text x="430" y="185" fill="#38BDF8" font-weight="700">TN</text><text x="430" y="207" fill="#BDB6E2" font-size="12">correctly rejected</text>
       </g>
     </svg>
-    <figcaption><b>Figure 14.1 is shown below.</b> The position of positive first in the classroom. <code>sklearn.metrics.confusion_matrix</code> places classes in ascending order binary <code>[[TN, FP], [FN, TP]]</code>.</figcaption>
+    <figcaption><b>Figure 14.1.</b> The “positive first” layout used in the textbook. Note: <code>sklearn.metrics.confusion_matrix</code> orders the classes ascending, which in the binary case gives <code>[[TN, FP], [FN, TP]]</code>.</figcaption>
   </figure>
-  <div class="table-wrap"><div class="cap">Table 14.1 - Key metrics for the</div>
+  <div class="table-wrap"><div class="cap">Table 14.1. The main metrics</div>
   <table><thead><tr><th>Metric</th><th>Formula</th><th>Question</th><th>Where it matters</th></tr></thead><tbody>
-    <tr><td>Accuracy</td><td><code>(TP + TN) / N</code></td><td>How much of it is true?</td><td>classes are balanced</td></tr>
-    <tr><td>Precision</td><td><code>TP / (TP + FP)</code></td><td>Can you trust the answer to yes?</td><td>spam filter, recommendation, advertising (FP is expensive)</td></tr>
-    <tr><td>Recall the ...</td><td><code>TP / (TP + FN)</code></td><td>Have you found all the clues?</td><td>disease screening, fraud (FN is expensive)</td></tr>
-    <tr><td>Specificity</td><td><code>TN / (TN + FP)</code></td><td>Have we identified the healthy ones?</td><td>health care, quality control</td></tr>
-    <tr><td>F1</td><td><code>2PR / (P + R)</code></td><td>Balance of P and R</td><td>unbalanced grades, overall grade</td></tr>
+    <tr><td>Accuracy</td><td><code>(TP + TN) / N</code></td><td>How much is correct overall?</td><td>when the classes are balanced</td></tr>
+    <tr><td>Precision</td><td><code>TP / (TP + FP)</code></td><td>Can a “yes” answer be trusted?</td><td>spam filter, recommendations, advertising (FP is costly)</td></tr>
+    <tr><td>Recall</td><td><code>TP / (TP + FN)</code></td><td>Were all the “yes” cases found?</td><td>disease screening, fraud (FN is costly)</td></tr>
+    <tr><td>Specificity</td><td><code>TN / (TN + FP)</code></td><td>Did we correctly single out the healthy?</td><td>medicine, quality control</td></tr>
+    <tr><td>F1</td><td><code>2PR / (P + R)</code></td><td>Balance of P and R</td><td>imbalanced classes, an overall score</td></tr>
   </tbody></table></div>
-  <div class="callout def"><span class="ct">Multiple classes: mediums</span><p>Each class is positive, P, R, F1 respectively. <b>the macro avg</b> the simple average by classes (each class is weighted equally, small classes are also taken into account); <b>weighted avg</b> weighted average by support (higher grades are dominant). lower grades are poorly predicted if there is a large difference between them.</p></div>
+  <div class="callout def"><span class="ct">Multiclass: averages</span><p>Each class is taken in turn as “positive” and P, R, F1 are computed. Then: <b>macro avg</b> is the simple mean over classes (each class has equal weight, so small classes count too); <b>weighted avg</b> is the mean weighted by support (large classes dominate). A big gap between them means the small classes are predicted badly.</p></div>
   <div class="w-tf" data-title="Warm-up"><script type="application/json">
   [{"s":"When recall is increased, the accuracy usually decreases.","a":true,"e":"To find more ha, the threshold is lowered false signals (FP) are increased."},
    {"s":"F1 = (P + R) / 2.","a":false,"e":"F1 Harmonic Mean: 2PR/(P + R) It's closer to the minor value."},
@@ -734,18 +734,18 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Evaluation of the practice" data-sub="Lab 14">
+<section class="sec" data-toc="Evaluation practice" data-sub="Lab 14">
   <h2>Evaluating a classification model with a confusion matrix and classification report</h2>
-  <p class="lead-p">First of all <b>manually</b> And then we have a real model, multiple classes, an imbalance and a choice of boundary.</p>
+  <p class="lead-p">First we compute everything <b>by hand</b>, so that sklearn results do not remain a “black box”. Then a real model, multiclass, imbalance and threshold selection.</p>
 
-  <h3>Model assignment 1 . Calculate metrics by hand</h3>
-  <p><b>Condition:</b> The Telegram bot flagged 12 messages as spam (1) or not spam (0). True tags and predictions are given. Count TP, FP, FN, TN without library, count accuracy, precision, recall, specificity, and F1.</p>
+  <h3>Sample task 1. Computing the metrics by hand</h3>
+  <p><b>Task:</b> a Telegram bot marked 12 messages as spam (1) or not spam (0). The true labels and the predictions are given. Without libraries, count TP, FP, FN, TN and compute accuracy, precision, recall, specificity and F1.</p>
   <ol class="steps">
-    <li><div class="st-title">Counting evenly</div><p><code>zip(y_true, y_pred)</code> Add each pair to one of the four types.</p></li>
-    <li><div class="st-title">Formulas are</div><p>The denominator can be 0 (e.g., the model never says 1, so TP + FP = 0) in which case take the metric as 0 (the sclearn does the same and warns).</p></li>
-    <li><div class="st-title">Check</div><p>It has to be TP + FP + FN + TN = N.</p></li>
+    <li><div class="st-title">Counting pair by pair</div><p>For each pair from <code>zip(y_true, y_pred)</code>, add it to one of the four types.</p></li>
+    <li><div class="st-title">Formulas</div><p>A denominator can be 0 (for example, if the model never says “1”, then TP + FP = 0); in that case take the metric as 0 (sklearn does the same and warns you).</p></li>
+    <li><div class="st-title">Check</div><p>TP + FP + FN + TN = N must hold.</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-title="Example 1: Calculate by hand" data-trace data-desc="Watch the counting process in &quot;step by step&quot; mode.">
+  <div class="w-py" id="py-1" data-title="Example 1: computing by hand" data-trace data-desc="Watch the counting process in “Step by step” mode.">
   <script type="text/plain" class="kod">
 y_true = [1, 0, 1, 1, 0, 0, 1, 0, 0, 1, 0, 0]
 y_pred = [1, 0, 0, 1, 1, 0, 1, 0, 0, 0, 0, 1]
@@ -765,9 +765,9 @@ print(f"accuracy={acc:.3f} precision={prec:.3f} recall={rec:.3f}")
 print(f"specificity={spec:.3f} F1={f1:.3f}")
   </script></div>
 
-  <h3>Testing with scikit-learn</h3>
-  <p><b>Condition:</b> for the same list <code>confusion_matrix</code>, <code>precision_score</code>, <code>recall_score</code>, <code>f1_score</code> and <code>classification_report</code> Now, if you want to calculate this matrix in the same way as we did here, just take out the numerator and compare it with what you've calculated by hand.</p>
-  <div class="w-py" id="py-2" data-title="Example 2: sklearn.metrics" data-desc="The row 1 in the classification_report must match a manually calculated precision/recall/F1.">
+  <h3>Sample task 2. Checking with scikit-learn</h3>
+  <p><b>Task:</b> for the same lists print <code>confusion_matrix</code>, <code>precision_score</code>, <code>recall_score</code>, <code>f1_score</code> and <code>classification_report</code> and compare them with the hand calculation. Pay attention to the layout of the matrix!</p>
+  <div class="w-py" id="py-2" data-title="Example 2: sklearn.metrics" data-desc="The “1” row of classification_report should match the hand-computed precision/recall/F1.">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.metrics import (confusion_matrix, precision_score, recall_score,
@@ -785,10 +785,10 @@ print("recall   :", round(recall_score(y_true, y_pred), 3))
 print("F1       :", round(f1_score(y_true, y_pred), 3))
 print(classification_report(y_true, y_pred, target_names=["oddiy", "spam"], digits=3))
   </script></div>
-  <div class="callout info"><span class="ct">Read the classification report</span><p>Each row of the class: precision, recall, F1, and <b>support</b> (number of objects of the same class in the test). <b>accuracy</b> the row is common. <b>the macro avg</b> the simple mean over classes, <b>weighted avg</b> weighted by support.</p></div>
+  <div class="callout info"><span class="ct">Reading the classification report</span><p>Each class row gives precision, recall, F1 with that class taken as “positive”, and <b>support</b> (the number of objects of that class in the test set). The <b>accuracy</b> row is overall. <b>macro avg</b> is the simple mean over classes, <b>weighted avg</b> the mean weighted by support.</p></div>
 
-  <h3>Simulator: decision threshold and confusion matrix</h3>
-  <p>The model gives the probability of spam for each message. The bottom arrow shows 30 messages with this probability: pink is considered to be real spam, and brown is considered to be a normal message. Push the boundary: those on the right are considered to be spam. Watch how the matrix, metrics, and error rates change.</p>
+  <h3>Simulator: the decision threshold and the confusion matrix</h3>
+  <p>The model gives a “spam probability” for every message. On the axis below 30 messages are placed by this probability: pink is real spam, light blue is ordinary mail. Move the threshold: those to its right are classed as “spam”. Watch how the matrix, the metrics and the cost of errors change.</p>
   <div class="card" id="a14-cm">
     <style>
       #a14-cm .a14-row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:8px 0}
@@ -813,12 +813,12 @@ print(classification_report(y_true, y_pred, target_names=["oddiy", "spam"], digi
     <canvas class="a14-c" width="900" height="150"></canvas>
     <div class="a14-g">
       <div>
-        <table class="a14-m"><tr><th></th><th>predicted: spam</th><th>prediction: simple</th></tr>
-          <tr><th>fact: spam</th><td class="c tp a14-TP">0</td><td class="c fn a14-FN">0</td></tr>
-          <tr><th>the truth: simple</th><td class="c fp a14-FP">0</td><td class="c tn a14-TN">0</td></tr></table>
+        <table class="a14-m"><tr><th></th><th>predicted: spam</th><th>predicted: ordinary</th></tr>
+          <tr><th>actual: spam</th><td class="c tp a14-TP">0</td><td class="c fn a14-FN">0</td></tr>
+          <tr><th>actual: ordinary</th><td class="c fp a14-FP">0</td><td class="c tn a14-TN">0</td></tr></table>
         <div class="a14-row" style="justify-content:center">
-          <label>Price of FN <input type="range" class="a14-cfn" min="1" max="20" value="5" style="width:110px"><b class="v a14-cfnv">5</b></label>
-          <label>Cost of FP <input type="range" class="a14-cfp" min="1" max="20" value="1" style="width:110px"><b class="v a14-cfpv">1</b></label>
+          <label>FN cost <input type="range" class="a14-cfn" min="1" max="20" value="5" style="width:110px"><b class="v a14-cfnv">5</b></label>
+          <label>FP cost <input type="range" class="a14-cfp" min="1" max="20" value="1" style="width:110px"><b class="v a14-cfpv">1</b></label>
         </div>
         <div class="a14-row" style="justify-content:center"><button class="btn sm primary a14-opt" type="button">:ik-maqsad: Find the cheapest threshold</button><button class="btn sm a14-f1" type="button">:ik-yulduz: Best F1</button></div>
       </div>
@@ -856,15 +856,15 @@ print(classification_report(y_true, y_pred, target_names=["oddiy", "spam"], digi
     draw();
   })();
   </script>
-  <div class="w-trials" data-title="Predict in the simulator"><script type="application/json">
+  <div class="w-trials" data-title="Make a prediction in the simulator"><script type="application/json">
   [{"t":"Chegara 0","task":"<p>Chegarani 0.00 ga qo‘ying.</p>","predict":{"q":"What are recall and precision?","o":["Recall = 1, precision = spam ulushi (0.4)","Ikkalasi ham 1","Recall = 0, precision = 1","Ikkalasi ham 0"],"a":0},"result":"Recall = 1.000, precision = 0.400.","why":"All messages are \"spam\": no spam was skipped, but all normal messages were also sent to the spam folder.","more":"Saying yes to everything artificially increases recall so recall alone is not enough."},
    {"t":"Chegara 0.9","task":"<p>Chegarani 0.90 ga qo‘ying.</p>","predict":{"q":"Nima bo‘ladi?","o":["Precision high, recall low","Recall high, precision low","Ikkalasi ham 1","Accuracy 0"],"a":0},"result":"Precision = 1.000, recall ≈ 0.25.","why":"Only the top 3 most trusted messages were called \"spam\" -- they were indeed spam, but all other spam passed.","more":"This isn't bad for a spam filter: it's better to skip one spam email than to send an important one."},
    {"t":"FN qimmat","task":"<p>FN narxi = 20, FP narxi = 1 qilib, «Eng arzon chegarani top» ni bosing.</p>","predict":{"q":"Where does the boundary shift?","o":["Pastga (0.3 atrofi va undan past)","Yuqoriga (0.9 atrofi)","0.5 da qoladi","1.0 ga"],"a":0},"result":"The threshold drops: almost all spam is detected, FP increases.","why":"One miss is equal to 20 false positives model cautious.","more":"It's the same with medical screening: skipping a disease is much more expensive than doing additional testing."}]
   </script></div>
 
-  <h3>Model assignment 3 . Real model: diagnosis of the breast</h3>
-  <p><b>Condition:</b> <code>load_breast_cancer</code> Let's say that we have 0 Malignant, 1 Benign. So let's run logistic regression and do a confusion matrix and classification report. Which error should worry us more - whether it is calling the malignancy "benign" or not?</p>
-  <div class="w-py" id="py-3" data-tez data-title="Example 3: breast_cancer and classification report" data-desc="Recall is the most important number in the malignant row of your report.">
+  <h3>Sample task 3. A real model: breast cancer diagnosis</h3>
+  <p><b>Task:</b> in <code>load_breast_cancer</code>, 0 is malignant and 1 is benign. Train Logistic Regression and print the confusion matrix and classification report. Which error should worry us more: calling a malignant tumour “benign” or the other way round?</p>
+  <div class="w-py" id="py-3" data-tez data-title="Example 3: breast_cancer and the classification report" data-desc="The recall in the “malignant” row of the report is the most important number.">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_breast_cancer
@@ -884,9 +884,9 @@ print(confusion_matrix(y_te, p))
 print(classification_report(y_te, p, target_names=data.target_names, digits=3))
   </script></div>
 
-  <h3>Example problem 4 Multi-class confusion matrix</h3>
-  <p><b>Condition:</b> handwritten numbers (<code>load_digits</code>Find the largest cell outside the diagonal What numbers does the model confuse?</p>
-  <div class="w-py" id="py-4" data-tez data-title="Sample 4: 10×10 matrix" data-desc="Diagonal is the correct answer. The most confused pairs are found automatically.">
+  <h3>Sample task 4. A multiclass confusion matrix</h3>
+  <p><b>Task:</b> print the 10×10 matrix of a k-NN model on handwritten digits (<code>load_digits</code>). Find the largest off-diagonal cell: which digits does the model confuse?</p>
+  <div class="w-py" id="py-4" data-tez data-title="Example 4: the 10×10 matrix" data-desc="The diagonal holds the correct answers. The most frequently confused pair is found automatically.">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_digits
@@ -908,9 +908,9 @@ print("macro F1   :", round(f1_score(y_te, p, average="macro"), 3))
 print("weighted F1:", round(f1_score(y_te, p, average="weighted"), 3))
   </script></div>
 
-  <h3>Example assignment 5 The Accuracy Paradox</h3>
-  <p><b>Condition:</b> 95% unbalanced data (e.g., fraudulent transactions) with 0 and 5% 1. <code>DummyClassifier</code>, simple Logistic Regression and <code>class_weight="balanced"</code> Compare the two options.</p>
-  <div class="w-py" id="py-5" data-tez data-title="Example 5: Unbalanced classes" data-desc="How accurate is the dummy model, and how recalled?">
+  <h3>Sample task 5. The accuracy paradox</h3>
+  <p><b>Task:</b> imbalanced data with 95% “0” and 5% “1” (for example, fraudulent transactions). Compare a <code>DummyClassifier</code> that always says the majority class, a plain Logistic Regression and a variant with <code>class_weight="balanced"</code>.</p>
+  <div class="w-py" id="py-5" data-tez data-title="Example 5: imbalanced classes" data-desc="What are the dummy model's accuracy and recall?">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import make_classification
@@ -931,11 +931,11 @@ for nom, m in modellar.items():
     print(f"{nom:16} acc={accuracy_score(y_te, p):.3f}  P={precision_score(y_te, p, zero_division=0):.3f}"
           f"  R={recall_score(y_te, p):.3f}  F1={f1_score(y_te, p):.3f}")
   </script></div>
-  <div class="callout warn"><span class="ct">Conclusion</span><p>The dummy model gives one of the highest accuracies, but recall = 0 it doesn't detect a single fraudster. <code>class_weight="balanced"</code> as saying that recall increases dramatically, but precision decreases. <b>recall, precision and F1</b> (and look at the PR-AUC).</p></div>
+  <div class="callout warn"><span class="ct">Conclusion</span><p>The dummy model gives one of the highest accuracies, but recall = 0: it does not find a single fraudster. <code>class_weight="balanced"</code> makes errors on the small class more expensive: recall rises sharply while precision falls. In an imbalanced problem always look at <b>recall, precision, F1</b> (and PR-AUC).</p></div>
 
-  <h3>Sample task 6 Setting the boundary with predict_proba</h3>
-  <p><b>Condition:</b> In model 3, change the threshold for probability dangerous (class 0) from 0.1 to 0.9, and construct a precision and recall table for the malignant class.</p>
-  <div class="w-py" id="py-6" data-tez data-title="Example 6: threshold table" data-desc="predict_proba(X) [:, 0] The probability of being class 0.">
+  <h3>Sample task 6. Tuning the threshold with predict_proba</h3>
+  <p><b>Task:</b> in the model of example 3, change the threshold on the probability of “malignant” (class 0) from 0.1 to 0.9 and build a table of precision and recall for the malignant class.</p>
+  <div class="w-py" id="py-6" data-tez data-title="Example 6: the threshold table" data-desc="predict_proba(X)[:, 0] is the probability of class 0 (malignant).">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_breast_cancer
@@ -960,8 +960,8 @@ for t in [0.1, 0.2, 0.3, 0.5, 0.7, 0.9]:
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">14 Calculating metrics without a library; 57 scikit-learn. <b>Checking out</b> You can click on it.</p>
-  <div class="w-py" id="py-7" data-title="1. count the TP, FP, FN, and TN" data-desc="In column 1, you enter the actual tags, and in column 2, you enter predictions (0/1). Draw a single row as TP=... FP=... FN=... TN=...." data-stdin="1 0 1 1 0 0 1\n1 1 0 1 0 0 0">
+  <p class="lead-p">Tasks 1–4 compute metrics without libraries; tasks 5–7 use scikit-learn. Write each one and press <b>Check</b>.</p>
+  <div class="w-py" id="py-7" data-title="1. Count TP, FP, FN, TN" data-desc="Line 1 gives the true labels, line 2 the predictions (0/1). Print one line in the form «TP=… FP=… FN=… TN=…»." data-stdin="1 0 1 1 0 0 1\n1 1 0 1 0 0 0">
   <script type="text/plain" class="kod">
 y = list(map(int, input().split()))
 p = list(map(int, input().split()))
@@ -978,7 +978,7 @@ TN = sum(1 for a, b in zip(y, p) if a == 0 and b == 0)
 print(f"TP={TP} FP={FP} FN={FN} TN={TN}")
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="2 . Metrics from a matrix" data-desc="Enter TP FP FN TN in one row. subtract 5 rows (up to 3 cells; 0.0 if the denominator is 0): Accuracy: ..., Precision: ..., ??Recall: ..., and Specificity: ..., F1: ...." data-stdin="40 10 5 45">
+  <div class="w-py" id="py-8" data-title="2. Metrics from the matrix" data-desc="TP FP FN TN are given on one line. Print 5 lines (up to 3 decimals; 0.0 if the denominator is 0): «Accuracy: …», «Precision: …», «Recall: …», «Specificity: …», «F1: …»." data-stdin="40 10 5 45">
   <script type="text/plain" class="kod">
 TP, FP, FN, TN = map(int, input().split())
 # davom ettiring
@@ -997,7 +997,7 @@ print("Specificity:", round(bol(TN, TN + FP), 3))
 print("F1:", round(bol(2 * P * R, P + R), 3))
   </script></div>
 
-  <div class="w-py" id="py-9" data-title="3. multiclass matrix and recall" data-desc="The number of classes in row 1 is k, the actual class in row 2, and the predicted class (0...k−1) in row 3. Subtract the matrix k×k (row fact) from each row with a blank space, then for each class class i: recall=... (up to 2 cells; 0.0 if support 0)." data-stdin="3\n0 0 1 1 2 2 2\n0 1 1 1 2 0 2">
+  <div class="w-py" id="py-9" data-title="3. Multiclass matrix and recall" data-desc="Line 1 gives the number of classes k, line 2 the true classes, line 3 the predicted ones (0…k−1). Print the k×k matrix (rows are the truth), each row separated by spaces, then for each class «sinf i: recall=…» (up to 2 decimals; 0.0 if support is 0)." data-stdin="3\n0 0 1 1 2 2 2\n0 1 1 1 2 0 2">
   <script type="text/plain" class="kod">
 k = int(input())
 y = list(map(int, input().split()))
@@ -1019,7 +1019,7 @@ for i in range(k):
     print(f"sinf {i}: recall={round(M[i][i] / s, 2) if s else 0.0}")
   </script></div>
 
-  <div class="w-py" id="py-10" data-title="4. Macro and weighted F1" data-desc="The number of classes in row 1 is k, and the next k rows have precision recall support for each class. Calculate F1 for each class (where P + R = 0), subtract Macro F1: ... and Weighted F1: ... to 3 cells." data-stdin="3\n0.9 0.8 50\n0.5 0.4 10\n0.95 0.97 140">
+  <div class="w-py" id="py-10" data-title="4. Macro and weighted F1" data-desc="Line 1 gives the number of classes k; each of the next k lines gives «precision recall support» for one class. Compute the F1 of each class (0 if P + R = 0) and print «Macro F1: …» and «Weighted F1: …» to 3 decimals." data-stdin="3\n0.9 0.8 50\n0.5 0.4 10\n0.95 0.97 140">
   <script type="text/plain" class="kod">
 k = int(input())
 satrlar = [list(map(float, input().split())) for _ in range(k)]
@@ -1038,7 +1038,7 @@ print("Macro F1:", round(sum(f1) / k, 3))
 print("Weighted F1:", round(sum(f * s for f, s in zip(f1, sup)) / sum(sup), 3))
   </script></div>
 
-  <div class="w-py" id="py-11" data-tez data-title="5. the number of classification_reports" data-desc="load_breast_cancer, test_size=0.3, stratify=y, random_state=1. make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)). Print: «CM: [[a, b], [c, d]]» (confusion_matrix(...).tolist()), then «malignant P=… R=…» and «benign P=… R=…» (up to 3 decimal places). Hint: precision_score(..., pos_label=0).">
+  <div class="w-py" id="py-11" data-tez data-title="5. The classification_report numbers" data-desc="load_breast_cancer, test_size=0.3, stratify=y, random_state=1. make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)). Print: «CM: [[a, b], [c, d]]» (confusion_matrix(...).tolist()), then «malignant P=… R=…» and «benign P=… R=…» (up to 3 decimal places). Hint: precision_score(..., pos_label=0).">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_breast_cancer
@@ -1069,7 +1069,7 @@ for nom, k in [("malignant", 0), ("benign", 1)]:
     print(f"{nom} P={precision_score(y_te, p, pos_label=k):.3f} R={recall_score(y_te, p, pos_label=k):.3f}")
   </script></div>
 
-  <div class="w-py" id="py-12" data-tez data-title="6. threshold for recall ≥ 0.98" data-desc="The breakdown and model in task 5. Risk (0-class) probability p_mal = predict_proba(X_te) [:, 0].Boundaries t = 0.50, 0.49, ..., 0.01 (decreasing, np.round(np.arange(0.50, 0.0, -0.01), 2)) within which the malignant recall is ≥ 0.98 <b>the largest</b> Find t. output: Boundary: ..., Recall: ..., and Precision: ... (up to three cells).">
+  <div class="w-py" id="py-12" data-tez data-title="6. The threshold for recall ≥ 0.98" data-desc="The split and model of task 5. The probability of malignant (class 0) is p_mal = predict_proba(X_te)[:, 0]. Among the thresholds t = 0.50, 0.49, …, 0.01 (decreasing, np.round(np.arange(0.50, 0.0, -0.01), 2)) find the <b>largest</b> t for which the malignant recall is ≥ 0.98. Print: «Chegara: …», «Recall: …», «Precision: …» (up to 3 decimals).">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_breast_cancer
@@ -1110,7 +1110,7 @@ for t in np.round(np.arange(0.50, 0.0, -0.01), 2):
         break
   </script></div>
 
-  <div class="w-py" id="py-13" data-tez data-title="7 . Wine: the weakest class" data-desc="load_wine, test_size=0.3, stratify=y, random_state=2. KNeighborsClassifier ((n_neighbors=5) take each class F1 from the classification_report (up to 3 rooms) without scaling.">
+  <div class="w-py" id="py-13" data-tez data-title="7. Wine: the weakest class" data-desc="load_wine, test_size=0.3, stratify=y, random_state=2. KNeighborsClassifier(n_neighbors=5) without scaling (on purpose!). Take the F1 of each class from classification_report(..., output_dict=True). Print: «Macro F1: …», «Weighted F1: …», «Eng zaif sinf: i (F1=…)» (up to 3 decimals).">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_wine
@@ -1144,14 +1144,14 @@ print(f"Eng zaif sinf: {i} (F1={f1[i]:.3f})")
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td><code>confusion_matrix(y_pred, y_true)</code></td><td>Transpose the matrix: FP and FN swap, precision/recall reverse</td><td>Always <code>(y_true, y_pred)</code> order of</td></tr>
-    <tr><td>reading the sklearn matrix as a textbook [[TP, FN], [FP, TN]]</td><td>Calculate TN as TP</td><td>Binary: <code>tn, fp, fn, tp = cm.ravel()</code></td></tr>
-    <tr><td>Multiple classes <code>precision_score(y, p)</code></td><td><code>ValueError</code>: average not specified</td><td><code>average="macro"</code> or <code>"weighted"</code></td></tr>
-    <tr><td>Incorrect selection of the positive class (1 in breast_cancer = benign!)</td><td>It's a metric for safe, not dangerous</td><td><code>pos_label=0</code> or re-encoding labels</td></tr>
-    <tr><td>accuracy only on unbalanced data</td><td>Accuracy paradox</td><td>Recall, precision, F1, and PR-AUC</td></tr>
-    <tr><td>Select a boundary in the test set</td><td>Test score is optimistic</td><td>Boundary at validation, end of test</td></tr>
+    <tr><td><code>confusion_matrix(y_pred, y_true)</code></td><td>The matrix gets transposed: FP and FN swap places and precision/recall are reversed</td><td>Always use the order <code>(y_true, y_pred)</code></td></tr>
+    <tr><td>Reading the sklearn matrix as the textbook's [[TP, FN], [FP, TN]]</td><td>Treating TN as TP</td><td>Binary: <code>tn, fp, fn, tp = cm.ravel()</code></td></tr>
+    <tr><td><code>precision_score(y, p)</code> with many classes</td><td><code>ValueError</code>: average is not specified</td><td><code>average="macro"</code> or <code>"weighted"</code></td></tr>
+    <tr><td>Choosing the wrong positive class (in breast_cancer 1 = benign!)</td><td>The metric is computed for “benign”, not for “malignant”</td><td><code>pos_label=0</code> or re-encode the labels</td></tr>
+    <tr><td>Only accuracy on imbalanced data</td><td>The accuracy paradox</td><td>Recall, precision, F1, PR-AUC</td></tr>
+    <tr><td>Choosing the threshold on the test set</td><td>The test score is optimistic</td><td>Threshold on validation, test at the very end</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-14" data-tez data-bug data-title="Bug hunt: incorrect report" data-desc="The program should produce recall and precision for dangerous (0) growths in the breast model. 3 errors: reverse order of arguments, positive class is incorrect (in parentheses 1), matrix is mis-extended.">
+  <div class="w-py" id="py-14" data-tez data-bug data-title="Bug hunt: a wrong report" data-desc="The program should print recall and precision for malignant (0) tumours in the breast cancer model. There are 3 bugs: the argument order is reversed, the positive class is wrong (1 by default) and the matrix is unpacked incorrectly.">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_breast_cancer
@@ -1192,10 +1192,10 @@ print("Precision (xavfli):", round(precision_score(y_te, p, pos_label=0), 3))
 <section class="sec" data-toc="Boss level" data-sub="Project">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: limit by the cost of errors</h3>
-    <p>For the clinic: Cost of passing a dangerous tumor (FN) <b>10</b>, cost of sending a healthy patient for additional examination (FP) <b>1</b>. Positive = dangerous (0th class). <code>load_breast_cancer</code> before <code>test_size=0.3, stratify=y, random_state=7</code> with train/test, then train again <code>test_size=0.3, stratify=y_tr, random_state=7</code> divided by train2/val. Read the model (StandardScaler + LogisticRegression(max_iter=1000)) in train2; then t ∈ <code>np.round(np.arange(0.05, 0.96, 0.05), 2)</code> Calculate the price for a given model, and then choose the cheapest one (equal to minus). Then calculate the cost and matrix in the test with that model and boundary. <span class="xp">+ 60 XP</span></p>
+    <h3>Boss level: a threshold based on error costs</h3>
+    <p>For a clinic: the cost of missing a malignant tumour (FN) is <b>10</b>, the cost of sending a healthy patient for extra examination (FP) is <b>1</b>. Positive = malignant (class 0). Split <code>load_breast_cancer</code> first into train/test with <code>test_size=0.3, stratify=y, random_state=7</code>, then split train again into train2/val with <code>test_size=0.3, stratify=y_tr, random_state=7</code>. Train the model (StandardScaler + LogisticRegression(max_iter=1000)) on train2; on val compute the cost for t ∈ <code>np.round(np.arange(0.05, 0.96, 0.05), 2)</code> and choose the cheapest one (on a tie, the smaller). Then compute the cost and the matrix on the test set with this model and threshold. <span class="xp">+60 XP</span></p>
     <p>The output: <code>Chegara: …</code>, <code>Val narx: …</code>, <code>Test narx: …</code>, <code>Test FN=… FP=…</code>.</p>
-    <div class="w-py" id="py-15" data-tez data-title="Boss: price sensitive boundary" data-rows="18">
+    <div class="w-py" id="py-15" data-tez data-title="Boss: cost-sensitive threshold" data-rows="18">
     <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_breast_cancer
@@ -1259,55 +1259,55 @@ print(f"Test FN={fn} FP={fp}")
   <h2>Report format</h2>
   <ul class="checklist">
     <li data-pts="10">Title page and aim of the work</li>
-    <li data-pts="15">Sample 12: Table showing the same hand and skeleton scores</li>
-    <li data-pts="15">Simulator: matrix and metrics for at least 3 borders, selectable by price</li>
-    <li data-pts="15">Example 34: classification report and 10×10 matrix analysis (which classes are confusing)</li>
-    <li data-pts="15">Sample 56: accuracy paradox and threshold table, conclusion</li>
-    <li data-pts="20">Independent tasks and Boss level screenshots</li>
-    <li data-pts="10">Conclusion: Which metric in which task</li>
+    <li data-pts="15">Examples 1–2: a table showing that the hand and sklearn results are identical</li>
+    <li data-pts="15">Simulator: the matrix and metrics for at least 3 thresholds, a choice based on cost</li>
+    <li data-pts="15">Examples 3–4: analysis of the classification report and the 10×10 matrix (which classes are confused)</li>
+    <li data-pts="15">Examples 5–6: the accuracy paradox and the threshold table, a conclusion</li>
+    <li data-pts="20">Screenshots of the independent tasks and the Boss level</li>
+    <li data-pts="10">Conclusion: which metric for which task</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>What is a confusion matrix, and what do its cells represent?</summary><p>Counting grid by actual and predicted grades. in binary TP, FP, FN, TN; diagonal are correct answers.</p></details>
-    <details class="qa"><summary>What are Type I and Type II errors?</summary><p>Type I FP (calling a healthy person sick, calling an ordinary email spam); type II FN (calling the patient healthy, bypassing fraud).</p></details>
-    <details class="qa"><summary>Write down the formulae for precision and recall, and explain the difference.</summary><p>P = TP/(TP + FP) the confidence of the answers; R = TP/(PT + FN) the percentage of true ha found.</p></details>
-    <details class="qa"><summary>Why is F1 the harmonic mean?</summary><p>The harmonic mean is close to a small value: if one of P or R is low, F1 will also be low and unilateral indicates that the model is not good.</p></details>
-    <details class="qa"><summary>What is the Paradox of Accuracy?</summary><p>In unbalanced data, a model that always finds the large class gets high accuracy but fails to find the small class at all.</p></details>
-    <details class="qa"><summary>What does support, macro avg, weighted avg mean in a classification report?</summary><p>Number of support class objects; simple mean over macro classes; weighted mean over weighted support.</p></details>
-    <details class="qa"><summary>How and why do you change your decision boundary?</summary><p><code>predict_proba</code> by comparing the result with another t instead of 0.5. When error cost is not equal (FN price lower bound, FP price higher).</p></details>
-    <details class="qa"><summary>What useful lessons can we learn from a multivalued confusion matrix?</summary><p>The precision of each class on the diagonal, and the pairs of classes that confuse the model (such as numbers 3 and 8) for larger cells beyond the diagonal, where new characters or information are needed.</p></details>
+    <details class="qa"><summary>What is a confusion matrix and what do its cells mean?</summary><p>A table of counts by true and predicted classes. In the binary case TP, FP, FN, TN; the diagonal holds the correct answers.</p></details>
+    <details class="qa"><summary>What are type I and type II errors? Give an example.</summary><p>Type I is FP (calling a healthy person sick, an ordinary mail spam); type II is FN (calling a sick person healthy, missing fraud).</p></details>
+    <details class="qa"><summary>Write the formulas of precision and recall and explain the difference.</summary><p>P = TP/(TP + FP) is the reliability of the “yes” answers; R = TP/(TP + FN) is the share of real “yes” cases that were found.</p></details>
+    <details class="qa"><summary>Why is F1 a harmonic mean?</summary><p>The harmonic mean is close to the smaller value: if either P or R is low, F1 is low too and does not make a “one-sided” model look good.</p></details>
+    <details class="qa"><summary>What is the accuracy paradox?</summary><p>On imbalanced data a model that always says the majority class gets high accuracy but never finds the small class.</p></details>
+    <details class="qa"><summary>What do support, macro avg and weighted avg mean in the classification report?</summary><p>Support is the number of objects in a class; macro is the simple mean over classes; weighted is the mean weighted by support.</p></details>
+    <details class="qa"><summary>How and why would you change the decision threshold?</summary><p>By comparing the <code>predict_proba</code> result with another t instead of 0.5. This is needed when the error costs are not equal (if FN is costly, lower the threshold; if FP is costly, raise it).</p></details>
+    <details class="qa"><summary>What useful conclusions can be drawn from a multiclass confusion matrix?</summary><p>The diagonal shows the accuracy for each class, and the large off-diagonal cells show the pairs of classes the model confuses (for example, digits 3 and 8), that is, where new features or data are needed.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Metrics for assessing the classification model</b> After training the model for your variant, prepare a full evaluation report: confusion matrix, classification report, at least one boundary analysis and conclusion.</p>
+  <p>Independent work topic from the course syllabus: <b>“Evaluation metrics for a classification model”</b> (4 hours). Train a model according to your variant and prepare a full evaluation report: confusion matrix, classification report, at least one threshold analysis and a conclusion.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["load_breast_cancer + RandomForest: malignant uchun recall ≥ 0.98 beradigan chegara.","load_iris + LogisticRegression: 3×3 matrix, macro and weighted F1.","load_wine + SVC: Compare the matrix with and without scaling.","load_digits + KNN: the 3 most confusing pairs of numbers and their images.","make_classification(weights=[0.97]): Dummy, LogReg, LogReg(class_weight=\"balanced\") — accuracy paradoksi.","make_classification(weights=[0.9]): precision–recall egri chizig‘i (precision_recall_curve) va eng yaxshi F1 chegarasi.","load_breast_cancer: boundary with FN value 5 and FP value 1 (select in validation).","40 text messages that you've created and a simple keyword rule: hand-held matrices and metrics.","load_digits: a balance of precision and recall for finding (binary) 8 numbers only.","load_wine + DecisionTree: max_depth = 1…6 bo‘yicha macro F1 jadvali.","make_moons + LogisticRegression va SVC(rbf): ROC-AUC va F1 solishtirmasi.","load_breast_cancer: 5-fold matrix with cross_val_predict and a classification report."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>Model properly trained, test allocated</td><td>1</td></tr>
-    <tr><td>Confusion matrix and metrics (at least one manually checked)</td><td>1</td></tr>
-    <tr><td>Classification report correctly interpreted (macro/weighted)</td><td>1</td></tr>
-    <tr><td>Boundary or imbalance analysis</td><td>1</td></tr>
-    <tr><td>Selection of a metric appropriate to the task is justified</td><td>1</td></tr>
+    <tr><td>The model is trained correctly, the test set is separated</td><td>1</td></tr>
+    <tr><td>Confusion matrix and metrics (at least one checked by hand)</td><td>1</td></tr>
+    <tr><td>Classification report interpreted correctly (macro/weighted)</td><td>1</td></tr>
+    <tr><td>Threshold or imbalance analysis</td><td>1</td></tr>
+    <tr><td>The choice of a metric suited to the task is justified</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>Confusion matrix is</b>TP, FP, FN, TN are all metrics of this; in the diagram [[TN, FP], [FN, TP]].</div>
-    <div><b>Precision is</b>Confidence in the answer Yes: TP/(TP + FP).</div>
-    <div><b>Recall the ...</b>Proportion of found has: TP/(TP + FN).</div>
-    <div><b>F1</b>The harmonic mean is the equilibrium of P and R.</div>
-    <div><b>The report ...</b>P, R, F1, support for each class; macro equals classes, weighted in support.</div>
-    <div><b>The Paradox</b>In unbalanced data, accuracy is deceiving.</div>
-    <div><b>Boundary</b>predict_proba + threshold: selected in validation based on the cost of errors</div>
+    <div><b>Confusion matrix</b>TP, FP, FN, TN: all metrics come from these; in sklearn [[TN, FP], [FN, TP]].</div>
+    <div><b>Precision</b>Trust in a “yes” answer: TP/(TP + FP). Important when FP is costly.</div>
+    <div><b>Recall</b>Share of “yes” cases found: TP/(TP + FN). Important when FN is costly.</div>
+    <div><b>F1</b>The harmonic mean: the balance of P and R.</div>
+    <div><b>Report</b>P, R, F1, support for each class; macro weighs classes equally, weighted by support.</div>
+    <div><b>Paradox</b>Accuracy misleads on imbalanced data.</div>
+    <div><b>Threshold</b>predict_proba + threshold: chosen on validation according to the error costs.</div>
   </div>
 </section>
 <section class="final" id="natija">

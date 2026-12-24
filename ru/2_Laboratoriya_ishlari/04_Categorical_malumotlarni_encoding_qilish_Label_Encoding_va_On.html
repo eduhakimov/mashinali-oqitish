@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/04_Categorical_malumotlarni_encoding_qilish_Label_Encoding_va_On.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/2_Laboratoriya_ishlari/04_Categorical_malumotlarni_encoding_qilish_Label_Encoding_va_On.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/2_Laboratoriya_ishlari/04_Categorical_malumotlarni_encoding_qilish_Label_Encoding_va_On.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/04_Categorical_malumotlarni_encoding_qilish_Label_Encoding_va_On.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/04_Categorical_malumotlarni_encoding_qilish_Label_Encoding_va_On.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "A04", "kind": "laboratoriya", "num": 4, "prog": "ml", "title": "Encoding категориальных данных. Label Encoding и One-Hot Encoding", "lead": "Модель понимает только числа, а в таблице стоят слова вроде «Andijon», «Payme», «oltin». Сегодня вы научитесь превращать их в числа — <b>encoding</b>: когда достаточно поставить простой номер (Label/Ordinal), а когда нужно открыть отдельный столбец для каждой категории (One-Hot), — вручную, с pandas и scikit-learn. В завершение вы построите на заказах Uzum модель «вернёт ли клиент товар?» с полным кодированием.", "duration": "2 академических часа (80 минут)", "goals": ["Вы можете разделить категорию символов на номинальные, ординарные и бинарные типы и выбрать подходящий метод кодирования для каждого из них.", "Label Encoding и Ordinal Encoding выполняются вручную или с помощью LabelEncoder, OrdinalEncoder", "сможете выполнять One-Hot Encoding вручную, с помощью pd.get_dummies и OneHotEncoder", "Вы можете решить проблемы с поддельной переменной, новой (неизвестной) категорией и высокой кардинальностью.", "С помощью ColumnTransformer вы можете создать полную модель, используя различные кодировки для разных столбцов"], "plan": ["Кодирование категорических данных", "Кодирование Label и One-Hot"], "file": "04_Categorical_malumotlarni_encoding_qilish_Label_Encoding_va_On.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A04", "kind": "laboratoriya", "num": 4, "prog": "ml", "title": "Encoding категориальных данных. Label Encoding и One-Hot Encoding", "lead": "Модель понимает только числа, а в таблице стоят слова вроде «Andijon», «Payme», «oltin». Сегодня вы научитесь превращать их в числа — <b>encoding</b>: когда достаточно поставить простой номер (Label/Ordinal), а когда нужно открыть отдельный столбец для каждой категории (One-Hot), — вручную, с pandas и scikit-learn. В завершение вы построите на заказах Uzum модель «вернёт ли клиент товар?» с полным кодированием.", "duration": "2 академических часа (80 минут)", "goals": ["разделять категориальные признаки на номинальные, порядковые и бинарные и выбирать для каждого подходящий способ кодирования", "выполнять Label Encoding и Ordinal Encoding вручную и с помощью LabelEncoder, OrdinalEncoder", "выполнять One-Hot Encoding вручную, с помощью pd.get_dummies и OneHotEncoder", "решать проблемы ловушки фиктивных переменных (dummy variable trap), новой (неизвестной) категории и высокой кардинальности", "применять с помощью ColumnTransformer разное кодирование к разным столбцам и строить полную модель"], "plan": ["Кодирование категориальных данных", "Label Encoding и One-Hot Encoding"], "file": "04_Categorical_malumotlarni_encoding_qilish_Label_Encoding_va_On.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>Введение в машинное обучение</span></a>
@@ -662,8 +662,8 @@ code{color:var(--accent)}
   </div>
   <div class="num">04</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>Вы можете разделить категорию символов на номинальные, ординарные и бинарные типы и выбрать подходящий метод кодирования для каждого из них.</li><li>Label Encoding и Ordinal Encoding выполняются вручную или с помощью LabelEncoder, OrdinalEncoder</li><li>сможете выполнять One-Hot Encoding вручную, с помощью pd.get_dummies и OneHotEncoder</li><li>Вы можете решить проблемы с поддельной переменной, новой (неизвестной) категорией и высокой кардинальностью.</li><li>С помощью ColumnTransformer вы можете создать полную модель, используя различные кодировки для разных столбцов</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Кодирование категорических данных</li><li>Кодирование Label и One-Hot</li></ol></div></div><div class="pyto"><p>Сегодняшнее золотое правило: <b>имеющий порядок</b> категории (бронзовые &lt; серебряный &lt; золотой) Ординал, <b>без порядка</b> One-Hot. Label Encoding в основном предназначен для target (y).</p></div></section>
-<div class="hook"><b class="q">То есть Ташкент в 3 раза больше Андижана?</b><p>Студент пронумеровал города в алфавитном порядке: Андижан 0, Фергана 1, Наманган 2, Ташкент 3. <b>среднее</b>В результате модель выучила бессмысленную закономерность. Сегодня мы узнаем, как преобразовать категории в числа без обмана модели.</p></div>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы сможете…</h4><ul class="clean"><li>разделять категориальные признаки на номинальные, порядковые и бинарные и выбирать для каждого подходящий способ кодирования</li><li>выполнять Label Encoding и Ordinal Encoding вручную и с помощью LabelEncoder, OrdinalEncoder</li><li>выполнять One-Hot Encoding вручную, с помощью pd.get_dummies и OneHotEncoder</li><li>решать проблемы ловушки фиктивных переменных (dummy variable trap), новой (неизвестной) категории и высокой кардинальности</li><li>применять с помощью ColumnTransformer разное кодирование к разным столбцам и строить полную модель</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Кодирование категориальных данных</li><li>Label Encoding и One-Hot Encoding</li></ol></div></div><div class="pyto"><p>Золотое правило дня: категориям, <b>у которых есть порядок</b> (бронза &lt; серебро &lt; золото), — Ordinal, категориям <b>без порядка</b> (Андижан, Ташкент, Наманган) — One-Hot. А Label Encoding применяют в основном для целевой переменной (y).</p></div></section>
+<div class="hook"><b class="q">Ташкент = 3, Андижан = 0. Значит, Ташкент «в 3 раза больше» Андижана?</b><p>Студент пронумеровал города по алфавиту: Андижан — 0, Фергана — 1, Наманган — 2, Ташкент — 3. А модель приняла эти числа всерьёз: по её мнению, «Наманган» находится <b>посередине между</b> Андижаном и Ташкентом, а Ташкент от Андижана «дальше всех». В жизни такого порядка нет — он появился только из алфавита. В итоге модель выучила бессмысленную закономерность. Сегодня мы научимся превращать категории в числа, не обманывая модель.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
   <h2>Ключевые понятия</h2>
@@ -681,42 +681,42 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Порядок работы" data-sub="Лаборатория">
+<section class="sec" data-toc="Порядок работы" data-sub="Лабораторная">
   <h2>О лабораторной работе</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Цель работы</h4><p style="margin:0">Выделение типов категорированных данных и их количественное представление методами Label, Ordinal и One-Hot Encoding; экспериментальное изучение влияния выбора кодирования на качество модели.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Оборудование и программы</h4><p style="margin:0">Компьютер или смартфон, на этой странице браузер Python (Python: pandas, scikit-learn). <code>pip install pandas scikit-learn</code>.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Цель работы</h4><p style="margin:0">Научиться различать виды категориальных данных и переводить их в числовой вид методами Label, Ordinal и One-Hot Encoding; на опыте увидеть, как выбор кодирования влияет на качество модели.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Оборудование и программы</h4><p style="margin:0">Компьютер или смартфон, Python в браузере на этой странице (Pyodide: pandas, scikit-learn). По желанию: на компьютере Python 3.10+, Jupyter Notebook или VS Code, <code>pip install pandas scikit-learn</code>.</p></div>
   </div>
   <h3>Порядок выполнения</h3>
   <ol class="num-list">
-    <li>Прочитайте теоретическую записку и сравните три метода в симуляторе Encoding table (10 минут).</li>
-    <li>Пошагово выполните типовые задания в разделах 4.1 и 4.2, предсказав результат на тестовых работах.</li>
-    <li>Запишите самостоятельные задания (7), и каждое <b>Проверка</b> нажмите кнопку "Проверка".</li>
-    <li>Boss level Заполните модель заказов винограда.</li>
-    <li>Составьте отчет по следующей форме и отправьте его в учебное заведение на Discord.</li>
+    <li>Прочитайте теоретическую справку и сравните три метода в симуляторе «Стол кодирования» (10 минут).</li>
+    <li>Пошагово выполните разобранные задания разделов 4.1 и 4.2, а в пробных заданиях заранее предскажите результат.</li>
+    <li>Напишите самостоятельные задания (7 штук) и проверьте каждое кнопкой <b>Проверить</b>.</li>
+    <li>Босс-уровень: доведите до конца модель заказов Uzum.</li>
+    <li>Оформите отчёт в следующем виде и отправьте в пост занятия в Discord.</li>
   </ol>
   <h3>Форма отчёта</h3>
   <ul class="checklist">
     <li data-pts="1">Титульный лист: Ф.И.О., группа, название и дата лабораторной работы</li>
-    <li data-pts="1">Тип столбца (номинальный / ординалный / бинарный) для каждой категории в наборе данных</li>
-    <li data-pts="2">Самостоятельные задания: код и результаты тестов (экранный снимок)</li>
-    <li data-pts="2">Boss level: Код ColumnTransformer, точность и вероятность заказа</li>
-    <li data-pts="1">Резюме: Label и One-Hot encoding в каком случае что дали</li>
+    <li data-pts="1">Таблица с типом (номинальный/порядковый/бинарный) каждого категориального столбца датасета</li>
+    <li data-pts="2">Самостоятельные задания: код и результаты тестов (снимок экрана)</li>
+    <li data-pts="2">Босс-уровень: код ColumnTransformer, accuracy и вероятность для нового заказа</li>
+    <li data-pts="1">Вывод: что дали Label и One-Hot encoding в каждом случае</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="Теоретическая справка" data-sub="Повторение">
   <h2>Теоретическая справка</h2>
-  <p>Большинство алгоритмов ML (линейная и логистическая регрессия, k-NN, SVM, нейронные сети) <b>только цифры</b> Они могут делать умножение, сложение и измерение расстояний, поэтому текстовые категории должны быть преобразованы в числа.</p>
-  <div class="table-wrap"><div class="cap">Таблица 4.1 . Типы категорий и соответствующее кодирование</div>
-  <table><thead><tr><th>Тип</th><th>Пример</th><th>Есть ли порядок?</th><th>Рекомендуемый метод</th></tr></thead><tbody>
-    <tr><td><b>Бинарный</b></td><td>пол (Е/А), да/нет, проживает ли в общежитии</td><td>—</td><td>0/1 (один столбец)</td></tr>
-    <tr><td><b>Номинальная</b></td><td>город, способ оплаты, телефонный бренд, цвет</td><td>Нет</td><td><b>One-Hot</b> (если кардинально меньше)</td></tr>
-    <tr><td><b>Порядковый</b></td><td>уровень лояльности (бронза/серебро/золото), размер одежды, цена (удовлетворительно/хорошо/отлично)</td><td>Есть</td><td><b>Порядковый</b> (поручение предоставляется самостоятельно)</td></tr>
-    <tr><td><b>Цель (ы)</b></td><td>Названия классов: setosa, versicolor, virginica</td><td>—</td><td><b>ЛейблЭнкодер</b></td></tr>
-    <tr><td>Высокая кардинальность</td><td>махалля (тысяч), ID продукции</td><td>Нет</td><td>Кодирование частоты / цели, группировка, хэшинг</td></tr>
+  <p>Большинство алгоритмов ML (линейная и логистическая регрессия, k-NN, SVM, нейронные сети) работают <b>только с числами</b>: они умножают, складывают, измеряют расстояния. Поэтому текстовые категории предварительно переводят в числа. Какой способ верен, зависит от типа категории.</p>
+  <div class="table-wrap"><div class="cap">Таблица 4.1. Типы категорий и подходящее кодирование</div>
+  <table><thead><tr><th>Вид</th><th>Пример</th><th>Есть ли порядок?</th><th>Рекомендуемый метод</th></tr></thead><tbody>
+    <tr><td><b>Бинарный</b></td><td>пол (М/Ж), «да/нет», живёт ли в общежитии</td><td>—</td><td>0/1 (один столбец)</td></tr>
+    <tr><td><b>Номинальная</b></td><td>город, способ оплаты, марка телефона, цвет</td><td>Нет</td><td><b>One-Hot</b> (если кардинальность мала)</td></tr>
+    <tr><td><b>Порядковый (ordinal)</b></td><td>уровень лояльности (бронза/серебро/золото), размер одежды, оценка (удовлетворительно/хорошо/отлично)</td><td>Есть</td><td><b>Ordinal</b> (порядок задаёте сами)</td></tr>
+    <tr><td><b>Целевая переменная (y)</b></td><td>названия классов: setosa, versicolor, virginica</td><td>—</td><td><b>LabelEncoder</b></td></tr>
+    <tr><td>Высокая кардинальность</td><td>махалля (тысячи), ID товара</td><td>Нет</td><td>Frequency / target encoding, группировка, хеширование</td></tr>
   </tbody></table></div>
-  <div class="callout info"><span class="ct">:ik-info: Деревья — исключение</span><p>Decision Tree и Random Forest (1112 лабораторий) не умножают числа, только x &lt; c?. Поэтому они часто хорошо работают и с номинальными символами, кодируемыми Label/Ordinal. Для линейных моделей и моделей на основе расстояния номинальный символ требует One-Hot.</p></div>
+  <div class="callout info"><span class="ct">:ik-info: Деревья — исключение</span><p>Decision Tree и Random Forest (лабораторные работы 11–12) не умножают числа, а только делят по условию «x &lt; c?». Поэтому они часто хорошо работают и с номинальными признаками, закодированными через Label/Ordinal. А для линейных моделей и моделей на основе расстояний One-Hot для номинального признака обязателен.</p></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
   [{"s":"Размер одежды (S, M, L, XL) ординарный знак.","a":true,"e":"С . &lt; M &lt; L &lt; XL есть естественный порядок."},
    {"s":"Коды 0, 1, 2 для способа оплаты (Payme, Click, Cash) соответствуют линейной модели.","a":false,"e":"Номинальный символ: 0, 1, 2 создает ложный порядок и расстояние."},
@@ -725,18 +725,18 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Типы кодирования" data-sub="Тема 4.1">
-  <h2>Кодирование категорических данных</h2>
-  <p class="lead-p">В этом разделе мы находим столбцы с категориями, определяем их тип и получаем ощущение идей кодирования. 40 искусственных заказов Узум Маркета: город, способ оплаты, уровень лояльности клиента, категория продукта, сумма, и клиент может выбрать продукт в зависимости от того, где он продается. <b>вернул ?</b> (1/0).</p>
+<section class="sec" data-toc="Виды кодирования" data-sub="Тема 4.1">
+  <h2>Кодирование категориальных данных</h2>
+  <p class="lead-p">В этом разделе мы найдём категориальные столбцы, определим их тип и на практике прочувствуем идею кодирования. Данные — 40 искусственных заказов Uzum Market: город, способ оплаты, уровень лояльности клиента, категория товара, сумма и <b>вернул ли</b> клиент товар (1/0).</p>
 
-  <h3>Типовое задание 1 . Поиск и анализ категориальных столбцов</h3>
+  <h3>Разобранное задание 1. Поиск и анализ категориальных столбцов</h3>
   <ol class="steps">
-    <li><div class="st-title">Посмотреть виды</div><p><code>df.dtypes</code> текстовые столбцы <code>object</code> Это кандидаты.</p></li>
-    <li><div class="st-title">Измерение кардинальности</div><p><code>df.nunique()</code> сколько различных значений в каждом столбце. 2 двоичные, 3 15 удобные для one-hot, сотни другие способы нужны.</p></li>
-    <li><div class="st-title">Показать распределение значений</div><p><code>value_counts()</code> Есть ли категории, которые являются очень редкими и могут быть объединены в "другую" группу?</p></li>
-    <li><div class="st-title">Определить порядок</div><p>Вопрос для каждой колонки: Между значениями <b>большое-малое</b> Есть ординал, нет номинальный.</p></li>
+    <li><div class="st-title">Посмотрите типы</div><p><code>df.dtypes</code> — текстовые столбцы имеют тип <code>object</code>. Это кандидаты.</p></li>
+    <li><div class="st-title">Измерьте кардинальность</div><p><code>df.nunique()</code> — сколько разных значений в каждом столбце. 2 — бинарный, 3–15 — удобно для one-hot, сотни — нужен другой метод.</p></li>
+    <li><div class="st-title">Посмотрите распределение значений</div><p><code>value_counts()</code> — есть ли очень редкие категории? Позже их можно объединить в группу «другое».</p></li>
+    <li><div class="st-title">Определите порядок</div><p>Вопрос к каждому столбцу: «есть ли между значениями отношение <b>больше-меньше</b>?» Есть — порядковый, нет — номинальный.</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-title="Образец 1: Анализ столбцов категории" data-desc="загрузка pandas (несколько секунд). select_dtypes(include=\"object\") faqat matnli ustunlarni tanlaydi.">
+  <div class="w-py" id="py-1" data-title="Пример 1: анализ категориальных столбцов" data-desc="загружается pandas (несколько секунд). select_dtypes(include=\"object\") faqat matnli ustunlarni tanlaydi.">
   <script type="text/plain" class="kod">
 import io
 import pandas as pd
@@ -758,8 +758,8 @@ print("Kardinallik:", df[kat].nunique().to_dict())
 print("\nTo'lov usullari:\n", df["tolov"].value_counts())
   </script></div>
 
-  <h3>Типовое задание 2 . Таблица кодирования: три метода рядом</h3>
-  <p>В симуляторе есть шесть заказов, выберите метод и посмотрите, как изменится таблица. <b>Нажмите две строки</b> симулятор рассчитывает евклидово расстояние между ними (k-NN и K-Means именно это расстояние). В кодировании Label будут ли равняться расстояния АндижанТашкент и АндижонФергана?</p>
+  <h3>Разобранное задание 2. Стол кодирования: три метода рядом</h3>
+  <p>В симуляторе 6 заказов. Выберите метод и проследите, как меняется таблица. Затем <b>нажмите на две строки</b> — симулятор вычислит евклидово расстояние между ними (именно на это расстояние смотрят k-NN и K-Means). Будут ли при Label encoding равны расстояния «Андижан–Ташкент» и «Андижан–Фергана»?</p>
   <div class="card" id="a04-enc">
     <style>
       #a04-enc .a04-bt{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
@@ -775,9 +775,9 @@ print("\nTo'lov usullari:\n", df["tolov"].value_counts())
     </style>
     <h4 style="margin-top:0">:ik-royxat: Стол encoding</h4>
     <div class="a04-bt">
-      <button class="btn sm on" data-m="xom" type="button">Необработанная таблица</button>
-      <button class="btn sm" data-m="label" type="button">Лейбл (альфавит)</button>
-      <button class="btn sm" data-m="ord" type="button">Ординал + Лейбл</button>
+      <button class="btn sm on" data-m="xom" type="button">Исходная таблица</button>
+      <button class="btn sm" data-m="label" type="button">Label (по алфавиту)</button>
+      <button class="btn sm" data-m="ord" type="button">Ordinal + Label</button>
       <button class="btn sm" data-m="oh" type="button">One-Hot</button>
       <button class="btn sm" data-m="ohd" type="button">One-Hot (drop_first)</button>
     </div>
@@ -825,14 +825,14 @@ print("\nTo'lov usullari:\n", df["tolov"].value_counts())
   })();
   </script>
 
-  <h3>Типовое задание 3 Ординарное кодирование: мы сами даем порядок</h3>
-  <p><b>Условие:</b> уровень лояльности <code>bronza &lt; kumush &lt; oltin</code> и размер одежды <code>S &lt; M &lt; L &lt; XL</code>. Кодируйте их с сохранением порядка .</p>
+  <h3>Разобранное задание 3. Ordinal encoding: порядок задаём сами</h3>
+  <p><b>Условие:</b> уровень лояльности <code>бронза &lt; серебро &lt; золото</code> и размер одежды <code>S &lt; M &lt; L &lt; XL</code>. Закодируйте их с сохранением порядка.</p>
   <ol class="steps">
-    <li><div class="st-title">Не доверять автоматическому порядку</div><p>LabelEncoder сортирует по алфавиту: L, M, S, XL → L=0, M=1, S=2, XL=3. <b>неверный</b>: S должно быть наименьшим.</p></li>
-    <li><div class="st-title">С словарём (пандас)</div><p><code>df["olcham"].map({"S": 0, "M": 1, "L": 2, "XL": 3})</code> самый простой и очевидный путь.</p></li>
-    <li><div class="st-title">С помощью OrdinalEncoder (sklearn)</div><p><code>OrdinalEncoder(categories=[["bronza","kumush","oltin"]])</code> порядок представлен в виде списка. Удобный для использования внутри трубопровода.</p></li>
+    <li><div class="st-title">Не доверяйте автоматическому порядку</div><p>LabelEncoder сортирует по алфавиту: «L, M, S, XL» → L=0, M=1, S=2, XL=3. Это <b>неверно</b>: S должен быть самым маленьким.</p></li>
+    <li><div class="st-title">С помощью словаря (pandas)</div><p><code>df["olcham"].map({"S": 0, "M": 1, "L": 2, "XL": 3})</code> самый простой и очевидный путь.</p></li>
+    <li><div class="st-title">С помощью OrdinalEncoder (sklearn)</div><p><code>OrdinalEncoder(categories=[["bronza","kumush","oltin"]])</code> — порядок задаётся списком. Удобно использовать внутри Pipeline.</p></li>
   </ol>
-  <div class="w-py" id="py-2" data-title="Образец 3: map и OrdinalEncoder" data-desc="Сравните результаты с результатами LabelEncoder: посмотрите, не нарушен ли порядок размеров.">
+  <div class="w-py" id="py-2" data-title="Пример 3: map и OrdinalEncoder" data-desc="Сравните с результатом LabelEncoder: увидите, что порядок размеров нарушен.">
   <script type="text/plain" class="kod">
 import numpy as np
 import pandas as pd
@@ -848,7 +848,7 @@ df["olcham_LABEL"] = LabelEncoder().fit_transform(df["olcham"])   # alifbo: L, M
 print(df.to_string(index=False))
   </script></div>
 
-  <div class="w-trials" data-title="Тестирование: предскажите в первую очередь"><script type="application/json">
+  <div class="w-trials" data-title="Пробные задания: сначала предскажите"><script type="application/json">
   [{"t":"LabelEncoder tartibi","task":"<pre class=\"code\">from sklearn.preprocessing import LabelEncoder\nle = LabelEncoder().fit([\"Payme\", \"Naqd\", \"Click\", \"Payme\"])\nprint(le.transform([\"Payme\"]))</pre>","predict":{"q":"Nima chiqadi?","o":["[0]","[1]","[2]","[3]"],"a":2},"result":"<code>[2]</code>","why":"LabelEncoder kategoriyalarni alifbo bo‘yicha saralaydi: Click=0, Naqd=1, Payme=2. Birinchi uchrash tartibi emas!","more":"<code>le.classes_</code> — kodlar tartibini ko‘rsatadi."},
    {"t":"Noma’lum kategoriya","task":"<p>OrdinalEncoder Andijon, Namangan, Toshkent bilan o‘qitildi. Keyin <code>transform([[\"Xiva\"]])</code> chaqirildi (sukut sozlamalar).</p>","predict":{"q":"Nima bo‘ladi?","o":["ValueError: неизвестная категория","Xiva = 3 deb kodlanadi","Xiva = 0","Xiva = -1"],"a":0},"result":"<b>Ошибка значения</b>Найдено: неизвестные категории ['Хива']","why":"Sukut bo‘yicha <code>handle_unknown=\"error\"</code>. Real tizimda yangi shahar har doim paydo bo‘lishi mumkin!","more":"<code>OrdinalEncoder(handle_unknown=\"use_encoded_value\", unknown_value=-1)</code> yoki OneHotEncoder’da <code>handle_unknown=\"ignore\"</code>."},
    {"t":"Карта и отсутствие ключа","task":"<pre class=\"code\">s = pd.Series([\"S\", \"M\", \"XXL\"])\nprint(s.map({\"S\": 0, \"M\": 1, \"L\": 2}).tolist())</pre>","predict":{"q":"Natija?","o":["[0, 1, 2]","[0, 1, nan]","KeyError","[0, 1, -1]"],"a":1},"result":"<code>[0.0, 1.0, nan]</code>","why":"Значение отсутствует в словаре <code>NaN</code> не будет ошибок, но затем модель упадёт из NaN.","more":"map’dan keyin <code>isna().sum()</code> bilan tekshirish odat bo‘lsin."}]
@@ -856,12 +856,12 @@ print(df.to_string(index=False))
 </section>
 
 <section class="sec" data-toc="Label и One-Hot" data-sub="Тема 4.2">
-  <h2>Кодирование Label и One-Hot</h2>
-  <p class="lead-p">Теперь давайте полностью проанализируем два основных подхода с помощью библиотек и сравним их в одной модели.</p>
+  <h2>Label Encoding и One-Hot Encoding</h2>
+  <p class="lead-p">Теперь полностью выполним два основных метода с помощью библиотек и сравним их на одной модели.</p>
 
-  <h3>Типовое задание 4 . LabelEncoder: target и inverse_transform</h3>
-  <p><code>LabelEncoder</code> в scikit-learn <b>target (y)</b> Он принимает один столбец и передаёт коды 0 ... K−1. <code>inverse_transform</code> а модель возвращает предсказание обратно в название , чтобы показать пользователю 2, а не virginica.</p>
-  <div class="w-py" id="py-3" data-title="Образец 4: LabelEncoder" data-desc="Индекс кода в массиве classes_. inverse_transform преобразует коды обратно в имена">
+  <h3>Разобранное задание 4. LabelEncoder: целевая переменная и inverse_transform</h3>
+  <p><code>LabelEncoder</code> в scikit-learn предназначен для <b>целевой переменной (y)</b>: он принимает один столбец и выдаёт коды 0 … K−1. А <code>inverse_transform</code> возвращает предсказание модели обратно в название — чтобы показать пользователю не «2», а «virginica».</p>
+  <div class="w-py" id="py-3" data-title="Пример 4: LabelEncoder" data-desc="Индекс в массиве classes_ — это и есть код. inverse_transform снова превращает коды в названия.">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.preprocessing import LabelEncoder
@@ -875,14 +875,14 @@ print("qaytarish:", le.inverse_transform([2, 0, 1]))
 print("Har sinf soni:", dict(zip(le.classes_, np.bincount(kod))))
   </script></div>
 
-  <h3>Пример задания 5 . One-Hot: pd.get_dummies и OneHotEncoder</h3>
+  <h3>Разобранное задание 5. One-Hot: pd.get_dummies и OneHotEncoder</h3>
   <ol class="steps">
-    <li><div class="st-title">Быстрый анализ pd.get_dummies</div><p><code>pd.get_dummies(df, columns=["shahar"], drop_first=True, dtype=int)</code>Это удобно, но оно не учитывает категории в наборе тестов: количество столбцов может быть разным для каждого поезда и теста.</p></li>
-    <li><div class="st-title">Для модели OneHotEncoder</div><p>В поезде <code>fit</code>, тест и новые данные <code>transform</code>. <code>handle_unknown="ignore"</code> Все столбцы для неизвестной категории 0. <code>sparse_output=False</code> возвращает простой массив.</p></li>
-    <li><div class="st-title">Названия</div><p><code>get_feature_names_out()</code> названия новых столбцов (<code>shahar_Andijon</code>, …).</p></li>
-    <li><div class="st-title">drop</div><p><code>OneHotEncoder(drop="first")</code> В деревьях и регуляризованных моделях это обычно не обязательно.</p></li>
+    <li><div class="st-title">Быстрый анализ — pd.get_dummies</div><p><code>pd.get_dummies(df, columns=["shahar"], drop_first=True, dtype=int)</code>. Удобно, но он не «запоминает» категории для тестовой выборки: в train и test может получиться разное число столбцов.</p></li>
+    <li><div class="st-title">Для модели — OneHotEncoder</div><p>На train — <code>fit</code>, на test и новых данных — <code>transform</code>. <code>handle_unknown="ignore"</code> — для неизвестной категории все столбцы равны 0. <code>sparse_output=False</code> — возвращает обычный массив.</p></li>
+    <li><div class="st-title">Названия</div><p><code>get_feature_names_out()</code> — названия новых столбцов (<code>shahar_Andijon</code>, …).</p></li>
+    <li><div class="st-title">drop</div><p><code>OneHotEncoder(drop="first")</code> — от ловушки фиктивных переменных (в линейной регрессии). Для деревьев и моделей с регуляризацией обычно не нужен.</p></li>
   </ol>
-  <div class="w-py" id="py-4" data-title="Пример 5: get_dummies и OneHotEncoder" data-desc="Примечание: в данных теста появился Xiva. get_dummies открыл новый столбец, а OneHotEncoder сохранил количество столбцов.">
+  <div class="w-py" id="py-4" data-title="Пример 5: get_dummies и OneHotEncoder" data-desc="Внимание: в тестовых данных появилась «Xiva». get_dummies завёл новый столбец, а OneHotEncoder сохранил число столбцов.">
   <script type="text/plain" class="kod">
 import numpy as np
 import pandas as pd
@@ -900,26 +900,26 @@ print(ohe.transform(test))
 print("\ndrop='first' bilan:", OneHotEncoder(drop="first").fit(train).get_feature_names_out())
   </script></div>
 
-  <h3>Пример задания 6 . ColumnTransformer: индивидуальный метод для каждого столбца</h3>
-  <p>Реальная таблица имеет различные столбцы: номинальный (один-горячий), ординарный (порядковый) и количественный (масштабируемый). <code>ColumnTransformer</code> объединяет их в один объект. <code>Pipeline</code> а кодировку и модель объединяет в единый провод <code>fit</code> только в поезде, <code>predict</code> Иногда мы используем необработанные данные.</p>
+  <h3>Разобранное задание 6. ColumnTransformer: каждому столбцу свой метод</h3>
+  <p>В реальной таблице есть разные столбцы: номинальные (one-hot), порядковые (с сохранением порядка) и числовые (масштабирование). <code>ColumnTransformer</code> объединяет их в один объект, а <code>Pipeline</code> соединяет кодирование и модель в одну «трубу»: <code>fit</code> выполняется только на train, а <code>predict</code> работает с сырыми данными.</p>
   <figure class="fig">
     <svg viewBox="0 0 720 200" role="img" aria-label="Схема ColumnTransformer">
       <defs><marker id="a04ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#BDB6E2"/></marker></defs>
       <g font-family="Inter, sans-serif" font-size="12" text-anchor="middle">
-        <rect x="10" y="70" width="120" height="60" rx="12" fill="rgba(255,255,255,.05)" stroke="#8580B0"/><text x="70" y="96" fill="#F1EEFF" font-weight="700">Сырье X</text><text x="70" y="114" fill="#BDB6E2" font-size="11">текст + число</text>
-        <rect x="190" y="15" width="190" height="44" rx="10" fill="rgba(232,121,249,.12)" stroke="#E879F9"/><text x="285" y="34" fill="#F1EEFF">OneHotEncoder</text><text x="285" y="50" fill="#BDB6E2" font-size="11">город, район, категория</text>
-        <rect x="190" y="78" width="190" height="44" rx="10" fill="rgba(167,139,250,.12)" stroke="#A78BFA"/><text x="285" y="97" fill="#F1EEFF">OrdinalEncoder (обычный код)</text><text x="285" y="113" fill="#BDB6E2" font-size="11">класс: бронза &lt; серебряный &lt; золотой</text>
-        <rect x="190" y="141" width="190" height="44" rx="10" fill="rgba(56,189,248,.12)" stroke="#38BDF8"/><text x="285" y="160" fill="#F1EEFF">СтандартныйScaler</text><text x="285" y="176" fill="#BDB6E2" font-size="11">сумма</text>
-        <rect x="440" y="70" width="120" height="60" rx="12" fill="rgba(255,255,255,.05)" stroke="#8580B0"/><text x="500" y="96" fill="#F1EEFF" font-weight="700">12 номеров</text><text x="500" y="114" fill="#BDB6E2" font-size="11">столбец</text>
-        <rect x="610" y="70" width="100" height="60" rx="12" fill="rgba(52,211,153,.12)" stroke="#34D399"/><text x="660" y="96" fill="#F1EEFF" font-weight="700">Логистическая</text><text x="660" y="114" fill="#BDB6E2" font-size="11">Регрессия</text>
+        <rect x="10" y="70" width="120" height="60" rx="12" fill="rgba(255,255,255,.05)" stroke="#8580B0"/><text x="70" y="96" fill="#F1EEFF" font-weight="700">Сырой X</text><text x="70" y="114" fill="#BDB6E2" font-size="11">текст + числа</text>
+        <rect x="190" y="15" width="190" height="44" rx="10" fill="rgba(232,121,249,.12)" stroke="#E879F9"/><text x="285" y="34" fill="#F1EEFF">OneHotEncoder</text><text x="285" y="50" fill="#BDB6E2" font-size="11">shahar, tolov, kategoriya</text>
+        <rect x="190" y="78" width="190" height="44" rx="10" fill="rgba(167,139,250,.12)" stroke="#A78BFA"/><text x="285" y="97" fill="#F1EEFF">OrdinalEncoder</text><text x="285" y="113" fill="#BDB6E2" font-size="11">daraja: bronza &lt; kumush &lt; oltin</text>
+        <rect x="190" y="141" width="190" height="44" rx="10" fill="rgba(56,189,248,.12)" stroke="#38BDF8"/><text x="285" y="160" fill="#F1EEFF">StandardScaler</text><text x="285" y="176" fill="#BDB6E2" font-size="11">сумма</text>
+        <rect x="440" y="70" width="120" height="60" rx="12" fill="rgba(255,255,255,.05)" stroke="#8580B0"/><text x="500" y="96" fill="#F1EEFF" font-weight="700">12 чисел</text><text x="500" y="114" fill="#BDB6E2" font-size="11">столбец</text>
+        <rect x="610" y="70" width="100" height="60" rx="12" fill="rgba(52,211,153,.12)" stroke="#34D399"/><text x="660" y="96" fill="#F1EEFF" font-weight="700">Logistic</text><text x="660" y="114" fill="#BDB6E2" font-size="11">Regression</text>
         <path d="M132 95 L186 40" stroke="#BDB6E2" stroke-width="1.6" marker-end="url(#a04ar)" fill="none"/><path d="M132 100 H186" stroke="#BDB6E2" stroke-width="1.6" marker-end="url(#a04ar)"/><path d="M132 105 L186 160" stroke="#BDB6E2" stroke-width="1.6" marker-end="url(#a04ar)" fill="none"/>
         <path d="M382 37 L436 92" stroke="#BDB6E2" stroke-width="1.6" marker-end="url(#a04ar)" fill="none"/><path d="M382 100 H436" stroke="#BDB6E2" stroke-width="1.6" marker-end="url(#a04ar)"/><path d="M382 163 L436 108" stroke="#BDB6E2" stroke-width="1.6" marker-end="url(#a04ar)" fill="none"/>
         <path d="M562 100 H606" stroke="#BDB6E2" stroke-width="1.6" marker-end="url(#a04ar)"/>
       </g>
     </svg>
-    <figcaption><b>Рисунок 4.1.</b> ColumnTransformer: каждая группа столбцов переходит через свой преобразователь, результаты объединяются вдоль</figcaption>
+    <figcaption><b>Рис. 4.1.</b> ColumnTransformer: каждая группа столбцов проходит через свой преобразователь, а результаты объединяются по горизонтали</figcaption>
   </figure>
-  <div class="w-py" id="py-5" data-tez data-title="Пример 6: ColumnTransformer + Pipeline" data-desc="40 заявок. сначала с правильным кодированием, затем все это кодируйте в LabelEncoder и сравнивайте результаты 5-кратной кросс-валидации.">
+  <div class="w-py" id="py-5" data-tez data-title="Пример 6: ColumnTransformer + Pipeline" data-desc="40 заказов. Сравните результаты 5-fold cross-validation: сначала с правильным кодированием, затем закодировав всё через LabelEncoder.">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -989,14 +989,14 @@ yomon = Pipeline([("sc", StandardScaler()), ("model", LogisticRegression())])
 print("Hammasi Label,   CV accuracy:", round(cross_val_score(yomon, XL, y, cv=5).mean(), 3))
 print("Yangi ustunlar:", ct.fit(X).get_feature_names_out())
   </script></div>
-  <div class="callout tip"><span class="ct">:ik-miya: Что делать при высокой кардинальности?</span><p>Если в Ташкенте 500+ махаллей или 10 000 продуктов имеют ID-код onehot, то таблица будет портироваться на тысячи столбцов.<code>OneHotEncoder(min_frequency=10)</code>); (2) <b>кодирование частоты</b> его доля встречаемости вместо категории; (3) <b>target encoding (целевая кодировка)</b> средняя цель по категории (только в train и внутри cross-validation, иначе leakage!); (4) логическая группировка: махалля → район.</p></div>
+  <div class="callout tip"><span class="ct">:ik-miya: Что делать при высокой кардинальности?</span><p>Если применить one-hot к 500+ махаллям Ташкента или к 10 000 ID товаров, таблица «взорвётся» на тысячи столбцов. Варианты: (1) объединить редкие в «другое» (<code>OneHotEncoder(min_frequency=10)</code>); (2) <b>frequency encoding</b> — вместо категории подставить долю её появлений; (3) <b>target encoding</b> — среднее целевой переменной по категории (только на train и внутри cross-validation, иначе утечка!); (4) логическая группировка: махалля → район.</p></div>
 </section>
 
 <section class="sec" data-toc="Самостоятельные задания" data-sub="Практика">
   <h2>Самостоятельные задания</h2>
-  <p class="lead-p">7 заданий в порядке легко → сложно. 14 без библиотеки Python (внутренний механизм кодирования), 57 pandas и scikit-learn. <code>input()</code> Категории вводятся с пробелом в ряду.</p>
+  <p class="lead-p">7 заданий от простого к сложному. 1–4 — Python без библиотек («внутренний механизм» кодирования), 5–7 — pandas и scikit-learn. <code>input()</code> без текста приглашения. Категории вводятся в одной строке через пробел.</p>
 
-  <div class="w-py" id="py-6" data-title="1 . Кодировка ярлыка вручную" data-desc="Категории в ряду. Как LabelEncoder: нумеруйте различные значения в алфавитном порядке (Python sorted) от 0 до 1. В строке 1 выберите словарь с пробелом в виде пар kat=code, а в строке 2 - кодированную последовательность." data-stdin="Payme Naqd Click Payme Click">
+  <div class="w-py" id="py-6" data-title="1. Label Encoding вручную" data-desc="Одна строка с категориями. Как LabelEncoder: пронумеруйте разные значения с 0 в алфавитном порядке (Python sorted). В 1-й строке выведите словарь парами «kat=kod» через пробел, во 2-й — закодированную последовательность." data-stdin="Payme Naqd Click Payme Click">
   <script type="text/plain" class="kod">
 k = input().split()
   </script>
@@ -1009,7 +1009,7 @@ print(" ".join(f"{c}={kod[c]}" for c in kat))
 print(" ".join(str(kod[c]) for c in k))
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="2 . One-Hot вручную" data-desc="Категории в ряду (наименование столбца город). Названия столбцов в строке 1 город_X с пробелом, затем значения 0/1 для каждой записи в отдельном ряду с пробелом." data-stdin="Andijon Toshkent Andijon Namangan">
+  <div class="w-py" id="py-7" data-title="2. One-Hot вручную" data-desc="Одна строка с категориями (имя столбца — «shahar»). В 1-й строке — имена столбцов «shahar_X» (X — в алфавитном порядке) через пробел, затем для каждой записи отдельной строкой значения 0/1 через пробел." data-stdin="Andijon Toshkent Andijon Namangan">
   <script type="text/plain" class="kod">
 k = input().split()
   </script>
@@ -1022,7 +1022,7 @@ for v in k:
     print(" ".join("1" if v == c else "0" for c in kat))
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="3 , Ординарное кодирование и неизвестное значение" data-desc="В строке 1 - порядок (от меньшего до большего), в строке 2 - значения. За каждое значение выберите индекс порядка, если он не упорядочен, то -1 (в одной строке с пробелом). В строке 2 Неизвестно: n" data-stdin="S M L XL\nM XL S XXL L">
+  <div class="w-py" id="py-8" data-title="3. Ordinal encoding и неизвестное значение" data-desc="В 1-й строке — порядок (от меньшего к большему), во 2-й — значения. Вместо каждого значения выведите его индекс в порядке, а если его там нет — -1 (в одной строке через пробел). Во 2-й строке — «Noma’lum: n»." data-stdin="S M L XL\nM XL S XXL L">
   <script type="text/plain" class="kod">
 tartib = input().split()
 qiymat = input().split()
@@ -1036,7 +1036,7 @@ print(" ".join(map(str, kod)))
 print("Noma’lum:", kod.count(-1))
   </script></div>
 
-  <div class="w-py" id="py-9" data-title="4. кодирование частоты" data-desc="Категории в ряду. Заменяйте каждый из них на его долю встреч во всем списке (круг (((..., 2)) с пустым местом в одном ряду. Наиболее часто встречающаяся категория во 2-м ряду (первая по алфавиту, если равна ): Много: X." data-stdin="Payme Click Payme Naqd Payme">
+  <div class="w-py" id="py-9" data-title="4. Frequency encoding" data-desc="Одна строка с категориями. Вместо каждой выведите долю её появлений во всём списке (round(..., 2)) в одной строке через пробел. Во 2-й строке — самая частая категория (при равенстве — первая по алфавиту): «Eng ko‘p: X»." data-stdin="Payme Click Payme Naqd Payme">
   <script type="text/plain" class="kod">
 k = input().split()
   </script>
@@ -1052,7 +1052,7 @@ eng = sorted(soni, key=lambda c: (-soni[c], c))[0]
 print("Eng ko‘p:", eng)
   </script></div>
 
-  <div class="w-py" id="py-10" data-tez data-title="5. get_dummies: сколько столбцов?" data-desc="Кодируйте подставку pd.get_dummies(..., drop_first=True, dtype=int) (столбцы со всем текстом). Вырежьте в двух строках: Столбцы: N и названия столбцов с запятой и пробелом (в том же порядке, что и Пандаса).">
+  <div class="w-py" id="py-10" data-tez data-title="5. get_dummies: сколько столбцов?" data-desc="Закодируйте небольшую таблицу через pd.get_dummies(..., drop_first=True, dtype=int) (все текстовые столбцы). Выведите две строки: «Ustunlar: N» и имена столбцов через запятую и пробел (в порядке, который выдаёт pandas).">
   <script type="text/plain" class="kod">
 import numpy as np
 import pandas as pd
@@ -1094,7 +1094,7 @@ for nom, qator in zip(test[:, 0], ohe.transform(test).astype(int)):
     print(nom + ":", " ".join(map(str, qator)))
   </script></div>
 
-  <div class="w-py" id="py-12" data-tez data-title="7. ColumnTransformer: сколько символов?" data-desc="Настройка ColumnTransformer для таблицы: город и страна OneHotEncoder(drop=\"first\"), daraja — OrdinalEncoder (bronza &lt; kumush &lt; oltin), summa — o‘zgarishsiz (\"passthrough\"). fit_transform natijasining shaklini «Shakl: (q, u)» va 1-qator qiymatlarini (butun sonlar, bo‘sh joy bilan) chiqaring.">
+  <div class="w-py" id="py-12" data-tez data-title="7. ColumnTransformer: сколько признаков?" data-desc="Постройте ColumnTransformer для таблицы: shahar и tolov — OneHotEncoder(drop=\"first\"), daraja — OrdinalEncoder (bronza &lt; kumush &lt; oltin), summa — o‘zgarishsiz (\"passthrough\"). fit_transform natijasining shaklini «Shakl: (q, u)» va 1-qator qiymatlarini (butun sonlar, bo‘sh joy bilan) chiqaring.">
   <script type="text/plain" class="kod">
 import numpy as np
 import pandas as pd
@@ -1131,14 +1131,14 @@ print(" ".join(str(int(v)) for v in Z[0]))
 <section class="sec" data-toc="Частые ошибки" data-sub="Предупреждение">
   <h2>Частые ошибки</h2>
   <div class="table-wrap"><table><thead><tr><th>Ошибка</th><th>Последствие</th><th>Правильный ответ</th></tr></thead><tbody>
-    <tr><td>LabelEncoder к номинальному знаку (для линейной модели / k-NN)</td><td>Поддельный порядок и расстояние: Ташкент &gt; Наманганская область &gt; Андижанская область</td><td>One-Hot</td></tr>
-    <tr><td>Алфавитный порядок ординарного знака (L, M, S, XL)</td><td>Нарушение порядка размеров</td><td><code>OrdinalEncoder(categories=[[…]])</code> либо <code>map</code></td></tr>
-    <tr><td>Подразделять поезда и тесты <code>get_dummies</code> в течение года</td><td>Количество/порядок столбцов не совпадает</td><td><code>OneHotEncoder</code>: в фит-трейне, трансформе</td></tr>
-    <tr><td>Загрузить кодер по всему набору данных <code>fit</code> в течение года</td><td>Категории тестирования предварительно известные (leakage)</td><td>Внутри трубопровода, только в поезде</td></tr>
-    <tr><td><code>handle_unknown</code> забыть</td><td>При появлении новой категории в выпуске программа падает</td><td><code>handle_unknown="ignore"</code></td></tr>
-    <tr><td>В линейной регрессии все думи-колонны + intercept</td><td>Мультикаллинеарность (dummy trap), коэффициенты неустойчивы</td><td><code>drop="first"</code> или регуляризации</td></tr>
+    <tr><td>LabelEncoder для номинального признака (для линейной модели / k-NN)</td><td>Ложный порядок и расстояние: «Ташкент &gt; Наманган &gt; Андижан»</td><td>One-Hot</td></tr>
+    <tr><td>Алфавитный порядок для порядкового признака (L, M, S, XL)</td><td>Порядок размеров нарушается</td><td><code>OrdinalEncoder(categories=[[…]])</code> или <code>map</code></td></tr>
+    <tr><td>Делать <code>get_dummies</code> отдельно для train и test</td><td>Не совпадают число и порядок столбцов</td><td><code>OneHotEncoder</code>: fit на train, transform на test</td></tr>
+    <tr><td>Делать <code>fit</code> энкодера на всём датасете</td><td>Категории теста «известны заранее» (утечка)</td><td>Внутри Pipeline, fit только на train</td></tr>
+    <tr><td>Забыть про <code>handle_unknown</code></td><td>В рабочей системе программа падает, когда приходит новая категория</td><td><code>handle_unknown="ignore"</code></td></tr>
+    <tr><td>Все dummy-столбцы + intercept в линейной регрессии</td><td>Мультиколлинеарность (dummy trap), неустойчивые коэффициенты</td><td><code>drop="first"</code> или регуляризация</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-13" data-bug data-tez data-title="Bug hunt: ошибка кодирования" data-desc="Программа должна кодировать размеры в правильном порядке (S=0, M=1, L=2, XL=3), one-hot города и выводить их в трех строках: Шакл: (5, 4), список названий столбцов и список значений столбца размеров. Есть 2 ошибки (одна сбивает программу, другая просто дает неверный результат).">
+  <div class="w-py" id="py-13" data-bug data-tez data-title="Охота на ошибки: ошибки кодирования" data-desc="Программа должна закодировать размеры в правильном порядке (S=0, M=1, L=2, XL=3), применить one-hot к городам и вывести три строки: «Shakl: (5, 4)», список имён столбцов и список значений столбца olcham. Здесь 2 ошибки (одна роняет программу, другая молча даёт неверный результат).">
   <script type="text/plain" class="kod">
 import numpy as np
 import pandas as pd
@@ -1165,15 +1165,15 @@ print("Shakl:", df.shape)
 print(list(df.columns))
 print(df["olcham"].tolist())
   </script></div>
-  <p style="font-size:.92rem;color:var(--muted)">Совет: <code>columns</code> параметр ожидает список; LabelEncoder кодирует размеры по алфавиту (L, M, S, XL).</p>
+  <p style="font-size:.92rem;color:var(--muted)">Подсказка: параметр <code>columns</code> ожидает список, а LabelEncoder кодирует размеры по алфавиту (L, M, S, XL).</p>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="Проект">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: Вернет ли клиент товар? модель</h3>
-    <p>У меня есть 40 заказов на виноград. <code>ColumnTransformer</code> (город, село, категория <code>OneHotEncoder(handle_unknown="ignore")</code>; степень <code>OrdinalEncoder</code> бронзовый &lt; серебряный &lt; золото; сумма <code>StandardScaler</code>) и <code>LogisticRegression()</code> (порядок введения <code>Pipeline</code> Загрузить данные <code>train_test_split(X, y, test_size=0.25, random_state=0, stratify=y)</code> Выберите три ряда: <code>Test accuracy: …</code> (раунд 3), новая заявка <b>(Наманган, Накд, бронза, одежда, 900000)</b> за счет: <code>P(qaytaradi) = …</code> (раунд 3) и <b>(Хива, Накд, Золото, Книга, 200000)</b> Хива в поезде нет! <span class="xp">+ 50 очко</span></p>
-    <div class="w-py" id="py-14" data-tez data-title="Модель восстановления" data-rows="22">
+    <h3>Босс-уровень: модель «Вернёт ли клиент товар?»</h3>
+    <p>Даны 40 заказов Uzum. Постройте полную модель: соедините <code>ColumnTransformer</code> (shahar, tolov, kategoriya — <code>OneHotEncoder(handle_unknown="ignore")</code>; daraja — <code>OrdinalEncoder</code> bronza &lt; kumush &lt; oltin; summa — <code>StandardScaler</code>) и <code>LogisticRegression()</code> в <code>Pipeline</code>. Разделите данные через <code>train_test_split(X, y, test_size=0.25, random_state=0, stratify=y)</code>. Выведите три строки: <code>Test accuracy: …</code> (round 3), для нового заказа <b>(Namangan, Naqd, bronza, kiyim, 900000)</b> — <code>P(qaytaradi) = …</code> (round 3) и так же для <b>(Xiva, Naqd, oltin, kitob, 200000)</b>: Xiva нет в train! <span class="xp">+50 XP</span></p>
+    <div class="w-py" id="py-14" data-tez data-title="Модель возвратов" data-rows="22">
     <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1314,21 +1314,21 @@ for p in pipe.predict_proba(yangi)[:, 1]:
 <section class="sec" data-toc="Контрольные вопросы" data-sub="Вопросы и ответы">
   <h2>Контрольные вопросы</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Почему нужно кодировать категорию данных?</summary><p>Большинство алгоритмов ML работают с арифметическими действиями и расстояниями они принимают только числа.</p></details>
-    <details class="qa"><summary>Различите номинальные и ординарные категории на примерах.</summary><p>Номинальный беспорядочный (город, цвет, способ оплаты); ординальный естественный (размер одежды, уровень лояльности, цена).</p></details>
-    <details class="qa"><summary>Как работает Label Encoding и в чем его опасность?</summary><p>Каждая категория получает 0 ... K−1 целых чисел (в алфавитном порядке), создавая ложный порядок и расстояние в номинальных знаках.</p></details>
-    <details class="qa"><summary>Как работает One-Hot Encoding?</summary><p>Колонка 0/1 для каждой категории. Преимущество отсутствие поддельного порядка; недостаток большое количество колонк при большей кардинальности.</p></details>
-    <details class="qa"><summary>Что такое и как избавиться от "думми-вариабельной ловушки"?</summary><p>В линейной регрессии удаление одного столбца (drop_first / drop="first") или регуляризация.</p></details>
-    <details class="qa"><summary>Разница между pd.get_dummies и OneHotEncoder?</summary><p>get_dummies для быстрого анализа, не сохраняет статус; OneHotEncoder запоминает категории, изученные в поезде, управляет новой категорией, подключается к Pipeline.</p></details>
-    <details class="qa"><summary>Как передать порядок в OrdinalEncoder?</summary><p><code>categories=[["bronza", "kumush", "oltin"]]</code> список от меньшего до большего для каждого столбца.</p></details>
-    <details class="qa"><summary>Для чего нужен ColumnTransformer?</summary><p>Используя различные модификации (одно-горячие, ординарные, масштабируемые) для разных столбцов, объединяет результат в единую матрицу; предотвращает утечку вместе с трубопроводом.</p></details>
-    <details class="qa"><summary>Как работать с символами высокой кардинальности?</summary><p>Минимальная частота (min_frequency), кодирование частоты, целевое кодирование (только внутри CV), логическая группировка или хэшинг.</p></details>
+    <details class="qa"><summary>Зачем кодировать категориальные данные?</summary><p>Большинство алгоритмов ML работают с арифметическими операциями и расстояниями — они принимают только числа.</p></details>
+    <details class="qa"><summary>Различите номинальные и порядковые категории на примерах.</summary><p>Номинальные — без порядка (город, цвет, способ оплаты); порядковые — с естественным порядком (размер одежды, уровень лояльности, оценка).</p></details>
+    <details class="qa"><summary>Как работает Label Encoding и в чём его опасность?</summary><p>Даёт каждой категории целое число 0 … K−1 (по алфавиту). Для номинальных признаков создаёт ложный порядок и расстояние.</p></details>
+    <details class="qa"><summary>Как работает One-Hot Encoding? Преимущество и недостаток?</summary><p>Для каждой категории — столбец 0/1. Преимущество — нет ложного порядка; недостаток — при большой кардинальности столбцов становится очень много.</p></details>
+    <details class="qa"><summary>Что такое dummy variable trap и как её избежать?</summary><p>Сумма one-hot-столбцов всегда равна 1 — они линейно зависимы с intercept. В линейной регрессии нужно удалить один столбец (drop_first / drop="first") или применить регуляризацию.</p></details>
+    <details class="qa"><summary>Чем отличаются pd.get_dummies и OneHotEncoder?</summary><p>get_dummies — для быстрого анализа, состояние не хранит; OneHotEncoder запоминает категории, выученные на train, обрабатывает новые категории и встраивается в Pipeline.</p></details>
+    <details class="qa"><summary>Как задать порядок в OrdinalEncoder?</summary><p><code>categories=[["bronza", "kumush", "oltin"]]</code> — для каждого столбца список от меньшего к большему.</p></details>
+    <details class="qa"><summary>Зачем нужен ColumnTransformer?</summary><p>Применяет к разным столбцам разные преобразования (one-hot, ordinal, масштабирование) и объединяет результат в одну матрицу; вместе с Pipeline предотвращает утечку.</p></details>
+    <details class="qa"><summary>Как работать с признаками высокой кардинальности?</summary><p>Объединение редких в «другое» (min_frequency), frequency encoding, target encoding (только внутри CV), логическая группировка или хеширование.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Самостоятельная работа" data-sub="Задание">
   <h2>Самостоятельная работа</h2>
-  <p>Тема самостоятельного образования в программе предмета: <b>Инжиниринг функций</b> (4 часа). Составьте таблицу из 2040 строк по вашему варианту (не менее 2 номинальных, 1 ординала и 1 цифрового столбца, а также target). Определить тип столбца в каждой категории, кодировать его соответствующим образом (рукопожато или с помощью склеарна), затем <code>ColumnTransformer + Pipeline</code> Постройте модель с Label и сравните результаты кросс-валидации со всеми вариантами Label.</p>
+  <p>Тема самостоятельной работы из программы дисциплины: <b>«Методы feature engineering»</b> (4 часа). По своему варианту составьте таблицу из 20–40 строк (минимум 2 номинальных, 1 порядковый и 1 числовой столбец, а также целевая переменная). Обоснуйте тип каждого категориального столбца, закодируйте его подходящим методом (вручную и через sklearn), затем постройте модель с <code>ColumnTransformer + Pipeline</code> и сравните результат cross-validation с вариантом «всё через Label».</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
   ["Студенты: факультет, общежитие (да/нет), курс (14), уровень владения языком (A1C1) → GPA семестра.",
    "Автомобильные объявления (OLX): марка, цвет, коробка передач, состояние (плохое/среднее/хорошее/отличное) → цена.",
@@ -1345,24 +1345,24 @@ for p in pipe.predict_proba(yangi)[:, 1]:
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
-    <tr><td>Каждый тип столбца правильно определен и обоснован</td><td>1</td></tr>
-    <tr><td>Правильно выполненное кодирование вручную и с помощью склеарна (с сохранением порядка)</td><td>2</td></tr>
-    <tr><td>Работает модель ColumnTransformer + Pipeline, с учетом неизвестной категории</td><td>1</td></tr>
-    <tr><td>Сравнение и выводы с Все Label</td><td>1</td></tr>
+    <tr><td>Тип каждого столбца определён верно и обоснован</td><td>1</td></tr>
+    <tr><td>Кодирование вручную и через sklearn выполнено верно (порядок сохранён)</td><td>2</td></tr>
+    <tr><td>Модель ColumnTransformer + Pipeline работает, неизвестная категория учтена</td><td>1</td></tr>
+    <tr><td>Сравнение с вариантом «всё через Label» и вывод</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Итоги" data-sub="Завершение">
   <h2>Итоги</h2>
   <div class="takeaways">
-    <div><b>Для чего кодирование</b>Модели работают с числами текстовые категории преобразуются в цифры.</div>
-    <div><b>Определить тип</b>Бинарный, номинальный (нерегулируемый), ординал (регулируемой), высокий кардинальность.</div>
-    <div><b>Лейбл</b>Алфавит 0 ... К−1; в основном для таргета; дает ложный порядок номинальному знаку.</div>
+    <div><b>Зачем кодировать</b>Модели работают с числами — текстовые категории переводят в числа.</div>
+    <div><b>Определите тип</b>Бинарный, номинальный (без порядка), порядковый (с порядком), высокая кардинальность.</div>
+    <div><b>Label</b>0 … K−1 по алфавиту; в основном для целевой переменной; номинальному признаку придаёт ложный порядок.</div>
     <div><b>Ordinal</b>Порядок задайте сами: map или OrdinalEncoder(categories=…).</div>
-    <div><b>One-Hot</b>Каждая категория 0/1 столбца; get_dummies для анализа, OneHotEncoder для модели.</div>
-    <div><b>Неизвестная категория</b>handle_unknown="ignore" все столбцы 0; обязательны при выпуске.</div>
-    <div><b>Думми- трап</b>В линейной модели drop="first"; в деревьях и регуляризации не обязательно.</div>
-    <div><b>ColumnTransformer + Pipeline</b>У каждой колонны свой способ, только в поезде нет утечек.</div>
+    <div><b>One-Hot</b>Каждая категория — столбец 0/1; get_dummies для анализа, OneHotEncoder для модели.</div>
+    <div><b>Неизвестная категория</b>handle_unknown="ignore" — все столбцы 0; в рабочей системе обязательно.</div>
+    <div><b>Dummy trap</b>В линейной модели drop="first"; для деревьев и при регуляризации не обязательно.</div>
+    <div><b>ColumnTransformer + Pipeline</b>Каждому столбцу свой метод, fit только на train — без утечки.</div>
   </div>
 </section>
 <section class="final" id="natija">

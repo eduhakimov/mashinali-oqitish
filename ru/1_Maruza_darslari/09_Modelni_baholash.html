@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/1_Maruza_darslari/09_Modelni_baholash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/1_Maruza_darslari/09_Modelni_baholash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/1_Maruza_darslari/09_Modelni_baholash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/1_Maruza_darslari/09_Modelni_baholash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/1_Maruza_darslari/09_Modelni_baholash.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "M09", "kind": "maruza", "num": 9, "prog": "ml", "title": "Оценка модели", "lead": "Модель показала точность 99% — празднуем? Если это модель выявления мошенничества, а мошеннических платежей всего 1%, то ленивая модель, отвечающая «мошенников нет», тоже получит 99%! На этом занятии вы научитесь оценивать модель <b>правильно</b>: <b>confusion matrix</b>, <b>accuracy</b>, <b>precision</b>, <b>recall</b>, <b>F1-score</b> и <b>ROC-AUC</b>. Вы посчитаете каждую метрику вручную, подвигаете ползунок порога (threshold) и увидите, как они «перетягивают» друг друга.", "duration": "2 академических часа (80 минут)", "goals": ["вы можете заполнить четыре ячейки матрицы confusion (TP, FP, FN, TN) в конкретном примере", "Вы можете рассчитать accuracy, precision, recall, specificity и F1-score по формулам", "Вы можете объяснить , почему accuracy ошибается в несбалансированных данных", "в зависимости от содержания вопроса вы можете обосновать приоритет precision или recall", "Вы можете объяснить, как изменяются метрики при изменении порога классификации, а также значение кривой ROC и AUC", "Вы можете использовать confusion_matrix , classification_report и roc_auc_score в scikit-learn"], "plan": ["Confusion matrix, accuracy, precision, recall, F1-score, ROC-AUC (показатели измерения точности в процессе обработки данных)"], "file": "09_Modelni_baholash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M09", "kind": "maruza", "num": 9, "prog": "ml", "title": "Оценка модели", "lead": "Модель показала точность 99% — празднуем? Если это модель выявления мошенничества, а мошеннических платежей всего 1%, то ленивая модель, отвечающая «мошенников нет», тоже получит 99%! На этом занятии вы научитесь оценивать модель <b>правильно</b>: <b>confusion matrix</b>, <b>accuracy</b>, <b>precision</b>, <b>recall</b>, <b>F1-score</b> и <b>ROC-AUC</b>. Вы посчитаете каждую метрику вручную, подвигаете ползунок порога (threshold) и увидите, как они «перетягивают» друг друга.", "duration": "2 академических часа (80 минут)", "goals": ["заполнять на конкретном примере четыре ячейки матрицы ошибок (TP, FP, FN, TN)", "вычислять по формулам accuracy, precision, recall, specificity и F1-score", "объяснять, почему на несбалансированных (imbalanced) данных accuracy вводит в заблуждение", "обосновывать приоритет precision или recall в зависимости от содержания задачи", "пояснять, как меняются метрики при изменении порога классификации (threshold), и смысл ROC-кривой и AUC", "использовать в scikit-learn confusion_matrix, classification_report и roc_auc_score"], "plan": ["Confusion matrix, accuracy, precision, recall, F1-score, ROC-AUC"], "file": "09_Modelni_baholash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>Введение в машинное обучение</span></a>
@@ -662,12 +662,12 @@ code{color:var(--accent)}
   </div>
   <div class="num">09</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>вы можете заполнить четыре ячейки матрицы confusion (TP, FP, FN, TN) в конкретном примере</li><li>Вы можете рассчитать accuracy, precision, recall, specificity и F1-score по формулам</li><li>Вы можете объяснить , почему accuracy ошибается в несбалансированных данных</li><li>в зависимости от содержания вопроса вы можете обосновать приоритет precision или recall</li><li>Вы можете объяснить, как изменяются метрики при изменении порога классификации, а также значение кривой ROC и AUC</li><li>Вы можете использовать confusion_matrix , classification_report и roc_auc_score в scikit-learn</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Confusion matrix, accuracy, precision, recall, F1-score, ROC-AUC (показатели измерения точности в процессе обработки данных)</li></ol></div></div><div class="pyto"><p>Самый простой способ запомнить метрики - рассматривать каждую из них как вопрос. <b>Точность</b>: Сколько случаев модели ʻхаʼ на самом деле ʻhaʼ? <b>Вызвать</b>Сколько из них на самом деле есть? Два вопроса, два разных знака дроби.</p></div></section>
-<div class="hook"><b class="q">Какая ошибка дороже: назвать здорового "больным" или больного "нездоровым"?</b><p>Если пациент пропускает скрининг в клинике (FN), то болезнь обнаруживается поздно. <b>цена не одинаковая</b> Сегодня мы узнаем, как измерить каждый тип ошибки в отдельности.</p></div>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы сможете…</h4><ul class="clean"><li>заполнять на конкретном примере четыре ячейки матрицы ошибок (TP, FP, FN, TN)</li><li>вычислять по формулам accuracy, precision, recall, specificity и F1-score</li><li>объяснять, почему на несбалансированных (imbalanced) данных accuracy вводит в заблуждение</li><li>обосновывать приоритет precision или recall в зависимости от содержания задачи</li><li>пояснять, как меняются метрики при изменении порога классификации (threshold), и смысл ROC-кривой и AUC</li><li>использовать в scikit-learn confusion_matrix, classification_report и roc_auc_score</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Confusion matrix, accuracy, precision, recall, F1-score, ROC-AUC</li></ol></div></div><div class="pyto"><p>Проще всего запомнить метрики, если видеть в каждой вопрос. <b>Precision</b>: «Из случаев, где модель сказала „да“, сколько действительно „да“?» <b>Recall</b>: «Из тех, где действительно „да“, сколько модель нашла?» Два вопроса — два разных знаменателя.</p></div></section>
+<div class="hook"><b class="q">Какая ошибка дороже: сказать здоровому «вы больны» или больному «вы здоровы»?</b><p>Если скрининговый тест в клинике пропустит больного (FN), болезнь обнаружат поздно. Если сочтёт здорового «подозрительным» (FP), тот сдаст дополнительный анализ и немного поволнуется. Две ошибки <b>стоят по-разному</b> — значит, оценивать модель одним «процентом» недостаточно. Сегодня мы научимся измерять каждый вид ошибки отдельно.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
   <h2>Ключевые понятия</h2>
-  <p class="lead-p">Сначала выучите значение термина, а затем нажмите на карту и проверьте.</p>
+  <p class="lead-p">Сначала попробуйте сами вспомнить значение термина, а затем нажмите на карточку и проверьте себя.</p>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
    {"t":"Матрица путаницы","d":"Таблица реальных и прогнозируемых классов. 4 ячейки в каждом классе: TP, FP, FN, TN."},
@@ -684,14 +684,14 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Оценочные метрики" data-sub="Тема 9.1">
-  <h2>Confusion matrix, accuracy, precision, recall, F1-score, ROC-AUC (показатели измерения точности в процессе обработки данных)</h2>
-  <p class="lead-p">В лекциях 6–8 мы сравнивали модели через <code>score()</code>, то есть только по accuracy. Для начала это хорошо, но в реальных задачах недостаточно. Теперь соберём полный «набор инструментов оценки».</p>
+<section class="sec" data-toc="Метрики оценки" data-sub="Тема 9.1">
+  <h2>Confusion matrix, accuracy, precision, recall, F1-score, ROC-AUC</h2>
+  <p class="lead-p">В лекциях 6–8 мы сравнивали модели через <code>score()</code>, то есть только по accuracy. Для начала это неплохо, но в реальных задачах недостаточно. Теперь соберём полный «набор инструментов оценки».</p>
 
-  <h3>1. Confusion matrix: полный отчет всех ответов</h3>
-  <p>Пример: в канале Telegram <b>спам-фильтр</b>. 100 из 1000 писем являются спамом. Модель классифицирует их следующим образом:</p>
+  <h3>1. Confusion matrix: полный отчёт обо всех ответах</h3>
+  <p>Пример: <b>спам-фильтр</b> в Telegram-канале. Из 1000 сообщений 100 на самом деле спам. Модель классифицировала их так:</p>
   <figure class="fig">
-    <svg viewBox="0 0 640 270" role="img" aria-label="Схема матрицы Confusion">
+    <svg viewBox="0 0 640 270" role="img" aria-label="Схема confusion matrix">
       <g font-family="Inter, sans-serif">
         <text x="390" y="28" text-anchor="middle" fill="#BDB6E2" font-size="14" font-weight="700">BASHORAT</text>
         <text x="300" y="56" text-anchor="middle" fill="#F1EEFF" font-size="13">спам (+)</text>
@@ -703,32 +703,32 @@ code{color:var(--accent)}
         <rect x="390" y="70" width="180" height="85" rx="10" fill="#FB7185" fill-opacity=".14" stroke="#FB7185"/>
         <rect x="210" y="160" width="180" height="85" rx="10" fill="#FBBF24" fill-opacity=".14" stroke="#FBBF24"/>
         <rect x="390" y="160" width="180" height="85" rx="10" fill="#34D399" fill-opacity=".2" stroke="#34D399"/>
-        <text x="300" y="108" text-anchor="middle" fill="#34D399" font-size="22" font-weight="700">ТП = 80</text>
-        <text x="300" y="132" text-anchor="middle" fill="#BDB6E2" font-size="12">спам правильно задержан</text>
-        <text x="480" y="108" text-anchor="middle" fill="#FB7185" font-size="22" font-weight="700">ФН = 20</text>
-        <text x="480" y="132" text-anchor="middle" fill="#BDB6E2" font-size="12">спам прошел (тип II)</text>
+        <text x="300" y="108" text-anchor="middle" fill="#34D399" font-size="22" font-weight="700">TP = 80</text>
+        <text x="300" y="132" text-anchor="middle" fill="#BDB6E2" font-size="12">спам правильно пойман</text>
+        <text x="480" y="108" text-anchor="middle" fill="#FB7185" font-size="22" font-weight="700">FN = 20</text>
+        <text x="480" y="132" text-anchor="middle" fill="#BDB6E2" font-size="12">спам прошёл (II рода)</text>
         <text x="300" y="198" text-anchor="middle" fill="#FBBF24" font-size="22" font-weight="700">FP = 30</text>
-        <text x="300" y="222" text-anchor="middle" fill="#BDB6E2" font-size="12">обычная почта попала в спам (тип I)</text>
-        <text x="480" y="198" text-anchor="middle" fill="#34D399" font-size="22" font-weight="700">ТН = 870</text>
-        <text x="480" y="222" text-anchor="middle" fill="#BDB6E2" font-size="12">простые письма успешно перешли</text>
+        <text x="300" y="222" text-anchor="middle" fill="#BDB6E2" font-size="12">обычное письмо попало в спам (I рода)</text>
+        <text x="480" y="198" text-anchor="middle" fill="#34D399" font-size="22" font-weight="700">TN = 870</text>
+        <text x="480" y="222" text-anchor="middle" fill="#BDB6E2" font-size="12">обычное письмо прошло правильно</text>
       </g>
     </svg>
-    <figcaption><b>Рисунок 9.1.</b> Матрица путаницы: строки фактический класс, столбцы прогноз. Диагональ (зеленый) правильные ответы.</figcaption>
+    <figcaption><b>Рис. 9.1.</b> Confusion matrix: строки — истинный класс, столбцы — предсказание. Диагональ (зелёная) — правильные ответы.</figcaption>
   </figure>
-  <div class="callout warn"><span class="ct">Примечание: Порядок склерна</span><p><code>sklearn.metrics.confusion_matrix(y_true, y_pred)</code> результаты в двух классах (0 и 1) <code>[[TN, FP], [FN, TP]]</code> возвращает , то есть первую строку <b>отрицательная</b> класс (0). Изображения в учебниках часто рисуются в обратном порядке. Всегда проверяйте, какой ряд относится к какому классу!</p></div>
-  <p>Схема запоминания имен: второе слово (Positive / Negative) <b>что модель сказала</b>; первое слово True / False <b>подтверждена модель</b>Фальшивый отрицательный = модель нет и ошибся.</p>
+  <div class="callout warn"><span class="ct">Внимание: порядок в sklearn</span><p><code>sklearn.metrics.confusion_matrix(y_true, y_pred)</code> для двух классов (0 и 1) возвращает результат в порядке <code>[[TN, FP], [FN, TP]]</code> — то есть первая строка это <b>отрицательный</b> класс (0). Рисунки в учебниках часто нарисованы в обратном порядке. Всегда проверяйте, какая строка какому классу соответствует!</p></div>
+  <p>Как запомнить названия: второе слово (Positive / Negative) — <b>что сказала модель</b>; первое слово (True / False) — <b>оказалась ли модель права</b>. «False Negative» = модель сказала «нет» и ошиблась.</p>
 
-  <h3>2 . Основные метрики</h3>
-  <div class="table-wrap"><div class="cap">Таблица 9.1 . Расчет на примере метрик и спам-фильтра</div>
+  <h3>2. Основные метрики</h3>
+  <div class="table-wrap"><div class="cap">Таблица 9.1. Метрики и расчёт на примере спам-фильтра</div>
   <table><thead><tr><th>Метрика</th><th>Формула</th><th>Вопрос</th><th>Спам-фильтр</th></tr></thead><tbody>
-    <tr><td>Accuracy</td><td>(TP + TN) / N</td><td>Сколько из них правильных?</td><td>(80 + 870) / 1000 = <b>0.950</b></td></tr>
-    <tr><td>Precision</td><td>TP / (TP + FP)</td><td>Сколько из того, что мы называем "спамом", на самом деле является спамом?</td><td>80 / 110 = <b>0.727</b></td></tr>
-    <tr><td>Вызов (TPR, sensitivity)</td><td>TP / (TP + FN)</td><td>Сколько всего спама мы поймали?</td><td>80 / 100 = <b>0.800</b></td></tr>
-    <tr><td>Специфичность (TNR)</td><td>ТН / (ТН + ФП)</td><td>Сколько простых писем оказалось верными?</td><td>870 / 900 = <b>0.967</b></td></tr>
-    <tr><td>FPR (доля ложного сигнала)</td><td>FP / (FP + TN) = 1 − specificity</td><td>Сколько обычных писем попало в спам?</td><td>30 / 900 = <b>0.033</b></td></tr>
-    <tr><td>F1-score (показать)</td><td>2·П·Р / (P + R)</td><td>Баланс Precision и Recall</td><td>2·0.727·0.8 / 1.527 = <b>0.762</b></td></tr>
+    <tr><td>Accuracy</td><td>(TP + TN) / N</td><td>Какая доля всех ответов верна?</td><td>(80 + 870) / 1000 = <b>0.950</b></td></tr>
+    <tr><td>Precision</td><td>TP / (TP + FP)</td><td>Сколько из названного «спамом» действительно спам?</td><td>80 / 110 = <b>0.727</b></td></tr>
+    <tr><td>Recall (TPR, sensitivity)</td><td>TP / (TP + FN)</td><td>Какую долю всего спама мы поймали?</td><td>80 / 100 = <b>0.800</b></td></tr>
+    <tr><td>Specificity (TNR)</td><td>TN / (TN + FP)</td><td>Какая доля обычных писем прошла правильно?</td><td>870 / 900 = <b>0.967</b></td></tr>
+    <tr><td>FPR (доля ложных срабатываний)</td><td>FP / (FP + TN) = 1 − specificity</td><td>Какая доля обычных писем попала в спам?</td><td>30 / 900 = <b>0.033</b></td></tr>
+    <tr><td>F1-score</td><td>2·P·R / (P + R)</td><td>Баланс precision и recall</td><td>2·0.727·0.8 / 1.527 = <b>0.762</b></td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-1" data-title="Подсчет метрик вручную" data-desc="Если мы изменим TP, FP, FN, TN, например, если FP = 300, то какая будет точность?">
+  <div class="w-py" id="py-1" data-title="Расчёт метрик вручную" data-desc="Меняйте TP, FP, FN, TN. Например, как упадёт precision, если задать FP = 300?">
   <script type="text/plain" class="kod">
 TP, FP, FN, TN = 80, 30, 20, 870
 
@@ -746,30 +746,30 @@ print(f"Specificity: {specificity:.3f}")
 print(f"F1-score:    {f1:.3f}")
   </script></div>
 
-  <h3>Парадокс точности: неравномерные классы</h3>
-  <p>А теперь посмотрим на модель "ослушание": она не анализирует, <b>Всего</b> Итоговый результат: TP = 0, FN = 100, FP = 0, TN = 900.</p>
+  <h3>3. Парадокс accuracy: несбалансированные классы</h3>
+  <p>Теперь рассмотрим «ленивую» модель: без всякого анализа она объявляет <b>все</b> письма «не спамом». Результат: TP = 0, FN = 100, FP = 0, TN = 900.</p>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--warn)">:ik-ogoh: Ленивая модель</h4><p style="margin:0">Точность = 900 / 1000 = <b>0.90</b><br>Отзыв = 0 / 100 = <b>0</b><br>Никакого спама не было!</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--ok)">:ik-ok: Наша модель</h4><p style="margin:0">Accuracy = точность <b>0.95</b><br>Вызвать = <b>0.80</b><br>Разница в точности составляет 5 пунктов, а в отзыве - 80 пунктов.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--warn)">:ik-ogoh: Ленивая модель</h4><p style="margin:0">Accuracy = 900 / 1000 = <b>0.90</b><br>Recall = 0 / 100 = <b>0</b><br>Ни один спам не пойман!</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">:ik-ok: Наша модель</h4><p style="margin:0">Accuracy = <b>0.95</b><br>Recall = <b>0.80</b><br>Разница по accuracy — 5 пунктов, а по recall — 80 пунктов.</p></div>
   </div>
-  <p>В банковской системе, где мошеннические платежи составляют 0,5%, ленивая модель дает точность 99,5%. <b>precision, recall, F1 (название)</b>, а также <b>balanced accuracy (балансированная точность)</b> (среднее количество отзывов в каждом классе)</p>
+  <p>В банковской системе, где мошеннических платежей 0.5%, ленивая модель даёт «точность» 99.5%. Поэтому на несбалансированных (imbalanced) данных вместо accuracy используют <b>precision, recall, F1</b>, а также <b>balanced accuracy</b> (среднее recall по всем классам).</p>
 
-  <h3>4.Прецизионность или отзыв: что важнее?</h3>
-  <p>Обычно невозможно максимизировать оба, так как если один растет, то другой падает. <b>по ошибочной цене</b> зависимость.</p>
-  <div class="table-wrap"><div class="cap">Таблица 9.2 . Приоритетная метрика по вопросу</div>
-  <table><thead><tr><th>Задача</th><th>Ошибка более высокой стоимости</th><th>Приоритетная метрика</th></tr></thead><tbody>
-    <tr><td>Скрининг заболеваний</td><td>FN Пропустить пациента</td><td><b>Вызвать</b> (в дальнейшем проверяется выборочным анализом)</td></tr>
-    <tr><td>Банковское мошенничество</td><td>FN обман пройдет</td><td><b>Вызвать</b>, но FP также беспокоит клиента</td></tr>
-    <tr><td>Спам-фильтр</td><td>FP важное письмо (например, приглашение на работу) попадает в спам</td><td><b>Точность</b></td></tr>
-    <tr><td>Рекомендуемые видео для детей на YouTube</td><td>FP показывает неприятное видео</td><td><b>Точность</b></td></tr>
-    <tr><td>Определение опасного предмета в аэропорту</td><td>FN пропускает опасные предметы</td><td><b>Вызвать</b></td></tr>
+  <h3>4. Precision или recall: что важнее?</h3>
+  <p>Обычно максимизировать оба сразу невозможно: один растёт — другой падает. Выбор зависит от <b>цены ошибок</b>.</p>
+  <div class="table-wrap"><div class="cap">Таблица 9.2. Приоритетная метрика в зависимости от задачи</div>
+  <table><thead><tr><th>Задача</th><th>Более дорогая ошибка</th><th>Приоритетная метрика</th></tr></thead><tbody>
+    <tr><td>Скрининг заболеваний</td><td>FN — пропустить больного</td><td><b>Recall</b> (затем проверяется уточняющим анализом)</td></tr>
+    <tr><td>Банковское мошенничество</td><td>FN — мошенничество проходит</td><td><b>Recall</b>, хотя FP тоже беспокоит клиента</td></tr>
+    <tr><td>Спам-фильтр</td><td>FP — важное письмо (например, приглашение на работу) попадает в спам</td><td><b>Precision</b></td></tr>
+    <tr><td>Рекомендация видео детям на YouTube</td><td>FP — показано неподходящее видео</td><td><b>Precision</b></td></tr>
+    <tr><td>Обнаружение опасных предметов в аэропорту</td><td>FN — опасный предмет проходит</td><td><b>Recall</b></td></tr>
   </tbody></table></div>
-  <div class="callout def"><span class="ct">Ф-бета</span><p>Если призыв в разы важнее точности: <code>F_β = (1 + β²)·P·R / (β²·P + R)</code>. β = 2 приоритета отзыва (F2), β = 0.5 приоритета точности. β = 1 дает простой F1. sklearn: <code>fbeta_score(y, p, beta=2)</code>.</p></div>
-  <div class="callout info"><span class="ct">Почему гармоническая средняя?</span><p>При точности = 1,0 и рекалле = 0,01 простое среднее значение 0.505 выглядит неплохо. Гармоническое среднее (F1) показывает истинное состояние ≈ 0.02 . F1 пересчитывается на меньшее значение , поэтому оно будет выше только тогда, когда оба значения будут высокими.</p></div>
+  <div class="callout def"><span class="ct">F-beta</span><p>Если recall в β раз важнее precision: <code>F_β = (1 + β²)·P·R / (β²·P + R)</code>. β = 2 — приоритет recall (F2), β = 0.5 — приоритет precision. При β = 1 получается обычная F1. sklearn: <code>fbeta_score(y, p, beta=2)</code>.</p></div>
+  <div class="callout info"><span class="ct">Почему среднее гармоническое?</span><p>Если precision = 1.0, а recall = 0.01, обычное среднее равно 0.505 — выглядит «неплохо». А среднее гармоническое (F1) ≈ 0.02 — показывает реальное положение. F1 «тянется» к меньшему значению, поэтому высока лишь тогда, когда высоки оба.</p></div>
 
-  <h3>5. Threshold: одна модель множество матриц путаницы</h3>
-  <p>Логистическая регрессия, Random Forest и многие другие модели на самом деле <b>возможно</b> (или баллов): <code>predict_proba</code>. Класс принимается через границу: <code>p ≥ t → «ha»</code>Снижая порог, модель говорит больше "да" - призыв увеличивается, точность падает.</p>
-  <p>В следующем симуляторе показано распределение баллов, полученных моделью двух классов: розовый действительно положительный (например, мошенничество), синий отрицательный. Переместите граничный слайдер и посмотрите, как изменяется матрица путаницы, метрики и точка на кривой ROC. <b>Развод</b> качество модели слайдера (насколько классы отличаются), <b>доля положительных</b> и управляет дисбалансом.</p>
+  <h3>5. Threshold: одна модель — много confusion matrix</h3>
+  <p>Логистическая регрессия, Random Forest и многие другие модели на самом деле выдают <b>вероятность</b> (или балл): <code>predict_proba</code>. А класс получают через порог: <code>p ≥ t → «да»</code>. Понизим порог — модель чаще говорит «да»: recall растёт, precision падает. Повысим — наоборот.</p>
+  <p>В симуляторе ниже показано распределение баллов, выданных моделью двух классов: розовые — истинно положительные (например, мошенничество), голубые — отрицательные. Двигайте ползунок порога и следите, как меняются confusion matrix, метрики и точка на ROC-кривой. Ползунок <b>Разделимость</b> управляет качеством модели (насколько различаются классы), а <b>доля положительных</b> — несбалансированностью.</p>
   <div class="card" id="m09-roc">
     <style>
       #m09-roc .m09-g{display:grid;grid-template-columns:1.35fr 1fr;gap:12px}
@@ -788,8 +788,8 @@ print(f"F1-score:    {f1:.3f}")
     </style>
     <h4 style="margin-top:0">:ik-grafik: Лаборатория threshold и ROC</h4>
     <div class="m09-bar">
-      <label>Предел t = <b class="m09-tv">0.50</b> <input type="range" class="m09-t" min="0" max="1" step="0.01" value="0.5"></label>
-      <label>Развод <input type="range" class="m09-s" min="0" max="0.6" step="0.01" value="0.3"></label>
+      <label>Порог t = <b class="m09-tv">0.50</b> <input type="range" class="m09-t" min="0" max="1" step="0.01" value="0.5"></label>
+      <label>Разделимость <input type="range" class="m09-s" min="0" max="0.6" step="0.01" value="0.3"></label>
       <label>Доля положительных <select class="m09-u"><option value="0.5">50%</option><option value="0.2" selected>20%</option><option value="0.05">5%</option><option value="0.01">1%</option></select></label>
     </div>
     <div class="m09-g">
@@ -851,21 +851,21 @@ print(f"F1-score:    {f1:.3f}")
     [tS,sS].forEach(function(s){ s.addEventListener('input',draw); }); uS.addEventListener('change',draw); draw();
   })();
   </script>
-  <div class="callout note"><span class="ct">Три эксперимента</span><p>1) Уменьшите предел до 0, так что recall = 1, но точность останется равна пропорции положительных значений. 2) Увеличьте пропорцию положительных значений до 1%, и приблизите предел к 1: точность около 0.99, а recall близка к нулю парадокс точности! 3) Когда изменяется пропорция <b>Кривая ROC и AUC практически неизменны</b>ROC не чувствителен к соотношению классов, что является как преимуществом, так и недостатком.</p></div>
+  <div class="callout note"><span class="ct">Три эксперимента</span><p>1) Опустите порог до 0: recall = 1, но precision становится равной доле положительных. 2) Задайте долю положительных 1% и приблизьте порог к 1: accuracy около 0.99, а recall почти ноль — парадокс accuracy! 3) При изменении доли <b>ROC-кривая и AUC почти не меняются</b>, а precision меняется резко. ROC нечувствительна к соотношению классов — это и достоинство, и недостаток.</p></div>
 
-  <h3>6. кривая ROC и AUC</h3>
-  <p><b>ROC</b> (Receiver Operating Characteristic) кривая является точкой FPR, TPR, которая образуется при изменении границы t от 1 до 0. <b>AUC</b> (Area Under the Curve) (" Район под кривой ").</p>
-  <div class="table-wrap"><div class="cap">Таблица 9.3 . Интерпретация значения AUC (приблизительная практическая шкала)</div>
+  <h3>6. ROC-кривая и AUC</h3>
+  <p><b>ROC</b>-кривая (Receiver Operating Characteristic) — это точки (FPR, TPR), которые получаются при изменении порога t от 1 до 0. Площадь под ней — <b>AUC</b> (Area Under the Curve).</p>
+  <div class="table-wrap"><div class="cap">Таблица 9.3. Толкование значения AUC (приблизительная практическая шкала)</div>
   <table><thead><tr><th>AUC</th><th>Значение</th></tr></thead><tbody>
-    <tr><td>1.0</td><td>идеал - это предел, когда все положительные числа выше всех отрицательных.</td></tr>
-    <tr><td>0.9 – 1.0</td><td>отличная выделка</td></tr>
-    <tr><td>0.8 – 0.9</td><td>хороший</td></tr>
+    <tr><td>1.0</td><td>идеально: есть порог, при котором все положительные выше всех отрицательных</td></tr>
+    <tr><td>0.9 – 1.0</td><td>отличное разделение</td></tr>
+    <tr><td>0.8 – 0.9</td><td>хорошо</td></tr>
     <tr><td>0.7 – 0.8</td><td>qoniqarli</td></tr>
-    <tr><td>0.5</td><td>случайная (диагональная линия)</td></tr>
-    <tr><td>&lt; 0.5</td><td>модель работает наоборот улучшается , если заменять прогноз (часто спутаны ярлыки)</td></tr>
+    <tr><td>0.5</td><td>случайно, как подбрасывание монеты (диагональ)</td></tr>
+    <tr><td>&lt; 0.5</td><td>модель работает «наоборот» — если перевернуть предсказание, станет лучше (часто перепутаны метки)</td></tr>
   </tbody></table></div>
-  <div class="callout def"><span class="ct">Вероятность значения AUC</span><p>AUC случайный <b>одно положительное</b> и <b>один отрицательный</b> модель для объекта положительная <b>более высокий балл</b> Таким образом, AUC можно рассчитать как число всех пар: положительное больше 1, а отрицательное равно 0,5.</p></div>
-  <div class="w-py" id="py-2" data-title="Расчет AUC с помощью пар" data-desc="AUC без библиотеки. Попробуйте изменить баллы: если все положительные числа выше, то AUC = 1.">
+  <div class="callout def"><span class="ct">Вероятностный смысл AUC</span><p>AUC — это вероятность того, что для случайно взятых <b>одного положительного</b> и <b>одного отрицательного</b> объекта модель даст положительному <b>более высокий балл</b>. Поэтому AUC можно вычислить и перебором всех пар (положительный, отрицательный): 1, если положительный выше, 0.5 — если равны, 0 — если ниже.</p></div>
+  <div class="w-py" id="py-2" data-title="Вычисление AUC через пары" data-desc="AUC без библиотек. Попробуйте менять баллы: если все положительные выше, AUC = 1.">
   <script type="text/plain" class="kod">
 ballar = [0.9, 0.8, 0.7, 0.6, 0.55, 0.4, 0.3, 0.2]
 haqiqat = [1,   1,   0,   1,   0,    1,   0,   0]
@@ -879,20 +879,20 @@ for a in ijobiy:
 print("Juftliklar soni:", len(ijobiy) * len(salbiy))
 print(f"AUC = {jami / (len(ijobiy) * len(salbiy)):.3f}")
   </script></div>
-  <div class="callout tip"><span class="ct">Кривая Precision-Recall</span><p>Когда положительный класс очень мал (1% и меньше), ROC-AUC может показаться чрезмерно "оптимистичным". <b>Кривая PR</b> и его поверхности (<code>average_precision_score</code>) дает больше информации, так как точность непосредственно отражает дисбаланс.</p></div>
+  <div class="callout tip"><span class="ct">Кривая Precision-Recall</span><p>Когда положительный класс очень редок (1% и меньше), ROC-AUC может выглядеть чересчур «оптимистично». В таком случае <b>PR-кривая</b> и площадь под ней (<code>average_precision_score</code>) информативнее, потому что precision напрямую отражает несбалансированность.</p></div>
 
-  <h3>7.Многоклассные метрики: макро, взвешенные, микро</h3>
-  <p>В классе 3 и более precision/recall/F1 рассчитывается отдельно для каждого класса ( этот класс положительный, остальные отрицательные), затем усредняется:</p>
-  <div class="table-wrap"><div class="cap">Таблица 9.4 Методы усреднения</div>
+  <h3>7. Метрики для многих классов: macro, weighted, micro</h3>
+  <p>При 3 и более классах precision/recall/F1 считаются отдельно для каждого класса («этот класс — положительный, остальные — отрицательные»), а затем усредняются:</p>
+  <div class="table-wrap"><div class="cap">Таблица 9.4. Способы усреднения</div>
   <table><thead><tr><th>Метод</th><th>Как</th><th>Когда</th></tr></thead><tbody>
-    <tr><td><b>макрос</b></td><td>простая средняя метрики классов</td><td>каждый класс имеет равное значение (включая подклассы)</td></tr>
-    <tr><td><b>weighted (удельный вес)</b></td><td>весовое среднее с объемом класса (support)</td><td>общее качество, учитывается дисбаланс</td></tr>
-    <tr><td><b>micro (микро)</b></td><td>Собрать все ТП, ФП, ФН в одном счете</td><td>accuracy в многоклассе с одной меткой</td></tr>
+    <tr><td><b>macro</b></td><td>простое среднее метрик по классам</td><td>каждый класс одинаково важен (и малые тоже)</td></tr>
+    <tr><td><b>weighted</b></td><td>среднее с весами по размеру классов (support)</td><td>общее качество с учётом несбалансированности</td></tr>
+    <tr><td><b>micro</b></td><td>все TP, FP, FN суммируются, один общий расчёт</td><td>в многоклассовой задаче с одной меткой равно accuracy</td></tr>
   </tbody></table></div>
 
-  <h3>8. в скит-леарне все вместе</h3>
-  <p>Теперь реальная информация: <code>load_breast_cancer</code> (569 заболевших, 212 в критическом состоянии, 357 безопасных). <b>0 злокачественный</b>Мы заменяем этикетки, чтобы сделать "безопасный" позитивным, и это то, что важно найти в реальном медицинском вопросе.</p>
-  <div class="w-py" id="py-3" data-tez data-title="classification_report и ROC-AUC" data-desc="При первом запуске загружается scikit-learn. Подумайте о предельных значениях 0.3 и 0.7.">
+  <h3>8. Всё вместе в scikit-learn</h3>
+  <p>Теперь реальные данные: <code>load_breast_cancer</code> (569 пациентов, 212 злокачественных, 357 доброкачественных). В этом наборе <b>0 — злокачественная (malignant)</b>, 1 — доброкачественная (benign). Мы меняем метки, чтобы положительным классом была «злокачественная», — в реальной медицинской задаче важно найти именно её.</p>
+  <div class="w-py" id="py-3" data-tez data-title="classification_report и ROC-AUC" data-desc="При первом запуске загружается scikit-learn. Попробуйте задать значение порога в конце равным 0.3 и 0.7.">
   <script type="text/plain" class="kod">
 from sklearn.datasets import load_breast_cancer
 from sklearn.model_selection import train_test_split
@@ -918,7 +918,7 @@ t = 0.3                                   # chegarani o‘zgartiramiz
 y_t = (proba >= t).astype(int)
 print(f"t = {t}: precision = {precision_score(y_te, y_t):.3f}, recall = {recall_score(y_te, y_t):.3f}")
   </script></div>
-  <div class="callout warn"><span class="ct">Важно</span><p>Ограничение <b>test (тест)</b> выбор по набору еще один выбор. Правильный путь: выбрать границу в наборе валидации (или с перекрестной валидацией) и проверить окончательно только один раз в тесте.</p></div>
+  <div class="callout warn"><span class="ct">Важно</span><p>Выбирать порог, глядя на <b>тестовую</b> выборку, — ещё один вид «утечки». Правильный путь: выбрать порог на валидационной выборке (или кросс-валидацией), а на тесте проверить итог только один раз.</p></div>
 
   <div class="hayot">
     <div><span class="e">:ik-qalqon:</span><b>Мошенничество с банковскими картами</b>Система присваивает каждому платежу балл риска. Низкий порог — карты многих клиентов временно блокируются как «подозрительные» (FP), высокий — мошенничество проходит (FN).</div>
@@ -938,14 +938,14 @@ print(f"t = {t}: precision = {precision_score(y_te, y_t):.3f}, recall = {recall_
 <section class="sec" data-toc="Частые ошибки" data-sub="Предупреждение">
   <h2>Частые ошибки</h2>
   <div class="table-wrap"><table><thead><tr><th>Ошибка</th><th>Последствие</th><th>Правильный ответ</th></tr></thead><tbody>
-    <tr><td>Показывать только accuracy в неравномерных данных</td><td>плохая модель выглядит зур</td><td>precision, recall, F1, balanced accuracy, PR-AUC (показатель точности в сбалансированном режиме)</td></tr>
-    <tr><td>Прочитать обратный порядок confusion_matrix sklearn</td><td>FP и FN путаются</td><td>в двух классах: <code>[[TN, FP], [FN, TP]]</code>; <code>labels=</code> параметром &amp; amp; указать</td></tr>
-    <tr><td><code>roc_auc_score</code> присвоение классов (predict)</td><td>AUC недействителен только для одной границы</td><td>вероятности: <code>predict_proba(X)[:, 1]</code></td></tr>
-    <tr><td>Неправильный выбор положительного класса</td><td>precision/recall считается для другого класса</td><td><code>pos_label=</code> или проверить этикетки как 0/1</td></tr>
-    <tr><td>Выбор границы в наборе тестов</td><td>оптимистическая оценка</td><td>валидация или cross-validation</td></tr>
-    <tr><td>Игнорировать Precision = 0/0</td><td>предупреждение или ошибка</td><td><code>zero_division=0</code> параметр</td></tr>
+    <tr><td>Показывать на несбалансированных данных только accuracy</td><td>плохая модель выглядит «отличной»</td><td>precision, recall, F1, balanced accuracy, PR-AUC</td></tr>
+    <tr><td>Читать порядок confusion_matrix в sklearn наоборот</td><td>FP и FN путаются местами</td><td>для двух классов: <code>[[TN, FP], [FN, TP]]</code>; указывать явно параметром <code>labels=</code></td></tr>
+    <tr><td>Передавать в <code>roc_auc_score</code> классы (predict)</td><td>AUC только по одному порогу — неверное значение</td><td>передавайте вероятности: <code>predict_proba(X)[:, 1]</code></td></tr>
+    <tr><td>Неверно выбрать положительный класс</td><td>precision/recall считаются для «другого» класса</td><td>задать <code>pos_label=</code> или проверить, приведя метки к 0/1</td></tr>
+    <tr><td>Выбирать порог на тестовой выборке</td><td>оптимистичная оценка</td><td>валидация или кросс-валидация</td></tr>
+    <tr><td>Не обращать внимания на случай Precision = 0/0</td><td>предупреждение или ошибка</td><td>параметр <code>zero_division=0</code></td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-4" data-bug data-title="Охотники за ошибками: запутанные метрики" data-desc="Программа имеет 3 ошибки (формулы). Ввод: TP FP FN TN в одной строке. Правильный результат: Precision, Recall, F1 (3 комнаты)." data-stdin="80 30 20 870">
+  <div class="w-py" id="py-4" data-bug data-title="Охотник за ошибками: перепутанные метрики" data-desc="В программе 3 ошибки (в формулах). Ввод: в одной строке TP FP FN TN. Правильный результат: Precision, Recall, F1 (3 знака)." data-stdin="80 30 20 870">
   <script type="text/plain" class="kod">
 TP, FP, FN, TN = map(int, input().split())
 precision = TP / (TP + FN)
@@ -970,15 +970,15 @@ print(f"F1: {f1:.3f}")
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="minut"><h4>// ЗАПОМНИТЕ ЗА 1 МИНУТУ</h4><ol>
-    <li>Confusion matrix: TP, FP (тип I), FN (тип II), TN. sklearn: <code>[[TN, FP], [FN, TP]]</code>.</li>
-    <li>Accuracy = (TP+TN)/N неравномерно обманывает в классах.</li>
-    <li>Насколько достоверно мы определили, что точность = TP/(TP+FP) ; Сколько из них мы нашли в Recall = TP/ ((TP+FN) .</li>
-    <li>F1 = 2PR/(P+R) гармоническая средняя; F_β настройка приоритета.</li>
+    <li>Confusion matrix: TP, FP (I рода), FN (II рода), TN. sklearn: <code>[[TN, FP], [FN, TP]]</code>.</li>
+    <li>Accuracy = (TP+TN)/N — обманывает при несбалансированных классах.</li>
+    <li>Precision = TP/(TP+FP) — насколько надёжно наше «да»; Recall = TP/(TP+FN) — сколько мы нашли.</li>
+    <li>F1 = 2PR/(P+R) — среднее гармоническое; F_β — настройка приоритета.</li>
     <li>Threshold ↓ → recall ↑, precision ↓ (обычно).</li>
-    <li>ROC: кривая (FPR, TPR); AUC вероятность превышения положительного значения над отрицательным; 0.5 случайность.</li>
+    <li>ROC: кривая (FPR, TPR); AUC — вероятность, что положительный получит оценку выше отрицательного; 0.5 — случайность.</li>
   </ol></div>
   <div class="w-match" data-title="Ситуация и приоритетная метрика"><script type="application/json">
-  [["Скрининг заболеваний Не пропустить никого","Recall"],["Предотвратить спам важных сообщений","Precision"],["Баланс Precision и Recall","F1-score"],["Насколько модель разделяет независимо от границы","ROC-AUC"],["Сколько обычных писем попало в спам","FPR"],["Средний отзыв каждого класса","Balanced accuracy"]]
+  [["Скрининг заболеваний Не пропустить никого","Recall"],["Предотвратить спам важных сообщений","Precision"],["Баланс precision и recall","F1-score"],["Насколько модель разделяет независимо от границы","ROC-AUC"],["Сколько обычных писем попало в спам","FPR"],["Средний отзыв каждого класса","Balanced accuracy"]]
   </script></div>
   <div class="w-trials" data-title="Сделайте прогноз, затем проверьте"><script type="application/json">
   [{"t":"Hammaga «ha»","task":"<p>Модель называет все объекты \"положительными\".</p>","predict":{"q":"Какова точность вызова?","o":["Recall = 1, precision = 0.1","Recall = 0.1, precision = 1","Ikkalasi 0.5","Ikkalasi 1"],"a":0},"result":"Recall = 1.0, precision = 0.1","why":"Hech bir ijobiy o‘tkazib yuborilmaydi (FN = 0), lekin «ha» deganlarning faqat 10% i rost.","more":"Так что показывать только отзыв обманчиво."},
@@ -987,10 +987,10 @@ print(f"F1: {f1:.3f}")
   </script></div>
 </section>
 
-<section class="sec" data-toc="Задания по коду" data-sub="Практика">
-  <h2>Задания по коду</h2>
-  <p class="lead-p">Мы запишем все метрики в библиотеке, и тогда чёрный ящик счетов будет прозрачным для вас. <code>input()</code> Используйте "и" без предложения, вычислите цифры с точностью до трех степеней.</p>
-  <div class="w-py" id="py-5" data-title="1. матрица путаницы" data-desc="Два ряда: фактические ярлыки и прогнозы (0/1, с пробелом). Выделите в виде TP=... FP=... FN=... TN=...." data-stdin="1 0 1 1 0 0 1 0\n1 0 0 1 0 1 1 0">
+<section class="sec" data-toc="Задания по программированию" data-sub="Практика">
+  <h2>Задания по программированию</h2>
+  <p class="lead-p">Напишем все метрики без библиотек — после этого «чёрный ящик» sklearn станет для вас прозрачным. Используйте <code>input()</code> без текста приглашения; числа выводите с точностью до 3 знаков.</p>
+  <div class="w-py" id="py-5" data-title="1. Confusion matrix" data-desc="Две строки: истинные метки и предсказания (0/1 через пробел). Выведите в виде «TP=… FP=… FN=… TN=…»." data-stdin="1 0 1 1 0 0 1 0\n1 0 0 1 0 1 1 0">
   <script type="text/plain" class="kod">
 y = list(map(int, input().split()))
 p = list(map(int, input().split()))
@@ -1006,7 +1006,7 @@ TN = sum(1 for a, b in zip(y, p) if a == 0 and b == 0)
 print(f"TP={TP} FP={FP} FN={FN} TN={TN}")
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="2 . Полный отчет" data-desc="Выберите четыре строки: Accuracy, Precision, Recall, F1.Когда произведение равен 0, то метрика будет считаться 0 (zero_division=0)." data-stdin="80 30 20 870">
+  <div class="w-py" id="py-6" data-title="2. Полный отчёт" data-desc="В одной строке TP FP FN TN. Выведите в четырёх строках: Accuracy, Precision, Recall, F1. Если знаменатель равен 0, метрика считается равной 0 (zero_division=0)." data-stdin="80 30 20 870">
   <script type="text/plain" class="kod">
 TP, FP, FN, TN = map(int, input().split())
   </script>
@@ -1023,7 +1023,7 @@ print(f"Recall: {r:.3f}")
 print(f"F1: {f1:.3f}")
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="3 . Применение границы" data-desc="Три строки: баллы моделей, фактические таблицы (0/1), граница t. Если балл ≥ t 1. Precision: ... Recall: ... вычитаем в одном ряду (zero_division=0)." data-stdin="0.9 0.8 0.7 0.6 0.55 0.4 0.3 0.2\n1 1 0 1 0 1 0 0\n0.5">
+  <div class="w-py" id="py-7" data-title="3. Применение порога" data-desc="Три строки: баллы модели, истинные метки (0/1), порог t. Если балл ≥ t — 1. Выведите в одной строке «Precision: … Recall: …» (zero_division=0)." data-stdin="0.9 0.8 0.7 0.6 0.55 0.4 0.3 0.2\n1 1 0 1 0 1 0 0\n0.5">
   <script type="text/plain" class="kod">
 ball = list(map(float, input().split()))
 y = list(map(int, input().split()))
@@ -1043,7 +1043,7 @@ rc = TP / (TP + FN) if TP + FN else 0
 print(f"Precision: {pr:.3f} Recall: {rc:.3f}")
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="4 . Без библиотеки ROC-AUC" data-desc="Две строки: баллы и ярлыки (0/1); вычислите AUC по парному методу (одинаковые баллы 0,5)." data-stdin="0.9 0.8 0.7 0.6 0.55 0.4 0.3 0.2\n1 1 0 1 0 1 0 0">
+  <div class="w-py" id="py-8" data-title="4. ROC-AUC без библиотек" data-desc="Две строки: баллы и метки (0/1). Вычислите AUC методом пар (равные баллы — 0.5). 3 знака." data-stdin="0.9 0.8 0.7 0.6 0.55 0.4 0.3 0.2\n1 1 0 1 0 1 0 0">
   <script type="text/plain" class="kod">
 ball = list(map(float, input().split()))
 y = list(map(int, input().split()))
@@ -1058,7 +1058,7 @@ jami = sum(1 if a > b else 0.5 if a == b else 0 for a in ij for b in sa)
 print(f"{jami / (len(ij) * len(sa)):.3f}")
   </script></div>
 
-  <div class="w-py" id="py-9" data-title="5 . Бета-Ф" data-desc="Выберите F_β = (1+β2) · P·R / (β2·P + R) с точностью до 3 квадратов." data-stdin="0.727 0.8 2">
+  <div class="w-py" id="py-9" data-title="5. F-beta" data-desc="В одной строке precision, recall и beta. Выведите F_β = (1+β²)·P·R / (β²·P + R) с точностью до 3 знаков." data-stdin="0.727 0.8 2">
   <script type="text/plain" class="kod">
 p, r, beta = map(float, input().split())
   </script>
@@ -1069,7 +1069,7 @@ b2 = beta ** 2
 print(f"{(1 + b2) * p * r / (b2 * p + r):.3f}")
   </script></div>
 
-  <div class="w-py" id="py-10" data-title="6. Макро F1 (много классов)" data-desc="Два ряда: фактический и прогнозируемый классы (слова). Для каждого класса вычислите F1 (zero_division=0) и получите их простое среднее значение (макрос F1) с точностью до 3 квадратов." data-stdin="olma olma nok behi nok olma behi\nolma nok nok behi nok olma olma">
+  <div class="w-py" id="py-10" data-title="6. Macro F1 (много классов)" data-desc="Две строки: истинные и предсказанные классы (слова). Вычислите F1 для каждого класса (zero_division=0) и выведите их простое среднее (macro F1) с точностью до 3 знаков." data-stdin="olma olma nok behi nok olma behi\nolma nok nok behi nok olma olma">
   <script type="text/plain" class="kod">
 y = input().split()
 p = input().split()
@@ -1109,27 +1109,27 @@ print(f"{sum(f1lar) / len(f1lar):.3f}")
 <section class="sec" data-toc="Контрольные вопросы" data-sub="Вопросы и ответы">
   <h2>Контрольные вопросы</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Что такое матрица путаницы и как называются ее ячейки?</summary><p>Таблица количества ответов по фактическим и прогнозируемым классам. В двух классах: TP (положительное подтверждено), FP (отрицание было названо да, ошибка I типа), FN (положительное было названо нет, ошибка II типа), TN (отрицательная правда отклонена).</p></details>
-    <details class="qa"><summary>Приведите пример, когда "точность" становится обманчивой.</summary><p>Когда классы неуравновешены. Если мошенничество составляет 1%, модель "Никто не мошенник" получает 99% точности, но ни одного мошенника (recall = 0).</p></details>
-    <details class="qa"><summary>В своих собственных словах объясните разницу между Precision и Recall.</summary><p>Сколько случаев , в которых Precision model ha является правильным (макс: TP + FP). Сколько верных ha Recall нашла модель (макс: TП + FN).</p></details>
-    <details class="qa"><summary>В каких вопросах более важными являются напоминание, а в каких - точность?</summary><p>Recall: скрининг заболеваний, мошенничество, проверка безопасности дорого пропустить. Precision: спам-фильтр, рекомендации детского контента ложный сигнал дорого.</p></details>
-    <details class="qa"><summary>Почему F1 является гармонической средней?</summary><p>Гармоническая средняя уменьшается до меньшего значения, так что если один из них - точность или рекалл - низкий, то F1 также будет ниже.</p></details>
-    <details class="qa"><summary>Как порог классификации влияет на метрики?</summary><p>Если предел снижается, модель говорит больше ха: recall и FPR увеличиваются, а точность обычно падает.</p></details>
-    <details class="qa"><summary>Как строится ROC-кривая и что означает AUC?</summary><p>Изменение границы от 1 до 0 с присвоением точки для каждого (FPR, TPR). AUC площадь под кривой: вероятность того, что случайный положительный объект получит более высокий балл, чем случайный отрицательный; 0.5 случайность, 1 идеал.</p></details>
-    <details class="qa"><summary>В чем разница между макро и средневзвешенной величиной в многоуровневом вопросе?</summary><p>Макро простое среднее каждой метрики класса (подклассы одинаково важны).</p></details>
-    <details class="qa"><summary>Почему roc_auc_score должен быть присвоен predict, а не predict_proba?</summary><p>AUC рассчитывается по всем возможным границам; для этого нужны непрерывные баллы. 0/1 прогнозы дают только одну точку.</p></details>
-    <details class="qa"><summary>Что рекомендуется использовать вместо ROC-AUC, когда положительный класс слишком мал?</summary><p>Кривая Precision-Recall и средняя точность (PR-AUC), поскольку точность напрямую отражает дисбаланс.</p></details>
+    <details class="qa"><summary>Что такое confusion matrix и как называются её клетки?</summary><p>Таблица числа ответов по истинным и предсказанным классам. При двух классах: TP (положительный найден верно), FP (отрицательному сказали «да», ошибка I рода), FN (положительному сказали «нет», ошибка II рода), TN (отрицательный верно отвергнут).</p></details>
+    <details class="qa"><summary>Когда accuracy обманчива? Приведите пример.</summary><p>Когда классы несбалансированы. Если мошенничества 1%, модель «никто не мошенник» получает accuracy 99%, но не находит ни одного мошенника (recall = 0).</p></details>
+    <details class="qa"><summary>Объясните своими словами разницу между precision и recall.</summary><p>Precision — сколько из случаев, где модель сказала «да», верны (знаменатель: TP + FP). Recall — сколько из настоящих «да» модель нашла (знаменатель: TP + FN).</p></details>
+    <details class="qa"><summary>В каких задачах важнее recall, а в каких precision?</summary><p>Recall: скрининг болезней, мошенничество, контроль безопасности — пропуск дорого обходится. Precision: спам-фильтр, рекомендация контента детям — дорого обходится ложное срабатывание.</p></details>
+    <details class="qa"><summary>Почему F1-score считается как среднее гармоническое?</summary><p>Среднее гармоническое тянется к меньшему значению: если низка precision или recall, низка и F1. Среднее арифметическое это скрыло бы.</p></details>
+    <details class="qa"><summary>Как порог классификации (threshold) влияет на метрики?</summary><p>Когда порог понижается, модель чаще говорит «да»: recall и FPR растут, precision обычно падает. При повышении — наоборот. Порог выбирают на валидации по цене ошибок задачи.</p></details>
+    <details class="qa"><summary>Как строится ROC-кривая и что означает AUC?</summary><p>Порог меняют от 1 до 0 и для каждого значения отмечают точку (FPR, TPR). AUC — площадь под кривой: вероятность, что случайный положительный объект получит балл выше случайного отрицательного; 0.5 — случайность, 1 — идеал.</p></details>
+    <details class="qa"><summary>В чём разница между macro и weighted усреднением в многоклассовой задаче?</summary><p>Macro — простое среднее метрики по каждому классу (малые классы равноправны). Weighted — среднее с весами по размеру классов (support).</p></details>
+    <details class="qa"><summary>Почему в roc_auc_score нужно передавать predict_proba, а не predict?</summary><p>AUC считается по всем возможным порогам, а для этого нужны непрерывные баллы. Предсказания 0/1 дают только одну точку.</p></details>
+    <details class="qa"><summary>Что рекомендуется использовать вместо ROC-AUC, когда положительный класс очень редок?</summary><p>Кривую Precision-Recall и average precision (PR-AUC), поскольку precision напрямую отражает несбалансированность.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Самостоятельная работа" data-sub="Задание">
   <h2>Самостоятельная работа</h2>
-  <p>Тема самостоятельного образования в программе предмета: <b>Метрики оценки модели классификации</b> (4 часа).</p>
+  <p>Тема самостоятельной работы из программы дисциплины: <b>«Метрики оценки модели Classification»</b> (4 часа).</p>
   <ol class="num-list">
-    <li>Определить, какая ошибка (FP или FN) дороже для вашего варианта проблемы и выбрать приоритетную метрику.</li>
-    <li>Выберите все метрики для данной матрицы смешения (или результатов модели , которую вы обучили) <b>вручную</b> и (или) <code>sklearn.metrics</code> Сравните это с тем, что произошло в</li>
-    <li>Составьте таблицу F1 с точностью, напоминанием по крайней мере 5 границ (0.1, 0.3, 0.5, 0.7, 0.9); выберите наиболее подходящую для вашего случая.</li>
-    <li>Описание кривой ROC (на Юпитере) <code>RocCurveDisplay</code> или вручную) и интерпретируйте AUC.</li>
+    <li>Для задачи своего варианта обоснуйте, какая ошибка (FP или FN) дороже, и выберите приоритетную метрику.</li>
+    <li>Для данной confusion matrix (или результата обученной вами модели) вычислите все метрики <b>вручную</b> и сравните с <code>sklearn.metrics</code>.</li>
+    <li>Составьте таблицу precision, recall, F1 минимум для 5 порогов (0.1, 0.3, 0.5, 0.7, 0.9); выберите порог, наиболее подходящий для вашей задачи.</li>
+    <li>Постройте ROC-кривую (в Jupyter через <code>RocCurveDisplay</code> или вручную) и истолкуйте AUC.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
   ["Bank kartasi firibgarligi: 10 000 to‘lov, 50 firibgarlik; model: TP = 35, FP = 120. Metrikalar va chegara tavsiyasi.",
@@ -1147,24 +1147,24 @@ print(f"{sum(f1lar) / len(f1lar):.3f}")
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
-    <tr><td>Метрики подсчитаны вручную и совместимы со склеарном</td><td>2</td></tr>
-    <tr><td>Приоритетная метрика и обоснованная стоимость ошибки</td><td>1</td></tr>
-    <tr><td>Таблица границ и выбранная граница</td><td>1</td></tr>
-    <tr><td>ROC/AUC правильно интерпретирован, код объяснен</td><td>1</td></tr>
+    <tr><td>Метрики правильно вычислены вручную и совпадают со sklearn</td><td>2</td></tr>
+    <tr><td>Приоритетная метрика и цена ошибки обоснованы</td><td>1</td></tr>
+    <tr><td>Таблица порогов и выбранный порог обоснованы</td><td>1</td></tr>
+    <tr><td>ROC/AUC истолкованы верно, код прокомментирован</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Итоги" data-sub="Завершение">
   <h2>Итоги</h2>
   <div class="takeaways">
-    <div><b>Матрица путаницы</b>ТП, ФП (тип I), FN (тип II), TN - все эти четыре метрики.</div>
-    <div><b>Accuracy (настоящий)</b>(TP+TN) /N хорошо в сбалансированных классах, обманывает в неуравновешенных.</div>
-    <div><b>Точность</b>TP/(TP+FP): Насколько достоверны наши высказывания?</div>
-    <div><b>Вызвать</b>TP/(TP+FN): сколько истинных ха было найдено.</div>
-    <div><b>F1</b>2PR/(P+R) гармоническая средняя; приоритетность регулируется F_β.</div>
-    <div><b>Порог</b>Предельная точность управляет балансом вызова; выбирается при валидации.</div>
-    <div><b>ROC-AUC</b>(FPR, TPR) кривая; AUC вероятность правильного сортировки, 0.5 случайность.</div>
-    <div><b>Много классов</b>макро, взвешенное, микро среднее; classification_report дает все.</div>
+    <div><b>Confusion matrix</b>TP, FP (I рода), FN (II рода), TN — все метрики получаются из этих четырёх чисел.</div>
+    <div><b>Accuracy</b>(TP+TN)/N — хороша при сбалансированных классах, обманывает при несбалансированных.</div>
+    <div><b>Precision</b>TP/(TP+FP): насколько надёжно наше «да».</div>
+    <div><b>Recall</b>TP/(TP+FN): сколько настоящих «да» найдено.</div>
+    <div><b>F1</b>2PR/(P+R) — среднее гармоническое; приоритет настраивается через F_β.</div>
+    <div><b>Threshold</b>Порог управляет балансом precision ↔ recall; выбирается на валидации.</div>
+    <div><b>ROC-AUC</b>Кривая (FPR, TPR); AUC — вероятность правильного упорядочивания, 0.5 — случайность.</div>
+    <div><b>Много классов</b>Усреднение macro, weighted, micro; classification_report даёт всё сразу.</div>
   </div>
 </section>
 <section class="final" id="natija">

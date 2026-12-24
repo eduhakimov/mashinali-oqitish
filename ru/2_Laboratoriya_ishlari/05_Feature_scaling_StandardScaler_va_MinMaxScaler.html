@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/05_Feature_scaling_StandardScaler_va_MinMaxScaler.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/2_Laboratoriya_ishlari/05_Feature_scaling_StandardScaler_va_MinMaxScaler.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/2_Laboratoriya_ishlari/05_Feature_scaling_StandardScaler_va_MinMaxScaler.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/05_Feature_scaling_StandardScaler_va_MinMaxScaler.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/05_Feature_scaling_StandardScaler_va_MinMaxScaler.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "A05", "kind": "laboratoriya", "num": 5, "prog": "ml", "title": "Feature scaling: StandardScaler и MinMaxScaler", "lead": "Возраст — от 20 до 60, месячная зарплата — от 4 000 000 до 23 000 000 сумов. Для модели, вычисляющей расстояние, разница в 1 год возраста и в 1 сум зарплаты «одинаковы» — в результате зарплата подавляет всё остальное. Сегодня вы научитесь приводить признаки к единому масштабу — <b>feature scaling</b>: вручную посчитаете формулы <b>MinMaxScaler</b> и <b>StandardScaler</b>, примените их в sklearn и своими глазами увидите, как точность k-NN растёт с 72% до 96%.", "duration": "2 академических часа (80 минут)", "goals": ["Можете ли вы объяснить, для каких алгоритмов масштабирование необходимо, а для каких нет?", "Вы можете использовать формулы нормирования Min-Max и стандартизации z-score вручную", "С помощью MinMaxScaler и StandardScaler вы можете выполнять операции fit, transform, fit_transform и inverse_transform", "Вы можете предотвратить утечку данных, только обучив скалера в тренере и применив его к тесту", "Вы можете выбрать RobustScaler из данных с отклонениями", "сможете экспериментально доказать влияние масштабирования на k-NN и логистическую регрессию"], "plan": ["Feature scaling: StandardScaler и MinMaxScaler"], "file": "05_Feature_scaling_StandardScaler_va_MinMaxScaler.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A05", "kind": "laboratoriya", "num": 5, "prog": "ml", "title": "Feature scaling: StandardScaler и MinMaxScaler", "lead": "Возраст — от 20 до 60, месячная зарплата — от 4 000 000 до 23 000 000 сумов. Для модели, вычисляющей расстояние, разница в 1 год возраста и в 1 сум зарплаты «одинаковы» — в результате зарплата подавляет всё остальное. Сегодня вы научитесь приводить признаки к единому масштабу — <b>feature scaling</b>: вручную посчитаете формулы <b>MinMaxScaler</b> и <b>StandardScaler</b>, примените их в sklearn и своими глазами увидите, как точность k-NN растёт с 72% до 96%.", "duration": "2 академических часа (80 минут)", "goals": ["объяснять, для каких алгоритмов масштабирование обязательно, а для каких нет", "вручную применять формулы нормализации Min-Max и стандартизации z-score", "выполнять операции fit, transform, fit_transform и inverse_transform с помощью MinMaxScaler и StandardScaler", "предотвращать утечку данных, обучая scaler только на train и применяя его к test", "выбирать RobustScaler для данных с выбросами (outliers)", "экспериментально доказывать влияние масштабирования на результаты k-NN и логистической регрессии"], "plan": ["Feature scaling: StandardScaler и MinMaxScaler"], "file": "05_Feature_scaling_StandardScaler_va_MinMaxScaler.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>Введение в машинное обучение</span></a>
@@ -662,8 +662,8 @@ code{color:var(--accent)}
   </div>
   <div class="num">05</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>Можете ли вы объяснить, для каких алгоритмов масштабирование необходимо, а для каких нет?</li><li>Вы можете использовать формулы нормирования Min-Max и стандартизации z-score вручную</li><li>С помощью MinMaxScaler и StandardScaler вы можете выполнять операции fit, transform, fit_transform и inverse_transform</li><li>Вы можете предотвратить утечку данных, только обучив скалера в тренере и применив его к тесту</li><li>Вы можете выбрать RobustScaler из данных с отклонениями</li><li>сможете экспериментально доказать влияние масштабирования на k-NN и логистическую регрессию</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Feature scaling: StandardScaler и MinMaxScaler</li></ol></div></div><div class="pyto"><p>Помните, что скалер - это модель. <b>мин/макс</b> либо <b>среднее/std</b> Именно поэтому мы говорим: <code>fit</code> только в поезде, <code>transform</code> повсюду.</p></div></section>
-<div class="hook"><b class="q">Почему для 26-летнего студента самый близкий клиент - 55-летний пенсионер?</b><p>Банк нашел трех клиентов, наиболее похожих на 26-летнего молодого человека, обратившегося за кредитом с моделью k-NN. В результате были найдены клиенты 55, 58 и 24 лет потому что их зарплата была почти одинаковая. Несмотря на 30-летнюю разницу в возрасте, для модели это 30 рублей, а разница в заработной плате 500 000 сумов - 500 000 рублей! Формула расстояния подразумевает большую цифру . Решение простое: все символы <b>на один и тот же масштаб</b> приводить.</p></div>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы сможете…</h4><ul class="clean"><li>объяснять, для каких алгоритмов масштабирование обязательно, а для каких нет</li><li>вручную применять формулы нормализации Min-Max и стандартизации z-score</li><li>выполнять операции fit, transform, fit_transform и inverse_transform с помощью MinMaxScaler и StandardScaler</li><li>предотвращать утечку данных, обучая scaler только на train и применяя его к test</li><li>выбирать RobustScaler для данных с выбросами (outliers)</li><li>экспериментально доказывать влияние масштабирования на результаты k-NN и логистической регрессии</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Feature scaling: StandardScaler и MinMaxScaler</li></ol></div></div><div class="pyto"><p>Запомните: скейлер — тоже «модель». Он выучивает из train <b>min/max</b> или <b>среднее/std</b>. Поэтому: <code>fit</code> — только на train, <code>transform</code> — везде.</p></div></section>
+<div class="hook"><b class="q">Почему самым «похожим» на 26-летнего студента клиентом оказался 55-летний пенсионер?</b><p>Банк с помощью модели k-NN искал 3 клиентов, самых похожих на 26-летнего парня, просящего кредит. Нашлись клиенты 55, 58 и 24 лет — потому что зарплаты у них были почти такими же. Хотя разница в возрасте 30 лет, для модели это «30 единиц», а разница в зарплате 500 000 сумов — «500 000 единиц»! Формула расстояния «слушает» признак с большими числами. Решение простое: привести все признаки к <b>одному масштабу</b>.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
   <h2>Ключевые понятия</h2>
@@ -681,45 +681,45 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Порядок работы" data-sub="Лаборатория">
+<section class="sec" data-toc="Порядок работы" data-sub="Лабораторная">
   <h2>О лабораторной работе</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Цель работы</h4><p style="margin:0">Изучение методов масштабирования функций (Min-Max, z-score, Robust), их применение вручную и с помощью scikit-learn и экспериментальное определение влияния масштабирования на качество моделей, основанных на расстоянии.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Оборудование и программы</h4><p style="margin:0">Компьютер или смартфон, браузер на этой странице Python (numpy, pandas, scikit-learn; <code>load_wine</code> Выбор: использовать Jupyter Notebook, Matplotlib для составления распределений.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Цель работы</h4><p style="margin:0">Изучить методы feature scaling (Min-Max, z-score, Robust), применить их вручную и с помощью scikit-learn, а также экспериментально определить влияние масштабирования на качество моделей, основанных на расстояниях.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Оборудование и программы</h4><p style="margin:0">Компьютер или смартфон, Python в браузере на этой странице (numpy, pandas, scikit-learn; датасет <code>load_wine</code> входит в библиотеку). По желанию: Jupyter Notebook, построение распределений в matplotlib.</p></div>
   </div>
   <h3>Порядок выполнения</h3>
   <ol class="num-list">
-    <li>Прочитайте теоретическую заметку и сравните три режима в симуляторе "Школьное зеркало".</li>
-    <li>Выполните типовые задания: формулы вручную → sklearn → train/test → k-NN эксперимент.</li>
+    <li>Прочитайте теоретическую справку и сравните три режима в симуляторе «Очки масштаба».</li>
+    <li>Выполните разобранные задания: формулы вручную → sklearn → train/test → эксперимент с k-NN.</li>
     <li>В экспериментах сначала предскажите результат, затем проверьте.</li>
-    <li>Выполнить 7 самостоятельных заданий и <b>Проверка</b> Сделайте тест через Google.</li>
-    <li>Boss level: таблица, сравнивающая четыре различных масштабирования в двух моделях.</li>
+    <li>Выполните 7 самостоятельных заданий и проверьте их кнопкой <b>Проверить</b>.</li>
+    <li>Босс-уровень: таблица, сравнивающая четыре вида масштабирования на двух моделях.</li>
     <li>Отправьте отчёт в пост урока в Discord.</li>
   </ol>
   <h3>Форма отчёта</h3>
   <ul class="checklist">
     <li data-pts="1">Титульный лист: Ф.И.О., группа, название и дата лабораторной работы</li>
-    <li data-pts="1">Маленький пример ручного вычисления по формулам Min-Max и z-score (No 35)</li>
-    <li data-pts="2">Самостоятельные задания: код и результаты тестов (экранный снимок)</li>
-    <li data-pts="2">Таблица уровня Boss и вывод: какая модель чувствительна к масштабу, а какая нет</li>
-    <li data-pts="1">В своих собственных словах объясните , что такое утечка данных</li>
+    <li data-pts="1">Небольшой пример (3–5 чисел), посчитанный вручную по формулам Min-Max и z-score</li>
+    <li data-pts="2">Самостоятельные задания: код и результаты тестов (снимок экрана)</li>
+    <li data-pts="2">Таблица Босс-уровня и вывод: какая модель чувствительна к масштабу, а какая нет</li>
+    <li data-pts="1">Объясните своими словами, что такое data leakage</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="Теоретическая справка" data-sub="Повторение">
   <h2>Теоретическая справка</h2>
   <p>В 3-й лекции мы познакомились с понятием <b>normalization</b>, а в 5-й увидели на аниматоре, как стандартизация ускоряет градиентный спуск. Сегодня приведём эти знания в систему.</p>
-  <div class="table-wrap"><div class="cap">Таблица 5.1 . Три основных метода масштабирования</div>
+  <div class="table-wrap"><div class="cap">Таблица 5.1. Три основных метода масштабирования</div>
   <table><thead><tr><th>Метод</th><th>Формула</th><th>Результат</th><th>Когда</th></tr></thead><tbody>
-    <tr><td><b>Минимально-максимум</b> (<code>MinMaxScaler</code>)</td><td><code>x′ = (x − min)/(max − min)</code></td><td>[0, 1] (для train)</td><td>Границы четкие знаки (пиксель 0255, процент), нейронные сети, аутлиер меньше</td></tr>
-    <tr><td><b>Z-score (показатель)</b> (<code>StandardScaler</code>)</td><td><code>z = (x − μ)/σ</code></td><td>μ = 0, σ = 1</td><td>Наиболее универсальный выбор: линейная/логистическая регрессия, SVM, PCA, k-NN</td></tr>
-    <tr><td><b>Робост</b> (<code>RobustScaler</code>)</td><td><code>x′ = (x − median)/IQR</code></td><td>медиан = 0</td><td>Когда есть много аутлиров (доход, цена)</td></tr>
+    <tr><td><b>Min-Max</b> (<code>MinMaxScaler</code>)</td><td><code>x′ = (x − min)/(max − min)</code></td><td>[0, 1] (для train)</td><td>Признаки с чёткими границами (пиксели 0–255, проценты), нейронные сети, мало выбросов</td></tr>
+    <tr><td><b>Z-score (показатель)</b> (<code>StandardScaler</code>)</td><td><code>z = (x − μ)/σ</code></td><td>μ = 0, σ = 1</td><td>Самый универсальный выбор: линейная/логистическая регрессия, SVM, PCA, k-NN</td></tr>
+    <tr><td><b>Робост</b> (<code>RobustScaler</code>)</td><td><code>x′ = (x − median)/IQR</code></td><td>median = 0</td><td>Когда много выбросов (доход, цена)</td></tr>
   </tbody></table></div>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--ok)">:ik-ok: Масштабирование ОБЯЗАТЕЛЬНО</h4><p style="margin:0">k-NN, K-Means (расстояние); SVM; PCA; модели для обучения с градиентным спуском (логистическая регрессия, SGD, нейронные сети); регуляризация (Ridge, Lasso fine for all w).</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--muted)">:ik-yoq: Масштабирование НЕ обязательно</h4><p style="margin:0">Decision Tree, Random Forest, Gradient Boosting они только x &lt; c?, то есть точка разделения будет двигаться в направлении к шкале. <code>LinearRegression</code> прогнозы также не изменяются (изменяются только коэффициенты).</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">:ik-ok: Масштабирование ОБЯЗАТЕЛЬНО</h4><p style="margin:0">k-NN, K-Means (расстояния); SVM; PCA; модели, обучаемые градиентным спуском (логистическая регрессия, SGD, нейронные сети); регуляризация (Ridge, Lasso — чтобы штраф действовал на все w одинаково).</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--muted)">:ik-yoq: Масштабирование НЕ обязательно</h4><p style="margin:0">Decision Tree, Random Forest, Gradient Boosting — они только делят по условию «x &lt; c?», и точка разбиения сама сдвигается вместе с масштабом. Предсказания обычной <code>LinearRegression</code> тоже не меняются (меняются только коэффициенты).</p></div>
   </div>
-  <div class="callout warn"><span class="ct">:ik-ogoh: Золотое правило: fit только на train</span><p>Скаляр <code>min</code>, <code>max</code>, <code>μ</code>, <code>σ</code> Если вы используете его в своем наборе данных, <code>fit</code> Если вы сделаете это, то статистика тестового набора будет загружена в поезде (утечка данных), и результаты тестирования будут выглядеть лучше, чем они есть на самом деле. <code>train_test_split</code> → <code>scaler.fit(X_train)</code> → <code>transform(X_train)</code> и <code>transform(X_test)</code>Результаты теста могут выходить за пределы [0, 1] это нормально.</p></div>
+  <div class="callout warn"><span class="ct">:ik-ogoh: Золотое правило: fit только на train</span><p>Скейлер выучивает из данных <code>min</code>, <code>max</code>, <code>μ</code>, <code>σ</code>. Если сделать <code>fit</code> на всём датасете, статистика тестовой выборки «просочится» в train (data leakage) и результат на тесте будет выглядеть лучше, чем есть на самом деле. Правильный порядок: <code>train_test_split</code> → <code>scaler.fit(X_train)</code> → <code>transform(X_train)</code> и <code>transform(X_test)</code>. Значения теста могут выйти за [0, 1] — это нормально.</p></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
   [{"s":"После StandardScaler каждый символ имеет среднюю величину 0, стандартное отклонение 1 (в данных поезда).","a":true,"e":"z = (x − μ)/σ ta’rifining o‘zi shu."},
    {"s":"Масштабирование для Random Forest значительно повышает точность.","a":false,"e":"Деревья работают с границей разделения монотонное изменение не изменит результат."},
@@ -728,12 +728,12 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Включено масштабирование функций" data-sub="Тема 5.1">
+<section class="sec" data-toc="Feature scaling на практике" data-sub="Тема 5.1">
   <h2>Feature scaling: StandardScaler и MinMaxScaler</h2>
-  <p class="lead-p">Шесть типовых заданий: симулятор → формулы вручную → sklearn → train/test и leakage → outlier и RobustScaler → эксперимент k-NN.</p>
+  <p class="lead-p">Шесть разобранных заданий: симулятор → формулы вручную → sklearn → train/test и утечка → выброс и RobustScaler → эксперимент с k-NN.</p>
 
-  <h3>Типовое задание 1 . Симулятор в школьном зеркале</h3>
-  <p>14 клиентов банка: x лет, y месячная зарплата (тысяча сумов). Зеленый вернул кредит, красный не вернул. Белая звезда новый клиент (26 лет, 9 000 тысяч сумов). <b>ближайшие 3</b> показывает клиенту (k-NN, k = 3) линией, а точка - это диапазон расстояния до 3-соседа. Переключить режимы: как будет выглядеть окружение в бесмасштабном режиме? Как изменятся соседи и прогноз?</p>
+  <h3>Разобранное задание 1. Симулятор «Очки масштаба»</h3>
+  <p>14 клиентов банка: x — возраст, y — месячная зарплата (тыс. сумов). Зелёные вернули кредит, красные не вернули. Белая звезда — новый клиент (26 лет, 9 000 тыс. сумов). Симулятор соединяет его линиями с <b>3 ближайшими</b> клиентами (k-NN, k = 3), а пунктирная граница — это «окружность расстояния до 3-го соседа». Переключайте режимы: какой формы «окружность» без масштабирования? Как меняются соседи и предсказание?</p>
   <div class="card" id="a05-scale">
     <style>
       #a05-scale .a05-bt{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
@@ -749,9 +749,9 @@ code{color:var(--accent)}
     </style>
     <h4 style="margin-top:0">:ik-koz: Очки масштаба: соседи k-NN</h4>
     <div class="a05-bt">
-      <button class="btn sm on" data-m="raw" type="button">Без шкала (комплект)</button>
+      <button class="btn sm on" data-m="raw" type="button">Без масштабирования (сырые)</button>
       <button class="btn sm" data-m="mm" type="button">MinMaxScaler</button>
-      <button class="btn sm" data-m="st" type="button">СтандартныйScaler</button>
+      <button class="btn sm" data-m="st" type="button">StandardScaler</button>
     </div>
     <div class="a05-g">
       <canvas width="520" height="380" aria-label="клиенты и соседи"></canvas>
@@ -759,7 +759,7 @@ code{color:var(--accent)}
         <div class="a05-nb"></div>
         <div style="margin-top:10px;font-size:.88rem">Вклад в расстояние (в среднем по 3 соседям):</div>
         <div class="a05-bar"><i class="a05-by" style="background:var(--accent-2)"></i><i class="a05-bm" style="background:var(--accent)"></i></div>
-        <div style="display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted)"><span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--accent-2)"></i> возраст 1 <b class="a05-py"></b></span><span>заработная плата <b class="a05-pm"></b> <i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--accent)"></i></span></div>
+        <div style="display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted)"><span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--accent-2)"></i> возраст <b class="a05-py"></b></span><span>зарплата <b class="a05-pm"></b> <i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--accent)"></i></span></div>
       </div>
     </div>
     <div class="a05-msg"></div>
@@ -813,14 +813,14 @@ code{color:var(--accent)}
   })();
   </script>
 
-  <h3>Примерное задание 2 . Проверка формул вручную</h3>
-  <p><b>Условие:</b> Стипендии для 5 студентов (тысяча сумов): 600, 750, 900, 1050, 1500.</p>
+  <h3>Разобранное задание 2. Проверяем формулы вручную</h3>
+  <p><b>Условие:</b> стипендии 5 студентов (тыс. сумов): 600, 750, 900, 1050, 1500. Вычислите Min-Max и z-score вручную.</p>
   <ol class="steps">
-    <li><div class="st-title">Минимально-максимум</div><p>min = 600, max = 1500, интервал = 900. 750 → (750 − 600)/900 = 0.167; 1500 → 1.0; 600 → 0.0.</p></li>
-    <li><div class="st-title">Среднее и стандартное отклонение</div><p>μ = (600 + 750 + 900 + 1050 + 1500)/5 = 960. σ = √(Σ(x − μ)2/n) = √(95 400) ≈ 308.87. sklearn <b>популяция</b> получает std (разделяется на n, а не на n − 1).</p></li>
-    <li><div class="st-title">Z-score (показатель)</div><p>600 → (600 − 960)/308.87 = −1.166; 1500 → +1.748. Положительное выше среднего, отрицательное ниже; единица в нескольких σ.</p></li>
+    <li><div class="st-title">Min-Max</div><p>min = 600, max = 1500, размах = 900. 750 → (750 − 600)/900 = 0.167; 1500 → 1.0; 600 → 0.0.</p></li>
+    <li><div class="st-title">Среднее и стандартное отклонение</div><p>μ = (600 + 750 + 900 + 1050 + 1500)/5 = 960. σ = √(Σ(x − μ)²/n) = √(95 400) ≈ 308.87. sklearn берёт std <b>генеральной совокупности</b> (делит на n, а не на n − 1).</p></li>
+    <li><div class="st-title">Z-score</div><p>600 → (600 − 960)/308.87 = −1.166; 1500 → +1.748. Положительное — выше среднего, отрицательное — ниже; единица измерения — «сколько σ».</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-trace data-title="Пример 2: Min-Max и z-score вручную" data-desc="Посмотрите, как вычисляются му и сигма в шаговом режиме.">
+  <div class="w-py" id="py-1" data-trace data-title="Пример 2: Min-Max и z-score вручную" data-desc="В пошаговом режиме проследите, как вычисляются mu и sigma.">
   <script type="text/plain" class="kod">
 x = [600, 750, 900, 1050, 1500]
 n = len(x)
@@ -834,9 +834,9 @@ print("mu =", mu, " sigma =", round(sigma, 2))
 print("z-score:", z)
   </script></div>
 
-  <h3>Типовое задание 3 классное: MinMaxScaler и StandardScaler</h3>
-  <p>Теперь библиотека будет делать то же самое. <b>выученные параметры</b> Они применяются в дальнейшем к новым данным с теми же значениями.</p>
-  <div class="w-py" id="py-2" data-title="Пример 3: два скалера, три символа" data-desc="Каждый столбец масштабируется по отдельности. inverse_transform возвращает исходные значения точно.">
+  <h3>Разобранное задание 3. sklearn: MinMaxScaler и StandardScaler</h3>
+  <p>Теперь тот же расчёт выполнит библиотека. Посмотрите на <b>выученные параметры</b> обоих скейлеров: именно эти значения потом применяются к новым данным.</p>
+  <div class="w-py" id="py-2" data-title="Пример 3: два скейлера, три признака" data-desc="Каждый столбец масштабируется отдельно. inverse_transform точно возвращает исходные значения.">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.preprocessing import MinMaxScaler, StandardScaler
@@ -857,13 +857,13 @@ print("Ustunlar o'rtachasi:", np.round(Z.mean(axis=0), 6), " std:", np.round(Z.s
 print("\ninverse_transform (1-qator):", st.inverse_transform(Z[:1]))
   </script></div>
 
-  <h3>Типовое задание 4.Трен/тест и утечка данных</h3>
+  <h3>Разобранное задание 4. Train/test и утечка данных</h3>
   <ol class="steps">
-    <li><div class="st-title">Быть первым</div><p><code>train_test_split</code> с помощью скалера <b>перед этим</b>.</p></li>
-    <li><div class="st-title">fit только в train</div><p><code>sc = MinMaxScaler().fit(X_train)</code>. Если тестовые значения выходят за диапазон train, получаются числа вне [0, 1] — это нормально.</p></li>
-    <li><div class="st-title">Pipeline безопасный путь</div><p><code>make_pipeline(StandardScaler(), model)</code>: <code>fit</code> при вызове скалер будет считываться только в данных train; при перекрестной валидации отдельно для каждой папки.</p></li>
+    <li><div class="st-title">Сначала разделить</div><p><code>train_test_split</code> — <b>до</b> скейлера.</p></li>
+    <li><div class="st-title">fit только на train</div><p><code>sc = MinMaxScaler().fit(X_train)</code>. Если тестовые значения выходят за диапазон train, получаются числа вне [0, 1] — это нормально.</p></li>
+    <li><div class="st-title">Pipeline — безопасный путь</div><p><code>make_pipeline(StandardScaler(), model)</code>: при вызове <code>fit</code> скейлер обучается только на переданных train-данных; при cross-validation — отдельно для каждого фолда.</p></li>
   </ol>
-  <div class="w-py" id="py-3" data-title="Пример 4: правильный и неправильный путь" data-desc="Максимальный тест на неправильной трассе (30 000) также был известен и значения поезда были масштабированы иначе.">
+  <div class="w-py" id="py-3" data-title="Пример 4: правильный и неправильный путь" data-desc="При неправильном пути «известным» стал и максимум теста (30 000) — значения train отмасштабировались иначе.">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.preprocessing import MinMaxScaler
@@ -880,9 +880,9 @@ yomon = MinMaxScaler().fit(hamma)                    # NOTO'G'RI: test ham fit'g
 print("Noto'g'ri: train ->", np.round(yomon.transform(train).ravel(), 3))
   </script></div>
 
-  <h3>Типовое задание 5 . Outlier и RobustScaler</h3>
-  <p>Заработная плата одного клиента составляет 250 млн сумов (например, предприниматель). В Ми-Мах она становится максимумом и все остальные клиенты останавливаются в диапазоне 00.05 разница между ними исчезает. <code>RobustScaler</code> Использует медиану и коэффициент интеллекта (IQR) (различие между 75-м и 25-м процентами), так что эффект аутлера минимален.</p>
-  <div class="w-py" id="py-4" data-title="Образец 5: три скалера и один аутлиер" data-desc="Окончательное значение (250000) отклонение. Какой скалер сохранил разницу между обычными клиентами?">
+  <h3>Разобранное задание 5. Выброс и RobustScaler</h3>
+  <p>Зарплата одного клиента — 250 млн сумов (например, он предприниматель). В Min-Max она станет max, а все остальные клиенты «сожмутся» в интервал 0–0.05 — различия между ними пропадут. <code>RobustScaler</code> использует median и IQR (разность 75-го и 25-го перцентилей), поэтому влияние выброса мало.</p>
+  <div class="w-py" id="py-4" data-title="Пример 5: три скейлера и один выброс" data-desc="Последнее значение (250000) — выброс. При каком скейлере различия между обычными клиентами сохранились?">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.preprocessing import MinMaxScaler, StandardScaler, RobustScaler
@@ -892,9 +892,9 @@ for sc in [MinMaxScaler(), StandardScaler(), RobustScaler()]:
     print(f"{type(sc).__name__:15}", np.round(sc.fit_transform(maosh).ravel(), 3))
   </script></div>
 
-  <h3>Примерное задание 6 . Основной эксперимент: k-NN и Decision Tree</h3>
-  <p><b>load_wine</b> 178 вин, 13 химических признаков, 3 сорта. Знаки имеют очень разные масштабы: например, proline 2781680, а hue 0.481.71. k-NN (лаборатория 10) и дерево (лаборатория 11) модели сравниваются без масштабирования и с масштабированием.</p>
-  <div class="w-py" id="py-5" data-tez data-title="Пример 6: На какую модель влияет масштаб?" data-desc="Это может занять несколько секунд. k-NN увеличивается, а дерево остается неизменным Почему?">
+  <h3>Разобранное задание 6. Главный эксперимент: k-NN и Decision Tree</h3>
+  <p><b>load_wine</b> — 178 вин, 13 химических признаков, 3 сорта. Масштабы признаков очень разные: например, «proline» — 278–1680, а «hue» — 0.48–1.71. Сравним модели k-NN (лабораторная работа 10) и дерево (лабораторная работа 11) без масштабирования и с ним.</p>
+  <div class="w-py" id="py-5" data-tez data-title="Пример 6: на какую модель влияет масштаб?" data-desc="Это может занять несколько секунд. Точность k-NN резко растёт, а у дерева совсем не меняется — почему?">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_wine
@@ -916,7 +916,7 @@ for nom, sc in [("masshtabsiz", None), ("MinMax", MinMaxScaler()), ("Standard", 
     print(f"{nom:12} k-NN: {a:.3f}   Decision Tree: {b:.3f}")
   </script></div>
 
-  <div class="w-trials" data-title="Тестирование: предскажите в первую очередь"><script type="application/json">
+  <div class="w-trials" data-title="Пробные задания: сначала предскажите"><script type="application/json">
   [{"t":"Однозначный столбец","task":"<pre class=\"code\">X = np.array([[5], [5], [5]])\nprint(MinMaxScaler().fit_transform(X).ravel())</pre>","predict":{"q":"Nima chiqadi? (max − min = 0)","o":["[0. 0. 0.]","ZeroDivisionError","[nan nan nan]","[1. 1. 1.]"],"a":0},"result":"<code>[0. 0. 0.]</code>","why":"Склеарн защищен от деления на ноль: если интервал равен 0, он принимает его как 1.","more":"StandardScaler ham σ = 0 bo‘lsa scale_ ni 1 qiladi. Bunday ustunni baribir tashlash kerak (4-ma’ruza: VarianceThreshold)."},
    {"t":"Масштабирование и линейная регрессия","task":"<p><code>LinearRegression</code> Сначала в необработанном X, а затем в StandardScaler.</p>","predict":{"q":"Как изменится тест R2?","o":["Aynan o‘zgarmaydi","Albatta oshadi","Albatta kamayadi","Модель перестанет работать"],"a":0},"result":"R2 одинаково, только <code>coef_</code> изменяется","why":"Chiziqli o‘zgartirish koeffitsientlarga «singib» ketadi: w′ = w·σ. Bashoratlar aynan bir xil.","more":"Но для Ridge/Lasso (regularization) и gradient descent масштаб влияет на результат!"},
    {"t":"feature_range","task":"<pre class=\"code\">sc = MinMaxScaler(feature_range=(-1, 1))\nprint(sc.fit_transform([[0], [5], [10]]).ravel())</pre>","predict":{"q":"Natija?","o":["[-1.  0.  1.]","[0.  0.5 1. ]","[-1. -0.5 0. ]","[0. 5. 10.]"],"a":0},"result":"<code>[-1.  0.  1.]</code>","why":"Avval [0, 1] ga, keyin [a, b] ga chiziqli cho‘ziladi: x′ = a + (x − min)(b − a)/(max − min).","more":"[-1, 1] oralig‘i ba’zi neyron tarmoq aktivatsiyalari (tanh) uchun qulay."}]
@@ -925,9 +925,9 @@ for nom, sc in [("masshtabsiz", None), ("MinMax", MinMaxScaler()), ("Standard", 
 
 <section class="sec" data-toc="Самостоятельные задания" data-sub="Практика">
   <h2>Самостоятельные задания</h2>
-  <p class="lead-p">7 заданий: 14 без библиотеки Python (формулы), 57 scikit-learn. <code>input()</code> стандартное отклонение <b>популяция</b> stdx (разделение на n), как склеарн.</p>
+  <p class="lead-p">7 заданий: 1–4 — Python без библиотек (формулы), 5–7 — scikit-learn. Числа вводятся в одной строке через пробел, <code>input()</code> без текста приглашения. Стандартное отклонение — std <b>генеральной совокупности</b> (деление на n), как в sklearn.</p>
 
-  <div class="w-py" id="py-6" data-title="1 . Минимально-максимальная нормализация" data-desc="Числа в ряду. Проведите их через Min-Max [0, 1] и выберите один ряд с пробелом (round(..., 3)). Если все числа одинаковы, то всего 0.0 (как у склеарна)." data-stdin="600 750 900 1050 1500">
+  <div class="w-py" id="py-6" data-title="1. Нормализация Min-Max" data-desc="Одна строка чисел. Переведите каждое в [0, 1] методом Min-Max и выведите в одной строке через пробел (round(..., 3)). Если все числа одинаковы, все равны 0.0 (как в sklearn)." data-stdin="600 750 900 1050 1500">
   <script type="text/plain" class="kod">
 x = list(map(float, input().split()))
   </script>
@@ -939,7 +939,7 @@ oraliq = mx - mn if mx != mn else 1
 print(" ".join(str(round((v - mn) / oraliq, 3)) for v in x))
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="2 . Стандартизация Z-score" data-desc="Числа в одном ряду. В первой строке mu = ..., sigma = ... (круг 3), во второй строке значения z-score (круг 3) с пробелом." data-stdin="600 750 900 1050 1500">
+  <div class="w-py" id="py-7" data-title="2. Стандартизация z-score" data-desc="Одна строка чисел. В 1-й строке — «mu = …, sigma = …» (round 3), во 2-й — значения z-score (round 3) через пробел." data-stdin="600 750 900 1050 1500">
   <script type="text/plain" class="kod">
 x = list(map(float, input().split()))
   </script>
@@ -953,7 +953,7 @@ print(f"mu = {round(mu, 3)}, sigma = {round(sigma, 3)}")
 print(" ".join(str(round((v - mu) / sigma, 3)) for v in x))
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="3. Фит в трене, трансформат в тесте" data-desc="В строке 1 - значения train, в строке 2 - значения test. Возьмите параметры Min-Max из FAQAT train и масштабируйте тестовые значения (круглое 3, с пробелом). В строке 2 Включая интервал: k количество тестовых значений, результат которых меньше 0 или больше 1." data-stdin="4000 7600 9200 14000 21000\n3000 12000 30000">
+  <div class="w-py" id="py-8" data-title="3. fit на train, transform на test" data-desc="В 1-й строке — значения train, во 2-й — test. Возьмите параметры Min-Max ТОЛЬКО из train и отмасштабируйте значения test (round 3, через пробел). Во 2-й строке — «Oraliqdan tashqari: k»: количество значений test, результат которых меньше 0 или больше 1." data-stdin="4000 7600 9200 14000 21000\n3000 12000 30000">
   <script type="text/plain" class="kod">
 train = list(map(float, input().split()))
 test = list(map(float, input().split()))
@@ -968,7 +968,7 @@ print(" ".join(str(round(v, 3)) for v in z))
 print("Oraliqdan tashqari:", sum(1 for v in z if v < 0 or v > 1))
   </script></div>
 
-  <div class="w-py" id="py-9" data-title="4. вручную inverse_transform" data-desc="В строке 1 mu sigma (параметры StandardScaler), в строке 2 - масштабированные прогнозы модели (z). Возвратите их в исходные единицы: x = z·sigma + mu. round(..., 1), с пробелом." data-stdin="70.0 21.7\n0 1 -1.5 2.2">
+  <div class="w-py" id="py-9" data-title="4. inverse_transform вручную" data-desc="В 1-й строке — «mu sigma» (параметры StandardScaler), во 2-й — отмасштабированные предсказания модели (z). Верните их в исходные единицы: x = z·sigma + mu. round(..., 1), через пробел." data-stdin="70.0 21.7\n0 1 -1.5 2.2">
   <script type="text/plain" class="kod">
 mu, sigma = map(float, input().split())
 z = list(map(float, input().split()))
@@ -980,7 +980,7 @@ z = list(map(float, input().split()))
 print(" ".join(str(round(v * sigma + mu, 1)) for v in z))
   </script></div>
 
-  <div class="w-py" id="py-10" data-tez data-title="5. Параметры StandardScaler" data-desc="Прочитайте StandardScaler для заданного X. Выберите три строки: mean: ... и scale: ... (каждый из них в виде списка после np.round(..., 2): .tolist()) и масштабированные значения нового клиента [30, 10000] (круг 3, список).">
+  <div class="w-py" id="py-10" data-tez data-title="5. Параметры StandardScaler" data-desc="Обучите StandardScaler на заданном X. Выведите три строки: «mean: …» и «scale: …» (каждое — в виде списка после np.round(..., 2): .tolist()), а также масштабированные значения нового клиента [30, 10000] (round 3, список).">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.preprocessing import StandardScaler
@@ -999,7 +999,7 @@ print("scale:", np.round(sc.scale_, 2).tolist())
 print(np.round(sc.transform([[30, 10000]])[0], 3).tolist())
   </script></div>
 
-  <div class="w-py" id="py-11" data-tez data-title="6. MinMaxScaler: тренировка и тест" data-desc="Обучите MinMaxScaler на X_train и преобразуйте X_test. Выведите каждую тестовую строку на отдельной строке в виде списка (np.round(..., 3).tolist()).">
+  <div class="w-py" id="py-11" data-tez data-title="6. MinMaxScaler: train и test" data-desc="Обучите MinMaxScaler на X_train и преобразуйте X_test. Выведите каждую тестовую строку на отдельной строке в виде списка (np.round(..., 3).tolist()).">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.preprocessing import MinMaxScaler
@@ -1019,7 +1019,7 @@ for q in sc.transform(X_test):
     print(np.round(q, 3).tolist())
   </script></div>
 
-  <div class="w-py" id="py-12" data-tez data-title="7. к-НН: масштабный и без масштаба" data-desc="load_wine делится на train_test_split ((test_size=0.3, random_state=42, stratify=y). Прочитайте KNeighborsClassifier ((n_neighbors=5) без масштаба и make_pipeline ((MinMaxScaler ((), ...) в двух строках: Без масштаба: ... и MinMax: ... (acuracy test, round 3).">
+  <div class="w-py" id="py-12" data-tez data-title="7. k-NN: с масштабированием и без него" data-desc="Разделите load_wine через train_test_split(test_size=0.3, random_state=42, stratify=y). Обучите KNeighborsClassifier(n_neighbors=5) без масштабирования и с make_pipeline(MinMaxScaler(), …). Две строки: «Masshtabsiz: …» и «MinMax: …» (test accuracy, round 3).">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_wine
@@ -1051,14 +1051,14 @@ print("MinMax:", round(b, 3))
 <section class="sec" data-toc="Частые ошибки" data-sub="Предупреждение">
   <h2>Частые ошибки</h2>
   <div class="table-wrap"><table><thead><tr><th>Ошибка</th><th>Последствие</th><th>Правильный ответ</th></tr></thead><tbody>
-    <tr><td><code>fit_transform(X_test)</code></td><td>Тест масштабируется по собственному min/max i не совместим с train</td><td><code>transform(X_test)</code></td></tr>
-    <tr><td>Сопоставить скалер с целым набором данных перед разделом</td><td>Утечка данных, искусственный подъем</td><td>Сначала split или Pipeline</td></tr>
-    <tr><td>Не масштабировать цель (ы) и не возвращать результат</td><td>Прогноз 0.37 Сум или доллар?</td><td><code>inverse_transform</code> или не масштабировать y</td></tr>
-    <tr><td>Передать массив 1D скалеру</td><td>ValueError: Ожидаемый 2D- массив</td><td><code>x.reshape(-1, 1)</code></td></tr>
-    <tr><td>Перевести StandardScaler в одно- горячие столбцы</td><td>0/1 теряет значение (обычно безвредный, но трудно понять)</td><td>ColumnTransformer: масштабировать только числовые столбцы</td></tr>
-    <tr><td>MinMaxScaler на внешних данных</td><td>Простые значения сжимаются около 0</td><td>Обработка RobustScaler или ранее outlier (лаборатория 3)</td></tr>
+    <tr><td><code>fit_transform(X_test)</code></td><td>Тест масштабируется по своим min/max и не согласуется с train</td><td><code>transform(X_test)</code></td></tr>
+    <tr><td>Обучать скейлер (fit) на всём датасете до разделения</td><td>Утечка данных, искусственно завышенный результат</td><td>Сначала split или Pipeline</td></tr>
+    <tr><td>Масштабировать и целевую переменную (y), не возвращая результат обратно</td><td>Предсказание «0.37» — это сумы или доллары?</td><td><code>inverse_transform</code> или не масштабировать y</td></tr>
+    <tr><td>Передавать в скейлер 1D-массив</td><td>ValueError: Expected 2D array</td><td><code>x.reshape(-1, 1)</code></td></tr>
+    <tr><td>Пропускать через StandardScaler и one-hot-столбцы</td><td>Теряется смысл 0/1 (обычно не вредит, но затрудняет понимание)</td><td>ColumnTransformer: масштабировать только числовые столбцы</td></tr>
+    <tr><td>MinMaxScaler на данных с большим числом выбросов</td><td>Обычные значения сжимаются около 0</td><td>RobustScaler или сначала обработать выбросы (лабораторная работа 3)</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-13" data-bug data-tez data-title="Bug hunt: порядок масштабирования" data-desc="Программа должна запустить StandardScaler в train, масштабировать train и test и вывести средние значения столбцов tests как Test mean: [..] (круг 3, список), затем средние значения столбцев train как Train mean: [0.0, 0.0]. Есть 2 ошибки.">
+  <div class="w-py" id="py-13" data-bug data-tez data-title="Охота на ошибки: порядок масштабирования" data-desc="Программа должна обучить StandardScaler на train, отмасштабировать train и test и вывести средние столбцов test в виде «Test o‘rtachasi: [..]» (round 3, список), а затем средние столбцов train в виде «Train o‘rtachasi: [0.0, 0.0]». Здесь 2 ошибки.">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.preprocessing import StandardScaler
@@ -1089,9 +1089,9 @@ print("Train o'rtachasi:", (np.round(Ztr.mean(axis=0), 3) + 0.0).tolist())
 <section class="sec" data-toc="Boss level" data-sub="Проект">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Расписание соревнований по ранжированию на уровне босса</h3>
+    <h3>Босс-уровень: турнирная таблица масштабирования</h3>
     <p>На датасете load_wine сравните четыре варианта — <b>без масштабирования</b>, <b>MinMax</b>, <b>Standard</b>, <b>Robust</b> — на двух моделях: <code>KNeighborsClassifier(n_neighbors=5)</code> и <code>DecisionTreeClassifier(random_state=0)</code>. Оценка: <code>cross_val_score(model, X, y, cv=5).mean()</code> (масштабирование внутри Pipeline!). Для каждого варианта одна строка: <code>nom: knn=… tree=…</code> (round 3), названия: <code>yoq</code>, <code>minmax</code>, <code>standard</code>, <code>robust</code>. В последней строке — лучший вариант для k-NN: <code>G‘olib: …</code> <span class="xp">+50 XP</span></p>
-    <div class="w-py" id="py-14" data-tez data-title="Турнир по ранжированию" data-rows="18">
+    <div class="w-py" id="py-14" data-tez data-title="Турнир масштабирования" data-rows="18">
     <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_wine
@@ -1148,21 +1148,21 @@ print("G‘olib:", eng_nom)
 <section class="sec" data-toc="Контрольные вопросы" data-sub="Вопросы и ответы">
   <h2>Контрольные вопросы</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Что такое масштабирование функций и зачем оно нужно?</summary><p>Приведение символов в одинаковый диапазон размеров, чтобы большое количество символов не пересекало остальные в моделях на основе расстояния и градиента.</p></details>
-    <details class="qa"><summary>Напишите формулу нормализации от минимума до максимума.</summary><p><code>x′ = (x − min)/(max − min)</code>; для train [0, 1]; значения теста могут исходить из этого интервала.</p></details>
-    <details class="qa"><summary>Формула стандартизации Z-score и свойства результата?</summary><p><code>z = (x − μ)/σ</code>; среднее 0, стандартное отклонение 1; единица до σ.</p></details>
-    <details class="qa"><summary>Когда применяются нормализация и стандартизация?</summary><p>Минимально-максимальные границы конкретные признаки и нейронные сети; стандартизация общее состояние (регрессии, SVM, PCA); при большом количестве отклонений RobustScaler.</p></details>
-    <details class="qa"><summary>Какие алгоритмы не требуют масштабирования и почему?</summary><p>Модели деревьев (Decision Tree, Random Forest, Boosting) они только по границе, монотонные изменения не изменяют деления.</p></details>
-    <details class="qa"><summary>Разница между fit, transform и fit_transform?</summary><p>fit изучение параметров; применение transform ; fit_transform оба (используется только в train)</p></details>
-    <details class="qa"><summary>Как происходит утечка данных при масштабировании?</summary><p>Если посмотреть на данные скалярных тестов, то можно заметить, что статистика теста влияет на трень и оценка искусственно улучшается.</p></details>
-    <details class="qa"><summary>Когда нужно inverse_transform?</summary><p>Чтобы показать пользователю масштабированное значение или прогноз в натуральных единицах (сум, год, м2).</p></details>
-    <details class="qa"><summary>Почему аутлиер нарушает MinMaxScaler?</summary><p>Выходный макс (или минус) сокращается, и все остальные значения сжимаются в очень узкий диапазон , почти не имея разницы между ними.</p></details>
+    <details class="qa"><summary>Что такое feature scaling и зачем он нужен?</summary><p>Приведение признаков к одному диапазону измерения — чтобы в моделях на основе расстояний и градиента признак с большими числами не «задавил» остальные.</p></details>
+    <details class="qa"><summary>Напишите формулу нормализации Min-Max. В каком диапазоне результат?</summary><p><code>x′ = (x − min)/(max − min)</code>; для train — [0, 1]; значения теста могут выйти за этот диапазон.</p></details>
+    <details class="qa"><summary>Формула стандартизации z-score и свойства результата?</summary><p><code>z = (x − μ)/σ</code>; среднее 0, стандартное отклонение 1; единица измерения — «сколько σ».</p></details>
+    <details class="qa"><summary>Когда применяют нормализацию и стандартизацию?</summary><p>Min-Max — признаки с чёткими границами и нейронные сети; стандартизация — общий случай (регрессии, SVM, PCA); если выбросов много — RobustScaler.</p></details>
+    <details class="qa"><summary>Каким алгоритмам не требуется масштабирование и почему?</summary><p>Древесные модели (Decision Tree, Random Forest, Boosting) — они только разбивают по порогу, а монотонное преобразование не меняет разбиения.</p></details>
+    <details class="qa"><summary>Чем отличаются fit, transform и fit_transform?</summary><p>fit — выучить параметры; transform — применить; fit_transform — и то и другое (применяется только на train).</p></details>
+    <details class="qa"><summary>Как возникает data leakage при масштабировании?</summary><p>Если при fit скейлер видит и тестовые данные, статистика теста влияет на train и оценка искусственно улучшается.</p></details>
+    <details class="qa"><summary>Когда нужен inverse_transform?</summary><p>Чтобы показать пользователю масштабированное значение или предсказание в исходных единицах (сумы, годы, m²).</p></details>
+    <details class="qa"><summary>Почему выброс «ломает» MinMaxScaler?</summary><p>Выброс становится max (или min), а все остальные значения сжимаются в очень узкий интервал — различия между ними почти исчезают.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Самостоятельная работа" data-sub="Задание">
   <h2>Самостоятельная работа</h2>
-  <p>Тема самостоятельного образования в программе предмета: <b>Сравнение методов нормализации и стандартизации</b> (4 часа). По набору данных, который вы выбрали (в склеарне или в собственной таблице из 30+ строк): (1) укажите на таблице, что у каждого символа есть min, max, mean, std и outliers; (2) Используйте масштабирование MinMax, Standard и Robust. (3) Сравните результаты кросс-валидации по крайней мере с двумя моделями (одна из которых основана на расстоянии, другая - дерево); (4) объясните, какой метод оказался лучшим.</p>
+  <p>Тема самостоятельной работы из программы дисциплины: <b>«Сравнение методов normalization и standardization»</b> (4 часа). По датасету своего варианта (из sklearn или собственная таблица из 30+ строк): (1) покажите в таблице min, max, среднее, std и наличие выбросов для каждого признака; (2) примените масштабирование MinMax, Standard и Robust; (3) сравните результаты cross-validation минимум на двух моделях (одна на расстояниях, другая — дерево); (4) объясните, какой метод оказался лучше и почему.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
   ["sklearn load_breast_cancer: k-NN va logistik regressiya; 30 ta belgi orasidagi masshtab farqini tahlil qiling.",
    "sklearn load_diabetes: Ridge regressiya va Decision Tree regressor; R² bo‘yicha solishtiring.",
@@ -1179,24 +1179,24 @@ print("G‘olib:", eng_nom)
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
-    <tr><td>Таблица статистики признаков и аутлиерный анализ</td><td>1</td></tr>
-    <tr><td>Правильно применены три способа масштабирования (только в train / Pipeline)</td><td>2</td></tr>
-    <tr><td>Сравнение результатов кросс-валидации с двумя моделями</td><td>1</td></tr>
-    <tr><td>Обоснованное заключение</td><td>1</td></tr>
+    <tr><td>Таблица статистик признаков и анализ выбросов</td><td>1</td></tr>
+    <tr><td>Три метода масштабирования применены верно (fit только на train / Pipeline)</td><td>2</td></tr>
+    <tr><td>Результаты cross-validation на двух моделях сопоставлены</td><td>1</td></tr>
+    <tr><td>Обоснованный вывод</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Итоги" data-sub="Завершение">
   <h2>Итоги</h2>
   <div class="takeaways">
-    <div><b>Почему масштаб</b>Знак с большим количеством расстояний и градиентов ставит звук на все знаки. требует равного звучания для всех знаков.</div>
-    <div><b>Минимально-максимум</b>(x − min) / ((max − min)) → [0, 1]; чувствителен к отклонению.</div>
-    <div><b>Z-score (показатель)</b>(x − μ) /σ → μ = 0, σ = 1; самый универсальный выбор.</div>
-    <div><b>Робост</b>(x − медиан) /IQR при большом количестве аутлиеров.</div>
-    <div><b>Кому нужно</b>k-NN, K-Means, SVM, PCA, GD-модели, регуляризация; деревьям нет.</div>
-    <div><b>fit только в train</b>Трансформация повсюду; выходное значение теста [0, 1] - нормальное.</div>
-    <div><b>Трубопровод</b>make_pipeline ((scaler, model) является безопасным с кросс-валидацией и не имеет утечек.</div>
-    <div><b>В цифрах</b>wine (test): k-NN 0.722 → 0.963; результат дерева не меняется вообще.</div>
+    <div><b>Зачем масштаб</b>Расстояние и градиент «слушают» признак с большими числами — всем признакам нужен равный голос.</div>
+    <div><b>Min-Max</b>(x − min)/(max − min) → [0, 1]; чувствителен к выбросам.</div>
+    <div><b>Z-score</b>(x − μ)/σ → μ = 0, σ = 1; самый универсальный выбор.</div>
+    <div><b>Robust</b>(x − median)/IQR — когда выбросов много.</div>
+    <div><b>Кому нужно</b>k-NN, K-Means, SVM, PCA, GD-модели, регуляризация; деревьям — нет.</div>
+    <div><b>fit только на train</b>transform везде; выход теста за [0, 1] — это нормально.</div>
+    <div><b>Pipeline</b>make_pipeline(scaler, model) — без утечки и безопасно при cross-validation.</div>
+    <div><b>В цифрах</b>wine (test): k-NN 0.722 → 0.963; результат дерева совсем не меняется.</div>
   </div>
 </section>
 <section class="final" id="natija">

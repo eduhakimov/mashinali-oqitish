@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/03_Missing_values_va_outlierlarni_aniqlash_va_qayta_ishlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/2_Laboratoriya_ishlari/03_Missing_values_va_outlierlarni_aniqlash_va_qayta_ishlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/2_Laboratoriya_ishlari/03_Missing_values_va_outlierlarni_aniqlash_va_qayta_ishlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/03_Missing_values_va_outlierlarni_aniqlash_va_qayta_ishlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/03_Missing_values_va_outlierlarni_aniqlash_va_qayta_ishlash.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "A03", "kind": "laboratoriya", "num": 3, "prog": "ml", "title": "Выявление и обработка missing values и выбросов (outliers)", "lead": "В реальном датасете почти всегда есть пустые ячейки и «странные» значения: кто-то не указал этаж, кто-то ввёл 520 вместо 52, кто-то добавил к цене лишний ноль. В этой лабораторной работе вы найдёте и заполните пропуски в «грязном» датасете квартир, выявите выбросы по правилам IQR и z-score, попробуете удалять, ограничивать или преобразовывать их и в конце напишете полный конвейер очистки (pipeline).", "duration": "2 академических часа (80 минут)", "goals": ["сможете находить пропуски по столбцам и строкам с помощью isna, isna().sum(), isna().mean()", "сможете применять dropna (полный и с subset), fillna (mean, median, mode) и заполнение по группам", "сможете обучить SimpleImputer только на train и правильно применить его к test", "сможете выявлять выбросы по правилам IQR (с коэффициентом k) и z-score", "сможете обрабатывать выбросы удалением, clip (ограничением) и лог-преобразованием и оценивать результат статистически", "сможете объединить этапы очистки в одну повторяемую функцию (pipeline)"], "plan": ["Выявление и обработка missing values и выбросов (outliers)"], "file": "03_Missing_values_va_outlierlarni_aniqlash_va_qayta_ishlash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A03", "kind": "laboratoriya", "num": 3, "prog": "ml", "title": "Выявление и обработка missing values и выбросов (outliers)", "lead": "В реальном датасете почти всегда есть пустые ячейки и «странные» значения: кто-то не указал этаж, кто-то ввёл 520 вместо 52, кто-то добавил к цене лишний ноль. В этой лабораторной работе вы найдёте и заполните пропуски в «грязном» датасете квартир, выявите выбросы по правилам IQR и z-score, попробуете удалять, ограничивать или преобразовывать их и в конце напишете полный конвейер очистки (pipeline).", "duration": "2 академических часа (80 минут)", "goals": ["находить пропуски по столбцам и строкам с помощью isna, isna().sum(), isna().mean()", "применять dropna (полный и с subset), fillna (mean, median, mode) и заполнение по группам", "обучить SimpleImputer только на train и правильно применить его к test", "выявлять выбросы по правилам IQR (с коэффициентом k) и z-score", "обрабатывать выбросы удалением, clip (ограничением) и лог-преобразованием и оценивать результат статистически", "объединить этапы очистки в одну повторяемую функцию (pipeline)"], "plan": ["Выявление и обработка missing values и выбросов (outliers)"], "file": "03_Missing_values_va_outlierlarni_aniqlash_va_qayta_ishlash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>Введение в машинное обучение</span></a>
@@ -658,12 +658,12 @@ code{color:var(--accent)}
     <span class="chip">:ik-kitob: <b>Лабораторная работа 3</b></span>
     <span class="chip">⏱ <b>2 академических часа (80 минут)</b></span>
     <span class="chip">🧠 <b>scikit-learn</b> · в браузере</span>
-    <span class="chip">⚡ Каждый NaN — вопрос</span>
+    <span class="chip">⚡ Каждый NaN — это вопрос</span>
   </div>
   <div class="num">03</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>сможете находить пропуски по столбцам и строкам с помощью isna, isna().sum(), isna().mean()</li><li>сможете применять dropna (полный и с subset), fillna (mean, median, mode) и заполнение по группам</li><li>сможете обучить SimpleImputer только на train и правильно применить его к test</li><li>сможете выявлять выбросы по правилам IQR (с коэффициентом k) и z-score</li><li>сможете обрабатывать выбросы удалением, clip (ограничением) и лог-преобразованием и оценивать результат статистически</li><li>сможете объединить этапы очистки в одну повторяемую функцию (pipeline)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Выявление и обработка missing values и выбросов (outliers)</li></ol></div></div><div class="pyto"><p>Сегодняшнее правило: <b>сначала измерять, затем изменять</b>Печатайте количество строк, среднее и медиану до и после каждого шага очистки чтобы вы могли сразу увидеть, какой шаг нарушил что-то.</p></div></section>
-<div class="hook"><b class="q">Почему средняя цена составила 1 миллиард 344 миллиона?</b><p>Агентство получило новый набор данных из 17 объявлений и быстро подсчитало среднюю цену: <b>1344 млн сумов</b>Но почти все квартиры в этом списке дешевле 1,5 миллиарда долларов! <b>9800</b> Кроме того, в двух объявлениях нет цены вообще, в трех - расстояние до этажа или метро, а в одном площадь 520 м2 (на самом деле 52).</p></div>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы сможете…</h4><ul class="clean"><li>находить пропуски по столбцам и строкам с помощью isna, isna().sum(), isna().mean()</li><li>применять dropna (полный и с subset), fillna (mean, median, mode) и заполнение по группам</li><li>обучить SimpleImputer только на train и правильно применить его к test</li><li>выявлять выбросы по правилам IQR (с коэффициентом k) и z-score</li><li>обрабатывать выбросы удалением, clip (ограничением) и лог-преобразованием и оценивать результат статистически</li><li>объединить этапы очистки в одну повторяемую функцию (pipeline)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Выявление и обработка missing values и выбросов (outliers)</li></ol></div></div><div class="pyto"><p>Правило на сегодня: <b>сначала измерьте, потом меняйте</b>. До и после каждого шага очистки выводите число строк, среднее и медиану — так вы сразу увидите, какой шаг что испортил.</p></div></section>
+<div class="hook"><b class="q">Почему средняя цена вышла 1 миллиард 344 миллиона?</b><p>Агентство получило новый датасет из 17 объявлений и быстро посчитало среднюю цену: <b>1344 млн сумов</b>. Но почти все квартиры в списке дешевле 1,5 миллиарда! Причина: в одном объявлении цена записана как <b>9800</b> (на самом деле 980). Кроме того, в двух объявлениях цены нет вовсе, в трёх не указан этаж или расстояние до метро, а одна «площадь» равна 520 м² (на самом деле 52). Сегодня шаг за шагом «вылечим» этот датасет.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
   <h2>Ключевые понятия</h2>
@@ -684,42 +684,42 @@ code{color:var(--accent)}
 <section class="sec" data-toc="О лабораторной работе" data-sub="Введение">
   <h2>О лабораторной работе</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Цель работы</h4><p>Выявление отсутствующих и отклонений в наборе данных, применение стратегий их обработки и сравнение результатов с помощью описательной статистики для выбора наиболее подходящего метода.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Оборудование и программы</h4><p>Браузер (pandas, NumPy, scikit-learn, Matplotlib работает на этой странице). Дома: Python 3.10+ и виртуальная среда, созданная в Лаборатории 1.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: Цель работы</h4><p>Определить пропущенные и выбивающиеся значения в датасете, применить стратегии их обработки, сравнить результаты с помощью описательной статистики и обоснованно выбрать наиболее подходящий метод.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: Оборудование и программы</h4><p>Браузер (pandas, NumPy, scikit-learn, Matplotlib работают на этой странице). Дома: Python 3.10+ и виртуальное окружение из лабораторной работы 1.</p></div>
   </div>
   <h3>Порядок выполнения</h3>
   <ol class="num-list">
-    <li>Прочитайте «Теоретическую справку» (кратко о лекции 3).</li>
-    <li>Типовые задания 13: карта пробелов → стратегии заполнения → аутлиеры.</li>
-    <li>Сравните три способа обработки, изменяя границы k и z в интерактивном "Детекторе аутлиера"; запишите результаты в журнале.</li>
-    <li>Выполнить самостоятельные задания (18) и <b>Проверка</b> кнопкой "Открыть".</li>
-    <li>Запишите полный конвейер очистки на уровне босса и подготовьте отчет.</li>
+    <li>Прочитайте «Теоретическую справку» (кратко по лекции 3).</li>
+    <li>Примеры заданий 1–3: карта пропусков → стратегии заполнения → выбросы.</li>
+    <li>В интерактивном «Детекторе выбросов» меняйте пороги k и z и сравните три способа обработки; результаты запишите в тетрадь.</li>
+    <li>Выполните самостоятельные задания (1–8), проверяя их кнопкой <b>Проверить</b>.</li>
+    <li>В Boss level напишите полный конвейер очистки и подготовьте отчёт.</li>
   </ol>
   <h3>Форма отчёта</h3>
   <ul class="checklist">
-    <li data-pts="1">Название: предмет, номер и тема лабораторной работы, Ф.И.О., группа</li>
-    <li data-pts="2">Таблица пробелов (колонка, количество, процент) и обоснование выбранной стратегии</li>
-    <li data-pts="2">Список аутлиеров (по ИКР и z-score) с выводом ошибочный или верный для каждого</li>
-    <li data-pts="2">Таблица статистики до и после переработки (n, среднее, медиана, и т.д.)</li>
-    <li data-pts="3">Код самостоятельных заданий и уровня Boss, скриншоты результатов</li>
+    <li data-pts="1">Титул: дисциплина, номер и тема лабораторной работы, Ф.И.О., группа</li>
+    <li data-pts="2">Таблица пропусков (столбец, количество, процент) и обоснование выбранной стратегии</li>
+    <li data-pts="2">Список выбросов (по IQR и z-score) с выводом «ошибка или настоящее значение» по каждому</li>
+    <li data-pts="2">Таблица статистики до и после обработки (n, среднее, медиана, std)</li>
+    <li data-pts="3">Код самостоятельных заданий и Boss level, снимки экрана с результатами</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="Теоретическая справка" data-sub="Повторение">
   <h2>Теоретическая справка</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Missing values (лекция 3)</h4><ul>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Missing values (Лекция 3)</h4><ul>
       <li>Обнаружение: <code>df.isna().sum()</code>, процент: <code>df.isna().mean() * 100</code>.</li>
-      <li>Цель Пустые строки обычно удаляются.</li>
-      <li>Количественный знак: медиана (если аутлиер) или среднее; категориальный: мода.</li>
-      <li>Если значение зависит от группы заполнение по группе.</li>
-      <li>Статистика только с train (SimpleImputer).</li>
+      <li>Строки с пустым target обычно удаляют.</li>
+      <li>Числовой признак: медиана (при выбросах) или среднее; категориальный: мода.</li>
+      <li>Если значение зависит от группы — заполняйте по группам.</li>
+      <li>Статистики — только из train (SimpleImputer).</li>
     </ul></div>
     <div class="card"><h4 style="margin-top:0;color:var(--accent-2)">Outliers (лекция 3)</h4><ul>
       <li>IQR: [Q1 − k·IQR; Q3 + k·IQR], обычно k = 1.5.</li>
-      <li>Z-score: z = (x − x̄) /s, обычно это &gt; 3 (22,5 в малом наборе данных).</li>
-      <li>Первая причина: ошибка (исправление/удаление) или истинная (сохранение, клип, журнал).</li>
-      <li>Порядок: сначала наносите ошибки аутлиера, затем заполните.</li>
+      <li>Z-score: z = (x − x̄) / s, обычно |z| &gt; 3 (на малом датасете 2–2.5).</li>
+      <li>Сначала причина: ошибка (исправить/удалить) или настоящее значение (оставить, clip, log).</li>
+      <li>Порядок: сначала превратите ошибочные выбросы в NaN, затем заполняйте.</li>
     </ul></div>
   </div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
@@ -730,9 +730,9 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Миссинг и аутлиеры" data-sub="Лаборатория 3.1">
+<section class="sec" data-toc="Пропуски и выбросы" data-sub="Лаб. 3.1">
   <h2>Выявление и обработка missing values и выбросов (outliers)</h2>
-  <p class="lead-p">Рабочий датсет флосы квартиры (17 объявлений; цены <b>продуманный</b>Пустая ячейка - это просто пространство между двумя запятыми в CSV: <code>,,</code>.</p>
+  <p class="lead-p">Рабочий датасет — «грязные» квартиры (17 объявлений; значения <b>выдуманы</b>, ошибки внесены намеренно). Пустая ячейка в CSV — просто пустота между двумя запятыми: <code>,,</code>.</p>
   <pre class="code"><span class="code-cap">«грязный» датасет (CSV)</span>tuman,xonalar,maydon,qavat,metro_m,narx
 Chilonzor,2,54,3,600,620
 Yunusobod,3,78,,900,1050
@@ -752,13 +752,13 @@ Yunusobod,2,64,,750,890
 Chilonzor,4,96,9,1000,<b style="color:var(--bad)">9800</b>
 ,2,61,1,1300,590</pre>
 
-  <h3>Типовое задание 1 . Карта пространств</h3>
+  <h3>Пример задания 1. Карта пропусков</h3>
   <ol class="steps">
     <li><div class="st-title">По столбцам</div><p><code>df.isna().sum()</code> — сколько NaN в каждом столбце; <code>df.isna().mean()*100</code> — их процент. Меньше 5% — обычно безопасно, больше 30–50% — подумайте, нужно ли сохранять столбец.</p></li>
     <li><div class="st-title">По строкам</div><p><code>df.isna().any(axis=1)</code> — строки хотя бы с одним пропуском. Просмотрите их и проверьте, нет ли общей причины.</p></li>
-    <li><div class="st-title">Сколько стоит капля?</div><p>У нас только 10 из 17 этажей заполнены. <code>dropna()</code> Удаляем только целевые пустые строки: <code>dropna(subset=["narx"])</code> → 15 строк.</p></li>
+    <li><div class="st-title">Сколько «съедает» dropna?</div><p>Из 17 строк у нас полных всего 10. <code>dropna()</code> удалил бы 40% данных! Поэтому удаляем только строки с пустым target: <code>dropna(subset=["narx"])</code> → 15 строк.</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-tez data-title="Карта пространств" data-desc="Запустите. В heatmap в Matplotlib каждая белая ячейка NaN. Какая колонка имеет больше пробелов?">
+  <div class="w-py" id="py-1" data-tez data-title="Карта пропусков" data-desc="Запустите. На тепловой карте Matplotlib каждая белая ячейка — это NaN. В каком столбце больше всего пропусков?">
   <script type="text/plain" class="kod">
 import io, base64, js
 import numpy as np
@@ -810,14 +810,14 @@ ax.set_title("Missing-value heatmap (oq — NaN)")
 korsat(fig)
   </script></div>
 
-  <h3>Примерное задание 2 . Стратегии заполнения и SimpleImputer</h3>
+  <h3>Разобранное задание 2. Стратегии заполнения и SimpleImputer</h3>
   <ol class="steps">
-    <li><div class="st-title">Сравнение средней и медианы</div><p>В ценном столбце 9800 отклонений: среднее значение = 1344, медиана = 620.</p></li>
-    <li><div class="st-title">Категориальный столбец мода</div><p><code>df["tuman"].fillna(df["tuman"].mode()[0])</code>. <code>mode()</code> Возвращает последовательность (может быть несколько модулей), поэтому <code>[0]</code>.</p></li>
-    <li><div class="st-title">По группе</div><p>Поверхность может зависеть от района (в Юнусабаде много высоких домов): <code>df["qavat"].fillna(df.groupby("tuman")["qavat"].transform("median"))</code>.</p></li>
-    <li><div class="st-title">Без утечек: SimpleImputer</div><p>Вначале train/test, затем imputer <code>fit(X_train)</code> Сделайте так, а затем на обе части. <code>transform</code>. <code>statistics_</code> в атрибуте сохраняются изученные значения.</p></li>
+    <li><div class="st-title">Сравните среднее и медиану</div><p>В столбце narx есть выброс 9800: среднее = 1344, медиана = 620. Если заполнить средним, в пустые ячейки попадёт «выдуманная» цена в 1,3 миллиарда.</p></li>
+    <li><div class="st-title">Категориальный столбец — мода</div><p><code>df["tuman"].fillna(df["tuman"].mode()[0])</code>. <code>mode()</code> возвращает Series (мод может быть несколько), поэтому нужно <code>[0]</code>.</p></li>
+    <li><div class="st-title">По группам</div><p>Этаж может зависеть от района (в Юнусабаде много высоких домов): <code>df["qavat"].fillna(df.groupby("tuman")["qavat"].transform("median"))</code>.</p></li>
+    <li><div class="st-title">Без утечки: SimpleImputer</div><p>Сначала разделите данные на train/test, выполните для импьютера <code>fit(X_train)</code>, а затем <code>transform</code> для обеих частей. В атрибуте <code>statistics_</code> хранятся выученные значения.</p></li>
   </ol>
-  <div class="w-py" id="py-2" data-tez data-title="fillna и SimpleImputer" data-desc="Запустите его. Обратите внимание, что медианы (statistics_), вычисленные SimpleImputer отличаются от средних по данным из всего набора данных потому что они получены только с трэйна.">
+  <div class="w-py" id="py-2" data-tez data-title="fillna и SimpleImputer" data-desc="Запустите. Обратите внимание: медианы, выученные SimpleImputer (statistics_), отличаются от медиан по всему датасету, потому что они посчитаны только по train.">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -864,13 +864,13 @@ X_test_t = imp.transform(X_test)
 print("Test’da NaN qoldimi?", np.isnan(X_test_t).any())
   </script></div>
 
-  <h3>Типовое задание 3 . Определение аутлиеров: IQR и z-score</h3>
+  <h3>Разобранное задание 3. Поиск выбросов: IQR и z-score</h3>
   <ol class="steps">
-    <li><div class="st-title">Границы IQR</div><p>для площади Q1 = 53, Q3 = 80.5, IQR = 27.5 → границы 11.75 ... 121.75. 520 четкий аутлиер (возможно, плюс 52 0).</p></li>
-    <li><div class="st-title">Z-score (показатель)</div><p>Но этот отклонение увеличивает среднее значение на 94 и уменьшает расстояние до 115 - все остальные кварталы были вычеркнуты.</p></li>
-    <li><div class="st-title">Решение</div><p>Ошибки ввода 520 и 9800 (сравните с остальными объявлениями). Мы сделаем их NaN, а затем заполним или получим правильное значение из источника. А 25003000 в metro_m сохраним истинное (далеко от метро Сергелия) .</p></li>
+    <li><div class="st-title">Границы IQR</div><p>Для maydon: Q1 = 53, Q3 = 80.5, IQR = 27.5 → границы 11.75 … 121.75. 520 — явный выброс (вероятно, к 52 приписали лишний 0).</p></li>
+    <li><div class="st-title">Z-score</div><p>Для значения 520 в maydon z ≈ 3.69. Но этот выброс поднял среднее до 94, а std — до 115, поэтому значения z остальных квартир «сжались».</p></li>
+    <li><div class="st-title">Решение</div><p>520 и 9800 — ошибки ввода (сравните с остальными объявлениями). Мы заменим их на NaN, а потом заполним или возьмём правильное значение из источника. А 2500–3000 в metro_m — настоящие значения (Сергели далеко от метро), их мы сохраняем.</p></li>
   </ol>
-  <div class="w-py" id="py-3" data-tez data-title="IQR и z-score параллельно" data-desc="Запустите его. затем измените k = 1.5 на 3.0. что случилось с &quot;outliers&quot; в metro_m?">
+  <div class="w-py" id="py-3" data-tez data-title="IQR и z-score рядом" data-desc="Запустите. Затем замените k = 1.5 на 3.0: что стало с «выбросами» в metro_m?">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -913,8 +913,8 @@ for c in ["maydon", "metro_m", "narx"]:
    {"t":"clip","task":"<pre class=\"code\">s = pd.Series([10, 20, 30, 1000])\nprint(s.clip(0, 100).tolist())</pre>","predict":{"q":"Natija?","o":["[10, 20, 30, 100]","[10, 20, 30]","[0, 20, 30, 100]","[10, 20, 30, 1000]"],"a":0},"result":"<code>[10, 20, 30, 100]</code>","why":"Chegaradan chiqqan qiymat chegaraga tenglashtiriladi, qator o‘chirilmaydi."}]
   </script></div>
 
-  <h3>Интерактивный: детектор аутлиера</h3>
-  <p>Выберите столбец, измените правило (IQR или z-score) и его границу с помощью слайдера. Затем выберите способ обработки и посмотрите, как меняется статистика. Главный вопрос всегда один: <b>Это истинное значение или ошибка?</b></p>
+  <h3>Интерактив: детектор выбросов</h3>
+  <p>Выберите столбец, задайте правило (IQR или z-score) и меняйте его порог ползунком. Затем выберите способ обработки и проследите, как меняется статистика. Главный вопрос всегда один: <b>это значение — ошибка или правда?</b></p>
   <div class="card" id="a03-od">
     <style>
       #a03-od .a03-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
@@ -929,20 +929,20 @@ for c in ["maydon", "metro_m", "narx"]:
       #a03-od .a03-v{font:700 .95rem var(--f-mono);color:var(--accent)}
     </style>
     <h4 style="margin-top:0">:ik-qidiruv: Детектор выбросов</h4>
-    <div class="a03-bar"><label>Столбцы: <select class="a03-d"></select></label></div>
+    <div class="a03-bar"><label>Столбец: <select class="a03-d"></select></label></div>
     <div class="a03-bar">
       <button class="btn sm on" data-q="iqr" type="button">Правило IQR</button>
-      <button class="btn sm" data-q="z" type="button">Z-score (показатель)</button>
+      <button class="btn sm" data-q="z" type="button">Z-score</button>
       <label><span class="a03-lb">к</span> = <b class="a03-v">1.5</b> <input type="range" class="a03-s" min="0.5" max="3" step="0.1" value="1.5"></label>
     </div>
-    <svg viewBox="0 0 620 170" aria-label="Диаграмма цен"></svg>
-    <div class="a03-bar" style="margin-top:8px"><b style="font-size:.85rem">Перезагрузка:</b>
+    <svg viewBox="0 0 620 170" aria-label="Диаграмма значений"></svg>
+    <div class="a03-bar" style="margin-top:8px"><b style="font-size:.85rem">Обработка:</b>
       <button class="btn sm on" data-a="none" type="button">Ничего</button>
       <button class="btn sm" data-a="del" type="button">:ik-axlat: Удаление</button>
-      <button class="btn sm" data-a="clip" type="button">Ограничить (clip)</button>
+      <button class="btn sm" data-a="clip" type="button">Ограничение (clip)</button>
       <button class="btn sm" data-a="log" type="button">log1p</button>
     </div>
-    <table><thead><tr><th></th><th>n</th><th>средне</th><th>mediana</th><th>std</th><th>min</th><th>max</th></tr></thead><tbody class="a03-t"></tbody></table>
+    <table><thead><tr><th></th><th>n</th><th>средний</th><th>mediana</th><th>std</th><th>min</th><th>max</th></tr></thead><tbody class="a03-t"></tbody></table>
     <div class="a03-m"></div>
   </div>
   <script>
@@ -994,14 +994,14 @@ for c in ["maydon", "metro_m", "narx"]:
     draw();
   })();
   </script>
-  <div class="pyto"><p>Эксперимент: выберите месячный доход и посмотрите, как появятся 3 отклонения при IQ k = 1.5. Теперь нажмите log1p среднее и медиана приближаются друг к другу. Затем нажмите OFF в metro_m: исчезнут 3 квартала Сергея. Это самая дорогая ошибка: модель больше не знает дальних районов.</p></div>
+  <div class="pyto"><p>Эксперимент: выберите «oylik daromad» и убедитесь, что при IQR с k = 1.5 получается 3 выброса. Теперь нажмите «log1p» — среднее и медиана сблизятся. Затем для «metro_m» нажмите «Удалить»: исчезнут 3 квартиры в Сергели. Это самая дорогая ошибка: модель больше ничего не знает об отдалённых районах.</p></div>
 </section>
 
 <section class="sec" data-toc="Самостоятельные задания" data-sub="Практика">
   <h2>Самостоятельные задания</h2>
-  <p class="lead-p">Во всех заданиях <code>df</code> 17-строчный iflos набор данных (в готовом кодовом блоке) без текста приглашения к входу: <code>input()</code>.</p>
+  <p class="lead-p">Во всех заданиях <code>df</code> — это «грязный» датасет из 17 строк, показанный выше (уже есть в блоке кода). Ввод читайте без текста приглашения: <code>input()</code>.</p>
 
-  <div class="w-py" id="py-4" data-tez data-title="1 . Отчет о пробелах" data-desc="Вычеркните Всего: 7 в конце каждого столбца с пробелом, чтобы вычислить его по порядку столбцов. Столбцы без пробелов не будут удалены.">
+  <div class="w-py" id="py-4" data-tez data-title="1. Отчёт о пропусках" data-desc="Выведите каждый столбец с пропусками в порядке столбцов в виде «qavat: 2», а в конце — «Jami: 7». Столбцы без пропусков не выводятся.">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1061,7 +1061,7 @@ for ustun, soni in bosh.items():
 print("Jami:", bosh.sum())
   </script></div>
 
-  <div class="w-py" id="py-5" data-tez data-title="2 . Процент по столбцу" data-desc="Введите название столбца. Вычтите количество и процент пробелов в нем (1 комната): цена: 2 (11.8%)" data-stdin="narx">
+  <div class="w-py" id="py-5" data-tez data-title="2. Процент по столбцу" data-desc="Вводится имя столбца. Выведите количество пропусков в нём и их процент (1 знак после запятой): «narx: 2 ta (11.8%)»." data-stdin="narx">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1120,7 +1120,7 @@ n = df[c].isna().sum()
 print(f"{c}: {n} ta ({df[c].isna().mean() * 100:.1f}%)")
   </script></div>
 
-  <div class="w-py" id="py-6" data-tez data-title="Варианты выгрузки 3" data-desc="Выберите два ряда: число строк после полного dropna() и только по цене (подмножество) следующих за dropna: dropna(): 10 строки, dropna ((subset=['цена']): 15 строки.">
+  <div class="w-py" id="py-6" data-tez data-title="3. Варианты dropna" data-desc="Выведите две строки: число строк после полного dropna() и после dropna только по narx (subset): «dropna(): 10 qator», «dropna(subset=['narx']): 15 qator».">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1177,7 +1177,7 @@ print(f"dropna(): {len(df.dropna())} qator")
 print(f"dropna(subset=['narx']): {len(df.dropna(subset=['narx']))} qator")
   </script></div>
 
-  <div class="w-py" id="py-7" data-tez data-title="4. Средняя или медиана?" data-desc="Введите стратегию: среднее или медианное значение. заполните пробелы в столбце цены этой статистикой. два ряда (2 ячейки): Заполнитель: 620.00, Новая средняя: 1258.82." data-stdin="median">
+  <div class="w-py" id="py-7" data-tez data-title="4. Среднее или медиана?" data-desc="Вводится стратегия: mean или median. Заполните пропуски в столбце narx этой статистикой. Выведите две строки (2 знака): «To‘ldiruvchi: 620.00», «Yangi o‘rtacha: 1258.82»." data-stdin="median">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1238,7 +1238,7 @@ print(f"To‘ldiruvchi: {qiymat:.2f}")
 print(f"Yangi o‘rtacha: {yangi.mean():.2f}")
   </script></div>
 
-  <div class="w-py" id="py-8" data-tez data-title="5 . Заполнение по группе" data-desc="Введите название района. Заполните пробелы в столбце этажей медианой этажа вашего района (groupby + transform) и выделите список этажей этого района: Юнусабад: [6.5, 9.0, 4.0, 6.5]" data-stdin="Yunusobod">
+  <div class="w-py" id="py-8" data-tez data-title="5. Заполнение по группам" data-desc="Вводится название района. Заполните пропуски в столбце qavat медианой этажа своего района (groupby + transform) и выведите список этажей этого района: «Yunusobod: [6.5, 9.0, 4.0, 6.5]»." data-stdin="Yunusobod">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1297,7 +1297,7 @@ df["qavat"] = df["qavat"].fillna(df.groupby("tuman")["qavat"].transform("median"
 print(f"{t}:", df[df["tuman"] == t]["qavat"].tolist())
   </script></div>
 
-  <div class="w-py" id="py-9" data-tez data-title="6. детектор IQR" data-desc="Введите две строки: название столбца и коэффициент k. Найдите и выделите Q1, Q3 без учета NaN (дробь): Границы: 11.75 ... 121.75 (2 комната), Отличники: [520.0] (в порядке возрастания, сортированный список)." data-stdin="maydon\n1.5">
+  <div class="w-py" id="py-9" data-tez data-title="6. IQR-детектор" data-desc="Вводятся две строки: имя столбца и коэффициент k. Не учитывая NaN (dropna), найдите Q1 и Q3 и выведите: «Chegaralar: 11.75 ... 121.75» (2 знака), «Outlierlar: [520.0]» (отсортированный по возрастанию список, sorted)." data-stdin="maydon\n1.5">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1362,7 +1362,7 @@ print(f"Chegaralar: {past:.2f} ... {yuqori:.2f}")
 print("Outlierlar:", sorted(s[(s < past) | (s > yuqori)].tolist()))
   </script></div>
 
-  <div class="w-py" id="py-10" data-tez data-title="7 . Детектор Z-score" data-desc="Введите название столбца и границу t. Вычислите NaN для значений z = (x - среднее) / std (pandas std). &gt; Выберите значения t в порядке набора данных, и выберите наибольшую из них (из 2 знаков): Outliers: [520.0], max из = 3.69." data-stdin="maydon\n3">
+  <div class="w-py" id="py-10" data-tez data-title="7. Z-score-детектор" data-desc="Вводятся имя столбца и порог t. Для значений без NaN вычислите z = (x − среднее) / std (std из pandas). Выведите значения с |z| &gt; t в порядке их следования в датасете и наибольшее |z| (2 знака): «Outlierlar: [520.0], max |z| = 3.69»." data-stdin="maydon\n3">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1424,7 +1424,7 @@ z = (s - s.mean()) / s.std()
 print(f"Outlierlar: {s[z.abs() > t].tolist()}, max |z| = {z.abs().max():.2f}")
   </script></div>
 
-  <div class="w-py" id="py-11" data-tez data-title="8. Ограничение (клип)" data-desc="Введите название столбца. Снимайте значения в пределах IQR (k = 1.5). Выберите максимум и среднее (2 ячейки без NaN): Прежде всего: max = 520.00, средний = 93.94, Последнее: max = 121.75, средний = 69.05" data-stdin="maydon">
+  <div class="w-py" id="py-11" data-tez data-title="8. Ограничение (clip)" data-desc="Вводится имя столбца. Ограничьте (clip) значения границами IQR (k = 1.5). Выведите максимум и среднее до и после (2 знака, без NaN): «Oldin: max = 520.00, o‘rtacha = 93.94», «Keyin: max = 121.75, o‘rtacha = 69.05»." data-stdin="maydon">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1491,15 +1491,15 @@ print(f"Keyin: max = {k.max():.2f}, o‘rtacha = {k.mean():.2f}")
 <section class="sec" data-toc="Частые ошибки" data-sub="Предупреждение">
   <h2>Частые ошибки</h2>
   <div class="table-wrap"><table><thead><tr><th>Ошибка</th><th>Последствие</th><th>Правильный ответ</th></tr></thead><tbody>
-    <tr><td><code>df[df.narx == np.nan]</code></td><td>пустой результат NaN равно ничему</td><td><code>df[df.narx.isna()]</code></td></tr>
-    <tr><td><code>df.fillna(df.mean())</code> с текстовыми столбцами</td><td>TypeError в pandas 2.x</td><td><code>df.mean(numeric_only=True)</code> или столбец за столбцем</td></tr>
-    <tr><td><code>df["tuman"].fillna(df["tuman"].mode())</code></td><td>Заполняется по индексу с серией практически ничего не меняется</td><td><code>.mode()[0]</code></td></tr>
-    <tr><td><code>df["narx"].fillna(0)</code></td><td>Бесплатные квартиры средний и модельный уровень</td><td>Удалить медиану / группу или строку (если есть target)</td></tr>
-    <tr><td>Поиск после заполнения аутлера</td><td>нарушенные под воздействием наполнительного (среднего) аутлиера</td><td>сначала NaN ошибочные аутлиеры, затем заполните</td></tr>
-    <tr><td>Вставить импутер на целое число X</td><td>утечка данных</td><td><code>imp.fit(X_train)</code>, далее <code>transform</code></td></tr>
-    <tr><td><code>inplace=True</code> записывать результат в переменную: <code>df = df.fillna(0, inplace=True)</code></td><td><code>df</code> Остается никем</td><td><code>df = df.fillna(0)</code> (без инплейса)</td></tr>
+    <tr><td><code>df[df.narx == np.nan]</code></td><td>пустой результат: NaN не равен ничему</td><td><code>df[df.narx.isna()]</code></td></tr>
+    <tr><td><code>df.fillna(df.mean())</code> при текстовых столбцах</td><td>TypeError в pandas 2.x</td><td><code>df.mean(numeric_only=True)</code> или по столбцам</td></tr>
+    <tr><td><code>df["tuman"].fillna(df["tuman"].mode())</code></td><td>заполнение объектом Series идёт по индексу — почти ничего не меняется</td><td><code>.mode()[0]</code></td></tr>
+    <tr><td><code>df["narx"].fillna(0)</code></td><td>«бесплатные квартиры» — портят среднее и модель</td><td>медиана / медиана по группе или удаление строки (если это целевая переменная)</td></tr>
+    <tr><td>Искать выбросы после заполнения</td><td>значение для заполнения (среднее) искажено выбросом</td><td>сначала замените ошибочные выбросы на NaN, затем заполните</td></tr>
+    <tr><td>Обучать импьютер (fit) на всём X</td><td>утечка данных (data leakage)</td><td><code>imp.fit(X_train)</code>, затем <code>transform</code></td></tr>
+    <tr><td>Присваивать переменной результат вызова с <code>inplace=True</code>: <code>df = df.fillna(0, inplace=True)</code></td><td><code>df</code> становится None</td><td><code>df = df.fillna(0)</code> (без inplace)</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-12" data-bug data-tez data-title="Паровая охота: шаги очистки" data-desc="Программа должна заполнить промежутки районов модой, промежутки цен медианой и вывести Пробелы: 0 и Средняя цена: 1258.82 (мы работаем только с столбцами района и цены).">
+  <div class="w-py" id="py-12" data-bug data-tez data-title="Охота на ошибки: шаги очистки" data-desc="Программа должна заполнить пропуски в районах модой, пропуски в narx — медианой и вывести «Bo‘shliqlar: 0» и «narx o‘rtacha: 1258.82» (работаем только со столбцами tuman и narx). Здесь 3 ошибки.">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1567,22 +1567,22 @@ print(f"narx o‘rtacha: {df['narx'].mean():.2f}")
 <section class="sec" data-toc="Boss level" data-sub="Проект">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: очистный конвейер (cleaning pipeline)</h3>
-    <p>Коэффициент IQR <code>k</code> вносится <code>tozala(df, k)</code> записывать функцию , чтобы она выполняла следующие шаги в том же порядке и возвращала очищенную DataFrame: <span class="xp">+ 70 ОК</span></p>
+    <h3>Босс-уровень: конвейер очистки (cleaning pipeline)</h3>
+    <p>Вводится коэффициент IQR <code>k</code>. Напишите функцию <code>tozala(df, k)</code>: она должна выполнить следующие шаги именно в этом порядке и вернуть очищенный DataFrame: <span class="xp">+70 XP</span></p>
     <ol class="num-list">
-      <li>Цель (<code>narx</code>Удалить пустые строки</li>
-      <li><code>maydon</code> выходящих за пределы IQR (с k) <code>NaN</code> (ошибки ввода ).</li>
-      <li>Заполнение пробелов во всех числовых столбцах медианой этого столбца.</li>
-      <li><code>tuman</code> заполнить их модой.</li>
-      <li><code>narx</code> ни в пределах ИКР (к) <code>clip</code> Я не могу.</li>
+      <li>Удалить строки с пустой целевой переменной (<code>narx</code>).</li>
+      <li>В столбце <code>maydon</code> значения за границами IQR (с коэффициентом k) заменить на <code>NaN</code> (это ошибки ввода).</li>
+      <li>Заполнить пропуски во всех числовых столбцах медианой соответствующего столбца.</li>
+      <li>Заполнить пропуски в <code>tuman</code> модой.</li>
+      <li>Ограничить <code>narx</code> границами IQR (с коэффициентом k) с помощью <code>clip</code>.</li>
     </ol>
-    <p>Вычислите результат следующим образом (средние 2 комнаты):</p>
+    <p>Выведите результат так (средние — 2 знака):</p>
     <pre class="code">Qatorlar: 15
 Bo‘shliqlar: 0
 maydon o‘rtacha: 63.40
 narx o‘rtacha: 808.83
 Eng ko‘p tuman: Chilonzor</pre>
-    <div class="w-py" id="py-13" data-tez data-title="Boss: очистный конвейер" data-stdin="1.5" data-rows="16">
+    <div class="w-py" id="py-13" data-tez data-title="Босс: конвейер очистки" data-stdin="1.5" data-rows="16">
     <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1686,37 +1686,37 @@ print("Eng ko‘p tuman:", t["tuman"].mode()[0])
 <section class="sec" data-toc="Контрольные вопросы" data-sub="Вопросы и ответы">
   <h2>Контрольные вопросы</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Как определить пробелы в наборе данных (3 способа)?</summary><p><code>df.isna().sum()</code> — количество по столбцам, <code>df.isna().mean()</code> — доля, <code>df[df.isna().any(axis=1)]</code> — строки с пропусками; визуально — heatmap.</p></details>
-    <details class="qa"><summary>Какая разница между dropna ((() и dropna (((subset=[...])?</summary><p>Первый из них удаляет любую строку, содержащую по крайней мере один NaN; второй - только те строки, в которых есть NaN в указанных столбцах.</p></details>
-    <details class="qa"><summary>Когда вы заполняете медиану, когда среднее?</summary><p>Если распределение узкое или имеет отклонения, то является медианой; если оно симметричное и чистое - средней.</p></details>
-    <details class="qa"><summary>Как работает groupby + transform?</summary><p><code>transform("median")</code> возвращает медиану своей группы (серии первоначальной длины) для каждой строки; она <code>fillna</code> ga beriladi.</p></details>
-    <details class="qa"><summary>Как правильно использовать SimpleImputer?</summary><p>После тренировки / тестирования <code>fit(X_train)</code>, далее <code>transform(X_train)</code> и <code>transform(X_test)</code>статистики; <code>statistics_</code> Да, это так.</p></details>
-    <details class="qa"><summary>Сравните методы IQ и z-score.</summary><p>IQR основан на квартилах, устойчив к отклонениям и не требователен к форме распределения; z-score основан на среднем и std, хорош в нормальном распределении, но сам отклонение может его нарушить.</p></details>
-    <details class="qa"><summary>Какие способы переработки аутлера существуют и когда именно?</summary><p>Исправление (ошибка и точное значение известны), удаление (ошибка, данные достаточны), клип (истинный, но снижение эффекта), журнал (отрицательное распределение), сохранение (важный редкий случай).</p></details>
-    <details class="qa"><summary>Почему так важна последовательность этапов очистки?</summary><p>Например, если сначала не исправить ошибки отклонения NaN, то дополнительная статистика будет искажена; если остается отклонение перед масштабированием, то шкала Min-Max уменьшается.</p></details>
+    <details class="qa"><summary>Как обнаружить пропуски в датасете (3 способа)?</summary><p><code>df.isna().sum()</code> — количество по столбцам, <code>df.isna().mean()</code> — доля, <code>df[df.isna().any(axis=1)]</code> — строки с пропусками; визуально — heatmap.</p></details>
+    <details class="qa"><summary>Чем отличаются dropna() и dropna(subset=[...])?</summary><p>Первый удаляет любую строку, в которой есть хотя бы один NaN; второй — только строки с NaN в указанных столбцах.</p></details>
+    <details class="qa"><summary>Когда вы заполняете медианой, а когда средним?</summary><p>Если распределение скошено или есть выбросы — медианой; если оно симметрично и чисто — средним. Для категориальных данных — модой.</p></details>
+    <details class="qa"><summary>Как работает заполнение через groupby + transform?</summary><p><code>transform("median")</code> возвращает для каждой строки медиану её группы (Series исходной длины); его передают в <code>fillna</code>.</p></details>
+    <details class="qa"><summary>Как правильно использовать SimpleImputer?</summary><p>После разделения на train/test: <code>fit(X_train)</code>, затем <code>transform(X_train)</code> и <code>transform(X_test)</code>; статистики хранятся в <code>statistics_</code>.</p></details>
+    <details class="qa"><summary>Сравните методы IQR и z-score.</summary><p>IQR опирается на квартили, устойчив к выбросам и не требует определённой формы распределения; z-score опирается на среднее и std, хорош при нормальном распределении, но сам выброс может его исказить.</p></details>
+    <details class="qa"><summary>Какие есть способы обработки выбросов и когда какой применять?</summary><p>Исправление (ошибка, и верное значение известно), удаление (ошибка, данных достаточно), clip (значение настоящее, но нужно уменьшить его влияние), логарифм (скошенное распределение), сохранение (важное редкое событие).</p></details>
+    <details class="qa"><summary>Почему важен порядок шагов очистки?</summary><p>Например, если сначала не заменить ошибочные выбросы на NaN, статистика для заполнения исказится; если выброс останется перед масштабированием, шкала Min-Max «сожмётся».</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Самостоятельная работа" data-sub="Задание">
   <h2>Самостоятельная работа</h2>
-  <p>Темы самостоятельного образования в программе предмета: <b>Стратегии работы с Missing data</b> и <b>Методы определения и обработки аутлиров</b> (по 4 часа каждый).</p>
+  <p>Темы самостоятельной работы из программы дисциплины: <b>«Стратегии работы с пропущенными данными»</b> и <b>«Методы обнаружения и обработки выбросов»</b> (по 4 часа каждая).</p>
   <ol class="num-list">
-    <li>Создайте набор данных по вашему варианту, состоящий не менее чем из 30 строк, 4 чисел и 1 категориального столбца; в него намеренно введите 812% пространства и 23 отклонений (по крайней мере один неверный, один истинный).</li>
-    <li>Используйте по крайней мере 4 различных стратегии заполнения (дробна, средняя, медианная, групповая или SimpleImputer) и сравните результаты в таблице по среднему, медиане и т. д.</li>
-    <li>Определять аутлиеры можно с помощью IQR (k = 1.5 и 3) и z-score &gt; Определить по 2 и 3; запишите ошибочное или истинное заключение по каждому.</li>
-    <li>Нарисуйте перед/после боксплоты с помощью методов delete, clip и log1p.</li>
-    <li>Как на уровне босса <code>tozala()</code> Напишите функцию для вашего набора данных и объясните каждый шаг.</li>
+    <li>По своему варианту составьте датасет минимум из 30 строк с 4 числовыми и 1 категориальным столбцом; намеренно внесите в него 8–12% пропусков и 2–3 выброса (хотя бы один ошибочный и один настоящий).</li>
+    <li>Примените не менее 4 разных стратегий заполнения (dropna, mean, median, по группам или SimpleImputer) и сравните результаты в таблице по среднему, медиане и std.</li>
+    <li>Найдите выбросы с помощью IQR (k = 1.5 и 3) и z-score (|z| &gt; 2 и 3); по каждому напишите вывод: «ошибка или настоящее значение».</li>
+    <li>Примените удаление, clip и log1p и постройте boxplot «до» и «после».</li>
+    <li>Напишите для своего датасета функцию <code>tozala()</code>, как на Босс-уровне, и прокомментируйте каждый шаг.</li>
   </ol>
-  <div class="w-variant" data-title="Индивидуальное задание (данный набор)"><script type="application/json">
+  <div class="w-variant" data-title="Индивидуальное задание (датасет)"><script type="application/json">
   ["Talabalar: yosh, GPA, davomat %, haftalik o‘qish soati, fakultet","Bank mijozlari: yosh, oylik daromad, kredit summasi, staj, viloyat","Avtomobil e’lonlari: yil, probeg, dvigatel hajmi, narx, marka","Taksi safarlari: masofa, davomiylik, narx, choy puli, tuman","Onlayn do‘kon: narx, chegirma %, sotuvlar soni, reyting, toifa","Elektr iste’moli: maydon, aholi, oylik kVt·soat, to‘lov, mahalla","Ob-havo stansiyasi: harorat, namlik, bosim, shamol, oy","Fitnes ilovasi: qadamlar, kaloriya, uyqu soati, puls, hafta kuni","Mobil abonentlar: daqiqalar, GB, SMS, oylik to‘lov, tarif","Kafe buyurtmalari: summa, taomlar soni, kutish vaqti, choy puli, filial","Fermerlar: maydon (ga), hosil (s/ga), suv sarfi, o‘g‘it, ekin turi","Kutubxona: sahifalar, o‘qilgan marta, reyting, nashr yili, janr"]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
-    <tr><td>Набор данных соответствует требованиям, пробелы и аутлиеры правильно определены</td><td>1</td></tr>
-    <tr><td>Таблица с обоснованными сопоставлениями, используя стратегии заполнения</td><td>1</td></tr>
-    <tr><td>Отличия определены двумя способами , и каждому из них даны заключения</td><td>1</td></tr>
-    <tr><td>Методы переработки и боксплоты (перед/после)</td><td>1</td></tr>
-    <tr><td>функций чистых и объясненных</td><td>1</td></tr>
+    <tr><td>Датасет соответствует требованиям, пропуски и выбросы определены верно</td><td>1</td></tr>
+    <tr><td>Стратегии заполнения применены и обоснованно сравнены в таблице</td><td>1</td></tr>
+    <tr><td>Выбросы найдены двумя методами, по каждому дан вывод</td><td>1</td></tr>
+    <tr><td>Способы обработки и boxplot (до/после)</td><td>1</td></tr>
+    <tr><td>Функция tozala() работает без ошибок и прокомментирована</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
@@ -1725,12 +1725,12 @@ print("Eng ko‘p tuman:", t["tuman"].mode()[0])
   <div class="takeaways">
     <div><b>Измерьте</b>isna().sum(), isna().mean(), heatmap — сначала сколько и где.</div>
     <div><b>Target</b>Строки с пустым target — dropna(subset=["target"]).</div>
-    <div><b>Заполнение</b>медиан (острый), средний (симметричный), модус ((() [0] (категориальный), группа transform.</div>
-    <div><b>Без утечек</b>SimpleImputer: fit train, transform train и test. В этом случае мы используем простой импульс.</div>
-    <div><b>IQR</b>Q1 − k·IQR ... Q3 + k·IQR; k = 1.5 классический, 3 экстремальный.</div>
-    <div><b>Z-score (показатель)</b>|z| &gt; 3 (2 в малом наборе данных); отклонение может быть скрыто.</div>
-    <div><b>Перезагрузка</b>Ошибка исправление/NaN; правда сохранение, клип или log1p.</div>
-    <div><b>Трубопровод</b>Шаги очистки повторяются и проверяются для одной функции.</div>
+    <div><b>Заполнение</b>median (скошенное), mean (симметричное), mode()[0] (категориальные), по группам — transform.</div>
+    <div><b>Без утечки</b>SimpleImputer: fit — на train, transform — на train и test.</div>
+    <div><b>IQR</b>Q1 − k·IQR … Q3 + k·IQR; k = 1.5 — классика, 3 — экстремальные.</div>
+    <div><b>Z-score</b>|z| &gt; 3 (в малом датасете 2); выброс может «замаскировать» сам себя.</div>
+    <div><b>Обработка</b>Ошибка — исправить/NaN; настоящее значение — сохранить, clip или log1p.</div>
+    <div><b>Pipeline</b>Шаги очистки — в одну функцию: воспроизводимо и проверяемо.</div>
   </div>
 </section>
 <section class="final" id="natija">

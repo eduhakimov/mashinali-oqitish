@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/09_Logistic_Regression_binary_classification_modeli.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/2_Laboratoriya_ishlari/09_Logistic_Regression_binary_classification_modeli.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/2_Laboratoriya_ishlari/09_Logistic_Regression_binary_classification_modeli.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/09_Logistic_Regression_binary_classification_modeli.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/09_Logistic_Regression_binary_classification_modeli.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "A09", "kind": "laboratoriya", "num": 9, "prog": "ml", "title": "Logistic Regression: модель binary classification", "lead": "«Сдам ли я экзамен?» — ответ на этот вопрос «да» или «нет». Но умная модель не говорит просто «да», а говорит <b>«вероятность сдать — 83%»</b>. Сегодня мы построим <b>логистическую регрессию</b> из лекции 6 вручную и в scikit-learn: сигмоида, log-loss, градиентный спуск, интерпретация коэффициентов (odds), выбор порога и полная оценка. На этапе босса — маленькая система банковского скоринга.", "duration": "2 академических часа (80 минут)", "goals": ["Вы можете рассчитать вероятность с помощью функции sigmoid и logit", "Вы можете вычислить log-loss (бинарная кросс-энтропия) вручную и объяснить его значение", "Вы можете вручную обновить параметры логистической регрессии с помощью градиентного падения", "Вы можете использовать логистическую регрессию для интерпретации коэффицентов и пересечений с помощью соотношения шансов", "Вы можете принимать бинарные решения с predict_proba и threshold", "Вы можете оценить модель с помощью матрицы точности, прецизионности, вспоминания и путаницы."], "plan": ["Logistic Regression: модель binary classification"], "file": "09_Logistic_Regression_binary_classification_modeli.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A09", "kind": "laboratoriya", "num": 9, "prog": "ml", "title": "Logistic Regression: модель binary classification", "lead": "«Сдам ли я экзамен?» — ответ на этот вопрос «да» или «нет». Но умная модель не говорит просто «да», а говорит <b>«вероятность сдать — 83%»</b>. Сегодня мы построим <b>логистическую регрессию</b> из лекции 6 вручную и в scikit-learn: сигмоида, log-loss, градиентный спуск, интерпретация коэффициентов (odds), выбор порога и полная оценка. На этапе босса — маленькая система банковского скоринга.", "duration": "2 академических часа (80 минут)", "goals": ["вычислять вероятность через сигмоидную функцию и логит", "вручную вычислять log-loss (binary cross-entropy) и объяснять его смысл", "вручную обновлять параметры логистической регрессии методом градиентного спуска", "обучать модель LogisticRegression и интерпретировать coef_ и intercept_ через отношение шансов (odds)", "принимать бинарное решение с помощью predict_proba и порога (threshold)", "оценивать модель по accuracy, precision, recall и матрице ошибок"], "plan": ["Logistic Regression: модель binary classification"], "file": "09_Logistic_Regression_binary_classification_modeli.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>Введение в машинное обучение</span></a>
@@ -662,8 +662,8 @@ code{color:var(--accent)}
   </div>
   <div class="num">09</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>Вы можете рассчитать вероятность с помощью функции sigmoid и logit</li><li>Вы можете вычислить log-loss (бинарная кросс-энтропия) вручную и объяснить его значение</li><li>Вы можете вручную обновить параметры логистической регрессии с помощью градиентного падения</li><li>Вы можете использовать логистическую регрессию для интерпретации коэффицентов и пересечений с помощью соотношения шансов</li><li>Вы можете принимать бинарные решения с predict_proba и threshold</li><li>Вы можете оценить модель с помощью матрицы точности, прецизионности, вспоминания и путаницы.</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Logistic Regression: модель binary classification</li></ol></div></div><div class="pyto"><p>В названии логистической регрессии есть "регрессия", но это не то же самое, что <b>классификация</b> Внутри живет линейная регрессия (z = w·x + b), только результат проходит через сигмоидный фильтр и превращается в вероятность от 0 до 1.</p></div></section>
-<div class="hook"><b class="q">Что рассчитывает банк, прежде чем выдать вам кредит?</b><p>Доход, текущие задолженности, стаж работы - каждый из этих признаков вносит свой вклад в вероятность возврата. <b>сигмоид</b> Сегодня вы собираете этот механизм от начала до конца своими руками.</p></div>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы сможете…</h4><ul class="clean"><li>вычислять вероятность через сигмоидную функцию и логит</li><li>вручную вычислять log-loss (binary cross-entropy) и объяснять его смысл</li><li>вручную обновлять параметры логистической регрессии методом градиентного спуска</li><li>обучать модель LogisticRegression и интерпретировать coef_ и intercept_ через отношение шансов (odds)</li><li>принимать бинарное решение с помощью predict_proba и порога (threshold)</li><li>оценивать модель по accuracy, precision, recall и матрице ошибок</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Logistic Regression: модель binary classification</li></ol></div></div><div class="pyto"><p>В названии логистической регрессии есть слово «регрессия», но это модель <b>классификации</b>. Внутри неё живёт линейная регрессия (z = w·x + b), просто результат проходит через «фильтр» сигмоиды и превращается в вероятность от 0 до 1.</p></div></section>
+<div class="hook"><b class="q">Что банк вычисляет перед тем, как дать вам кредит?</b><p>Доход, текущие долги, стаж работы… Каждый из этих признаков в большей или меньшей степени влияет на «вероятность возврата». Именно так работает логистическая регрессия: складывает признаки с весами, «сжимает» результат сигмоидой <b>sigmoid</b> в интервал 0–1 и выдаёт вероятность. Если вероятность выше порога — «одобрить». Сегодня вы своими руками соберёте этот механизм от начала до конца.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
   <h2>Ключевые понятия</h2>
@@ -681,28 +681,28 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Паспорт лаборатории" data-sub="Порядок">
+<section class="sec" data-toc="Паспорт лабораторной" data-sub="Порядок выполнения">
   <h2>Паспорт лабораторной работы</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">:ik-maqsad: Цель работы</h4><p style="margin:0">Построение модели бинарной классификации на основе логистической регрессии, интерпретация ее параметров, выбор границы решения и оценка модели с помощью метрик классификации.</p></div>
-    <div class="card"><h4 style="margin-top:0">:ik-asbob: Оборудование и программы</h4><ul style="margin:0"><li>Эта страница (на Python: numpy, pandas, scikit-learn)</li><li>Необязательно: Jupyter Notebook / Google Colab, matplotlib</li><li>Информация: 24 часа обучения, продолжительность и результаты экзаменов; <code>load_breast_cancer</code>; кредитные заявления (в коде)</li></ul></div>
+    <div class="card"><h4 style="margin-top:0">:ik-maqsad: Цель работы</h4><p style="margin:0">Построить модель бинарной классификации на основе логистической регрессии, интерпретировать её параметры, выбрать порог принятия решения и оценить модель метриками классификации.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-asbob: Оборудование и программы</h4><ul style="margin:0"><li>Эта страница (Python в браузере: numpy, pandas, scikit-learn)</li><li>По желанию: Jupyter Notebook / Google Colab, matplotlib</li><li>Данные: часы учёбы, посещаемость и результат экзамена 24 студентов; <code>load_breast_cancer</code>; заявки на кредит (внутри кода)</li></ul></div>
   </div>
   <h3>Порядок выполнения</h3>
   <ol class="steps">
-    <li><div class="st-title">Сигмоид и лог-лосс</div><p>Напишите формулы вручную (без библиотеки) и проверьте их с помощью цифр.</p></li>
-    <li><div class="st-title">Модель однозначная</div><p>Прочитайте модель Час чтения → прошедший, найдите крайний час.</p></li>
-    <li><div class="st-title">Модель с двумя знаками</div><p>Обучение, тестирование, оценка, возможно для нового студента.</p></li>
-    <li><div class="st-title">Границы и метрики</div><p>Сравните точность при t = 0.3, 0.5, 0.7 и рекол.</p></li>
-    <li><div class="st-title">Реальные данные</div><p>load_breast_cancer содержит полную трубопроводность и основные параметры.</p></li>
-    <li><div class="st-title">Отчёт</div><p>Оформить результаты по следующему списку.</p></li>
+    <li><div class="st-title">Sigmoid и log-loss</div><p>Напишите формулы вручную (без библиотек) и проверьте их на числах.</p></li>
+    <li><div class="st-title">Модель с одним признаком</div><p>Обучите модель «часы учёбы → сдал» и найдите пороговое число часов.</p></li>
+    <li><div class="st-title">Модель с двумя признаками</div><p>Масштабирование, разделение train/test, оценка, вероятность для нового студента.</p></li>
+    <li><div class="st-title">Порог и метрики</div><p>Сравните precision и recall при t = 0.3, 0.5, 0.7.</p></li>
+    <li><div class="st-title">Реальные данные</div><p>Полный pipeline на load_breast_cancer и самые важные признаки.</p></li>
+    <li><div class="st-title">Отчёт</div><p>Оформите результаты по списку ниже.</p></li>
   </ol>
   <h3>Форма отчёта</h3>
   <ul class="checklist">
-    <li data-pts="1">Сигмоид, лог-лосс и один шаг градиента подсчитаны вручную (таблица или код)</li>
-    <li data-pts="1">Модель с одним знаком: w, b, пограничный час и его интерпретация</li>
-    <li data-pts="2">Модель с двумя знаками: accuracy, confusion matrix, precision, recall; для нового студента - вероятность</li>
-    <li data-pts="1">Таблица границ (t = 0.3 / 0.5 / 0.7) и выбор границы , соответствующей вопросу</li>
-    <li data-pts="1">Интерпретация коэффициентов (отношение убыль), скриншоты самостоятельных заданий</li>
+    <li data-pts="1">Sigmoid, log-loss и один шаг градиента посчитаны вручную (таблица или код)</li>
+    <li data-pts="1">Модель с одним признаком: w, b, пороговое число часов и его интерпретация</li>
+    <li data-pts="2">Модель с двумя признаками: accuracy, confusion matrix, precision, recall; вероятность для нового студента</li>
+    <li data-pts="1">Таблица порогов (t = 0.3 / 0.5 / 0.7) и выбор порога под задачу</li>
+    <li data-pts="1">Интерпретация коэффициентов (отношение шансов, odds), скриншоты самостоятельных заданий</li>
   </ul>
 </section>
 
@@ -713,12 +713,12 @@ p = σ(z) = 1 / (1 + e⁻ᶻ)             <span class="tc"># ijobiy sinf ehtimol
 ŷ = 1, agar p ≥ t (odatda t = 0.5)  <span class="tc"># qaror</span>
 Loss = −(1/n)·Σ [yᵢ·ln pᵢ + (1 − yᵢ)·ln(1 − pᵢ)]
 ∂Loss/∂w = (1/n)·Σ (pᵢ − yᵢ)·xᵢ,   ∂Loss/∂b = (1/n)·Σ (pᵢ − yᵢ)</pre>
-  <div class="table-wrap"><div class="cap">Таблица 9.1 Значения сигмоида для запоминания</div>
+  <div class="table-wrap"><div class="cap">Таблица 9.1. Значения сигмоиды — для запоминания</div>
   <table><thead><tr><th>z</th><th>−4</th><th>−2</th><th>−1</th><th>0</th><th>1</th><th>2</th><th>4</th></tr></thead><tbody>
     <tr><td>σ(z)</td><td>0.018</td><td>0.119</td><td>0.269</td><td><b>0.500</b></td><td>0.731</td><td>0.881</td><td>0.982</td></tr>
   </tbody></table></div>
-  <div class="callout def"><span class="ct">Почему не MSE, а лог-лосс?</span><p>С сигмоидом MSE представляет собой неконвактную (многоугольную) функцию, и градиентный спуск может быть ошибочным. Лог-лосс - это ковачный единый минимум. Кроме того, если модель p = 0.01 для y = 1, то штраф MSE будет только 0,98, а лог-лосс −ln−0.01) ≈ <b>4.6</b> Самонадеянные ошибки строго наказываются.</p></div>
-  <div class="callout info"><span class="ct">Разъяснение коэффициентов</span><p>Если w1 = 0.8, то log-odds равняется 0,8 при увеличении x1 на одну единицу, а odds e0·8 ≈ <b>2,23 раза</b> Если знаки скорректированы, то одна единица = одно стандартное отклонение. В скорректированной модели модуль коэффициентов позволяет сравнить значение знаков.</p></div>
+  <div class="callout def"><span class="ct">Почему log-loss, а не MSE?</span><p>С сигмоидой MSE даёт «невыпуклую» функцию (со множеством впадин), и градиентный спуск может заблудиться. А log-loss выпуклая — единственный минимум. Кроме того, если при y = 1 модель говорит p = 0.01, штраф MSE всего 0.98, а log-loss даёт −ln(0.01) ≈ <b>4.6</b> — «самоуверенная ошибка» наказывается строго.</p></div>
+  <div class="callout info"><span class="ct">Интерпретация odds (шансов)</span><p>Если w₁ = 0.8, то при увеличении x₁ на единицу log-odds растёт на 0.8, а odds — в e⁰·⁸ ≈ <b>2.23 раза</b>. Если признаки масштабированы, «одна единица» = «одно стандартное отклонение». В масштабированной модели модули коэффициентов позволяют сравнивать важность признаков.</p></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
   [{"s":"σ(0) = 0.5.","a":true,"e":"e⁰ = 1 → 1 / (1 + 1) = 0.5."},
    {"s":"Logistik regressiyaning qaror chegarasi (t = 0.5) ikki belgida egri chiziq bo‘ladi.","a":false,"e":"w₁x₁ + w₂x₂ + b = 0 — to‘g‘ri chiziq. Egri chegara uchun polinom belgilar kerak."},
@@ -727,10 +727,10 @@ Loss = −(1/n)·Σ [yᵢ·ln pᵢ + (1 − yᵢ)·ln(1 − pᵢ)]
   </script></div>
 </section>
 
-<section class="sec" data-toc="Логистическая регрессия" data-sub="Тема 9.1">
+<section class="sec" data-toc="Logistic Regression" data-sub="Тема 9.1">
   <h2>Logistic Regression: модель binary classification</h2>
-  <p class="lead-p">Основные данные 24 студента (составлены для учебных целей): количество часов самостоятельного обучения в неделю, продолжительность (%) и результат экзамена (1 прошел, 0 не сдал).</p>
-  <div class="table-wrap"><div class="cap">Таблица 9.2 . Данные студентов (первая строка 8)</div>
+  <p class="lead-p">Наши основные данные — 24 студента (составлены в учебных целях): часы самостоятельных занятий в неделю, посещаемость (%) и результат экзамена (1 — сдал, 0 — не сдал). Выполняйте разобранные задания по порядку.</p>
+  <div class="table-wrap"><div class="cap">Таблица 9.2. Данные о студентах (первые 8 строк)</div>
   <table><thead><tr><th>час</th><th>посещаемость</th><th>otdi</th><th></th><th>час</th><th>посещаемость</th><th>otdi</th></tr></thead><tbody>
     <tr><td>1</td><td>50</td><td>0</td><td></td><td>3</td><td>90</td><td>1</td></tr>
     <tr><td>2</td><td>60</td><td>0</td><td></td><td>4</td><td>65</td><td>0</td></tr>
@@ -738,13 +738,13 @@ Loss = −(1/n)·Σ [yᵢ·ln pᵢ + (1 − yᵢ)·ln(1 − pᵢ)]
     <tr><td>3</td><td>55</td><td>0</td><td></td><td>5</td><td>40</td><td>0</td></tr>
   </tbody></table></div>
 
-  <h3>Типовое задание 1 . Сигмоид и лог-лосс вручную</h3>
+  <h3>Разобранное задание 1. Sigmoid и log-loss вручную</h3>
   <ol class="steps">
-    <li><div class="st-title">Сигмоидный</div><p><code>1 / (1 + math.exp(-z))</code>. В большом отрицательном z <code>exp</code> Для того, чтобы число не было заполнено, мы используем практически стабильные формы, нам нужна простая формула для числа.</p></li>
-    <li><div class="st-title">Лог-лосс</div><p>Для каждого объекта: −ln p, если y = 1, и −ln(1 − p), если y = 0; затем среднее.</p></li>
-    <li><div class="st-title">Доверенность и штраф</div><p>Правильный, но непредсказуемый ответ (p = 0.6) небольшой штраф; ошибка с уверенностью (p = 0.01) большой штраф.</p></li>
+    <li><div class="st-title">Sigmoid</div><p><code>1 / (1 + math.exp(-z))</code>. Чтобы при большом отрицательном z <code>exp</code> не переполнялась, на практике используют устойчивые формы; для наших чисел достаточно простой формулы.</p></li>
+    <li><div class="st-title">Log-loss</div><p>Для каждого объекта: −ln p, если y = 1, и −ln(1 − p), если y = 0; затем среднее.</p></li>
+    <li><div class="st-title">Уверенность и штраф</div><p>Верный, но неуверенный ответ (p = 0.6) — малый штраф; уверенная ошибка (p = 0.01) — большой штраф.</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-title="Образец 1: сигмоид и лог-лосс" data-desc="Измените значения в списке p и посмотрите, как изменится лог-лосс.">
+  <div class="w-py" id="py-1" data-title="Пример 1: sigmoid и log-loss" data-desc="Меняйте значения в списке p и наблюдайте, как меняется log-loss.">
   <script type="text/plain" class="kod">
 import math
 
@@ -761,9 +761,9 @@ print(f"\nLog-loss = {loss:.4f}")
 print(f"Ishonch bilan xato (y=1, p=0.01) jarimasi: {-math.log(0.01):.3f}")
   </script></div>
 
-  <h3>Типовое задание 2 . Спуск градиента вручную</h3>
-  <p>sklearn находит параметры более сложным методом (lbfgs), но идея та же: небольшие шаги по градиенту лог-лосс. 2000 шагов за один знак (час):</p>
-  <div class="w-py" id="py-2" data-title="Пример 2: градиентный спуск" data-desc="lr (учебный этап) 0.01 и 0.5: как изменится скорость конвергенции?">
+  <h3>Разобранное задание 2. Градиентный спуск вручную</h3>
+  <p>sklearn находит параметры более сложным методом (lbfgs), но идея та же: маленькие шаги по градиенту log-loss. 2000 шагов для одного признака (часов):</p>
+  <div class="w-py" id="py-2" data-title="Пример 2: градиентный спуск" data-desc="Попробуйте lr (шаг обучения) 0.01 и 0.5: как меняется скорость сходимости?">
   <script type="text/plain" class="kod">
 import math
 soat = [1, 2, 2, 3, 3, 4, 4, 5, 5, 5, 6, 6, 7, 7, 8, 8, 9, 10, 1, 3, 4, 6, 9, 2]
@@ -784,8 +784,8 @@ for qadam in range(1, 2001):
 print(f"Chegaraviy soat (p = 0.5): {-b / w:.2f}")
   </script></div>
 
-  <h3>Типовое задание 3 . Интерактивный: конструктор сигмоидов</h3>
-  <p>Теперь мы настроим параметры вручную. В нижнем поле каждая точка студента: прошедшие выше (y = 1), не пройденные ниже (y = 0). <b>с</b> (прибыльность) и <b>б) в</b> (движение) слайдеры изменяют силу сигмоидной кривой; логические потери и точность считаются живыми. Попробуйте достичь наименьшего логического убытка, а затем <b>Шаг градиента</b> Посмотрите, как алгоритм действует с помощью клавиш. <b>Граница t</b> слайдер перемещает линию решения (вертикальную желтую линию).</p>
+  <h3>Разобранное задание 3. Интерактив: конструктор сигмоиды</h3>
+  <p>Теперь «настроим» параметры вручную. На поле внизу каждый студент — точка: сдавшие вверху (y = 1), не сдавшие внизу (y = 0). Ползунки <b>w</b> (наклон) и <b>b</b> (сдвиг) меняют кривую сигмоиды; log-loss и точность считаются на лету. Постарайтесь добиться минимального log-loss, затем кнопками <b>«Шаг градиента»</b> посмотрите, как действует алгоритм. Ползунок <b>Порог t</b> сдвигает линию решения (вертикальная жёлтая линия).</p>
   <div class="card" id="a09-sig">
     <style>
       #a09-sig svg{width:100%;height:auto;display:block;background:var(--code-bg);border-radius:12px}
@@ -796,7 +796,7 @@ print(f"Chegaraviy soat (p = 0.5): {-b / w:.2f}")
       #a09-sig .a09-l{font:700 1.15rem var(--f-mono);color:var(--accent)}
     </style>
     <h4 style="margin-top:0">:ik-osish: Конструктор сигмоиды</h4>
-    <svg viewBox="0 0 640 290" class="a09-sv" aria-label="Сигмоидные и студенческие данные"></svg>
+    <svg viewBox="0 0 640 290" class="a09-sv" aria-label="Сигмоида и данные о студентах"></svg>
     <div class="a09-bar">
       <label>w = <b class="a09-wv">0.50</b> <input type="range" class="a09-w" min="-1" max="3" step="0.01" value="0.5"></label>
       <label>b = <b class="a09-bv">-2.00</b> <input type="range" class="a09-b" min="-15" max="5" step="0.05" value="-2"></label>
@@ -842,15 +842,15 @@ print(f"Chegaraviy soat (p = 0.5): {-b / w:.2f}")
     draw();
   })();
   </script>
-  <div class="callout note"><span class="ct">Понаблюдайте</span><p>Некоторые студенты могут быть неправильно классифицированы даже при минимальной потере данных (например, студент, который не провёл 8 часов). Это нормально: в информации есть шум, и один символ (час) не объясняет все. Ситуация улучшается, когда добавляется второй символ продолжительность (пример 4).</p></div>
+  <div class="callout note"><span class="ct">Понаблюдайте</span><p>Даже при минимальном log-loss некоторые студенты классифицируются неверно (например, студент, занимавшийся 8 часов и не сдавший). Это нормально: в данных есть шум, и один признак (часы) не объясняет всего. С добавлением второго признака — посещаемости — ситуация улучшается (пример 4).</p></div>
 
-  <h3>Типовое задание 4. склон: модель с одним знаком</h3>
+  <h3>Разобранное задание 4. sklearn: модель с одним признаком</h3>
   <ol class="steps">
-    <li><div class="st-title">Модель</div><p><code>LogisticRegression()</code> регуляризация L2 по безмолвию (C = 1). поэтому коэффициенты выходят немного меньше, чем в случае с падением соф градиента из образца 2.</p></li>
-    <li><div class="st-title">Вероятность</div><p><code>predict_proba(X)[:, 1]</code> вероятность прохождения; <code>predict</code> и t = 0,5.</p></li>
-    <li><div class="st-title">Крайний час</div><p>p = 0,5 w·x + b = 0 x* = −b / w.</p></li>
+    <li><div class="st-title">Модель</div><p><code>LogisticRegression()</code> — по умолчанию L2-регуляризация (C = 1). Поэтому коэффициенты получаются чуть меньше, чем при «чистом» градиентном спуске из примера 2.</p></li>
+    <li><div class="st-title">Вероятность</div><p><code>predict_proba(X)[:, 1]</code> — вероятность сдачи; <code>predict</code> выдаёт класс при t = 0.5.</p></li>
+    <li><div class="st-title">Пороговое число часов</div><p>p = 0.5 ⇔ w·x + b = 0 ⇔ x* = −b / w.</p></li>
   </ol>
-  <div class="w-py" id="py-3" data-tez data-title="Образец 4: LogisticRegression (1 знак)" data-desc="В первом запуске загружается scikit-learn. попробуйте C как 0.1 и 100.">
+  <div class="w-py" id="py-3" data-tez data-title="Пример 4: LogisticRegression (1 признак)" data-desc="При первом запуске загружается scikit-learn. Попробуйте C = 0.1 и 100 — как меняется w?">
   <script type="text/plain" class="kod">
 import io
 import math
@@ -893,9 +893,9 @@ for s in [2, 5, 8]:
     print(f"{s} soat: P(o‘tadi) = {p:.3f}")
   </script></div>
 
-  <h3>Типовое задание 5.Два знака, масштабирование и оценка</h3>
-  <p>Теперь мы добавим продолжительность. Знаки в разной шкале (110 часов, продолжительность 4095), так что <code>StandardScaler</code> Мы используем , что делает регуляризацию справедливой и позволяет сравнивать коэффициенты. <code>stratify=y</code> равная доля классов в обучении и тестировании.</p>
-  <div class="w-py" id="py-4" data-tez data-title="Образец 5: модель с двумя знаками" data-desc="Проверьте вероятность изменения данных нового ученика.">
+  <h3>Разобранное задание 5. Два признака, масштабирование и оценка</h3>
+  <p>Теперь добавим и посещаемость. Признаки разного масштаба (часы 1–10, посещаемость 40–95), поэтому применяем <code>StandardScaler</code> — это делает регуляризацию справедливой и позволяет сравнивать коэффициенты. <code>stratify=y</code> — чтобы доли классов в обучении и тесте были одинаковыми.</p>
+  <div class="w-py" id="py-4" data-tez data-title="Пример 5: модель с двумя признаками" data-desc="Изменяйте данные нового студента и следите за вероятностью.">
   <script type="text/plain" class="kod">
 import io
 import pandas as pd
@@ -921,11 +921,11 @@ print("Precision:", round(precision_score(y_te, pred), 3), " Recall:", round(rec
 yangi = pd.DataFrame({"soat": [5], "davomat": [85]})
 print(f"Yangi talaba (5 soat, 85%): P(o‘tadi) = {model.predict_proba(yangi)[0, 1]:.3f}")
   </script></div>
-  <div class="callout warn"><span class="ct">Маленький набор тестов</span><p>25% из 24 рядов имеют всего 6 учеников. В таком небольшом тесте точность будет равна 0.5, 0.67, 0.83 и сильно зависит от random_state. Реальный проект требует не менее сотен рядов и кросс-валидации вы можете увидеть это в реальном наборе из 6-го образца.</p></div>
+  <div class="callout warn"><span class="ct">Маленькая тестовая выборка</span><p>25% от 24 строк — это всего 6 студентов. На таком маленьком тесте точность «скачет» (0.5, 0.67, 0.83) и сильно зависит от random_state. В реальном проекте нужны минимум сотни строк и cross-validation — это вы увидите на реальном наборе в примере 6.</p></div>
 
-  <h3>Типовое задание 6 Реальные данные: load_breast_cancer</h3>
-  <p>569 пациентов, 30 признаков. И здесь мы снова классифицируем опухоль как "опасную" в положительном классе (1).</p>
-  <div class="w-py" id="py-5" data-tez data-title="Образец 6: полный трубопровод" data-desc="Это может занять несколько секунд. Попробуйте добавить 0,1 в список ограничений.">
+  <h3>Разобранное задание 6. Реальные данные: load_breast_cancer</h3>
+  <p>569 пациентов, 30 признаков. Здесь тоже положительным классом (1) делаем «опасную» опухоль. Pipeline, 5-fold CV и влияние порога:</p>
+  <div class="w-py" id="py-5" data-tez data-title="Пример 6: полный pipeline" data-desc="Это может занять несколько секунд. Попробуйте добавить 0.1 в список порогов.">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_breast_cancer
@@ -964,9 +964,9 @@ print("Eng ta’sirli belgilar:", [(data.feature_names[i], round(w[i], 2)) for i
 
 <section class="sec" data-toc="Самостоятельные задания" data-sub="Практика">
   <h2>Самостоятельные задания</h2>
-  <p class="lead-p">Восемь заданий в порядке от простого до сложного. <code>input()</code> Первая проверка в заданиях склеарна немного медленная из-за загрузки библиотеки.</p>
+  <p class="lead-p">8 заданий от простого к сложному. Пишите <code>input()</code> без текста приглашения, округляйте числа, как указано. В заданиях на sklearn первая проверка идёт чуть медленнее из-за загрузки библиотеки.</p>
 
-  <div class="w-py" id="py-6" data-title="1 . Сигмоид" data-desc="Ввод: выведите z. σ(z) с точностью до 4 комнат." data-stdin="0">
+  <div class="w-py" id="py-6" data-title="1. Sigmoid" data-desc="Ввод: z. Выведите σ(z) с точностью до 4 знаков." data-stdin="0">
   <script type="text/plain" class="kod">
 import math
 z = float(input())
@@ -978,7 +978,7 @@ z = float(input())
 print(f"{1 / (1 + math.exp(-z)):.4f}")
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="2. потеря журнала" data-desc="Две строки: истинные классы (0/1) и положительные классовые вероятности. Вычислите средний логарифм на четвёртую точность (натуральный логарифм)." data-stdin="1 1 0 0\n0.9 0.6 0.2 0.01">
+  <div class="w-py" id="py-7" data-title="2. Log-loss" data-desc="Две строки: истинные классы (0/1) и вероятности положительного класса. Выведите средний log-loss с точностью до 4 знаков (натуральный логарифм)." data-stdin="1 1 0 0\n0.9 0.6 0.2 0.01">
   <script type="text/plain" class="kod">
 import math
 y = list(map(int, input().split()))
@@ -993,7 +993,7 @@ L = -sum(t * math.log(q) + (1 - t) * math.log(1 - q) for t, q in zip(y, p)) / le
 print(f"{L:.4f}")
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="3 . Решение с готовой моделью" data-desc="Модель обучена: z = −9 + 0.9·час + 0.06·продолжительность. Ввод: часовой промежуток времени и предел t (два ряда). Выход: P = ... (3 комнаты) и Результат: проходит или Результет: не проходит (p ≥ t)." data-stdin="5 85\n0.5">
+  <div class="w-py" id="py-8" data-title="3. Решение по готовой модели" data-desc="Модель уже обучена: z = −9 + 0.9·soat + 0.06·davomat. Ввод: «soat davomat» и порог t (две строки). Вывод: «P = …» (3 знака) и «Natija: o‘tadi» или «Natija: o‘tmaydi» (p ≥ t)." data-stdin="5 85\n0.5">
   <script type="text/plain" class="kod">
 import math
 soat, davomat = map(float, input().split())
@@ -1010,7 +1010,7 @@ print(f"P = {p:.3f}")
 print("Natija: o‘tadi" if p >= t else "Natija: o‘tmaydi")
   </script></div>
 
-  <div class="w-py" id="py-9" data-title="4 . Шансы и вероятность" data-desc="Ввод: вероятность p (в первом ряду) и коэффициент w (во втором ряду). Выберите три ряда: Одс: ... (p/(1−p)), Новые шансы: ... (odds·e^w), Новый р: ... Вероятность увеличения знака на 1 единицу. Всего 3 комнаты." data-stdin="0.5\n0.693">
+  <div class="w-py" id="py-9" data-title="4. Odds и вероятность" data-desc="Ввод: вероятность p (в первой строке) и коэффициент w (во второй). Выведите три строки: «Odds: …» (p/(1−p)), «Yangi odds: …» (odds·e^w), «Yangi p: …» — вероятность при увеличении признака на 1 единицу. Всё с 3 знаками." data-stdin="0.5\n0.693">
   <script type="text/plain" class="kod">
 import math
 p = float(input())
@@ -1028,7 +1028,7 @@ print(f"Yangi odds: {yangi:.3f}")
 print(f"Yangi p: {yangi / (1 + yangi):.3f}")
   </script></div>
 
-  <div class="w-py" id="py-10" data-title="5 . Градиентный спуск" data-desc="Ввод: шаг обучения lr и количество шагов n (два ряда). Малый набор указан в коде. Начиная с w = b = 0, выполните градиентную проходку по всему набору (как в примере 2) и выберите w = ... b = ... с точностью до 4 комнат." data-stdin="0.1\n1">
+  <div class="w-py" id="py-10" data-title="5. Градиентный спуск" data-desc="Ввод: шаг обучения lr и число шагов n (две строки). Небольшой набор дан в коде. Начиная с w = b = 0, выполните градиентный спуск по всему набору (как в примере 2) и выведите «w = … b = …» с точностью до 4 знаков." data-stdin="0.1\n1">
   <script type="text/plain" class="kod">
 import math
 x = [1, 2, 3, 4, 5, 6]
@@ -1056,7 +1056,7 @@ for _ in range(n):
 print(f"w = {w + 0.0:.4f} b = {b + 0.0:.4f}")
   </script></div>
 
-  <div class="w-py" id="py-11" data-title="6. склерн: вероятность прохождения" data-desc="Данные студентов зашифрованы. Прочитайте LogisticRegression ((() только по знаку оч (глубокие настройки) во всех данных. Ввод: час. Выведите P (((проходит) = ... с точностью до 3 комнат." data-stdin="5">
+  <div class="w-py" id="py-11" data-title="6. sklearn: вероятность сдачи" data-desc="Данные о студентах — в коде. Обучите LogisticRegression() (настройки по умолчанию) на всех данных только по признаку «soat». Ввод: часы. Выведите «P(o‘tadi) = …» с точностью до 3 знаков." data-stdin="5">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1082,7 +1082,7 @@ p = m.predict_proba(pd.DataFrame({"soat": [s]}))[0, 1]
 print(f"P(o‘tadi) = {p:.3f}")
   </script></div>
 
-  <div class="w-py" id="py-12" data-title="7 . Склонение: два знака и pipeline" data-desc="Читайте make_pipeline ((StandardScaler ((), LogisticRegression (()) в студенческих данных по двум символам (час, продолжительность) в целом. Ввод: часовой промежуток времени. Выход: Синф: 1 или Синфф: 0 и P = ... (3 комнаты)." data-stdin="5 85">
+  <div class="w-py" id="py-12" data-title="7. sklearn: два признака и pipeline" data-desc="На данных о студентах обучите make_pipeline(StandardScaler(), LogisticRegression()) по двум признакам (soat, davomat) на всех данных. Ввод: «soat davomat». Вывод: «Sinf: 1» или «Sinf: 0» и «P = …» (3 знака)." data-stdin="5 85">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1113,7 +1113,7 @@ print("Sinf:", m.predict(yangi)[0])
 print(f"P = {m.predict_proba(yangi)[0, 1]:.3f}")
   </script></div>
 
-  <div class="w-py" id="py-13" data-title="8 . Выбор границы" data-desc="Два ряда: вероятности и действительные классы. В шаге 0.05 испытайте границы t = 0.05, 0.10, ..., 0.95 и найдите, где F1 является наибольшим (то есть меньше t). t = ... F1 = ... (t 2 комнат, F1 3 комнат)." data-stdin="0.95 0.85 0.7 0.62 0.55 0.45 0.4 0.3 0.2 0.1\n1 1 0 1 1 0 1 0 0 0">
+  <div class="w-py" id="py-13" data-title="8. Выбор порога" data-desc="Две строки: вероятности и истинные классы. Переберите пороги t = 0.05, 0.10, …, 0.95 с шагом 0.05 и найдите тот, при котором F1 максимален (при равенстве — меньший t). Выведите «t = … F1 = …» (t — 2 знака, F1 — 3 знака)." data-stdin="0.95 0.85 0.7 0.62 0.55 0.45 0.4 0.3 0.2 0.1\n1 1 0 1 1 0 1 0 0 0">
   <script type="text/plain" class="kod">
 p = list(map(float, input().split()))
 y = list(map(int, input().split()))
@@ -1139,14 +1139,14 @@ print(f"t = {eng_t:.2f} F1 = {eng_f:.3f}")
 <section class="sec" data-toc="Частые ошибки" data-sub="Предупреждение">
   <h2>Частые ошибки</h2>
   <div class="table-wrap"><table><thead><tr><th>Ошибка</th><th>Последствие</th><th>Правильный ответ</th></tr></thead><tbody>
-    <tr><td><code>predict_proba(X)</code> использовать как прямую вероятность</td><td>двухколонный массив: [P(0), P(1) ]</td><td><code>predict_proba(X)[:, 1]</code></td></tr>
-    <tr><td>Сравнение коэффициентов с неотраженными знаками</td><td>Неправильный вывод о важности</td><td>Сравнение после StandardScaler</td></tr>
-    <tr><td>Игнорировать предупреждение ConvergenceWarning</td><td>не завершена оптимизация, параметры неясны</td><td>масштабирование и / или <code>max_iter=1000</code></td></tr>
-    <tr><td>Использовать логистическую регрессию для прогнозирования</td><td>ошибка: если y непрерывная</td><td>Линейная регрессия</td></tr>
-    <tr><td>Оставлять предел всегда на уровне 0,5</td><td>слишком низкий уровень рекалла в дисбалансе</td><td>выбор t по F1/recall при валидации или <code>class_weight="balanced"</code></td></tr>
-    <tr><td>Запись потерь <code>log(0)</code></td><td>-inf / ошибка</td><td>сокращение вероятности в диапазоне [1e-15, 1 − 1e-15] (<code>np.clip</code>)</td></tr>
+    <tr><td>Использовать <code>predict_proba(X)</code> напрямую как вероятность</td><td>массив из двух столбцов: [P(0), P(1)]</td><td><code>predict_proba(X)[:, 1]</code></td></tr>
+    <tr><td>Сравнивать коэффициенты при немасштабированных признаках</td><td>неверный вывод о «важности»</td><td>Сравнивать после StandardScaler</td></tr>
+    <tr><td>Игнорировать ConvergenceWarning</td><td>оптимизация не завершена, параметры неточны</td><td>масштабирование и/или <code>max_iter=1000</code></td></tr>
+    <tr><td>Использовать LogisticRegression для регрессии (предсказания числа)</td><td>ошибка: ValueError, если y непрерывна</td><td>для числа — LinearRegression</td></tr>
+    <tr><td>Всегда оставлять порог 0.5</td><td>в несбалансированной задаче recall очень низкий</td><td>подбор t по F1/recall на валидации или <code>class_weight="balanced"</code></td></tr>
+    <tr><td><code>log(0)</code> в log-loss</td><td>−inf / ошибка</td><td>обрезать вероятности до [1e-15, 1 − 1e-15] (<code>np.clip</code>)</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-14" data-bug data-title="Ловец ошибок: логистический прогноз" data-desc="В программе есть 3 ошибки: формула сигмоида, расчет z и условие решения. Модель: z = −4 + 0.8·x. Ввод: x. Правильный результат: P = ... (3 комнаты) и Cinf: 1/0 (p ≥ 0.5 → 1)." data-stdin="6">
+  <div class="w-py" id="py-14" data-bug data-title="Охота на ошибки: логистическое предсказание" data-desc="В программе 3 ошибки: формула сигмоиды, вычисление z и условие решения. Модель: z = −4 + 0.8·x. Ввод: x. Правильный результат: «P = …» (3 знака) и «Sinf: 1/0» (p ≥ 0.5 → 1)." data-stdin="6">
   <script type="text/plain" class="kod">
 import math
 x = float(input())
@@ -1169,9 +1169,9 @@ print("Sinf:", 1 if p >= 0.5 else 0)
 <section class="sec" data-toc="Boss level" data-sub="Проект">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: микрокредитный скоринг</h3>
-    <p>30 исторических заявлений (учебных данных) малой микрофинансовой организации , поданные в коде: <code>daromad</code> (млн сумов / месяц), <code>yuk</code> (отношение ежемесячных платежей к доходу, в %), <code>staj</code> (год), <code>qaytardi</code> (1/0). Задание: <code>make_pipeline(StandardScaler(), LogisticRegression())</code> (порядок введения <b>в целом</b> Прочитайте информацию и примите решение о новом заявлении. Ввод: заработный стаж. <b>t = 0,7</b> Он сделал это. <span class="xp">+ 50 очко</span></p>
-    <p>Выход (три строки): <code>P(qaytaradi) = …</code> (3 комната), <code>Qaror: TASDIQLANDI</code> либо <code>Qaror: RAD ETILDI</code>, <code>Наиболее эффективный символ: ...</code> название символа с наибольшим модулем среди скорректированных коэффициентов.</p>
+    <h3>Босс-уровень: скоринг микрокредитов</h3>
+    <p>В коде даны 30 прошлых заявок небольшой микрофинансовой организации (учебные данные): <code>daromad</code> (млн сумов/мес.), <code>yuk</code> (отношение ежемесячных платежей к доходу, %), <code>staj</code> (лет), <code>qaytardi</code> (1/0). Задание: обучите <code>make_pipeline(StandardScaler(), LogisticRegression())</code> на <b>всех</b> данных и вынесите решение по новой заявке. Ввод: «daromad yuk staj». Чтобы снизить риск, банк установил порог <b>t = 0.7</b>. <span class="xp">+50 XP</span></p>
+    <p>Вывод (три строки): <code>P(qaytaradi) = …</code> (3 знака), <code>Qaror: TASDIQLANDI</code> или <code>Qaror: RAD ETILDI</code>, <code>Eng ta’sirli belgi: …</code> — имя признака с наибольшим по модулю масштабированным коэффициентом.</p>
     <div class="w-py" id="py-15" data-tez data-title="Кредитный скоринг" data-stdin="6 30 4" data-rows="14">
     <script type="text/plain" class="kod">
 import io
@@ -1284,20 +1284,20 @@ print("Eng ta’sirli belgi:", belgilar[int(np.argmax(np.abs(w)))])
 <section class="sec" data-toc="Контрольные вопросы" data-sub="Вопросы и ответы">
   <h2>Контрольные вопросы</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Почему логистическая регрессия является классификационной моделью?</summary><p>Он преобразует линейную комбинацию через сигмоид в вероятность от 01 и даёт класс с границей; цель - класс, а не число.</p></details>
-    <details class="qa"><summary>Назовите формулу и свойства функции сигмоида.</summary><p>σ(z) = 1/(1 + e⁻ᶻ); значения лежат в (0; 1), σ(0) = 0.5, монотонно возрастает, σ(−z) = 1 − σ(z).</p></details>
-    <details class="qa"><summary>Как рассчитывается лог-лосс и почему он используется вместо MSE?</summary><p>−(1/n) ·Σ[y·ln p + (1 − y) ·ln(1 − p) ]. Он косый (единый минимум) и строго наказывает за ошибку, допущенную с уверенностью; а сигмоид + MSE не косит.</p></details>
-    <details class="qa"><summary>Как w и b обновляются при падении градиента?</summary><p>w ← w − lr·(1/n)·Σ(pᵢ − yᵢ)xᵢ, b ← b − lr·(1/n)·Σ(pᵢ − yᵢ). lr — шаг обучения.</p></details>
-    <details class="qa"><summary>Как бы вы интерпретировали коэффициент через соотношение шансов?</summary><p>Когда знак увеличивается на одну единицу (если остальные не изменяются), шансы меняются в e^w раз; w &gt; 0 увеличивает вероятность, w &lt; Уменьшается на 0.</p></details>
-    <details class="qa"><summary>Какова форма границы решения?</summary><p>Прямая линия в 2D, гиперплоскость во многих измерениях.</p></details>
-    <details class="qa"><summary>В чем разница между predict и predict_proba?</summary><p>predict класс (0/1) по t = 0.5; predict_proba вероятность каждого класса, позволяя самостоятельно выбирать границу.</p></details>
-    <details class="qa"><summary>Для чего нужен параметр C и регуляризация в склеарне?</summary><p>C L2 противоположность регуляторной силе. Регуляторная сила уменьшает перегрузку, сокращая массу и не допуская бесконечного роста w в чистом выделяемом данных.</p></details>
+    <details class="qa"><summary>Почему логистическая регрессия считается моделью классификации?</summary><p>Она преобразует линейную комбинацию через сигмоиду в вероятность от 0 до 1 и по порогу выдаёт класс; цель — класс, а не число.</p></details>
+    <details class="qa"><summary>Назовите формулу и свойства сигмоиды.</summary><p>σ(z) = 1/(1 + e⁻ᶻ); значения лежат в (0; 1), σ(0) = 0.5, монотонно возрастает, σ(−z) = 1 − σ(z).</p></details>
+    <details class="qa"><summary>Как вычисляется log-loss и почему его используют вместо MSE?</summary><p>−(1/n)·Σ[y·ln p + (1 − y)·ln(1 − p)]. Он выпуклый (единственный минимум) и строго наказывает уверенную ошибку; а sigmoid + MSE не выпуклы.</p></details>
+    <details class="qa"><summary>Как обновляются w и b при градиентном спуске?</summary><p>w ← w − lr·(1/n)·Σ(pᵢ − yᵢ)xᵢ, b ← b − lr·(1/n)·Σ(pᵢ − yᵢ). lr — шаг обучения.</p></details>
+    <details class="qa"><summary>Как вы интерпретируете коэффициент через отношение шансов (odds)?</summary><p>При увеличении признака на единицу (остальные неизменны) odds меняются в e^w раз; w &gt; 0 — вероятность растёт, w &lt; 0 — падает.</p></details>
+    <details class="qa"><summary>Какую форму имеет граница решений (decision boundary)?</summary><p>При t = 0.5 это w·x + b = 0: в 2D — прямая, в многомерном случае — гиперплоскость. Для кривой границы нужно добавить полиномиальные признаки.</p></details>
+    <details class="qa"><summary>Чем отличаются predict и predict_proba?</summary><p>predict — класс (0/1) при t = 0.5; predict_proba — вероятность каждого класса, позволяет выбрать порог самому.</p></details>
+    <details class="qa"><summary>Зачем нужны параметр C в sklearn и регуляризация?</summary><p>C обратен силе L2-регуляризации. Регуляризация держит веса маленькими, уменьшает переобучение и не даёт w неограниченно расти на чисто разделимых данных.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Самостоятельная работа" data-sub="Задание">
   <h2>Самостоятельная работа</h2>
-  <p>Тема самостоятельного образования в программе предмета: <b>Вопросы логистической регрессии и классификации</b> (4 часа) Поставьте задачу бинарной классификации по вашему варианту, приготовьте данные с не менее чем 2 знаками (20^40 строк или готовый набор данных), создайте логистическую регрессионную модель, интерпретируйте коэффициенты через шансы и оцените модель с помощью accuracy, precision, recall, F1, а также как минимум 3 границы.</p>
+  <p>Тема самостоятельной работы из программы дисциплины: <b>«Logistic Regression и задачи классификации»</b> (4 часа). По своему варианту поставьте задачу бинарной классификации, подготовьте данные минимум с 2 признаками (20–40 строк или готовый датасет), постройте модель логистической регрессии, интерпретируйте коэффициенты через odds и оцените модель по accuracy, precision, recall, F1, а также минимум при 3 порогах.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
   ["Прошел ли студент на грант? (оценка GPA, средняя оценка школьного аттестата).",
    "Откроет ли клиент депозит в банке? (возраст, месячный доход, количество предыдущих звонков).",
@@ -1314,10 +1314,10 @@ print("Eng ta’sirli belgi:", belgilar[int(np.argmax(np.abs(w)))])
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
-    <tr><td>Данные и трубопровод верны (масштабирование, train/test, stratify), модель работает</td><td>2</td></tr>
-    <tr><td>Коэффициенты правильно интерпретированы по коэффициентам</td><td>1</td></tr>
-    <tr><td>Метрики и не менее 3 таблиц границы, выбор границы основан на</td><td>1</td></tr>
-    <tr><td>Резюме и качество кода (примечания, random_state)</td><td>1</td></tr>
+    <tr><td>Данные и pipeline верны (масштабирование, train/test, stratify), модель работает</td><td>2</td></tr>
+    <tr><td>Коэффициенты верно интерпретированы через odds</td><td>1</td></tr>
+    <tr><td>Таблица метрик и минимум 3 порогов, выбор порога обоснован</td><td>1</td></tr>
+    <tr><td>Вывод и качество кода (комментарии, random_state)</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
@@ -1325,12 +1325,12 @@ print("Eng ta’sirli belgi:", belgilar[int(np.argmax(np.abs(w)))])
   <h2>Итоги</h2>
   <div class="takeaways">
     <div><b>Модель</b>p = σ(w·x + b); сигмоида переводит любое число в (0; 1).</div>
-    <div><b>Лог-лосс</b>−[y·ln p + (1−y) ·ln(1−p)]; косоглазый, строго наказывает за ошибку доверия.</div>
-    <div><b>Обучение</b>Градиент: (p − y) · х; склеарн lbfgs + L2 регуляризация (C).</div>
-    <div><b>Разговор</b>e^w коэффициент шансов; в масштабируемых знаках сопоставляются коэффициенты.</div>
-    <div><b>Граница</b>x* = −b/w (t = 0.5); выберите t в зависимости от стоимости вопроса.</div>
-    <div><b>Оценка</b>predict_proba[:, 1], confusion matrix, precision, recall, F1, ROC-AUC. [источник не указан в источнике]</div>
-    <div><b>Операция</b>Pipeline ((StandardScaler, LogisticRegression), stratify, cross-validation. <br /><br />Стандартный масштабируемый алгоритм (англ.) русск.</div>
+    <div><b>Log-loss</b>−[y·ln p + (1−y)·ln(1−p)]; выпуклая, строго наказывает уверенную ошибку.</div>
+    <div><b>Обучение</b>Градиент: (p − y)·x; sklearn — lbfgs + L2-регуляризация (C).</div>
+    <div><b>Интерпретация</b>e^w — множитель odds; при масштабированных признаках коэффициенты можно сравнивать.</div>
+    <div><b>Порог</b>x* = −b/w (t = 0.5); t выбирайте, исходя из цены ошибок в задаче.</div>
+    <div><b>Оценка</b>predict_proba[:, 1], confusion matrix, precision, recall, F1, ROC-AUC.</div>
+    <div><b>Практика</b>Pipeline(StandardScaler, LogisticRegression), stratify, cross-validation.</div>
   </div>
 </section>
 <section class="final" id="natija">

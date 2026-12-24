@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/19_GridSearchCV_yordamida_hyperparameter_optimization.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/2_Laboratoriya_ishlari/19_GridSearchCV_yordamida_hyperparameter_optimization.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/2_Laboratoriya_ishlari/19_GridSearchCV_yordamida_hyperparameter_optimization.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/19_GridSearchCV_yordamida_hyperparameter_optimization.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/19_GridSearchCV_yordamida_hyperparameter_optimization.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "A19", "kind": "laboratoriya", "num": 19, "prog": "ml", "title": "Hyperparameter optimization with GridSearchCV", "lead": "The model is chosen and the data is ready, but are default settings such as <code>C=1</code>, <code>max_depth=None</code>, <code>n_neighbors=5</code> the best for your problem? Today we will turn the “tuning knobs” not by guesswork but with <b>systematic search</b>: a manual loop → <code>GridSearchCV</code> → search inside a <code>Pipeline</code> → analysis of <code>cv_results_</code> → <code>RandomizedSearchCV</code>. All of it in scikit-learn in the browser.", "duration": "2 academic hours (80 minutes)", "goals": ["you can clearly explain the difference between a parameter (the model learns) and a hyperparameter (you choose)", "You can create param_grid to predict the number of combinations and fits", "You can use GridSearchCV in conjunction with Pipeline to correctly interpret best_params_, best_score_ and test scores", "You can find zones of overfitting/underfitting by comparing the train and CV results in cv_results_ table", "You can choose the scoring parameter according to the goal of the problem (accuracy, recall, f1)", "With RandomizedSearchCV , you can save on your compute budget and compare results with GridSearchCV", "you can follow the rule don ' t waste test set to select hyperparameter"], "plan": ["Hyperparameter optimization with GridSearchCV"], "file": "19_GridSearchCV_yordamida_hyperparameter_optimization.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A19", "kind": "laboratoriya", "num": 19, "prog": "ml", "title": "Hyperparameter optimization with GridSearchCV", "lead": "The model is chosen and the data is ready, but are default settings such as <code>C=1</code>, <code>max_depth=None</code>, <code>n_neighbors=5</code> the best for your problem? Today we will turn the “tuning knobs” not by guesswork but with <b>systematic search</b>: a manual loop → <code>GridSearchCV</code> → search inside a <code>Pipeline</code> → analysis of <code>cv_results_</code> → <code>RandomizedSearchCV</code>. All of it in scikit-learn in the browser.", "duration": "2 academic hours (80 minutes)", "goals": ["explain clearly the difference between a parameter (learned by the model) and a hyperparameter (chosen by you)", "build a param_grid and work out in advance the number of combinations and fits", "use GridSearchCV together with Pipeline and correctly interpret best_params_, best_score_ and the test result", "compare train and CV results in the cv_results_ table to find overfitting/underfitting zones", "choose the scoring parameter to suit the goal of the problem (accuracy, recall, f1)", "save computing budget with RandomizedSearchCV and compare the result with GridSearchCV", "follow the rule of not “spending” the test set on hyperparameter selection"], "plan": ["Hyperparameter optimization with GridSearchCV"], "file": "19_GridSearchCV_yordamida_hyperparameter_optimization.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>Introduction to Machine Learning</span></a>
@@ -662,8 +662,8 @@ code{color:var(--accent)}
   </div>
   <div class="num">19</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>you can clearly explain the difference between a parameter (the model learns) and a hyperparameter (you choose)</li><li>You can create param_grid to predict the number of combinations and fits</li><li>You can use GridSearchCV in conjunction with Pipeline to correctly interpret best_params_, best_score_ and test scores</li><li>You can find zones of overfitting/underfitting by comparing the train and CV results in cv_results_ table</li><li>You can choose the scoring parameter according to the goal of the problem (accuracy, recall, f1)</li><li>With RandomizedSearchCV , you can save on your compute budget and compare results with GridSearchCV</li><li>you can follow the rule don ' t waste test set to select hyperparameter</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Hyperparameter optimization with GridSearchCV</li></ol></div></div><div class="pyto"><p>When selecting a hyperparameter <b>test set exam</b>And cross-validation is practice. A student who looks at the test questions in advance will look like a author, but that grade doesn't mean anything. Test once, at the very end!</p></div></section>
-<div class="hook"><b class="q">Why did the same SVM model give 63% accuracy in one group and 98% in another?</b><p>Two student breast tumors were found in a dataset (see <code>load_breast_cancer</code>) of the same type <code>SVC</code> One of them was a model. <code>C=0.01</code> The model declared all the patients "safe" and got 63% accuracy. <code>C=1000, gamma=1</code> And the third student, who was able to memorize 36 different combinations of words and phrases in a single sentence, said, "Well, I'm not going to do that. <b>automatically testing</b>, <code>C=10, gamma=0.01</code> It's not the algorithm that makes the difference. <b>in hyperparameters</b>Today we're going to be the third student.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>explain clearly the difference between a parameter (learned by the model) and a hyperparameter (chosen by you)</li><li>build a param_grid and work out in advance the number of combinations and fits</li><li>use GridSearchCV together with Pipeline and correctly interpret best_params_, best_score_ and the test result</li><li>compare train and CV results in the cv_results_ table to find overfitting/underfitting zones</li><li>choose the scoring parameter to suit the goal of the problem (accuracy, recall, f1)</li><li>save computing budget with RandomizedSearchCV and compare the result with GridSearchCV</li><li>follow the rule of not “spending” the test set on hyperparameter selection</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Hyperparameter optimization with GridSearchCV</li></ol></div></div><div class="pyto"><p>When choosing hyperparameters, <b>the test set is the exam</b> and cross-validation is the practice. A student who has seen the exam questions in advance looks like a “top student”, but that grade means nothing. Test once, at the very end!</p></div></section>
+<div class="hook"><b class="q">Why did the same SVM model give 63% accuracy for one group and 98% for another?</b><p>Two students trained the same <code>SVC</code> model on the breast cancer dataset (<code>load_breast_cancer</code> in scikit-learn). One set <code>C=0.01</code> — the model declared every patient “safe” and got 63% “accuracy”. The second set <code>C=1000, gamma=1</code> — 100% on train, again 63% on test: the model memorized the data. The third student <b>automatically tried</b> 36 combinations, found <code>C=10, gamma=0.01</code> and got a result close to 98%. The difference is not in the algorithm but in the <b>hyperparameters</b>. Today we will be the third student.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -683,38 +683,38 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
-  <p>In Lecture 14 we met the ideas of cross-validation, grid search and random search. As a reminder: a <b>hyperparameter</b> is the model’s “complexity knob”. Turn it too low and the model stays too simple (<i>underfitting</i>); turn it too high and it memorises the training data (<i>overfitting</i>, Lab 15). To find the golden mean in between, each value has to be evaluated <b>on unseen data</b> — and that data <b>must not be</b> the test set.</p>
+  <p>In Lecture 14 we saw the idea of cross-validation, grid search and random search. As a reminder: a <b>hyperparameter</b> is the model’s “complexity knob”. Turn it too low and the model stays too simple (<i>underfitting</i>); turn it too high and it memorizes the training data (<i>overfitting</i>, Lab work 15). To find the “golden mean” in between, each value must be evaluated on <b>unseen data</b> — and that data must <b>not</b> be the test set.</p>
   <figure class="fig">
-    <svg viewBox="0 0 760 250" role="img" aria-label="Scheme of operation for GridSearchCV">
+    <svg viewBox="0 0 760 250" role="img" aria-label="How GridSearchCV works">
       <defs><marker id="a19ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E879F9"/></marker></defs>
       <g font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">
-        <rect x="10" y="95" width="120" height="60" rx="10" fill="rgba(56,189,248,.12)" stroke="#38BDF8"/><text x="70" y="120" fill="#38BDF8">The entire dataset</text><text x="70" y="138" fill="#BDB6E2" font-size="10">X, y</text>
-        <rect x="170" y="40" width="130" height="50" rx="10" fill="rgba(232,121,249,.14)" stroke="#E879F9"/><text x="235" y="62" fill="#E879F9">Train (75%)</text><text x="235" y="78" fill="#BDB6E2" font-size="10">search here</text>
-        <rect x="170" y="170" width="130" height="50" rx="10" fill="rgba(251,113,133,.12)" stroke="#FB7185"/><text x="235" y="192" fill="#FB7185">Testing (25%)</text><text x="235" y="208" fill="#BDB6E2" font-size="10">locked safe</text>
+        <rect x="10" y="95" width="120" height="60" rx="10" fill="rgba(56,189,248,.12)" stroke="#38BDF8"/><text x="70" y="120" fill="#38BDF8">The whole dataset</text><text x="70" y="138" fill="#BDB6E2" font-size="10">X, y</text>
+        <rect x="170" y="40" width="130" height="50" rx="10" fill="rgba(232,121,249,.14)" stroke="#E879F9"/><text x="235" y="62" fill="#E879F9">Train (75%)</text><text x="235" y="78" fill="#BDB6E2" font-size="10">the search happens here</text>
+        <rect x="170" y="170" width="130" height="50" rx="10" fill="rgba(251,113,133,.12)" stroke="#FB7185"/><text x="235" y="192" fill="#FB7185">Test (25%)</text><text x="235" y="208" fill="#BDB6E2" font-size="10">locked safe</text>
         <rect x="340" y="20" width="170" height="90" rx="10" fill="rgba(232,121,249,.08)" stroke="#E879F9" stroke-dasharray="4 3"/>
         <text x="425" y="40" fill="#E879F9">each combination</text>
         <g font-size="9"><rect x="352" y="52" width="26" height="16" fill="#FBBF24" opacity=".8"/><rect x="380" y="52" width="26" height="16" fill="#38BDF8" opacity=".5"/><rect x="408" y="52" width="26" height="16" fill="#38BDF8" opacity=".5"/><rect x="436" y="52" width="26" height="16" fill="#38BDF8" opacity=".5"/><rect x="464" y="52" width="26" height="16" fill="#38BDF8" opacity=".5"/>
         <rect x="352" y="72" width="26" height="16" fill="#38BDF8" opacity=".5"/><rect x="380" y="72" width="26" height="16" fill="#FBBF24" opacity=".8"/><rect x="408" y="72" width="26" height="16" fill="#38BDF8" opacity=".5"/><rect x="436" y="72" width="26" height="16" fill="#38BDF8" opacity=".5"/><rect x="464" y="72" width="26" height="16" fill="#38BDF8" opacity=".5"/></g>
-        <text x="425" y="104" fill="#BDB6E2" font-size="10">5-fold CV → average score</text>
+        <text x="425" y="104" fill="#BDB6E2" font-size="10">5-fold CV → mean score</text>
         <rect x="550" y="35" width="90" height="60" rx="10" fill="rgba(52,211,153,.12)" stroke="#34D399"/><text x="595" y="60" fill="#34D399">best</text><text x="595" y="78" fill="#BDB6E2" font-size="10">best_params_</text>
-        <rect x="660" y="35" width="90" height="60" rx="10" fill="rgba(52,211,153,.2)" stroke="#34D399" stroke-width="2"/><text x="705" y="60" fill="#34D399">refit</text><text x="705" y="78" fill="#BDB6E2" font-size="10">whole train</text>
-        <rect x="560" y="170" width="190" height="50" rx="10" fill="rgba(251,113,133,.12)" stroke="#FB7185"/><text x="655" y="192" fill="#FB7185">grid.score ((X_test)) is the</text><text x="655" y="208" fill="#BDB6E2" font-size="10">ONCE, at the very end</text>
+        <rect x="660" y="35" width="90" height="60" rx="10" fill="rgba(52,211,153,.2)" stroke="#34D399" stroke-width="2"/><text x="705" y="60" fill="#34D399">refit</text><text x="705" y="78" fill="#BDB6E2" font-size="10">the whole train set</text>
+        <rect x="560" y="170" width="190" height="50" rx="10" fill="rgba(251,113,133,.12)" stroke="#FB7185"/><text x="655" y="192" fill="#FB7185">grid.score(X_test)</text><text x="655" y="208" fill="#BDB6E2" font-size="10">ONCE, at the very end</text>
         <path d="M130 115L166 70M130 135L166 190M300 65H336M510 65H546M640 65H656M705 95L680 166M300 195H556" stroke="#E879F9" stroke-width="1.8" fill="none" marker-end="url(#a19ar)"/>
       </g>
-      <g font-family="JetBrains Mono, monospace" font-size="9" fill="#BDB6E2"><rect x="352" y="118" width="12" height="10" fill="#FBBF24" opacity=".8"/><text x="370" y="127">the validation folder</text><rect x="452" y="118" width="12" height="10" fill="#38BDF8" opacity=".5"/><text x="470" y="127">training folder</text></g>
+      <g font-family="JetBrains Mono, monospace" font-size="9" fill="#BDB6E2"><rect x="352" y="118" width="12" height="10" fill="#FBBF24" opacity=".8"/><text x="370" y="127">validation fold</text><rect x="452" y="118" width="12" height="10" fill="#38BDF8" opacity=".5"/><text x="470" y="127">training fold</text></g>
     </svg>
-    <figcaption><b>Figure 19.1 is shown below.</b> GridSearchCV: search only in the train (k-fold CV), winner reads throughout the train, and test opens once</figcaption>
+    <figcaption><b>Fig. 19.1.</b> GridSearchCV: the search runs only inside train (k-fold CV), the winner is retrained on the whole train set, and the test set is opened once</figcaption>
   </figure>
-  <div class="table-wrap"><div class="cap">Table 19.1: Key hyperparameters of well-known models</div>
-  <table><thead><tr><th>Model</th><th>The hyperparameter</th><th>Minimal value</th><th>Large value</th><th>Regular grid</th></tr></thead><tbody>
-    <tr><td><code>KNeighborsClassifier</code></td><td><code>n_neighbors</code></td><td>sensitive to noise (overfit)</td><td>boundary smooth (underfit)</td><td>1, 3, 5, …, 31</td></tr>
-    <tr><td><code>SVC</code> (rbf) and</td><td><code>C</code></td><td>strongly regulated</td><td>overfitting without errors</td><td>0.01 to 1000 (log scale)</td></tr>
-    <tr><td><code>SVC</code> (rbf) and</td><td><code>gamma</code></td><td>very smooth border</td><td>average around each point</td><td>0.0001 ... 10 is the scale</td></tr>
-    <tr><td><code>DecisionTreeClassifier</code></td><td><code>max_depth</code>, <code>min_samples_leaf</code></td><td>small tree / large leaf</td><td>deep tree / small leaf</td><td>210, None; 1, 2, 5, and 10</td></tr>
-    <tr><td><code>LogisticRegression</code></td><td><code>C</code> (= 1/λ)</td><td>severe L2 penalty</td><td>virtually free of fines</td><td>0.001 … 100</td></tr>
-    <tr><td><code>RandomForestClassifier</code></td><td><code>n_estimators</code>, <code>max_features</code></td><td>low tree unstable</td><td>many trees slow but steady</td><td>100500; "sqrt", 0.5 is the</td></tr>
+  <div class="table-wrap"><div class="cap">Table 19.1. The main hyperparameters of popular models</div>
+  <table><thead><tr><th>Model</th><th>Hyperparameter</th><th>Small value</th><th>Large value</th><th>Typical grid</th></tr></thead><tbody>
+    <tr><td><code>KNeighborsClassifier</code></td><td><code>n_neighbors</code></td><td>sensitive to noise (overfit)</td><td>smooth boundary (underfit)</td><td>1, 3, 5, …, 31</td></tr>
+    <tr><td><code>SVC</code> (rbf)</td><td><code>C</code></td><td>strong regularization</td><td>intolerant of errors (overfit)</td><td>0.01 … 1000 (log scale)</td></tr>
+    <tr><td><code>SVC</code> (rbf)</td><td><code>gamma</code></td><td>very smooth boundary</td><td>an “island” around each point</td><td>0.0001 … 10, "scale"</td></tr>
+    <tr><td><code>DecisionTreeClassifier</code></td><td><code>max_depth</code>, <code>min_samples_leaf</code></td><td>shallow tree / large leaf</td><td>deep tree / small leaf</td><td>2–10, None; 1, 2, 5, 10</td></tr>
+    <tr><td><code>LogisticRegression</code></td><td><code>C</code> (= 1/λ)</td><td>strong L2 penalty</td><td>almost no penalty</td><td>0.001 … 100</td></tr>
+    <tr><td><code>RandomForestClassifier</code></td><td><code>n_estimators</code>, <code>max_features</code></td><td>few trees — unstable</td><td>many trees — slow but stable</td><td>100–500; "sqrt", 0.5</td></tr>
   </tbody></table></div>
-  <div class="callout tip"><b>The log scale rule.</b> <code>C</code>, <code>gamma</code>, <code>alpha</code>, <code>learning_rate</code> It's not a hyperparameter like 0.1, 0.2, 0.3 ... <b>10 times step</b> Try with: 0.001, 0.01, 0.1, 1, 10. First the wide rough grid, then the winning around notch grid.</div>
+  <div class="callout tip"><b>The log scale rule.</b> Try hyperparameters such as <code>C</code>, <code>gamma</code>, <code>alpha</code> and <code>learning_rate</code> not as 0.1, 0.2, 0.3 … but with <b>tenfold steps</b>: 0.001, 0.01, 0.1, 1, 10. First a wide “coarse” grid, then a “fine” grid around the winner.</div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
   [{"s":"<code>LogisticRegression</code> of the <code>coef_</code> is a hyperparameter.","a":false,"e":"coef_ — model fit() paytida o‘rganadigan parametr. Giperparametr — masalan, C, penalty."},
    {"s":"3 × 4 panjara va <code>cv=5</code> bo‘lsa, GridSearchCV jami 60 marta CV o‘qitishini bajaradi (refit’dan tashqari).","a":true,"e":"12 kombinatsiya × 5 fold = 60. refit=True bo‘lsa, yana 1 marta butun train’da: 61."},
@@ -726,39 +726,39 @@ code{color:var(--accent)}
 <section class="sec" data-toc="Aim and procedure" data-sub="Lab">
   <h2>Aim and procedure</h2>
   <div class="grid c2">
-    <div class="card"><h4>:ik-maqsad: Aim of the work</h4><p>To systematically optimize the hyperparameters of classification models using GridSearchCV and RandomizedSearchCV, cross-validate results and correctly evaluate them in a separate test set.</p></div>
-    <div class="card"><h4>:ik-asbob: Equipment and software</h4><p>The browser on this page is either Python (Python: numpy, pandas, scikit-learn loads automatically) or Python 3.10+ installed on your computer. <code>pip install scikit-learn pandas matplotlib</code>This is the Jupyter Notebook / VS Code. dataset: <code>load_breast_cancer</code>, <code>load_wine</code>, <code>load_iris</code> (internet is not required).</p></div>
+    <div class="card"><h4>:ik-maqsad: Aim of the work</h4><p>Acquire the skill of systematically optimizing the hyperparameters of classification models with GridSearchCV and RandomizedSearchCV and of correctly evaluating the results with cross-validation and a separate test set.</p></div>
+    <div class="card"><h4>:ik-asbob: Equipment and software</h4><p>The browser Python on this page (Pyodide: numpy, pandas and scikit-learn are loaded automatically) or Python 3.10+ on your computer, <code>pip install scikit-learn pandas matplotlib</code>, Jupyter Notebook / VS Code. Datasets: <code>load_breast_cancer</code>, <code>load_wine</code>, <code>load_iris</code> (no internet needed).</p></div>
   </div>
   <ol class="steps">
-    <li><div class="st-title">Data splitting</div><p><code>train_test_split(..., stratify=y, random_state=42)</code> Put the test kit in a safe immediately.</p></li>
-    <li><div class="st-title">Basic model</div><p>With the default model, write down your CV result and then compare it to this one.</p></li>
-    <li><div class="st-title">Grid and pipeline</div><p>If you need to scale <code>Pipeline</code> inside; in the grill <code>qadam__parametr</code> use their names.</p></li>
-    <li><div class="st-title">Search and analysis</div><p><code>GridSearchCV(..., cv=5)</code>, then <code>cv_results_</code> and analyze it in a table/heatmap view.</p></li>
-    <li><div class="st-title">Final grade</div><p>Only at the end: <code>grid.score(X_test, y_test)</code>Write the results in a report.</p></li>
+    <li><div class="st-title">Data splitting</div><p><code>train_test_split(..., stratify=y, random_state=42)</code> — put the test set into the “safe” right away.</p></li>
+    <li><div class="st-title">Base model</div><p>Write down the CV result of the model with default settings — you will compare the improvement against it later.</p></li>
+    <li><div class="st-title">Grid and pipeline</div><p>If scaling is needed, put it inside a <code>Pipeline</code>; use <code>qadam__parametr</code> names in the grid.</p></li>
+    <li><div class="st-title">Search and analysis</div><p><code>GridSearchCV(..., cv=5)</code>, then analyze <code>cv_results_</code> as a table or heatmap.</p></li>
+    <li><div class="st-title">Final grade</div><p>Only at the end: <code>grid.score(X_test, y_test)</code>. Write the results in your report.</p></li>
   </ol>
   <h3>Report format</h3>
   <ul class="checklist">
-    <li data-pts="1">The result of the dataset, model and default CV</li>
-    <li data-pts="1">param_grid , calculation of the number of combinations and fits</li>
-    <li data-pts="1">best_params_ , best_score_ and test result; difference from baseline</li>
-    <li data-pts="1">Top-5 chart from cv_results_ or heatmap, underfit/overfit zone annotation</li>
-    <li data-pts="1">Grid vs. Random search comparison (time/fit and result), conclusion</li>
+    <li data-pts="1">Dataset, model and baseline (default) CV result</li>
+    <li data-pts="1">param_grid, the calculation of combinations and number of fits</li>
+    <li data-pts="1">best_params_, best_score_ and the test result; the difference from the baseline</li>
+    <li data-pts="1">A top-5 table or heatmap from cv_results_, with an explanation of the underfit/overfit zones</li>
+    <li data-pts="1">Comparison of Grid and Random search (time/number of fits and result), conclusion</li>
   </ul>
 </section>
 
-<section class="sec" data-toc="Search by CV" data-sub="Topic 19.1">
+<section class="sec" data-toc="GridSearchCV" data-sub="Topic 19.1">
   <h2>Hyperparameter optimization with GridSearchCV</h2>
-  <p class="lead-p">Let's do four sample tasks in a row: first, write the search by hand to understand what is happening inside it, and then we can do this with one of these. <code>GridSearchCV</code> We're going to do it with a little bit of the math, and then we'll read through this table of results. <code>RandomizedSearchCV</code> The library loads (seconds) on the first boot, and then it's fast.</p>
+  <p class="lead-p">We will do four sample tasks in order: first we write the search by hand to understand “what happens inside”, then we do the same with a single <code>GridSearchCV</code>, read the results table and finally try the fast <code>RandomizedSearchCV</code>. The library is loaded on the first run (a few seconds) — later runs are fast.</p>
 
-  <h3>Example task 1. Turning the wheel by hand</h3>
-  <p><b>Condition:</b> <code>load_breast_cancer</code> (569 patients, 30 signs; 0 dangerous and 1 safe growth) <code>SVC</code> 9 types of <code>(C, gamma)</code> Read them in pairs and extract the train and test accuracy of each.</p>
+  <h3>Sample task 1. Turning the “knob” by hand</h3>
+  <p><b>Task:</b> on the <code>load_breast_cancer</code> dataset (569 patients, 30 features; 0 — malignant, 1 — benign tumor) train <code>SVC</code> with 9 different <code>(C, gamma)</code> pairs and print the train and test accuracy of each.</p>
   <ol class="steps">
-    <li><div class="st-title">Scaling is required</div><p>SVM based on distance: <code>mean area</code> (hundreds) and <code>mean smoothness</code> (0.1 around) should be on the same scale <code>make_pipeline(StandardScaler(), SVC(...))</code>.</p></li>
-    <li><div class="st-title">Two intake cycles</div><p>External cycle <code>C</code>, internal <code>gamma</code>This is the grid .</p></li>
-    <li><div class="st-title">Read the result</div><p><code>C=0.01</code> all rows 0.627: the model only says underfit . <code>gamma=1</code> train 1.000, test ~0.63: overfitting is performed.</p></li>
-    <li><div class="st-title">Beware of the Trap</div><p>The Best <b>the test</b> But if we do that, the test is no longer new information.</p></li>
+    <li><div class="st-title">Scaling is mandatory</div><p>SVM is distance-based: <code>mean area</code> (in the hundreds) and <code>mean smoothness</code> (about 0.1) must be on the same scale — <code>make_pipeline(StandardScaler(), SVC(...))</code>.</p></li>
+    <li><div class="st-title">Two nested loops</div><p>The outer loop is <code>C</code>, the inner one is <code>gamma</code>. This is exactly a “grid”.</p></li>
+    <li><div class="st-title">Read the result</div><p><code>C=0.01</code> — all rows are 0.627: the model only predicts the majority class (underfit). <code>gamma=1</code> — train 1.000, test ~0.63: memorization (overfit).</p></li>
+    <li><div class="st-title">Spot the trap</div><p>The temptation to pick the best <b>test</b> result is strong. But if we do that, the test set is no longer “new data”. The right way is in the next sample.</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-title="Sample 1: 3 × 3 manual grille" data-desc="Alternate the values of C and gamma, which pair is underfit, which one is overfit?">
+  <div class="w-py" id="py-1" data-title="Sample 1: a 3 × 3 manual grid" data-desc="Try changing the values of C and gamma. Which pair underfits and which one overfits?">
   <script type="text/plain" class="kod">
 from sklearn.datasets import load_breast_cancer
 from sklearn.model_selection import train_test_split
@@ -774,17 +774,17 @@ for C in [0.01, 1, 1000]:
         m = make_pipeline(StandardScaler(), SVC(C=C, gamma=g)).fit(X_tr, y_tr)
         print(f"C={C:<6} gamma={g:<6} train={m.score(X_tr, y_tr):.3f} test={m.score(X_te, y_te):.3f}")
   </script></div>
-  <div class="callout warn"><b>Warning:</b> as a result <code>C=1000, gamma=0.0001</code> If we select it, we'll report 98.6% but this is an optimistic number because of the test set. <b>and cross-validation</b> And that's just what you do on the train.</div>
+  <div class="callout warn"><b>Note:</b> in the output <code>C=1000, gamma=0.0001</code> gave 0.986 on the test set. If we chose it, we would report “98.6%” — but that number was selected to fit the test set, so it is optimistic. On new patients the result may be lower. That is why the choice is made with <b>cross-validation</b>, inside train only.</div>
 
-  <h3>Sample assignment 2 The same task with one GridSearchCV</h3>
-  <p><b>Condition:</b> in the train set <code>Pipeline</code> + <code>GridSearchCV</code> with the <code>C ∈ {0.1, 1, 10, 100}</code> and <code>gamma ∈ {"scale", 0.01, 0.001} is equal to</code> Test the best of your skills, CV and test scores.</p>
+  <h3>Sample task 2. The same job with a single GridSearchCV</h3>
+  <p><b>Task:</b> on the train set, use <code>Pipeline</code> + <code>GridSearchCV</code> to try <code>C ∈ {0.1, 1, 10, 100}</code> and <code>gamma ∈ {"scale", 0.01, 0.001}</code> with 5-fold CV. Print the best parameters, the CV result and the test result.</p>
   <ol class="steps">
-    <li><div class="st-title">Step name + two underscores</div><p>Step in the Pipeline <code>("svc", SVC())</code> is called, the grid <code>"svc__C"</code> It's just that I don't want to write it. <code>"C"</code> — <code>ValueError: Invalid parameter 'C' for estimator Pipeline</code>.</p></li>
-    <li><div class="st-title">Calculation</div><p>4 times 3 is 12 combinations, times 5 folding is 60 training, plus 1 refit is 61.</p></li>
-    <li><div class="st-title">Why is a scaler in the pipeline?</div><p>In each CV folder <code>StandardScaler</code> only in the training part of that folder <code>fit</code> The validation fold doesn't go into the mean and the variance.</p></li>
-    <li><div class="st-title">refit = finished model</div><p><code>grid</code> is now the best model: <code>grid.predict(...)</code>, <code>grid.score(...)</code>, <code>grid.best_estimator_</code>.</p></li>
+    <li><div class="st-title">Step name + double underscore</div><p>If the Pipeline step is named <code>("svc", SVC())</code>, the grid uses <code>"svc__C"</code>. Just <code>"C"</code> gives <code>ValueError: Invalid parameter 'C' for estimator Pipeline</code>.</p></li>
+    <li><div class="st-title">Calculation</div><p>4 × 3 = 12 combinations, × 5 folds = 60 fits, + 1 refit = 61.</p></li>
+    <li><div class="st-title">Why is the scaler inside the pipeline?</div><p>In every CV fold <code>StandardScaler</code> is <code>fit</code> only on the training part of that fold. The validation fold does not “leak” into the mean and variance.</p></li>
+    <li><div class="st-title">refit = a ready model</div><p><code>grid</code> itself is now the best model: <code>grid.predict(...)</code>, <code>grid.score(...)</code>, <code>grid.best_estimator_</code>.</p></li>
   </ol>
-  <div class="w-py" id="py-2" data-title="Example 2: Pipeline + GridSearchCV">
+  <div class="w-py" id="py-2" data-title="Sample 2: Pipeline + GridSearchCV">
   <script type="text/plain" class="kod">
 from sklearn.datasets import load_breast_cancer
 from sklearn.model_selection import train_test_split, GridSearchCV
@@ -805,10 +805,10 @@ print("Eng yaxshi:", grid.best_params_)
 print(f"CV (train ichida): {grid.best_score_:.3f}")
 print(f"Test (bir marta): {grid.score(X_te, y_te):.3f}")
   </script></div>
-  <p>The result: <code>{'svc__C': 10, 'svc__gamma': 0.001}</code>CV ≈ 0.977, test ≈ 0.979. CV and test are close to each other , so the CV estimate was reliable.</p>
+  <p>Result: <code>{'svc__C': 10, 'svc__gamma': 0.001}</code>, CV ≈ 0.977, test ≈ 0.979. CV and test are close to each other — so the CV estimate was reliable. If the test result came out noticeably lower than CV, that would be a sign of data leakage or a very small dataset.</p>
 
-  <h3>Laboratory: hyperparameter mapping (also known as heatmap)</h3>
-  <p>Map below <code>load_breast_cancer</code> for <b>is valid</b> 6 × 6 = 36 combinations, each with a 5-fold CV (total of 180 trainings). Click the cell CV, train and diagnosis. Grid search checks all cells one by one, while Random search checks only 8. Game mode has closed cells: Can you find your best in six tries?</p>
+  <h3>Lab work: hyperparameter map (heatmap)</h3>
+  <p>The map below was <b>actually</b> computed for <code>load_breast_cancer</code>: 6 × 6 = 36 combinations, each with 5-fold CV (180 fits in total). Click a cell to see CV, train and a diagnosis. The “Grid search” button checks all cells one by one, while “Random search” checks only 8. In “Game” mode the cells are hidden: can you find the best one in 6 attempts?</p>
   <div class="card" id="a19-hm">
     <style>
       #a19-hm .a19-top{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
@@ -830,17 +830,17 @@ print(f"Test (bir marta): {grid.score(X_te, y_te):.3f}")
     </style>
     <h4 style="margin-top:0">:ik-grafik: SVC: C × gamma map (5-fold CV)</h4>
     <div class="a19-top">
-      <button class="btn sm on" type="button" data-m="cv">Accuracy of CV</button>
+      <button class="btn sm on" type="button" data-m="cv">CV accuracy</button>
       <button class="btn sm" type="button" data-m="tr">Train accuracy</button>
-      <button class="btn sm" type="button" data-m="gap">Difference: train is CV</button>
-      <button class="btn sm" type="button" data-m="game">Play: 6 attempts</button>
+      <button class="btn sm" type="button" data-m="gap">Gap: train − CV</button>
+      <button class="btn sm" type="button" data-m="game">Game: 6 attempts</button>
     </div>
     <div class="a19-wrap"><table class="a19-t"></table></div>
     <div class="a19-leg"><span>0.60</span><span class="a19-bar"></span><span>1.00</span></div>
     <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">
       <button class="btn sm primary a19-grid" type="button">:ik-ijro: Grid search (36 cells)</button>
       <button class="btn sm a19-rnd" type="button">:ik-aralash: Random search (n_iter=8)</button>
-      <label style="font-size:.85rem">cv = <b class="a19-kv">5</b> <input type="range" min="2" max="10" value="5" class="a19-k" aria-label="number of folders"></label>
+      <label style="font-size:.85rem">cv = <b class="a19-kv">5</b> <input type="range" min="2" max="10" value="5" class="a19-k" aria-label="number of folds"></label>
     </div>
     <div class="a19-cnt">Fit counter: —</div>
     <div class="a19-info">Click a cell…</div>
@@ -920,8 +920,8 @@ print(f"Test (bir marta): {grid.score(X_te, y_te):.3f}")
     build();
   })();
   </script>
-  <p>Three lessons from the map: <b>(1)</b> the top-left corner underfit (small C: model does not dare anything); <b>(2)</b> the right column overfit (gamma major: train 1.000, CV 0.63); <b>(3)</b> the best results <b>the diagonal</b> So if C goes up, gamma must go down. You can't find this relationship by just setting one parameter apart so both <b>jointly</b> It's going to be explored.</p>
-  <div class="w-py" id="py-3" data-title="Calculate the map yourself (180 feet)" data-tez data-desc="The heatmap numbers above are from this code. Run it and compare (seconds).">
+  <p>Three lessons from the map: <b>(1)</b> the top-left corner is underfit (small C: the model “dares nothing”); <b>(2)</b> the right columns are overfit (large gamma: train 1.000, CV 0.63); <b>(3)</b> the best results lie along a <b>diagonal</b> — when C grows, gamma has to shrink. This dependence cannot be found by tuning one parameter at a time — so the two are searched <b>together</b>.</p>
+  <div class="w-py" id="py-3" data-title="Compute the map yourself (180 fits)" data-tez data-desc="The numbers in the heatmap above come from exactly this code. Run it and compare (a few seconds).">
   <script type="text/plain" class="kod">
 import numpy as np
 import pandas as pd
@@ -944,14 +944,14 @@ print(jadval.to_string())
 print("Eng yaxshi:", grid.best_params_, round(grid.best_score_, 3))
   </script></div>
 
-  <h3>Read the cv_results_ table of sample task 3</h3>
-  <p><b>Condition:</b> <code>load_iris</code> in the <code>LogisticRegression</code> for <code>C</code> search for and <code>cv_results_</code> And then you can rank the top three.</p>
+  <h3>Sample task 3. Reading the cv_results_ table</h3>
+  <p><b>Task:</b> search <code>C</code> for <code>LogisticRegression</code> on <code>load_iris</code> and print the 3 best results from <code>cv_results_</code> by rank.</p>
   <ol class="steps">
-    <li><div class="st-title">Convert to dataframe</div><p><code>pd.DataFrame(grid.cv_results_)</code> Each row is a single combination. Columns: <code>param_lr__C</code>, <code>mean_test_score</code>, <code>std_test_score</code>, <code>rank_test_score</code>, <code>mean_fit_time</code>…</p></li>
-    <li><div class="st-title">Equal rating</div><p>When two combinations have the same average score, both <b>1</b>And then the next one, <b>3</b>-place (2 drops off). <code>best_params_</code> is the first of them.</p></li>
-    <li><div class="st-title">read std as well</div><p>The difference between 0.960 and 0.973 is smaller than this variation. In practice, they are almost equal.</p></li>
+    <li><div class="st-title">Converting to a DataFrame</div><p><code>pd.DataFrame(grid.cv_results_)</code> — each row is one combination. Columns: <code>param_lr__C</code>, <code>mean_test_score</code>, <code>std_test_score</code>, <code>rank_test_score</code>, <code>mean_fit_time</code>…</p></li>
+    <li><div class="st-title">Tied ranks</div><p>If two combinations have the same mean score, both take rank <b>1</b> and the next one takes rank <b>3</b> (2 is skipped). <code>best_params_</code> is the first of them.</p></li>
+    <li><div class="st-title">Read std too</div><p>0.973 ± 0.033 — a fluctuation of ±3% between folds. The difference between 0.960 and 0.973 is smaller than this fluctuation — in practice they are almost equal.</p></li>
   </ol>
-  <div class="w-py" id="py-4" data-title="Example 3: top-3 result">
+  <div class="w-py" id="py-4" data-title="Sample 3: top-3 results">
   <script type="text/plain" class="kod">
 import pandas as pd
 from sklearn.datasets import load_iris
@@ -973,9 +973,9 @@ for _, r in top.iterrows():
     print(f"{r['rank_test_score']}. C={r['param_lr__C']}: {r['mean_test_score']:.3f} ± {r['std_test_score']:.3f}")
   </script></div>
 
-  <h3>RandomizedSearchCV Saving the budget</h3>
-  <p><b>Condition:</b> For k-NN , the combined grid of 30 × 2 × 2 = 120 is GridSearchCV (600 feet) and RandomizedSearchCV (<code>n_iter=10</code> → 50 feet) and compare the results.</p>
-  <div class="w-py" id="py-5" data-title="Example 4: Grid and Random" data-tez data-desc="Both of these are going to take search time. Try n_iter as 5, 20, 40.">
+  <h3>Sample task 4. RandomizedSearchCV — saving the budget</h3>
+  <p><b>Task:</b> search a grid of 30 × 2 × 2 = 120 combinations for k-NN with GridSearchCV (600 fits) and RandomizedSearchCV (<code>n_iter=10</code> → 50 fits) and compare the results.</p>
+  <div class="w-py" id="py-5" data-title="Sample 4: Grid and Random" data-tez data-desc="It also prints the time of both searches. Try setting n_iter to 5, 20 and 40.">
   <script type="text/plain" class="kod">
 import time
 from sklearn.datasets import load_breast_cancer
@@ -1000,8 +1000,8 @@ print(f"Random: {len(r.cv_results_['params'])} nomzod, eng yaxshi {r.best_score_
 print("Grid g‘olibi:  ", g.best_params_)
 print("Random g‘olibi:", r.best_params_)
   </script></div>
-  <p>Random search did 12 times less work and found 0.968 (grid: 0.972). is smaller than the standard deviation. When there are many hyperparameters, and only one or two of them are important, random search is usually much more efficient: it finds more information along each relevant axis <b>various</b> It tests the values.</p>
-  <div class="callout info"><b>You know what?</b> If the <code>n_iter</code> If there's more than one possible combination in the lattice, it alerts you and tries them all. <code>scipy.stats.loguniform(1e-3, 1e2)</code>We're going to use the Bayes optimization, Optuna, and other more intelligent methods. <code>HalvingGridSearchCV</code>) learns from previous results and chooses the next point.</div>
+  <p>Random search did 12 times less work and found 0.968 (grid: 0.972). The difference is even smaller than the standard deviation. When there are many hyperparameters and only one or two of them matter, random search is usually much more efficient: it tries more <b>different</b> values along each important axis.</p>
+  <div class="callout info"><b>Did you know?</b> If <code>n_iter</code> is larger than the number of all combinations in the grid, sklearn warns you and tries them all. With continuous distributions (for example, <code>scipy.stats.loguniform(1e-3, 1e2)</code>) a new value is drawn every time — points “between” the grid values are tried too. Even “smarter” methods (Bayesian optimization, Optuna, <code>HalvingGridSearchCV</code>) learn from earlier results and choose the next point.</div>
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
@@ -1014,9 +1014,9 @@ print("Random g‘olibi:", r.best_params_)
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">8 tasks: easy → hard. 1 and 7 pure Python, the rest scikit-learn. The results are everywhere <code>random_state</code> And it's the same number every time, so just follow the output format exactly.</p>
+  <p class="lead-p">8 tasks: easy → hard. 1 and 7 are pure Python (the logic of the algorithm), the rest use scikit-learn. Everywhere the results are fixed with <code>random_state</code> and are reproducible, so the numbers come out the same every time. Follow the output format exactly.</p>
 
-  <div class="w-py" id="py-6" data-title="1 . Grid size calculator" data-desc="The number of hyperparameters in line 1 is m, the number of folds in line 2 is k, then there are m rows number: value1value2 .... Extract: Combinations: N, CV training: N*k, total with refit: N*k+1." data-stdin="3\n5\nC: 0.1 1 10 100\ngamma: scale 0.01 0.001\nkernel: rbf">
+  <div class="w-py" id="py-6" data-title="1. Grid size calculator" data-desc="Line 1 has the number of hyperparameters m, line 2 the number of folds k, then m lines «nom: qiymat1 qiymat2 …». Print: «Kombinatsiyalar: N», «CV o‘qitishlari: N*k», «refit bilan jami: N*k+1»." data-stdin="3\n5\nC: 0.1 1 10 100\ngamma: scale 0.01 0.001\nkernel: rbf">
   <script type="text/plain" class="kod">
 m = int(input())
 k = int(input())
@@ -1036,7 +1036,7 @@ print("CV o‘qitishlari:", n * k)
 print("refit bilan jami:", n * k + 1)
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="2 . Manual grid search: the best way to find" data-desc="In load_wine make_pipeline{StandardScaler}, evaluate KNeighborsClassifier{n_neighbors=k)) with cross_val_score{...} for k = 1, 3, 5, ..., 15. For every k k=K: 0.xxx, subtract the last Best k: K (0.xxx) (if it is equal to small k).">
+  <div class="w-py" id="py-7" data-title="2. Manual grid search: the best k" data-desc="On load_wine evaluate make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=k)) with cross_val_score(..., cv=5) for k = 1, 3, 5, …, 15. For each k print «k=K: 0.xxx», and at the end «Eng yaxshi k: K (0.xxx)» (in case of a tie — the smaller k).">
   <script type="text/plain" class="kod">
 from sklearn.datasets import load_wine
 from sklearn.model_selection import cross_val_score
@@ -1067,7 +1067,7 @@ for k in range(1, 16, 2):
 print(f"Eng yaxshi k: {eng_k} ({eng:.3f})")
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="GridSearchCV for the tree" data-desc="load_wine in DecisionTreeClassifier ((random_state=0) for max_depth ∈ [2, 3, 4, 5, None] and min_samples_leaf ∈ [1, 2, 4] with GridSearchCV(cv=5). Extract 3 rows: best_params_ (as seen from the air), round(best_score_, 3), number of combinations tested.">
+  <div class="w-py" id="py-8" data-title="3. GridSearchCV for a tree" data-desc="On load_wine, search max_depth ∈ [2, 3, 4, 5, None] and min_samples_leaf ∈ [1, 2, 4] for DecisionTreeClassifier(random_state=0) with GridSearchCV(cv=5). Print 3 lines: best_params_ (as a dictionary), round(best_score_, 3), the number of combinations tried.">
   <script type="text/plain" class="kod">
 from sklearn.datasets import load_wine
 from sklearn.model_selection import GridSearchCV
@@ -1091,7 +1091,7 @@ print(round(grid.best_score_, 3))
 print(len(grid.cv_results_["params"]))
   </script></div>
 
-  <div class="w-py" id="py-9" data-title="4 Search and test within the pipeline" data-desc="load_breast_cancer is divided by train_test_split ((test_size=0.25, stratify=y, random_state=42). Pipeline&quot;scalers&quot;, StandardScaler (), and&quot;and s&quot;, SVC (())]) for which svc__C ∈ [0.1, 1, 10, 100], svc__gamma ∈ [&quot;scale&quot;This is the best parameter to use in a test.">
+  <div class="w-py" id="py-9" data-title="4. Search inside a Pipeline and testing" data-desc="Split load_breast_cancer with train_test_split(test_size=0.25, stratify=y, random_state=42). For Pipeline([(&quot;scaler&quot;, StandardScaler()), (&quot;svc&quot;, SVC())]) use svc__C ∈ [0.1, 1, 10, 100], svc__gamma ∈ [&quot;scale&quot;, 0.01, 0.001], cv=5. Print: best_params_, «CV: 0.xxx», «Test: 0.xxx».">
   <script type="text/plain" class="kod">
 from sklearn.datasets import load_breast_cancer
 from sklearn.model_selection import train_test_split, GridSearchCV
@@ -1120,7 +1120,7 @@ print(f"CV: {grid.best_score_:.3f}")
 print(f"Test: {grid.score(X_te, y_te):.3f}")
   </script></div>
 
-  <div class="w-py" id="py-10" data-title="5. cv_results_: top-3 ranking" data-desc="load_iris is in the Pipeline&quot;and sc&quot;, StandardScaler (), and&quot;and lr&quot;, LogisticRegression(max_iter=1000))]) for lr__C ∈ [0.01, 0.1, 1, 10, 100], cv=5. cv_results_ is a DataFrame, which is stable on rank_test_score (kind=&quot;stable is&quot;C=PRICE: MIDDLE ± STD (three rooms).">
+  <div class="w-py" id="py-10" data-title="5. cv_results_: top-3 ranking" data-desc="On load_iris, for Pipeline([(&quot;sc&quot;, StandardScaler()), (&quot;lr&quot;, LogisticRegression(max_iter=1000))]) use lr__C ∈ [0.01, 0.1, 1, 10, 100], cv=5. Turn cv_results_ into a DataFrame, sort by rank_test_score with a stable sort (kind=&quot;stable&quot;) and print 3 lines: «RANK. C=QIYMAT: O‘RTACHA ± STD» (3 decimals).">
   <script type="text/plain" class="kod">
 import pandas as pd
 from sklearn.datasets import load_iris
@@ -1151,7 +1151,7 @@ for _, r in top.iterrows():
     print(f"{r['rank_test_score']}. C={r['param_lr__C']}: {r['mean_test_score']:.3f} ± {r['std_test_score']:.3f}")
   </script></div>
 
-  <div class="w-py" id="py-11" data-title="6. metric changes the selection" data-desc="In load_breast_cancer, y = (y == 0).astype(int) is (1 dangerous growth. make_pipeline ((StandardScaler ((), LogisticRegression ((max_iter=5000)) for logisticregression__C ∈ [0.001, 0.01, 0.1, 1, 10], where logisticregression __class_weight ∈ [None, &quot;balanced&quot;], cv=5. scoring=&quot;accuracy&quot; and scoring=&quot;recall&quot; Search for each parameter separately and extract SCORING: best_params_ BALL (ball 3 rooms)." data-tez>
+  <div class="w-py" id="py-11" data-title="6. The metric changes the choice" data-desc="On load_breast_cancer set y = (y == 0).astype(int) (1 — malignant tumor). For make_pipeline(StandardScaler(), LogisticRegression(max_iter=5000)) use logisticregression__C ∈ [0.001, 0.01, 0.1, 1, 10], logisticregression__class_weight ∈ [None, &quot;balanced&quot;], cv=5. Search separately for scoring=&quot;accuracy&quot; and scoring=&quot;recall&quot; and print «SCORING: best_params_ BALL» for each (score with 3 decimals)." data-tez>
   <script type="text/plain" class="kod">
 from sklearn.datasets import load_breast_cancer
 from sklearn.model_selection import GridSearchCV
@@ -1180,9 +1180,9 @@ for sc in ["accuracy", "recall"]:
     g = GridSearchCV(pipe, p, cv=5, scoring=sc).fit(X, y)
     print(f"{sc}: {g.best_params_} {g.best_score_:.3f}")
   </script></div>
-  <p>Conclusion: the best model <b>for which purpose</b> It ' s more important to recall a malignant tumor in medical screening: there are <code>class_weight="balanced"</code> and stronger regularization (<code>C=0.1</code>) won.</p>
+  <p>Conclusion: the “best” model depends on <b>what goal</b> it is for. In medical screening it matters more not to miss a malignant tumor (recall): here <code>class_weight="balanced"</code> and stronger regularization (<code>C=0.1</code>) won.</p>
 
-  <div class="w-py" id="py-12" data-title="7. The rule of one standard error" data-desc="In row 1, n, then n rows name mean std in simple to complex order. Find the candidate with highest median (first if it's equal to ). Boundary = its median − its std si. Select a candidate whose median is not less than the boundary ENG SODDA (first). Output: Highest: NOM (0.xxx), Boundary: 0.xxx, 1-SE choice: NOM." data-stdin="5\ndepth=1 0.880 0.030\ndepth=2 0.925 0.020\ndepth=3 0.941 0.018\ndepth=5 0.948 0.015\ndepth=10 0.944 0.022">
+  <div class="w-py" id="py-12" data-title="7. The “one standard error” rule" data-desc="Line 1 has n, then n lines «nom o‘rtacha std» — ordered from simple to complex. Find the candidate with the highest mean (in case of a tie — the first one). Threshold = its mean − its std. Choose the SIMPLEST (first) candidate whose mean is not below the threshold. Print: «Eng yuqori: NOM (0.xxx)», «Chegara: 0.xxx», «1-SE tanlov: NOM»." data-stdin="5\ndepth=1 0.880 0.030\ndepth=2 0.925 0.020\ndepth=3 0.941 0.018\ndepth=5 0.948 0.015\ndepth=10 0.944 0.022">
   <script type="text/plain" class="kod">
 n = int(input())
 # har qatorni split() qiling: nom, float(o‘rtacha), float(std)
@@ -1208,7 +1208,7 @@ print(f"Chegara: {chegara:.3f}")
 print("1-SE tanlov:", tanlov)
   </script></div>
 
-  <div class="w-py" id="py-13" data-title="8 . RandomizedSearchCV: counting the fits" data-tez data-desc="load_breast_cancer, make_pipeline ((StandardScaler(), KNeighborsClassifier (())); n_neighbors ∈ 1..30, weights ∈ [&quot;the uniform&quot;, &quot;distance&quot;In this case, the probability of a random state is given by the following formula: Candidates: 10, Fit: 50, Best: 0.xxx, k = ... (selected n_neighbors).">
+  <div class="w-py" id="py-13" data-title="8. RandomizedSearchCV: counting the fits" data-tez data-desc="load_breast_cancer, make_pipeline(StandardScaler(), KNeighborsClassifier()); n_neighbors ∈ 1..30, weights ∈ [&quot;uniform&quot;, &quot;distance&quot;], p ∈ [1, 2]. Fit RandomizedSearchCV(n_iter=10, cv=5, random_state=0). Print: «Nomzodlar: 10», «Fit: 50», «Eng yaxshi: 0.xxx», «k = …» (the chosen n_neighbors).">
   <script type="text/plain" class="kod">
 from sklearn.datasets import load_breast_cancer
 from sklearn.model_selection import RandomizedSearchCV
@@ -1244,15 +1244,15 @@ print("k =", r.best_params_["kneighborsclassifier__n_neighbors"])
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td><code>StandardScaler().fit_transform(X)</code> before splitting</td><td>test/validation statistics are wrong for teaching, false high score</td><td>scaler Within the pipeline, GridSearchCV is given an entire pipeline</td></tr>
-    <tr><td>in the grille <code>"C"</code> (for the pipeline)</td><td><code>ValueError: Invalid parameter</code></td><td><code>"svc__C"</code>; the names: <code>pipe.get_params().keys()</code></td></tr>
-    <tr><td>This is GridSearchCV . <code>X_test</code> in training or test selecting a parameter</td><td>test worked out, report number optimistic</td><td>search only <code>X_train</code>, test once at the end</td></tr>
-    <tr><td><code>best_score_</code> write as test result</td><td>incorrect claim in the report</td><td>Write CV: ... and Test: ... separately</td></tr>
-    <tr><td>Linear scale grid: <code>C=[1, 2, 3, 4, 5]</code></td><td>critical interval (0.01 or 100) not tested at all</td><td>log scale: <code>[0.01, 0.1, 1, 10, 100]</code>, followed by a fine search</td></tr>
-    <tr><td>Grid that is too large (parameter 5 × value 10)</td><td>100 000 combinations hours of waiting</td><td>RandomizedSearchCV, the first important 23 parameter</td></tr>
-    <tr><td>The winner is on the edge of the grid (e.g., largest C)</td><td>true optimum may be outside the grid</td><td>expand the grid in that direction and search again</td></tr>
+    <tr><td><code>StandardScaler().fit_transform(X)</code> before splitting</td><td>test/validation statistics leak into training, and the score is falsely high</td><td>the scaler goes inside the Pipeline, and the whole pipeline is given to GridSearchCV</td></tr>
+    <tr><td><code>"C"</code> in the grid (for a pipeline)</td><td><code>ValueError: Invalid parameter</code></td><td><code>"svc__C"</code>; the names are in <code>pipe.get_params().keys()</code></td></tr>
+    <tr><td>Fitting GridSearchCV on <code>X_test</code> or choosing a parameter by the test result</td><td>the test set is “used up”, and the number in the report is optimistic</td><td>search only on <code>X_train</code>, test once at the end</td></tr>
+    <tr><td>Writing <code>best_score_</code> as the test result</td><td>a false claim in the report</td><td>write «CV: …» and «Test: …» separately</td></tr>
+    <tr><td>A grid on a linear scale: <code>C=[1, 2, 3, 4, 5]</code></td><td>the important range (0.01 or 100) is never tried at all</td><td>a log scale: <code>[0.01, 0.1, 1, 10, 100]</code>, then a fine search</td></tr>
+    <tr><td>A huge grid (5 parameters × 10 values)</td><td>100 000 combinations — hours of waiting</td><td>RandomizedSearchCV, starting with the 2–3 important parameters</td></tr>
+    <tr><td>The winner is at the edge of the grid (for example, the largest C)</td><td>the true optimum may lie outside the grid</td><td>widen the grid in that direction and search again</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-14" data-bug data-title="Bug hunt: 98% accuracy report" data-desc="The student code has 4 errors: data breach (before scaling), incorrect key for the pipeline, search in test set, and result measured in train. Fix: split (test_size=0.25, stratify=y, random_state=0) → inside the pipeline by scaler → search in train → one-time evaluation in test. Output: best_params_ and Test: 0.xxx">
+  <div class="w-py" id="py-14" data-bug data-title="Bug hunt: the “98% accuracy” report" data-desc="The student’s code has 4 errors: data leakage (scaler before the split), a wrong key for the pipeline, the search on the test set, and the result measured on train. Fix it: split (test_size=0.25, stratify=y, random_state=0) → scaler inside the pipeline → search on train → evaluate once on test. Output: best_params_ and «Test: 0.xxx».">
   <script type="text/plain" class="kod">
 from sklearn.datasets import load_breast_cancer
 from sklearn.model_selection import train_test_split, GridSearchCV
@@ -1291,15 +1291,15 @@ print(f"Test: {grid.score(X_te, y_te):.3f}")
 <section class="sec" data-toc="Boss level" data-sub="Project">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: a tournament of models within one GridSearchCV</h3>
-    <p>The pipeline <b>the step itself</b> can also be hyperparameterized: <code>{"model": [SVC()], "model__C": [...]}</code>In this way, you can get all three models (logistic regression, SVM, k-NN) into a "tournament" in one search. <span class="xp">+ 60 XP</span></p>
+    <h3>Boss level: a tournament of models inside one GridSearchCV</h3>
+    <p>The <b>Pipeline step itself</b> can also be a hyperparameter: <code>{"model": [SVC()], "model__C": [...]}</code>. Use this to put three models (logistic regression, SVM, k-NN) into a “tournament” in a single search. <span class="xp">+60 XP</span></p>
     <p><b>Condition:</b> <code>load_breast_cancer</code>, <code>train_test_split(test_size=0.2, stratify=y, random_state=7)</code>. <code>Pipeline([("scaler", StandardScaler()), ("model", LogisticRegression())])</code>. Panjara List of 3 dictionaries , including:</p>
     <ul>
       <li><code>LogisticRegression(max_iter=5000)</code>: <code>model__C ∈ [0.01, 0.1, 1, 10]</code></li>
       <li><code>SVC()</code>: <code>model__C ∈ [0.1, 1, 10]</code>, <code>model__gamma ∈ ["scale", 0.01]</code></li>
       <li><code>KNeighborsClassifier()</code>: <code>model__n_neighbors ∈ [3, 5, 9, 15]</code></li>
     </ul>
-    <p>cv=5. output (6 rows): Candidates: N, Model: KLASS_NOMI, Parameters: {...} (those left without the model key), CV: 0.xxx, Test: 0.xxx , Basic test: 0.xxx (default <code>LogisticRegression(max_iter=5000)</code> + scaler, which is split).</p>
+    <p>cv=5. Print (6 lines): «Nomzodlar: N», «Model: KLASS_NOMI», «Parametrlar: {…}» (the rest, without the model key), «CV: 0.xxx», «Test: 0.xxx», «Bazaviy test: 0.xxx» (default <code>LogisticRegression(max_iter=5000)</code> + scaler, the same split).</p>
     <div class="w-py" id="py-15" data-title="Model tournament" data-tez data-rows="16">
     <script type="text/plain" class="kod">
 from sklearn.datasets import load_breast_cancer
@@ -1342,15 +1342,15 @@ print(f"Test: {grid.score(X_te, y_te):.3f}")
 base = Pipeline([("scaler", StandardScaler()), ("model", LogisticRegression(max_iter=5000))]).fit(X_tr, y_tr)
 print(f"Bazaviy test: {base.score(X_te, y_te):.3f}")
     </script></div>
-    <p><b>Think about this:</b> winning the simplest model (logistic regression, <code>C=0.1</code>The complex model doesn't always win; the strongly regularized linear model was most stable in 30-character, almost linearly separable data.</p>
+    <p><b>Think about it:</b> the winner is the simplest model (logistic regression, <code>C=0.1</code>). A complex model does not always win; on data with 30 features that is almost linearly separable, a strongly regularized linear model turned out to be the most stable.</p>
   </div>
 </section>
 
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="minut"><h4>// REMEMBER IN 1 MINUTE</h4>
-    <p><b>Searching</b> with a CV in the train. <b>Grid</b> log scale, first broad, then thin. <b>The pipeline</b> inside the scaler and other preprocessing steps, keys <code>qadam__param</code>. <b>Reporting</b> CV and test separately. <b>Budgetary</b> narrow is RandomizedSearchCV.</p></div>
-  <div class="hayot"><b>In life:</b> At companies such as Uzum Market or Payme, recommendation and fraud detection models are re-read monthly with new data. Hyperparameter searches run at night on automated conveyor (MLOps) rather than manually: GridSearchCV or Bayes optimization finds the best setting and runs it when the result is compared to the previous model.</div>
+    <p><b>Search</b> — inside train with CV. <b>Grid</b> — on a log scale, wide first, then fine. <b>Pipeline</b> — the scaler and other preprocessing steps inside, keys as <code>qadam__param</code>. <b>Report</b> — CV and test separately. If the <b>budget</b> is tight — RandomizedSearchCV.</p></div>
+  <div class="hayot"><b>In real life:</b> at companies like Uzum Market or Payme, recommendation and fraud detection models are retrained every month on new data. The hyperparameter search is not run by hand but at night in an automated “conveyor” (MLOps): GridSearchCV or Bayesian optimization finds the best settings, and the result is deployed after being compared with the previous model.</div>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
   [{"q":"Pipeline qadami <code>(\"knn\", KNeighborsClassifier())</code> deb nomlangan. Panjarada qo‘shnilar soni qanday yoziladi?","o":["<code>\"knn__n_neighbors\"</code>","<code>\"n_neighbors\"</code>","<code>\"knn.n_neighbors\"</code>","<code>\"KNeighborsClassifier__n_neighbors\"</code>"],"a":0,"e":"Step name + two underscores + parameter name."},
    {"q":"<code>{\"C\": [0.1, 1, 10, 100], \"gamma\": [0.01, 0.1]}</code>, <code>cv=10</code>. CV o‘qitishlari soni?","o":["80","8","18","40"],"a":0,"e":"4 × 2 = 8 kombinatsiya × 10 fold = 80 (refit bilan 81)."},
@@ -1363,22 +1363,22 @@ print(f"Bazaviy test: {base.score(X_te, y_te):.3f}")
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>What's the difference between a parameter and a hyperparameter?</summary><p>Parameter from model data <code>fit()</code> the value to be learned during<code>coef_</code>, tree boundaries). Hyperparameter A setting that can be selected by the user before training (<code>C</code>, <code>max_depth</code>, <code>n_neighbors</code>).</p></details>
-    <details class="qa"><summary>How does GridSearchCV work?</summary><p>For each combination in the grid, k-fold runs a CV, calculates an average score, picks the highest one (<code>best_params_</code>) and <code>refit=True</code> And if you don't, it re-learns the whole train.</p></details>
-    <details class="qa"><summary>How do you calculate the number of fits?</summary><p>Combinations = multiples of the lengths of each list; fit = combinations × number of folds (+1 refit). In a list grid (list of words), is added separately for each dictionary.</p></details>
-    <details class="qa"><summary><code>best_score_</code> and <code>grid.score(X_test, y_test)</code> The difference?</summary><p>The first is the average of the CV validation folders in train; the second is the result of a winning model being refitted, never before seen on a test set.</p></details>
-    <details class="qa"><summary>How do you write the name of a hyperparameter in a pipeline, and why?</summary><p><code>qadam_nomi__parametr</code> The pipeline has multiple objects, so you have to specify which step is the parameter.</p></details>
-    <details class="qa"><summary>Why would you build a log-scale fence?</summary><p><code>C</code>, <code>gamma</code>, <code>alpha</code> The log scale covers a wide range of values, but it's not as important to go from 0.01 to 0.1 as going from 10 to 10.09.</p></details>
-    <details class="qa"><summary>When is RandomizedSearchCV better than GridSearchCV?</summary><p>When there are many hyperparameters, large grids or continuous gaps: <code>n_iter</code> And you'll usually get to the bottom of it much faster.</p></details>
-    <details class="qa"><summary><code>scoring</code> How does this parameter affect the result?</summary><p>It defines the definition of best, for example in medical screening. <code>scoring="recall"</code> This led to the selection of other hyperparameters (class_weight="balanced").</p></details>
-    <details class="qa"><summary>What is the rule of one standard error?</summary><p>From the candidates with the best result within one std <b>the simplest</b> Statistically, it's pretty much the same thing, but a simplified model is more stable and faster.</p></details>
+    <details class="qa"><summary>What is the difference between a parameter and a hyperparameter? Give an example of each.</summary><p>A parameter is a value the model learns from data during <code>fit()</code> (<code>coef_</code>, tree thresholds). A hyperparameter is a setting a person chooses before training (<code>C</code>, <code>max_depth</code>, <code>n_neighbors</code>).</p></details>
+    <details class="qa"><summary>How does GridSearchCV work? Name its stages.</summary><p>For every combination in the grid it runs k-fold CV, computes the mean score, picks the highest (<code>best_params_</code>) and, if <code>refit=True</code>, retrains it on the whole train set.</p></details>
+    <details class="qa"><summary>How is the number of fits calculated?</summary><p>Combinations = the product of the lengths of all lists; fits = combinations × number of folds (+1 refit). For a grid given as a list (a list of dictionaries), count each dictionary separately and add them up.</p></details>
+    <details class="qa"><summary>What is the difference between <code>best_score_</code> and <code>grid.score(X_test, y_test)</code>?</summary><p>The first is the mean over the CV validation folds inside train; the second is the result of the refitted winning model on a test set it has never seen.</p></details>
+    <details class="qa"><summary>How is a hyperparameter name written in a Pipeline, and why?</summary><p><code>qadam_nomi__parametr</code> (double underscore). A Pipeline consists of several objects, so you have to indicate which step the parameter belongs to.</p></details>
+    <details class="qa"><summary>Why is a grid built on a log scale?</summary><p>The effect of parameters such as <code>C</code>, <code>gamma</code> and <code>alpha</code> is multiplicative: going from 0.01 to 0.1 matters far more than going from 10 to 10.09. A log scale covers a wide range with few points.</p></details>
+    <details class="qa"><summary>When is RandomizedSearchCV preferable to GridSearchCV?</summary><p>When there are many hyperparameters, the grid is large or the ranges are continuous: you set the budget yourself with <code>n_iter</code> and usually get a result close to the grid’s much faster.</p></details>
+    <details class="qa"><summary>How does the <code>scoring</code> parameter affect the result?</summary><p>It defines what “best” means. For example, in medical screening <code>scoring="recall"</code> led to choosing a different hyperparameter (class_weight="balanced").</p></details>
+    <details class="qa"><summary>What is the “one standard error” rule?</summary><p>Choosing <b>the simplest</b> of the candidates that lie within one std of the best result. The result is statistically almost the same, but a simple model is more stable and faster.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Cross-validation and hyperparameter optimization</b> (4 hours)</p>
-  <p>Depending on your choice: (1) the base model and its 5-fold CV result; (2) GridSearchCV (at least 2 hyperparameters, at least 12 combinations) and RandomizedSearchCV (<code>n_iter</code> approximately 1/3 of the grid combinations); (3) <code>cv_results_</code> heatmap or top-5 table; (4) test result and conclusion. <code>random_state=42</code>.</p>
+  <p>Independent study topic from the course syllabus: <b>“Cross-validation and hyperparameter optimization”</b> (4 hours).</p>
+  <p>According to your variant: (1) a baseline model and its 5-fold CV result; (2) GridSearchCV (at least 2 hyperparameters, at least 12 combinations) and RandomizedSearchCV (<code>n_iter</code> — about 1/3 of the grid combinations); (3) a heatmap or top-5 table from <code>cv_results_</code>; (4) the test result and a conclusion. Use <code>random_state=42</code> everywhere.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["load_breast_cancer, SVC (rbf): C va gamma; scoring=\"recall\" (xavfli sinf uchun y==0 ni 1 qiling).",
    "load_wine, KNeighborsClassifier: n_neighbors (1–31), weights, p; Pipeline + StandardScaler.",
@@ -1395,25 +1395,25 @@ print(f"Bazaviy test: {base.score(X_te, y_te):.3f}")
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>The base model and being the correct train/test (stratify, random_state)</td><td>1</td></tr>
-    <tr><td>Preprocessing in the pipeline, right <code>qadam__param</code> keys, no wrenches</td><td>1</td></tr>
-    <tr><td>GridSearchCV and RandomizedSearchCV results, calculated from the number of fits</td><td>1</td></tr>
-    <tr><td>cv_results_ analysis: heatmap/table, underfit and overfit areas</td><td>1</td></tr>
-    <tr><td>Test result, comparison with baseline and reasoned conclusion</td><td>1</td></tr>
+    <tr><td>Baseline model and a correct train/test split (stratify, random_state)</td><td>1</td></tr>
+    <tr><td>Preprocessing inside a Pipeline, correct <code>qadam__param</code> keys, no leakage</td><td>1</td></tr>
+    <tr><td>GridSearchCV and RandomizedSearchCV results, the calculation of the number of fits</td><td>1</td></tr>
+    <tr><td>Analysis of cv_results_: heatmap/table, underfit and overfit zones</td><td>1</td></tr>
+    <tr><td>Test result, comparison with the baseline and a justified conclusion</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>The hyperparameter</b>Selected before training; manages model complexity (C, gamma, max_depth, k).</div>
-    <div><b>Grid</b>Combinations = multiples of list lengths; fit = × fold + 1 refit.</div>
-    <div><b>Search by CV</b>He evaluates each combination with a CV, retraining the winner throughout the train.</div>
-    <div><b>The pipeline</b>No locking within preprocessing; keys <code>qadam__param</code>.</div>
-    <div><b>cv_results_</b>The difference between average, std and rank; train and CV is overfitting.</div>
-    <div><b>scoring</b>Best Depends on the target: accuracy, recall, f1 can win differently.</div>
-    <div><b>Random search</b>The big grid is the approximate result with fewer feet; n_iter is your budget.</div>
-    <div><b>Test once</b>In the search box, at the end of the test; write CV and test separately in your report.</div>
+    <div><b>Hyperparameter</b>Chosen before training; controls model complexity (C, gamma, max_depth, k).</div>
+    <div><b>Grid</b>Combinations = the product of the list lengths; fits = × folds + 1 refit.</div>
+    <div><b>GridSearchCV</b>Evaluates every combination with CV and retrains the winner on the whole train set.</div>
+    <div><b>Pipeline</b>Preprocessing inside — no leakage; keys are <code>qadam__param</code>.</div>
+    <div><b>cv_results_</b>Mean, std and rank; the gap between train and CV is a sign of overfitting.</div>
+    <div><b>scoring</b>“Best” depends on the goal: accuracy, recall and f1 may give different winners.</div>
+    <div><b>Random search</b>A close result with few fits on a large grid; n_iter is your budget.</div>
+    <div><b>Test — once</b>Search on train, test at the end; report CV and test separately.</div>
   </div>
 </section>
 <section class="final" id="natija">

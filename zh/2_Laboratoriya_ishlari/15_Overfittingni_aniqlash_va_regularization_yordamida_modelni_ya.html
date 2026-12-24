@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/15_Overfittingni_aniqlash_va_regularization_yordamida_modelni_ya.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/2_Laboratoriya_ishlari/15_Overfittingni_aniqlash_va_regularization_yordamida_modelni_ya.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/2_Laboratoriya_ishlari/15_Overfittingni_aniqlash_va_regularization_yordamida_modelni_ya.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/15_Overfittingni_aniqlash_va_regularization_yordamida_modelni_ya.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/15_Overfittingni_aniqlash_va_regularization_yordamida_modelni_ya.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "A15", "kind": "laboratoriya", "num": 15, "prog": "ml", "title": "识别过拟合（overfitting）并通过正则化（regularization）改进模型", "lead": "在第 10 讲中你学习了过拟合与偏差-方差权衡的理论。今天你来当“医生”：先用 <b>learning curve</b> 和 <b>validation curve</b> 诊断模型的“病症”，再用 <b>Ridge</b>（L2）、<b>Lasso</b>（L1）和 <b>Elastic Net</b> 这几味“药”来治疗。而药量——<b>alpha</b>——不能凭感觉，要用交叉验证来确定。在模拟器中，你会观察到随着 alpha 增大，系数如何“收缩”，有些又如何“衰减”到零。", "duration": "2 个学时（80 分钟）", "goals": ["根据 train 和 validation/test 的结果的差异，您可以确定超匹配", "您可以使用 learning_curve 和 validation_curve 来诊断偏差或变异问题", "你可以用 PolynomialFeatures 构建一个超拟合的模型，然后使用 Ridge 和 Lasso 进行改进.", "您可以解释为什么当α增加时，该系数会变化 （缩小，稀疏）.", "您可以使用RidgeCV，LassoCV和cross_val_score来根据alpha进行选择", "您可以手动计算L1和L2罚款以及软门"], "plan": ["识别过拟合（overfitting）并通过正则化（regularization）改进模型"], "file": "15_Overfittingni_aniqlash_va_regularization_yordamida_modelni_ya.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A15", "kind": "laboratoriya", "num": 15, "prog": "ml", "title": "识别过拟合（overfitting）并通过正则化（regularization）改进模型", "lead": "在第 10 讲中你学习了过拟合与偏差-方差权衡的理论。今天你来当“医生”：先用 <b>learning curve</b> 和 <b>validation curve</b> 诊断模型的“病症”，再用 <b>Ridge</b>（L2）、<b>Lasso</b>（L1）和 <b>Elastic Net</b> 这几味“药”来治疗。而药量——<b>alpha</b>——不能凭感觉，要用交叉验证来确定。在模拟器中，你会观察到随着 alpha 增大，系数如何“收缩”，有些又如何“衰减”到零。", "duration": "2 个学时（80 分钟）", "goals": ["根据训练结果与验证/测试结果之间的差距识别过拟合", "借助 learning_curve 和 validation_curve 诊断偏差或方差问题", "用 PolynomialFeatures 构建一个过拟合的模型，再用 Ridge 和 Lasso 加以改进", "解释 alpha 增大时系数如何变化（收缩、稀疏性）", "借助 RidgeCV、LassoCV 和 cross_val_score 有依据地选择 alpha", "手工计算 L1、L2 惩罚项以及 soft-thresholding"], "plan": ["识别过拟合（overfitting）并通过正则化（regularization）改进模型"], "file": "15_Overfittingni_aniqlash_va_regularization_yordamida_modelni_ya.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>机器学习入门</span></a>
@@ -662,12 +662,12 @@ code{color:var(--accent)}
   </div>
   <div class="num">15</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>根据 train 和 validation/test 的结果的差异，您可以确定超匹配</li><li>您可以使用 learning_curve 和 validation_curve 来诊断偏差或变异问题</li><li>你可以用 PolynomialFeatures 构建一个超拟合的模型，然后使用 Ridge 和 Lasso 进行改进.</li><li>您可以解释为什么当α增加时，该系数会变化 （缩小，稀疏）.</li><li>您可以使用RidgeCV，LassoCV和cross_val_score来根据alpha进行选择</li><li>您可以手动计算L1和L2罚款以及软门</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>识别过拟合（overfitting）并通过正则化（regularization）改进模型</li></ol></div></div><div class="pyto"><p>调节的药物只能帮助过度拟合，所以先把列车和验证错误放在一起.如果差异很大，那么增加阿尔法;如果两者都不好，则复杂化模型.</p></div></section>
-<div class="hook"><b class="q">为什么一个模特儿在做家务时能干得很好，但在工作中却失败？</b><p>你用 25 个广告来预测安第的公寓价格，建立了一个模型. 当你添加更多字符和级别时，train R2 的价格上升到 0.99. 但在 OLX 的新广告中，该模型开始给出荒谬的价格： 40平方米的公寓 50 亿苏姆. 模型并非研究了定价规律，而是对25个广告的随机特征进行了分析. 今天我们将学习如何设计和处理这种模式.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>根据训练结果与验证/测试结果之间的差距识别过拟合</li><li>借助 learning_curve 和 validation_curve 诊断偏差或方差问题</li><li>用 PolynomialFeatures 构建一个过拟合的模型，再用 Ridge 和 Lasso 加以改进</li><li>解释 alpha 增大时系数如何变化（收缩、稀疏性）</li><li>借助 RidgeCV、LassoCV 和 cross_val_score 有依据地选择 alpha</li><li>手工计算 L1、L2 惩罚项以及 soft-thresholding</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>识别过拟合（overfitting）并通过正则化（regularization）改进模型</li></ol></div></div><div class="pyto"><p>正则化这剂“药”只对过拟合有效。所以先把训练误差和验证误差并排比较。差距大就增大 alpha；两者都差则相反，应让模型更复杂。</p></div></section>
+<div class="hook"><b class="q">为什么模型“作业”全优，“考试”却不及格？</b><p>你根据 25 条房源广告构建了一个预测安集延公寓价格的模型。随着加入越来越多的特征及其高次项，训练 R² 达到了 0.99。但面对 OLX 上的新房源，模型开始给出荒唐的价格：40 m² 的公寓要价 50 亿苏姆。模型学到的不是价格规律，而是这 25 条广告的偶然特征。今天我们学习如何“抓住”并“治好”这样的模型。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"Learning curve","d":"训练和验证的结果是否与学习组件的大小有关. sklearn： <code>learning_curve</code>."},
    {"t":"Validation curve","d":"列车和验证结果是否依赖于一个超参数 （alpha，degree，max_depth）. <code>validation_curve</code>."},
@@ -681,30 +681,30 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="操作步骤" data-sub="实验室">
+<section class="sec" data-toc="操作步骤" data-sub="实验">
   <h2>实验课步骤</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">:ik-maqsad: 实验目的</h4><p>在回归和分类模型中，使用学习/验证曲线来识别过拟合并通过 L1，L2，弹性网调整提高模型的概括能力;选择alpha进行交叉验证.</p></div>
-    <div class="card"><h4 style="margin-top:0">:ik-asbob: 设备与软件</h4><p>浏览器 （Python： NumPy， scikit-learn） 或 Python 3.10+ / Jupyter. 数据集：合成数据库 （NumPy， <code>make_regression</code>), <code>load_diabetes</code>, <code>load_breast_cancer</code>.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-maqsad: 实验目的</h4><p>用学习曲线/验证曲线发现回归和分类模型中的过拟合，并通过 L1、L2、Elastic Net 正则化提升模型的泛化能力；用交叉验证选择 alpha。</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-asbob: 设备与软件</h4><p>浏览器（本页中的 Python：NumPy、scikit-learn）或 Python 3.10+ / Jupyter。数据集：合成数据（NumPy、<code>make_regression</code>）、<code>load_diabetes</code>、<code>load_breast_cancer</code>。</p></div>
   </div>
   <ol class="steps">
-    <li><div class="st-title">诊断</div><p>样本12：建立一个超拟合模型，然后通过训练/测试和学习曲线进行检测.</p></li>
-    <li><div class="st-title">诉讼情况</div><p>样本35：使用Ridge，Lasso，弹性网和Alpha.</p></li>
-    <li><div class="st-title">模拟器</div><p>用阿尔法幻灯片观察 koe 的下降.</p></li>
-    <li><div class="st-title">自主任务与 Boss level</div><p>7个任务和一个完整的管道.</p></li>
-    <li><div class="st-title">报告</div><p>图表和结论</p></li>
+    <li><div class="st-title">诊断</div><p>示例 1–2：构建一个过拟合的模型，并用训练/测试结果和学习曲线发现它。</p></li>
+    <li><div class="st-title">对策</div><p>示例 3–5：Ridge、Lasso、Elastic Net 以及 alpha 的选择。</p></li>
+    <li><div class="st-title">模拟器</div><p>拖动 alpha 滑块，观察系数“收缩”。</p></li>
+    <li><div class="st-title">自主任务与 Boss level</div><p>7 道题和一个完整的 pipeline。</p></li>
+    <li><div class="st-title">报告</div><p>图表与结论。</p></li>
   </ol>
 </section>
 
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
-  <div class="table-wrap"><div class="cap">15.1 表 . 诊断和治疗</div>
-  <table><thead><tr><th>标志</th><th>诊断</th><th>诉讼情况</th></tr></thead><tbody>
-    <tr><td>训练很好，验证更糟;学习曲线的巨大差距</td><td>过拟合 （高差异）</td><td>alpha ↑， degree ↓，更多的信息，更少的符号</td></tr>
-    <tr><td>列车和验证都很糟糕;曲线快速接近，低水平</td><td>不适合 （偏高）</td><td>alpha ↓， degree ↑， 新的标记</td></tr>
-    <tr><td>两者都很好</td><td>没有平衡</td><td>在测试中检查一次</td></tr>
+  <div class="table-wrap"><div class="cap">表 15.1. 诊断与对策</div>
+  <table><thead><tr><th>标志</th><th>诊断</th><th>对策</th></tr></thead><tbody>
+    <tr><td>训练好、验证差很多；学习曲线之间差距大</td><td>过拟合（高方差）</td><td>alpha ↑、degree ↓、增加数据、减少特征</td></tr>
+    <tr><td>训练和验证都差；曲线很快在较低水平汇合</td><td>欠拟合（高偏差）</td><td>alpha ↓、degree ↑、新特征</td></tr>
+    <tr><td>两者都好且接近</td><td>均衡</td><td>在测试集上检验一次</td></tr>
   </tbody></table></div>
-  <div class="callout def"><span class="ct">在 scikit-learn 中的公式</span><p><b>Ridge：</b> <code>||y − Xw||² + α·||w||²</code> &nbsp; <b>Lasso：</b> <code>(1/2n)·||y − Xw||² + α·||w||₁</code> &nbsp; <b>ElasticNet：</b> <code>(1/2n)·||y − Xw||² + α·ρ·||w||₁ + ½·α·(1 − ρ)·||w||²</code>。截距项（intercept）不受惩罚。Ridge 与 Lasso 的 alpha 尺度不同——相同的 alpha 对两者的惩罚力度并不相等。</p></div>
+  <div class="callout def"><span class="ct">scikit-learn 中的公式</span><p><b>Ridge：</b> <code>||y − Xw||² + α·||w||²</code> &nbsp; <b>Lasso：</b> <code>(1/2n)·||y − Xw||² + α·||w||₁</code> &nbsp; <b>ElasticNet：</b> <code>(1/2n)·||y − Xw||² + α·ρ·||w||₁ + ½·α·(1 − ρ)·||w||²</code>。截距项（intercept）不受惩罚。Ridge 与 Lasso 的 alpha 尺度不同——相同的 alpha 对两者的惩罚力度并不相等。</p></div>
   <div class="w-tf" data-title="热身"><script type="application/json">
   [{"s":"在学习曲线中， train 和 validation 之间的大间隔是过度的符号.","a":true,"e":"模型比验证更了解训练，差异较大."},
    {"s":"如果拉索的α太大，所有的系数都会变成0.","a":true,"e":"这样，模型只能预测平均值 （截面） 强的不合适."},
@@ -713,19 +713,19 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="调整和规范化" data-sub="实验课 15">
+<section class="sec" data-toc="过拟合与正则化" data-sub="实验课 15">
   <h2>识别过拟合（overfitting）并通过正则化（regularization）改进模型</h2>
-  <p class="lead-p">这份工作分为两部分： <b>诊断情况</b> （发现和测量超配） 和 <b>医疗</b> （选择调节和alpha）</p>
+  <p class="lead-p">本实验分两部分：<b>诊断</b>（发现并度量过拟合）和<b>治疗</b>（正则化与 alpha 的选择）。</p>
 
-  <h3>样本任务 1. 设计外套</h3>
-  <p><b>条件：</b> 30 个点 <code>y = sin(1.5x) + shovqin</code> 它们是根据自然规律生成的. <code>PolynomialFeatures</code> 简单地把它变为 1，3，6，10，15. <code>LinearRegression</code> 列车和测试 MSE，以及最大的系数模块.</p>
+  <h3>示例任务 1. “抓住”过拟合</h3>
+  <p><b>题目：</b>按规律 <code>y = sin(1.5x) + shovqin</code> 生成 30 个点。把 <code>PolynomialFeatures</code> 的次数设为 1、3、6、10、15，用普通的 <code>LinearRegression</code> 训练。输出训练和测试 MSE，以及系数绝对值的最大值。</p>
   <ol class="steps">
-    <li><div class="st-title">数据</div><p><code>np.random.RandomState(0)</code>， x ∈ [0， 5]，30个点; <code>train_test_split(test_size=0.4)</code>.</p></li>
-    <li><div class="st-title">Pipeline</div><p><code>make_pipeline(PolynomialFeatures(d), StandardScaler(), LinearRegression())</code> 由于层次较大，因此需要进行分级.</p></li>
-    <li><div class="st-title">评估</div><p><code>mean_squared_error</code> 对于火车和测试，它们的比率是过温度计.</p></li>
-    <li><div class="st-title">系数</div><p><code>model[-1].coef_</code> 过量配置的模型中，它们可以达到数千个.</p></li>
+    <li><div class="st-title">数据</div><p><code>np.random.RandomState(0)</code>，x ∈ [0, 5]，30 个点；<code>train_test_split(test_size=0.4)</code>。</p></li>
+    <li><div class="st-title">Pipeline</div><p><code>make_pipeline(PolynomialFeatures(d), StandardScaler(), LinearRegression())</code>：由于幂次很高，缩放是必需的。</p></li>
+    <li><div class="st-title">评估</div><p>对训练集和测试集计算 <code>mean_squared_error</code>；两者之比就是过拟合的“体温计”。</p></li>
+    <li><div class="st-title">系数</div><p><code>model[-1].coef_</code>：过拟合模型中的系数可达数千。</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-title="样本 1： 级别和过" data-desc="测试MSE/火车MSE比重超过35.">
+  <div class="w-py" id="py-1" data-title="示例 1：多项式次数与过拟合" data-desc="测试 MSE / 训练 MSE 超过 3–5 就是严重过拟合。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.model_selection import train_test_split
@@ -746,9 +746,9 @@ for d in [1, 3, 6, 10, 15]:
     print(f"{d:6}  {a:9.4f}  {b:8.4f}  {b/a:7.1f}  {np.abs(m[-1].coef_).max():9.1f}")
   </script></div>
 
-  <h3>典型任务 2 ，学习曲线诊断</h3>
-  <p><b>条件：</b> <code>learning_curve</code> 通过两个模型15度简单回归和相同水平的Ridge （alpha = 1） ，将训练和验证 MSE 记录在表中. 在哪一个空间更大，当数据被添加时它会如何变化？</p>
-  <div class="w-py" id="py-2" data-tez data-title="例 2： 学习_曲线" data-desc="scoring=&quot;neg_mean_squared_error&quot; sklearn 根据&quot;更好的规则&quot;，将 MSE 返回负值;我们将其替换为.">
+  <h3>示例任务 2. 用学习曲线诊断</h3>
+  <p><b>题目：</b>用 <code>learning_curve</code> 为两个模型（15 次的普通回归和同样次数的 Ridge（alpha = 1））记录随训练量增加的训练和验证 MSE 表。哪个差距大？增加数据时差距如何变化？</p>
+  <div class="w-py" id="py-2" data-tez data-title="示例 2：learning_curve" data-desc="scoring=&quot;neg_mean_squared_error&quot;：按照 sklearn“越大越好”的约定，返回的是负的 MSE，我们再把符号改回来。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.model_selection import learning_curve, KFold
@@ -768,10 +768,10 @@ for nom, reg in [("LinearRegression", LinearRegression()), ("Ridge(alpha=1)", Ri
     for n, a, b in zip(sizes, -tr.mean(axis=1), -va.mean(axis=1)):
         print(f"  n={n:3}  train={a:.4f}  valid={min(b, 999):8.4f}  bo‘shliq={min(b - a, 999):8.4f}")
   </script></div>
-  <div class="callout info"><span class="ct">阅读结果</span><p>在简单的回归中，小 n 的验证误差是 port，并且空间太大了  overfitting.随着n的增加，空间越来越狭窄 （处理数据变量）.在Ridge 中，小 n 的空间也很小：调整部分地弥补了缺少的数据.</p></div>
+  <div class="callout info"><span class="ct">解读结果</span><p>普通回归在 n 很小时验证误差会“爆炸”，差距极大，即过拟合。随着 n 增大差距缩小（数据能治疗高方差）。而 Ridge 即使 n 很小差距也很小：正则化在一定程度上弥补了数据不足。</p></div>
 
-  <h3>模拟器：α和系数</h3>
-  <p>14个学习行，8个标准化符号;其中只有3个 （x1， x3， x6） 实际上会影响y.增加alpha：在Ridge中，所有列都逐渐缩小，而在Lasso中，这些不必要的字符是连续发生的 <b>正在为零</b> 右边的路径图表显示了每个系数在α方面的命运.</p>
+  <h3>模拟器：alpha 与系数</h3>
+  <p>14 行训练数据、8 个标准化特征，其中只有 3 个（x1、x3、x6）真正影响 y（灰色框为真实系数）。增大 alpha：Ridge 中所有柱子缓慢缩短，而 Lasso 中无用特征一个接一个地<b>精确归零</b>。右侧的“路径”图展示每个系数随 alpha 的变化。</p>
   <div class="card" id="a15-reg">
     <style>
       #a15-reg .a15-row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:8px 0}
@@ -787,7 +787,7 @@ for nom, reg in [("LinearRegression", LinearRegression()), ("Ridge(alpha=1)", Ri
     <h4 style="margin-top:0">:ik-sozlama: 正则化控制台</h4>
     <div class="a15-row">
       <span class="a15-tg"><button class="btn sm on" data-m="ridge" type="button">Ridge (L2)</button> <button class="btn sm" data-m="lasso" type="button">Lasso (L1)</button></span>
-      <label>log10 alpha 没有 <input type="range" class="a15-a" min="-30" max="30" value="-30"><b class="v a15-av">0.001</b></label>
+      <label>log₁₀ alpha <input type="range" class="a15-a" min="-30" max="30" value="-30"><b class="v a15-av">0.001</b></label>
       <button class="btn sm primary a15-best" type="button">:ik-maqsad: 最佳 alpha（validation）</button>
     </div>
     <div class="a15-g"><canvas class="a15-b" width="520" height="360"></canvas><canvas class="a15-p" width="520" height="360"></canvas></div>
@@ -841,15 +841,15 @@ for nom, reg in [("LinearRegression", LinearRegression()), ("Ridge(alpha=1)", Ri
     draw();
   })();
   </script>
-  <div class="w-trials" data-title="请在模拟器中预测"><script type="application/json">
+  <div class="w-trials" data-title="在模拟器中先做预测"><script type="application/json">
   [{"t":"Lasso, alpha ≈ 0.3","task":"<p>Lasso rejimida alpha ni 0.3 atrofiga qo‘ying.</p>","predict":{"q":"它们的几倍率都不同于零？","o":["8 tasi ham","大约34 主要是真实重要的符号","0 ta","Faqat 1 ta"],"a":1},"result":"通常会剩下x1，x3，x6 （有时还有另一个）.","why":"L1的罚款不会购买小利的符号，它们的比率是0.","more":"这使得Lasso成为自动选择特征的工具."},
    {"t":"Ridge, alpha = 1000","task":"<p>在Ridge模式下，将alpha推向最大值 （1000）.</p>","predict":{"q":"那么，这些系数会怎么样？","o":["Hammasi aynan 0","它们都是非常小的，但不同于零.","O‘zgarmaydi","Kattalashadi"],"a":1},"result":"几乎所有的柱子都消失了，但不同于零： 8 / 8.","why":"虽然L2会使罚款率相应地减少，但不会降为零.","more":"列车和验证错误都很大现在不合适."},
    {"t":"最好的alpha","task":"<p>在两种模式中，点击\"最佳alpha\"，并比较验证MSE.</p>","predict":{"q":"哪一个人会更好地表现呢？","o":["拉索因为真实模型很少见 （只有3个字符重要）","Ridge — doim","不可能有差异","Hech biri"],"a":0},"result":"拉索通常会产生更好的结果或同等的效果.","why":"假设许多真实系数都是零L1.","more":"如果所有的角色都能发挥作用，那么里奇就赢了."}]
   </script></div>
 
-  <h3>样本任务3 . Ridge： alpha验证曲线和RidgeCV</h3>
-  <p><b>条件：</b> 在第一个15度模型中，使用Ridge. <code>validation_curve</code> 在alpha ∈ {10−6 ... 103} 中，取 train 和 validation MSE，然后 <code>RidgeCV</code> 通过对比选择的阿尔法.</p>
-  <div class="w-py" id="py-3" data-tez data-title="示例 3： 验证_曲线和RidgeCV" data-desc="param_name=&quot;ridge__alpha&quot; 管道中的步骤名称 + 两个底线 + 参数.">
+  <h3>示例任务 3. Ridge：按 alpha 的验证曲线与 RidgeCV</h3>
+  <p><b>题目：</b>对示例 1 中的 15 次模型应用 Ridge。用 <code>validation_curve</code> 输出 alpha ∈ {10⁻⁶ … 10³} 的训练和验证 MSE，再与 <code>RidgeCV</code> 选出的 alpha 比较。</p>
+  <div class="w-py" id="py-3" data-tez data-title="示例 3：validation_curve 与 RidgeCV" data-desc="param_name=&quot;ridge__alpha&quot; 即 Pipeline 中的步骤名 + 两个下划线 + 参数名。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.model_selection import validation_curve, KFold, train_test_split
@@ -874,9 +874,9 @@ print("RidgeCV tanlagan alpha:", cvm[-1].alpha_)
 print("Test MSE:", round(mean_squared_error(y_te, cvm.predict(x_te)), 4))
   </script></div>
 
-  <h3>范例任务 4. 拉索：选择字符</h3>
-  <p><b>条件：</b> <code>load_diabetes</code> 随着阿尔法的增加，看看拉索留下了多少符号. <code>LassoCV</code> 选择一个字母，然后将其余的字符加上它们的名字.</p>
-  <div class="w-py" id="py-4" data-tez data-title="模型 4： 拉索和拉索CV" data-desc="符号在 load_diabetes 中已经进行了缩放，但我们还是使用 StandardScaler 作为习惯.">
+  <h3>示例任务 4. Lasso：特征选择</h3>
+  <p><b>题目：</b>在 <code>load_diabetes</code>（442 名患者，10 个特征）上观察随 alpha 增大 Lasso 保留几个特征，然后用 <code>LassoCV</code> 选择 alpha，按名称输出保留的特征。</p>
+  <div class="w-py" id="py-4" data-tez data-title="示例 4：Lasso 与 LassoCV" data-desc="load_diabetes 中的特征已经缩放过，但我们仍然使用 StandardScaler，以养成习惯。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_diabetes
@@ -895,9 +895,9 @@ print("LassoCV alpha:", round(cv.alpha_, 3))
 print("Tanlangan belgilar:", [n for n, c in zip(data.feature_names, cv.coef_) if abs(c) > 1e-6])
   </script></div>
 
-  <h3>范例任务5 . 分类中的调节：C参数</h3>
-  <p><b>条件：</b> 在逻辑回归中调整 <code>C = 1/α</code> 通过L2进行监控，并使用静默的L2罚款. <code>load_breast_cancer</code> 在 C ∈ {0.001 ... 1000} 中，我们可以使用 train/test 的精度和 L1 的罚款 （<code>penalty="l1", solver="liblinear"</code>） 取出不同于零的系数.</p>
-  <div class="w-py" id="py-5" data-tez data-title="示例 5： 逻辑回归，C和L1" data-desc="C小是强大的罚款;在L1中，许多系数都会变成零.">
+  <h3>示例任务 5. 分类中的正则化：参数 C</h3>
+  <p><b>题目：</b>Logistic Regression 中正则化通过 <code>C = 1/α</code> 控制，默认使用 L2 惩罚。在 <code>load_breast_cancer</code> 上对 C ∈ {0.001 … 1000} 输出训练/测试准确率，以及在 L1 惩罚（<code>penalty="l1", solver="liblinear"</code>）下非零系数的个数。</p>
+  <div class="w-py" id="py-5" data-tez data-title="示例 5：LogisticRegression、C 与 L1" data-desc="C 小表示惩罚强；L1 下很多系数会降为零。">
   <script type="text/plain" class="kod">
 import numpy as np
 import warnings
@@ -921,8 +921,8 @@ for C in [0.001, 0.01, 0.1, 1, 10, 100, 1000]:
 
 <section class="sec" data-toc="自主任务" data-sub="实践">
   <h2>自主任务</h2>
-  <p class="lead-p">14 没有图书馆计算诊断和罚款; 57  scikit-learn. <b>检查时间</b> 按一下"开始".</p>
-  <div class="w-py" id="py-6" data-title="1.学习曲线的诊断" data-desc="在第1行，输入列车错误;在第2行，输入验证错误 （以学习量增长的顺序）. 删除最后一个点上的空格：空格： ... （3个房间） 然后诊断：如果最终的验证错误大于0.3且空格小于0.05，那么它是不合适;如果空格大于0.1，则它是过度合适. 如果没有，那么 平衡." data-stdin="0.01 0.03 0.05 0.06\n0.60 0.40 0.30 0.25">
+  <p class="lead-p">第 1–4 题不用库完成诊断和惩罚项计算；第 5–7 题使用 scikit-learn。编写后点击<b>检查</b>。</p>
+  <div class="w-py" id="py-6" data-title="1. 由学习曲线诊断" data-desc="第 1 行输入训练误差，第 2 行输入验证误差（按训练量递增顺序）。以 «Bo‘shliq: …»（最多 3 位小数）输出最后一个点的差距。然后给出诊断：若最后一个验证误差大于 0.3 且差距小于 0.05，输出 «Underfitting»；若差距大于 0.1，输出 «Overfitting»；否则输出 «Muvozanat»。" data-stdin="0.01 0.03 0.05 0.06\n0.60 0.40 0.30 0.25">
   <script type="text/plain" class="kod">
 tr = list(map(float, input().split()))
 va = list(map(float, input().split()))
@@ -942,7 +942,7 @@ else:
     print("Muvozanat")
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="2. 一个尺寸的山脊" data-desc="没有截面的单维：w = Σxy / （Σx2 + α）. 在第一个行输入 x，第二个行输入 y，第三个行输入 alpha. 每个alpha取出alpha=... w=... （至w4位）" data-stdin="1 2 3\n2 4 7\n0 1 14">
+  <div class="w-py" id="py-7" data-title="2. 一维 Ridge" data-desc="不带截距的一维 Ridge：w = Σxy / (Σx² + α)。第 1 行输入 x，第 2 行输入 y，第 3 行输入各 alpha 值。对每个 alpha 输出 «alpha=… w=…»（w 最多 4 位小数）。" data-stdin="1 2 3\n2 4 7\n0 1 14">
   <script type="text/plain" class="kod">
 x = list(map(float, input().split()))
 y = list(map(float, input().split()))
@@ -960,7 +960,7 @@ for al in alfalar:
     print(f"alpha={al} w={round(sxy / (sxx + al), 4)}")
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="3 ，软门 （拉索的心脏）" data-desc="在 Lasso 的坐标下降中，每个系数用“软阈值”更新：S(z, α) = sign(z)·max(|z| − α, 0)。第 1 行输入各 z 值，第 2 行输入 α。第 1 行输出结果（保留至 2 位小数，以空格分隔），第 2 行输出 «Nollar: N»。" data-stdin="3.5 -0.4 0.9 -2.0 0.1\n1">
+  <div class="w-py" id="py-8" data-title="3. 软阈值（Lasso 的核心）" data-desc="在 Lasso 的坐标下降中，每个系数用“软阈值”更新：S(z, α) = sign(z)·max(|z| − α, 0)。第 1 行输入各 z 值，第 2 行输入 α。第 1 行输出结果（保留至 2 位小数，以空格分隔），第 2 行输出 «Nollar: N»。" data-stdin="3.5 -0.4 0.9 -2.0 0.1\n1">
   <script type="text/plain" class="kod">
 z = list(map(float, input().split()))
 a = float(input())
@@ -978,7 +978,7 @@ print(" ".join(map(str, s)))
 print("Nollar:", sum(1 for v in s if v == 0))
   </script></div>
 
-  <div class="w-py" id="py-9" data-title="4. 罚款损失" data-desc="在第1行输入系数w，在第二行输入系数MSE，在第三行输入系数alpha. 输出 （到3位）： L1： ... = Σχολίαση， L2： ... = Σw2， Ridge loss： ... = MSE + alpha·L2， Lasso loss： ... =MSE + alpha·L1." data-stdin="2 -1 0.5\n1.2\n0.1">
+  <div class="w-py" id="py-9" data-title="4. 带惩罚项的损失" data-desc="第 1 行输入系数 w，第 2 行输入 MSE，第 3 行输入 alpha。输出（最多 3 位小数）：«L1: …» = Σ|w|，«L2: …» = Σw²，«Ridge loss: …» = MSE + alpha·L2，«Lasso loss: …» = MSE + alpha·L1。" data-stdin="2 -1 0.5\n1.2\n0.1">
   <script type="text/plain" class="kod">
 w = list(map(float, input().split()))
 mse = float(input())
@@ -998,7 +998,7 @@ print("Ridge loss:", round(mse + a * l2, 3))
 print("Lasso loss:", round(mse + a * l1, 3))
   </script></div>
 
-  <div class="w-py" id="py-10" data-tez data-title="5. 用Ridge对待Overfit模型" data-desc="代码中已准备好数据。两个模型：make_pipeline(PolynomialFeatures(12), StandardScaler(), LinearRegression())，以及相同结构但使用 Ridge(alpha=1.0) 的模型。输出：«LR test R2: …»、«Ridge test R2: …»（保留至 3 位小数）和 «Yaxshilanish: …»（Ridge − LR，保留至 3 位小数）。">
+  <div class="w-py" id="py-10" data-tez data-title="5. 用 Ridge 治疗过拟合模型" data-desc="代码中已准备好数据。两个模型：make_pipeline(PolynomialFeatures(12), StandardScaler(), LinearRegression())，以及相同结构但使用 Ridge(alpha=1.0) 的模型。输出：«LR test R2: …»、«Ridge test R2: …»（保留至 3 位小数）和 «Yaxshilanish: …»（Ridge − LR，保留至 3 位小数）。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.model_selection import train_test_split
@@ -1032,7 +1032,7 @@ print("Ridge test R2:", round(b, 3))
 print("Yaxshilanish:", round(b - a, 3))
   </script></div>
 
-  <div class="w-py" id="py-11" data-tez data-title="6. 使用RidgeCV选择alpha" data-desc="load_diabetes， test_size=0.25， random_state=0. make_pipeline（StandardScaler()， RidgeCV（alphas=np.logspace（-3， 3， 13）））. 输出： Alpha： ... （选择的 alpha，最多 3 个房间）， Train R2： ...， Test R2： ... （最多 3 个室）.">
+  <div class="w-py" id="py-11" data-tez data-title="6. 用 RidgeCV 选择 alpha" data-desc="load_diabetes，test_size=0.25，random_state=0。make_pipeline(StandardScaler(), RidgeCV(alphas=np.logspace(-3, 3, 13)))。输出：«Alpha: …»（选出的 alpha，最多 3 位小数）、«Train R2: …»、«Test R2: …»（最多 3 位小数）。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_diabetes
@@ -1061,7 +1061,7 @@ print("Train R2:", round(m.score(X_tr, y_tr), 3))
 print("Test R2:", round(m.score(X_te, y_te), 3))
   </script></div>
 
-  <div class="w-py" id="py-12" data-tez data-title="7. 拉索：剩下多少个字符？" data-desc="make_regression(n_samples=80, n_features=30, n_informative=5, noise=10, random_state=4)。在全部数据上训练 LassoCV(cv=5, random_state=0)。输出：«Noldan farqli: N»、«Alpha: …»（保留至 3 位小数）。">
+  <div class="w-py" id="py-12" data-tez data-title="7. LassoCV：还剩几个特征？" data-desc="make_regression(n_samples=80, n_features=30, n_informative=5, noise=10, random_state=4)。在全部数据上训练 LassoCV(cv=5, random_state=0)。输出：«Noldan farqli: N»、«Alpha: …»（保留至 3 位小数）。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import make_regression
@@ -1086,14 +1086,14 @@ print("Alpha:", round(float(m.alpha_), 3))
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td>在 PolynomialFeatures 之后不扩展</td><td>像x15这样的柱子是巨大的;罚款不均，solver不会接近</td><td>多项式Features → 标准Scaler →</td></tr>
-    <tr><td>测试选择alpha</td><td>乐观测试评价</td><td>只有在train中使用RidgeCV/LassoCV或validation_curve</td></tr>
-    <tr><td><code>neg_mean_squared_error</code> 没有手势阅读</td><td>错误为负，所以很好</td><td>结果是 <code>−</code> 乘以</td></tr>
-    <tr><td>在拉萨 <code>ConvergenceWarning</code> 忽略了</td><td>没有计算完整的系数</td><td><code>max_iter</code> 放大字符，缩小标记</td></tr>
-    <tr><td>在逻辑回归中 ， 增加C使调整强化</td><td>反作用：C大 罚款弱</td><td>记住C=1/α</td></tr>
-    <tr><td>在Underfit模型中增加alpha</td><td>结果可能会变得更糟</td><td>第一次诊断：火车错误更大？</td></tr>
+    <tr><td>PolynomialFeatures 之后不做缩放</td><td>像 x¹⁵ 这样的列极其庞大；惩罚不均匀，求解器无法收敛</td><td>PolynomialFeatures → StandardScaler → Ridge</td></tr>
+    <tr><td>按测试集选择 alpha</td><td>测试结果偏乐观</td><td>RidgeCV/LassoCV 或 validation_curve 只在训练集上做</td></tr>
+    <tr><td>读 <code>neg_mean_squared_error</code> 时忽略符号</td><td>“误差是负的，说明很棒”这种误解</td><td>把结果乘以 <code>−</code></td></tr>
+    <tr><td>忽略 Lasso 中的 <code>ConvergenceWarning</code></td><td>系数没有计算收敛</td><td>增大 <code>max_iter</code>，并对特征做缩放</td></tr>
+    <tr><td>在 Logistic Regression 中说“我增大了 C 来加强正则化”</td><td>作用相反：C 大意味着惩罚弱</td><td>记住 C = 1/α</td></tr>
+    <tr><td>对欠拟合模型也增大 alpha</td><td>结果会更差</td><td>先诊断：训练误差大吗？</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-13" data-tez data-bug data-title="搜索： 正规化管道" data-desc="该程序需要训练一个 10 度多项式的 Ridge 模型，然后输出 train 和 test R2. 3个错误：没有调整，alpha 是负值 （1.0），测试值是计算在 train 中.">
+  <div class="w-py" id="py-13" data-tez data-bug data-title="抓错挑战：正则化 pipeline" data-desc="程序应训练一个 10 次多项式 Ridge 模型，并输出训练和测试 R²。有 3 处错误：没有缩放、alpha 为负（应为 1.0）、测试结果是在训练集上算的。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.model_selection import train_test_split
@@ -1130,10 +1130,10 @@ print("Test R2:", round(m.score(x_te, y_te), 3))
 <section class="sec" data-toc="Boss level" data-sub="项目">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>管理层： 诊断 → 治疗 → 证明</h3>
+    <h3>Boss 关卡：诊断 → 治疗 → 验证</h3>
     <p>用 <code>test_size=0.3, random_state=11</code> 划分 <code>load_diabetes</code>。构建三个模型：(A) <code>PolynomialFeatures(3)</code> + <code>StandardScaler</code> + <code>LinearRegression</code>；(B) 同上，但用 Ridge；(C) 同上，但用 Lasso(max_iter=5000)。对 B 和 C，<b>仅在 train 上</b>用 5 折 CV（<code>cross_val_score</code>，scoring 为默认的 R²）从列表中选择 alpha：Ridge 为 [0.1, 1, 10, 100, 1000]，Lasso 为 [0.1, 0.5, 1, 5]。在 train 上训练所选模型，并在测试集上评估。<span class="xp">+70 XP</span></p>
-    <p>输出 4 行： <code>A: train=… test=…</code>, <code>B (alpha=…): train=… test=…</code>, <code>C (alpha=…): train=… test=…</code>, <code>G‘olib: …</code> （A，B或C测试R2是最大的）.</p>
-    <div class="w-py" id="py-14" data-tez data-title="主人： 里奇和拉索的对决" data-rows="20">
+    <p>输出 4 行：<code>A: train=… test=…</code>、<code>B (alpha=…): train=… test=…</code>、<code>C (alpha=…): train=… test=…</code>、<code>G‘olib: …</code>（A、B 或 C 中测试 R² 最大者）。R² 最多 3 位小数。</p>
+    <div class="w-py" id="py-14" data-tez data-title="Boss：Ridge 与 Lasso 对决" data-rows="20">
     <script type="text/plain" class="kod">
 import numpy as np
 import warnings
@@ -1192,7 +1192,7 @@ print("G‘olib:", max(natija, key=natija.get))
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"Polinom darajasi 15 da train MSE = 0.01, test MSE = 2.4. Birinchi qadam?","o":["添加或删除Ridge/Lasso","升级为 20","将alpha变为0","Testni kichraytirish"],"a":0,"e":"我们需要限制这种强大的超拟合模型."},
    {"q":"拉萨与里奇的主要区别是什么？","o":["直接将某些系数降为零","Koeffitsientlarni kattalashtiradi","Intercept’ni jarimalaydi","仅在分类中运行"],"a":0,"e":"L1 稀疏性和特征选择."},
    {"q":"S(z = −2.5, α = 1) soft-thresholding natijasi?","o":["−1.5","−2.5","0","1.5"],"a":0,"e":"sign(−2.5)·max(2.5 − 1, 0) = −1.5."},
@@ -1205,55 +1205,55 @@ print("G‘olib:", max(natija, key=natija.get))
   <h2>报告格式</h2>
   <ul class="checklist">
     <li data-pts="10">标题页与实验目的</li>
-    <li data-pts="15">样本1：级别列车/测试 MSE 最大排序表，开始过度调节的级别</li>
-    <li data-pts="15">样本2：学习曲线图 （两个模型），诊断</li>
-    <li data-pts="15">模拟器：Ridge和Lasso的3个α，因子和误差</li>
-    <li data-pts="15">样本35：验证曲线，RidgeCV/LassoCV结果，C的影响</li>
+    <li data-pts="15">示例 1：次数 — 训练/测试 MSE — max|w| 表格，过拟合开始的次数</li>
+    <li data-pts="15">示例 2：学习曲线表（两个模型）及诊断</li>
+    <li data-pts="15">模拟器：Ridge 和 Lasso 各取 3 个 alpha，记录系数和误差</li>
+    <li data-pts="15">示例 3–5：验证曲线、RidgeCV/LassoCV 结果、C 的影响</li>
     <li data-pts="20">自主任务与 Boss level 的结果</li>
-    <li data-pts="10">总结：哪个是里奇，哪一个是拉索.</li>
+    <li data-pts="10">结论：什么情况用 Ridge，什么情况用 Lasso</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>如何判断一个人是否超拟合？</summary><p>训练和验证/测试的结果比较：训练非常好，验证很差. 学习曲线上的空白越大，验证曲线中的复杂性越高，验证误差就会增加.</p></details>
-    <details class="qa"><summary>学习曲线和验证曲线的诊断是什么？</summary><p>学习曲线：差距大;两条曲线高和近  bias.验证曲线：最佳超参数 验证错误最小值.</p></details>
-    <details class="qa"><summary>那么，调节是如何工作的呢？</summary><p>增加α·Σw2的损失，因数向零逐渐缩小，在多个线性符号下解决方案保持稳定.</p></details>
-    <details class="qa"><summary>拉索为什么会选择这些符号？</summary><p>由于 L1 的偏差是恒定的 （±α），因此在软门时，小于 α 的利率为 0 .</p></details>
-    <details class="qa"><summary>什么时候弹性网是有用的？</summary><p>标签多且相互关联：Lasso从组中随机选择一个，而Elastic Net则将该组保持在一起并对不必要的标记进行零分.</p></details>
-    <details class="qa"><summary>如何选择alpha？</summary><p>交叉验证的对数网 （np.logspace）：RidgeCV，LassoCV，validation_curve或GridSearchCV 仅在列车部分</p></details>
-    <details class="qa"><summary>为什么我们需要使用StandardScaler在PolynomialFeatures之后？</summary><p>级别的列是不同的 （x和x10）;罚款会不均，优化器也会很糟糕.</p></details>
-    <details class="qa"><summary>逻辑回归中的C参数与调整有什么关系？</summary><p>C = 1/α：小C 强罚款 （简单模型），大C 弱罚款 （过量使用的风险）. penalty="l1"也可以选择.</p></details>
+    <details class="qa"><summary>如何发现过拟合？</summary><p>比较训练与验证/测试结果：训练很好而验证明显差。学习曲线上差距大，验证曲线上随复杂度增加验证误差上升。</p></details>
+    <details class="qa"><summary>如何根据学习曲线和验证曲线做诊断？</summary><p>学习曲线：差距大说明高方差；两条曲线都高且接近说明高偏差。验证曲线：最优超参数在验证误差最小处。</p></details>
+    <details class="qa"><summary>Ridge 正则化是如何起作用的？</summary><p>在损失中加上 α·Σw²；系数均匀地向零缩小，当共线特征较多时解更稳定。</p></details>
+    <details class="qa"><summary>Lasso 为什么能选择特征？</summary><p>L1 惩罚的导数是常数（±α），因此贡献小于 α 的特征，其系数经软阈值处理后恰好为 0。</p></details>
+    <details class="qa"><summary>Elastic Net 什么时候有用？</summary><p>当特征很多且彼此相关时：Lasso 会从一组中随意挑一个，而 Elastic Net 让整组一起保留，并把无用特征归零。</p></details>
+    <details class="qa"><summary>alpha 应该怎样选择？</summary><p>在对数网格（np.logspace）上做交叉验证：RidgeCV、LassoCV、validation_curve 或 GridSearchCV，只在训练部分进行。</p></details>
+    <details class="qa"><summary>为什么 PolynomialFeatures 之后需要 StandardScaler？</summary><p>各次幂的列量级相差极大（x 与 x¹⁰）；惩罚会不均匀，优化器收敛很差。</p></details>
+    <details class="qa"><summary>Logistic Regression 中的参数 C 与正则化有什么关系？</summary><p>C = 1/α：C 小则惩罚强（模型简单），C 大则惩罚弱（有过拟合风险）。设 penalty="l1" 时还能选择特征。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>调节：L1和L2调节</b> （4小时） 建立一个超拟合模型，对其进行诊断并通过L1/L2改进.</p>
+  <p>课程大纲中的自主学习题目：<b>“正则化（Regularization）：L1 与 L2 正则化”</b>（4 学时）。按你的题号构建一个过拟合模型，做出诊断，再用 L1/L2 改进。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["sin(2x) + shovqin, 25 nuqta: degree = 12, Ridge alpha = 1e-6…1e3 validation curve.","load_diabetes: PolynomialFeatures(2) + Lasso; alpha bo‘yicha tanlangan belgilar jadvali.","make_regression(n_samples=50, n_features=100, n_informative=10): LinearRegression, Ridge, Lasso, ElasticNet solishtirmasi.","load_breast_cancer: LogisticRegression L1 va L2, C = 0.001…1000; noldan farqli koeffitsientlar soni grafigi.","exp(x/2) + shovqin, 30 nuqta: degree = 10, learning curve (LinearRegression va Ridge).","load_diabetes: RidgeCV va LassoCV alpha’lari va test R²; koeffitsient yo‘llari grafigi.","O‘zingiz tuzgan 30 ta kvartira (maydon, xonalar, qavat, yosh, masofa → narx): degree = 3 bilan overfitting va Ridge.","make_classification(n_samples=200, n_features=50, n_informative=5): LogisticRegression C bo‘yicha validation curve.","cos(3x) + shovqin: degree = 15, Lasso vs Ridge — qaysi darajadagi hadlar qoladi?","load_diabetes: ElasticNet, l1_ratio = 0.1, 0.5, 0.9; ElasticNetCV natijalari.","与 make_regression 相对应的线性符号 （单个符号有 3 个响亮副本）： 比较拉索和里奇系数.","load_breast_cancer: train hajmi 30, 60, 120, 240 da L2 LogisticRegression learning curve, C = 0.01 va 100."]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>已经建立了Overfitting模型，并通过 train/test进行验证</td><td>1</td></tr>
-    <tr><td>通过学习或验证曲线进行诊断</td><td>1</td></tr>
-    <tr><td>使用Ridge和Lasso （或C），正确的缩放</td><td>1</td></tr>
-    <tr><td>通过 alpha交叉验证选择</td><td>1</td></tr>
-    <tr><td>结果比较，解释L1/L2差异</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>构建了过拟合模型，并用训练/测试结果加以证明</td><td>1</td></tr>
+    <tr><td>用学习曲线或验证曲线做诊断</td><td>1</td></tr>
+    <tr><td>应用了 Ridge 和 Lasso（或 C），缩放正确</td><td>1</td></tr>
+    <tr><td>alpha 通过交叉验证选定</td><td>1</td></tr>
+    <tr><td>对结果做了比较，解释了 L1/L2 的区别</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>诊断情况</b>训练与验证; 学习曲线 （体积） 和验证曲线 （超参数）.</div>
-    <div><b>过拟合符号</b>列车错误小，验证错误大，因数也很高.</div>
-    <div><b>斜坡 （L2）</b>它们的系数是线性稳定的.</div>
-    <div><b>拉索 （L1）</b>软门  不需要的符号是 0; 自动特性选择.</div>
-    <div><b>弹性网</b>L1 + L2：用于相关的字符组.</div>
-    <div><b>一个字母</b>在 CV 中 （RidgeCV，LassoCV）;在 LogisticRegression/SVM 中 C = 1/α.</div>
-    <div><b>管道</b>多项式Features → 标准Scaler → Ridge/Lasso;只有在列车上适合.</div>
+    <div><b>诊断</b>训练与验证对比；学习曲线（数据量）和验证曲线（超参数）。</div>
+    <div><b>过拟合的标志</b>训练误差小、验证误差大、系数巨大。</div>
+    <div><b>Ridge（L2）</b>均匀缩小系数；在共线性下稳定。</div>
+    <div><b>Lasso（L1）</b>软阈值处理使无用特征恰好为 0；自动特征选择。</div>
+    <div><b>Elastic Net</b>L1 + L2：适用于相关特征组。</div>
+    <div><b>alpha</b>用 CV 选择（RidgeCV、LassoCV）；LogisticRegression/SVM 中 C = 1/α。</div>
+    <div><b>Pipeline</b>PolynomialFeatures → StandardScaler → Ridge/Lasso；只在训练集上 fit。</div>
   </div>
 </section>
 <section class="final" id="natija">

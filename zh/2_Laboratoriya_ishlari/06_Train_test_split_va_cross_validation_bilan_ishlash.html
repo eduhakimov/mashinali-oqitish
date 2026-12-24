@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/06_Train_test_split_va_cross_validation_bilan_ishlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/2_Laboratoriya_ishlari/06_Train_test_split_va_cross_validation_bilan_ishlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/2_Laboratoriya_ishlari/06_Train_test_split_va_cross_validation_bilan_ishlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/06_Train_test_split_va_cross_validation_bilan_ishlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/06_Train_test_split_va_cross_validation_bilan_ishlash.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "A06", "kind": "laboratoriya", "num": 6, "prog": "ml", "title": "使用训练/测试集划分（Train-test split）与交叉验证（cross-validation）", "lead": "提前看过考题的学生能拿 100 分——但这并不能反映他的知识水平。模型同样会这样“作弊”。今天你将学习<b>诚实地</b>评估模型：正确地把数据划分为 <b>train/test</b>（<code>train_test_split</code>、<code>stratify</code>、<code>random_state</code>），用 <b>k 折交叉验证</b>消除单次划分的运气成分，以及认识最危险的陷阱——<b>data leakage</b>。", "duration": "2 个学时（80 分钟）", "goals": ["您可以解释 train，validation 和 test 套件的功能", "您可以正确使用 train_test_split 的 test_size，random_state，shuffle 和 stratify 参数", "您可以手动和代码地说明 KFold 和 StratifiedKFold 的运作", "使用cross_val_score和cross_validate，您可以对模型进行评估并将结果写成平均值 ± std", "你可以在实验中展示分为一个的结果是如何与random_state相关的", "您可以使用管道来防止交叉验证中的数据泄露"], "plan": ["使用训练/测试集划分（Train-test split）与交叉验证（cross-validation）"], "file": "06_Train_test_split_va_cross_validation_bilan_ishlash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A06", "kind": "laboratoriya", "num": 6, "prog": "ml", "title": "训练—测试划分与交叉验证", "lead": "提前看过考题的学生能拿 100 分——但这并不能反映他的知识水平。模型同样会这样“作弊”。今天你将学习<b>诚实地</b>评估模型：正确地把数据划分为 <b>train/test</b>（<code>train_test_split</code>、<code>stratify</code>、<code>random_state</code>），用 <b>k 折交叉验证</b>消除单次划分的运气成分，以及认识最危险的陷阱——<b>data leakage</b>。", "duration": "2 个学时（80 分钟）", "goals": ["解释训练集、验证集和测试集的作用", "正确使用 train_test_split 的 test_size、random_state、shuffle 和 stratify 参数", "手工及用代码演示 KFold 和 StratifiedKFold 的工作方式", "用 cross_val_score 和 cross_validate 评估模型，并以“均值 ± std”的形式给出结果", "通过实验说明单次划分的结果对 random_state 的依赖程度", "借助 Pipeline 防止交叉验证内部的数据泄漏"], "plan": ["训练—测试划分与交叉验证"], "file": "06_Train_test_split_va_cross_validation_bilan_ishlash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>机器学习入门</span></a>
@@ -652,7 +652,7 @@ code{color:var(--accent)}
 <main>
 <header class="hero">
   <span class="kicker">实验课 · 机器学习 · Python</span>
-  <h1>使用训练/测试集划分（Train-test split）与交叉验证（cross-validation）</h1>
+  <h1>训练—测试划分与交叉验证</h1>
   <p class="lead">提前看过考题的学生能拿 100 分——但这并不能反映他的知识水平。模型同样会这样“作弊”。今天你将学习<b>诚实地</b>评估模型：正确地把数据划分为 <b>train/test</b>（<code>train_test_split</code>、<code>stratify</code>、<code>random_state</code>），用 <b>k 折交叉验证</b>消除单次划分的运气成分，以及认识最危险的陷阱——<b>data leakage</b>。</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>实验课 6</b></span>
@@ -662,12 +662,12 @@ code{color:var(--accent)}
   </div>
   <div class="num">06</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>您可以解释 train，validation 和 test 套件的功能</li><li>您可以正确使用 train_test_split 的 test_size，random_state，shuffle 和 stratify 参数</li><li>您可以手动和代码地说明 KFold 和 StratifiedKFold 的运作</li><li>使用cross_val_score和cross_validate，您可以对模型进行评估并将结果写成平均值 ± std</li><li>你可以在实验中展示分为一个的结果是如何与random_state相关的</li><li>您可以使用管道来防止交叉验证中的数据泄露</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>使用训练/测试集划分（Train-test split）与交叉验证（cross-validation）</li></ol></div></div><div class="pyto"><p>测试包是一个封闭的信封，你只能在最后打开一次.选择模型，调整和字符都是在火车内进行的 （交叉验证）.</p></div></section>
-<div class="hook"><b class="q">模型的准确率是100%.我们应该感到高兴吗？</b><p>学生在Iris数据集中训练了模型 <b>在此数据中</b> 100%！然后老师给出了新的花，结果是70%.另一个学生进行了交叉验证，但没有混合数据. <b>0%</b> 第三个学生在2000个随机测试的结果中得到了95%的答案，这完全是数据泄露. 今天你将会用手创建和修复这三个陷.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>解释训练集、验证集和测试集的作用</li><li>正确使用 train_test_split 的 test_size、random_state、shuffle 和 stratify 参数</li><li>手工及用代码演示 KFold 和 StratifiedKFold 的工作方式</li><li>用 cross_val_score 和 cross_validate 评估模型，并以“均值 ± std”的形式给出结果</li><li>通过实验说明单次划分的结果对 random_state 的依赖程度</li><li>借助 Pipeline 防止交叉验证内部的数据泄漏</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>训练—测试划分与交叉验证</li></ol></div></div><div class="pyto"><p>测试集是一个“密封的信封”。只在最后打开一次。模型选择、调参、特征选择都在训练集内部（借助交叉验证）完成。</p></div></section>
+<div class="hook"><b class="q">模型的准确率达到了 100%。该高兴吗？</b><p>一名学生在 Iris 数据集上训练模型，又<b>在同一批数据上</b>做检验：100%！随后老师给了新的花样本，结果只有 70%。另一名学生做了交叉验证，但没有打乱数据：每一折的测试部分只包含一种花，模型得分 <b>0%</b>。第三名学生在由 2000 个随机数构成的“特征”上拿到了 95%——这纯属自我欺骗（数据泄漏）。今天你将亲手制造这三个陷阱，然后逐一修复。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"Train to‘plami","d":"分析模型参数 （w，b，树分类） 的数据部分通常为6080%."},
    {"t":"Validation to‘plami","d":"在交叉验证中，模板可以作为模型和超参数的选择."},
@@ -681,42 +681,42 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="操作步骤" data-sub="实验室">
+<section class="sec" data-toc="操作步骤" data-sub="实验">
   <h2>关于实验课</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p style="margin:0">培养数据对训练/测试集的准确性和通过k-fold交叉验证可靠地评估模型的能力;实验分层，混合和数据泄漏的影响.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: 设备与软件</h4><p style="margin:0">计算机或智能手机，此页面上的浏览器是Python （numpy， scikit-learn; <code>load_iris</code>, <code>load_wine</code>, <code>load_breast_cancer</code> 在库中）. 另行选择：Jupiter Notebook.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-maqsad: 实验目的</h4><p style="margin:0">培养正确划分训练集/测试集、并用 k 折交叉验证可靠评估模型的能力；通过实验观察分层、打乱和数据泄漏对结果的影响。</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-asbob: 设备与软件</h4><p style="margin:0">电脑或智能手机，本页面中的浏览器版 Python（numpy、scikit-learn；<code>load_iris</code>、<code>load_wine</code>、<code>load_breast_cancer</code> 数据集随库提供）。可选：Jupyter Notebook。</p></div>
   </div>
   <h3>执行步骤</h3>
   <ol class="num-list">
-    <li>阅读理论注释;请在K-fold视觉化器上查看shuffle和stratify的效果.</li>
-    <li>执行以下示例任务：hold-out → train/val/test → KFold → cross_val_score → random_state轮盘</li>
+    <li>阅读理论提要；在“K-fold 可视化器”中观察 shuffle 和 stratify 的影响。</li>
+    <li>完成示范任务：hold-out → train/val/test → KFold → cross_val_score → random_state 轮盘。</li>
     <li>测试时请先说出结果。</li>
-    <li>完成7个独立的任务并进行测试.</li>
-    <li>总裁级别：发现数据泄露.</li>
+    <li>完成 7 道自主练习并进行测试。</li>
+    <li>Boss 关：“抓住”数据泄漏。</li>
     <li>请将报告发送到 Discord 上的课程帖子。</li>
   </ol>
   <h3>报告格式</h3>
   <ul class="checklist">
     <li data-pts="1">标题页：姓名、小组、实验课名称和日期</li>
-    <li data-pts="1">训练/验证/测试任务和比例 （用自己的话）</li>
-    <li data-pts="2">独立任务：代码和测试结果 （屏幕截图）</li>
-    <li data-pts="2">随机_状态实验和5倍CV的结果是平均 ± std</li>
-    <li data-pts="1">主人级别：有漏洞，但结果是正确的</li>
+    <li data-pts="1">训练集/验证集/测试集的作用和比例（用自己的话说明）</li>
+    <li data-pts="2">自主练习：代码和测试结果（截图）</li>
+    <li data-pts="2">random_state 实验，以及以“均值 ± std”形式给出的 5 折 CV 结果</li>
+    <li data-pts="1">Boss 关：有泄漏的结果与诚实的结果及其原因</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
-  <p>在第二次演讲中，我们讨论了培训和测试的概念. <b>没有看到</b> 总体化是指将一些信息隐藏在内.</p>
+  <p>在第2讲中我们认识了训练（training）和测试（testing）的概念。核心思想是：重要的是模型在<b>没见过的</b>数据上表现如何（泛化，generalization）。因此要把一部分数据对训练隐藏起来。</p>
   <figure class="fig">
-    <svg viewBox="0 0 720 210" role="img" aria-label="训练，验证，测试和k-fold">
+    <svg viewBox="0 0 720 210" role="img" aria-label="训练集、验证集、测试集与 k 折">
       <g font-family="Inter, sans-serif" font-size="12" text-anchor="middle">
-        <text x="360" y="18" fill="#BDB6E2">暂停： 分享一次</text>
-        <rect x="40" y="28" width="384" height="34" rx="8" fill="rgba(56,189,248,.25)" stroke="#38BDF8"/><text x="232" y="50" fill="#F1EEFF">列车 60%</text>
-        <rect x="428" y="28" width="124" height="34" rx="8" fill="rgba(251,191,36,.22)" stroke="#FBBF24"/><text x="490" y="50" fill="#F1EEFF">验证 20%</text>
-        <rect x="556" y="28" width="124" height="34" rx="8" fill="rgba(232,121,249,.25)" stroke="#E879F9"/><text x="618" y="50" fill="#F1EEFF">测试 20%</text>
-        <text x="360" y="88" fill="#BDB6E2">5-fold交叉验证 （测试部分是独立的）</text>
+        <text x="360" y="18" fill="#BDB6E2">Hold-out：一次性划分</text>
+        <rect x="40" y="28" width="384" height="34" rx="8" fill="rgba(56,189,248,.25)" stroke="#38BDF8"/><text x="232" y="50" fill="#F1EEFF">train 60%</text>
+        <rect x="428" y="28" width="124" height="34" rx="8" fill="rgba(251,191,36,.22)" stroke="#FBBF24"/><text x="490" y="50" fill="#F1EEFF">validation 20%</text>
+        <rect x="556" y="28" width="124" height="34" rx="8" fill="rgba(232,121,249,.25)" stroke="#E879F9"/><text x="618" y="50" fill="#F1EEFF">test 20%</text>
+        <text x="360" y="88" fill="#BDB6E2">5 折交叉验证（测试部分单独保留）</text>
         <g>
           <rect x="40" y="98" width="100" height="18" rx="4" fill="rgba(251,191,36,.5)"/><rect x="143" y="98" width="409" height="18" rx="4" fill="rgba(56,189,248,.25)"/>
           <rect x="40" y="120" width="100" height="18" rx="4" fill="rgba(56,189,248,.25)"/><rect x="143" y="120" width="100" height="18" rx="4" fill="rgba(251,191,36,.5)"/><rect x="246" y="120" width="306" height="18" rx="4" fill="rgba(56,189,248,.25)"/>
@@ -724,21 +724,21 @@ code{color:var(--accent)}
           <rect x="40" y="164" width="306" height="18" rx="4" fill="rgba(56,189,248,.25)"/><rect x="349" y="164" width="100" height="18" rx="4" fill="rgba(251,191,36,.5)"/><rect x="452" y="164" width="100" height="18" rx="4" fill="rgba(56,189,248,.25)"/>
           <rect x="40" y="186" width="409" height="18" rx="4" fill="rgba(56,189,248,.25)"/><rect x="452" y="186" width="100" height="18" rx="4" fill="rgba(251,191,36,.5)"/>
         </g>
-        <rect x="556" y="98" width="124" height="106" rx="8" fill="rgba(232,121,249,.18)" stroke="#E879F9"/><text x="618" y="148" fill="#F1EEFF">test</text><text x="618" y="166" fill="#BDB6E2" font-size="11">最后1次</text>
+        <rect x="556" y="98" width="124" height="106" rx="8" fill="rgba(232,121,249,.18)" stroke="#E879F9"/><text x="618" y="148" fill="#F1EEFF">test</text><text x="618" y="166" fill="#BDB6E2" font-size="11">最后只用 1 次</text>
         <text x="20" y="111" fill="#BDB6E2" font-size="11">1</text><text x="20" y="133" fill="#BDB6E2" font-size="11">2</text><text x="20" y="155" fill="#BDB6E2" font-size="11">3</text><text x="20" y="177" fill="#BDB6E2" font-size="11">4</text><text x="20" y="199" fill="#BDB6E2" font-size="11">5</text>
       </g>
     </svg>
-    <figcaption><b>图 6.1 这里</b> 上方是hold-out; 下面是5-fold CV：每行为一轮，黄色则为同一轮的验证部分</figcaption>
+    <figcaption><b>图 6.1</b> 上：hold-out；下：5 折 CV，每一行是一“轮”，黄色是该轮的验证部分</figcaption>
   </figure>
-  <div class="table-wrap"><div class="cap">表6.1 评估方法</div>
-  <table><thead><tr><th>方法</th><th>读取的模型数</th><th>优点</th><th>缺点</th></tr></thead><tbody>
-    <tr><td>持有 （<code>train_test_split</code>)</td><td>1</td><td>快速而简单</td><td>取决于结果; 在小数据集中不稳定</td></tr>
-    <tr><td>K- 文件 （<code>KFold</code>， k = 5 或 10）</td><td>k</td><td>每个样本测试一次;结果是稳定的， std 也已知</td><td>k 倍慢一些</td></tr>
-    <tr><td>层级化 K-fold</td><td>k</td><td>每个字段都保留了类份额 标准分类</td><td>仅用于分类</td></tr>
-    <tr><td>离开一个出去 （LOOCV）</td><td>n</td><td>最大列车大小</td><td>速度非常慢，结果差异很大.</td></tr>
-    <tr><td>时间序列分割</td><td>k</td><td>保持时间顺序：阅读过去，检查未来</td><td>仅限时间行</td></tr>
+  <div class="table-wrap"><div class="cap">表 6.1 评估方法</div>
+  <table><thead><tr><th>方法</th><th>训练多少个模型</th><th>优点</th><th>缺点</th></tr></thead><tbody>
+    <tr><td>Hold-out（<code>train_test_split</code>）</td><td>1</td><td>快速、简单</td><td>结果取决于划分方式；在小数据集上不稳定</td></tr>
+    <tr><td>K-fold（<code>KFold</code>，k = 5 或 10）</td><td>k</td><td>每个样本恰好当一次测试样本；结果稳定，还能得到标准差</td><td>慢 k 倍</td></tr>
+    <tr><td>Stratified K-fold</td><td>k</td><td>每一折保持类别比例——分类任务的标准做法</td><td>仅适用于分类</td></tr>
+    <tr><td>Leave-One-Out（LOOCV）</td><td>n</td><td>训练数据量最大</td><td>非常慢，结果方差大</td></tr>
+    <tr><td>TimeSeriesSplit</td><td>k</td><td>保持时间顺序：用过去训练，用未来检验</td><td>仅适用于时间序列</td></tr>
   </tbody></table></div>
-  <div class="callout info"><span class="ct">:ik-info: sklearn 中的约定</span><p><code>cross_val_score(model, X, y, cv=5)</code> 自动为分类器 <b>在 StratifiedKFold</b>简单的回归器 <b>在KFold中</b> 使用  这两种 <b>没有干扰</b> （shuffle=False） 如果数据是有序的，比如类别是连续的 <code>KFold(5, shuffle=True, random_state=0)</code> 给我一个具体的答案. <code>train_test_split</code> 静默地进行干预 <code>test_size=0.25</code> 现在我们可以</p></div>
+  <div class="callout info"><span class="ct">:ik-info: sklearn 中的约定</span><p><code>cross_val_score(model, X, y, cv=5)</code> 对分类器自动使用 <b>StratifiedKFold</b>，对回归器使用普通的 <b>KFold</b>，两者都<b>不打乱数据</b>（shuffle=False）。如果数据是排好序的（例如类别依次排列），请明确指定 <code>KFold(5, shuffle=True, random_state=0)</code>。而 <code>train_test_split</code> 默认会打乱数据，并取 <code>test_size=0.25</code>。</p></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
   [{"s":"检查模型的教训数据本身可以证明它的真实质量.","a":false,"e":"Model train’ni «yodlab» olishi mumkin; yangi ma’lumotdagi sifatni faqat ko‘rilmagan ma’lumot ko‘rsatadi."},
    {"s":"在5折简历中，每个样本只能被测试一次.","a":true,"e":"文件不会交叉，它们会覆盖整个数据库."},
@@ -747,12 +747,12 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="拆分和简历实际" data-sub="主题 6.1">
-  <h2>使用训练/测试集划分（Train-test split）与交叉验证（cross-validation）</h2>
-  <p class="lead-p">六个示例任务：可视化器 → hold-out → train/val/test → KFold的内部结构 → cross_val_score和cross_validate →随机状态.</p>
+<section class="sec" data-toc="划分与 CV 实践" data-sub="主题 6.1">
+  <h2>训练—测试划分与交叉验证</h2>
+  <p class="lead-p">六个示范任务：可视化器 → hold-out → train/val/test → KFold 的内部结构 → cross_val_score 与 cross_validate → random_state 轮盘。</p>
 
-  <h3>范例任务 1 ， K-fold 可视化器</h3>
-  <p>以下是n个例子： <b>绿色圆圈</b> 一年级 <b>红色方块</b> 0类. 数据按类 <b>顺序排列</b> （首先是所有0个，然后是所有的1） 在真实文件中很常见. 每行一个折叠：紫色的单元测试，蓝色的单元列车. <b>实验：</b> （1） 打开 shuffle 和 stratify，查看测试部分的内容; （2） 打开 shuffled; （3） 打开 stratified 比较每个折叠板上的类比例.</p>
+  <h3>示范任务 1：K-fold 可视化器</h3>
+  <p>下面有 n 个样本：<b>绿色圆形</b>是类别 1，<b>红色方形</b>是类别 0。数据按类别<b>排好了序</b>（先是全部 0，然后是全部 1），真实文件中经常如此。每一行是一折：紫色格子是测试部分，蓝色是训练部分。<b>实验：</b>(1) 在关闭 shuffle 和 stratify 的情况下查看各测试部分的构成；(2) 打开 shuffle；(3) 打开 stratify，比较每一折中的类别比例。</p>
   <div class="card" id="a06-kf">
     <style>
       #a06-kf .a06-ctl{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;font-size:.92rem}
@@ -772,10 +772,10 @@ code{color:var(--accent)}
     </style>
     <h4 style="margin-top:0">:ik-kalendar: K-fold 可视化器</h4>
     <div class="a06-ctl">
-      <span>样本数为n</span><input type="range" class="a06-n" min="10" max="40" value="20"><span class="a06-v a06-nv"></span>
-      <span>文件 k</span><input type="range" class="a06-k" min="2" max="10" value="5"><span class="a06-v a06-kv"></span>
+      <span>样本数 n</span><input type="range" class="a06-n" min="10" max="40" value="20"><span class="a06-v a06-nv"></span>
+      <span>折数 k</span><input type="range" class="a06-k" min="2" max="10" value="5"><span class="a06-v a06-kv"></span>
     </div>
-    <div class="a06-tg"><label><input type="checkbox" class="a06-sh"> shuffle=True （调整）</label><label><input type="checkbox" class="a06-st"> stratify （StratifiedKFold） 没有</label><button class="btn sm a06-go" type="button">▶ 顺序排列文件</button></div>
+    <div class="a06-tg"><label><input type="checkbox" class="a06-sh"> shuffle=True（打乱）</label><label><input type="checkbox" class="a06-st"> stratify（StratifiedKFold）</label><button class="btn sm a06-go" type="button">▶ 依次播放各折</button></div>
     <div class="a06-grid"></div>
     <div class="a06-msg"></div>
   </div>
@@ -809,19 +809,19 @@ code{color:var(--accent)}
       else if(!d.st) msg.innerHTML=':ik-info: Aralashtirildi: endi har fold’da ikkala sinf bor, lekin ulushlar har xil (datasetda '+share+'在小的数据集中，它会忽略这个结果.';
       else msg.innerHTML=':ik-ok: StratifiedKFold: har fold’da yashil ulushi taxminan datasetdagidek ('+share+'%）. 最可靠的分类选择是  cross_val_score 用于分类器.';
     }
-    q('.a06-go').addEventListener('click',function(){ if(timer){ clearInterval(timer); timer=null; cur=-1; draw(); this.textContent='▶ 顺序排列文件'; return; } var b=this; b.textContent='To‘xtatish'; cur=0; draw(); timer=setInterval(function(){ cur++; if(cur>=+q('.a06-k').value){ clearInterval(timer); timer=null; cur=-1; b.textContent='▶ 顺序排列文件'; } draw(); },900); });
+    q('.a06-go').addEventListener('click',function(){ if(timer){ clearInterval(timer); timer=null; cur=-1; draw(); this.textContent='▶ 依次播放各折'; return; } var b=this; b.textContent='To‘xtatish'; cur=0; draw(); timer=setInterval(function(){ cur++; if(cur>=+q('.a06-k').value){ clearInterval(timer); timer=null; cur=-1; b.textContent='▶ 依次播放各折'; } draw(); },900); });
     w.addEventListener('input',draw); w.addEventListener('change',draw); draw();
   })();
   </script>
 
-  <h3>模拟任务 2 ，持有： train_test_split</h3>
+  <h3>示范任务 2：Hold-out——train_test_split</h3>
   <ol class="steps">
-    <li><div class="st-title">主调用</div><p><code>X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=0)</code> ，注意回归的顺序：先是两个X，然后是两个y.</p></li>
-    <li><div class="st-title">test_size</div><p>分数 （0.2  20%） 或整数 （30  30 个样本）. 如果是分数，则测试尺寸将会向上圆： 150 × 0.2 = 30，101 × 0.2 = 20.2 → 21.</p></li>
-    <li><div class="st-title">stratify=y</div><p>保持分类的比例. 在 iris （每种50个） 中， stratify 的值正好是 10 / 10 / 10.</p></li>
-    <li><div class="st-title">random_state</div><p>让老师可以用同样的方式来计算数据.</p></li>
+    <li><div class="st-title">基本调用</div><p><code>X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=0)</code>——注意返回顺序：先是两个 X，然后是两个 y。</p></li>
+    <li><div class="st-title">test_size</div><p>可以是比例（0.2 即 20%）或整数（30 即恰好 30 个样本）。用比例时，测试集大小向上取整：150 × 0.2 = 30，101 × 0.2 = 20.2 → 21。</p></li>
+    <li><div class="st-title">stratify=y</div><p>保持类别比例。在 Iris 上（每种 50 个），使用 stratify 时测试集中恰好是 10 / 10 / 10。</p></li>
+    <li><div class="st-title">random_state</div><p>使结果可复现：让老师能得到与你报告中完全相同的数字。</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-tez data-title="样本 2： 有分层和没有分层" data-desc="在没有分层的情况下，测试中的类型数量不等. 尝试更改 random_state">
+  <div class="w-py" id="py-1" data-tez data-title="示例 2：使用与不使用 stratify" data-desc="不使用 stratify 时，测试集中各品种的数量不相等。试着改变 random_state。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_iris
@@ -837,9 +837,9 @@ Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.2, random_state=0, strat
 print("stratify=y test:  ", np.bincount(yte))
   </script></div>
 
-  <h3>模范任务3 . 训练 /验证 /测试：三部分</h3>
-  <p>如果我们想比较多个模型并选择最好的，那么如果我们在测试中进行了选择，那么 测试已完成.所以我们需要第三套： <b>验证时间</b>. 两次 <code>train_test_split</code> 首先是测试 （20%），接下来是验证 （剩余的80%中的25%=总的20%）.</p>
-  <div class="w-py" id="py-2" data-tez data-title="标题 3： 60 / 20 / 20" data-desc="模型在验证中对比，而获胜者则在测试中被检查一次.">
+  <h3>示范任务 3：训练 / 验证 / 测试——三部分</h3>
+  <p>如果要比较多个模型并挑出最好的，却在测试集上做选择，测试集就“用掉了”。因此需要第三个集合：<b>验证集</b>。调用两次 <code>train_test_split</code>：先分出测试集（20%），再从剩下的 80% 中分出验证集（其中的 25% = 总体的 20%）。</p>
+  <div class="w-py" id="py-2" data-tez data-title="示例 3：60 / 20 / 20" data-desc="各模型在验证集上比较，胜出者只在测试集上检验一次。">
   <script type="text/plain" class="kod">
 from sklearn.datasets import load_wine
 from sklearn.model_selection import train_test_split
@@ -866,9 +866,9 @@ eng = max(natija, key=natija.get)
 print("Tanlandi:", eng, "-> test accuracy (bir marta!):", round(modellar[eng].score(X_test, y_test), 3))
   </script></div>
 
-  <h3>范例任务 4. 从KFold中查看</h3>
-  <p><code>KFold</code> 而不是数据本身. <b>标记下面的</b> 返回的是： <code>for tr, te in kf.split(X)</code>如果我们把10个样本分成3份，那么尺寸是4，3，3：剩余的 （10% 3=1） 将被加到第一个里.</p>
-  <div class="w-py" id="py-3" data-title="示例 4： KFold 和 StratifiedKFold 的索引" data-desc="shuffle=True，然后改变random_state. 在StratifiedKFold中检查每个测试文件是否包含两个类">
+  <h3>示范任务 4：深入了解 KFold</h3>
+  <p><code>KFold</code> 对象返回的不是数据本身，而是<b>索引</b>：<code>for tr, te in kf.split(X)</code>。把 10 个样本分成 3 折，大小为 4、3、3：余数（10 % 3 = 1）逐个加到前面的折上。</p>
+  <div class="w-py" id="py-3" data-title="示例 4：KFold 与 StratifiedKFold 的索引" data-desc="设置 shuffle=True，试着改变 random_state。检查 StratifiedKFold 的每个测试折中是否都包含两个类别。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.model_selection import KFold, StratifiedKFold
@@ -885,9 +885,9 @@ for i, (tr, te) in enumerate(StratifiedKFold(n_splits=3, shuffle=True, random_st
     print(f"  fold {i}: test={te.tolist()}  sinflar={y[te].tolist()}")
   </script></div>
 
-  <h3>模拟任务 5. cross_val_score 和 cross_validate</h3>
-  <p><code>cross_val_score</code> 返回k个分; <b>平均 ± 标准偏差</b> 写为：0.973 ± 0.025. <code>cross_validate</code> 只有几种指标，包括教学时间和 <code>return_train_score=True</code> 给出 train 的分数 ，同时也提供了  train 和 test 分数之间的大差异的 overfitting 符号 （第10讲）.</p>
-  <div class="w-py" id="py-4" data-tez data-title="样本 5： 5 倍 CV" data-desc="在 scoring 参数 \"f1_macro\" yoki \"precision_macro\" berib ko‘ring (9-ma’ruza metrikalari).">
+  <h3>示范任务 5：cross_val_score 与 cross_validate</h3>
+  <p><code>cross_val_score</code> 返回 k 个分数；报告中写<b>均值 ± 标准差</b>：“0.973 ± 0.025”。<code>cross_validate</code> 则给出多个指标和训练时间，设置 <code>return_train_score=True</code> 还能给出训练分数：训练分数与测试分数差距很大就是过拟合的信号（第10讲）。</p>
+  <div class="w-py" id="py-4" data-tez data-title="示例 5：5 折 CV" data-desc="向 scoring 参数 \"f1_macro\" yoki \"precision_macro\" berib ko‘ring (9-ma’ruza metrikalari).">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_iris, load_breast_cancer
@@ -909,9 +909,9 @@ print("  train accuracy:", round(r["train_accuracy"].mean(), 3), " test accuracy
 print("  test F1:", round(r["test_f1"].mean(), 3), " | 1 fold o'qitish vaqti ~", round(r["fit_time"].mean(), 3), "s")
   </script></div>
 
-  <h3>模拟任务 6. random_state 的轮盘</h3>
-  <p>在 Wine 数据库中，决定树的 10 种类型是多少钱？ <code>random_state</code> 我们将其与5倍简历进行比较.</p>
-  <div class="w-py" id="py-5" data-tez data-title="范例6：运气和统计" data-desc="一个可以是0.861，也可以是0.972.你会把哪一个数字写进去？">
+  <h3>示范任务 6：random_state 轮盘</h3>
+  <p>单次 hold-out 划分有多依赖“运气”？我们在 wine 数据集上用 10 个不同的 <code>random_state</code> 划分来评估决策树，并把结果与 5 折 CV 比较。</p>
+  <div class="w-py" id="py-5" data-tez data-title="示例 6：运气与统计" data-desc="单次划分既可能得到 0.861，也可能得到 0.972。你会把哪个数字写进报告？">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_wine
@@ -931,7 +931,7 @@ cv = cross_val_score(DecisionTreeClassifier(random_state=0), X, y,
 print(f"5-fold CV: {cv.mean():.3f} ± {cv.std():.3f}")
   </script></div>
 
-  <div class="w-trials" data-title="测试：请先预测"><script type="application/json">
+  <div class="w-trials" data-title="试练题：先预测"><script type="application/json">
   [{"t":"Tartiblangan Iris va KFold(3)","task":"<pre class=\"code\">X, y = load_iris(return_X_y=True)   # y: 50 ta 0, 50 ta 1, 50 ta 2\ncross_val_score(LogisticRegression(max_iter=1000), X, y, cv=KFold(3))</pre>","predict":{"q":"如何获得折叠分数？","o":["[0.0, 0.0, 0.0]","[0.97, 0.97, 0.97]","[0.33, 0.33, 0.33]","Xato beradi"],"a":0},"result":"<code>[0. 0. 0.]</code>","why":"每个的测试部分只有一个类型 （例如，只有一种setosa），而 train 则没有这种类型.模型无法预测它从未见过的类！","more":"<code>cv=5</code> (StratifiedKFold) yoki <code>KFold(3, shuffle=True, random_state=0)</code> bilan ~0.97."},
    {"t":"测试_大小和圆形","task":"<p>101 ta namunali datasetda <code>train_test_split(X, y, test_size=0.2)</code>.</p>","predict":{"q":"测试有多少样本？","o":["21","20","20.2","81"],"a":0},"result":"<b>21</b> ta (train — 80)","why":"sklearn test hajmini yuqoriga yaxlitlaydi: ceil(101 × 0.2) = ceil(20.2) = 21.","more":"Aniq son kerak bo‘lsa, butun son bering: <code>test_size=20</code>."},
    {"t":"LOOCV narxi","task":"<p>在1000个样本数据集中进行交叉验证.</p>","predict":{"q":"模型可以读取多少次？","o":["1000","10","1","999"],"a":0},"result":"<b>1000</b> marta","why":"每个样本都是一个测试样本.","more":"Shuning uchun amalda k = 5 yoki 10 tanlanadi."}]
@@ -940,9 +940,9 @@ print(f"5-fold CV: {cv.mean():.3f} ± {cv.std():.3f}")
 
 <section class="sec" data-toc="自主任务" data-sub="实践">
   <h2>自主任务</h2>
-  <p class="lead-p">7个任务： 14 没有库的Python （手动分区逻辑）， 57  scikit-learn. <code>input()</code> 没有邀请文本.</p>
+  <p class="lead-p">7 道题目：第 1–4 题用不带库的纯 Python（手动实现划分逻辑），第 5–7 题用 scikit-learn。<code>input()</code> 不带提示文字。</p>
 
-  <div class="w-py" id="py-6" data-title="1 ， 测试_分割的尺寸" data-desc="第 1 行为 n（样本数），第 2 行为 test_size：带小数点表示比例（0 &lt; t &lt; 1），不带小数点表示确切数量。与 sklearn 一致：为比例时 test = ceil(n·t)。按 «train: a, test: b» 的形式输出。" data-stdin="150\n0.2">
+  <div class="w-py" id="py-6" data-title="1. train_test_split 的大小" data-desc="第 1 行为 n（样本数），第 2 行为 test_size：带小数点表示比例（0 &lt; t &lt; 1），不带小数点表示确切数量。与 sklearn 一致：为比例时 test = ceil(n·t)。按 «train: a, test: b» 的形式输出。" data-stdin="150\n0.2">
   <script type="text/plain" class="kod">
 import math
 n = int(input())
@@ -960,7 +960,7 @@ else:
 print(f"train: {n - test}, test: {test}")
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="2. KFold 文件尺寸" data-desc="一行n k. 像KFold一样：每一个折叠是n //k个，剩余 （n % k） 将被添加到前几个折叠中为1个. 在下一行的空格里取出每个折叠中的列车尺寸." data-stdin="10 3">
+  <div class="w-py" id="py-7" data-title="2. KFold 各折的大小" data-desc="一行“n k”。仿照 KFold：每折 n // k 个样本，余数（n % k）逐个加到前面的折上。用空格分隔输出各折大小，下一行输出各折对应的训练集大小。" data-stdin="10 3">
   <script type="text/plain" class="kod">
 n, k = map(int, input().split())
   </script>
@@ -972,7 +972,7 @@ print(" ".join(map(str, sizes)))
 print(" ".join(str(n - s) for s in sizes))
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="3. KFold的索引 （shuffle=False）" data-desc="在一行中，n k. 索引为0...n−1，折叠尺寸如下：每一个折叠的Fold i：a b c （测试指数），取出i  1." data-stdin="7 3">
+  <div class="w-py" id="py-8" data-title="3. KFold 索引（shuffle=False）" data-desc="一行“n k”。索引按 0 … n−1 顺序排列，各折大小同第 2 题。对每一折输出“Fold i: a b c”（测试索引），i 从 1 开始。" data-stdin="7 3">
   <script type="text/plain" class="kod">
 n, k = map(int, input().split())
   </script>
@@ -986,7 +986,7 @@ for i in range(k):
     p += s
   </script></div>
 
-  <div class="w-py" id="py-9" data-title="4. 记录简历结果" data-desc="一行的折叠分数. 结果：减去 m ± s （平均和人口std，第3轮）. 下一行最差的折叠号 （1;等于是第一）： 最低： fold j." data-stdin="0.967 1.0 0.933 0.967 1.0">
+  <div class="w-py" id="py-9" data-title="4. 把 CV 结果写进报告" data-desc="一行各折分数。输出“Natija: m ± s”（均值和总体标准差，round 3）。下一行输出最差那一折的编号（从 1 开始；并列时取第一个）：“Eng past: fold j”。" data-stdin="0.967 1.0 0.933 0.967 1.0">
   <script type="text/plain" class="kod">
 s = list(map(float, input().split()))
   </script>
@@ -999,7 +999,7 @@ print(f"Natija: {round(m, 3)} ± {round(sd, 3)}")
 print("Eng past: fold", s.index(min(s)) + 1)
   </script></div>
 
-  <div class="w-py" id="py-10" data-tez data-title="5 ，分层检查" data-desc="load_breast_cancer（212 个恶性 = 0，357 个良性 = 1）。train_test_split(test_size=0.25, random_state=1, stratify=y)。分三行输出：«Dataset: …»、«Train: …»、«Test: …»——每行给出类别 1 的占比（round 3）。">
+  <div class="w-py" id="py-10" data-tez data-title="5. 检查分层效果" data-desc="load_breast_cancer（212 个恶性 = 0，357 个良性 = 1）。train_test_split(test_size=0.25, random_state=1, stratify=y)。分三行输出：«Dataset: …»、«Train: …»、«Test: …»——每行给出类别 1 的占比（round 3）。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_breast_cancer
@@ -1020,7 +1020,7 @@ print("Train:", round(ytr.mean(), 3))
 print("Test:", round(yte.mean(), 3))
   </script></div>
 
-  <div class="w-py" id="py-11" data-tez data-title="6. 5 倍 CV： k-NN" data-desc="在 load_wine 上用 cross_val_score(..., cv=5) 评估 make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=7))。分两行输出：各折得分列表（np.round(..., 3).tolist()）和 «Natija: m ± s»（round 3）。">
+  <div class="w-py" id="py-11" data-tez data-title="6. 5 折 CV：k-NN" data-desc="在 load_wine 上用 cross_val_score(..., cv=5) 评估 make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=7))。分两行输出：各折得分列表（np.round(..., 3).tolist()）和 «Natija: m ± s»（round 3）。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_wine
@@ -1046,7 +1046,7 @@ print(np.round(s, 3).tolist())
 print(f"Natija: {round(s.mean(), 3)} ± {round(s.std(), 3)}")
   </script></div>
 
-  <div class="w-py" id="py-12" data-tez data-title="7. 哪一个k更好？" data-desc="在 load_iris 的 LogisticRegression （（max_iter=1000） 中，给出 KFold （n_splits=k， shuffle=True， random_state=0） 为 k = 3， 5， 10. 对于每一个 k： m ± s （第 3 轮）.">
+  <div class="w-py" id="py-12" data-tez data-title="7. 哪个 k 更好？" data-desc="在 load_iris 上，对 k = 3、5、10，用 KFold(n_splits=k, shuffle=True, random_state=0) 评估 LogisticRegression(max_iter=1000)。每个 k 输出“k=…: m ± s”（round 3）。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_iris
@@ -1072,14 +1072,14 @@ for k in [3, 5, 10]:
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td>在列车数据中评估模型</td><td>过于乐观的结果</td><td>测试或交叉验证</td></tr>
-    <tr><td><code>X_train, y_train, X_test, y_test = train_test_split(...)</code></td><td>变量会混 （吉姆错了！）</td><td>顺序： <code>X_train, X_test, y_train, y_test</code></td></tr>
-    <tr><td>在整理的数据中 <code>KFold</code> 没有shuffle</td><td>只有一个班级，成绩降至0</td><td><code>shuffle=True</code> 或根据 <code>StratifiedKFold</code></td></tr>
-    <tr><td>在整个数据集中 ，在简历之前选择分级 / 符号</td><td>数据泄露  人工高分</td><td>将管道提供给简历</td></tr>
-    <tr><td>根据测试重复调整模型</td><td>测试延长了  它不再独立</td><td>在validation/CV中设置，测试一次</td></tr>
-    <tr><td>混合时间行</td><td>模型从未来学习</td><td><code>TimeSeriesSplit</code></td></tr>
+    <tr><td>在训练数据上评估模型</td><td>结果过于乐观</td><td>用测试集或交叉验证</td></tr>
+    <tr><td><code>X_train, y_train, X_test, y_test = train_test_split(...)</code></td><td>变量被弄混（无声的错误！）</td><td>顺序： <code>X_train, X_test, y_train, y_test</code></td></tr>
+    <tr><td>对排好序的数据使用不打乱的 <code>KFold</code></td><td>折内只有一个类别，分数跌到 0</td><td><code>shuffle=True</code> 或根据 <code>StratifiedKFold</code></td></tr>
+    <tr><td>在 CV 之前对整个数据集做缩放 / 特征选择</td><td>数据泄漏——分数虚高</td><td>把 Pipeline 传给 CV</td></tr>
+    <tr><td>看着测试集反复调整模型</td><td>测试集被“消耗掉”，不再独立</td><td>在验证集 / CV 上调参，测试集只用一次</td></tr>
+    <tr><td>打乱时间序列后再划分</td><td>模型从未来“学习”</td><td><code>TimeSeriesSplit</code></td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-13" data-bug data-tez data-title="漏洞：不诚实的评估" data-desc="应用程序只需要在 train 中测量 iris 和 stratify 的 80/20 分数 （random_state=0），并对 k-NN （n_neighbors=5） 进行缩放，然后输出 Test accuracy： ... （round 3）. 有 3 次错误.">
+  <div class="w-py" id="py-13" data-bug data-tez data-title="找 Bug：不诚实的评估" data-desc="程序应当用 stratify 把 iris 按 80/20 划分（random_state=0），只在训练集上拟合缩放和 k-NN（n_neighbors=5），并输出“Test accuracy: …”（round 3）。代码中有 3 处错误。">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_iris
@@ -1112,8 +1112,8 @@ print("Test accuracy:", round(m.score(sc.transform(X_test), y_test), 3))
 <section class="sec" data-toc="Boss level" data-sub="项目">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>主管级别： 抓住数据泄露</h3>
-    <p>60个贝莫尔，每一个2000个 <b>完全随机的</b> 符号和随机类 （0/1） ，这意味着没有规律，正确的模型不能超过~50%. 请输入两种评估： <b>（A） 有泄漏的</b> 之前 <code>SelectKBest(f_classif, k=20)</code> 在整个数据集中 <code>fit_transform</code> 然后我们 <code>cross_val_score(LogisticRegression(), X20, y, cv=5)</code>; <b>（B） 诚信</b> — <code>make_pipeline(SelectKBest(f_classif, k=20), LogisticRegression())</code> 在原始X中 <code>cross_val_score(..., cv=5)</code> 在三行中： <code>Leakage: …</code>, <code>Halol: …</code> （平均，第3轮） 和 <code>Farq: …</code> （A - B，第3轮） <span class="xp">+ 50 XP 的时间</span></p>
+    <h3>Boss 关：抓住数据泄漏</h3>
+    <p>60 名“患者”，每人有 2000 个<b>完全随机的</b>特征和一个随机类别（0/1）——也就是说毫无规律，诚实的模型不应超过约 50%。请写出两种评估：<b>(A) 有泄漏</b>——先在整个数据集上对 <code>SelectKBest(f_classif, k=20)</code> 做 <code>fit_transform</code>，再执行 <code>cross_val_score(LogisticRegression(), X20, y, cv=5)</code>；<b>(B) 诚实</b>——把 <code>make_pipeline(SelectKBest(f_classif, k=20), LogisticRegression())</code> 连同原始 X 传给 <code>cross_val_score(..., cv=5)</code>。输出三行：<code>Leakage: …</code>、<code>Halol: …</code>（均值，round 3）和 <code>Farq: …</code>（A − B，round 3）。<span class="xp">+50 XP</span></p>
     <div class="w-py" id="py-14" data-tez data-title="泄漏检测器" data-rows="16">
     <script type="text/plain" class="kod">
 import numpy as np
@@ -1145,13 +1145,13 @@ print("Leakage:", round(a, 3))
 print("Halol:", round(b, 3))
 print("Farq:", round(a - b, 3))
     </script></div>
-    <p style="margin-bottom:0"><b>为什么呢？</b> 在 2000 个随机列中 ，每 60 个类符号 <b>随机发生</b> （A） 在SelectKBest中，他们会在测试文件里查看并预先选择答案. （B） 每个文件的选择只包含列车部分，而测试中这种随机匹配不适用.</p>
+    <p style="margin-bottom:0"><b>为什么会这样？</b>在 2000 个随机列中，一定能找到一些与 60 个样本的类别<b>碰巧</b>吻合的列。在 (A) 中，SelectKBest 挑选它们时也看到了测试折——“答案”提前泄漏了。在 (B) 中，选择只在每一折的训练部分进行，这种偶然的吻合在测试部分不起作用。</p>
   </div>
 </section>
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"为什么需要验证套件？","o":["为了选择模型和超值参数，请保持测试器干净","训练模型的基本信息","测试套件的副本","为了缩放数据"],"a":0,"e":"如果选择是测试，那么测试就不再独立了."},
    {"q":"200个样本，四折简历. 每一卷的测试部分有多少样本？","o":["50","40","150","4"],"a":0,"e":"200 / 4 = 50; train — 150."},
    {"q":"Klassifikatsiyada <code>cross_val_score(model, X, y, cv=5)</code> qaysi bo‘lishni ishlatadi?","o":["StratifiedKFold (shuffle’siz)","KFold （带混合）","ShuffleSplit","LeaveOneOut"],"a":0,"e":"选择一个分类器的层次文件."},
@@ -1163,15 +1163,15 @@ print("Farq:", round(a - b, 3))
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>为什么不能根据所学习的数据来评估模型？</summary><p>模型可能会要求;目标是未见的数据中的质量 （概括能力）.</p></details>
-    <details class="qa"><summary>训练，验证和测试套件的功能？</summary><p>列车：参数学习;验证：选择模型和超参数;测试：最终的，一次性的独立评价.</p></details>
-    <details class="qa"><summary>train_test_split的基本参数及其含义？</summary><p>test_size （测试大小或数量）， random_state （重复性）， shuffle （调整，静止为True）， stratify （保存类的比例）.</p></details>
-    <details class="qa"><summary>如何使用k-fold交叉验证？</summary><p>数据被分成k个部分，测试一个部分 k次，其余的 train;结果是k个点的平均值等.</p></details>
-    <details class="qa"><summary>KFold 和 StratifiedKFold 的区别是什么？</summary><p>StratifiedKFold将每个文件中的类数量保持在数据集中;而 KFold 则只能连续 （或混合）.</p></details>
-    <details class="qa"><summary>交叉验证对持仓的优势是什么？</summary><p>每个样本都参与了测试，结果不仅取决于它是否单一的随机性，而且也可以知道它的分布 （std）.</p></details>
-    <details class="qa"><summary>为什么需要 random_state？</summary><p>随机性是可重复的，因为它使得结果与其他人相同.</p></details>
-    <details class="qa"><summary>给出两个数据泄露的例子.</summary><p>在分类之前对整个数据集进行调整或标记选择; 从时间线中学习未来的数据; 计算出目标中的标志.</p></details>
-    <details class="qa"><summary>如何在管道交叉验证中防止泄漏？</summary><p>cross_val_score 在每个文件中重新调整 Pipeline  scaler 和 selector 只在该文件的 train 中学习</p></details>
+    <details class="qa"><summary>为什么不能在训练数据上评估模型？</summary><p>模型可能把训练集“背下来”；而目标是在未见过的数据上的表现（泛化能力）。</p></details>
+    <details class="qa"><summary>训练集、验证集和测试集各有什么作用？</summary><p>训练集：学习参数；验证集：选择模型和超参数；测试集：最终的、一次性的独立评估。</p></details>
+    <details class="qa"><summary>train_test_split 的主要参数及其含义是什么？</summary><p>test_size（比例或个数）、random_state（可复现性）、shuffle（打乱，默认 True）、stratify（保持类别比例）。</p></details>
+    <details class="qa"><summary>K 折交叉验证是怎样工作的？</summary><p>数据分成 k 份；轮流 k 次，每次一份作测试、其余作训练；结果是 k 个分数的均值和标准差。</p></details>
+    <details class="qa"><summary>KFold 与 StratifiedKFold 有什么区别？</summary><p>StratifiedKFold 在每一折中保持与数据集相同的类别比例；KFold 只是按顺序（或打乱后）划分。</p></details>
+    <details class="qa"><summary>与 hold-out 相比，交叉验证有什么优势？</summary><p>每个样本都参与测试，结果不依赖某一次随机划分，还能知道结果的离散程度（标准差）。</p></details>
+    <details class="qa"><summary>random_state 有什么用？</summary><p>它使随机划分可复现——别人也能得到完全相同的结果。</p></details>
+    <details class="qa"><summary>举出两个数据泄漏的例子。</summary><p>划分之前在整个数据集上做缩放或特征选择；在时间序列中用未来数据训练；由目标值计算出来的特征。</p></details>
+    <details class="qa"><summary>Pipeline 如何在交叉验证中防止数据泄漏？</summary><p>cross_val_score 在每一折上重新拟合 Pipeline——缩放器和选择器只在该折的训练部分上学习。</p></details>
   </div>
 </section>
 
@@ -1193,25 +1193,25 @@ print("Farq:", round(a - b, 3))
    "load_wine + RandomForestClassifier(random_state=0): n_estimators = 10, 50, 100, 200."]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>20个持仓实验和结论 （结果如何落）</td><td>1</td></tr>
-    <tr><td>5倍和10倍CV是正确的，结果为 平均 ± std</td><td>1</td></tr>
-    <tr><td>超值参数选用CV，测试使用一次</td><td>2</td></tr>
-    <tr><td>使用了管道 （没有泄漏），代码清洁</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>20 次 hold-out 实验及结论（结果“跳动”有多大）</td><td>1</td></tr>
+    <tr><td>5 折和 10 折 CV 操作正确，结果以“均值 ± std”给出</td><td>1</td></tr>
+    <tr><td>超参数用 CV 选定，测试集只使用一次</td><td>2</td></tr>
+    <tr><td>使用了 Pipeline（无泄漏），代码整洁</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>诚实评价</b>模型在未见的数据中进行测试;列车中的分数是乐观的.</div>
-    <div><b>三个套件</b>训练学习，验证选择，测试一次性最终考试.</div>
-    <div><b>train_test_split</b>测试_大小，随机_状态，分层.</div>
-    <div><b>K- 文件</b>每个样本测试一次;结果是 平均 ± std.</div>
-    <div><b>层次化</b>保存类份额; 在有条理的数据中，必须进行混合.</div>
-    <div><b>成为一个人</b>在葡萄酒中，持有率在0.861至0.972之间;心脏平衡更稳定.</div>
-    <div><b>数据泄露</b>在整个数据集中，一个匹配的扩展器/选择器会假增强结果.</div>
-    <div><b>管道 + 简历</b>在所有学习阶段中，每一个是最安全的路径.</div>
+    <div><b>诚实的评估</b>模型要在没见过的数据上检验；训练集上的分数偏乐观。</div>
+    <div><b>三个集合</b>训练集用于学习，验证集用于选择，测试集是一次性的期末考试。</div>
+    <div><b>train_test_split</b>X_train、X_test、y_train、y_test；test_size、random_state、stratify。</div>
+    <div><b>K-fold</b>每个样本测试一次；结果为均值 ± std。</div>
+    <div><b>分层</b>保持类别比例；排好序的数据必须打乱。</div>
+    <div><b>单次划分靠运气</b>在 wine 上 hold-out 结果从 0.861 到 0.972 不等；CV 更稳定。</div>
+    <div><b>数据泄漏</b>在整个数据集上拟合的缩放器/选择器会让结果虚假变好。</div>
+    <div><b>Pipeline + CV</b>所有学习步骤都在每一折内部完成——最安全的做法。</div>
   </div>
 </section>
 <section class="final" id="natija">

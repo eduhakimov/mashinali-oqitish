@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/14_Classification_modelini_confusion_matrix_va_classification_re.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/2_Laboratoriya_ishlari/14_Classification_modelini_confusion_matrix_va_classification_re.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/2_Laboratoriya_ishlari/14_Classification_modelini_confusion_matrix_va_classification_re.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/14_Classification_modelini_confusion_matrix_va_classification_re.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/14_Classification_modelini_confusion_matrix_va_classification_re.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "A14", "kind": "laboratoriya", "num": 14, "prog": "ml", "title": "Оценка модели классификации с помощью confusion matrix и classification report", "lead": "Модель дала точность 99% — отлично? Если из 1 000 пациентов болеют только 10, то «модель», отвечающая «все здоровы», тоже достигнет 99% и не найдёт ни одного больного. Поэтому классификацию нельзя оценить одним числом. В этой лабораторной работе мы построим <b>confusion matrix</b> (матрицу ошибок) вручную и в scikit-learn, сначала сами посчитаем <b>precision, recall, F1</b>, а затем научимся читать <b>classification report</b> и подбирать <b>порог</b> решения (threshold) под задачу.", "duration": "2 академических часа (80 минут)", "goals": ["Вы можете проанализировать матрицу путаницы для задач с двумя и несколькими степенями сложности , а также объяснить каждую ячейку .", "Вы можете вручную рассчитать accuracy, precision, recall, specificity и F1 по формулам", "сможете читать результаты confusion_matrix и classification_report из sklearn.metrics и различать macro- и weighted-усреднение", "Вы можете показать парадокс accuracy в неуравновешенных данных", "Вы можете управлять балансом precisionrecall, изменяя границы predict_proba и решения", "вы можете выбрать пределы в зависимости от стоимости ошибок (FN и FP)"], "plan": ["Оценка модели классификации с помощью confusion matrix и classification report"], "file": "14_Classification_modelini_confusion_matrix_va_classification_re.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A14", "kind": "laboratoriya", "num": 14, "prog": "ml", "title": "Оценка модели классификации с помощью confusion matrix и classification report", "lead": "Модель дала точность 99% — отлично? Если из 1 000 пациентов болеют только 10, то «модель», отвечающая «все здоровы», тоже достигнет 99% и не найдёт ни одного больного. Поэтому классификацию нельзя оценить одним числом. В этой лабораторной работе мы построим <b>confusion matrix</b> (матрицу ошибок) вручную и в scikit-learn, сначала сами посчитаем <b>precision, recall, F1</b>, а затем научимся читать <b>classification report</b> и подбирать <b>порог</b> решения (threshold) под задачу.", "duration": "2 академических часа (80 минут)", "goals": ["составлять матрицу ошибок для задач с двумя и несколькими классами и интерпретировать каждую её ячейку", "вручную вычислять по формулам accuracy, precision, recall, specificity и F1", "читать результаты confusion_matrix и classification_report из sklearn.metrics и различать macro- и weighted-усреднение", "демонстрировать парадокс accuracy на несбалансированных данных", "управлять балансом precision и recall, изменяя порог принятия решения для predict_proba", "выбирать порог в зависимости от цены ошибок (FN и FP)"], "plan": ["Оценка модели классификации с помощью confusion matrix и classification report"], "file": "14_Classification_modelini_confusion_matrix_va_classification_re.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>Введение в машинное обучение</span></a>
@@ -662,8 +662,8 @@ code{color:var(--accent)}
   </div>
   <div class="num">14</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>Вы можете проанализировать матрицу путаницы для задач с двумя и несколькими степенями сложности , а также объяснить каждую ячейку .</li><li>Вы можете вручную рассчитать accuracy, precision, recall, specificity и F1 по формулам</li><li>сможете читать результаты confusion_matrix и classification_report из sklearn.metrics и различать macro- и weighted-усреднение</li><li>Вы можете показать парадокс accuracy в неуравновешенных данных</li><li>Вы можете управлять балансом precisionrecall, изменяя границы predict_proba и решения</li><li>вы можете выбрать пределы в зависимости от стоимости ошибок (FN и FP)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Оценка модели классификации с помощью confusion matrix и classification report</li></ol></div></div><div class="pyto"><p>Вспомните каждую метрику в виде вопроса. <b>Точность</b>Если модель говорит "да", можно ли ей верить? <b>Вызвать</b>Сколько реальных фактов мы обнаружили? Какой вопрос важнее? Решает задачу: точность в фильтрации спама, отзыв при скрининге рака.</p></div></section>
-<div class="hook"><b class="q">Почему модель с точностью 99% может быть бесполезна?</b><p>Примерно одна из тысячи транзакций с банковскими картами является мошенничеством. Программа, которая отвечает "Никогда не было мошенничества" имеет точность 99,9%, но она не поймала ни одного вора. <b>в разрезе видов</b> Именно с этой таблицей мы сегодня будем работать - матрицей путаницы.</p></div>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы сможете…</h4><ul class="clean"><li>составлять матрицу ошибок для задач с двумя и несколькими классами и интерпретировать каждую её ячейку</li><li>вручную вычислять по формулам accuracy, precision, recall, specificity и F1</li><li>читать результаты confusion_matrix и classification_report из sklearn.metrics и различать macro- и weighted-усреднение</li><li>демонстрировать парадокс accuracy на несбалансированных данных</li><li>управлять балансом precision и recall, изменяя порог принятия решения для predict_proba</li><li>выбирать порог в зависимости от цены ошибок (FN и FP)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Оценка модели классификации с помощью confusion matrix и classification report</li></ol></div></div><div class="pyto"><p>Запомните каждую метрику в виде вопроса. <b>Precision</b>: «если модель говорит „да“, можно ли ей верить?» <b>Recall</b>: «сколько настоящих „да“ мы нашли?» Какой вопрос важнее, решает задача: в спам-фильтре — precision, в скрининге рака — recall.</p></div></section>
+<div class="hook"><b class="q">Почему модель с точностью 99% может быть бесполезной?</b><p>Примерно одна из тысячи операций по банковским картам — мошенническая. Программа, которая отвечает «мошенничества не бывает никогда», имеет точность 99.9% — но не поймает ни одного вора. Чтобы разоблачить такую ложь, ошибки нужно считать <b>по видам</b>: какие «да» модели неверны и какие «нет» неверны? Сегодня мы работаем именно с этой таблицей — confusion matrix.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
   <h2>Ключевые понятия</h2>
@@ -681,51 +681,51 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Порядок работы" data-sub="Лаборатория">
+<section class="sec" data-toc="Порядок работы" data-sub="Лабораторная">
   <h2>Порядок лабораторной работы</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">:ik-maqsad: Цель работы</h4><p>Всесторонняя оценка классификационной модели с помощью матрицы путаницы и classification report; ручное подсчет метрик для сравнения их с результатами исследования; выбор границ решения  требованиями задачи.</p></div>
-    <div class="card"><h4 style="margin-top:0">:ik-asbob: Оборудование и программы</h4><p>Браузер (на этой странице Python: NumPy, scikit-learn) или Python 3.10+ / Jupyter. <code>load_breast_cancer</code>, <code>load_wine</code>, <code>load_digits</code>, <code>make_classification</code>.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-maqsad: Цель работы</h4><p>Всесторонняя оценка модели классификации с помощью confusion matrix и classification report; ручной расчёт метрик и сравнение с результатами sklearn; выбор порога решения под требования задачи.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-asbob: Оборудование и программы</h4><p>Браузер (Python на этой странице: NumPy, scikit-learn) или Python 3.10+ / Jupyter. Датасеты: <code>load_breast_cancer</code>, <code>load_wine</code>, <code>load_digits</code>, <code>make_classification</code>.</p></div>
   </div>
   <ol class="steps">
-    <li><div class="st-title">Подсчет вручную</div><p>Пример 1: матрицы и метрики путаницы без библиотеки.</p></li>
-    <li><div class="st-title">проверка с scikit-learn</div><p>Пример 2: подтверждение соответствия результатов с ручными вычислениями.</p></li>
-    <li><div class="st-title">Симулятор границ</div><p>Перемещать порог и наблюдать за тем, как матрица и метрики меняются.</p></li>
-    <li><div class="st-title">Многоклассный и дисбаланс</div><p>Образец 35.</p></li>
-    <li><div class="st-title">Независимые задания, Boss level, отчет</div><p>7 заданий и выбор границы по стоимости ошибок.</p></li>
+    <li><div class="st-title">Расчёт вручную</div><p>Пример 1: confusion matrix и метрики без библиотек.</p></li>
+    <li><div class="st-title">Проверка с помощью scikit-learn</div><p>Пример 2: убедиться, что результаты совпадают с ручным расчётом.</p></li>
+    <li><div class="st-title">Симулятор порога</div><p>Двигая threshold, наблюдайте, как меняются матрица и метрики.</p></li>
+    <li><div class="st-title">Многоклассовость и дисбаланс</div><p>Примеры 3–5.</p></li>
+    <li><div class="st-title">Самостоятельные задания, уровень босса, отчёт</div><p>7 заданий и выбор порога по стоимости ошибок.</p></li>
   </ol>
 </section>
 
 <section class="sec" data-toc="Теоретическая справка" data-sub="Повторение">
   <h2>Теоретическая справка</h2>
   <figure class="fig">
-    <svg viewBox="0 0 560 260" role="img" aria-label="Матрица двуклассного смешения">
+    <svg viewBox="0 0 560 260" role="img" aria-label="Confusion matrix для двух классов">
       <g font-family="Inter, sans-serif" font-size="14" text-anchor="middle">
         <text x="350" y="22" fill="#BDB6E2">Прогноз</text>
-        <text x="270" y="48" fill="#BDB6E2">Положительная (1)</text><text x="430" y="48" fill="#BDB6E2">Отрицательный (0)</text>
+        <text x="270" y="48" fill="#BDB6E2">Positive (1)</text><text x="430" y="48" fill="#BDB6E2">Negative (0)</text>
         <text x="60" y="150" fill="#BDB6E2" transform="rotate(-90 60 150)">Истина</text>
-        <text x="135" y="110" fill="#BDB6E2">Положительная (1)</text><text x="135" y="200" fill="#BDB6E2">Отрицательный (0)</text>
+        <text x="135" y="110" fill="#BDB6E2">Positive (1)</text><text x="135" y="200" fill="#BDB6E2">Negative (0)</text>
         <rect x="190" y="60" width="160" height="85" rx="10" fill="rgba(52,211,153,.2)" stroke="#34D399"/>
         <rect x="350" y="60" width="160" height="85" rx="10" fill="rgba(251,113,133,.2)" stroke="#FB7185"/>
         <rect x="190" y="145" width="160" height="85" rx="10" fill="rgba(251,191,36,.2)" stroke="#FBBF24"/>
         <rect x="350" y="145" width="160" height="85" rx="10" fill="rgba(56,189,248,.2)" stroke="#38BDF8"/>
-        <text x="270" y="100" fill="#34D399" font-weight="700">TP</text><text x="270" y="122" fill="#BDB6E2" font-size="12">найдено</text>
-        <text x="430" y="100" fill="#FB7185" font-weight="700">FN</text><text x="430" y="122" fill="#BDB6E2" font-size="12">пропущен (II вид)</text>
-        <text x="270" y="185" fill="#FBBF24" font-weight="700">FP</text><text x="270" y="207" fill="#BDB6E2" font-size="12">ложный сигнал (тип I)</text>
-        <text x="430" y="185" fill="#38BDF8" font-weight="700">TN</text><text x="430" y="207" fill="#BDB6E2" font-size="12">правильно отклонено</text>
+        <text x="270" y="100" fill="#34D399" font-weight="700">TP</text><text x="270" y="122" fill="#BDB6E2" font-size="12">верно найдены</text>
+        <text x="430" y="100" fill="#FB7185" font-weight="700">FN</text><text x="430" y="122" fill="#BDB6E2" font-size="12">пропущены (II род)</text>
+        <text x="270" y="185" fill="#FBBF24" font-weight="700">FP</text><text x="270" y="207" fill="#BDB6E2" font-size="12">ложная тревога (I род)</text>
+        <text x="430" y="185" fill="#38BDF8" font-weight="700">TN</text><text x="430" y="207" fill="#BDB6E2" font-size="12">верно отвергнуты</text>
       </g>
     </svg>
-    <figcaption><b>Рисунок 14.1 .</b> Положение positive first в классе. <code>sklearn.metrics.confusion_matrix</code> размещает классы в порядке возрастания в бинарном состоянии <code>[[TN, FP], [FN, TP]]</code>.</figcaption>
+    <figcaption><b>Рис. 14.1.</b> Расположение «positive первым», принятое в учебнике. Внимание: <code>sklearn.metrics.confusion_matrix</code> располагает классы по возрастанию — в бинарном случае <code>[[TN, FP], [FN, TP]]</code>.</figcaption>
   </figure>
-  <div class="table-wrap"><div class="cap">Таблица 14.1 . Основные метрики</div>
-  <table><thead><tr><th>Метрика</th><th>Формула</th><th>Вопрос</th><th>Важное место</th></tr></thead><tbody>
-    <tr><td>Accuracy</td><td><code>(TP + TN) / N</code></td><td>Насколько это правда?</td><td>если классы сбалансированы</td></tr>
-    <tr><td>Precision</td><td><code>TP / (TP + FP)</code></td><td>Можно ли доверять ответу "да"?</td><td>спам-фильтр, рекомендации, реклама (FP дорого)</td></tr>
-    <tr><td>Вызвать</td><td><code>TP / (TP + FN)</code></td><td>Найдены все ключи?</td><td>скрининг заболеваний, мошенничество (ФН дорого)</td></tr>
-    <tr><td>Specificity (специфичность)</td><td><code>TN / (TN + FP)</code></td><td>Правильно ли мы выделяем здоровых?</td><td>медицинский , контроль качества</td></tr>
-    <tr><td>F1</td><td><code>2PR / (P + R)</code></td><td>Баланс P и R</td><td>неуравновешенные классы, общая оценка</td></tr>
+  <div class="table-wrap"><div class="cap">Таблица 14.1. Основные метрики</div>
+  <table><thead><tr><th>Метрика</th><th>Формула</th><th>Вопрос</th><th>Где важна</th></tr></thead><tbody>
+    <tr><td>Accuracy</td><td><code>(TP + TN) / N</code></td><td>Сколько всего верно?</td><td>если классы сбалансированы</td></tr>
+    <tr><td>Precision</td><td><code>TP / (TP + FP)</code></td><td>Можно ли верить ответу «да»?</td><td>спам-фильтр, рекомендации, реклама (FP дорог)</td></tr>
+    <tr><td>Recall</td><td><code>TP / (TP + FN)</code></td><td>Все ли «да» найдены?</td><td>скрининг болезней, мошенничество (FN дорог)</td></tr>
+    <tr><td>Specificity</td><td><code>TN / (TN + FP)</code></td><td>Верно ли мы отделили здоровых?</td><td>медицина, контроль качества</td></tr>
+    <tr><td>F1</td><td><code>2PR / (P + R)</code></td><td>Баланс P и R</td><td>несбалансированные классы, общая оценка</td></tr>
   </tbody></table></div>
-  <div class="callout def"><span class="ct">Многоклассные: средние</span><p>Каждый класс, в свою очередь, будет positive, P, R, F1. <b>макрос avg</b> простое среднее по классам (каждый класс имеет одинаковый вес, учитываются и младшие); <b>весомый AVG</b> среднее по поддержке (высшие классы впереди). низкие классы являются плохими прогнозами, если между ними существует большая разница.</p></div>
+  <div class="callout def"><span class="ct">Много классов: усреднения</span><p>Каждый класс по очереди считается «positive», и для него вычисляются P, R, F1. Затем: <b>macro avg</b> — простое среднее по классам (вес каждого класса одинаков, малые классы тоже учитываются); <b>weighted avg</b> — среднее, взвешенное по support (преобладают большие классы). Если разница между ними велика, малые классы предсказываются плохо.</p></div>
   <div class="w-tf" data-title="Разминка"><script type="application/json">
   [{"s":"При увеличении вызова, как правило, точность снижается.","a":true,"e":"Для того чтобы найти больше ха, порог снижается увеличивается число ложных сигналов (FP)."},
    {"s":"F1 = (P + R) / 2.","a":false,"e":"F1 Гармоническая средняя: 2PR/(P + R)."},
@@ -734,18 +734,18 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Процедура оценки" data-sub="Лабораторная 14">
+<section class="sec" data-toc="Практика оценки" data-sub="Лабораторная 14">
   <h2>Оценка модели классификации с помощью confusion matrix и classification report</h2>
-  <p class="lead-p">Сначала все <b>вручную</b> Мы выбираем модель, которая не является чёрной коробочкой.</p>
+  <p class="lead-p">Сначала всё считаем <b>вручную</b> — тогда результаты sklearn не останутся «чёрным ящиком». Затем реальная модель, много классов, дисбаланс и выбор порога.</p>
 
-  <h3>Типовое задание 1 . Ручное расчет метрик</h3>
-  <p><b>Условие:</b> Telegram-бот пометил 12 сообщений как спам (1) или не спам (0). Приведены реальные теги и прогнозы. Без библиотеки подсчитайте TP, FP, FN, TN, подсчитайте accuracy, precision, recall, specificity и F1.</p>
+  <h3>Типовое задание 1. Расчёт метрик вручную</h3>
+  <p><b>Условие:</b> Telegram-бот пометил 12 сообщений как спам (1) или не спам (0). Даны истинные метки и предсказания. Без библиотек посчитайте TP, FP, FN, TN и вычислите accuracy, precision, recall, specificity и F1.</p>
   <ol class="steps">
-    <li><div class="st-title">Числить по паре</div><p><code>zip(y_true, y_pred)</code> Добавьте каждую пару к одному из четырех типов.</p></li>
-    <li><div class="st-title">Формулы</div><p>Коэффициент может быть 0 (например, если модель никогда не говорит 1, то TP + FP = 0) в таком случае возьмите метрику за 0 (склеарн делает то же самое и предупреждает).</p></li>
-    <li><div class="st-title">Проверка</div><p>TP + FP + FN + TN = N должно быть.</p></li>
+    <li><div class="st-title">Подсчёт по парам</div><p>Каждую пару из <code>zip(y_true, y_pred)</code> отнесите к одному из четырёх типов.</p></li>
+    <li><div class="st-title">Формулы</div><p>Знаменатель может быть равен 0 (например, если модель никогда не говорит «1», TP + FP = 0) — в этом случае считайте метрику равной 0 (sklearn поступает так же и предупреждает).</p></li>
+    <li><div class="st-title">Проверка</div><p>Должно выполняться TP + FP + FN + TN = N.</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-title="Образец 1: ручное вычисление" data-trace data-desc="Смотрите, как они считают в режиме &quot;шаг за шагом&quot;.">
+  <div class="w-py" id="py-1" data-title="Пример 1: расчёт вручную" data-trace data-desc="Наблюдайте за подсчётом в режиме «Пошагово».">
   <script type="text/plain" class="kod">
 y_true = [1, 0, 1, 1, 0, 0, 1, 0, 0, 1, 0, 0]
 y_pred = [1, 0, 0, 1, 1, 0, 1, 0, 0, 0, 0, 1]
@@ -765,9 +765,9 @@ print(f"accuracy={acc:.3f} precision={prec:.3f} recall={rec:.3f}")
 print(f"specificity={spec:.3f} F1={f1:.3f}")
   </script></div>
 
-  <h3>Типовое задание 2 . Проверка с scikit-learn</h3>
-  <p><b>Условие:</b> для тех же списков <code>confusion_matrix</code>, <code>precision_score</code>, <code>recall_score</code>, <code>f1_score</code> и <code>classification_report</code> Выберите число 0 и сравните его с тем, что вы подсчитали вручную.</p>
-  <div class="w-py" id="py-2" data-title="Образец 2: sklearn.metrics" data-desc="строка 1 в classification_report должна соответствовать точности / отзыву / F1, рассчитанной вручную.">
+  <h3>Типовое задание 2. Проверка с помощью scikit-learn</h3>
+  <p><b>Условие:</b> для тех же списков выведите <code>confusion_matrix</code>, <code>precision_score</code>, <code>recall_score</code>, <code>f1_score</code> и <code>classification_report</code> и сравните с ручным расчётом. Обратите внимание на расположение элементов матрицы!</p>
+  <div class="w-py" id="py-2" data-title="Пример 2: sklearn.metrics" data-desc="Строка «1» в classification_report должна совпасть с вручную посчитанными precision/recall/F1.">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.metrics import (confusion_matrix, precision_score, recall_score,
@@ -785,10 +785,10 @@ print("recall   :", round(recall_score(y_true, y_pred), 3))
 print("F1       :", round(f1_score(y_true, y_pred), 3))
 print(classification_report(y_true, y_pred, target_names=["oddiy", "spam"], digits=3))
   </script></div>
-  <div class="callout info"><span class="ct">Читать отчет классификации</span><p>Каждый ряд классов: precision, recall, F1 и <b>поддержка</b> (количество объектов данного класса в тесте). <b>accuracy (настоящий)</b> ряд общий. <b>макрос avg</b> среднее по классам, <b>весомый AVG</b> весит по support.</p></div>
+  <div class="callout info"><span class="ct">Как читать classification report</span><p>Строка каждого класса: precision, recall, F1, если считать этот класс «positive», и <b>support</b> (число объектов этого класса в тесте). Строка <b>accuracy</b> — общая. <b>macro avg</b> — простое среднее по классам, <b>weighted avg</b> — взвешенное по support.</p></div>
 
-  <h3>Симулятор: граница решения и матрица confusion</h3>
-  <p>Модель дает вероятность "спама" для каждого сообщения. В нижней стрелке 30 сообщений расположены по этой вероятности: розовый - это настоящий спам, коричневый - обычный пост. Переместите границу вправо от него и посмотрите, как изменяется матрица, метрики и стоимость ошибок.</p>
+  <h3>Симулятор: порог решения и confusion matrix</h3>
+  <p>Модель выдаёт для каждого сообщения «вероятность спама». На оси ниже по этой вероятности расположены 30 сообщений: розовые — настоящий спам, голубые — обычные письма. Двигайте порог: всё правее него считается «спамом». Смотрите, как меняются матрица, метрики и стоимость ошибок.</p>
   <div class="card" id="a14-cm">
     <style>
       #a14-cm .a14-row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:8px 0}
@@ -809,16 +809,16 @@ print(classification_report(y_true, y_pred, target_names=["oddiy", "spam"], digi
       #a14-cm .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2))}
     </style>
     <h4 style="margin-top:0">:ik-tarozi: Поиграйте с порогом</h4>
-    <div class="a14-row" style="display:block"><label>Порог = <b class="v a14-tv">0.50</b></label><input type="range" class="a14-t" min="0" max="100" value="50"></div>
+    <div class="a14-row" style="display:block"><label>Порог (threshold) = <b class="v a14-tv">0.50</b></label><input type="range" class="a14-t" min="0" max="100" value="50"></div>
     <canvas class="a14-c" width="900" height="150"></canvas>
     <div class="a14-g">
       <div>
-        <table class="a14-m"><tr><th></th><th>прогноз: спам</th><th>прогноз: простой</th></tr>
+        <table class="a14-m"><tr><th></th><th>прогноз: спам</th><th>прогноз: обычное</th></tr>
           <tr><th>факт: спам</th><td class="c tp a14-TP">0</td><td class="c fn a14-FN">0</td></tr>
-          <tr><th>правда: простая</th><td class="c fp a14-FP">0</td><td class="c tn a14-TN">0</td></tr></table>
+          <tr><th>факт: обычное</th><td class="c fp a14-FP">0</td><td class="c tn a14-TN">0</td></tr></table>
         <div class="a14-row" style="justify-content:center">
-          <label>Цена ФН <input type="range" class="a14-cfn" min="1" max="20" value="5" style="width:110px"><b class="v a14-cfnv">5</b></label>
-          <label>Цена ФП <input type="range" class="a14-cfp" min="1" max="20" value="1" style="width:110px"><b class="v a14-cfpv">1</b></label>
+          <label>Стоимость FN <input type="range" class="a14-cfn" min="1" max="20" value="5" style="width:110px"><b class="v a14-cfnv">5</b></label>
+          <label>Стоимость FP <input type="range" class="a14-cfp" min="1" max="20" value="1" style="width:110px"><b class="v a14-cfpv">1</b></label>
         </div>
         <div class="a14-row" style="justify-content:center"><button class="btn sm primary a14-opt" type="button">:ik-maqsad: Найди самый дешёвый порог</button><button class="btn sm a14-f1" type="button">:ik-yulduz: Лучший F1</button></div>
       </div>
@@ -862,9 +862,9 @@ print(classification_report(y_true, y_pred, target_names=["oddiy", "spam"], digi
    {"t":"FN qimmat","task":"<p>FN narxi = 20, FP narxi = 1 qilib, «Eng arzon chegarani top» ni bosing.</p>","predict":{"q":"Куда движется граница?","o":["Pastga (0.3 atrofi va undan past)","Yuqoriga (0.9 atrofi)","0.5 da qoladi","1.0 ga"],"a":0},"result":"Порог снижается: обнаруживается почти весь спам, увеличивается FP.","why":"Один промах - это 20 ложных сигналов модель осторожна.","more":"То же самое касается медицинского скрининга: пропуск болезни намного дороже, чем дополнительное обследование."}]
   </script></div>
 
-  <h3>Типовое задание 3 . Реальная модель: диагностика груди</h3>
-  <p><b>Условие:</b> <code>load_breast_cancer</code> Обучайте логистическую регрессию, создавайте матрицу путаницы и классификационный отчет. Какая ошибка должна нас больше беспокоить - признание злокачественной опухоли доброкачественной или наоборот?</p>
-  <div class="w-py" id="py-3" data-tez data-title="Образец 3: breast_cancer и classification report" data-desc="Recall является наиболее важным числом в строке &quot;malignant&quot; отчета.">
+  <h3>Типовое задание 3. Реальная модель: диагностика рака молочной железы</h3>
+  <p><b>Условие:</b> в <code>load_breast_cancer</code> 0 — злокачественная (malignant), 1 — доброкачественная (benign). Обучите Logistic Regression и выведите confusion matrix и classification report. Какая ошибка должна тревожить нас сильнее — назвать злокачественную опухоль «доброкачественной» или наоборот?</p>
+  <div class="w-py" id="py-3" data-tez data-title="Пример 3: breast_cancer и classification report" data-desc="Recall в строке «malignant» отчёта — самое важное число.">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_breast_cancer
@@ -884,9 +884,9 @@ print(confusion_matrix(y_te, p))
 print(classification_report(y_te, p, target_names=data.target_names, digits=3))
   </script></div>
 
-  <h3>Типовое задание 4 . Многоклассная матрица путаницы</h3>
-  <p><b>Условие:</b> цифры , написанные от руки (<code>load_digits</code>Выберите матрицу 10х10 для модели k-NN. Найдите самую большую ячейку за пределами диагонали Какие числа модель перепутала?</p>
-  <div class="w-py" id="py-4" data-tez data-title="Образец 4: матрица 10х10" data-desc="Диагональ правильные ответы. наиболее часто путаемые пары будут автоматически найдены.">
+  <h3>Типовое задание 4. Confusion matrix для многих классов</h3>
+  <p><b>Условие:</b> выведите матрицу 10×10 модели k-NN для рукописных цифр (<code>load_digits</code>). Найдите самую большую ячейку вне диагонали — какие цифры модель путает?</p>
+  <div class="w-py" id="py-4" data-tez data-title="Пример 4: матрица 10×10" data-desc="Диагональ — правильные ответы. Самая часто путаемая пара находится автоматически.">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_digits
@@ -908,9 +908,9 @@ print("macro F1   :", round(f1_score(y_te, p, average="macro"), 3))
 print("weighted F1:", round(f1_score(y_te, p, average="weighted"), 3))
   </script></div>
 
-  <h3>Примерное задание 5 . Парадокс Accuracy</h3>
-  <p><b>Условие:</b> 95% 0 и 5% 1 неуравновешенных данных (например, мошеннические транзакции). <code>DummyClassifier</code>, простая логистическая регрессия и <code>class_weight="balanced"</code> Сравните вариант.</p>
-  <div class="w-py" id="py-5" data-tez data-title="Образец 5: Небалансированные классы" data-desc="Какова точность модели думе и какова ее вероятность повторения?">
+  <h3>Типовое задание 5. Парадокс accuracy</h3>
+  <p><b>Условие:</b> несбалансированные данные, где 95% «0» и 5% «1» (например, мошеннические транзакции). Сравните <code>DummyClassifier</code>, всегда выдающий класс большинства, обычную Logistic Regression и вариант с <code>class_weight="balanced"</code>.</p>
+  <div class="w-py" id="py-5" data-tez data-title="Пример 5: несбалансированные классы" data-desc="Какая accuracy у фиктивной модели и какой у неё recall?">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import make_classification
@@ -931,11 +931,11 @@ for nom, m in modellar.items():
     print(f"{nom:16} acc={accuracy_score(y_te, p):.3f}  P={precision_score(y_te, p, zero_division=0):.3f}"
           f"  R={recall_score(y_te, p):.3f}  F1={f1_score(y_te, p):.3f}")
   </script></div>
-  <div class="callout warn"><span class="ct">Итоги</span><p>Думми-модель дает одну из самых высоких точностей, но при вызове = 0 она не обнаруживает ни одного мошенника. <code>class_weight="balanced"</code> Это означает, что в случае неуравновешенности мы всегда находимся на одном уровне. <b>recall, precision, F1 (вспомнить, точность, Ф1)</b> (и PR-AUC).</p></div>
+  <div class="callout warn"><span class="ct">Итоги</span><p>Фиктивная модель даёт одну из самых высоких accuracy, но recall = 0 — она не находит ни одного мошенника. <code>class_weight="balanced"</code> делает ошибки малого класса дороже: recall резко растёт, а precision падает. В несбалансированной задаче всегда смотрите на <b>recall, precision, F1</b> (и PR-AUC).</p></div>
 
-  <h3>Пример задачи 6 . Настройка границы с predict_proba</h3>
-  <p><b>Условие:</b> Измените границу для вероятности опасный (0-класс) в модели из примера 3 с 0.1 до 0.9 и составьте таблицу точности и отзыва для класса злокачественных.</p>
-  <div class="w-py" id="py-6" data-tez data-title="Образец 6: Таблица порога" data-desc="predict_proba(X) [:, 0] вероятность класса 0.">
+  <h3>Типовое задание 6. Настройка порога через predict_proba</h3>
+  <p><b>Условие:</b> в модели из примера 3 меняйте порог вероятности «злокачественной» опухоли (класс 0) от 0.1 до 0.9 и составьте таблицу precision и recall для класса malignant.</p>
+  <div class="w-py" id="py-6" data-tez data-title="Пример 6: таблица порогов" data-desc="predict_proba(X)[:, 0] — вероятность класса 0 (malignant).">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_breast_cancer
@@ -960,8 +960,8 @@ for t in [0.1, 0.2, 0.3, 0.5, 0.7, 0.9]:
 
 <section class="sec" data-toc="Самостоятельные задания" data-sub="Практика">
   <h2>Самостоятельные задания</h2>
-  <p class="lead-p">14 вычислять метрики без библиотеки; 57 scikit-learn. <b>Проверка</b> Нажмите на кнопку</p>
-  <div class="w-py" id="py-7" data-title="1. подсчитайте ТП, ФП, ФН, ТН" data-desc="В строке 1 введите действительные ярлыки, в строке 2 - прогнозы (0/1). Выберите один ряд в виде TP=... FP=... FN=... TN=...." data-stdin="1 0 1 1 0 0 1\n1 1 0 1 0 0 0">
+  <p class="lead-p">1–4 — расчёт метрик без библиотек; 5–7 — scikit-learn. Напишите каждое и нажмите <b>Проверить</b>.</p>
+  <div class="w-py" id="py-7" data-title="1. Посчитайте TP, FP, FN, TN" data-desc="В 1-й строке истинные метки, во 2-й предсказания (0/1). Выведите одну строку вида «TP=… FP=… FN=… TN=…»." data-stdin="1 0 1 1 0 0 1\n1 1 0 1 0 0 0">
   <script type="text/plain" class="kod">
 y = list(map(int, input().split()))
 p = list(map(int, input().split()))
@@ -978,7 +978,7 @@ TN = sum(1 for a, b in zip(y, p) if a == 0 and b == 0)
 print(f"TP={TP} FP={FP} FN={FN} TN={TN}")
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="2 . Метрики из матрицы" data-desc="Вставьте в строку TP FP FN TN. Выберите 5 строк (до 3 комнат; 0.0 при значении дроби 0): Accuracy: ..., Precision: ..., ??Recall: ..., Specificity: ..., ." data-stdin="40 10 5 45">
+  <div class="w-py" id="py-8" data-title="2. Метрики из матрицы" data-desc="В одной строке вводятся TP FP FN TN. Выведите 5 строк (до 3 знаков; при знаменателе 0 — 0.0): «Accuracy: …», «Precision: …», «Recall: …», «Specificity: …», «F1: …»." data-stdin="40 10 5 45">
   <script type="text/plain" class="kod">
 TP, FP, FN, TN = map(int, input().split())
 # davom ettiring
@@ -997,7 +997,7 @@ print("Specificity:", round(bol(TN, TN + FP), 3))
 print("F1:", round(bol(2 * P * R, P + R), 3))
   </script></div>
 
-  <div class="w-py" id="py-9" data-title="3 . Многоклассная матрица и рекол" data-desc="Число классов в строке 1 k, число реальных классов в строке 2, количество предсказанных классов (0...k−1) в строке 3. Вычислите матрицу k×k (строка реальность) с пробелами на каждом ряду, затем для каждого класса вычислите class i: recall=... (до 2 комнат; поддержка 0.0)." data-stdin="3\n0 0 1 1 2 2 2\n0 1 1 1 2 0 2">
+  <div class="w-py" id="py-9" data-title="3. Матрица для многих классов и recall" data-desc="В 1-й строке число классов k, во 2-й истинные, в 3-й предсказанные классы (0…k−1). Выведите матрицу k×k (строки — факт), каждую строку через пробел, затем для каждого класса «sinf i: recall=…» (до 2 знаков; при support 0 — 0.0)." data-stdin="3\n0 0 1 1 2 2 2\n0 1 1 1 2 0 2">
   <script type="text/plain" class="kod">
 k = int(input())
 y = list(map(int, input().split()))
@@ -1019,7 +1019,7 @@ for i in range(k):
     print(f"sinf {i}: recall={round(M[i][i] / s, 2) if s else 0.0}")
   </script></div>
 
-  <div class="w-py" id="py-10" data-title="4 . Макро и взвешенная F1" data-desc="Число классов в первом ряду k, а в следующих рядах k - precision recall support для каждого класса. Подсчитайте F1 для каждого класса (P + R = 0), выделите Macro F1: ... и Weighted F1: ... до 3 комнат." data-stdin="3\n0.9 0.8 50\n0.5 0.4 10\n0.95 0.97 140">
+  <div class="w-py" id="py-10" data-title="4. Macro и weighted F1" data-desc="В 1-й строке число классов k, в следующих k строках для каждого класса «precision recall support». Вычислите F1 каждого класса (0, если P + R = 0) и выведите «Macro F1: …» и «Weighted F1: …» с точностью до 3 знаков." data-stdin="3\n0.9 0.8 50\n0.5 0.4 10\n0.95 0.97 140">
   <script type="text/plain" class="kod">
 k = int(input())
 satrlar = [list(map(float, input().split())) for _ in range(k)]
@@ -1038,7 +1038,7 @@ print("Macro F1:", round(sum(f1) / k, 3))
 print("Weighted F1:", round(sum(f * s for f, s in zip(f1, sup)) / sum(sup), 3))
   </script></div>
 
-  <div class="w-py" id="py-11" data-tez data-title="5. номера classification_report" data-desc="load_breast_cancer, test_size=0.3, stratify=y, random_state=1. make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)). Выведите: «CM: [[a, b], [c, d]]» (confusion_matrix(...).tolist()), затем «malignant P=… R=…» и «benign P=… R=…» (до 3 знаков). Подсказка: precision_score(..., pos_label=0).">
+  <div class="w-py" id="py-11" data-tez data-title="5. Числа classification_report" data-desc="load_breast_cancer, test_size=0.3, stratify=y, random_state=1. make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)). Выведите: «CM: [[a, b], [c, d]]» (confusion_matrix(...).tolist()), затем «malignant P=… R=…» и «benign P=… R=…» (до 3 знаков). Подсказка: precision_score(..., pos_label=0).">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_breast_cancer
@@ -1069,7 +1069,7 @@ for nom, k in [("malignant", 0), ("benign", 1)]:
     print(f"{nom} P={precision_score(y_te, p, pos_label=k):.3f} R={recall_score(y_te, p, pos_label=k):.3f}")
   </script></div>
 
-  <div class="w-py" id="py-12" data-tez data-title="6. предел для вызова ≥ 0.98" data-desc="Подразделение и модель задачи 5. Опасность (0-класс) вероятность p_mal = predict_proba(X_te) [:, 0]. Границы t = 0.50, 0.49, ..., 0.01 (убывающий, np.round(np.arange(0.50, 0.0, -0.01), 2) из которых злокачественный вызов ≥ 0,98 <b>максимальный</b> Найдите t. Выход: Ограничение: ..., Вызов: ..., Прецизионность: ... (до 3 комнат).">
+  <div class="w-py" id="py-12" data-tez data-title="6. Порог для recall ≥ 0.98" data-desc="Разбиение и модель из задания 5. Вероятность злокачественной (класс 0): p_mal = predict_proba(X_te)[:, 0]. Среди порогов t = 0.50, 0.49, …, 0.01 (по убыванию, np.round(np.arange(0.50, 0.0, -0.01), 2)) найдите <b>наибольшее</b> t, при котором recall для malignant ≥ 0.98. Выведите: «Chegara: …», «Recall: …», «Precision: …» (до 3 знаков).">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_breast_cancer
@@ -1110,7 +1110,7 @@ for t in np.round(np.arange(0.50, 0.0, -0.01), 2):
         break
   </script></div>
 
-  <div class="w-py" id="py-13" data-tez data-title="7 . Вино: наиболее слабый класс" data-desc="load_wine, test_size=0.3, stratify=y, random_state=2. KNeighborsClassifier ((n_neighbors=5) без масштабирования (по умолчанию!). classification_report(..., output_dict=True) возьмите каждый класс F1. Выберите: Macro F1: ..., Weighted F1: ..., ??Most Weakest class: i (F1=...) (до 3 комнат).">
+  <div class="w-py" id="py-13" data-tez data-title="7. Вино: самый слабый класс" data-desc="load_wine, test_size=0.3, stratify=y, random_state=2. KNeighborsClassifier(n_neighbors=5) — без масштабирования (намеренно!). Возьмите F1 каждого класса из classification_report(..., output_dict=True). Выведите: «Macro F1: …», «Weighted F1: …», «Eng zaif sinf: i (F1=…)» (до 3 знаков).">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_wine
@@ -1144,14 +1144,14 @@ print(f"Eng zaif sinf: {i} (F1={f1[i]:.3f})")
 <section class="sec" data-toc="Частые ошибки" data-sub="Предупреждение">
   <h2>Частые ошибки</h2>
   <div class="table-wrap"><table><thead><tr><th>Ошибка</th><th>Последствие</th><th>Правильный ответ</th></tr></thead><tbody>
-    <tr><td><code>confusion_matrix(y_pred, y_true)</code></td><td>Транспонируется матрица: FP и FN обмениваются, precision/recall обратный</td><td>Всегда <code>(y_true, y_pred)</code> Порядок</td></tr>
-    <tr><td>чтение матрицы sklearn как учебника [[TP, FN], [FP, TN]]</td><td>Считать ТН за ТП</td><td>Бинарный: <code>tn, fp, fn, tp = cm.ravel()</code></td></tr>
-    <tr><td>В нескольких классах <code>precision_score(y, p)</code></td><td><code>ValueError</code>Не указано: average</td><td><code>average="macro"</code> либо <code>"weighted"</code></td></tr>
-    <tr><td>Неправильный выбор позитивного класса (в breast_cancer 1 = доброкачественный!)</td><td>Метрикой считается безопасный, а не опасный</td><td><code>pos_label=0</code> или перекодирование ярлыков</td></tr>
-    <tr><td>accuracy только для небалансированных данных</td><td>Парадокс точности</td><td>Recall, precision, F1, PR-AUC (включает в себя)</td></tr>
-    <tr><td>Выбрать границу в наборе</td><td>Оптимистичная оценка теста</td><td>Граница в validation, test в конце</td></tr>
+    <tr><td><code>confusion_matrix(y_pred, y_true)</code></td><td>Матрица транспонируется: FP и FN меняются местами, precision/recall — наоборот</td><td>Всегда порядок <code>(y_true, y_pred)</code></td></tr>
+    <tr><td>Читать матрицу sklearn как принятую в учебнике [[TP, FN], [FP, TN]]</td><td>Принять TN за TP</td><td>Для двух классов: <code>tn, fp, fn, tp = cm.ravel()</code></td></tr>
+    <tr><td><code>precision_score(y, p)</code> при многих классах</td><td><code>ValueError</code>: не указан average</td><td><code>average="macro"</code> или <code>"weighted"</code></td></tr>
+    <tr><td>Неверный выбор positive-класса (в breast_cancer 1 = benign!)</td><td>Метрика считается не для «злокачественной», а для «доброкачественной»</td><td><code>pos_label=0</code> или перекодировать метки</td></tr>
+    <tr><td>Только accuracy на несбалансированных данных</td><td>Парадокс accuracy</td><td>Recall, precision, F1, PR-AUC</td></tr>
+    <tr><td>Выбирать порог на тестовой выборке</td><td>Оценка на тесте оптимистична</td><td>Порог — на validation, тест — в конце</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-14" data-tez data-bug data-title="Паровая слежка: неверный отчет" data-desc="Программное обеспечение должно производить вызов и точность для опасных (0) опухолей в модели грудной железы. 3 ошибки: обратный порядок аргументов, неправильный положительный класс (по шкале 1), матрица неправильно расширена.">
+  <div class="w-py" id="py-14" data-tez data-bug data-title="Охота на ошибки: неверный отчёт" data-desc="Программа должна вывести recall и precision для злокачественных (0) опухолей в модели рака молочной железы. 3 ошибки: порядок аргументов обратный, неверный positive-класс (по умолчанию 1), матрица неправильно распакована.">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_breast_cancer
@@ -1192,10 +1192,10 @@ print("Precision (xavfli):", round(precision_score(y_te, p, pos_label=0), 3))
 <section class="sec" data-toc="Boss level" data-sub="Проект">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Уровень босса: предел по стоимости ошибок</h3>
-    <p>Для клиники: стоимость пропуска опасного опухоля (FN) <b>10</b>, стоимость направления здорового пациента на дополнительное обследование (FP) <b>1</b>. Positive = опасный (0-класс). <code>load_breast_cancer</code> перед <code>test_size=0.3, stratify=y, random_state=7</code> с train/test, затем снова train'i <code>test_size=0.3, stratify=y_tr, random_state=7</code> делим на train2/val. Прочитайте модель (StandardScaler + LogisticRegression(max_iter=1000)) в train2; тогда t ∈ <code>np.round(np.arange(0.05, 0.96, 0.05), 2)</code> Выберите наиболее дешевую модель, которая равна меньше, а затем вычислите стоимость и матрицу в тесто с этой моделью и границей. <span class="xp">+ 60 ОК</span></p>
+    <h3>Уровень босса: порог по стоимости ошибок</h3>
+    <p>Для клиники: цена пропуска злокачественной опухоли (FN) — <b>10</b>, цена направления здорового пациента на дополнительное обследование (FP) — <b>1</b>. Positive = злокачественная (класс 0). Сначала разделите <code>load_breast_cancer</code> на train/test с <code>test_size=0.3, stratify=y, random_state=7</code>, затем train ещё раз на train2/val с <code>test_size=0.3, stratify=y_tr, random_state=7</code>. Обучите модель (StandardScaler + LogisticRegression(max_iter=1000)) на train2; на val для t ∈ <code>np.round(np.arange(0.05, 0.96, 0.05), 2)</code> посчитайте стоимость и выберите самую дешёвую (при равенстве — меньшее t). Затем с этой моделью и порогом посчитайте стоимость и матрицу на тесте. <span class="xp">+60 XP</span></p>
     <p>Выход: <code>Chegara: …</code>, <code>Val narx: …</code>, <code>Test narx: …</code>, <code>Test FN=… FP=…</code>.</p>
-    <div class="w-py" id="py-15" data-tez data-title="Босс: лимит , чувствительный к ценам" data-rows="18">
+    <div class="w-py" id="py-15" data-tez data-title="Boss: порог с учётом стоимости" data-rows="18">
     <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_breast_cancer
@@ -1259,55 +1259,55 @@ print(f"Test FN={fn} FP={fp}")
   <h2>Форма отчёта</h2>
   <ul class="checklist">
     <li data-pts="10">Титульный лист и цель работы</li>
-    <li data-pts="15">Образец 12: таблица , показывающая одинаковые результаты вручную и склеарном</li>
-    <li data-pts="15">Симулятор: матрицы и метрики для не менее 3 границ, выбор по цене</li>
-    <li data-pts="15">Пример 34: classification report и анализ 10×10 матриц (какие классы смешиваются)</li>
-    <li data-pts="15">Пример 56: парадокс точности и таблица порога, вывод</li>
-    <li data-pts="20">Независимые задания и скриншоты Boss level</li>
-    <li data-pts="10">Резюме: в какой задаче какая метрика</li>
+    <li data-pts="15">Примеры 1–2: таблица, показывающая совпадение ручных результатов и sklearn</li>
+    <li data-pts="15">Симулятор: матрица и метрики не менее чем для 3 порогов, выбор по стоимости</li>
+    <li data-pts="15">Примеры 3–4: анализ classification report и матрицы 10×10 (какие классы путаются)</li>
+    <li data-pts="15">Примеры 5–6: парадокс accuracy и таблица порогов, вывод</li>
+    <li data-pts="20">Скриншоты самостоятельных заданий и уровня босса</li>
+    <li data-pts="10">Вывод: какая метрика для какой задачи</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="Контрольные вопросы" data-sub="Вопросы и ответы">
   <h2>Контрольные вопросы</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Что такое матрица путаницы, и что обозначают ее ячейки?</summary><p>Счетная таблица по фактическим и прогнозируемым классам. в двоичном случае ТП, ФП, ФН, ТН; диагональ правильные ответы.</p></details>
-    <details class="qa"><summary>Что такое ошибки первого и второго типа?</summary><p>I тип FP (здоровый называет больным, обычное письмо - спамом); II тип FN (больной называет здоровым, мошенничество пропускается).</p></details>
-    <details class="qa"><summary>Напишите формулы точности и отзыва, а также объясните разницу.</summary><p>P = TP/(TP + FP) Достоверность ответов на вопросы; R = TP/ ((TP + FN) Обнаруженная доля истинных вопросов.</p></details>
-    <details class="qa"><summary>Почему F1 - гармоническая средняя?</summary><p>Гармоническая средняя близка к меньшему значению: если один из P или R ниже, то F1 также будет низким и не покажет хорошей модели односторонней.</p></details>
-    <details class="qa"><summary>Что такое парадокс точности?</summary><p>В неуравновешенных данных модель, которая всегда определяет класс большинства, получает высокую точность, но никогда не находит маленького класса.</p></details>
-    <details class="qa"><summary>Что означают support, macro avg, weighted avg в классификационном отчете?</summary><p>Количество объектов класса support ; простое среднее по классам macro ; весовое среднее по weighted support.</p></details>
-    <details class="qa"><summary>Как и почему вы меняете границы решений?</summary><p><code>predict_proba</code> сравнивая результат с другим t, а не с 0,5. Если стоимость ошибок равна (FN дорого снижение порога, FP дорого увеличение).</p></details>
-    <details class="qa"><summary>Какие полезные уроки можно извлечь из многоуровневой матрицы смешения?</summary><p>Точность каждого класса по диагонали, пары классов (например, цифры 3 и 8) в больших ячейках вне диагонали, которые могут сбить модель с толку, то есть где нужен новый символ или информация.</p></details>
+    <details class="qa"><summary>Что такое confusion matrix и что означают её ячейки?</summary><p>Таблица подсчётов по истинным и предсказанным классам. В бинарном случае TP, FP, FN, TN; диагональ — правильные ответы.</p></details>
+    <details class="qa"><summary>Какие ошибки называют ошибками I и II рода? Приведите пример.</summary><p>I род — FP (здорового назвать больным, обычное письмо спамом); II род — FN (больного назвать здоровым, пропустить мошенничество).</p></details>
+    <details class="qa"><summary>Напишите формулы precision и recall и объясните разницу.</summary><p>P = TP/(TP + FP) — надёжность ответов «да»; R = TP/(TP + FN) — доля найденных настоящих «да».</p></details>
+    <details class="qa"><summary>Почему F1 — это гармоническое среднее?</summary><p>Гармоническое среднее близко к меньшему значению: если P или R низкое, то и F1 низкий и не покажет «однобокую» модель хорошей.</p></details>
+    <details class="qa"><summary>Что такое парадокс accuracy?</summary><p>На несбалансированных данных модель, всегда выдающая класс большинства, получает высокую accuracy, но совсем не находит малый класс.</p></details>
+    <details class="qa"><summary>Что означают support, macro avg, weighted avg в classification report?</summary><p>Support — число объектов класса; macro — простое среднее по классам; weighted — среднее, взвешенное по support.</p></details>
+    <details class="qa"><summary>Как и зачем вы измените порог решения?</summary><p>Сравнивая результат <code>predict_proba</code> не с 0.5, а с другим t. Это нужно, когда стоимость ошибок не равна (FN дорог — понижаем порог, FP дорог — повышаем).</p></details>
+    <details class="qa"><summary>Какие полезные выводы можно сделать из confusion matrix для многих классов?</summary><p>По диагонали — точность каждого класса, по большим ячейкам вне диагонали — пары классов, которые модель путает (например, цифры 3 и 8), то есть где нужны новые признаки или данные.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Самостоятельная работа" data-sub="Задание">
   <h2>Самостоятельная работа</h2>
-  <p>Тема самостоятельного образования в программе предмета: <b>Метрики оценки модели классификации</b> Обучите модель по вашему варианту и подготовьте полный отчет об оценке: матрицу путаницы, классификационный доклад, как минимум один анализ границ и заключение.</p>
+  <p>Тема самостоятельной работы из программы дисциплины: <b>«Метрики оценки модели Classification»</b> (4 часа). Обучите модель по своему варианту и подготовьте полный отчёт об оценке: confusion matrix, classification report, не менее одного анализа порога и вывод.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
   ["load_breast_cancer + RandomForest: malignant uchun recall ≥ 0.98 beradigan chegara.","load_iris + LogisticRegression: матрица 3×3, макрос и взвешенная F1.","load_wine + SVC: сравнить матрицы без масштабирования и со масштабированием.","load_digits + KNN: 3 наиболее часто путаемые пары цифр и их изображения .","make_classification(weights=[0.97]): Dummy, LogReg, LogReg(class_weight=\"balanced\") — accuracy paradoksi.","make_classification(weights=[0.9]): precision–recall egri chizig‘i (precision_recall_curve) va eng yaxshi F1 chegarasi.","load_breast_cancer: ФН по цене 5 , FP по цене 1 (выберите при валидации).","40 смс-сообщений, которые вы написали сами, и простое правило ключевых слов: матрицы и метрики вручную.","load_digits: баланс точности и отзывов только для нахождения (бинарного) числа 8.","load_wine + DecisionTree: max_depth = 1…6 bo‘yicha macro F1 jadvali.","make_moons + LogisticRegression va SVC(rbf): ROC-AUC va F1 solishtirmasi.","load_breast_cancer: 5-fold матрица с cross_val_predict и классификационным отчетом."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
-    <tr><td>Модель правильно обучена, тест выделен</td><td>1</td></tr>
-    <tr><td>Матрицы и метрики Confusion (по крайней мере одна из них проверена вручную)</td><td>1</td></tr>
-    <tr><td>Classification report правильно интерпретирован (макро / взвешен)</td><td>1</td></tr>
-    <tr><td>Анализ границы или дисбаланса</td><td>1</td></tr>
-    <tr><td>Выбор метрики , соответствующей задаче , обоснован</td><td>1</td></tr>
+    <tr><td>Модель обучена правильно, тест отделён</td><td>1</td></tr>
+    <tr><td>Confusion matrix и метрики (хотя бы одна проверена вручную)</td><td>1</td></tr>
+    <tr><td>Classification report интерпретирован верно (macro/weighted)</td><td>1</td></tr>
+    <tr><td>Анализ порога или дисбаланса</td><td>1</td></tr>
+    <tr><td>Обоснован выбор метрики под задачу</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Итоги" data-sub="Завершение">
   <h2>Итоги</h2>
   <div class="takeaways">
-    <div><b>Матрица путаницы</b>TP, FP, FN, TN все метрики из них; в склеарне [[TN, FP], [FN, TP]].</div>
-    <div><b>Точность</b>Уверенность в ответе "да": TP/(TP + FP).</div>
-    <div><b>Вызвать</b>Доля найденных ha: TP/(TP + FN).</div>
-    <div><b>F1</b>Гармоническая средняя равновесие P и R.</div>
-    <div><b>Отчет</b>По каждому классу P, R, F1, support; равно макро по классам weighted по support.</div>
-    <div><b>Парадокс</b>В неуравновешенных данных точность обманывает.</div>
-    <div><b>Граница</b>predict_proba + threshold: выбирается при валидации в зависимости от цены ошибок</div>
+    <div><b>Confusion matrix</b>TP, FP, FN, TN — все метрики из них; в sklearn [[TN, FP], [FN, TP]].</div>
+    <div><b>Precision</b>Доверие ответу «да»: TP/(TP + FP). Важно, когда FP дорог.</div>
+    <div><b>Recall</b>Доля найденных «да»: TP/(TP + FN). Важно, когда FN дорог.</div>
+    <div><b>F1</b>Гармоническое среднее — баланс P и R.</div>
+    <div><b>Report</b>P, R, F1, support по каждому классу; macro — классы равны, weighted — по support.</div>
+    <div><b>Парадокс</b>На несбалансированных данных accuracy обманывает.</div>
+    <div><b>Порог</b>predict_proba + threshold: выбирается на validation по стоимости ошибок.</div>
   </div>
 </section>
 <section class="final" id="natija">

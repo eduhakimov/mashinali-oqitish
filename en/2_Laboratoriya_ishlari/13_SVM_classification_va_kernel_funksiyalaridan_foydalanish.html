@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/13_SVM_classification_va_kernel_funksiyalaridan_foydalanish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/2_Laboratoriya_ishlari/13_SVM_classification_va_kernel_funksiyalaridan_foydalanish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/2_Laboratoriya_ishlari/13_SVM_classification_va_kernel_funksiyalaridan_foydalanish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/13_SVM_classification_va_kernel_funksiyalaridan_foydalanish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/13_SVM_classification_va_kernel_funksiyalaridan_foydalanish.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "A13", "kind": "laboratoriya", "num": 13, "prog": "ml", "title": "SVM: classification and using kernel functions", "lead": "In lecture 7 you saw the idea of SVM: laying <b>the widest “street”</b> between the classes. Today you will build it in practice: find the support vectors, control the width of the “street” with the parameter C and, the most interesting part, use the <b>kernel trick</b> to separate data that cannot be split by a straight line by “lifting” it into a higher dimension. In the 3D simulator you will see this magic with your own eyes.", "duration": "2 academic hours (80 minutes)", "goals": ["You can create and read an SVC model with linear, poly, rbf, and sigmoid cores", "support vectors, margins and the decision function w·x + b", "You can experimentally determine the effects of C and gamma hyperparameters on overfitting/underfitting", "You can explain the idea of kernel trick with a 2D → 3D transition", "You can prove that you need to scale characters for SVM and use the Pipeline", "You can calculate core functions and hinge loss manually"], "plan": ["SVM: classification and using kernel functions"], "file": "13_SVM_classification_va_kernel_funksiyalaridan_foydalanish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A13", "kind": "laboratoriya", "num": 13, "prog": "ml", "title": "SVM: classification and using kernel functions", "lead": "In lecture 7 you saw the idea of SVM: laying <b>the widest “street”</b> between the classes. Today you will build it in practice: find the support vectors, control the width of the “street” with the parameter C and, the most interesting part, use the <b>kernel trick</b> to separate data that cannot be split by a straight line by “lifting” it into a higher dimension. In the 3D simulator you will see this magic with your own eyes.", "duration": "2 academic hours (80 minutes)", "goals": ["create and train an SVC model with linear, poly, rbf and sigmoid kernels", "demonstrate in practice the meaning of support vectors, the margin and the decision function w·x + b", "determine experimentally how the C and gamma hyperparameters affect overfitting/underfitting", "explain the idea of the kernel trick using a 2D → 3D transition example", "demonstrate that SVM requires feature scaling and use Pipeline", "calculate kernel functions and hinge loss by hand"], "plan": ["SVM: classification and using kernel functions"], "file": "13_SVM_classification_va_kernel_funksiyalaridan_foydalanish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>Introduction to Machine Learning</span></a>
@@ -662,8 +662,8 @@ code{color:var(--accent)}
   </div>
   <div class="num">13</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can create and read an SVC model with linear, poly, rbf, and sigmoid cores</li><li>support vectors, margins and the decision function w·x + b</li><li>You can experimentally determine the effects of C and gamma hyperparameters on overfitting/underfitting</li><li>You can explain the idea of kernel trick with a 2D → 3D transition</li><li>You can prove that you need to scale characters for SVM and use the Pipeline</li><li>You can calculate core functions and hinge loss manually</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>SVM: classification and using kernel functions</li></ol></div></div><div class="pyto"><p>SVM is a very distance-sensitive model, so the first rule: <b>StandardScaler and SVC</b> Rule number two: cross-validate C and gamma, not visually.</p></div></section>
-<div class="hook"><b class="q">How can two circles in a plane be separated by a straight line?</b><p>On the table, the red coins are in the center and the blue coins surround them as a ring. You can't distinguish between them with a single vertical line. Now imagine that you press down on the center of the table and it comes into a vortex shape The red coins have been moved downward, the blue ones upwards Now let's see how they look. <b>flat sheet</b> This is exactly how SVM's kernel trick works, except that it doesn't calculate the "word" but visualizes it.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>create and train an SVC model with linear, poly, rbf and sigmoid kernels</li><li>demonstrate in practice the meaning of support vectors, the margin and the decision function w·x + b</li><li>determine experimentally how the C and gamma hyperparameters affect overfitting/underfitting</li><li>explain the idea of the kernel trick using a 2D → 3D transition example</li><li>demonstrate that SVM requires feature scaling and use Pipeline</li><li>calculate kernel functions and hinge loss by hand</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>SVM: classification and using kernel functions</li></ol></div></div><div class="pyto"><p>SVM is a model that is very sensitive to distance. So rule one: <b>StandardScaler + SVC</b> always go together, inside a Pipeline. Rule two: choose C and gamma by cross-validation, not by eye.</p></div></section>
+<div class="hook"><b class="q">How can you separate two circles on a plane with a straight line?</b><p>Red coins lie in the middle of a table and blue coins surround them in a ring. You cannot separate them with one straight ruler. Now imagine you push the centre of the table down so that it becomes a funnel: the red coins go down and the blue ones are “lifted” up. Now they are easy to separate with a <b>flat sheet</b>! The SVM kernel trick works exactly like this, except that it does not compute the “funnel” but works as if it were there.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -684,32 +684,32 @@ code{color:var(--accent)}
 <section class="sec" data-toc="Work procedure" data-sub="Lab">
   <h2>Lab work procedure</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">:ik-maqsad: Aim of the work</h4><p>Build an SVM classifier with various kernel functions, study the effects of C and gamma hyperparameters, understand the essence of a kernel trick, and correctly evaluate the model by scaling.</p></div>
-    <div class="card"><h4 style="margin-top:0">:ik-asbob: Equipment and software</h4><p>The browser (Python: NumPy, scikit-learn on this page) or Python 3.10+ / Jupyter. <code>make_blobs</code>, <code>make_circles</code>, <code>make_moons</code>, <code>load_breast_cancer</code>, <code>load_digits</code> You don't need the Internet.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-maqsad: Aim of the work</h4><p>Building an SVM classifier with different kernel functions, studying the effect of the hyperparameters C and gamma, understanding the essence of the kernel trick and evaluating the model correctly with scaling.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-asbob: Equipment and software</h4><p>A browser (the Python on this page: NumPy, scikit-learn) or Python 3.10+ / Jupyter. Datasets: <code>make_blobs</code>, <code>make_circles</code>, <code>make_moons</code>, <code>load_breast_cancer</code>, <code>load_digits</code>; no internet needed.</p></div>
   </div>
   <ol class="steps">
-    <li><div class="st-title">Repeat the theory</div><p>Margins, support vectors and C's are the nuclei.</p></li>
-    <li><div class="st-title">Sample assignments</div><p>Perform four tests, write the results in a report.</p></li>
-    <li><div class="st-title">Trick simulator for the kernel</div><p>Follow the 2D → 3D elevation and find a separating plane.</p></li>
+    <li><div class="st-title">Review the theory</div><p>Margin, support vectors, C, kernels.</p></li>
+    <li><div class="st-title">Sample assignments</div><p>Run the 4 examples and write the results into the report.</p></li>
+    <li><div class="st-title">Kernel trick simulator</div><p>Watch the lift from 2D to 3D and find the separating plane.</p></li>
     <li><div class="st-title">Independent assignments and the Boss level</div><p>7 tasks and a hyperparameter search.</p></li>
-    <li><div class="st-title">Report</div><p>Submit a report on the form.</p></li>
+    <li><div class="st-title">Report</div><p>Submit using the report form.</p></li>
   </ol>
 </section>
 
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
-  <p>The decision function of a linear SVM: <code>f(x) = w·x + b</code>, the class is <code>sign(f(x))</code>. The separating plane is <code>f(x) = 0</code>, the margin boundaries are <code>f(x) = ±1</code>, the width of the “street” is <code>2/||w||</code>. A soft margin SVM minimizes the following:</p>
-  <div class="callout def"><span class="ct">Optimization issue</span><p><code>½·||w||² + C · Σ max(0, 1 − yᵢ·(w·xᵢ + b))</code><br>The first term widens the street (small ||w||), the second penalizes errors by hinge loss. <b>C</b> balances them: C ≈ 1/α (the inverse of regularization).</p></div>
-  <div class="table-wrap"><div class="cap">Table 13.1 Core functions in the scikit-learn</div>
-  <table><thead><tr><th>Kernel</th><th>The formula K ((x, z)</th><th>Parameters</th><th>When</th></tr></thead><tbody>
-    <tr><td><code>linear</code></td><td><code>x · z</code></td><td>C from</td><td>characters multiple (text), separated by a data line</td></tr>
-    <tr><td><code>poly</code></td><td><code>(γ·x·z + r)^d</code></td><td>C, degree, gamma, coefficient of</td><td>the interaction of characters is important</td></tr>
-    <tr><td><code>rbf</code> (short)</td><td><code>exp(−γ·||x − z||²)</code></td><td>C, gamma</td><td>universal choice, boundaries with no limits</td></tr>
-    <tr><td><code>sigmoid</code></td><td><code>tanh(γ·x·z + r)</code></td><td>C, gamma, the coefficient of</td><td>used less, like a neural network</td></tr>
+  <p>The decision function of a linear SVM is <code>f(x) = w·x + b</code> and the class is <code>sign(f(x))</code>. The separating plane is <code>f(x) = 0</code>, the margin boundaries are <code>f(x) = ±1</code> and the width of the “street” is <code>2/||w||</code>. A soft margin SVM minimises the following:</p>
+  <div class="callout def"><span class="ct">Optimisation problem</span><p><code>½·||w||² + C · Σ max(0, 1 − yᵢ·(w·xᵢ + b))</code><br>The first term widens the street (small ||w||), the second penalizes errors by hinge loss. <b>C</b> balances them: C ≈ 1/α (the inverse of regularization).</p></div>
+  <div class="table-wrap"><div class="cap">Table 13.1. Kernel functions in scikit-learn</div>
+  <table><thead><tr><th>Kernel</th><th>Formula K(x, z)</th><th>Options</th><th>When to use</th></tr></thead><tbody>
+    <tr><td><code>linear</code></td><td><code>x · z</code></td><td>C from</td><td>many features (text), data linearly separable</td></tr>
+    <tr><td><code>poly</code></td><td><code>(γ·x·z + r)^d</code></td><td>C, degree, gamma, coef0</td><td>feature interactions matter</td></tr>
+    <tr><td><code>rbf</code> (default)</td><td><code>exp(−γ·||x − z||²)</code></td><td>C, gamma</td><td>universal choice, nonlinear boundaries</td></tr>
+    <tr><td><code>sigmoid</code></td><td><code>tanh(γ·x·z + r)</code></td><td>C, gamma, coef0</td><td>rarely used, resembles a neural network</td></tr>
   </tbody></table></div>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">C major</h4><p>Error expensive → narrow margin, closes to train's, support vectors few → <b>overfitting</b> the risk.</p></div>
-    <div class="card"><h4 style="margin-top:0">C minor</h4><p>Error tolerant → wide margin, smooth border, support vectors are plentiful → <b>underfitting</b> the risk.</p></div>
+    <div class="card"><h4 style="margin-top:0">Large C</h4><p>Errors are expensive → narrow margin, hugs the training data, few support vectors → risk of <b>overfitting</b>.</p></div>
+    <div class="card"><h4 style="margin-top:0">Small C</h4><p>Tolerant of errors → wide margin, smooth boundary, many support vectors → risk of <b>underfitting</b>.</p></div>
   </div>
   <div class="w-tf" data-title="Warm-up"><script type="application/json">
   [{"s":"Scaling of characters is important for SVM.","a":true,"e":"Yadro va margin masofaga bog‘liq; katta birlikdagi belgi hammasini egallab oladi."},
@@ -719,19 +719,19 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="SVM action" data-sub="Lab 13">
+<section class="sec" data-toc="SVM practice" data-sub="Lab 13">
   <h2>SVM: classification and using kernel functions</h2>
-  <p class="lead-p">There are five steps: (1) looking inside the linear SVM, (2) a kernel trick, (3) comparing cores, (4) C and gamma, (5) scaling on real data.</p>
+  <p class="lead-p">Five stages: (1) looking inside a linear SVM, (2) the kernel trick, (3) comparing kernels, (4) C and gamma, (5) scaling on real data.</p>
 
-  <h3>Sample assignment 1.Linear SVM: w, b and support vectors</h3>
-  <p><b>Condition:</b> two groups of points (<code>make_blobs</code>) for <code>SVC(kernel="linear")</code> and taught them. <code>coef_</code> (w) the <code>intercept_</code> (b) the <code>support_vectors_</code> Change C by 0.01 and 100 to see how the number of support vectors changes.</p>
+  <h3>Sample task 1. Linear SVM: w, b and support vectors</h3>
+  <p><b>Task:</b> train <code>SVC(kernel="linear")</code> on two clusters of points (<code>make_blobs</code>) and print <code>coef_</code> (w), <code>intercept_</code> (b), <code>support_vectors_</code> and the margin width. Change C to 0.01 and 100 and watch how the number of support vectors changes.</p>
   <ol class="steps">
-    <li><div class="st-title">Model</div><p><code>SVC(kernel="linear", C=1.0)</code> is the linear kernel, and w can be derived directly.</p></li>
-    <li><div class="st-title">Attributes</div><p><code>coef_[0]</code> w, <code>intercept_[0]</code> b, <code>n_support_</code> The number of support vectors in each class.</p></li>
-    <li><div class="st-title">The Margin</div><p><code>2 / np.linalg.norm(w)</code>.</p></li>
-    <li><div class="st-title">Check</div><p>Support for vectors <code>|f(x)| ≤ 1</code> should be <code>decision_function</code> and check with.</p></li>
+    <li><div class="st-title">Model</div><p><code>SVC(kernel="linear", C=1.0)</code> is a linear kernel, so w can be obtained directly.</p></li>
+    <li><div class="st-title">Attributes</div><p><code>coef_[0]</code> is w, <code>intercept_[0]</code> is b, <code>n_support_</code> is the number of support vectors in each class.</p></li>
+    <li><div class="st-title">Margin</div><p><code>2 / np.linalg.norm(w)</code>.</p></li>
+    <li><div class="st-title">Check</div><p>For support vectors <code>|f(x)| ≤ 1</code> should hold; check it with <code>decision_function</code>.</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-title="Example 1: Within a linear SVM" data-desc="Try changing the list C to [0.001, 0.01, 1, 100].">
+  <div class="w-py" id="py-1" data-title="Example 1: inside a linear SVM" data-desc="Try changing the list of C values: [0.001, 0.01, 1, 100].">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import make_blobs
@@ -745,10 +745,10 @@ for C in [0.01, 1, 100]:
     print(f"C={C:<6} w={np.round(w, 3)}  b={b:.3f}  margin={2/np.linalg.norm(w):.3f}  "
           f"SV soni={m.n_support_.sum():2}  max|f(SV)|={np.abs(f).max():.2f}")
   </script></div>
-  <div class="callout info"><span class="ct">Read the result</span><p>If C is small, the margin is wide and there are many support vectors (many points in the street). If C is large, the margin of narrow, there are few support vectors. In separating clusters, a large C approaches the hard-margin SVM.</p></div>
+  <div class="callout info"><span class="ct">Read the result</span><p>With small C the margin is wide and there are many support vectors (many points lie in the “street”). With large C the margin is narrow and there are few support vectors. On separable clusters a large C approaches a hard-margin SVM.</p></div>
 
-  <h3>Simulator: the kernel trick is 2D → 3D</h3>
-  <p>On the left two rings in a plane: they cannot be separated by a straight line. <code>z = x² + y²</code> uploaded with rule. Push the Upload slider, then yellow <b>flatness</b> The circle on the left is the trace of that plane as it returns to the plane.</p>
+  <h3>Simulator: the kernel trick, 2D → 3D</h3>
+  <p>On the left are two rings on a plane: a straight line cannot separate them. On the right are the same points “lifted” into a third dimension by the rule <code>z = x² + y²</code>. Move the “Lift” slider, then adjust the height of the yellow <b>plane</b> and separate the classes. The circle on the left is the trace of that plane brought back to 2D. You can rotate the 3D view with the mouse.</p>
   <div class="card" id="a13-kern">
     <style>
       #a13-kern .a13-row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:8px 0}
@@ -764,10 +764,10 @@ for C in [0.01, 1, 100]:
     </style>
     <h4 style="margin-top:0">:ik-kubik: Kernel trick lab</h4>
     <div class="a13-row">
-      <label>Uploaded <input type="range" class="a13-t" min="0" max="100" value="0"><b class="v a13-tv">0%</b></label>
-      <label>The plane z = <input type="range" class="a13-c" min="5" max="200" value="120"><b class="v a13-cv">1.20</b></label>
-      <label>Turn around <input type="range" class="a13-az" min="0" max="360" value="35"></label>
-      <label>Around <input type="range" class="a13-el" min="0" max="90" value="65"></label>
+      <label>Lift <input type="range" class="a13-t" min="0" max="100" value="0"><b class="v a13-tv">0%</b></label>
+      <label>Plane z = <input type="range" class="a13-c" min="5" max="200" value="120"><b class="v a13-cv">1.20</b></label>
+      <label>Rotation <input type="range" class="a13-az" min="0" max="360" value="35"></label>
+      <label>Tilt <input type="range" class="a13-el" min="0" max="90" value="65"></label>
     </div>
     <div class="a13-row">
       <button class="btn sm primary a13-anim" type="button">:ik-ijro: Lifting animation</button>
@@ -818,15 +818,15 @@ for C in [0.01, 1, 100]:
     gen();draw();
   })();
   </script>
-  <div class="callout def"><span class="ct">Kernel trick summary</span><p>In the simulator , we <code>φ(x, y) = (x, y, x² + y²)</code> highlighting <b>specific</b> The SVM never calculates φ: its formulas are just scalar multiples of <code>φ(a)·φ(b)</code> and this is the kernel function of <code>K(a, b)</code> So, let's say that we want to compute the sum of two squares. <code>K(a, b) = (a·b + 1)²</code> In 2D, this is equivalent to a scalar product in 6-dimensional space, whereas RBF corresponds to the nucleus of an infinite-dimensional space.</p></div>
-  <div class="w-trials" data-title="Predict in the simulator"><script type="application/json">
+  <div class="callout def"><span class="ct">The kernel trick in brief</span><p>In the simulator we computed the mapping <code>φ(x, y) = (x, y, x² + y²)</code> <b>explicitly</b>. An SVM never computes φ: in its formulas points appear only as the dot product <code>φ(a)·φ(b)</code>, and this product is computed directly by the kernel function <code>K(a, b)</code>. For example, <code>K(a, b) = (a·b + 1)²</code> in 2D equals a dot product in a 6-dimensional space, while the RBF kernel corresponds to an infinite-dimensional space.</p></div>
+  <div class="w-trials" data-title="Make a prediction in the simulator"><script type="application/json">
   [{"t":"Ko‘tarishsiz","task":"<p>Set the plane to any desired height.</p>","predict":{"q":"What's the best resolution?","o":["100%","≈ 50%","≈ 90%","0%"],"a":1},"result":"≈ 50% of the coin toss.","why":"Hamma nuqta z = 0 da: tekislik yo hammasidan yuqori, yo pastda.","more":"The linear SVM is equally incompetent in the original 2D space."},
    {"t":"To‘liq ko‘tarish","task":"<p>Click on the Best plane button.</p>","predict":{"q":"What does the boundary look like in 2D?","o":["To‘g‘ri chiziq","Aylana","Parabola","Ko‘rinmaydi"],"a":1},"result":"Rotate between the rings, accuracy ≈ 100%.","why":"Tekislik z = c ning asl fazodagi izi — x² + y² = c, ya’ni aylana.","more":"Yuqori o‘lchamdagi chiziqli chegara = asl fazodagi nochiziqli chegara."}]
   </script></div>
 
-  <h3>Sample task 2 . Comparison of nuclei</h3>
-  <p><b>Condition:</b> Test the four cores for three different shapes of data linearly divisible clusters, moons and rings and record the test accuracy on a table.</p>
-  <div class="w-py" id="py-2" data-tez data-title="Sample 2: four cores × three data" data-desc="Each data is scaled using StandardScaler (Pipeline).">
+  <h3>Sample task 2. Comparing kernels</h3>
+  <p><b>Task:</b> try four kernels on data of three shapes (linearly separable clusters, “moons” and rings) and write the test accuracy into a table.</p>
+  <div class="w-py" id="py-2" data-tez data-title="Example 2: four kernels × three datasets" data-desc="Each dataset is scaled with StandardScaler (Pipeline).">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import make_blobs, make_moons, make_circles
@@ -850,9 +850,9 @@ for nom, (X, y) in malumotlar.items():
     print(qator)
   </script></div>
 
-  <h3>Model assignment 3 C and gamma circles</h3>
-  <p><b>Condition:</b> In the data months, plot the train and test accuracy in combinations of C ∈ {0.1, 1, 10, 100} and gamma ∈ {0.1,1, 1, 10, 100} for an RBF kernel, as well as the number of support vectors. Find overfitting and underfitting areas.</p>
-  <div class="w-py" id="py-3" data-tez data-title="Example 3: C × gamma" data-desc="In each cell: train/test (number of SVs).">
+  <h3>Sample task 3. A grid of C and gamma</h3>
+  <p><b>Task:</b> on the “moons” data, for the RBF kernel write into a table the training and test accuracy and the number of support vectors for the combinations C ∈ {0.1, 1, 10, 100} and gamma ∈ {0.1, 1, 10, 100}. Find the overfitting and underfitting regions.</p>
+  <div class="w-py" id="py-3" data-tez data-title="Example 3: C × gamma" data-desc="Each cell: train/test (number of SVs).">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import make_moons
@@ -869,11 +869,11 @@ for C in [0.1, 1, 10, 100]:
         qator += f"   {m.score(X_tr, y_tr):.2f}/{m.score(X_te, y_te):.2f} ({m.n_support_.sum():3})"
     print(qator)
   </script></div>
-  <div class="callout tip"><span class="ct">Read the table</span><p>Lower right angle (large C, large gamma) train ≈ 1.00, the test decreased: <b>overfitting</b>. Upper left (small C, small gamma) both are lower, with many support vectors: <b>underfitting</b>The best cells usually lie diagonally C and gamma are selected together.</p></div>
+  <div class="callout tip"><span class="ct">Reading the table</span><p>Bottom right corner (large C, large gamma): train ≈ 1.00, test has dropped: <b>overfitting</b>. Top left (small C, small gamma): both are low and there are very many support vectors: <b>underfitting</b>. The best cells usually lie along a diagonal, so C and gamma are chosen together.</p></div>
 
-  <h3>Sample assignment 4.Real data: is there any scaling?</h3>
-  <p><b>Condition:</b> <code>load_breast_cancer</code> The RBF-SVM can be used without scaling and with a different unit of area (radius ≈ 1030, area ≈ 1002500). <code>StandardScaler</code> Compare that to what's inside the pipeline.</p>
-  <div class="w-py" id="py-4" data-tez data-title="Example 4: Effect of Scaling" data-desc="What's the percentage difference?">
+  <h3>Sample task 4. Real data: with scaling or without?</h3>
+  <p><b>Task:</b> the <code>load_breast_cancer</code> features have different units (radius ≈ 10–30, area ≈ 100–2500). Compare an RBF-SVM without scaling and with <code>StandardScaler</code> inside a Pipeline.</p>
+  <div class="w-py" id="py-4" data-tez data-title="Example 4: the effect of scaling" data-desc="By how many per cent did they differ?">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_breast_cancer
@@ -894,8 +894,8 @@ for nom, m in [("Masshtabsiz", xom), ("StandardScaler", toza)]:
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">13 SVM math in pure Python; 47 scikit-learn. <b>Checking out</b> You can click on it.</p>
-  <div class="w-py" id="py-5" data-title="1 . Decision function and margin" data-desc="Line 1 holds w (2 numbers), line 2 holds b, line 3 holds points in the form «x,y». For each point compute f = w·x + b and print a line «f=… sinf=+1» or «f=… sinf=-1» (f up to 2 decimal places; +1 if f ≥ 0). At the end print «Margin: …» = 2/||w|| (up to 3 decimal places)." data-stdin="1 -1\n0.5\n2,1 0,3 1,1.5">
+  <p class="lead-p">Tasks 1–3 implement SVM mathematics in pure Python; tasks 4–7 use scikit-learn. Write them and press <b>Check</b>.</p>
+  <div class="w-py" id="py-5" data-title="1. Decision function and margin" data-desc="Line 1 holds w (2 numbers), line 2 holds b, line 3 holds points in the form «x,y». For each point compute f = w·x + b and print a line «f=… sinf=+1» or «f=… sinf=-1» (f up to 2 decimal places; +1 if f ≥ 0). At the end print «Margin: …» = 2/||w|| (up to 3 decimal places)." data-stdin="1 -1\n0.5\n2,1 0,3 1,1.5">
   <script type="text/plain" class="kod">
 w = list(map(float, input().split()))
 b = float(input())
@@ -913,7 +913,7 @@ for p in P:
 print("Margin:", round(2 / (w[0] ** 2 + w[1] ** 2) ** 0.5, 3))
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="2 Calculate the nuclear functions" data-desc="Line 1 holds vector a, line 2 vector b, line 3 gamma. Print (up to 4 decimal places): «linear: a·b», «poly: (a·b + 1)^2», «rbf: exp(−gamma·||a − b||²)»." data-stdin="1 2\n2 0\n0.5">
+  <div class="w-py" id="py-6" data-title="2. Compute the kernel functions" data-desc="Line 1 holds vector a, line 2 vector b, line 3 gamma. Print (up to 4 decimal places): «linear: a·b», «poly: (a·b + 1)^2», «rbf: exp(−gamma·||a − b||²)»." data-stdin="1 2\n2 0\n0.5">
   <script type="text/plain" class="kod">
 import math
 a = list(map(float, input().split()))
@@ -934,7 +934,7 @@ print("poly:", round((dot + 1) ** 2, 4))
 print("rbf:", round(math.exp(-g * d2), 4))
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="3 . Hinge loss" data-desc="In line 1, enter the values of the actual labels (+1 or −1), in line 2, the values of f(x). Eliminate: Hinge: ... mean max ((0, 1 − y·f) (up to 3 cells), Error: ... y·f &lt; The number of 0s, In the margin: ... 0 ≤ y·f &lt; The number of 1s." data-stdin="1 1 -1 -1 1\n2.0 0.5 -1.5 0.3 -0.2">
+  <div class="w-py" id="py-7" data-title="3. Hinge loss" data-desc="Line 1 gives the true labels (+1 or −1), line 2 the values of f(x). Print: «Hinge: …», the mean of max(0, 1 − y·f) (up to 3 decimals); «Xato: …», the number with y·f &lt; 0; «Margin ichida: …», the number with 0 ≤ y·f &lt; 1." data-stdin="1 1 -1 -1 1\n2.0 0.5 -1.5 0.3 -0.2">
   <script type="text/plain" class="kod">
 y = list(map(int, input().split()))
 f = list(map(float, input().split()))
@@ -950,7 +950,7 @@ print("Xato:", sum(1 for v in m if v < 0))
 print("Margin ichida:", sum(1 for v in m if 0 <= v < 1))
   </script></div>
 
-  <div class="w-py" id="py-8" data-tez data-title="4. the best core for rings" data-desc="make_circles(n_samples=400, noise=0.1, factor=0.5, random_state=3), test_size=0.3, random_state=3. For the kernels [linear, poly, rbf], extract SVC ((kernel=k) test accuracy as k: ... (up to 3 cells), followed by Win: ... (first in the list if it is equal).">
+  <div class="w-py" id="py-8" data-tez data-title="4. The best kernel for rings" data-desc="make_circles(n_samples=400, noise=0.1, factor=0.5, random_state=3), test_size=0.3, random_state=3. For the kernels [linear, poly, rbf] print the test accuracy of SVC(kernel=k) as «k: …» (up to 3 decimals), and at the end «G‘olib: …» (on a tie, the first one in the list).">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import make_circles
@@ -978,7 +978,7 @@ for k in ["linear", "poly", "rbf"]:
 print("G‘olib:", eng)
   </script></div>
 
-  <div class="w-py" id="py-9" data-tez data-title="5. number of C and support vectors" data-desc="make_moons(n_samples=200, noise=0.25, random_state=4) SVC(kernel= in full release&quot;rbf is&quot;, gamma=1, C=C) for C ∈ [0.01, 0.1, 1, 10, 100]. For each of these, subtract C=...: SV=..., train=... (with a train accuracy of up to 3 cells).">
+  <div class="w-py" id="py-9" data-tez data-title="5. C and the number of support vectors" data-desc="On the full make_moons(n_samples=200, noise=0.25, random_state=4) data train SVC(kernel=&quot;rbf&quot;, gamma=1, C=C) for C ∈ [0.01, 0.1, 1, 10, 100]. For each, print «C=…: SV=…, train=…» (training accuracy up to 3 decimals).">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import make_moons
@@ -999,7 +999,7 @@ for C in [0.01, 0.1, 1, 10, 100]:
     print(f"C={C}: SV={m.n_support_.sum()}, train={m.score(X, y):.3f}")
   </script></div>
 
-  <div class="w-py" id="py-10" data-tez data-title="6 . Breast: SVM with pipeline" data-desc="load_breast_cancer, test_size=0.25, stratify=y, random_state=0. make_pipeline{}StandardScaler{}), SVC{}{} is the kernel of a string that contains all the data in it.&quot;rbf is&quot;The output is Test: ... (up to 3 cells) and the number of SVs: ....">
+  <div class="w-py" id="py-10" data-tez data-title="6. Breast cancer: SVM with a Pipeline" data-desc="load_breast_cancer, test_size=0.25, stratify=y, random_state=0. Train make_pipeline(StandardScaler(), SVC(kernel=&quot;rbf&quot;, C=10, gamma=0.01)). Print: «Test: …» (up to 3 decimals) and «SV soni: …».">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_breast_cancer
@@ -1027,7 +1027,7 @@ print("Test:", round(m.score(X_te, y_te), 3))
 print("SV soni:", m[-1].n_support_.sum())
   </script></div>
 
-  <div class="w-py" id="py-11" data-tez data-title="7 . Multi-class SVM: handwritten numbers" data-desc="load_digits, test_size=0.25, stratify=y, random_state=0. SVC(kernel=&quot;rbf is&quot;, gamma=0.001, C=10) read (with pixels between 016, no need to scale). Output: Test: ... (up to 3 rooms) and Errors: N Number of incorrect predictions in the test.">
+  <div class="w-py" id="py-11" data-tez data-title="7. Multiclass SVM: handwritten digits" data-desc="load_digits, test_size=0.25, stratify=y, random_state=0. Train SVC(kernel=&quot;rbf&quot;, gamma=0.001, C=10) (the pixels are in the range 0–16, scaling is not needed). Print: «Test: …» (up to 3 decimals) and «Xatolar: N», the number of wrong predictions on the test set.">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_digits
@@ -1051,20 +1051,20 @@ p = m.predict(X_te)
 print("Test:", round(m.score(X_te, y_te), 3))
 print("Xatolar:", int(np.sum(p != y_te)))
   </script></div>
-  <div class="callout info"><span class="ct">How does multi-class work?</span><p>SVM is inherently two-class. <code>SVC</code> in multiple classes <b>one-vs-one</b> uses the following scheme: a separate model for each class pair (class 10 → 45 model), with final answer voting. <code>LinearSVC</code> and <b>one-vs-rest</b> It's called a "call".</p></div>
+  <div class="callout info"><span class="ct">How does multiclass work?</span><p>SVM is binary by nature. For many classes <code>SVC</code> uses the <b>one-vs-one</b> scheme: a separate model for every pair of classes (10 classes → 45 models), and the final answer is by voting. <code>LinearSVC</code> uses <b>one-vs-rest</b>.</p></div>
 </section>
 
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td>SVM without Scaling</td><td>Accuracy drops sharply, learning slows</td><td><code>make_pipeline(StandardScaler(), SVC())</code></td></tr>
-    <tr><td><code>scaler.fit(X)</code> before split</td><td>Extract information from the test</td><td>Scaler only fit in train (Pipeline)</td></tr>
-    <tr><td>Very large gamma and C</td><td>Train 1.00, test past overfitting</td><td>Grid search + CV (14th lecture)</td></tr>
-    <tr><td>Linear core <code>coef_</code> instead of rbf <code>coef_</code> to ask</td><td><code>AttributeError</code>: coef_ in a linear kernel only</td><td>for rbf <code>dual_coef_</code>, <code>support_vectors_</code></td></tr>
-    <tr><td>In large data (100,000+ rows) <code>SVC</code></td><td>Very slow: complexity n2 n3</td><td><code>LinearSVC</code>, <code>SGDClassifier</code> or other model</td></tr>
-    <tr><td>Probably should, but <code>predict_proba</code> to call</td><td>Error: silent deleted</td><td><code>SVC(probability=True)</code> or <code>decision_function</code></td></tr>
+    <tr><td>SVM without scaling</td><td>Accuracy drops sharply and training slows down</td><td><code>make_pipeline(StandardScaler(), SVC())</code></td></tr>
+    <tr><td><code>scaler.fit(X)</code> before the split</td><td>Information leaks from the test set</td><td>Fit the scaler on the training set only (Pipeline)</td></tr>
+    <tr><td>Very large gamma and C</td><td>Train 1.00, test low: overfitting</td><td>Grid search + CV (Lecture 14)</td></tr>
+    <tr><td>Asking for <code>coef_</code> with rbf instead of <code>coef_</code> with a linear kernel</td><td><code>AttributeError</code>: coef_ exists only for the linear kernel</td><td>For rbf: <code>dual_coef_</code>, <code>support_vectors_</code></td></tr>
+    <tr><td><code>SVC</code> on large data (100,000+ rows)</td><td>Very slow: complexity n² – n³</td><td><code>LinearSVC</code>, <code>SGDClassifier</code> or another model</td></tr>
+    <tr><td>Needing probabilities but just calling <code>predict_proba</code></td><td>Error: it is turned off by default</td><td><code>SVC(probability=True)</code> or <code>decision_function</code></td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-12" data-tez data-bug data-title="Bug hunt: SVM pipeline" data-desc="The program must correctly evaluate the SVM in the wine data. 3 errors: Scaling was done on all of the data before split, C is incorrect (can't be 0 let it be 1.0) and test accuracy was calculated in train. Fix using pipeline.">
+  <div class="w-py" id="py-12" data-tez data-bug data-title="Bug hunt: the SVM pipeline" data-desc="The program should evaluate an SVM correctly on the wine data. There are 3 bugs: scaling was done on the whole data before the split, C is wrong (it cannot be 0, let it be 1.0), and the test accuracy is computed on the training set. Fix it using a Pipeline.">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_wine
@@ -1098,9 +1098,9 @@ print("Test:", round(m.score(X_te, y_te), 3))
 <section class="sec" data-toc="Boss level" data-sub="Project">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: Find C and gamma with manual grid search</h3>
-    <p><code>load_breast_cancer</code> and <code>test_size=0.25, stratify=y, random_state=1</code> for all 16 combinations of C ∈ {0.1, 1, 10, 100} and gamma ∈ {0.001, 0.01, 0.1, 1}. <code>make_pipeline(StandardScaler(), SVC(kernel="rbf", C=C, gamma=g))</code> and <b>train only</b>Select the pair with the highest CV mean (equal to first found; cycle order: outer C, inner gamma), train it and test it. <span class="xp">+ 60 XP</span></p>
-    <p>The output: <code>Eng yaxshi: C=…, gamma=…</code>, <code>CV: …</code>, <code>Test: …</code> (accuracies up to 3 rooms).</p>
+    <h3>Boss level: find C and gamma with a manual grid search</h3>
+    <p>Split <code>load_breast_cancer</code> with <code>test_size=0.25, stratify=y, random_state=1</code>. For all 16 combinations of C ∈ {0.1, 1, 10, 100} and gamma ∈ {0.001, 0.01, 0.1, 1} evaluate <code>make_pipeline(StandardScaler(), SVC(kernel="rbf", C=C, gamma=g))</code> with 5-fold CV on <b>the training set only</b>. Choose the pair with the largest CV mean (on a tie, the first one found; loop order: C outer, gamma inner), train on the training set and evaluate on the test set. <span class="xp">+60 XP</span></p>
+    <p>Output: <code>Eng yaxshi: C=…, gamma=…</code>, <code>CV: …</code>, <code>Test: …</code> (accuracies up to 3 decimals).</p>
     <div class="w-py" id="py-13" data-tez data-title="Boss: SVM grid search" data-rows="16">
     <script type="text/plain" class="kod">
 import numpy as np
@@ -1155,42 +1155,42 @@ print("Test:", round(m.score(X_te, y_te), 3))
   <h2>Report format</h2>
   <ul class="checklist">
     <li data-pts="10">Title page and aim of the work</li>
-    <li data-pts="15">Example 1: C margin SV number table and annotation</li>
-    <li data-pts="15">Kernel trick simulator: screenshot and explanation of 3×4 sentences</li>
-    <li data-pts="15">Example 2: Core × datasheet, winning core for each data</li>
-    <li data-pts="15">Sample 34: C × gamma table (overfit/underfit areas), scaling effect</li>
-    <li data-pts="20">Independent tasks and Boss level screenshots</li>
-    <li data-pts="10">Summary: When to select SVM, when not</li>
+    <li data-pts="15">Example 1: table of C — margin — number of SVs, with a comment</li>
+    <li data-pts="15">Kernel trick simulator: a screenshot and an explanation in 3–4 sentences</li>
+    <li data-pts="15">Example 2: kernel × dataset table, the winning kernel for each dataset</li>
+    <li data-pts="15">Examples 3–4: the C × gamma table (overfit/underfit regions), the effect of scaling</li>
+    <li data-pts="20">Screenshots of the independent tasks and the Boss level</li>
+    <li data-pts="10">Conclusion: when to choose SVM and when not</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>What is the basic idea of SVM?</summary><p>Select the maximum distance (margin) from within the hyperplanes separating classes to the nearest point.</p></details>
-    <details class="qa"><summary>What are support vectors, and why do they matter?</summary><p>Points that lie on or within the boundary of a margin; only through them can a solution be determined.</p></details>
-    <details class="qa"><summary>What's the difference between hard margin and soft margin?</summary><p>Hard margin is error-free (only in linearly separable data); soft margin allows some errors through hinge loss and C.</p></details>
-    <details class="qa"><summary>How does parameter C affect the model?</summary><p>Big C errors are expensive, narrow margin, risk of overfitting; small C wide margin, smooth border, risk of underfitting.</p></details>
-    <details class="qa"><summary>What is a kernel trick?</summary><p>Calculate the scalar product by the kernel without counting the high-dimensional reflection φ. Example: for rings, φ = (x, y, x2 + y2), RBF is the nucleus.</p></details>
-    <details class="qa"><summary>What does RBF represent in the gamma of a nucleus?</summary><p>The inverse magnitude to the radius of impact for each study point: large gamma narrow effect, curved border; small wide effect, smooth border.</p></details>
-    <details class="qa"><summary>Why do we need to scale before SVM?</summary><p>Margins and cores are based on distance; characters larger in size take up the distance, distorting the result.</p></details>
-    <details class="qa"><summary>What are the shortcomings of SVM?</summary><p>It is slow in big data; C, gamma, nucleus are selectively sensitive; it does not give direct probabilities; interpretation is difficult.</p></details>
+    <details class="qa"><summary>What is the main idea of SVM?</summary><p>Among the hyperplanes separating the classes, choose the one whose distance (margin) to the nearest points is maximal.</p></details>
+    <details class="qa"><summary>What are support vectors and why are they important?</summary><p>Points lying on or inside the margin boundary; the solution is determined by them alone.</p></details>
+    <details class="qa"><summary>What is the difference between a hard margin and a soft margin?</summary><p>A hard margin allows no errors (only for linearly separable data); a soft margin permits some errors through the hinge loss and C.</p></details>
+    <details class="qa"><summary>How does the parameter C affect the model?</summary><p>Large C: errors are expensive, narrow margin, risk of overfitting; small C: wide margin, smooth boundary, risk of underfitting.</p></details>
+    <details class="qa"><summary>What is the kernel trick? Give an example.</summary><p>Computing the dot product with a kernel without computing the high-dimensional mapping φ. Example: for rings φ = (x, y, x² + y²), the RBF kernel.</p></details>
+    <details class="qa"><summary>What does gamma mean in the RBF kernel?</summary><p>A quantity inverse to the “radius” of influence of each training point: large gamma means narrow influence and a winding boundary; small gamma means wide influence and a smooth boundary.</p></details>
+    <details class="qa"><summary>Why is scaling necessary before SVM?</summary><p>The margin and the kernels are based on distance; features with large units dominate the distance and spoil the result.</p></details>
+    <details class="qa"><summary>What are the drawbacks of SVM?</summary><p>Slow on large data; sensitive to the choice of C, gamma and kernel; does not give probabilities directly; hard to interpret.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Support Vector Machine and kernel functions</b> (4 hours) Conduct an SVM experiment on your variant and prepare a report.</p>
+  <p>Independent work topic from the course syllabus: <b>“Support Vector Machine and kernel functions”</b> (4 hours). Carry out an SVM experiment according to your variant and prepare a report.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["load_iris (2 characters: petal length, width): draw the resolution boundaries of linear, poly, rbf cores.","make_moons(noise=0.25): gamma = 0.01…100 bo‘yicha validation curve.","make_circles: polinomial yadro, degree = 1…6 bo‘yicha test aniqligi.","load_breast_cancer: SVC va LogisticRegression; CV va ROC-AUC solishtirmasi.","load_wine: comparison of one-vs-one SVC and LinearSVC (one-vs-rest)","load_digits: C = 0.1…100, gamma = 0.0001…0.01 jadvali.","make_classification(n_samples=2000, n_features=20): SVC va LinearSVC o‘qitish vaqti va aniqligi.","load_diabetes: SVR (rbf) va LinearRegression; epsilon parametri ta’siri.","make_blobs (ajraladigan): C = 1000 (hard margin) da support vektorlarni chizib, ularni sanang.","load_breast_cancer: SVM comparison with StandardScaler and MinMaxScaler, without scaling.","make_moons + 10% label switched noise: effects of C on overfitting","Yadro funksiyasi K(a,b) = (a·b + 1)² uchun 2D da φ(x) ni qo‘lda yozib, K(a,b) = φ(a)·φ(b) ekanini 3 ta misolda tekshiring."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>SVM is correctly constructed, scaling in the Pipeline</td><td>1</td></tr>
-    <tr><td>Nuclear or hyperparameter survey chart/graph</td><td>1</td></tr>
-    <tr><td>Analysis of the areas of overfitting/underfitting</td><td>1</td></tr>
-    <tr><td>Fair comparison with another model</td><td>1</td></tr>
-    <tr><td>Kernel trick or margin meaning explained in your own words</td><td>1</td></tr>
+    <tr><td>The SVM is built correctly, scaling is inside a Pipeline</td><td>1</td></tr>
+    <tr><td>A table or plot of a kernel or hyperparameter study</td><td>1</td></tr>
+    <tr><td>Analysis of overfitting/underfitting regions</td><td>1</td></tr>
+    <tr><td>An honest comparison with another model</td><td>1</td></tr>
+    <tr><td>The meaning of the kernel trick or the margin explained in your own words</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
@@ -1198,12 +1198,12 @@ print("Test:", round(m.score(X_te, y_te), 3))
   <h2>Summary</h2>
   <div class="takeaways">
     <div><b>Idea</b>The widest margin: f(x) = w·x + b, street width 2/||w||.</div>
-    <div><b>Support vectors</b>Only the points on the boundary define a model.</div>
-    <div><b>C from</b>Error penalty: large narrow margin (overfit), small wide margin (underfit).</div>
-    <div><b>Trick of the kernel</b>Linear in high dimension = non-linear in real space; calculated as K ((a, b)).</div>
-    <div><b>The Core</b>linear, poly, rbf (square), sigmoid; the curvature of the gamma boundary in rbf.</div>
-    <div><b>Scale up</b>StandardScaler + SVC is always inside the Pipeline.</div>
-    <div><b>Select</b>C and gamma together with CV; LinearSVC in big data.</div>
+    <div><b>Support vectors</b>Only the points on the boundary define the model.</div>
+    <div><b>C</b>The penalty for errors: large means a narrow margin (overfit), small a wide margin (underfit).</div>
+    <div><b>Kernel trick</b>Linear in high dimensions = nonlinear in the original space; computed with K(a, b).</div>
+    <div><b>Kernels</b>linear, poly, rbf (default), sigmoid; in rbf, gamma is the curvature of the boundary.</div>
+    <div><b>Scaling</b>StandardScaler + SVC, always inside a Pipeline.</div>
+    <div><b>Selection</b>C and gamma together with CV; LinearSVC on large data.</div>
   </div>
 </section>
 <section class="final" id="natija">

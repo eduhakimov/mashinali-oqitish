@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/19_GridSearchCV_yordamida_hyperparameter_optimization.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/2_Laboratoriya_ishlari/19_GridSearchCV_yordamida_hyperparameter_optimization.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/2_Laboratoriya_ishlari/19_GridSearchCV_yordamida_hyperparameter_optimization.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/19_GridSearchCV_yordamida_hyperparameter_optimization.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/19_GridSearchCV_yordamida_hyperparameter_optimization.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "A19", "kind": "laboratoriya", "num": 19, "prog": "ml", "title": "Hyperparameter optimization с помощью GridSearchCV", "lead": "Модель выбрана, данные готовы — но являются ли стандартные настройки вроде <code>C=1</code>, <code>max_depth=None</code>, <code>n_neighbors=5</code> лучшими именно для вашей задачи? Сегодня мы будем крутить «регулировочные ручки» не наугад, а <b>систематическим поиском</b>: ручной цикл → <code>GridSearchCV</code> → поиск внутри <code>Pipeline</code> → анализ <code>cv_results_</code> → <code>RandomizedSearchCV</code>. Всё в scikit-learn прямо в браузере.", "duration": "2 академических часа (80 минут)", "goals": ["Вы можете четко определить разницу между параметром (модель изучает) и гиперпараметром (вы выбираете).", "Вы можете создать param_grid и предварительно рассчитать количество комбинаций и тренировок", "Вы можете использовать GridSearchCV в сочетании с Pipeline, чтобы правильно интерпретировать best_params_, best_score_ и результат теста", "cv_results_ сопоставляет результаты поезда и резюме, чтобы найти зоны переустройства/недоустройства", "Вы можете настроить параметр scoring в зависимости от цели задачи (accuracy, recall, f1)", "С помощью RandomizedSearchCV вы можете сэкономить на расчете бюджета и сравнить результаты с GridSearchCV", "Вы можете следовать правилу не тратить набор тестов на выбор гиперпараметра"], "plan": ["Hyperparameter optimization с помощью GridSearchCV"], "file": "19_GridSearchCV_yordamida_hyperparameter_optimization.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A19", "kind": "laboratoriya", "num": 19, "prog": "ml", "title": "Hyperparameter optimization с помощью GridSearchCV", "lead": "Модель выбрана, данные готовы — но являются ли стандартные настройки вроде <code>C=1</code>, <code>max_depth=None</code>, <code>n_neighbors=5</code> лучшими именно для вашей задачи? Сегодня мы будем крутить «регулировочные ручки» не наугад, а <b>систематическим поиском</b>: ручной цикл → <code>GridSearchCV</code> → поиск внутри <code>Pipeline</code> → анализ <code>cv_results_</code> → <code>RandomizedSearchCV</code>. Всё в scikit-learn прямо в браузере.", "duration": "2 академических часа (80 минут)", "goals": ["чётко объяснять разницу между параметром (его выучивает модель) и гиперпараметром (его выбираете вы)", "составлять param_grid и заранее подсчитывать число комбинаций и обучений (fit)", "использовать GridSearchCV вместе с Pipeline и правильно интерпретировать best_params_, best_score_ и результат на тесте", "сравнивать по таблице cv_results_ результаты train и CV и находить зоны переобучения и недообучения", "подбирать параметр scoring под цель задачи (accuracy, recall, f1)", "экономить вычислительный бюджет с помощью RandomizedSearchCV и сравнивать результат с GridSearchCV", "соблюдать правило: не «расходовать» тестовую выборку на подбор гиперпараметров"], "plan": ["Hyperparameter optimization с помощью GridSearchCV"], "file": "19_GridSearchCV_yordamida_hyperparameter_optimization.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>Введение в машинное обучение</span></a>
@@ -662,8 +662,8 @@ code{color:var(--accent)}
   </div>
   <div class="num">19</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>Вы можете четко определить разницу между параметром (модель изучает) и гиперпараметром (вы выбираете).</li><li>Вы можете создать param_grid и предварительно рассчитать количество комбинаций и тренировок</li><li>Вы можете использовать GridSearchCV в сочетании с Pipeline, чтобы правильно интерпретировать best_params_, best_score_ и результат теста</li><li>cv_results_ сопоставляет результаты поезда и резюме, чтобы найти зоны переустройства/недоустройства</li><li>Вы можете настроить параметр scoring в зависимости от цели задачи (accuracy, recall, f1)</li><li>С помощью RandomizedSearchCV вы можете сэкономить на расчете бюджета и сравнить результаты с GridSearchCV</li><li>Вы можете следовать правилу не тратить набор тестов на выбор гиперпараметра</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Hyperparameter optimization с помощью GridSearchCV</li></ol></div></div><div class="pyto"><p>При выборе гиперпараметра <b>набор тестов экзамен</b>Студент, который подготовился к экзамену с предварительным рассмотрением вопросов, будет выглядеть как очередник, но эта оценка ничего не значит.</p></div></section>
-<div class="hook"><b class="q">Почему одна и та же модель SVM дала 63% точности в одной группе, 98% - в другой?</b><p>В двух студенческих исследованиях опухолей груди (в приложении <code>load_breast_cancer</code>) однотипные <code>SVC</code> Один из них сказал: <code>C=0.01</code> Второе: модель объявила всех пациентов "безопасными" и получила 63% точности. <code>C=1000, gamma=1</code> Второй ученик выполнил задание на 100%, третий - 63%, и в результате модель запомнила информацию. <b>автоматическая проверка</b>, <code>C=10, gamma=0.01</code> И не только в алгоритме. <b>в гиперпараметрах</b>Сегодня мы будем третьим студентом.</p></div>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы сможете…</h4><ul class="clean"><li>чётко объяснять разницу между параметром (его выучивает модель) и гиперпараметром (его выбираете вы)</li><li>составлять param_grid и заранее подсчитывать число комбинаций и обучений (fit)</li><li>использовать GridSearchCV вместе с Pipeline и правильно интерпретировать best_params_, best_score_ и результат на тесте</li><li>сравнивать по таблице cv_results_ результаты train и CV и находить зоны переобучения и недообучения</li><li>подбирать параметр scoring под цель задачи (accuracy, recall, f1)</li><li>экономить вычислительный бюджет с помощью RandomizedSearchCV и сравнивать результат с GridSearchCV</li><li>соблюдать правило: не «расходовать» тестовую выборку на подбор гиперпараметров</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Hyperparameter optimization с помощью GridSearchCV</li></ol></div></div><div class="pyto"><p>При выборе гиперпараметров <b>тестовая выборка — это экзамен</b>, а cross-validation — тренировка. Студент, заранее увидевший экзаменационные вопросы, выглядит «отличником», но эта оценка ничего не значит. Тест — один раз, в самом конце!</p></div></section>
+<div class="hook"><b class="q">Почему одна и та же модель SVM у одной группы дала точность 63%, а у другой 98%?</b><p>Два студента обучили одну и ту же модель <code>SVC</code> на датасете опухолей молочной железы (<code>load_breast_cancer</code> из scikit-learn). Один задал <code>C=0.01</code> — модель объявила всех пациентов «безопасными» и получила 63% «точности». Второй задал <code>C=1000, gamma=1</code> — на train 100%, на тесте снова 63%: модель заучила данные. А третий студент <b>автоматически перебрал</b> 36 комбинаций, нашёл <code>C=10, gamma=0.01</code> и получил результат около 98%. Разница не в алгоритме, а в <b>гиперпараметрах</b>. Сегодня мы станем третьим студентом.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
   <h2>Ключевые понятия</h2>
@@ -683,38 +683,38 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="Теоретическая справка" data-sub="Повторение">
   <h2>Теоретическая справка</h2>
-  <p>В лекции 14 мы рассмотрели идею кросс-валидации, grid search и random search. Напомним: <b>гиперпараметр</b> — это «ручка сложности» модели. Если повернуть её слишком мало, модель останется слишком простой (<i>underfitting</i>), слишком сильно — запомнит данные train (<i>overfitting</i>, лабораторная 15). Чтобы найти «золотую середину», каждое значение нужно оценивать на <b>невиданных данных</b> — и эти данные <b>не должны</b> быть тестовым набором.</p>
+  <p>На 14-й лекции мы разобрали идею cross-validation, grid search и random search. Напомним: <b>гиперпараметр</b> — это «ручка сложности» модели. Выкрутите слишком низко — модель останется простой (<i>underfitting</i>), слишком высоко — заучит обучающие данные (<i>overfitting</i>, лабораторная работа 15). Чтобы найти «золотую середину», каждое значение нужно оценивать на <b>невиданных данных</b> — и этими данными <b>не должна быть</b> тестовая выборка.</p>
   <figure class="fig">
     <svg viewBox="0 0 760 250" role="img" aria-label="Схема работы GridSearchCV">
       <defs><marker id="a19ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E879F9"/></marker></defs>
       <g font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">
-        <rect x="10" y="95" width="120" height="60" rx="10" fill="rgba(56,189,248,.12)" stroke="#38BDF8"/><text x="70" y="120" fill="#38BDF8">Весь набор данных</text><text x="70" y="138" fill="#BDB6E2" font-size="10">Х, у</text>
-        <rect x="170" y="40" width="130" height="50" rx="10" fill="rgba(232,121,249,.14)" stroke="#E879F9"/><text x="235" y="62" fill="#E879F9">Поезд (75%)</text><text x="235" y="78" fill="#BDB6E2" font-size="10">поиск здесь</text>
-        <rect x="170" y="170" width="130" height="50" rx="10" fill="rgba(251,113,133,.12)" stroke="#FB7185"/><text x="235" y="192" fill="#FB7185">Тестирование (25%)</text><text x="235" y="208" fill="#BDB6E2" font-size="10">сейф с замком</text>
+        <rect x="10" y="95" width="120" height="60" rx="10" fill="rgba(56,189,248,.12)" stroke="#38BDF8"/><text x="70" y="120" fill="#38BDF8">Весь датасет</text><text x="70" y="138" fill="#BDB6E2" font-size="10">X, y</text>
+        <rect x="170" y="40" width="130" height="50" rx="10" fill="rgba(232,121,249,.14)" stroke="#E879F9"/><text x="235" y="62" fill="#E879F9">Train (75%)</text><text x="235" y="78" fill="#BDB6E2" font-size="10">поиск идёт здесь</text>
+        <rect x="170" y="170" width="130" height="50" rx="10" fill="rgba(251,113,133,.12)" stroke="#FB7185"/><text x="235" y="192" fill="#FB7185">Test (25%)</text><text x="235" y="208" fill="#BDB6E2" font-size="10">запертый сейф</text>
         <rect x="340" y="20" width="170" height="90" rx="10" fill="rgba(232,121,249,.08)" stroke="#E879F9" stroke-dasharray="4 3"/>
         <text x="425" y="40" fill="#E879F9">каждая комбинация</text>
         <g font-size="9"><rect x="352" y="52" width="26" height="16" fill="#FBBF24" opacity=".8"/><rect x="380" y="52" width="26" height="16" fill="#38BDF8" opacity=".5"/><rect x="408" y="52" width="26" height="16" fill="#38BDF8" opacity=".5"/><rect x="436" y="52" width="26" height="16" fill="#38BDF8" opacity=".5"/><rect x="464" y="52" width="26" height="16" fill="#38BDF8" opacity=".5"/>
         <rect x="352" y="72" width="26" height="16" fill="#38BDF8" opacity=".5"/><rect x="380" y="72" width="26" height="16" fill="#FBBF24" opacity=".8"/><rect x="408" y="72" width="26" height="16" fill="#38BDF8" opacity=".5"/><rect x="436" y="72" width="26" height="16" fill="#38BDF8" opacity=".5"/><rect x="464" y="72" width="26" height="16" fill="#38BDF8" opacity=".5"/></g>
         <text x="425" y="104" fill="#BDB6E2" font-size="10">5-fold CV → средний балл</text>
         <rect x="550" y="35" width="90" height="60" rx="10" fill="rgba(52,211,153,.12)" stroke="#34D399"/><text x="595" y="60" fill="#34D399">лучший</text><text x="595" y="78" fill="#BDB6E2" font-size="10">best_params_</text>
-        <rect x="660" y="35" width="90" height="60" rx="10" fill="rgba(52,211,153,.2)" stroke="#34D399" stroke-width="2"/><text x="705" y="60" fill="#34D399">refit</text><text x="705" y="78" fill="#BDB6E2" font-size="10">целый train</text>
-        <rect x="560" y="170" width="190" height="50" rx="10" fill="rgba(251,113,133,.12)" stroke="#FB7185"/><text x="655" y="192" fill="#FB7185">grid.score ((X_test))</text><text x="655" y="208" fill="#BDB6E2" font-size="10">ОДНАЖДЫ, в самом конце</text>
+        <rect x="660" y="35" width="90" height="60" rx="10" fill="rgba(52,211,153,.2)" stroke="#34D399" stroke-width="2"/><text x="705" y="60" fill="#34D399">refit</text><text x="705" y="78" fill="#BDB6E2" font-size="10">весь train</text>
+        <rect x="560" y="170" width="190" height="50" rx="10" fill="rgba(251,113,133,.12)" stroke="#FB7185"/><text x="655" y="192" fill="#FB7185">grid.score(X_test)</text><text x="655" y="208" fill="#BDB6E2" font-size="10">ОДИН РАЗ, в самом конце</text>
         <path d="M130 115L166 70M130 135L166 190M300 65H336M510 65H546M640 65H656M705 95L680 166M300 195H556" stroke="#E879F9" stroke-width="1.8" fill="none" marker-end="url(#a19ar)"/>
       </g>
-      <g font-family="JetBrains Mono, monospace" font-size="9" fill="#BDB6E2"><rect x="352" y="118" width="12" height="10" fill="#FBBF24" opacity=".8"/><text x="370" y="127">папка валидации</text><rect x="452" y="118" width="12" height="10" fill="#38BDF8" opacity=".5"/><text x="470" y="127">учебная папка</text></g>
+      <g font-family="JetBrains Mono, monospace" font-size="9" fill="#BDB6E2"><rect x="352" y="118" width="12" height="10" fill="#FBBF24" opacity=".8"/><text x="370" y="127">валидационный фолд</text><rect x="452" y="118" width="12" height="10" fill="#38BDF8" opacity=".5"/><text x="470" y="127">обучающий фолд</text></g>
     </svg>
-    <figcaption><b>Рисунок 19.1</b> GridSearchCV: поиск только внутри train (k-fold CV), победитель перечитывается в течение всего train, а тест открывается один раз</figcaption>
+    <figcaption><b>Рис. 19.1.</b> GridSearchCV: поиск только внутри train (k-fold CV), победитель переобучается на всём train, а тест открывается один раз</figcaption>
   </figure>
-  <div class="table-wrap"><div class="cap">Таблица 19.1 . Основные гиперпараметры известных моделей</div>
-  <table><thead><tr><th>Модель</th><th>Гиперпараметр</th><th>Коэффициент подсчета</th><th>Большое значение</th><th>Обычная решетка</th></tr></thead><tbody>
-    <tr><td><code>KNeighborsClassifier</code></td><td><code>n_neighbors</code></td><td>чувствительный к шуму (оверфит)</td><td>границы гладкие (underfit)</td><td>1, 3, 5, …, 31</td></tr>
-    <tr><td><code>SVC</code> (рбф)</td><td><code>C</code></td><td>сильная регуляризация</td><td>без ошибок (оверфит)</td><td>0.01 ... 1000 (логи- масштаб)</td></tr>
-    <tr><td><code>SVC</code> (рбф)</td><td><code>gamma</code></td><td>слишком гладкая граница</td><td>вокруг каждой точки средняя</td><td>0,0001 ... 10, "scale"</td></tr>
-    <tr><td><code>DecisionTreeClassifier</code></td><td><code>max_depth</code>, <code>min_samples_leaf</code></td><td>небольшое дерево / большой лист</td><td>глубокое дерево / мелкий лист</td><td>210, None; 1, 2, 5, 10</td></tr>
-    <tr><td><code>LogisticRegression</code></td><td><code>C</code> (= 1/λ)</td><td>сильный штраф L2</td><td>практически без штрафа</td><td>0.001 … 100</td></tr>
-    <tr><td><code>RandomForestClassifier</code></td><td><code>n_estimators</code>, <code>max_features</code></td><td>мало деревьев неустойчивые</td><td>много деревьев медленно, но стабильно</td><td>100500; "скрт", 0,5</td></tr>
+  <div class="table-wrap"><div class="cap">Таблица 19.1. Основные гиперпараметры популярных моделей</div>
+  <table><thead><tr><th>Модель</th><th>Гиперпараметр</th><th>Малое значение</th><th>Большое значение</th><th>Типичная сетка</th></tr></thead><tbody>
+    <tr><td><code>KNeighborsClassifier</code></td><td><code>n_neighbors</code></td><td>чувствителен к шуму (overfit)</td><td>гладкая граница (underfit)</td><td>1, 3, 5, …, 31</td></tr>
+    <tr><td><code>SVC</code> (rbf)</td><td><code>C</code></td><td>сильная регуляризация</td><td>нетерпим к ошибкам (overfit)</td><td>0.01 … 1000 (лог. шкала)</td></tr>
+    <tr><td><code>SVC</code> (rbf)</td><td><code>gamma</code></td><td>очень гладкая граница</td><td>«островок» вокруг каждой точки</td><td>0.0001 … 10, "scale"</td></tr>
+    <tr><td><code>DecisionTreeClassifier</code></td><td><code>max_depth</code>, <code>min_samples_leaf</code></td><td>неглубокое дерево / крупный лист</td><td>глубокое дерево / мелкий лист</td><td>2–10, None; 1, 2, 5, 10</td></tr>
+    <tr><td><code>LogisticRegression</code></td><td><code>C</code> (= 1/λ)</td><td>сильный штраф L2</td><td>почти без штрафа</td><td>0.001 … 100</td></tr>
+    <tr><td><code>RandomForestClassifier</code></td><td><code>n_estimators</code>, <code>max_features</code></td><td>мало деревьев — нестабильно</td><td>много деревьев — медленно, но стабильно</td><td>100–500; "sqrt", 0.5</td></tr>
   </tbody></table></div>
-  <div class="callout tip"><b>Правило логической шкалы.</b> <code>C</code>, <code>gamma</code>, <code>alpha</code>, <code>learning_rate</code> не 0.1, не 0.2, не 0.3 ... как гиперпараметры <b>10 шагов</b> Попробуйте с: 0.001, 0.01, 0.1, 1, 10. Сначала широкая крутая решетка, затем около победителя маленькая.</div>
+  <div class="callout tip"><b>Правило логарифмической шкалы.</b> Гиперпараметры вроде <code>C</code>, <code>gamma</code>, <code>alpha</code>, <code>learning_rate</code> перебирайте не как 0.1, 0.2, 0.3 …, а <b>с шагом в 10 раз</b>: 0.001, 0.01, 0.1, 1, 10. Сначала широкая «грубая» сетка, затем «мелкая» сетка вокруг победителя.</div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
   [{"s":"<code>LogisticRegression</code> ning <code>coef_</code> значения гиперпараметр.","a":false,"e":"coef_ — model fit() paytida o‘rganadigan parametr. Giperparametr — masalan, C, penalty."},
    {"s":"3 × 4 panjara va <code>cv=5</code> bo‘lsa, GridSearchCV jami 60 marta CV o‘qitishini bajaradi (refit’dan tashqari).","a":true,"e":"12 kombinatsiya × 5 fold = 60. refit=True bo‘lsa, yana 1 marta butun train’da: 61."},
@@ -723,42 +723,42 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Цель и порядок работы" data-sub="Лаборатория">
+<section class="sec" data-toc="Цель и порядок работы" data-sub="Лабораторная">
   <h2>Цель и порядок работы</h2>
   <div class="grid c2">
-    <div class="card"><h4>:ik-maqsad: Цель работы</h4><p>Навыки системной оптимизации гиперпараметров классификационных моделей с помощью GridSearchCV и RandomizedSearchCV, кросс-валидации результатов и правильной оценки в отдельном наборе тестов.</p></div>
-    <div class="card"><h4>:ik-asbob: Оборудование и программы</h4><p>На этой странице вы можете загрузить браузер Python (Python: numpy, pandas, scikit-learn) или на вашем компьютере - Python 3.10+, <code>pip install scikit-learn pandas matplotlib</code>Jupyter Notebook / VS Code . Набор данных: <code>load_breast_cancer</code>, <code>load_wine</code>, <code>load_iris</code> (не требуется интернет).</p></div>
+    <div class="card"><h4>:ik-maqsad: Цель работы</h4><p>Освоить системную оптимизацию гиперпараметров моделей классификации с помощью GridSearchCV и RandomizedSearchCV, а также корректную оценку результатов через cross-validation и отдельную тестовую выборку.</p></div>
+    <div class="card"><h4>:ik-asbob: Оборудование и программы</h4><p>Python в браузере на этой странице (Pyodide: numpy, pandas, scikit-learn загружаются автоматически) или Python 3.10+ на вашем компьютере, <code>pip install scikit-learn pandas matplotlib</code>, Jupyter Notebook / VS Code. Датасеты: <code>load_breast_cancer</code>, <code>load_wine</code>, <code>load_iris</code> (интернет не нужен).</p></div>
   </div>
   <ol class="steps">
-    <li><div class="st-title">Разделение данных</div><p><code>train_test_split(..., stratify=y, random_state=42)</code> Поместите тестовый набор в сейф немедленно.</p></li>
-    <li><div class="st-title">Базовая модель</div><p>С помощью стандартной модели запишите результат резюме и затем сравните улучшение с этим.</p></li>
-    <li><div class="st-title">Сеть и трубопровод</div><p>Если требуется масштабирование <code>Pipeline</code> внутрь; в решетку <code>qadam__parametr</code> используйте их имена.</p></li>
-    <li><div class="st-title">Поиск и анализ</div><p><code>GridSearchCV(..., cv=5)</code>, далее <code>cv_results_</code> анализируйте в виде таблицы/тепловой карты.</p></li>
-    <li><div class="st-title">Итоговая оценка</div><p>Только в конце: <code>grid.score(X_test, y_test)</code>Запишите результаты в отчет .</p></li>
+    <li><div class="st-title">Разделение данных</div><p><code>train_test_split(..., stratify=y, random_state=42)</code> — сразу уберите тестовую выборку «в сейф».</p></li>
+    <li><div class="st-title">Базовая модель</div><p>Запишите результат CV модели со стандартными настройками — потом будете сравнивать улучшение с ним.</p></li>
+    <li><div class="st-title">Сетка и pipeline</div><p>Если нужно масштабирование — внутрь <code>Pipeline</code>; в сетке используйте имена вида <code>qadam__parametr</code>.</p></li>
+    <li><div class="st-title">Поиск и анализ</div><p><code>GridSearchCV(..., cv=5)</code>, затем проанализируйте <code>cv_results_</code> в виде таблицы или heatmap.</p></li>
+    <li><div class="st-title">Итоговая оценка</div><p>Только в конце: <code>grid.score(X_test, y_test)</code>. Запишите результаты в отчёт.</p></li>
   </ol>
   <h3>Форма отчёта</h3>
   <ul class="checklist">
-    <li data-pts="1">Результат набора данных, модели и базового (дифолтного) резюме</li>
-    <li data-pts="1">param_grid , расчет количества комбинаций и фитов</li>
-    <li data-pts="1">best_params_ , best_score_ и результат теста; отличие от базового</li>
-    <li data-pts="1">Таблица топ-5 из cv_results_ или heatmap, пояснение по зонам underfit/overfit</li>
-    <li data-pts="1">Сравнение Grid и Random search (количество времени/фита и результат), заключение</li>
+    <li data-pts="1">Датасет, модель и базовый (default) результат CV</li>
+    <li data-pts="1">param_grid, расчёт числа комбинаций и fit</li>
+    <li data-pts="1">best_params_, best_score_ и результат на тесте; разница с базовым</li>
+    <li data-pts="1">Таблица top-5 или heatmap из cv_results_, объяснение зон underfit/overfit</li>
+    <li data-pts="1">Сравнение Grid и Random search (время/число fit и результат), выводы</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="GridSearchCV" data-sub="Тема 19.1">
   <h2>Hyperparameter optimization с помощью GridSearchCV</h2>
-  <p class="lead-p">Давайте выполним четыре стандартных задания последовательно: сначала напишем поиск вручную, чтобы понять, что происходит внутри, а затем сделаем то же самое с помощью одного <code>GridSearchCV</code> И вот, что мы делаем с этими цифрами: мы читаем таблицу результатов и в конце получаем быстрое <code>RandomizedSearchCV</code> Первая загрузка библиотеки (всего несколько секунд) последующие быстрее.</p>
+  <p class="lead-p">Выполним по порядку четыре примерных задания: сначала напишем поиск вручную и поймём, «что происходит внутри», потом сделаем то же самое одним <code>GridSearchCV</code>, прочитаем таблицу результатов и в конце попробуем быстрый <code>RandomizedSearchCV</code>. При первом запуске загружается библиотека (несколько секунд) — следующие запуски быстрые.</p>
 
-  <h3>Примерное задание 1. ручной обвод Мурвата</h3>
-  <p><b>Условие:</b> <code>load_breast_cancer</code> (569 пациентов, 30 признаков; 0 опасных, 1 безопасных опухолей) <code>SVC</code> 9 видов <code>(C, gamma)</code> Прочитайте их в паре и выберите для каждой из них точность поезда, а также точность теста.</p>
+  <h3>Примерное задание 1. Крутим «ручку» вручную</h3>
+  <p><b>Условие:</b> на датасете <code>load_breast_cancer</code> (569 пациентов, 30 признаков; 0 — злокачественная, 1 — доброкачественная опухоль) обучите <code>SVC</code> с 9 разными парами <code>(C, gamma)</code> и выведите для каждой точность на train и на test.</p>
   <ol class="steps">
-    <li><div class="st-title">Обязательное ранжирование</div><p>СВМ , основанная на расстоянии: <code>mean area</code> (сотни) и <code>mean smoothness</code> (около 0.1) должны быть в одном масштабе <code>make_pipeline(StandardScaler(), SVC(...))</code>.</p></li>
-    <li><div class="st-title">Два внутри- цикла</div><p>Внешний цикл <code>C</code>, внутренние <code>gamma</code>Это как раз панжара (сетка).</p></li>
-    <li><div class="st-title">Прочитайте результат</div><p><code>C=0.01</code> все строки 0.627: модель говорит только о классе большинства (underfit). <code>gamma=1</code> train 1.000, test ~0.63: йодирование (оверфит).</p></li>
-    <li><div class="st-title">Остерегайтесь ловушки</div><p>Лучшее <b>test (тест)</b> Но если мы это сделаем, то тест перестанет быть новой информацией.</p></li>
+    <li><div class="st-title">Масштабирование обязательно</div><p>SVM основан на расстояниях: <code>mean area</code> (сотни) и <code>mean smoothness</code> (около 0.1) должны быть в одной шкале — <code>make_pipeline(StandardScaler(), SVC(...))</code>.</p></li>
+    <li><div class="st-title">Два вложенных цикла</div><p>Внешний цикл — <code>C</code>, внутренний — <code>gamma</code>. Это и есть «сетка» (grid).</p></li>
+    <li><div class="st-title">Прочитайте результат</div><p><code>C=0.01</code> — во всех строках 0.627: модель называет только класс большинства (underfit). <code>gamma=1</code> — train 1.000, test ~0.63: заучивание (overfit).</p></li>
+    <li><div class="st-title">Заметьте ловушку</div><p>Соблазн выбрать лучший результат на <b>тесте</b> велик. Но тогда тест перестаёт быть «новыми данными». Правильный путь — в следующем примере.</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-title="Образец 1: решетка ручная 3 × 3" data-desc="Попробуйте поменять значения C и гаммы, чтобы узнать, какая пара является неблагоприятной, а какая - благоприятной.">
+  <div class="w-py" id="py-1" data-title="Пример 1: ручная сетка 3 × 3" data-desc="Попробуйте менять значения C и gamma. Какая пара даёт underfit, а какая overfit?">
   <script type="text/plain" class="kod">
 from sklearn.datasets import load_breast_cancer
 from sklearn.model_selection import train_test_split
@@ -774,15 +774,15 @@ for C in [0.01, 1, 1000]:
         m = make_pipeline(StandardScaler(), SVC(C=C, gamma=g)).fit(X_tr, y_tr)
         print(f"C={C:<6} gamma={g:<6} train={m.score(X_tr, y_tr):.3f} test={m.score(X_te, y_te):.3f}")
   </script></div>
-  <div class="callout warn"><b>Примечание:</b> в результате <code>C=1000, gamma=0.0001</code> Если мы выберем этот показатель, то запишем его как 98.6%, но это число было выбрано  набором тестов, поэтому оно оптимистично. <b>перекрестная валидация</b> И это только в поезде.</div>
+  <div class="callout warn"><b>Внимание:</b> в результате <code>C=1000, gamma=0.0001</code> дал на тесте 0.986. Если выберем его, напишем в отчёте «98.6%» — но это число подобрано под тестовую выборку, то есть оптимистично. На новых пациентах результат может быть ниже. Поэтому выбор делают через <b>cross-validation</b>, только внутри train.</div>
 
-  <h3>Типовое задание 2 . Та же работа с одним GridSearchCV</h3>
-  <p><b>Условие:</b> на обучающем наборе с помощью <code>Pipeline</code> + <code>GridSearchCV</code> проверьте <code>C ∈ {0.1, 1, 10, 100}</code> и <code>gamma ∈ {"scale", 0.01, 0.001}</code> с 5-fold CV. Выведите лучшие параметры, результат CV и теста.</p>
+  <h3>Примерное задание 2. Та же работа одним GridSearchCV</h3>
+  <p><b>Условие:</b> на обучающей выборке с помощью <code>Pipeline</code> + <code>GridSearchCV</code> переберите <code>C ∈ {0.1, 1, 10, 100}</code> и <code>gamma ∈ {"scale", 0.01, 0.001}</code> с 5-fold CV. Выведите лучшие параметры, результат CV и результат на тесте.</p>
   <ol class="steps">
-    <li><div class="st-title">Имя шага + две нижние линии</div><p>Шаг в трубопроводе <code>("svc", SVC())</code> называется, то в скобке <code>"svc__C"</code> Просто напишите, что вы хотите. <code>"C"</code> — <code>ValueError: Invalid parameter 'C' for estimator Pipeline</code>.</p></li>
-    <li><div class="st-title">Расчёты</div><p>4 × 3 = 12 комбинаций, × 5 разбивки = 60 тренировок + 1 рефит = 61.</p></li>
-    <li><div class="st-title">Почему скалер находится в трубопроводе?</div><p>В каждой папке резюме <code>StandardScaler</code> только в учебной части этой папки <code>fit</code> Валидационная область не переходит в среднее и дисперсию.</p></li>
-    <li><div class="st-title">refit = готовая модель</div><p><code>grid</code> сама модель стала лучшей: <code>grid.predict(...)</code>, <code>grid.score(...)</code>, <code>grid.best_estimator_</code>.</p></li>
+    <li><div class="st-title">Имя шага + двойное подчёркивание</div><p>Если шаг в Pipeline назван <code>("svc", SVC())</code>, в сетке пишут <code>"svc__C"</code>. Просто <code>"C"</code> — это <code>ValueError: Invalid parameter 'C' for estimator Pipeline</code>.</p></li>
+    <li><div class="st-title">Расчёты</div><p>4 × 3 = 12 комбинаций, × 5 фолдов = 60 обучений, + 1 refit = 61.</p></li>
+    <li><div class="st-title">Почему scaler внутри pipeline?</div><p>В каждом фолде CV <code>StandardScaler</code> обучается (<code>fit</code>) только на обучающей части этого фолда. Валидационный фолд не «просачивается» в среднее и дисперсию.</p></li>
+    <li><div class="st-title">refit = готовая модель</div><p>Сам <code>grid</code> теперь и есть лучшая модель: <code>grid.predict(...)</code>, <code>grid.score(...)</code>, <code>grid.best_estimator_</code>.</p></li>
   </ol>
   <div class="w-py" id="py-2" data-title="Пример 2: Pipeline + GridSearchCV">
   <script type="text/plain" class="kod">
@@ -805,10 +805,10 @@ print("Eng yaxshi:", grid.best_params_)
 print(f"CV (train ichida): {grid.best_score_:.3f}")
 print(f"Test (bir marta): {grid.score(X_te, y_te):.3f}")
   </script></div>
-  <p>Результат: <code>{'svc__C': 10, 'svc__gamma': 0.001}</code>CV ≈ 0.977, тест ≈ 0.979. CV и тест близки друг к другу, то есть оценка CV была достоверной.</p>
+  <p>Результат: <code>{'svc__C': 10, 'svc__gamma': 0.001}</code>, CV ≈ 0.977, test ≈ 0.979. CV и test близки — значит, оценка CV была надёжной. Если тест окажется заметно ниже CV, это признак утечки данных или слишком маленького датасета.</p>
 
-  <h3>Лаборатория: карта гиперпараметров (heatmap)</h3>
-  <p>Карта ниже <code>load_breast_cancer</code> за счет: <b>действительный</b> 6 × 6 = 36 комбинаций, каждая из которых в 5 раз больше резюме (всего 180 тренировок). Нажмите на ячейку CV, train и выйдет диагноз. Grid search проверяет все ячейки по одному, а Random search - только 8. Игра закрывает ячейки: сможете ли вы найти лучший результат за шесть попыток?</p>
+  <h3>Лабораторная: карта гиперпараметров (heatmap)</h3>
+  <p>Карта ниже посчитана для <code>load_breast_cancer</code> <b>по-настоящему</b>: 6 × 6 = 36 комбинаций, каждая с 5-fold CV (всего 180 обучений). Нажмите на ячейку — увидите CV, train и диагноз. Кнопка «Grid search» проверяет все ячейки по очереди, а «Random search» — только 8. В режиме «Игра» ячейки закрыты: сможете найти лучшую за 6 попыток?</p>
   <div class="card" id="a19-hm">
     <style>
       #a19-hm .a19-top{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
@@ -831,8 +831,8 @@ print(f"Test (bir marta): {grid.score(X_te, y_te):.3f}")
     <h4 style="margin-top:0">:ik-grafik: SVC: карта C × gamma (5-fold CV)</h4>
     <div class="a19-top">
       <button class="btn sm on" type="button" data-m="cv">Точность CV</button>
-      <button class="btn sm" type="button" data-m="tr">Точность поезда</button>
-      <button class="btn sm" type="button" data-m="gap">Разница: train − CV</button>
+      <button class="btn sm" type="button" data-m="tr">Точность на train</button>
+      <button class="btn sm" type="button" data-m="gap">Разрыв: train − CV</button>
       <button class="btn sm" type="button" data-m="game">Игра: 6 попыток</button>
     </div>
     <div class="a19-wrap"><table class="a19-t"></table></div>
@@ -840,7 +840,7 @@ print(f"Test (bir marta): {grid.score(X_te, y_te):.3f}")
     <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">
       <button class="btn sm primary a19-grid" type="button">:ik-ijro: Grid search (36 ячеек)</button>
       <button class="btn sm a19-rnd" type="button">:ik-aralash: Random search (n_iter=8)</button>
-      <label style="font-size:.85rem">cv = <b class="a19-kv">5</b> <input type="range" min="2" max="10" value="5" class="a19-k" aria-label="количество папок"></label>
+      <label style="font-size:.85rem">cv = <b class="a19-kv">5</b> <input type="range" min="2" max="10" value="5" class="a19-k" aria-label="число фолдов"></label>
     </div>
     <div class="a19-cnt">Счётчик fit: —</div>
     <div class="a19-info">Нажмите на ячейку…</div>
@@ -920,8 +920,8 @@ print(f"Test (bir marta): {grid.score(X_te, y_te):.3f}")
     build();
   })();
   </script>
-  <p>Три урока из карты: <b>(1)</b> левый верхний угол underfit (маленькая С: модель не осмеливается на что-либо); <b>(2)</b> правые столбцы overfit (гамма-большой: train 1.000, CV 0.63); <b>(3)</b> лучшие результаты <b>диагональ</b> Если C увеличивается, то гамма должна уменьшаться. Эта зависимость не может быть выявлена настройкой одного параметра в отдельности поэтому оба <b>совместно</b> ищут.</p>
-  <div class="w-py" id="py-3" data-title="Вычислите карту (180 футов)" data-tez data-desc="Вышеприведенные цифры на карте тепла получены именно из этого кода. Запустить и сравнить (всего несколько секунд).">
+  <p>Три урока с карты: <b>(1)</b> левый верхний угол — underfit (C мал: модель «ни на что не решается»); <b>(2)</b> правые столбцы — overfit (gamma велика: train 1.000, CV 0.63); <b>(3)</b> лучшие результаты лежат вдоль <b>диагонали</b> — с ростом C gamma должна уменьшаться. Эту связь не найти, настраивая по одному параметру, — поэтому оба ищут <b>вместе</b>.</p>
+  <div class="w-py" id="py-3" data-title="Посчитайте карту сами (180 fit)" data-tez data-desc="Числа heatmap выше получены именно этим кодом. Запустите и сравните (несколько секунд).">
   <script type="text/plain" class="kod">
 import numpy as np
 import pandas as pd
@@ -944,14 +944,14 @@ print(jadval.to_string())
 print("Eng yaxshi:", grid.best_params_, round(grid.best_score_, 3))
   </script></div>
 
-  <h3>Читать таблицу cv_results_ примера задания 3</h3>
-  <p><b>Условие:</b> <code>load_iris</code> в декабре <code>LogisticRegression</code> за счет: <code>C</code> поиск и <code>cv_results_</code> и выберите три лучших по рейтингу.</p>
+  <h3>Примерное задание 3. Читаем таблицу cv_results_</h3>
+  <p><b>Условие:</b> на <code>load_iris</code> подберите <code>C</code> для <code>LogisticRegression</code> и выведите из <code>cv_results_</code> 3 лучших результата по рейтингу.</p>
   <ol class="steps">
-    <li><div class="st-title">Преобразовать в DataFrame</div><p><code>pd.DataFrame(grid.cv_results_)</code> Каждый ряд - это одна комбинация. <code>param_lr__C</code>, <code>mean_test_score</code>, <code>std_test_score</code>, <code>rank_test_score</code>, <code>mean_fit_time</code>…</p></li>
-    <li><div class="st-title">Равный рейтинг</div><p>Если две комбинации имеют одинаковый средний балл, то обе <b>1</b>-замещается, а следующий <b>3</b>-место (2 опускается). <code>best_params_</code> Первый из них.</p></li>
-    <li><div class="st-title">Читать также std</div><p>0.973 ± 0.033 колебание между фолдами на ±3%. Разница между 0.960 и 0.973 меньше, чем это колебание.</p></li>
+    <li><div class="st-title">Преобразование в DataFrame</div><p><code>pd.DataFrame(grid.cv_results_)</code> — каждая строка — одна комбинация. Столбцы: <code>param_lr__C</code>, <code>mean_test_score</code>, <code>std_test_score</code>, <code>rank_test_score</code>, <code>mean_fit_time</code>…</p></li>
+    <li><div class="st-title">Равный рейтинг</div><p>Если у двух комбинаций одинаковый средний балл, обе получают <b>1</b>-е место, а следующая — <b>3</b>-е (2-е пропускается). <code>best_params_</code> — первая из них.</p></li>
+    <li><div class="st-title">Читайте и std</div><p>0.973 ± 0.033 — разброс ±3% между фолдами. Разница между 0.960 и 0.973 меньше этого разброса — на практике они почти равны.</p></li>
   </ol>
-  <div class="w-py" id="py-4" data-title="Образец 3: результат топ-3">
+  <div class="w-py" id="py-4" data-title="Пример 3: top-3 результата">
   <script type="text/plain" class="kod">
 import pandas as pd
 from sklearn.datasets import load_iris
@@ -973,9 +973,9 @@ for _, r in top.iterrows():
     print(f"{r['rank_test_score']}. C={r['param_lr__C']}: {r['mean_test_score']:.3f} ± {r['std_test_score']:.3f}")
   </script></div>
 
-  <h3>Типовое задание 4 . RandomizedSearchCV Экономия бюджета</h3>
-  <p><b>Условие:</b> Для k-NN 30 × 2 × 2 = 120 используйте комбинационную сетку GridSearchCV (600 футов) и RandomizedSearchCV (<code>n_iter=10</code> → 50 футов) и сопоставьте результаты.</p>
-  <div class="w-py" id="py-5" data-title="Образец 4: Grid и Random" data-tez data-desc="Иногда это означает, что мы должны вычислить время поиска. Попробуйте сделать n_iter 5, 20, 40.">
+  <h3>Примерное задание 4. RandomizedSearchCV — экономим бюджет</h3>
+  <p><b>Условие:</b> переберите сетку из 30 × 2 × 2 = 120 комбинаций для k-NN с помощью GridSearchCV (600 fit) и RandomizedSearchCV (<code>n_iter=10</code> → 50 fit) и сравните результаты.</p>
+  <div class="w-py" id="py-5" data-title="Пример 4: Grid и Random" data-tez data-desc="Выводит и время обоих поисков. Попробуйте n_iter равным 5, 20, 40.">
   <script type="text/plain" class="kod">
 import time
 from sklearn.datasets import load_breast_cancer
@@ -1000,8 +1000,8 @@ print(f"Random: {len(r.cv_results_['params'])} nomzod, eng yaxshi {r.best_score_
 print("Grid g‘olibi:  ", g.best_params_)
 print("Random g‘olibi:", r.best_params_)
   </script></div>
-  <p>Рандомный поиск был в 12 раз меньше и нашел 0.968 (сетка: 0.972). Разница даже меньше, чем стандартное отклонение. Если гиперпараметров много, и только один или два из них важны, рандомный поиск обычно более эффективен: он находит больше информации по каждой важной оси <b>различные</b> и проверяет их.</p>
-  <div class="callout info"><b>Знаете что?</b> Если <code>n_iter</code> Если вы найдете больше комбинаций из всех возможных в сетке, то сколерн предупреждает и проверяет их все. <code>scipy.stats.loguniform(1e-3, 1e2)</code>И даже более разумные методы, такие как оптимизация Байеса, Оптуна, <code>HalvingGridSearchCV</code>) учится на предыдущих результатах и выбирает следующую точку.</div>
+  <p>Random search, поработав в 12 раз меньше, нашёл 0.968 (grid: 0.972). Разница меньше даже стандартного отклонения. Когда гиперпараметров много, а важны из них лишь один-два, random search обычно гораздо эффективнее: он пробует больше <b>разных</b> значений вдоль каждой важной оси.</p>
+  <div class="callout info"><b>А знаете ли вы?</b> Если <code>n_iter</code> больше числа всех комбинаций сетки, sklearn выдаст предупреждение и переберёт все. А с непрерывными распределениями (например, <code>scipy.stats.loguniform(1e-3, 1e2)</code>) каждый раз берётся новое значение — пробуются и точки «между» узлами сетки. Ещё более «умные» методы (байесовская оптимизация, Optuna, <code>HalvingGridSearchCV</code>) учатся на прошлых результатах и выбирают следующую точку.</div>
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
@@ -1014,9 +1014,9 @@ print("Random g‘olibi:", r.best_params_)
 
 <section class="sec" data-toc="Самостоятельные задания" data-sub="Практика">
   <h2>Самостоятельные задания</h2>
-  <p class="lead-p">8 заданий: легко → сложно. 1 и 7 чистый Python (алгоритмическая логика), остальные scikit-learn. <code>random_state</code> и записываются одинаково, так что цифры всегда будут одинаковыми.</p>
+  <p class="lead-p">8 заданий: от лёгких к сложным. 1 и 7 — чистый Python (логика алгоритма), остальные — scikit-learn. Везде результаты зафиксированы через <code>random_state</code> и воспроизводимы, поэтому числа каждый раз одинаковые. Строго соблюдайте формат вывода.</p>
 
-  <div class="w-py" id="py-6" data-title="1 . Калькулятор объема сети" data-desc="Число гиперпараметров в строке 1 m, количество фолдов в строке 2 k, затем число строк num: value1 value2 .... Вывод: Комбинации: N, Обучение CV: N*k, сумма с refit: N*k+1." data-stdin="3\n5\nC: 0.1 1 10 100\ngamma: scale 0.01 0.001\nkernel: rbf">
+  <div class="w-py" id="py-6" data-title="1. Калькулятор размера сетки" data-desc="В строке 1 — число гиперпараметров m, в строке 2 — число фолдов k, затем m строк «nom: qiymat1 qiymat2 …». Выведите: «Kombinatsiyalar: N», «CV o‘qitishlari: N*k», «refit bilan jami: N*k+1»." data-stdin="3\n5\nC: 0.1 1 10 100\ngamma: scale 0.01 0.001\nkernel: rbf">
   <script type="text/plain" class="kod">
 m = int(input())
 k = int(input())
@@ -1036,7 +1036,7 @@ print("CV o‘qitishlari:", n * k)
 print("refit bilan jami:", n * k + 1)
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="2 . Ручное поиск по сетке: лучший метод" data-desc="make_pipeline ((StandardScaler)) на load_wine, KNeighborsClassifier ((n_neighbors=k)) для k = 1, 3, 5, ..., 15 с cross_val_score ((..., cv=5). Для каждого к выберите k=K: 0.xxx и в конце - Лучший к: K (0.xxx) (если равен, выберите меньший к).">
+  <div class="w-py" id="py-7" data-title="2. Grid search вручную: лучшее k" data-desc="На load_wine оцените make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=k)) через cross_val_score(..., cv=5) для k = 1, 3, 5, …, 15. Для каждого k выведите «k=K: 0.xxx», в конце «Eng yaxshi k: K (0.xxx)» (при равенстве — меньшее k).">
   <script type="text/plain" class="kod">
 from sklearn.datasets import load_wine
 from sklearn.model_selection import cross_val_score
@@ -1067,7 +1067,7 @@ for k in range(1, 16, 2):
 print(f"Eng yaxshi k: {eng_k} ({eng:.3f})")
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="3 , Для дерева GridSearchCV" data-desc="load_wine в DecisionTreeClassifier ((random_state=0) для max_depth ∈ [2, 3, 4, 5, None] и min_samples_leaf ∈ [1, 2, 4] с помощью GridSearchCV(cv=5). Выберите 3 строки: best_params_ (в виде символа), round(best_score_, 3), количество протестированных комбинаций.">
+  <div class="w-py" id="py-8" data-title="3. GridSearchCV для дерева" data-desc="На load_wine для DecisionTreeClassifier(random_state=0) переберите max_depth ∈ [2, 3, 4, 5, None] и min_samples_leaf ∈ [1, 2, 4] с помощью GridSearchCV(cv=5). Выведите 3 строки: best_params_ (в виде словаря), round(best_score_, 3), число проверенных комбинаций.">
   <script type="text/plain" class="kod">
 from sklearn.datasets import load_wine
 from sklearn.model_selection import GridSearchCV
@@ -1091,7 +1091,7 @@ print(round(grid.best_score_, 3))
 print(len(grid.cv_results_["params"]))
   </script></div>
 
-  <div class="w-py" id="py-9" data-title="4. поиск и тестирование внутри трубопровода" data-desc="load_breast_cancer делится на train_test_split(test_size=0.25, stratify=y, random_state=42). Pipeline([(&quot;скаллер&quot;, StandardScaler ((()), (&quot;svc&quot;, SVC())]) для svc__C ∈ [0.1, 1, 10, 100], svc__gamma ∈ [&quot;масштаб&quot;, 0.01, 0.001], cv=5. Вывод: best_params_, CV: 0.xxx, Test: 0.xxx.">
+  <div class="w-py" id="py-9" data-title="4. Поиск внутри Pipeline и тест" data-desc="Разделите load_breast_cancer с помощью train_test_split(test_size=0.25, stratify=y, random_state=42). Для Pipeline([(&quot;scaler&quot;, StandardScaler()), (&quot;svc&quot;, SVC())]) задайте svc__C ∈ [0.1, 1, 10, 100], svc__gamma ∈ [&quot;scale&quot;, 0.01, 0.001], cv=5. Выведите: best_params_, «CV: 0.xxx», «Test: 0.xxx».">
   <script type="text/plain" class="kod">
 from sklearn.datasets import load_breast_cancer
 from sklearn.model_selection import train_test_split, GridSearchCV
@@ -1120,7 +1120,7 @@ print(f"CV: {grid.best_score_:.3f}")
 print(f"Test: {grid.score(X_te, y_te):.3f}")
   </script></div>
 
-  <div class="w-py" id="py-10" data-title="5. cv_results_: рейтинг топ-3" data-desc="load_iris в трубопроводе&quot;СК (sc)&quot;, StandardScaler ((()), (&quot;лр .&quot;, LogisticRegression(max_iter=1000))]) для lr__C ∈ [0.01, 0.1, 1, 10, 100], cv=5. сделайте DataFrame cv_results_, стабильный по rank_test_score (kind=&quot;стабильный&quot;RANK. C=COST: СРЕДНАЯ ± STD (3 комнаты).">
+  <div class="w-py" id="py-10" data-title="5. cv_results_: рейтинг top-3" data-desc="На load_iris для Pipeline([(&quot;sc&quot;, StandardScaler()), (&quot;lr&quot;, LogisticRegression(max_iter=1000))]) задайте lr__C ∈ [0.01, 0.1, 1, 10, 100], cv=5. Преобразуйте cv_results_ в DataFrame, устойчиво отсортируйте по rank_test_score (kind=&quot;stable&quot;) и выведите 3 строки: «RANK. C=QIYMAT: O‘RTACHA ± STD» (3 знака).">
   <script type="text/plain" class="kod">
 import pandas as pd
 from sklearn.datasets import load_iris
@@ -1151,7 +1151,7 @@ for _, r in top.iterrows():
     print(f"{r['rank_test_score']}. C={r['param_lr__C']}: {r['mean_test_score']:.3f} ± {r['std_test_score']:.3f}")
   </script></div>
 
-  <div class="w-py" id="py-11" data-title="6.Метрика меняет выбор" data-desc="y = (y == 0).astype(int) в load_breast_cancer (1 опасный опухоль). make_pipeline ((StandardScaler ((), LogisticRegression ((max_iter=5000)) для logisticregression__C ∈ [0.001, 0.01, 0.1, 1, 10], logisticregression __class_weight ∈ [None, &quot;сбалансированный&quot;], cv=5. scoring=&quot;accuracy (настоящий)&quot; и scoring=&quot;вспомнить&quot; для каждой из них и выберите SCORING: best_params_ BALL (балл 3 комнат)." data-tez>
+  <div class="w-py" id="py-11" data-title="6. Метрика меняет выбор" data-desc="На load_breast_cancer задайте y = (y == 0).astype(int) (1 — злокачественная опухоль). Для make_pipeline(StandardScaler(), LogisticRegression(max_iter=5000)) задайте logisticregression__C ∈ [0.001, 0.01, 0.1, 1, 10], logisticregression__class_weight ∈ [None, &quot;balanced&quot;], cv=5. Выполните поиск отдельно для scoring=&quot;accuracy&quot; и scoring=&quot;recall&quot; и для каждого выведите «SCORING: best_params_ BALL» (балл — 3 знака)." data-tez>
   <script type="text/plain" class="kod">
 from sklearn.datasets import load_breast_cancer
 from sklearn.model_selection import GridSearchCV
@@ -1180,9 +1180,9 @@ for sc in ["accuracy", "recall"]:
     g = GridSearchCV(pipe, p, cv=5, scoring=sc).fit(X, y)
     print(f"{sc}: {g.best_params_} {g.best_score_:.3f}")
   </script></div>
-  <p>Вывод: лучшая модель <b>для каких целей</b> В медицинском скрининге важнее не пропустить опасную опухоль (recall): здесь <code>class_weight="balanced"</code> и усиленной регуляризации (<code>C=0.1</code>) победила.</p>
+  <p>Вывод: «лучшая» модель зависит от того, <b>для какой цели</b> она нужна. В медицинском скрининге важнее не пропустить злокачественную опухоль (recall): здесь победили <code>class_weight="balanced"</code> и более сильная регуляризация (<code>C=0.1</code>).</p>
 
-  <div class="w-py" id="py-12" data-title="7. Правило стандартной ошибки" data-desc="В строке 1 выберите n, затем n строк имя среднее std в порядке от простого до сложного. Найдите кандидата с наивысшей средней (если равен первым). Граница = его средняя − его std si. Выберите кандидатуру на СОДНЕЙ (первой) стороне, чья средняя не меньше границы. Исключение: Самое высокое: NOM (0.xxx) , Граница: 0.xxx, 1-SE выбор: NOM." data-stdin="5\ndepth=1 0.880 0.030\ndepth=2 0.925 0.020\ndepth=3 0.941 0.018\ndepth=5 0.948 0.015\ndepth=10 0.944 0.022">
+  <div class="w-py" id="py-12" data-title="7. Правило «одной стандартной ошибки»" data-desc="В строке 1 — n, затем n строк «nom o‘rtacha std» — в порядке от простого к сложному. Найдите кандидата с наибольшим средним (при равенстве — первого). Порог = его среднее − его std. Выберите САМОГО ПРОСТОГО (первого) кандидата, среднее которого не меньше порога. Выведите: «Eng yuqori: NOM (0.xxx)», «Chegara: 0.xxx», «1-SE tanlov: NOM»." data-stdin="5\ndepth=1 0.880 0.030\ndepth=2 0.925 0.020\ndepth=3 0.941 0.018\ndepth=5 0.948 0.015\ndepth=10 0.944 0.022">
   <script type="text/plain" class="kod">
 n = int(input())
 # har qatorni split() qiling: nom, float(o‘rtacha), float(std)
@@ -1208,7 +1208,7 @@ print(f"Chegara: {chegara:.3f}")
 print("1-SE tanlov:", tanlov)
   </script></div>
 
-  <div class="w-py" id="py-13" data-title="8. RandomizedSearchCV: подсчет фитов" data-tez data-desc="load_breast_cancer, make_pipeline ((StandardScaler(), KNeighborsClassifier (()); n_neighbors ∈ 1..30, weights ∈ [&quot;униформы&quot;, &quot;расстояние&quot;Читайте RandomizedSearchCV(n_iter=10, cv=5, random_state=0). Вывод: Кандидаты: 10, Fit: 50, Лучший: 0.xxx, k = ... (выбранные n_neighbors).">
+  <div class="w-py" id="py-13" data-title="8. RandomizedSearchCV: считаем fit" data-tez data-desc="load_breast_cancer, make_pipeline(StandardScaler(), KNeighborsClassifier()); n_neighbors ∈ 1..30, weights ∈ [&quot;uniform&quot;, &quot;distance&quot;], p ∈ [1, 2]. Обучите RandomizedSearchCV(n_iter=10, cv=5, random_state=0). Выведите: «Nomzodlar: 10», «Fit: 50», «Eng yaxshi: 0.xxx», «k = …» (выбранное n_neighbors).">
   <script type="text/plain" class="kod">
 from sklearn.datasets import load_breast_cancer
 from sklearn.model_selection import RandomizedSearchCV
@@ -1244,15 +1244,15 @@ print("k =", r.best_params_["kneighborsclassifier__n_neighbors"])
 <section class="sec" data-toc="Частые ошибки" data-sub="Предупреждение">
   <h2>Частые ошибки</h2>
   <div class="table-wrap"><table><thead><tr><th>Ошибка</th><th>Последствие</th><th>Правильный ответ</th></tr></thead><tbody>
-    <tr><td><code>StandardScaler().fit_transform(X)</code> — до разделения</td><td>тест/валидационная статистика, ложная высокая оценка</td><td>scaler Внутри трубопровода, GridSearchCV получает весь трубопровод</td></tr>
-    <tr><td>в решетке <code>"C"</code> (для трубопровода)</td><td><code>ValueError: Invalid parameter</code></td><td><code>"svc__C"</code>; имена — <code>pipe.get_params().keys()</code></td></tr>
-    <tr><td>Загрузить GridSearchCV <code>X_test</code> на обучение или выбор параметра по тесту</td><td>test распределенный, число в отчете оптимистичное</td><td>поиск только <code>X_train</code>, test один раз в конце</td></tr>
-    <tr><td><code>best_score_</code> записать как результат теста</td><td>неверное утверждение в отчете</td><td>Впишите CV: ... и Test: ... отдельно</td></tr>
-    <tr><td>Сетка в линейной шкале: <code>C=[1, 2, 3, 4, 5]</code></td><td>существенный интервал (0,01 или 100) не тестируется вообще</td><td>масштаб лога: <code>[0.01, 0.1, 1, 10, 100]</code>, затем поиск в поле</td></tr>
-    <tr><td>Очень большая решетка (5 параметров × 10 значений)</td><td>100 000 комбинаций часов ожидания</td><td>RandomizedSearchCV, первый важный параметр 23</td></tr>
-    <tr><td>Победитель на краю решетки (например, самый большой C)</td><td>истинный оптимальный может быть вне решетки</td><td>расширить решетку в ту же сторону и искать снова</td></tr>
+    <tr><td><code>StandardScaler().fit_transform(X)</code> — до разделения</td><td>статистика теста/валидации просачивается в обучение, оценка ложно завышена</td><td>scaler — внутри Pipeline, в GridSearchCV передаётся весь pipeline</td></tr>
+    <tr><td><code>"C"</code> в сетке (для pipeline)</td><td><code>ValueError: Invalid parameter</code></td><td><code>"svc__C"</code>; имена — <code>pipe.get_params().keys()</code></td></tr>
+    <tr><td>Обучать GridSearchCV на <code>X_test</code> или выбирать параметр по тесту</td><td>тест «израсходован», число в отчёте оптимистично</td><td>поиск — только на <code>X_train</code>, тест — один раз в конце</td></tr>
+    <tr><td>Выдавать <code>best_score_</code> за результат на тесте</td><td>неверное утверждение в отчёте</td><td>пишите «CV: …» и «Test: …» отдельно</td></tr>
+    <tr><td>Сетка в линейной шкале: <code>C=[1, 2, 3, 4, 5]</code></td><td>важный диапазон (0.01 или 100) вообще не проверяется</td><td>логарифмическая шкала: <code>[0.01, 0.1, 1, 10, 100]</code>, затем мелкий поиск</td></tr>
+    <tr><td>Слишком большая сетка (5 параметров × 10 значений)</td><td>100 000 комбинаций — часы ожидания</td><td>RandomizedSearchCV, сначала 2–3 важных параметра</td></tr>
+    <tr><td>Победитель на краю сетки (например, наибольшее C)</td><td>настоящий оптимум может быть за пределами сетки</td><td>расширьте сетку в эту сторону и повторите поиск</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-14" data-bug data-title="Bug hunt: отчет 98% точности" data-desc="В коде студента есть 4 ошибки: взлома данных (до скалирования), неправильный ключ для трубопровода, поиск в тестовом наборе и результат измеренный на поезде. Исправление: split (test_size=0.25, stratify=y, random_state=0) → внутри трубопровода скалер → поиск на поезде → однократная оценка на тесте. Выход: best_params_ и Test: 0.xxx.">
+  <div class="w-py" id="py-14" data-bug data-title="Охота на баги: отчёт о «точности 98%»" data-desc="В коде студента 4 ошибки: утечка данных (scaler до разделения), неверный ключ для pipeline, поиск на тестовой выборке и результат, измеренный на train. Исправьте: split (test_size=0.25, stratify=y, random_state=0) → scaler внутри pipeline → поиск на train → одна оценка на тесте. Вывод: best_params_ и «Test: 0.xxx».">
   <script type="text/plain" class="kod">
 from sklearn.datasets import load_breast_cancer
 from sklearn.model_selection import train_test_split, GridSearchCV
@@ -1291,15 +1291,15 @@ print(f"Test: {grid.score(X_te, y_te):.3f}")
 <section class="sec" data-toc="Boss level" data-sub="Проект">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: турнир моделей в одном GridSearchCV</h3>
-    <p>Описание <b>самостоятельно</b> можно также сделать гиперпараметр: <code>{"model": [SVC()], "model__C": [...]}</code>Таким образом, вы получите три модели (логистическая регрессия, SVM, k-NN) в одном поиске. <span class="xp">+ 60 ОК</span></p>
+    <h3>Уровень босса: турнир моделей внутри одного GridSearchCV</h3>
+    <p>Гиперпараметром можно сделать и <b>сам шаг</b> Pipeline: <code>{"model": [SVC()], "model__C": [...]}</code>. Этим способом выведите три модели (логистическую регрессию, SVM, k-NN) на «турнир» в одном поиске. <span class="xp">+60 XP</span></p>
     <p><b>Условие:</b> <code>load_breast_cancer</code>, <code>train_test_split(test_size=0.2, stratify=y, random_state=7)</code>. <code>Pipeline([("scaler", StandardScaler()), ("model", LogisticRegression())])</code>. Panjara Список из 3 словарей:</p>
     <ul>
       <li><code>LogisticRegression(max_iter=5000)</code>: <code>model__C ∈ [0.01, 0.1, 1, 10]</code></li>
       <li><code>SVC()</code>: <code>model__C ∈ [0.1, 1, 10]</code>, <code>model__gamma ∈ ["scale", 0.01]</code></li>
       <li><code>KNeighborsClassifier()</code>: <code>model__n_neighbors ∈ [3, 5, 9, 15]</code></li>
     </ul>
-    <p>cv=5. Вывод (6 строки): Кандидаты: N, Модель: KLASS_NOMI, Параметры: {...} (оставшиеся без ключа модели), CV: 0.xxx, Test: 0.xxx , Базовый тест: 0.xxx (default <code>LogisticRegression(max_iter=5000)</code> + скалер, то же самое как split).</p>
+    <p>cv=5. Выведите (6 строк): «Nomzodlar: N», «Model: KLASS_NOMI», «Parametrlar: {…}» (остальные, без ключа model), «CV: 0.xxx», «Test: 0.xxx», «Bazaviy test: 0.xxx» (<code>LogisticRegression(max_iter=5000)</code> по умолчанию + scaler, тот же split).</p>
     <div class="w-py" id="py-15" data-title="Турнир моделей" data-tez data-rows="16">
     <script type="text/plain" class="kod">
 from sklearn.datasets import load_breast_cancer
@@ -1342,15 +1342,15 @@ print(f"Test: {grid.score(X_te, y_te):.3f}")
 base = Pipeline([("scaler", StandardScaler()), ("model", LogisticRegression(max_iter=5000))]).fit(X_tr, y_tr)
 print(f"Bazaviy test: {base.score(X_te, y_te):.3f}")
     </script></div>
-    <p><b>Задумайтесь:</b> победитель самая простая модель (логистическая регрессия, <code>C=0.1</code>Сложная модель не всегда выигрывает; в 30-знаковых данных с почти линейным разделением наиболее устойчивой оказалась модель с сильной регуляризованной линией.</p>
+    <p><b>Подумайте:</b> победила самая простая модель (логистическая регрессия, <code>C=0.1</code>). Сложная модель не всегда выигрывает; на почти линейно разделимых данных с 30 признаками самой устойчивой оказалась линейная модель с сильной регуляризацией.</p>
   </div>
 </section>
 
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="minut"><h4>// ЗАПОМНИТЕ ЗА 1 МИНУТУ</h4>
-    <p><b>Поиск</b> с резюме в поезде. <b>Ограждение</b> по логарифмической шкале, сначала широкая, затем тонкая. <b>Трубопровод</b> внутри скалера и других шагов препроцессирования, ключи <code>qadam__param</code>. <b>Отчет</b> Отдельное резюме и тест. <b>Бюджет</b> RandomizedSearchCV, если она узкая.</p></div>
-  <div class="hayot"><b>В жизни:</b> В таких компаниях, как Uzum Market или Payme, модели рекомендаций и обнаружения мошенничества перечитываются каждый месяц с новой информацией. Гиперпараметрный поиск запускается в автоматическом "конвейере" (MLOps) ночью, а не вручную: GridSearchCV или Bayes Optimization находят наилучшую настройку, и результат сравнивается с предыдущей моделью, после чего запускается.</div>
+    <p><b>Поиск</b> — внутри train с CV. <b>Сетка</b> — в логарифмической шкале, сначала широкая, затем мелкая. <b>Pipeline</b> — scaler и другие шаги предобработки внутри, ключи <code>qadam__param</code>. <b>Отчёт</b> — CV и тест отдельно. Если <b>бюджет</b> ограничен — RandomizedSearchCV.</p></div>
+  <div class="hayot"><b>В жизни:</b> в компаниях вроде Uzum Market или Payme модели рекомендаций и выявления мошенничества каждый месяц переобучаются на новых данных. Поиск гиперпараметров запускается не вручную, а ночью в автоматическом «конвейере» (MLOps): GridSearchCV или байесовская оптимизация находит лучшие настройки, и результат запускают в работу после сравнения с предыдущей моделью.</div>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
   [{"q":"Pipeline qadami <code>(\"knn\", KNeighborsClassifier())</code> deb nomlangan. Panjarada qo‘shnilar soni qanday yoziladi?","o":["<code>\"knn__n_neighbors\"</code>","<code>\"n_neighbors\"</code>","<code>\"knn.n_neighbors\"</code>","<code>\"KNeighborsClassifier__n_neighbors\"</code>"],"a":0,"e":"Название шага + два нижних строка + имя параметра."},
    {"q":"<code>{\"C\": [0.1, 1, 10, 100], \"gamma\": [0.01, 0.1]}</code>, <code>cv=10</code>. CV o‘qitishlari soni?","o":["80","8","18","40"],"a":0,"e":"4 × 2 = 8 kombinatsiya × 10 fold = 80 (refit bilan 81)."},
@@ -1363,22 +1363,22 @@ print(f"Bazaviy test: {base.score(X_te, y_te):.3f}")
 <section class="sec" data-toc="Контрольные вопросы" data-sub="Вопросы и ответы">
   <h2>Контрольные вопросы</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Какая разница между параметром и гиперпараметром?</summary><p>Параметр из данных модели <code>fit()</code> paytida o‘rganadigan qiymat (<code>coef_</code>Гиперпараметр настройка , которую выбирает пользователь перед обучением (<code>C</code>, <code>max_depth</code>, <code>n_neighbors</code>).</p></details>
-    <details class="qa"><summary>Как работает GridSearchCV?</summary><p>Для каждой комбинации в решетке k-fold проводит CV, рассчитывает средний балл и выбирает самую высокую (<code>best_params_</code>) и <code>refit=True</code> И если он не учится, то переучивает его в течение всего тренинга.</p></details>
-    <details class="qa"><summary>Как рассчитывается число фитов?</summary><p>Комбинации = умножение длины каждого списка; fit = комбинации × количество слоёв (+1 рефит). В списочной сетке (списке слов) подсчитывается отдельно для каждого словаря.</p></details>
-    <details class="qa"><summary><code>best_score_</code> и <code>grid.score(X_test, y_test)</code> Какая разница?</summary><p>Первый - это средняя величина папок валидации резюме внутри train; второй - результат отрефитированной победительной модели в новом наборе тестов.</p></details>
-    <details class="qa"><summary>Как пишутся гиперпараметры в трубопроводе и почему?</summary><p><code>qadam_nomi__parametr</code> В трубопроводе есть несколько объектов, поэтому нужно указать параметр шага.</p></details>
-    <details class="qa"><summary>Зачем строить решетку в логовом масштабе?</summary><p><code>C</code>, <code>gamma</code>, <code>alpha</code> Переход от 0.01 до 0.1 гораздо важнее, чем переход от 10 до 10.09.</p></details>
-    <details class="qa"><summary>Когда RandomizedSearchCV лучше GridSearchCV?</summary><p>Когда гиперпараметров много, решетка большая или непрерывные промежутки: <code>n_iter</code> Если вы используете Google, то можете сосредоточиться на своем бюджете и обычно получать результаты ближе к сетке гораздо быстрее.</p></details>
-    <details class="qa"><summary><code>scoring</code> Как этот параметр влияет на результат?</summary><p>Она определяет определение "лучшего", например, при медицинском скрининге. <code>scoring="recall"</code> Это привело к выбору других гиперпараметров (class_weight="balanced").</p></details>
-    <details class="qa"><summary>Что такое правило стандартной ошибки?</summary><p>Лучший результат из числа кандидатов в пределах одной ступени <b>самый простой</b> Результат статистически почти тот же, но упрощенная модель более стабильна и быстрее.</p></details>
+    <details class="qa"><summary>В чём разница между параметром и гиперпараметром? Приведите пример каждого.</summary><p>Параметр — значение, которое модель узнаёт из данных во время <code>fit()</code> (<code>coef_</code>, пороги дерева). Гиперпараметр — настройка, которую человек выбирает до обучения (<code>C</code>, <code>max_depth</code>, <code>n_neighbors</code>).</p></details>
+    <details class="qa"><summary>Как работает GridSearchCV? Назовите этапы.</summary><p>Для каждой комбинации сетки проводит k-fold CV, считает средний балл, выбирает наибольший (<code>best_params_</code>) и, если <code>refit=True</code>, заново обучает на всём train.</p></details>
+    <details class="qa"><summary>Как считается число fit?</summary><p>Комбинации = произведение длин всех списков; fit = комбинации × число фолдов (+1 refit). Для сетки в виде списка (список словарей) считают каждый словарь отдельно и складывают.</p></details>
+    <details class="qa"><summary>Чем отличаются <code>best_score_</code> и <code>grid.score(X_test, y_test)</code>?</summary><p>Первое — среднее по валидационным фолдам CV внутри train; второе — результат переобученной модели-победителя на тестовой выборке, которую она никогда не видела.</p></details>
+    <details class="qa"><summary>Как записывается имя гиперпараметра в Pipeline и почему?</summary><p><code>qadam_nomi__parametr</code> (двойное подчёркивание). Pipeline состоит из нескольких объектов, поэтому нужно указать, параметр какого шага имеется в виду.</p></details>
+    <details class="qa"><summary>Зачем строить сетку в логарифмической шкале?</summary><p>Влияние таких параметров, как <code>C</code>, <code>gamma</code>, <code>alpha</code>, имеет мультипликативный характер: переход от 0.01 к 0.1 гораздо важнее, чем от 10 к 10.09. Логарифмическая шкала охватывает широкий диапазон малым числом точек.</p></details>
+    <details class="qa"><summary>Когда RandomizedSearchCV лучше GridSearchCV?</summary><p>Когда гиперпараметров много, сетка большая или диапазоны непрерывные: бюджет вы задаёте сами через <code>n_iter</code> и обычно гораздо быстрее получаете результат, близкий к grid.</p></details>
+    <details class="qa"><summary>Как параметр <code>scoring</code> влияет на результат?</summary><p>Он задаёт определение «лучшего». Например, в медицинском скрининге <code>scoring="recall"</code> привёл к выбору других гиперпараметров (class_weight="balanced").</p></details>
+    <details class="qa"><summary>Что такое правило «одной стандартной ошибки»?</summary><p>Выбор <b>самого простого</b> из кандидатов, отстоящих от лучшего результата не более чем на один std. Результат статистически почти тот же, но простая модель устойчивее и быстрее.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Самостоятельная работа" data-sub="Задание">
   <h2>Самостоятельная работа</h2>
-  <p>Тема самостоятельного образования в программе предмета: <b>Cross-validation и гиперпараметрическая оптимизация</b> (4 часа).</p>
-  <p>В зависимости от вашего варианта: (1) базовая модель и ее 5-кратный результат CV; (2) GridSearchCV (не менее 2 гиперпараметров, не менее 12 комбинаций) и RandomizedSearchCV (<code>n_iter</code> примерно 1/3 комбинаций сетки); (3) <code>cv_results_</code> heatmap или таблицу топ-5; (4) результаты теста и заключение. <code>random_state=42</code>.</p>
+  <p>Тема самостоятельной работы из программы дисциплины: <b>«Cross-validation и hyperparameter optimization»</b> (4 часа).</p>
+  <p>По своему варианту: (1) базовая модель и её результат 5-fold CV; (2) GridSearchCV (не менее 2 гиперпараметров и не менее 12 комбинаций) и RandomizedSearchCV (<code>n_iter</code> — примерно 1/3 числа комбинаций grid); (3) heatmap или таблица top-5 из <code>cv_results_</code>; (4) результат на тесте и выводы. Везде <code>random_state=42</code>.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
   ["load_breast_cancer, SVC (rbf): C va gamma; scoring=\"recall\" (xavfli sinf uchun y==0 ni 1 qiling).",
    "load_wine, KNeighborsClassifier: n_neighbors (1–31), weights, p; Pipeline + StandardScaler.",
@@ -1395,25 +1395,25 @@ print(f"Bazaviy test: {base.score(X_te, y_te):.3f}")
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
-    <tr><td>Базовая модель и правильный train/test (stratify, random_state)</td><td>1</td></tr>
-    <tr><td>Предварительная обработка в трубопроводе, верно? <code>qadam__param</code> ключи, без сбоев</td><td>1</td></tr>
-    <tr><td>Результаты GridSearchCV и RandomizedSearchCV, расчет количества фитов</td><td>1</td></tr>
-    <tr><td>cv_results_ анализ: heatmap/таблица, зоны underfit и overfit</td><td>1</td></tr>
-    <tr><td>Результат теста, сравнение с базовым и обоснованный вывод</td><td>1</td></tr>
+    <tr><td>Базовая модель и правильное разделение train/test (stratify, random_state)</td><td>1</td></tr>
+    <tr><td>Предобработка внутри Pipeline, правильные ключи <code>qadam__param</code>, без утечки</td><td>1</td></tr>
+    <tr><td>Результаты GridSearchCV и RandomizedSearchCV, расчёт числа fit</td><td>1</td></tr>
+    <tr><td>Анализ cv_results_: heatmap/таблица, зоны underfit и overfit</td><td>1</td></tr>
+    <tr><td>Результат на тесте, сравнение с базовым и обоснованный вывод</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Итоги" data-sub="Завершение">
   <h2>Итоги</h2>
   <div class="takeaways">
-    <div><b>Гиперпараметр</b>Выбирается перед обучением; управляет сложностью модели (C, gamma, max_depth, k).</div>
-    <div><b>Ограждение</b>Комбинации = умножение длин списков; fit = × fold + 1 refit.</div>
-    <div><b>GridSearchCV</b>Оценивает каждую комбинацию с помощью резюме, переобучает победителя на протяжении всего тренинга.</div>
-    <div><b>Трубопровод</b>Не подключается в процессе препроцессирования; ключи <code>qadam__param</code>.</div>
-    <div><b>cv_results_</b>В среднем, разница между std и rank; train и CV является показателем переутомления.</div>
-    <div><b>зачет</b>Лучший зависит от цели: accuracy, recall, f1 может выиграть разные.</div>
-    <div><b>Случайный поиск</b>В большом решетке вы получите приблизительный результат с небольшим количеством ступеней; n_iter - ваш бюджет.</div>
-    <div><b>Test один раз</b>В поисковой строке, в конце теста; запишите резюме и тест отдельно в отчете.</div>
+    <div><b>Гиперпараметр</b>Выбирается до обучения; управляет сложностью модели (C, gamma, max_depth, k).</div>
+    <div><b>Сетка</b>Комбинации = произведение длин списков; fit = × фолды + 1 refit.</div>
+    <div><b>GridSearchCV</b>Оценивает каждую комбинацию через CV и переобучает победителя на всём train.</div>
+    <div><b>Pipeline</b>Предобработка внутри — без утечки; ключи <code>qadam__param</code>.</div>
+    <div><b>cv_results_</b>Среднее, std и rank; разрыв между train и CV — показатель переобучения.</div>
+    <div><b>scoring</b>«Лучший» зависит от цели: accuracy, recall и f1 могут дать разных победителей.</div>
+    <div><b>Random search</b>Близкий результат за малое число fit на большой сетке; n_iter — ваш бюджет.</div>
+    <div><b>Тест — один раз</b>Поиск на train, тест в конце; в отчёте пишите CV и тест отдельно.</div>
   </div>
 </section>
 <section class="final" id="natija">

@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/11_Decision_Tree_classification_va_regression_masalalari.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/2_Laboratoriya_ishlari/11_Decision_Tree_classification_va_regression_masalalari.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/2_Laboratoriya_ishlari/11_Decision_Tree_classification_va_regression_masalalari.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/11_Decision_Tree_classification_va_regression_masalalari.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/11_Decision_Tree_classification_va_regression_masalalari.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "A11", "kind": "laboratoriya", "num": 11, "prog": "ml", "title": "决策树（Decision Tree）：分类与回归任务", "lead": "决策树能回答两类问题：<b>“用户会转为付费订阅吗？”</b>（分类）和<b>“这套公寓值多少钱？”</b>（回归）。今天两者你都要完成：按 Gini 和 MSE 手动找出最佳划分，训练 DecisionTreeClassifier 和 DecisionTreeRegressor，阅读树的规则，并在交互式“阶梯”可视化器中观察深度与过拟合的关系。", "duration": "2 个学时（80 分钟）", "goals": ["您可以在没有图书馆的情况下计算基尼指数，值和重量分布.", "你会在分类 （Gini） 和回归 （MSE） 中找到数值符号的最佳边界", "您可以使用 DecisionTreeClassifier 来解释 export_text规则和 feature_importances_", "您可以解释DecisionTreeRegressor预测的\"中文性质\"", "您可以使用max_depth，min_samples_leaf和ccp_alpha来控制过量并通过交叉验证进行选择", "您可以将小决策树写成递归函数"], "plan": ["决策树（Decision Tree）：分类与回归任务"], "file": "11_Decision_Tree_classification_va_regression_masalalari.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A11", "kind": "laboratoriya", "num": 11, "prog": "ml", "title": "决策树（Decision Tree）：分类与回归任务", "lead": "决策树能回答两类问题：<b>“用户会转为付费订阅吗？”</b>（分类）和<b>“这套公寓值多少钱？”</b>（回归）。今天两者你都要完成：按 Gini 和 MSE 手动找出最佳划分，训练 DecisionTreeClassifier 和 DecisionTreeRegressor，阅读树的规则，并在交互式“阶梯”可视化器中观察深度与过拟合的关系。", "duration": "2 个学时（80 分钟）", "goals": ["不借助库计算基尼指数、熵和加权划分质量", "在分类（Gini）和回归（MSE）中为数值特征找出最佳划分阈值", "训练 DecisionTreeClassifier，并解读 export_text 输出的规则和 feature_importances_", "解释 DecisionTreeRegressor 预测结果的“阶梯状”特性", "用 max_depth、min_samples_leaf 和 ccp_alpha 控制过拟合，并通过交叉验证选取它们", "以递归函数的形式自己编写一棵小型决策树"], "plan": ["决策树（Decision Tree）：分类与回归任务"], "file": "11_Decision_Tree_classification_va_regression_masalalari.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>机器学习入门</span></a>
@@ -662,12 +662,12 @@ code{color:var(--accent)}
   </div>
   <div class="num">11</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>您可以在没有图书馆的情况下计算基尼指数，值和重量分布.</li><li>你会在分类 （Gini） 和回归 （MSE） 中找到数值符号的最佳边界</li><li>您可以使用 DecisionTreeClassifier 来解释 export_text规则和 feature_importances_</li><li>您可以解释DecisionTreeRegressor预测的"中文性质"</li><li>您可以使用max_depth，min_samples_leaf和ccp_alpha来控制过量并通过交叉验证进行选择</li><li>您可以将小决策树写成递归函数</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>决策树（Decision Tree）：分类与回归任务</li></ol></div></div><div class="pyto"><p>今天的主要发现：分类树和回归树 <b>一样的</b> 只有"纯度"的尺寸不同：分类为Gini，数量为MSE. 在页面上的答案是相同的：多数级或平均值.</p></div></section>
-<div class="hook"><b class="q">音乐应用程序怎么知道要邀请谁使用Premium？</b><p>在免费试用期间，用户每天花多少时间听音乐，年龄如何，从哪个设备上访问... 对于营销人员来说，这是一个非常方便的模式. <b>规则的</b> 结果是：如果他们每天在iPhone上观看超过30分钟，那么他们就会更容易订阅.决策树从数据中找到这些规则.同样的算法也可以预测房价.我们今天再来看一下.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>不借助库计算基尼指数、熵和加权划分质量</li><li>在分类（Gini）和回归（MSE）中为数值特征找出最佳划分阈值</li><li>训练 DecisionTreeClassifier，并解读 export_text 输出的规则和 feature_importances_</li><li>解释 DecisionTreeRegressor 预测结果的“阶梯状”特性</li><li>用 max_depth、min_samples_leaf 和 ccp_alpha 控制过拟合，并通过交叉验证选取它们</li><li>以递归函数的形式自己编写一棵小型决策树</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>决策树（Decision Tree）：分类与回归任务</li></ol></div></div><div class="pyto"><p>今天最重要的发现：分类树和回归树用<b>同一种</b>算法生长。区别只在“纯度”的度量：类别用 Gini，数值用 MSE。叶节点的答案也相应不同：多数类或平均值。</p></div></section>
+<div class="hook"><b class="q">音乐应用怎么知道该向谁推荐“Premium”？</b><p>用户在免费试用期每天听多少分钟、年龄多大、用什么设备登录……对营销人员来说，最方便的是以<b>规则</b>形式呈现的模型：“如果每天收听超过 30 分钟且用 iPhone 登录，那么订阅的可能性很高”。决策树正是能自己从数据中找出这样的规则。同一算法还能估计房价，今天也会看到。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"DecisionTreeClassifier","d":"Sinf bashorat qiluvchi daraxt. Mezon: criterion=\"gini\" (sukut) yoki \"entropy\". Bargda — ko‘pchilik sinf."},
    {"t":"DecisionTreeRegressor","d":"Son bashorat qiluvchi daraxt. Mezon: \"squared_error\" (MSE). Bargda — qiymatlar o‘rtachasi."},
@@ -681,43 +681,43 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="实验室护照" data-sub="顺序">
-  <h2>实验室工作护照</h2>
+<section class="sec" data-toc="实验信息卡" data-sub="操作步骤">
+  <h2>实验课信息卡</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">:ik-maqsad: 实验目的</h4><p style="margin:0">使用决策树来解决分类和回归问题：手动计算划分标准，训练和解释单元模型，通过管理树的复杂性来避免过量匹配.</p></div>
-    <div class="card"><h4 style="margin-top:0">:ik-asbob: 设备与软件</h4><ul style="margin:0"><li>这个页面 （浏览器中的 Python： numpy， pandas， scikit-learn）</li><li>可选：木星/科拉布， <code>sklearn.tree.plot_tree</code> 和 （为树画）</li><li>数据： 24个应用程序用户和 20 个公寓 （代码内，教程数据）， <code>load_breast_cancer</code></li></ul></div>
+    <div class="card"><h4 style="margin-top:0">:ik-maqsad: 实验目的</h4><p style="margin:0">用决策树解决分类与回归问题：手工计算划分准则，训练并解读 sklearn 模型，通过控制树的复杂度来防止过拟合。</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-asbob: 设备与软件</h4><ul style="margin:0"><li>本页面（浏览器版 Python：numpy、pandas、scikit-learn）</li><li>可选：Jupyter / Colab、<code>sklearn.tree.plot_tree</code> 和 matplotlib（用于画树）</li><li>数据：24 个应用用户和 20 套公寓（写在代码中的教学数据）、<code>load_breast_cancer</code></li></ul></div>
   </div>
   <h3>执行步骤</h3>
   <ol class="steps">
-    <li><div class="st-title">手动使用分类标准</div><p>计算出基尼值，值和最佳极限.</p></li>
-    <li><div class="st-title">如何使用 DecisionTreeClassifier</div><p>阅读订阅信息，阅读规则，找到测试的准确性.</p></li>
-    <li><div class="st-title">管理复杂性</div><p>使用交叉验证选择max_depth / min_samples_leaf</p></li>
-    <li><div class="st-title">手动回归标准</div><p>找出最好的 MSE 的边界.</p></li>
-    <li><div class="st-title">选择一个Tree</div><p>预测房价，分析深度的影响.</p></li>
-    <li><div class="st-title">报告</div><p>根据下面的表格，对结果进行形式化处理.</p></li>
+    <li><div class="st-title">手工计算分类准则</div><p>计算 Gini、熵和最佳阈值。</p></li>
+    <li><div class="st-title">DecisionTreeClassifier</div><p>在订阅数据上训练，阅读规则，求出测试准确率。</p></li>
+    <li><div class="st-title">控制复杂度</div><p>用交叉验证选择 max_depth / min_samples_leaf。</p></li>
+    <li><div class="st-title">手工计算回归准则</div><p>按 MSE 找出最佳阈值。</p></li>
+    <li><div class="st-title">DecisionTreeRegressor</div><p>预测公寓价格，分析深度的影响。</p></li>
+    <li><div class="st-title">报告</div><p>按下面的清单整理结果。</p></li>
   </ol>
   <h3>报告格式</h3>
   <ul class="checklist">
-    <li data-pts="1">基因/和一个最好的边界是手工计算的</li>
-    <li data-pts="2">分类树：规则 （export_text），测试精度，最重要的标记，所选的max_depth</li>
-    <li data-pts="1">手动发现的 MSE 回归边界</li>
-    <li data-pts="1">回归树：R2，预测，深度表</li>
-    <li data-pts="1">过量配置分析和独立任务截图</li>
+    <li data-pts="1">手工算出 Gini/熵和一个最佳阈值</li>
+    <li data-pts="2">分类树：规则（export_text）、测试准确率、最重要的特征、选定的 max_depth</li>
+    <li data-pts="1">按 MSE 手工求出回归阈值</li>
+    <li data-pts="1">回归树：R²、预测值、深度对比表</li>
+    <li data-pts="1">过拟合分析和自主任务的截图</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
-  <p>在第8节中，我们看到了树结构和CART算法.今天使用的公式是：</p>
-  <div class="table-wrap"><div class="cap">表11.1. 分类树和回归树 并行</div>
-  <table><thead><tr><th></th><th>进行分类</th><th>回归方式</th></tr></thead><tbody>
-    <tr><td>纯混合性</td><td>基尼 = 1 − Σpi2 （或值）</td><td>MSE = (1/n) ·Σ(yi − ) 2</td></tr>
-    <tr><td>分区质量</td><td>（n_ch/n） ·G_ch + （n_o/n） ·G _ o → 分</td><td>（n_ch/n） · MSE_ch + （n_o/n） · MCE_o → 分</td></tr>
-    <tr><td>页面预测</td><td>多数类 （和类的比例 = 概率）</td><td>页面年数的平均值</td></tr>
-    <tr><td>大楼类</td><td><code>DecisionTreeClassifier</code></td><td><code>DecisionTreeRegressor</code></td></tr>
-    <tr><td>评估</td><td>accuracy，F1，混矩阵</td><td>美国MAE，RMSE</td></tr>
+  <p>第8讲中我们学习了树的结构和 CART 算法。今天用到的公式：</p>
+  <div class="table-wrap"><div class="cap">表 11.1. 分类树与回归树对照</div>
+  <table><thead><tr><th></th><th>分类</th><th>回归</th></tr></thead><tbody>
+    <tr><td>节点不纯度</td><td>Gini = 1 − Σpᵢ²（或熵）</td><td>MSE = (1/n)·Σ(yᵢ − ȳ)²</td></tr>
+    <tr><td>划分质量</td><td>(n_ch/n)·G_ch + (n_o/n)·G_o → min</td><td>(n_ch/n)·MSE_ch + (n_o/n)·MSE_o → min</td></tr>
+    <tr><td>叶节点预测</td><td>多数类（各类占比即概率）</td><td>叶节点中 yᵢ 的平均值</td></tr>
+    <tr><td>sklearn 类</td><td><code>DecisionTreeClassifier</code></td><td><code>DecisionTreeRegressor</code></td></tr>
+    <tr><td>评估</td><td>accuracy、F1、confusion matrix</td><td>MAE、RMSE、R²</td></tr>
   </tbody></table></div>
-  <div class="callout info"><span class="ct">绘制回归树zinapoya</span><p>每一根叶子都返回一个常数，所以单个符号的预测图 <b>阶级函数</b>树在学习区间之外也会返回外部叶子的值，即无法进行外推算.</p></div>
+  <div class="callout info"><span class="ct">回归树画出的是“阶梯”</span><p>每个叶节点返回一个常数，因此针对单个特征的预测曲线是<b>阶梯函数</b>。深度为 d 时，台阶最多有 2ᵈ 个。在训练范围之外，树仍返回边缘叶节点的值，也就是说它“无法外推”。</p></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
   [{"s":"回归树的叶子是值中位数 （按节点）.","a":false,"e":"在 squared_error 标准中，是平均值. 如果选择绝对错误的标准，则是中间值."},
    {"s":"树的深度为3，最多只有8个叶子.","a":true,"e":"Har bir daraja barglarni ko‘pi bilan ikki baravar oshiradi: 2³ = 8."},
@@ -726,12 +726,12 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="分类和回归" data-sub="主题 11.1">
+<section class="sec" data-toc="分类与回归" data-sub="主题 11.1">
   <h2>决策树（Decision Tree）：分类与回归任务</h2>
-  <p class="lead-p">我们正在处理两个数据集. <b>一个集合</b> （分类）： 24 个用户 <code>daqiqa</code> （免费期间的每日听证）， <code>yosh</code>, <code>ios</code> （1  iPhone， 0  Android） 在线播放 <code>obuna</code> （已转换为付费订阅） <b>B 组件</b> （回归）： 20 个公寓 <code>maydon</code> （平方米） <code>xona</code>, <code>qavat</code>, <code>markaz</code> （至市中心公里） <code>narx</code> 这两种方法都是为了学习.</p>
+  <p class="lead-p">我们使用两个数据集。<b>数据集 A</b>（分类）：24 个用户，含 <code>daqiqa</code>（免费期每日收听分钟数）、<code>yosh</code>、<code>ios</code>（1 为 iPhone，0 为 Android）、<code>obuna</code>（1 表示转为付费订阅）。<b>数据集 B</b>（回归）：20 套公寓，含 <code>maydon</code>（m²）、<code>xona</code>、<code>qavat</code>、<code>markaz</code>（到市中心的公里数）、<code>narx</code>（千美元）。两者都是为教学而编制的。</p>
 
-  <h3>样本任务 1 ，基尼和值：从标签表中</h3>
-  <div class="w-py" id="py-1" data-title="示例 1：混合函数" data-desc="计数器会计算标签. 修改列表并测试所有三类状态.">
+  <h3>示例任务 1. 由标签列表计算 Gini 和熵</h3>
+  <div class="w-py" id="py-1" data-title="示例 1：不纯度函数" data-desc="Counter 用来统计标签。修改列表，也试试三分类的情况。">
   <script type="text/plain" class="kod">
 import math
 from collections import Counter
@@ -750,13 +750,13 @@ print(f"Gini = {gini(obuna):.3f}, entropiya = {entropiya(obuna):.3f}")
 print(f"Toza tugun: Gini = {gini([1, 1, 1]):.3f}")
   </script></div>
 
-  <h3>样本任务 2 . 最好的边界 （吉尼） 手动</h3>
+  <h3>示例任务 2. 手工求最佳阈值（Gini）</h3>
   <ol class="steps">
-    <li><div class="st-title">候选人</div><p><code>daqiqa</code> 我们可以选择对数组的奇特值，然后在相邻对数组中取平均值.</p></li>
-    <li><div class="st-title">每位候选人</div><p>左 （≤ t） 和右 （&gt; 通过计算分数的基尼值，我们可以找到重量平均值.</p></li>
-    <li><div class="st-title">最小值</div><p>对于 t  的根问题 ， 最好的边界 （根据这个符号） 是微小的重量基尼 .</p></li>
+    <li><div class="st-title">候选阈值</div><p>将 <code>daqiqa</code> 的不同取值排序，取相邻两值的中点。</p></li>
+    <li><div class="st-title">对每个候选值</div><p>计算左部分（≤ t）和右部分（&gt; t）的 Gini，再求加权平均。</p></li>
+    <li><div class="st-title">取最小者</div><p>加权 Gini 最小的 t，就是根节点问题的最佳阈值（针对该特征）。</p></li>
   </ol>
-  <div class="w-py" id="py-2" data-title="样本 2： 最好的分钟边界" data-desc="试着用年龄来代替标签：哪个更好？" data-rows="20">
+  <div class="w-py" id="py-2" data-title="示例 2：按 daqiqa 求最佳阈值" data-desc="试着把特征换成 yosh：哪个特征更好？" data-rows="20">
   <script type="text/plain" class="kod">
 from collections import Counter
 daqiqa = [5, 12, 35, 40, 8, 50, 25, 45, 15, 60, 30, 20, 55, 10, 38, 28, 18, 42, 22, 33, 48, 7, 26, 36]
@@ -784,8 +784,8 @@ g2, t2 = eng_chegara(yosh, obuna)
 print(f"yosh:   eng yaxshi chegara t = {t2}, vaznli Gini = {g2:.3f}, ortish = {gini(obuna) - g2:.3f}")
   </script></div>
 
-  <h3>样本任务3 . DecisionTreeClassifier：规则和评估</h3>
-  <div class="w-py" id="py-3" data-tez data-title="样本 3： 订阅树" data-desc="首次启动时，scikit-learn将被加载. 将max_depth设置为1，2，3，None进行规则比较">
+  <h3>示例任务 3. DecisionTreeClassifier：规则与评估</h3>
+  <div class="w-py" id="py-3" data-tez data-title="示例 3：订阅决策树" data-desc="首次运行时会加载 scikit-learn。把 max_depth 设为 1、2、3、None，比较得到的规则。">
   <script type="text/plain" class="kod">
 import io
 import pandas as pd
@@ -828,11 +828,11 @@ print("Belgilar muhimligi:", dict(zip(X.columns, daraxt.feature_importances_.rou
 yangi = pd.DataFrame({"daqiqa": [32], "yosh": [27], "ios": [1]})
 print("Yangi foydalanuvchi (32 daq, 27 yosh, iPhone):", daraxt.predict(yangi)[0], " ehtimol:", daraxt.predict_proba(yangi)[0].round(2))
   </script></div>
-  <div class="callout tip"><span class="ct">阅读规则</span><p><code>|--- daqiqa &lt;= 24.00</code> 如果分钟≤24，左边. 内 <code>|   |---</code> 下一个问题 <code>class: 1</code> 叶子预测.树上的边界也总是相邻值的中间点. 在木星上，以图形形式： <code>from sklearn.tree import plot_tree; plot_tree(daraxt, feature_names=..., filled=True)</code>.</p></div>
+  <div class="callout tip"><span class="ct">如何阅读规则</span><p><code>|--- daqiqa &lt;= 24.00</code> 表示“如果 daqiqa ≤ 24，走左分支”。内层的 <code>|   |---</code> 是下一个问题。<code>class: 1</code> 是叶节点的预测。树中的阈值也总是相邻取值的中点。想看图形化结果，在 Jupyter 中运行：<code>from sklearn.tree import plot_tree; plot_tree(daraxt, feature_names=..., filled=True)</code>。</p></div>
 
-  <h3>范例任务 4. 选择复杂度通过交叉验证</h3>
-  <p>24 行的集合太小了，所以这个实验是真实的. <code>load_breast_cancer</code> 在 （569行） 里面：为所有对 max_depth 和 min_samples_leaf 的 CV 精度 5 倍.</p>
-  <div class="w-py" id="py-4" data-tez data-title="样式 4： 大致深度 × 小量样本" data-desc="需要几秒钟. 在表中找到最好的单元格.">
+  <h3>示例任务 4. 用交叉验证选择复杂度</h3>
+  <p>只有 24 行的数据集太小，无法用于评估，因此这个实验在真实的 <code>load_breast_cancer</code>（569 行）上进行：计算 max_depth 与 min_samples_leaf 所有组合的 5 折 CV 准确率。</p>
+  <div class="w-py" id="py-4" data-tez data-title="示例 4：max_depth × min_samples_leaf" data-desc="需要几秒钟。在表格中找出最好的单元格。">
   <script type="text/plain" class="kod">
 from sklearn.datasets import load_breast_cancer
 from sklearn.model_selection import cross_val_score, StratifiedKFold
@@ -854,9 +854,9 @@ for d in [1, 2, 3, 4, 6, None]:
 print(f"Eng yaxshi: max_depth = {eng[1][0]}, min_samples_leaf = {eng[1][1]}, CV = {eng[0]:.3f}")
   </script></div>
 
-  <h3>模型任务 5. 回归： MSE 的最佳边界</h3>
-  <p>现在我们预测价格 （数量）. 问题是： 面积 ≤ t？ 在哪个t组内，价格最差异化？ 每个部分的 MSE=该部分的价格分散.</p>
-  <div class="w-py" id="py-5" data-title="模式 5： 减少差异" data-desc="取代这个符号的中心：哪个符号能更好地分辨出价格？" data-rows="18">
+  <h3>示例任务 5. 回归：按 MSE 手工求最佳阈值</h3>
+  <p>现在预测价格（一个数值）。问题是：“maydon ≤ t?” 中的 t 取何值时，组内价格最“一致”？每一部分的 MSE 就是该部分价格的方差。</p>
+  <div class="w-py" id="py-5" data-title="示例 5：方差缩减（variance reduction）" data-desc="把特征换成 markaz：哪个特征能更好地区分价格？" data-rows="18">
   <script type="text/plain" class="kod">
 maydon = [38, 45, 52, 58, 60, 65, 70, 74, 80, 85, 90, 95, 100, 110, 120, 42, 55, 68, 88, 105]
 markaz = [6, 3, 8, 4, 2, 7, 3, 5, 1, 6, 4, 2, 8, 3, 6, 1, 5, 1, 9, 4]
@@ -887,8 +887,8 @@ m, t, a, b = eng_chegara(markaz, narx)
 print(f"markaz <= {t}: vaznli MSE = {m:.2f}; barglar: {a:.1f} va {b:.1f} ming $")
   </script></div>
 
-  <h3>范例任务 6. DecisionTreeRegressor： 公寓价格</h3>
-  <div class="w-py" id="py-6" data-tez data-title="模型 6： 价格树" data-desc="max_depth 为 1...5，然后观察学习和测试 R2.">
+  <h3>示例任务 6. DecisionTreeRegressor：公寓价格</h3>
+  <div class="w-py" id="py-6" data-tez data-title="示例 6：价格决策树" data-desc="把 max_depth 依次设为 1…5，观察训练集和测试集的 R²。">
   <script type="text/plain" class="kod">
 import io
 import pandas as pd
@@ -930,8 +930,8 @@ m = DecisionTreeRegressor(max_depth=2, random_state=0).fit(X_tr, y_tr)
 print("\n" + export_text(m, feature_names=list(X.columns)))
   </script></div>
 
-  <h3>模拟任务 7. 互动：回归树的操作</h3>
-  <p>下面是公寓 <b>仅限一个字段</b> 紫色是阅读，蓝色环形是测试 （树不会看到它们）. 在CART规则中选择最能降低MSE的边界，然后在该页面上将树大. <b>深度：</b> 和第 <b>min_samples_leaf</b> 如何改变步数，学习和测试错误？</p>
+  <h3>示例任务 7. 互动：回归树的“阶梯”</h3>
+  <p>下图中公寓<b>只按面积</b>展示：粉色为训练数据，蓝色圆环为测试数据（树看不到它们）。树就在本页上（用 JavaScript）严格按 CART 规则生长，即选择使 MSE 下降最多的阈值。拖动<b>深度</b>和 <b>min_samples_leaf</b> 滑块：台阶数量、训练误差和测试误差如何变化？</p>
   <div class="card" id="a11-reg">
     <style>
       #a11-reg svg{width:100%;height:auto;display:block;background:var(--code-bg);border-radius:12px}
@@ -942,10 +942,10 @@ print("\n" + export_text(m, feature_names=list(X.columns)))
     </style>
     <h4 style="margin-top:0">:ik-daraxt: 回归树的阶梯</h4>
     <div class="a11-bar">
-      <label>max_depth = 时间 <b class="a11-dv">2</b> <input type="range" class="a11-d" min="0" max="6" step="1" value="2"></label>
-      <label>小_样本_ 页 = <b class="a11-lv">1</b> <input type="range" class="a11-l" min="1" max="6" step="1" value="1"></label>
+      <label>max_depth = <b class="a11-dv">2</b> <input type="range" class="a11-d" min="0" max="6" step="1" value="2"></label>
+      <label>min_samples_leaf = <b class="a11-lv">1</b> <input type="range" class="a11-l" min="1" max="6" step="1" value="1"></label>
     </div>
-    <svg viewBox="0 0 640 300" class="a11-sv" aria-label="面积和价格：树的预测"></svg>
+    <svg viewBox="0 0 640 300" class="a11-sv" aria-label="面积与价格：树的预测"></svg>
     <div class="a11-o">…</div>
   </div>
   <script>
@@ -990,11 +990,11 @@ print("\n" + export_text(m, feature_names=list(X.columns)))
     dS.addEventListener('input',draw); lS.addEventListener('input',draw); draw();
   })();
   </script>
-  <div class="callout note"><span class="ct">请观察</span><p>在d=6，min_samples_leaf=1时，每一个点上升后，楼梯的阅读误差几乎为零，测试误差则增加.如果将 min_samples_leap增加到34，那么无论深度如何，楼梯都会变得平静.这就是 <b>预剪裁</b>. 在小于30平方米和大于125平方米的地方，线是水平的：树不会在学习区外进行抽象.</p></div>
+  <div class="callout note"><span class="ct">请观察</span><p>当 d = 6、min_samples_leaf = 1 时，阶梯会“碰到”每一个粉色点：训练误差几乎为零，而测试误差上升。把 min_samples_leaf 提高到 3–4，即使深度很大，台阶也会“平静下来”。这就是<b>预剪枝</b>。另外，面积小于 30 m² 和大于 125 m² 时线是水平的：树不会在训练范围之外外推。</p></div>
 
-  <h3>模拟任务 8 ， 剪裁后： ccp_alpha</h3>
-  <p>也许我们可以先把树完全长大，然后砍掉那些无效的枝条. <code>cost_complexity_pruning_path</code> 每个切除表示树对α的情况.</p>
-  <div class="w-py" id="py-7" data-tez data-title="模式 8： 切断路径" data-desc="随着alpha的增加，页数和测试精度会如何变化？">
+  <h3>示例任务 8. 后剪枝：ccp_alpha</h3>
+  <p>也可以先让树完全生长，再剪掉无用的分支。<code>cost_complexity_pruning_path</code> 展示在每个“剪枝强度” α 下树是什么样子。</p>
+  <div class="w-py" id="py-7" data-tez data-title="示例 8：剪枝路径" data-desc="随着 alpha 增大，叶节点数和测试准确率如何变化？">
   <script type="text/plain" class="kod">
 from sklearn.datasets import load_breast_cancer
 from sklearn.model_selection import train_test_split
@@ -1020,9 +1020,9 @@ for a in alfalar:
 
 <section class="sec" data-toc="自主任务" data-sub="实践">
   <h2>自主任务</h2>
-  <p class="lead-p">8个任务，按顺序轻松→难度：没有图书馆的5个，有SkitLearn的3个. <code>input()</code> 没有引号，就把数字整合起来.</p>
+  <p class="lead-p">8 道题按从易到难排列：5 道不用库，3 道使用 scikit-learn。<code>input()</code> 中不要写提示文字，数值按要求保留位数。</p>
 
-  <div class="w-py" id="py-8" data-title="1. 标签的基尼" data-desc="在一行中，列出一个字符. 取出基尼指数的三次方值." data-stdin="ha ha yoq ha yoq">
+  <div class="w-py" id="py-8" data-title="1. 标签的 Gini" data-desc="一行类别标签（单词）。输出 Gini 指数，保留 3 位小数。" data-stdin="ha ha yoq ha yoq">
   <script type="text/plain" class="kod">
 y = input().split()
   </script>
@@ -1033,7 +1033,7 @@ n = len(y)
 print(f"{1 - sum((y.count(s) / n) ** 2 for s in set(y)):.3f}")
   </script></div>
 
-  <div class="w-py" id="py-9" data-title="2. 边界重量基尼" data-desc="三行：符号值，等级 （0/1），边界 t. x ≤ t 在问题中以 3 次元的精度取出重量基尼. 空部分将被认为是基尼 0." data-stdin="5 12 35 40 8 50\n0 0 1 1 0 1\n20">
+  <div class="w-py" id="py-9" data-title="2. 给定阈值的加权 Gini" data-desc="三行：特征值、类别（0/1）、阈值 t。对问题“x ≤ t”输出加权 Gini，保留 3 位小数。空部分的 Gini 记为 0。" data-stdin="5 12 35 40 8 50\n0 0 1 1 0 1\n20">
   <script type="text/plain" class="kod">
 x = list(map(float, input().split()))
 y = list(map(int, input().split()))
@@ -1054,7 +1054,7 @@ on = [c for v, c in zip(x, y) if v > t]
 print(f"{len(ch) / len(y) * gini(ch) + len(on) / len(y) * gini(on):.3f}")
   </script></div>
 
-  <div class="w-py" id="py-10" data-title="3. 回归：最佳边界" data-desc="两个行：符号x和值y.根据MSE，找到最好的边界 （邻近的唯一值中;等于最小）.输出：t = ... （1位）， chap = ...， ong = ... （叶子中间数，2位）" data-stdin="1 2 3 10 11 12\n5 6 7 20 21 22">
+  <div class="w-py" id="py-10" data-title="3. 回归：最佳阈值" data-desc="两行：特征 x 和数值 y。按 MSE 找出最佳阈值（相邻不同取值的中点；相同时取较小者）。输出：«t = …»（1 位小数）、«chap = …»、«o‘ng = …»（叶节点均值，2 位小数）。" data-stdin="1 2 3 10 11 12\n5 6 7 20 21 22">
   <script type="text/plain" class="kod">
 x = list(map(float, input().split()))
 y = list(map(float, input().split()))
@@ -1082,7 +1082,7 @@ print(f"chap = {eng[2]:.2f}")
 print(f"o‘ng = {eng[3]:.2f}")
   </script></div>
 
-  <div class="w-py" id="py-11" data-title="4. 准备好走在树上" data-desc="在代码中，样本树是字典的形式. 输入：年龄为小时. 沿着树走动，在页面上取出答案： 主题： 是或 主题： 不是，然后 问题： N经过了多少问题." data-stdin="32 27 1">
+  <div class="w-py" id="py-11" data-title="4. 沿现成的树向下走" data-desc="代码中以字典形式给出一棵示例树。输入：«daqiqa yosh ios»。沿树向下走，输出叶节点的答案：«Obuna: ha» 或 «Obuna: yo‘q»，然后输出 «Savollar: N»，即经过了多少个问题。" data-stdin="32 27 1">
   <script type="text/plain" class="kod">
 daraxt = {"belgi": "daqiqa", "t": 31.5,
           "chap": {"belgi": "ios", "t": 0.5,
@@ -1113,7 +1113,7 @@ print("Obuna:", tugun["barg"])
 print("Savollar:", savol)
   </script></div>
 
-  <div class="w-py" id="py-12" data-title="5. 掌握标志的重要性" data-desc="输入：父节点的样本数为 n，其基因是 G，左子 （n_ch，G_ch） 和右子 （n_o，G_o） 在一行中的6个数字. 在3位精度下取出该分区的减重混合性减少 n·G − n_ch·G_ch − n_o·G_o （sklearn feature_importances_ is calculated from the sum of these major）." data-stdin="24 0.5 12 0.278 12 0.278">
+  <div class="w-py" id="py-12" data-title="5. 手工计算特征重要性" data-desc="输入：父节点样本数 n、其 Gini 值 G、左子节点（n_ch、G_ch）和右子节点（n_o、G_o），一行共 6 个数。输出该划分的“加权不纯度下降量” n·G − n_ch·G_ch − n_o·G_o，保留 3 位小数（sklearn 的 feature_importances_ 就是由这些量的总和计算的）。" data-stdin="24 0.5 12 0.278 12 0.278">
   <script type="text/plain" class="kod">
 n, G, nch, Gch, no, Go = map(float, input().split())
   </script>
@@ -1123,7 +1123,7 @@ n, G, nch, Gch, no, Go = map(float, input().split())
 print(f"{n * G - nch * Gch - no * Go:.3f}")
   </script></div>
 
-  <div class="w-py" id="py-13" data-title="第6节：深度和精确性" data-desc="订阅信息在代码中.输入：max_depth （0如果是 None）.通过 train_test_split （测试大小=0.25，随机状态=0，分层=y） 来读DecisionTreeClassifier. 三行：  页面： ...，  学习： ...，   测试： ... （3个房间）." data-stdin="2">
+  <div class="w-py" id="py-13" data-title="6. sklearn：深度与准确率" data-desc="订阅数据写在代码中。输入：max_depth（0 表示 None）。按 train_test_split(test_size=0.25, random_state=0, stratify=y) 划分，训练 DecisionTreeClassifier(max_depth, random_state=0)。输出三行：«Barglar: …»、«O‘quv: …»、«Test: …»（3 位小数）。" data-stdin="2">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1154,7 +1154,7 @@ print(f"O‘quv: {m.score(X_tr, y_tr):.3f}")
 print(f"Test: {m.score(X_te, y_te):.3f}")
   </script></div>
 
-  <div class="w-py" id="py-14" data-title="7楼： 公寓价格" data-desc="这些公寓的数据是编码的. 读出 DecisionTreeRegressor （（max_depth=3，random_state=0） 在整个数据中.输入： 空间室楼层中心. 价格： ...千美元 （1房间）." data-stdin="72 3 4 3">
+  <div class="w-py" id="py-14" data-title="7. sklearn：公寓价格" data-desc="公寓数据写在代码中。在全部数据上训练 DecisionTreeRegressor(max_depth=3, random_state=0)。输入：«maydon xona qavat markaz»。输出 «Narx: … ming $»（1 位小数）。" data-stdin="72 3 4 3">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1181,7 +1181,7 @@ yangi = pd.DataFrame([[a, b, c, d]], columns=X.columns)
 print(f"Narx: {m.predict(yangi)[0]:.1f} ming $")
   </script></div>
 
-  <div class="w-py" id="py-15" data-title="第8节：最重要的标志" data-desc="区块数据是编码的.输入：max_depth. DecisionTreeRegressor（max_depth， random_state=0） 在整个数据中读取. 将符号按重要性下降顺序排列为name：value （3个房间），并将每个字母排在单独的一行上." data-stdin="3">
+  <div class="w-py" id="py-15" data-title="8. sklearn：最重要的特征" data-desc="公寓数据写在代码中。输入：max_depth。在全部数据上训练 DecisionTreeRegressor(max_depth, random_state=0)。按重要性从高到低以 «nom: qiymat» 的形式输出各特征（3 位小数），每个特征单独一行。" data-stdin="3">
   <script type="text/plain" class="kod">
 import io
 import numpy as np
@@ -1212,14 +1212,14 @@ for nom, v in sorted(zip(X.columns, m.feature_importances_), key=lambda t: (-t[1
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td>将一个数值的价格归类到 DecisionTreeClassifier</td><td>每个价格都是一个单独的类</td><td>对于数值 ，使用 DecisionTreeRegressor</td></tr>
-    <tr><td>直接提供类别文本列 （android/ios）</td><td>错误：无法将字符串转换为浮动数</td><td>编码 （实验室工作4）： 0/1 或 One-Hot</td></tr>
-    <tr><td>简单的平均值，而不是重量平均值</td><td>小的清洁片错误地占优势</td><td>(n_ch/n) · G_ch + (n_o/n) · G _ o</td></tr>
-    <tr><td><code>random_state</code> 您可以教</td><td>在等质的分类中 ，每次都会有其他树</td><td><code>random_state=0</code></td></tr>
-    <tr><td>预期价格趋势继续下去</td><td>在区间之外预测恒定</td><td>线性模型 ，如果需要推理</td></tr>
-    <tr><td>在小集合中选择 max_depth 对于一个 train/test</td><td>结果是随机的</td><td>交叉验证</td></tr>
+    <tr><td>把数值型价格交给 DecisionTreeClassifier</td><td>每个价格都变成一个单独的“类别”</td><td>数值目标应使用 DecisionTreeRegressor</td></tr>
+    <tr><td>直接传入类别型文本列（“android”/“ios”）</td><td>ValueError: could not convert string to float</td><td>编码（实验课 4）：0/1 或 One-Hot</td></tr>
+    <tr><td>用简单平均代替加权平均</td><td>很小的纯子集会获得不应有的优势</td><td>(n_ch/n)·G_ch + (n_o/n)·G_o</td></tr>
+    <tr><td>训练时不设 <code>random_state</code></td><td>当多个划分同样好时，每次得到的树都不同</td><td><code>random_state=0</code></td></tr>
+    <tr><td>指望树能延续价格“趋势”</td><td>超出范围后预测值保持不变</td><td>需要外推时使用线性模型</td></tr>
+    <tr><td>在小数据集上仅凭一次 train/test 划分选择 max_depth</td><td>结果取决于偶然</td><td>交叉验证</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-16" data-bug data-title="追踪错误： 回归页" data-desc="该程序有3个错误. 输入：两个行x和y，第三行边界t. 正确的程序将生成两张纸的平均值分为x ≤ t，并重量 MSE：左 = ...右 = ... MSE = ... （2位）." data-stdin="1 2 3 10 11 12\n5 6 7 20 21 22\n6.5">
+  <div class="w-py" id="py-16" data-bug data-title="抓错高手：回归叶节点" data-desc="程序中有 3 处错误。输入：两行分别为 x 和 y，第三行为阈值 t。正确的程序输出按“x ≤ t”划分出的两个叶节点的均值和加权 MSE：«chap = … o‘ng = … MSE = …»（2 位小数）。" data-stdin="1 2 3 10 11 12\n5 6 7 20 21 22\n6.5">
   <script type="text/plain" class="kod">
 x = list(map(float, input().split()))
 y = list(map(float, input().split()))
@@ -1251,10 +1251,10 @@ print(f"chap = {sum(ch) / len(ch):.2f} o‘ng = {sum(on) / len(on):.2f} MSE = {m
 <section class="sec" data-toc="Boss level" data-sub="项目">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>主人级别：种植自己的树</h3>
-    <p>一个递归函数 <code>qur(X, y, chuqurlik)</code> 标记 （分类， Gini）：如果结是清洁的，深度为0或没有有用的分离，则叶 （多数级;等于小级）; 否则，在所有符号和边界 （邻近的唯一值中间） 中选择权重基因最小的符号 （如果等于前面的符号，然后是小边界），左侧部分 （≤） 和右侧部分的递归. 注册信息 （3 个字符） 在代码中. 入口：最大深度 <span class="xp">+ 60 XP 的时间</span></p>
-    <p>输出：先是树的规则 ，然后每一个内部节点 （每个级别为2个空白） <code>belgi &lt;= chegara</code>，每页 <code>-&gt; 1</code>左边在右边之前. 在最后一行： <code>读取精度： ...</code> 在所有数据中，你的树的准确性.</p>
-    <div class="w-py" id="py-17" data-title="循环树" data-stdin="2" data-rows="24">
+    <h3>Boss 关卡：种出你自己的树</h3>
+    <p>编写递归函数 <code>qur(X, y, chuqurlik)</code>（分类，Gini）：若节点纯净、深度降到 0 或没有有用的划分，则成为叶节点（多数类；相同时取较小类别）；否则在所有特征和阈值（相邻不同取值的中点）中选加权 Gini 最小者（相同时取排在前面的特征，再取较小阈值），对左（≤）右两部分递归。订阅数据（3 个特征）写在代码中。输入：最大深度。<span class="xp">+60 XP</span></p>
+    <p>输出：先输出树的规则：每个内部节点按缩进（每层 2 个空格）输出 <code>belgi &lt;= chegara</code>，叶节点输出 <code>-&gt; 1</code>；左分支在右分支之前。最后一行：<code>O‘quv aniqligi: …</code>（3 位小数），即你的树在全部数据上的准确率。</p>
+    <div class="w-py" id="py-17" data-title="递归决策树" data-stdin="2" data-rows="24">
     <script type="text/plain" class="kod">
 X = [[5, 19, 0], [12, 22, 0], [35, 24, 1], [40, 30, 0], [8, 35, 1], [50, 28, 1], [25, 21, 0], [45, 40, 0],
      [15, 26, 1], [60, 23, 0], [30, 33, 1], [20, 45, 0], [55, 19, 1], [10, 29, 0], [38, 27, 0], [28, 31, 1],
@@ -1327,7 +1327,7 @@ print(f"O‘quv aniqligi: {togri / len(y):.3f}")
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"在回归树中 ，分类是根据什么标准选择的 （以小数）？","o":["最小的重量级 MSE","Gini indeksi","Accuracy","最小的R2"],"a":0,"e":"criterion=\"squared_error\" — dispersiyaning eng katta kamayishi."},
    {"q":"三个物体在页面上，它们的值为30，34，38.","o":["34","30","38","102"],"a":0,"e":"O‘rtacha: 102 / 3 = 34."},
    {"q":"[ha, ha, yo‘q, yo‘q, yo‘q] uchun Gini?","o":["0.48","0.5","0.4","0.6"],"a":0,"e":"1 − (0.4² + 0.6²) = 1 − 0.52 = 0.48."},
@@ -1339,20 +1339,20 @@ print(f"O‘quv aniqligi: {togri / len(y):.3f}")
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>分类树和回归树有哪些主要区别？</summary><p>混杂度标准 （Gini/entropi MSE），叶子预测 （多数级平均），评估指标 （accuracy，F1  MAE，RMSE，R2）.增长算法相同 （CART）.</p></details>
-    <details class="qa"><summary>如何选择数字符号的候选边界？</summary><p>奇特的值被选出来，并由相邻对来作为中间候选;对于每一个，均为权重混合.</p></details>
-    <details class="qa"><summary>为什么我们需要重量基尼？</summary><p>孩子们的体积不同;大小应该对结果产生更大的影响.普通的平均小，但会错误地优先考虑干净的部分.</p></details>
-    <details class="qa"><summary>如何读取 export_text 的结果？</summary><p>每一行 问题 （标志 &lt;= 边界） 或 class / value . 下降表示深度;&lt;=角在左边，&gt;字号在它之后.</p></details>
-    <details class="qa"><summary>如何计算 feature_importances_ 和其限制？</summary><p>在每个符号上的所有分数中，n·G − n_ch·G_ch − n_o·G_o的总和被规范化. 限制：倾向于多值符号，在相关符号之间分配比例，不说明原因.</p></details>
-    <details class="qa"><summary>什么是预剪和后剪的区别？</summary><p>预剪切 在生长时进行限制 （max_depth，min_samples_leaf，min_samples _ split）. 后剪切 从完整的树木中砍掉无用的枝条 （ccp_alpha）</p></details>
-    <details class="qa"><summary>为什么回归树的预测图形是个梯子？</summary><p>每一行返回整个区间的一个平均值; 区间边界是分数边界.</p></details>
-    <details class="qa"><summary>如何在很少的数据中可靠地选择树的超参数？</summary><p>通过交叉验证 （StratifiedKFold），比较多对 （max_depth，min_samples_leaf） 来获得最好的平均结果.</p></details>
+    <details class="qa"><summary>分类树和回归树的主要区别是什么？</summary><p>不纯度准则（Gini/熵 ↔ MSE）、叶节点预测（多数类 ↔ 平均值）、评估指标（accuracy、F1 ↔ MAE、RMSE、R²）。生长算法相同（CART）。</p></details>
+    <details class="qa"><summary>数值特征的候选阈值如何选取？</summary><p>将不同取值排序，相邻两值的中点即为候选阈值；对每个候选值计算加权不纯度。</p></details>
+    <details class="qa"><summary>为什么需要加权 Gini（或 MSE）？</summary><p>子节点的大小不同，较大的部分应对结果有更大影响。简单平均会让很小但纯的部分占到不应有的优势。</p></details>
+    <details class="qa"><summary>如何阅读 export_text 的输出？</summary><p>每一行要么是一个问题（特征 &lt;= 阈值），要么是叶节点（class / value）。缩进表示深度；“&lt;=”分支在左，“&gt;”分支排在它之后。</p></details>
+    <details class="qa"><summary>feature_importances_ 是如何计算的？它有哪些局限？</summary><p>对每个特征上所有划分的 n·G − n_ch·G_ch − n_o·G_o 求和后归一化。局限：偏向取值多的特征，相关特征之间会分摊份额，并且不能说明因果关系。</p></details>
+    <details class="qa"><summary>预剪枝和后剪枝有什么区别？</summary><p>预剪枝是在生长过程中加以限制（max_depth、min_samples_leaf、min_samples_split）。后剪枝是在树完全长成后再剪掉无用分支（ccp_alpha）。</p></details>
+    <details class="qa"><summary>为什么回归树的预测曲线呈阶梯状？</summary><p>每个叶节点为整个区间返回同一个平均值；区间的边界就是划分阈值。</p></details>
+    <details class="qa"><summary>在小数据集上如何可靠地选择决策树的超参数？</summary><p>用交叉验证（StratifiedKFold）比较若干组 (max_depth, min_samples_leaf)，取平均结果最好的一组。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>决策树算法的运行原理</b> （4小时）. 根据您的选择，取一个分类或回归问题： 1） 手动计算根部位 （至少2个符号）; 2） 学习树叶并将规则与手动计算相比较; 3） 使用交叉验证选择 max_depth/min_samples_leaf 4） 在您的结果示例中指出树的弱点 （过度配合，推断，不稳定）.</p>
+  <p>课程大纲中的自主学习题目：<b>“Decision Tree 算法的工作原理”</b>（4 学时）。按你的题号选一个分类或回归问题：1）手工计算根节点划分（至少 2 个特征）；2）训练 sklearn 决策树，将其规则与手工计算结果比较；3）用交叉验证选择 max_depth/min_samples_leaf；4）结合自己的结果说明决策树的弱点（过拟合、外推、不稳定）。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["评分：学生是否会放弃课程？ （继续，平均成绩，工作率为0/1）.",
    "回归：安第市场果价格 （重量，品种代码，月份）.",
@@ -1368,24 +1368,24 @@ print(f"O‘quv aniqligi: {togri / len(y):.3f}")
    "Regressiya: make_regression(n_samples=200, n_features=3, noise=15, random_state=0); daraxt va LinearRegression ni taqqoslang."]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>根部位是手动计算的 ，并且可以与 sklearn 相匹配</td><td>2</td></tr>
-    <tr><td>超级参数是通过交叉验证选择的</td><td>1</td></tr>
-    <tr><td>解释了树的规则和符号的重要性</td><td>1</td></tr>
-    <tr><td>弱点分析，代码质量</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>根节点划分手工计算正确且与 sklearn 一致</td><td>2</td></tr>
+    <tr><td>超参数通过交叉验证选定</td><td>1</td></tr>
+    <tr><td>对树的规则和特征重要性做了解读</td><td>1</td></tr>
+    <tr><td>弱点分析与代码质量</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>一个算法</b>在分类和回归中，CART的增长是相同的; 只有标准和叶子不同.</div>
-    <div><b>进行分类</b>几率/值; 叶子是多数类，也可能是等级的比例.</div>
-    <div><b>回归方式</b>MSE （分散减小）; 叶子平均值;预测阶段.</div>
-    <div><b>边界</b>邻近的唯一值的平均值;权重混合是最小的.</div>
-    <div><b>发言人</b>导出_文本规则，功能_重要_ （小心）.</div>
-    <div><b>复杂度：</b>max_depth，min_samples_leaf （预修剪），ccp_alpha （后修剪）  在履历中.</div>
-    <div><b>限制条件</b>没有过度调整，不稳定性或推断.</div>
+    <div><b>同一种算法</b>CART 在分类和回归中的生长方式相同，只有准则和叶节点不同。</div>
+    <div><b>分类</b>Gini/熵；叶节点为多数类，概率为各类占比。</div>
+    <div><b>回归</b>MSE（方差缩减）；叶节点取平均值；预测呈阶梯状。</div>
+    <div><b>阈值</b>相邻不同取值的中点；加权不纯度最小。</div>
+    <div><b>解读</b>export_text 规则、feature_importances_（需谨慎）。</div>
+    <div><b>复杂度</b>max_depth、min_samples_leaf（预剪枝）、ccp_alpha（后剪枝），用 CV 选择。</div>
+    <div><b>局限</b>过拟合、不稳定、无法外推；Random Forest（实验课 12）可以缓解。</div>
   </div>
 </section>
 <section class="final" id="natija">

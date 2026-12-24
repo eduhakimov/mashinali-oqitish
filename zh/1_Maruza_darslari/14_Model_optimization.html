@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/1_Maruza_darslari/14_Model_optimization.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/1_Maruza_darslari/14_Model_optimization.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/1_Maruza_darslari/14_Model_optimization.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/1_Maruza_darslari/14_Model_optimization.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/1_Maruza_darslari/14_Model_optimization.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "M14", "kind": "maruza", "num": 14, "prog": "ml", "title": "模型优化（Model optimization）", "lead": "模型建好了，但它的“旋钮”——树的深度、邻居数量、C 和 gamma——该怎么调？如果随意挑选并总在测试集上检验，最终你连测试集也会“背下来”。本课你将学习诚实评估模型的方法（hold-out、k 折、分层以及时间序列交叉验证）和系统化搜索超参数的方法（grid search、random search），并亲眼看到 data leakage 这个陷阱。", "duration": "2 个学时（80 分钟）", "goals": ["你可以区分模型参数和超级参数", "您可以解释 train，validation 和 test 套件的功能以及为什么不使用它们来配置测试套件", "您可以使用k-fold，分层 k-fold，离开一个out和TimeSeriesSplit", "您可以解释cross_val_score和cross_validate的结果 （平均值 ± std）", "您可以使用管道在交叉验证中防止数据泄露", "使用 GridSearchCV 和 RandomizedSearchCV ，您可以选择超参数并读取结果", "能否解释为什么随机搜索通常比网格搜索更有效？"], "plan": ["交叉验证，网格搜索，随机搜索和超参数调整"], "file": "14_Model_optimization.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M14", "kind": "maruza", "num": 14, "prog": "ml", "title": "模型优化（Model optimization）", "lead": "模型建好了，但它的“旋钮”——树的深度、邻居数量、C 和 gamma——该怎么调？如果随意挑选并总在测试集上检验，最终你连测试集也会“背下来”。本课你将学习诚实评估模型的方法（hold-out、k 折、分层以及时间序列交叉验证）和系统化搜索超参数的方法（grid search、random search），并亲眼看到 data leakage 这个陷阱。", "duration": "2 个学时（80 分钟）", "goals": ["区分模型参数与超参数", "解释训练集、验证集和测试集的作用，以及为何不能用测试集调参", "运用 k-fold、stratified k-fold、leave-one-out 和 TimeSeriesSplit 方法", "解读 cross_val_score 和 cross_validate 的结果（均值 ± std）", "借助 Pipeline 防止交叉验证内部的数据泄漏", "用 GridSearchCV 和 RandomizedSearchCV 选择超参数并读懂结果", "解释为什么 random search 往往比 grid search 更高效"], "plan": ["交叉验证、网格搜索、随机搜索与超参数调优"], "file": "14_Model_optimization.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>机器学习入门</span></a>
@@ -662,13 +662,13 @@ code{color:var(--accent)}
   </div>
   <div class="num">14</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>你可以区分模型参数和超级参数</li><li>您可以解释 train，validation 和 test 套件的功能以及为什么不使用它们来配置测试套件</li><li>您可以使用k-fold，分层 k-fold，离开一个out和TimeSeriesSplit</li><li>您可以解释cross_val_score和cross_validate的结果 （平均值 ± std）</li><li>您可以使用管道在交叉验证中防止数据泄露</li><li>使用 GridSearchCV 和 RandomizedSearchCV ，您可以选择超参数并读取结果</li><li>能否解释为什么随机搜索通常比网格搜索更有效？</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>交叉验证，网格搜索，随机搜索和超参数调整</li></ol></div></div><div class="pyto"><p>黄金规则： <b>测试套件在内</b>你只能打开它一次，在最后的阶段，以评估你选择的最终模型. 为了选择超参数，你只需要在列车内进行交叉验证.</p></div></section>
-<div class="hook"><b class="q">一个学生预先知道考试题的分数是5，这是否表明他有知识？</b><p>不是的.在模型中，如果我们根据测试结果不断地调整超值参数， <b>根据测试套件</b> 在现实生活中，当新的客户，新图片，新交易到来时，它表现得比预期的要差. 另一个问题是：调整有太多了 - - 随机森林5个6个，渐变增强8个10个. 手动转换它们需要数小时时间. 今天我们将学习诚实的模型评估和科学自动调整.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>区分模型参数与超参数</li><li>解释训练集、验证集和测试集的作用，以及为何不能用测试集调参</li><li>运用 k-fold、stratified k-fold、leave-one-out 和 TimeSeriesSplit 方法</li><li>解读 cross_val_score 和 cross_validate 的结果（均值 ± std）</li><li>借助 Pipeline 防止交叉验证内部的数据泄漏</li><li>用 GridSearchCV 和 RandomizedSearchCV 选择超参数并读懂结果</li><li>解释为什么 random search 往往比 grid search 更高效</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>交叉验证、网格搜索、随机搜索与超参数调优</li></ol></div></div><div class="pyto"><p>黄金法则：<b>测试集锁在保险柜里</b>。只在最后打开一次，用来评估选定的最终模型。选超参数时只用 train 内部的交叉验证。</p></div></section>
+<div class="hook"><b class="q">一个事先知道考题的学生得了满分，这能说明他的水平吗？</b><p>当然不能。模型也一样：如果我们根据测试结果反复修改超参数，模型实际上就<b>迎合了测试集</b>，到了现实中，面对新客户、新图像、新交易时，表现会不如预期。另一个问题是调节“旋钮”很多：Random Forest 有 5–6 个，Gradient Boosting 有 8–10 个。手动调节要花数小时。今天我们学习如何诚实地评估模型，并以科学的方式自动调节这些旋钮。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <p class="lead-p">首先，请记住这个词的意思，然后点击查看.</p>
-  <div class="w-flip" data-title="10个基本术语"><script type="application/json">
+  <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
+  <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
    {"t":"参数 （模型参数）","d":"模型从数据中学习的值：线性回归率，树上的分数边界."},
    {"t":"Giperparametr (hyperparameter)","d":"在训练之前，人类 （或搜索算法） 选择的设置是：max_depth，n_neighbors，C，learning_rate."},
@@ -677,44 +677,44 @@ code{color:var(--accent)}
    {"t":"K-fold cross-validation","d":"Ma’lumot k ta teng qismga (fold) bo‘linadi; har bir qism navbat bilan validatsiya, qolganlari train. k ta baho o‘rtachasi olinadi."},
    {"t":"Stratified k-fold","d":"每个文件中的k-fold是保持整个数据中类比的标准选择，在分类中 （特别是不均衡的类）."},
    {"t":"网格搜索","d":"通过交叉验证测试所有预先给定的 （网状） 的超参数组合，然后选择最好的."},
-   {"t":"随机搜索","d":"从分布中随机选择n_iter次测试超参数. 在相同的预算下，通常比网格更有效."},
+   {"t":"随机搜索（Random search）","d":"从分布中随机选择n_iter次测试超参数. 在相同的预算下，通常比网格更有效."},
    {"t":"数据泄露","d":"验证或测试数据的信息被入到教学中，结果是评估过度乐观."},
    {"t":"Nested cross-validation","d":"内部简历选择超级参数，外部简历对整个\"识别+培训\"过程进行诚实的评估."}
   ]
   </script></div>
 </section>
 
-<section class="sec" data-toc="CV 和 超参数" data-sub="主题 14.1">
-  <h2>交叉验证，网格搜索，随机搜索和超参数调整</h2>
-  <p class="lead-p">在之前的课程中 ，你只需要一次 <code>train_test_split</code> 现在我们将这个过程系统化：如何评估，调整和搜索.</p>
+<section class="sec" data-toc="CV 与超参数" data-sub="主题 14.1">
+  <h2>交叉验证、网格搜索、随机搜索与超参数调优</h2>
+  <p class="lead-p">此前的课上，我们只用一次 <code>train_test_split</code> 划分来评估模型（在实验课 6 中初次接触过交叉验证）。现在把这个过程系统化：怎样评估、调什么、怎样搜索。</p>
 
-  <h3>1. 参数和超级参数</h3>
-  <div class="table-wrap"><div class="cap">表14.1 . 可学习的参数和可调用的超级参数</div>
-  <table><thead><tr><th>模型</th><th>参数 （fit() 自行检索</th><th>超级参数 （可自行选择）</th></tr></thead><tbody>
-    <tr><td>线性 / 斜度回归</td><td>这些系数是w，b.</td><td><code>alpha</code> （调节力）</td></tr>
-    <tr><td>逻辑回归</td><td>时间系数</td><td><code>C</code>, <code>penalty</code>, <code>solver</code></td></tr>
-    <tr><td>k-NN 在</td><td>（记住数据）</td><td><code>n_neighbors</code>, <code>weights</code>, <code>metric</code></td></tr>
-    <tr><td>决策树</td><td>分区符号和边界</td><td><code>max_depth</code>, <code>min_samples_leaf</code>, <code>criterion</code></td></tr>
-    <tr><td>在RBF中</td><td>基向量及其系数</td><td><code>C</code>, <code>gamma</code></td></tr>
-    <tr><td>渐变增强</td><td>树木结构</td><td><code>n_estimators</code>, <code>learning_rate</code>, <code>max_depth</code>, <code>subsample</code></td></tr>
+  <h3>1. 参数与超参数</h3>
+  <div class="table-wrap"><div class="cap">表 14.1 学习得到的参数与需调节的超参数</div>
+  <table><thead><tr><th>模型</th><th>参数（由 fit() 自动求得）</th><th>超参数（由你选择）</th></tr></thead><tbody>
+    <tr><td>线性回归 / Ridge 回归</td><td>系数 w、b</td><td><code>alpha</code>（正则化强度）</td></tr>
+    <tr><td>逻辑回归</td><td>系数</td><td><code>C</code>, <code>penalty</code>, <code>solver</code></td></tr>
+    <tr><td>k-NN</td><td>—（记住数据）</td><td><code>n_neighbors</code>, <code>weights</code>, <code>metric</code></td></tr>
+    <tr><td>决策树</td><td>划分所用的特征与阈值</td><td><code>max_depth</code>, <code>min_samples_leaf</code>, <code>criterion</code></td></tr>
+    <tr><td>SVM（RBF）</td><td>支持向量及其系数</td><td><code>C</code>, <code>gamma</code></td></tr>
+    <tr><td>Gradient Boosting</td><td>树的结构</td><td><code>n_estimators</code>, <code>learning_rate</code>, <code>max_depth</code>, <code>subsample</code></td></tr>
   </tbody></table></div>
-  <p>超参数是控制模型复杂性的手.请记住第10讲的偏差方程： <code>max_depth</code> 非常小的不足，很大的过剩. 最佳值取决于数据，并且仅限于 <b>经验</b> 通过验证.</p>
+  <p>超参数是控制模型复杂度的“旋钮”。回忆第10讲中的偏差-方差权衡：<code>max_depth</code> 太小会欠拟合，太大会过拟合。最优值取决于数据，只能通过<b>实验</b>（验证）找到。</p>
 
-  <h3>2. 训练，验证和测试：为什么要三套？</h3>
+  <h3>2. Train、validation 与 test：为什么要三个集合？</h3>
   <figure class="fig">
-    <svg viewBox="0 0 660 150" role="img" aria-label="训练，验证和测试">
+    <svg viewBox="0 0 660 150" role="img" aria-label="划分为 train、validation、test">
       <g font-family="Inter, sans-serif" font-size="13">
-        <rect x="20" y="30" width="380" height="44" rx="8" fill="rgba(232,121,249,.22)" stroke="#E879F9"/><text x="210" y="57" fill="#F1EEFF" text-anchor="middle">列车 （60%） 学习参数</text>
-        <rect x="405" y="30" width="120" height="44" rx="8" fill="rgba(56,189,248,.22)" stroke="#38BDF8"/><text x="465" y="50" fill="#F1EEFF" text-anchor="middle">验证 （20%）</text><text x="465" y="66" fill="#BDB6E2" text-anchor="middle" font-size="11">giperparametrlar</text>
-        <rect x="530" y="30" width="110" height="44" rx="8" fill="rgba(251,191,36,.22)" stroke="#FBBF24"/><text x="585" y="50" fill="#F1EEFF" text-anchor="middle">测试 （20%）</text><text x="585" y="66" fill="#BDB6E2" text-anchor="middle" font-size="11">最终评价1次</text>
-        <text x="20" y="104" fill="#BDB6E2" font-size="12">在交叉验证中，train + validation部分会被分成k个不同的组;而测试套则不会被触及.</text>
-        <text x="20" y="128" fill="#BDB6E2" font-size="12">在较小的数据 （几百行） 中，使用k-fold CV比单独验证更可靠.</text>
+        <rect x="20" y="30" width="380" height="44" rx="8" fill="rgba(232,121,249,.22)" stroke="#E879F9"/><text x="210" y="57" fill="#F1EEFF" text-anchor="middle">Train（60%）：学习参数</text>
+        <rect x="405" y="30" width="120" height="44" rx="8" fill="rgba(56,189,248,.22)" stroke="#38BDF8"/><text x="465" y="50" fill="#F1EEFF" text-anchor="middle">Validation（20%）</text><text x="465" y="66" fill="#BDB6E2" text-anchor="middle" font-size="11">giperparametrlar</text>
+        <rect x="530" y="30" width="110" height="44" rx="8" fill="rgba(251,191,36,.22)" stroke="#FBBF24"/><text x="585" y="50" fill="#F1EEFF" text-anchor="middle">Test（20%）</text><text x="585" y="66" fill="#BDB6E2" text-anchor="middle" font-size="11">最终评估，仅 1 次</text>
+        <text x="20" y="104" fill="#BDB6E2" font-size="12">在交叉验证中，train + validation 部分按不同方式划分 k 次；测试集完全不动。</text>
+        <text x="20" y="128" fill="#BDB6E2" font-size="12">数据量小（几百行）时，用 k 折 CV 代替单独的验证集要可靠得多。</text>
       </g>
     </svg>
-    <figcaption><b>14.1 图</b> 三个集合及其作用.</figcaption>
+    <figcaption><b>图 14.1</b> 三个集合及其作用。</figcaption>
   </figure>
-  <p>持仓的问题是： <b>随机分布的依赖性</b>在一个小数据库中，可能有一种分类成功了，而另一种不太好.</p>
-  <div class="w-py" id="py-1" data-title="持有者可以在多大程度上？" data-desc="同一个模型，同样的数据，只是不同的random_state. 精度会有什么变化？">
+  <p>Hold-out 的问题在于结果<b>依赖随机划分</b>。数据量小时，某次划分可能走运，另一次可能倒霉。不信就来验证一下：</p>
+  <div class="w-py" id="py-1" data-title="Hold-out 的结果会“跳动”多大？" data-desc="同一个模型、同一批数据，只有 random_state 不同。准确率会变化多少？">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_wine
@@ -731,10 +731,10 @@ for rs in range(10):
 print(f"Eng kichik: {min(natija):.3f}, eng katta: {max(natija):.3f}")
   </script></div>
 
-  <h3>3. K-fold 交叉验证</h3>
-  <p><b>在K-foldCV中</b>：数据被分成k个部分;每次读取模型的k次 ，一个是验证，其余的k-1 train. <b>中间值</b> （品质） 和 <b>标准偏离</b> 每个对象都只能接受一次验证.</p>
-  <div class="callout def"><span class="ct">公式</span><p>CV = (1/k) · Σ<sub>i=1..k</sub> 价格<sub>在</sub>. 总是以0.953 ± 0.021的形式写在报告中. k通常为5或10;随着k的增加，计算就会变得更加昂贵.</p></div>
-  <p>在下面的可视化器中 ， 20 个对象 <b>按类别进行排序</b> 在现实生活中，文件通常以同样的顺序排列. 切换模式，找出哪个分区只有一个类落入验证.</p>
+  <h3>3. K 折交叉验证</h3>
+  <p><b>K 折 CV</b>：把数据分成 k 份，模型训练 k 次，每次用一份做验证、其余 k − 1 份做训练。结果是 k 个得分，以及它们的<b>均值</b>（质量）和<b>标准差</b>（稳定性）。每个对象恰好参与一次验证。</p>
+  <div class="callout def"><span class="ct">公式</span><p>CV = (1/k) · Σ<sub>i=1..k</sub> 得分<sub>i</sub>。报告中一律写成“0.953 ± 0.021”的形式。k 通常取 5 或 10；k 越大，计算成本相应增至 k 倍。</p></div>
+  <p>下面的可视化工具中，20 个对象是<b>按类别排序的</b>（先是 12 个 A 类，后是 8 个 B 类），现实中的文件也常常是这种顺序。切换模式，找出哪种划分会使验证集中只剩一个类别。</p>
   <div class="card" id="m14-kf">
     <style>
       #m14-kf .m14-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
@@ -753,14 +753,14 @@ print(f"Eng kichik: {min(natija):.3f}, eng katta: {max(natija):.3f}")
     </style>
     <h4 style="margin-top:0">:ik-kubik: K-fold 可视化器</h4>
     <div class="m14-row">
-      <button class="btn sm m14-tab on" data-m="kf" type="button">在KFold中</button>
-      <button class="btn sm m14-tab" data-m="ks" type="button">KFold + 移动</button>
-      <button class="btn sm m14-tab" data-m="sk" type="button">在 StratifiedKFold</button>
-      <button class="btn sm m14-tab" data-m="ts" type="button">时间序列分割</button>
-      <button class="btn sm m14-tab" data-m="lo" type="button">离开一个出去</button>
+      <button class="btn sm m14-tab on" data-m="kf" type="button">KFold</button>
+      <button class="btn sm m14-tab" data-m="ks" type="button">KFold + shuffle</button>
+      <button class="btn sm m14-tab" data-m="sk" type="button">StratifiedKFold</button>
+      <button class="btn sm m14-tab" data-m="ts" type="button">TimeSeriesSplit</button>
+      <button class="btn sm m14-tab" data-m="lo" type="button">Leave-One-Out</button>
     </div>
-    <div class="m14-row"><span>k （n_ 分割）：</span><input class="m14-k" type="range" min="2" max="10" value="5" aria-label="文件的数量"><span class="m14-v">5</span>
-      <span style="font-size:.85rem;color:var(--text-2)">rangli — validatsiya (sariq ramka), xira — train, uzuq — ishlatilmaydi</span></div>
+    <div class="m14-row"><span>k（n_splits）：</span><input class="m14-k" type="range" min="2" max="10" value="5" aria-label="折数"><span class="m14-v">5</span>
+      <span style="font-size:.85rem;color:var(--text-2)">彩色：验证集（黄色边框），淡色：train，虚线：未使用</span></div>
     <div class="m14-gr"></div>
     <div class="m14-st" aria-live="polite"></div>
   </div>
@@ -795,16 +795,16 @@ print(f"Eng kichik: {min(natija):.3f}, eng katta: {max(natija):.3f}")
     w.querySelector('.m14-k').addEventListener('input',draw); draw();
   })();
   </script>
-  <div class="table-wrap"><div class="cap">表 14.2 . 交叉验证类型 （sklearn.model_selection）</div>
+  <div class="table-wrap"><div class="cap">表 14.2 交叉验证的类型（sklearn.model_selection）</div>
   <table><thead><tr><th>方法</th><th>何时使用</th><th>sklearn</th></tr></thead><tbody>
-    <tr><td>K- 文件</td><td>如果数据是混合的，则回归</td><td><code>KFold(n_splits=5, shuffle=True, random_state=0)</code></td></tr>
-    <tr><td>分层的 k- 折叠</td><td>分类 （特别是不均衡的等级）</td><td><code>StratifiedKFold(5, shuffle=True, random_state=0)</code></td></tr>
-    <tr><td>离开一个出去</td><td>非常小的数据 （几十个对象）</td><td><code>LeaveOneOut()</code></td></tr>
-    <tr><td>组 k- 文件</td><td>不应分成属于同一组的物体 （一个病人的多张照片）</td><td><code>GroupKFold(5)</code></td></tr>
-    <tr><td>时间序列分割</td><td>时间表：销售，汇率和天气</td><td><code>TimeSeriesSplit(5)</code></td></tr>
+    <tr><td>K-fold</td><td>回归，且数据已打乱时</td><td><code>KFold(n_splits=5, shuffle=True, random_state=0)</code></td></tr>
+    <tr><td>Stratified k-fold</td><td>分类（尤其是类别不平衡时）</td><td><code>StratifiedKFold(5, shuffle=True, random_state=0)</code></td></tr>
+    <tr><td>Leave-One-Out</td><td>数据极少（几十个对象）</td><td><code>LeaveOneOut()</code></td></tr>
+    <tr><td>Group k-fold</td><td>同一组的对象（同一患者的多张图像）不能被拆开</td><td><code>GroupKFold(5)</code></td></tr>
+    <tr><td>Time series split</td><td>时间序列：销量、汇率、天气</td><td><code>TimeSeriesSplit(5)</code></td></tr>
   </tbody></table></div>
-  <div class="callout tip"><span class="ct">查看更多</span><p><code>cross_val_score(model, X, y, cv=5)</code> 对于分类器 ，自动 <b>在 StratifiedKFold</b> 对于回归函数，它使用的是 （shuffle=False） 和简单的 KFold. <code>cv=</code> 如果您需要更多的指标，请自行给出对象. <code>cross_validate(model, X, y, cv=5, scoring=["accuracy", "f1"])</code>.</p></div>
-  <div class="w-py" id="py-2" data-title="cross_val_score 和 cross_validate 两个值" data-rows="14">
+  <div class="callout tip"><span class="ct">须知</span><p><code>cross_val_score(model, X, y, cv=5)</code> 对分类器自动使用 <b>StratifiedKFold</b>（shuffle=False），对回归器使用普通 KFold。如需打乱数据，请自行把对象传给 <code>cv=</code>。如需多个指标，用 <code>cross_validate(model, X, y, cv=5, scoring=["accuracy", "f1"])</code>。</p></div>
+  <div class="w-py" id="py-2" data-title="cross_val_score 与 cross_validate" data-rows="14">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_breast_cancer
@@ -824,9 +824,9 @@ for m in ["test_accuracy", "test_recall", "test_f1"]:
     print(f"{m:14s} {r[m].mean():.3f}")
   </script></div>
 
-  <h3>4. 数据泄露：最严重的错误</h3>
-  <p>泄漏是关于验证文件的信息泄露到训练中.经典例子： <b>整个人</b> 在数据中选择标记，然后进行交叉验证. 这样每个文件的"train"部分实际上也可以查看验证数据. <b>完全随机的</b> 标记和随机标签，实际准确度应该在50%左右.</p>
-  <div class="w-py" id="py-3" data-tez data-title="泄漏实验：比随机噪声更好的模型" data-desc="有两种方法： （1） 在整个数据中选择字符，然后是CV; （2） 将字符的选择放入管道." data-rows="16">
+  <h3>4. 数据泄露：最危险的错误</h3>
+  <p>数据泄露是指验证折的信息渗入了训练过程。经典例子：先在<b>全部</b>数据上做缩放或特征选择，再做交叉验证。这样每一折的“train”部分实际上已经“看过”验证数据。下面的实验中有 1000 个<b>完全随机的</b>特征和随机标签，真实准确率应该在 50% 左右。可一旦发生泄露……</p>
+  <div class="w-py" id="py-3" data-tez data-title="泄露实验：从随机噪声中得到的“好”模型" data-desc="两种做法：（1）在全部数据上选择特征，再做 CV；（2）把特征选择放进 Pipeline。" data-rows="16">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.feature_selection import SelectKBest, f_classif
@@ -848,17 +848,17 @@ togri = cross_val_score(pipe, X, y, cv=5).mean()
 print(f"Leakage bilan:  {xato:.3f}")
 print(f"Pipeline bilan: {togri:.3f}  (tasodifiy taxmin ≈ 0.5)")
   </script></div>
-  <div class="callout warn"><span class="ct">规则</span><p>从数据中学习的任何步骤 <code>StandardScaler</code>, <code>SimpleImputer</code>, <code>SelectKBest</code>, <code>PCA</code>，目标编码 <b>在管道中</b> 这样一来，CV和网格搜索只能在每个文件中找到列车. <code>fit</code> 这样做.</p></div>
+  <div class="callout warn"><span class="ct">规则</span><p>任何从数据中“学习”东西的步骤（<code>StandardScaler</code>、<code>SimpleImputer</code>、<code>SelectKBest</code>、<code>PCA</code>、target encoding）都必须放在 <b>Pipeline 内</b>。这样 CV 和 grid search 在每一折中只在 train 部分对它做 <code>fit</code>。</p></div>
 
-  <h3>5. 网格搜索：所有组合</h3>
-  <p><b>在 GridSearchCV</b> 通过交叉验证测试给定的网中的所有组合. <b>分数值</b>： 4个C值，4个gamma值和cv=5 → 4 · 4 · 5 =80次训练 （+1 最好的在整个列车中重新训练） <code>refit=True</code>).</p>
+  <h3>5. Grid search：遍历所有组合</h3>
+  <p><b>GridSearchCV</b> 用交叉验证尝试给定网格中的所有组合。组合数等于各参数取值个数的<b>乘积</b>：C 取 4 个值，gamma 取 4 个值，cv = 5 → 4 · 4 · 5 = 80 次训练（另加 1 次：用全部 train 重新训练最佳组合，<code>refit=True</code>）。</p>
   <ol class="steps">
-    <li><div class="st-title">管道和网</div><p>通过管道步骤名称访问： <code>{"svc__C": [0.1, 1, 10, 100], "svc__gamma": [0.001, 0.01, 0.1, 1]}</code> 两个底线表示步骤参数.</p></li>
+    <li><div class="st-title">Pipeline 与参数网格</div><p>通过名称引用 Pipeline 的步骤：<code>{"svc__C": [0.1, 1, 10, 100], "svc__gamma": [0.001, 0.01, 0.1, 1]}</code>，双下划线表示“步骤__参数”。</p></li>
     <li><div class="st-title">搜索</div><p><code>gs = GridSearchCV(pipe, param_grid, cv=5, scoring="accuracy")</code>， 然后 <code>gs.fit(X_train, y_train)</code>.</p></li>
-    <li><div class="st-title">结果</div><p><code>gs.best_params_</code> 最好的组合， <code>gs.best_score_</code> 他的简历， <code>gs.best_estimator_</code> 重新训练的模型 <code>gs.cv_results_</code> 所有组合的表.</p></li>
-    <li><div class="st-title">最终评分</div><p>只要打开一个子： <code>gs.score(X_test, y_test)</code>这个数字会被记录在报告中.</p></li>
+    <li><div class="st-title">结果</div><p><code>gs.best_params_</code> 是最佳组合，<code>gs.best_score_</code> 是它的 CV 得分，<code>gs.best_estimator_</code> 是重新训练好的模型，<code>gs.cv_results_</code> 是所有组合的结果表。</p></li>
+    <li><div class="st-title">最终评分</div><p>直到现在才打开保险柜：<code>gs.score(X_test, y_test)</code>。这个数字写进报告。</p></li>
   </ol>
-  <div class="w-py" id="py-4" data-tez data-title="GridSearchCV： 在SVM中使用C和gamma" data-desc="16个组合乘以5次折叠，等于80次练习." data-rows="18">
+  <div class="w-py" id="py-4" data-tez data-title="GridSearchCV：SVM 的 C 和 gamma" data-desc="16 种组合 × 5 折 = 80 次训练。需要几秒钟。" data-rows="18">
   <script type="text/plain" class="kod">
 import warnings
 warnings.filterwarnings("ignore")
@@ -880,10 +880,10 @@ print("Test (yakuniy, bir marta):", round(gs.score(Xte, yte), 3))
 jad = pd.DataFrame(gs.cv_results_).pivot_table(index="param_svc__C", columns="param_svc__gamma", values="mean_test_score")
 print(jad.round(3))
   </script></div>
-  <div class="callout note"><span class="ct">阅读结果</span><p>看表：最好的组合 （C=100 ， 马 = 0.001） 是 <b>在该角</b> 这是一个信号，表明可能是真正的最佳网络之外. 下一步：扩展网络 （C=100，1000，10，000;gamma = 0.0001，0.001） 并重复搜索. 此外，在gamma = 1 列中，准确度大约为0.63，这也意味着始终是多数类级别： 如果gamma太大，RBF-SVM会单独出每个点，并在新的点上失效.</p></div>
+  <div class="callout note"><span class="ct">解读结果</span><p>看一下表格：最佳组合（C = 100，gamma = 0.001）位于网格的<b>角落</b>。这是一个信号，说明真正的最优点可能在网格之外。下一步是朝这个方向扩展网格（C = 100、1000、10 000；gamma = 0.0001、0.001）并重新搜索。另外，gamma = 1 那一列的准确率约为 0.63，相当于“永远预测多数类”：gamma 过大时，RBF-SVM 把每个点单独“背”下来，对新点束手无策。</p></div>
 
-  <h3>6. 随机搜索和关键参数效果</h3>
-  <p>网格搜索有两个缺点. <b>爆炸</b>： 5个值的组合 → 55 = 3125 对于每一个5个参数.第二种比较精确：通常只有两个参数真正重要. 3×3网可以提供9个试验，但只有一项关键参数 <b>3个</b> 九个随机点是它的分数. <b>9个</b> 在下面的小程序中可以看到：颜色验证精度;水平参数是重要的，垂直几乎没有影响.</p>
+  <h3>6. Random search 与“重要参数”效应</h3>
+  <p>Grid search 有两个弱点。第一是<b>组合爆炸</b>：5 个参数各取 5 个值 → 5⁵ = 3125 种组合。第二更微妙：通常只有一两个参数真正重要。3 × 3 网格做 9 次试验，但只测试了重要参数的<b>3 个</b>不同取值。而 9 个随机点测试了它的<b>9 个</b>不同取值（Bergstra 与 Bengio，2012）。在下面的组件中观察：颜色表示验证准确率；横向参数很重要，纵向参数几乎没有影响。</p>
   <div class="card" id="m14-gs">
     <style>
       #m14-gs .m14-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
@@ -896,11 +896,11 @@ print(jad.round(3))
     </style>
     <h4 style="margin-top:0">:ik-qidiruv: Grid search 与 random search：相同预算</h4>
     <div class="m14-row">
-      <label>预算 （试验数）： <select class="m14-b" aria-label="预算"><option value="2">4</option><option value="3" selected>9</option><option value="4">16</option><option value="5">25</option><option value="6">36</option></select></label>
+      <label>预算（试验次数）： <select class="m14-b" aria-label="预算"><option value="2">4</option><option value="3" selected>9</option><option value="4">16</option><option value="5">25</option><option value="6">36</option></select></label>
       <button class="btn sm m14-new" type="button">:ik-takror: 新的随机点</button>
-      <button class="btn sm primary m14-rep" type="button">500 次重复</button>
+      <button class="btn sm primary m14-rep" type="button">重复 500 次</button>
     </div>
-    <div class="m14-g"><div><h5>网格搜索</h5><canvas class="m14-c1" width="320" height="300" aria-label="网格搜索"></canvas></div><div><h5>随机搜索</h5><canvas class="m14-c2" width="320" height="300" aria-label="随机搜索"></canvas></div></div>
+    <div class="m14-g"><div><h5>网格搜索</h5><canvas class="m14-c1" width="320" height="300" aria-label="网格搜索"></canvas></div><div><h5>随机搜索（Random search）</h5><canvas class="m14-c2" width="320" height="300" aria-label="随机搜索（Random search）"></canvas></div></div>
     <div class="m14-st" aria-live="polite"></div>
   </div>
   <script>
@@ -932,8 +932,8 @@ print(jad.round(3))
     newR(); draw();
   })();
   </script>
-  <p><code>RandomizedSearchCV</code> 取代值列表 <b>分配方式</b> 在： <code>scipy.stats.loguniform(1e-3, 1e2)</code> 对于等级重要的参数，如 C 和 gamma （0.001，0.01，0.1...均为可能）， <code>randint(1, 20)</code> 对于整数. <code>n_iter</code> 试验数，即预算;这是你决定的参数.</p>
-  <div class="w-py" id="py-5" data-tez data-title="随机搜索CV： 随机森林" data-desc="20个随机组合乘以5折. 这需要几秒钟的时间." data-rows="16">
+  <p>给 <code>RandomizedSearchCV</code> 传入的不是取值列表，而是<b>分布</b>：<code>scipy.stats.loguniform(1e-3, 1e2)</code> 用于 C、gamma 这类“数量级”重要的参数（0.001、0.01、0.1 … 概率相等），<code>randint(1, 20)</code> 用于整数。<code>n_iter</code> 是试验次数，即预算；无论参数有多少个，都由你自己设定。</p>
+  <div class="w-py" id="py-5" data-tez data-title="RandomizedSearchCV：Random Forest" data-desc="20 个随机组合 × 5 折。需要几秒钟。" data-rows="16">
   <script type="text/plain" class="kod">
 import warnings
 warnings.filterwarnings("ignore")
@@ -957,9 +957,9 @@ print("Eng yaxshi:", rs.best_params_)
 print("CV aniqlik:", round(rs.best_score_, 3))
   </script></div>
 
-  <h3>7. 验证曲线：旋转一个</h3>
-  <p>网格搜索提供了最好的结果，但 <b>为什么？</b> 没有任何证据表明是. <code>validation_curve</code> 返回单个超参数的 train 和 validation 值 ，您可以看到 underfitting 和 overfitting 的区域 （在第 10 讲中，偏差图的实用形式）.</p>
-  <div class="w-py" id="py-6" data-title="validation_curve： 树的深度" data-rows="12">
+  <h3>7. Validation curve：只转一个旋钮</h3>
+  <p>Grid search 给出“最优”，但不告诉你<b>为什么</b>。<code>validation_curve</code> 返回某一个超参数各取值下的 train 和验证得分，让你亲眼看到欠拟合区和过拟合区（即第10讲偏差-方差图的实践形式）。</p>
+  <div class="w-py" id="py-6" data-title="validation_curve：树的深度" data-rows="12">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_breast_cancer
@@ -974,20 +974,20 @@ for d, a, b in zip(chuq, tr.mean(axis=1), va.mean(axis=1)):
     print(f"max_depth={d:2d}  train={a:.3f}  val={b:.3f}  farq={a - b:.3f}  " + "#" * int((b - 0.85) * 200))
   </script></div>
 
-  <h3>8. 嵌套交叉验证和现代方法</h3>
-  <p>如果 grid search 的 <code>best_score_</code>如果我们把它作为模型的最终估值， <b>乐观的</b> 我们在这些领域中选择了最好的. <b>嵌套的简历</b>：对外部文件进行评估，在每个外部文件的 train 部分中选择内部 grid search 的超级参数. 在页面上写得很简短： <code>cross_val_score(GridSearchCV(...), X, y, cv=5)</code>.</p>
-  <div class="callout info"><span class="ct">你知道吗？</span><p>大型模型的网格和随机搜索也很昂贵. <b>贝叶斯优化</b> 根据之前的测试结果，它会选择下一个"球点". <b>连续解决</b> 则 （如下图） <code>HalvingGridSearchCV</code>2026年实验性） 试用更多的候选人，预算小，提前淘汰坏人.</p></div>
-  <div class="table-wrap"><div class="cap">表14.3 . 超参数查找方法</div>
+  <h3>8. 嵌套交叉验证与现代方法</h3>
+  <p>如果把 grid search 的 <code>best_score_</code> 当作模型的最终得分公布，它会稍显<b>乐观</b>：我们正是在这些折上挑出最好的。要得到诚实的评估，应使用<b>嵌套 CV</b>：外层各折负责评估，在每个外层折的 train 部分上由内层 grid search 选超参数。在 sklearn 中写起来很简短：<code>cross_val_score(GridSearchCV(...), X, y, cv=5)</code>。</p>
+  <div class="callout info"><span class="ct">你知道吗？</span><p>对于大模型，grid search 和 random search 也很昂贵。因此<b>贝叶斯优化</b>（Optuna、Hyperopt 等库）根据以往试验结果选取下一个“有希望的”点，而 <b>successive halving</b>（sklearn 中的 <code>HalvingGridSearchCV</code>，截至 2026 年仍为实验功能）先用小预算测试许多候选，尽早淘汰差的。</p></div>
+  <div class="table-wrap"><div class="cap">表 14.3 超参数搜索方法</div>
   <table><thead><tr><th>方法</th><th>思路</th><th>优势</th><th>缺点</th></tr></thead><tbody>
-    <tr><td>手动设置</td><td>经验和直觉</td><td>帮助我们理解</td><td>缓慢，主观的风险适应测试</td></tr>
-    <tr><td>网格搜索</td><td>所有组合</td><td>完整，简单，可以重复</td><td>组合爆发; 最低的关键参数值</td></tr>
-    <tr><td>随机搜索</td><td>从分布中选择n_iter</td><td>预算控制，持续设置</td><td>取决于运气 （插入random_state）</td></tr>
-    <tr><td>贝叶斯优化</td><td>根据结果模型选择下一个点</td><td>较少测试的好成绩</td><td>更复杂，附加库</td></tr>
-    <tr><td>连续解决</td><td>多名候选人，分阶段进行选</td><td>快</td><td>预算较小的受欢迎候选人并不总是最好的</td></tr>
+    <tr><td>手动调参</td><td>经验与直觉</td><td>有助于理解</td><td>慢、主观，有迎合 test 的风险</td></tr>
+    <tr><td>网格搜索</td><td>所有组合</td><td>完整、简单、可复现</td><td>组合爆炸；重要参数的取值太少</td></tr>
+    <tr><td>随机搜索（Random search）</td><td>从分布中抽取 n_iter 次</td><td>预算可控、支持连续参数</td><td>依赖运气（请设置 random_state）</td></tr>
+    <tr><td>贝叶斯优化</td><td>依据结果的代理模型选取下一个点</td><td>少量试验即可得到好结果</td><td>更复杂，需额外的库</td></tr>
+    <tr><td>Successive halving</td><td>候选众多，逐轮筛选</td><td>快</td><td>小预算下看起来好的候选未必是最优的</td></tr>
   </tbody></table></div>
 
-  <h3>9 ， 实践工作</h3>
-  <div class="w-order" data-title="正确的模型配置顺序" data-desc="请将步骤按正确顺序排列。"><script type="application/json">
+  <h3>9. 实际工作流程</h3>
+  <div class="w-order" data-title="模型调参的正确顺序" data-desc="请将步骤按正确顺序排列。"><script type="application/json">
   ["Ma’lumotni train va test ga bo‘lish (stratify=y, random_state) — test seyfga","将所有预处理步骤和模型汇集到Pipeline","通过交叉验证来获得简单的基准模型评估","设置超参数网或分布","在火车上运行 GridSearchCV / RandomizedSearchCV","分析 best_params_ ，cv_results_ 和验证曲线","在测试套件中一次性评估和报告所选模型"]
   </script></div>
   <div class="w-tf" data-title="快速检测：主题 14.1"><script type="application/json">
@@ -998,10 +998,10 @@ for d, a, b in zip(chuq, tr.mean(axis=1), va.mean(axis=1)):
   </script></div>
 </section>
 
-<section class="sec" data-toc="代码任务" data-sub="实践">
-  <h2>代码任务</h2>
-  <p class="lead-p">写作和 <b>检查时间</b> 按一下输出格式的键.</p>
-  <div class="w-py" id="py-7" data-title="1. KFold 索引" data-desc="输入n和k. 这就像是KFold （（shuffle=False）：最初的n%k个folders包含n // k + 1，其余的n // k个object，索引顺序排列. 将每个folder的验证索引以i： ...形式生成 （从 i  1 中）." data-stdin="10\n3">
+<section class="sec" data-toc="编程题" data-sub="实践">
+  <h2>编程题</h2>
+  <p class="lead-p">编写代码后按<b>检查</b>按钮。输出格式必须与题目要求一致。</p>
+  <div class="w-py" id="py-7" data-title="1. KFold 索引" data-desc="输入 n 和 k。按 sklearn KFold(shuffle=False) 的方式划分：前 n % k 个折各含 n // k + 1 个对象，其余各含 n // k 个，索引连续。按 «i: …» 的格式输出每折的验证索引（i 从 1 开始）。" data-stdin="10\n3">
   <script type="text/plain" class="kod">
 n = int(input())
 k = int(input())
@@ -1017,7 +1017,7 @@ for i in range(k):
     bosh += olcham
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="2 ， 将简历结果写入报告" data-desc="一行输入折叠值. CV：以±std为平均数 （3位） 的形式提取; std是人口的标准偏差 （除以n，如在numpy）. 下一行的最糟糕的折叠号码 （1分之一）： 最坏的折叠： i." data-stdin="0.95 0.92 0.97 0.90 0.96">
+  <div class="w-py" id="py-8" data-title="2. 把 CV 结果写进报告" data-desc="一行内输入各折得分。按 «CV: o‘rtacha ± std» 的格式输出（3 位小数）；std 为总体标准差（除以 n，与 numpy 相同）。下一行输出最差折的序号（从 1 开始）：«Eng yomon fold: i»。" data-stdin="0.95 0.92 0.97 0.90 0.96">
   <script type="text/plain" class="kod">
 s = list(map(float, input().split()))
   </script>
@@ -1030,7 +1030,7 @@ print(f"CV: {o:.3f} ± {sd:.3f}")
 print("Eng yomon fold:", s.index(min(s)) + 1)
   </script></div>
 
-  <div class="w-py" id="py-9" data-title="3. 网格搜索的成本是多少？" data-desc="在第1行，每个超参数的值数 （含空格），在第2行 cv. 输出： 组合： ...， CV训练： ...和 总量 （含重复）： ..." data-stdin="4 4\n5">
+  <div class="w-py" id="py-9" data-title="3. Grid search 的代价有多大？" data-desc="第 1 行是每个超参数的取值个数（用空格分隔），第 2 行是 cv。输出：«Kombinatsiyalar: …»、«CV o‘qitishlar: …» 和 «Jami (refit bilan): …»。" data-stdin="4 4\n5">
   <script type="text/plain" class="kod">
 sonlar = list(map(int, input().split()))
 cv = int(input())
@@ -1047,7 +1047,7 @@ print("CV o‘qitishlar:", k * cv)
 print("Jami (refit bilan):", k * cv + 1)
   </script></div>
 
-  <div class="w-py" id="py-10" data-tez data-title="4. GridSearchCV： k-NN 的网" data-desc="load_wine。Pipeline：StandardScaler + KNeighborsClassifier。网格：n_neighbors = [1, 3, 5, 9, 15, 21, 31]，weights = [&quot;uniform&quot;, &quot;distance&quot;]。cv = StratifiedKFold(5, shuffle=True, random_state=0)。输出：«k = …, weights = …» 和 «CV: …»（3 位小数）。" data-rows="14">
+  <div class="w-py" id="py-10" data-tez data-title="4. GridSearchCV：k-NN 的参数网格" data-desc="load_wine。Pipeline：StandardScaler + KNeighborsClassifier。网格：n_neighbors = [1, 3, 5, 9, 15, 21, 31]，weights = [&quot;uniform&quot;, &quot;distance&quot;]。cv = StratifiedKFold(5, shuffle=True, random_state=0)。输出：«k = …, weights = …» 和 «CV: …»（3 位小数）。" data-rows="14">
   <script type="text/plain" class="kod">
 import warnings
 warnings.filterwarnings("ignore")
@@ -1080,7 +1080,7 @@ print(f"k = {p['knn__n_neighbors']}, weights = {p['knn__weights']}")
 print(f"CV: {gs.best_score_:.3f}")
   </script></div>
 
-  <div class="w-py" id="py-11" data-tez data-title="5. 随机搜索CV：预算影响" data-desc="输入 n_iter。load_breast_cancer，Pipeline：StandardScaler + SVC。分布：svc__C ~ loguniform(1e-3, 1e3)，svc__gamma ~ loguniform(1e-5, 1e1)。cv=5，random_state=1。输出：«n_iter = …» 和 «CV: …»（4 位小数）。" data-stdin="10" data-rows="14">
+  <div class="w-py" id="py-11" data-tez data-title="5. RandomizedSearchCV：预算的影响" data-desc="输入 n_iter。load_breast_cancer，Pipeline：StandardScaler + SVC。分布：svc__C ~ loguniform(1e-3, 1e3)，svc__gamma ~ loguniform(1e-5, 1e1)。cv=5，random_state=1。输出：«n_iter = …» 和 «CV: …»（4 位小数）。" data-stdin="10" data-rows="14">
   <script type="text/plain" class="kod">
 import warnings
 warnings.filterwarnings("ignore")
@@ -1120,31 +1120,31 @@ print(f"CV: {rs.best_score_:.4f}")
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>会发生什么</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td>根据测试结果选择超参数</td><td>测试成绩是乐观的，现实模型更糟糕.</td><td>选择 在简历中，测试一次在最后</td></tr>
-    <tr><td><code>StandardScaler().fit_transform(X)</code>，然后 <code>cross_val_score</code></td><td>泄漏 （小，但存在）; 在选择字符时非常大</td><td>在管道中</td></tr>
-    <tr><td>在图形格子中，以线性尺度表示 C： [1， 2， 3， 4， 5]</td><td>不能测试重要的序列 （0.01 ... 100）</td><td>对数：[0.01， 0.1， 1， 10， 100] 或 <code>loguniform</code></td></tr>
-    <tr><td>最好的值出现在网边，然后停止</td><td>Optimum可能在网外</td><td>在该方向扩展网</td></tr>
-    <tr><td>在不均等的类中调整 accuracy</td><td>总是喜欢多数类模型</td><td><code>scoring="f1"</code>, <code>"roc_auc"</code>, <code>"balanced_accuracy"</code> 和 StratifiedKFold 的</td></tr>
-    <tr><td>在时间行中 <code>shuffle=True</code></td><td>未来的信息可以帮助预测过去</td><td><code>TimeSeriesSplit</code></td></tr>
-    <tr><td><code>best_score_</code>宣称为最终评价</td><td>有点乐观 （选择在这些文件中）</td><td>单独测试或嵌套的简历</td></tr>
+    <tr><td>根据测试结果选超参数</td><td>测试得分过于乐观，现实中模型更差</td><td>用 CV 做选择，test 只在最后用一次</td></tr>
+    <tr><td>先 <code>StandardScaler().fit_transform(X)</code>，再 <code>cross_val_score</code></td><td>数据泄露（虽小但存在）；若是特征选择，则非常严重</td><td>放在 Pipeline 内</td></tr>
+    <tr><td>网格中按线性尺度给出 C：[1, 2, 3, 4, 5]</td><td>重要的数量级（0.01 … 100）没有测试到</td><td>按对数尺度：[0.01, 0.1, 1, 10, 100] 或 <code>loguniform</code></td></tr>
+    <tr><td>最佳值落在网格边缘，却就此停止</td><td>最优点可能在网格之外</td><td>朝该方向扩展网格</td></tr>
+    <tr><td>类别不平衡时按 accuracy 调参</td><td>“永远预测多数类”的模型看起来很好</td><td><code>scoring="f1"</code>、<code>"roc_auc"</code>、<code>"balanced_accuracy"</code> 以及 StratifiedKFold</td></tr>
+    <tr><td>在时间序列上用 <code>shuffle=True</code></td><td>未来数据“帮助”预测过去</td><td><code>TimeSeriesSplit</code></td></tr>
+    <tr><td>把 <code>best_score_</code> 当作最终得分公布</td><td>略偏乐观（选择就是在这些折上做的）</td><td>使用独立的 test 或嵌套 CV</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="minut"><h4>// 1 分钟记住</h4><ol>
-    <li>模型学习参数，您 （或搜索） 选择超级参数.</li>
-    <li>培训学习，验证/简历调整，测试一次的最终评估.</li>
-    <li>K-fold： k个值 → 平均 ± std; 在分类中StratifiedKFold，在时间行上TimeSeriesSplit.</li>
-    <li>每一个从数据中学习的步骤都不会在管道内泄露.</li>
-    <li>网格：所有组合 （乘法）;随机：n_iter预算，一个重要的参数的多值.</li>
+    <li>参数由模型自己学习，超参数由你（或搜索）选择。</li>
+    <li>Train 用于学习，validation/CV 用于调参，test 只用一次做最终评估。</li>
+    <li>K 折：k 个得分 → “均值 ± std”；分类用 StratifiedKFold，时间序列用 TimeSeriesSplit。</li>
+    <li>凡从数据中学习的步骤都放进 Pipeline：没有泄露。</li>
+    <li>Grid：所有组合（乘积）；Random：n_iter 预算，重要参数取值多。</li>
   </ol></div>
   <div class="hayot">
     <div><span class="e">:ik-telefon:</span><b>手机应用推荐</b>推荐模型的超参数先用离线 CV 选取，再通过 A/B 测试验证。</div>
     <div><span class="e">:ik-osish:</span><b>销量预测</b>连锁商店在预测次日需求时使用 TimeSeriesSplit——用过去的数据训练，在未来的数据上验证。</div>
     <div><span class="e">:ik-yurak:</span><b>医学</b>为了避免同一患者的多份化验分到不同的折中，需使用 GroupKFold——否则模型会“认出”患者。</div>
   </div>
-  <div class="w-match" data-title="情况和正确的简历风格"><script type="application/json">
+  <div class="w-match" data-title="情形与正确的 CV 方法"><script type="application/json">
   [["信用欺诈：1%是骗人的，99%是诚实的.","StratifiedKFold"],["明天的汇率预测","TimeSeriesSplit"],["一个病人的20张X光照片","GroupKFold"],["只有25个对象的实验数据","Leave-One-Out"],["混合式的房价 （回归）","KFold(shuffle=True)"]]
   </script></div>
 </section>
@@ -1168,22 +1168,22 @@ print(f"CV: {rs.best_score_:.4f}")
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>举例说明参数和超参数的区别.</summary><p>参数  fit （（（） 是从数据中找到的值 （回归系数）;超参数 是训练前选择的设置 （max_depth，C，n_neighbors）.</p></details>
-    <details class="qa"><summary>为什么测试组不应该用于选择超参数？</summary><p>否则 ，选择将与测试相匹配 ，并且测试结果不会显示新数据的真实质量 （会是乐观的）.</p></details>
-    <details class="qa"><summary>如何使用k-fold交叉验证？</summary><p>数据被分成k个部分，其中k个是验证，其余的则为训练; k个值就是平均值和标准偏差.</p></details>
-    <details class="qa"><summary>什么时候需要分层 k-fold？</summary><p>在分类中，每个的比例会保持不变，特别是当分类不平衡时.</p></details>
-    <details class="qa"><summary>如何使用TimeSeriesSplit与普通的k-fold？</summary><p>列车始终在验证前的时间段内;不会被干扰;列车窗口会扩大.</p></details>
-    <details class="qa"><summary>什么是数据泄露？给一个例子.</summary><p>验证/测试信息如何进入教学.例如：在整个数据中选择标记或缩放，然后 CV.</p></details>
-    <details class="qa"><summary>给出 GridSearchCV 的基本结果属性.</summary><p>best_params_，best_score_，best_estimator_，cv_results_; refit=True 如果是真实的话，gs可以自行预测/得分.</p></details>
-    <details class="qa"><summary>什么时候随机搜索比网格搜索更好？</summary><p>很多参数是连续的，只有其中的一小部分是重要的;当你需要精确地控制预算时.</p></details>
-    <details class="qa"><summary>验证曲线表示什么？</summary><p>根据单个hyperparameter的值，我们可以将训练和验证评价定义为 underfitting 和 overfitting 的区域.</p></details>
-    <details class="qa"><summary>如何创建嵌套交叉验证？</summary><p>评估外部CV文件;在每个外置列车部分中，选择一个超参数与内部CV. sklearn： cross_val_score （（GridSearchCV...）， X， y）.</p></details>
+    <details class="qa"><summary>举例说明参数与超参数的区别。</summary><p>参数是 fit() 从数据中求得的值（如回归系数）；超参数是训练前选定的设置（max_depth、C、n_neighbors）。</p></details>
+    <details class="qa"><summary>为什么不能用测试集来选超参数？</summary><p>否则选择就会迎合测试集，测试得分无法反映在新数据上的真实质量（会偏乐观）。</p></details>
+    <details class="qa"><summary>K 折交叉验证是怎样工作的？</summary><p>把数据分成 k 份；进行 k 次：一份做验证，其余做训练；计算 k 个得分的均值和标准差。</p></details>
+    <details class="qa"><summary>什么时候需要 stratified k-fold？</summary><p>用于分类，尤其是类别不平衡时：每一折都保持各类别的比例。</p></details>
+    <details class="qa"><summary>TimeSeriesSplit 与普通 k-fold 有什么不同？</summary><p>train 总是位于验证集之前的时间段；不打乱；train 窗口不断扩大。</p></details>
+    <details class="qa"><summary>什么是数据泄露？请举例。</summary><p>验证/测试数据的信息进入了训练过程。例如：在全部数据上做特征选择或缩放，然后再做 CV。</p></details>
+    <details class="qa"><summary>请说出 GridSearchCV 的主要结果属性。</summary><p>best_params_、best_score_、best_estimator_、cv_results_；若 refit=True，gs 本身即可 predict/score。</p></details>
+    <details class="qa"><summary>什么时候 random search 优于 grid search？</summary><p>当参数多且连续、其中只有一部分重要时；当需要用 n_iter 精确控制预算时。</p></details>
+    <details class="qa"><summary>Validation curve 显示什么？</summary><p>某一超参数各取值下的 train 与验证得分，即欠拟合区和过拟合区。</p></details>
+    <details class="qa"><summary>嵌套交叉验证是怎样构造的？</summary><p>外层 CV 的各折用于评估；在每个外层 train 部分上用内层 CV 选超参数。sklearn：cross_val_score(GridSearchCV(...), X, y)。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>交叉验证和超参数优化</b> （4小时）. 根据您的选择： （1） train/test; （2） 构建管道; （3） 与 GridSearchCV 和 RandomizedSearchCV 相比较，预算均等; （4） 绘制验证曲线; （5） 在测试中一次评估最终模型. 每个结果在报告中都应该是"平均 ± std".</p>
+  <p>课程大纲中的自主学习主题：<b>“交叉验证与超参数优化”</b>（4 学时）。按你所在的变式：（1）划分 train/test；（2）构建 Pipeline；（3）在相同预算下比较 GridSearchCV 和 RandomizedSearchCV；（4）绘制 validation curve；（5）在 test 上对最终模型评估一次。报告中每个结果都写成“均值 ± std”的形式。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["load_breast_cancer + SVC: C va gamma, scoring=\"roc_auc\".",
    "load_wine + KNeighborsClassifier： n_neighbors， weights， p （曼哈顿/欧克利德） 在线查看",
@@ -1199,25 +1199,25 @@ print(f"CV: {rs.best_score_:.4f}")
    "load_digits + KNeighborsClassifier： 泄漏经验 （在扩展管道内和外部）."]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>管道，正确的简历类型，random_state;没有泄漏</td><td>2</td></tr>
-    <tr><td>网格和随机搜索比较 （预算，结果，时间）</td><td>1</td></tr>
-    <tr><td>验证曲线及其解释</td><td>1</td></tr>
-    <tr><td>测试中的最终评分和结论</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>使用 Pipeline、正确的 CV 类型、random_state；无数据泄露</td><td>2</td></tr>
+    <tr><td>比较了 grid search 与 random search（预算、结果、时间）</td><td>1</td></tr>
+    <tr><td>Validation curve 及其解读</td><td>1</td></tr>
+    <tr><td>在 test 上的最终评估及结论</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>处理器</b>超值参数控制着模型的复杂性;它们只能通过实验来选择.</div>
-    <div><b>三个套件</b>培训学习，简历调整，测试一次最终评估.</div>
-    <div><b>K- 文件</b>平均 ± std;分层，群组，时间系列的选项根据情况.</div>
-    <div><b>泄漏情况</b>所有从数据中学习的步骤都在管道里.</div>
-    <div><b>搜索网格</b>所有的组合; 对数网; 在边缘优化时扩展网络.</div>
-    <div><b>随机搜索</b>预算n_iter;测试一个重要的参数的多个值.</div>
-    <div><b>分析</b>cv_results_，验证曲线  为什么是答案.</div>
-    <div><b>下一步：</b>第15讲：将已设计的模型保存为管道，解释并应用到现实系统中.</div>
+    <div><b>旋钮</b>超参数控制模型复杂度，只能通过实验来选取。</div>
+    <div><b>三个集合</b>Train 用于学习，CV 用于调参，test 只做一次最终评估。</div>
+    <div><b>K-fold</b>“均值 ± std”；视情况选用 Stratified、Group、TimeSeries 变体。</div>
+    <div><b>Leakage</b>所有从数据中学习的步骤都放在 Pipeline 内。</div>
+    <div><b>Grid search</b>遍历所有组合；用对数网格；最优值在边缘时扩展网格。</div>
+    <div><b>Random search</b>预算为 n_iter；能尝试重要参数的许多取值。</div>
+    <div><b>分析</b>cv_results_、validation curve 回答“为什么”这个问题。</div>
+    <div><b>下一步</b>第15讲：把调好的模型保存为 pipeline，解释它并部署到真实系统中。</div>
   </div>
 </section>
 <section class="final" id="natija">

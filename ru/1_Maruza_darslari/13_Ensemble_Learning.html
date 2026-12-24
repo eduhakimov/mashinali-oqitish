@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/1_Maruza_darslari/13_Ensemble_Learning.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/1_Maruza_darslari/13_Ensemble_Learning.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/1_Maruza_darslari/13_Ensemble_Learning.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/1_Maruza_darslari/13_Ensemble_Learning.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/1_Maruza_darslari/13_Ensemble_Learning.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "M13", "kind": "maruza", "num": 13, "prog": "ml", "title": "Ensemble Learning", "lead": "Один врач может ошибиться, но консилиум из трёх независимых врачей ошибается редко. В машинном обучении так же: если правильно объединить несколько «средних» моделей, получится модель сильнее каждой из них. На этом занятии вы изучите два больших семейства ансамблевых методов — работающий параллельно <b>bagging</b> (Random Forest) и последовательно исправляющий ошибки <b>boosting</b> (AdaBoost, Gradient Boosting) — с помощью формул, расчётов вручную и интерактивного визуализатора.", "duration": "2 академических часа (80 минут)", "goals": ["Вы можете объяснить , почему методы ансамбля работают с точки зрения мудрости Соломона и биас-варианса", "Вы можете различать жесткий и мягкий голосование, используя инструмент VotingClassifier.", "Вы можете объяснить сущность bootstrap sampling, bundling и OOB evaluation", "Вы можете определить основные гиперпараметры и отличия Random Forest от багиджа", "В AdaBoost вы можете вручную рассчитать погрешность ε, массу модели α и массы объекта", "Вы можете объяснить , как Gradient Boosting обучает остаток и роль learning_rate", "Вы можете сравнить багингинг, бустинг и стекинг и выбрать подходящий метод."], "plan": ["Багинг, повышение, Random Forest, AdaBoost и Gradient Boosting"], "file": "13_Ensemble_Learning.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M13", "kind": "maruza", "num": 13, "prog": "ml", "title": "Ensemble Learning", "lead": "Один врач может ошибиться, но консилиум из трёх независимых врачей ошибается редко. В машинном обучении так же: если правильно объединить несколько «средних» моделей, получится модель сильнее каждой из них. На этом занятии вы изучите два больших семейства ансамблевых методов — работающий параллельно <b>bagging</b> (Random Forest) и последовательно исправляющий ошибки <b>boosting</b> (AdaBoost, Gradient Boosting) — с помощью формул, расчётов вручную и интерактивного визуализатора.", "duration": "2 академических часа (80 минут)", "goals": ["объяснять, почему работают ансамблевые методы, с точки зрения «мудрости толпы» и bias-variance", "знать различие hard и soft voting и применять его с помощью инструмента VotingClassifier", "объяснять суть бутстрэп-выборки, bagging и OOB-оценки", "называть отличие Random Forest от bagging и его основные гиперпараметры", "вручную вычислять в AdaBoost ошибку ε, вес модели α и веса объектов", "объяснять обучение Gradient Boosting на остатках (residual) и роль learning_rate", "сравнивать bagging, boosting и stacking и выбирать подходящий для задачи метод"], "plan": ["Bagging, boosting, Random Forest, AdaBoost и Gradient Boosting"], "file": "13_Ensemble_Learning.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>Введение в машинное обучение</span></a>
@@ -658,16 +658,16 @@ code{color:var(--accent)}
     <span class="chip">:ik-kitob: <b>Лекция 13</b></span>
     <span class="chip">⏱ <b>2 академических часа (80 минут)</b></span>
     <span class="chip">🧠 <b>scikit-learn</b> · в браузере</span>
-    <span class="chip">⚡ Сила — в единстве</span>
+    <span class="chip">⚡ В единстве — сила</span>
   </div>
   <div class="num">13</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>Вы можете объяснить , почему методы ансамбля работают с точки зрения мудрости Соломона и биас-варианса</li><li>Вы можете различать жесткий и мягкий голосование, используя инструмент VotingClassifier.</li><li>Вы можете объяснить сущность bootstrap sampling, bundling и OOB evaluation</li><li>Вы можете определить основные гиперпараметры и отличия Random Forest от багиджа</li><li>В AdaBoost вы можете вручную рассчитать погрешность ε, массу модели α и массы объекта</li><li>Вы можете объяснить , как Gradient Boosting обучает остаток и роль learning_rate</li><li>Вы можете сравнить багингинг, бустинг и стекинг и выбрать подходящий метод.</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Багинг, повышение, Random Forest, AdaBoost и Gradient Boosting</li></ol></div></div><div class="pyto"><p>Тайная формула ансамбля: <b>разнообразные</b> и <b>лучше среднего</b> Если все модели ошибочны, то нет смысла их объединять; если каждая модель хуже броска монеты - голосование только усугубляет ситуацию.</p></div></section>
-<div class="hook"><b class="q">Почему в игре "Кто хочет стать миллионером?" зачастую оказывается правильным подсказка?</b><p>Каждый зритель в этом зале по отдельности не так образован. Но у каждого своя ошибка: кто-то заблуждается в одну сторону, а кто-то - в другую, и эти ошибки переплетаются во мнениях при голосовании, а правильный ответ остаётся за большинством. Это явление называется "мудрость толпы". <b>методы ансамбля</b> Именно эти методы выигрывают больше всего в соревнованиях Kaggle по таблицевым данным.</p></div>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы сможете…</h4><ul class="clean"><li>объяснять, почему работают ансамблевые методы, с точки зрения «мудрости толпы» и bias-variance</li><li>знать различие hard и soft voting и применять его с помощью инструмента VotingClassifier</li><li>объяснять суть бутстрэп-выборки, bagging и OOB-оценки</li><li>называть отличие Random Forest от bagging и его основные гиперпараметры</li><li>вручную вычислять в AdaBoost ошибку ε, вес модели α и веса объектов</li><li>объяснять обучение Gradient Boosting на остатках (residual) и роль learning_rate</li><li>сравнивать bagging, boosting и stacking и выбирать подходящий для задачи метод</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Bagging, boosting, Random Forest, AdaBoost и Gradient Boosting</li></ol></div></div><div class="pyto"><p>Секретная формула ансамбля: <b>разные</b> и <b>лучше среднего</b> модели. Если все модели ошибаются одинаково, объединять их бесполезно; если каждая из них хуже подбрасывания монеты, голосование только ухудшит положение.</p></div></section>
+<div class="hook"><b class="q">Почему в игре «Кто хочет стать миллионером?» помощь зала так часто оказывается верной?</b><p>Каждый зритель в зале по отдельности не такой уж знаток. Но ошибки у каждого свои: кто-то заблуждается в одну сторону, кто-то в другую, и при голосовании эти ошибки «съедают» друг друга, а правильный ответ остаётся у большинства. Это явление называют «мудростью толпы» (wisdom of crowds). <b>Ансамблевые методы</b> машинного обучения построены именно на этой идее — и на табличных данных в соревнованиях Kaggle чаще всего побеждают именно ансамбли (Random Forest, Gradient Boosting).</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
   <h2>Ключевые понятия</h2>
-  <p class="lead-p">Сначала выучите значение термина, а затем нажмите на карту и проверьте.</p>
+  <p class="lead-p">Сначала попробуйте сами вспомнить значение термина, а затем нажмите на карточку и проверьте себя.</p>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
    {"t":"Ansambl (ensemble)","d":"Модель, которая объединяет предсказания нескольких базовых моделей и даёт окончательное прогноз."},
@@ -684,14 +684,14 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Багирование и повышение" data-sub="Тема 13.1">
-  <h2>Багинг, повышение, Random Forest, AdaBoost и Gradient Boosting</h2>
-  <p class="lead-p">Сегодня мы собираемся обобщить эту идею: как объединить модели, почему это работает и когда лучше.</p>
+<section class="sec" data-toc="Бэггинг и бустинг" data-sub="Тема 13.1">
+  <h2>Bagging, boosting, Random Forest, AdaBoost и Gradient Boosting</h2>
+  <p class="lead-p">В лекции 8 вы познакомились с деревом решений и Random Forest. Сегодня обобщим эту идею: как можно объединять модели, почему это работает и какой метод когда лучше.</p>
 
-  <h3>1.Мудрость толпы: почему ансамбль работает?</h3>
-  <p>Представьте, что у вас есть n классификаторов. <b>самостоятельно</b> Таким образом, вероятность p правильная. Чтобы большинство голосов было верным, должно быть больше n/2. Эта вероятность определяется биномиальным распределением:</p>
-  <div class="callout def"><span class="ct">Формула</span><p>P (прямая ансамбль) = Σ<sub>к &gt; n / 2</sub> C ((n, k) · p<sup>к</sup> · (1 − п)<sup>n - к</sup>Например, p = 0,7 и n = 3: 3·0,72·0,3 + 0,73 = 0,441 + 0,343 = <b>0.784</b> лучше одной модели (0.7).</p></div>
-  <p>Замените n и p в калькуляторе ниже. <b>самостоятельно</b> На самом деле, поскольку модели обучаются на одном и том же массиве данных, их ошибки будут схожими поэтому весь искусство ансамбльных методов <b>разнообразие</b> (разные выборы, разные символы, разные алгоритмы).</p>
+  <h3>1. Мудрость толпы: почему ансамбль работает?</h3>
+  <p>Представьте: есть n классификаторов, каждый <b>независимо</b> от других отвечает правильно с вероятностью p. Чтобы голос большинства был верным, правы должны быть более n/2 из них. Эта вероятность вычисляется по биномиальному распределению:</p>
+  <div class="callout def"><span class="ct">Формула</span><p>P(ансамбль прав) = Σ<sub>k &gt; n/2</sub> C(n, k) · p<sup>k</sup> · (1 − p)<sup>n − k</sup>. Например, при p = 0.7 и n = 3: 3·0.7²·0.3 + 0.7³ = 0.441 + 0.343 = <b>0.784</b> — лучше, чем одна модель (0.7).</p></div>
+  <p>Меняйте n и p в калькуляторе ниже. Внимание: формула опирается на предположение, что модели ошибаются <b>независимо</b>. В действительности модели обучаются на одних и тех же данных, поэтому их ошибки похожи, и всё искусство ансамблевых методов — в искусственном повышении <b>разнообразия</b> (разные выборки, разные признаки, разные алгоритмы).</p>
   <div class="card" id="m13-od">
     <style>
       #m13-od .m13-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0}
@@ -701,7 +701,7 @@ code{color:var(--accent)}
       #m13-od .m13-st{margin-top:8px;padding:9px 12px;border-radius:10px;background:var(--surface-2);font-family:var(--f-mono);font-size:.88rem;white-space:pre-wrap}
     </style>
     <h4 style="margin-top:0">:ik-odamlar: Калькулятор мудрости толпы</h4>
-    <div class="m13-row"><span>количество моделей n:</span><input class="m13-n" type="range" min="1" max="51" step="2" value="11" aria-label="Количество моделей"><span class="m13-v m13-nv">11</span></div>
+    <div class="m13-row"><span>число моделей n:</span><input class="m13-n" type="range" min="1" max="51" step="2" value="11" aria-label="Число моделей"><span class="m13-v m13-nv">11</span></div>
     <div class="m13-row"><span>точность одной модели p:</span><input class="m13-p" type="range" min="30" max="95" value="65" aria-label="Точность одной модели"><span class="m13-v m13-pv">0.65</span></div>
     <canvas width="640" height="220" aria-label="Распределение числа правильных голосов"></canvas>
     <div class="m13-st" aria-live="polite"></div>
@@ -728,27 +728,27 @@ code{color:var(--accent)}
     w.querySelector('.m13-n').addEventListener('input',draw); w.querySelector('.m13-p').addEventListener('input',draw); draw();
   })();
   </script>
-  <div class="callout info"><span class="ct">Знаете ли вы?</span><p>Математическое обоснование этой идеи было доказано в XVIII веке французским учёным Кондорсом для судейских решений ("теорема судей Кондорса"), а в машинном обучении оно стало практическим методом в 1990-х годах с помощью bagging (Leo Breiman, 1996) и AdaBoost (Freund and Schapire).</p></div>
+  <div class="callout info"><span class="ct">Знаете ли вы?</span><p>Математическое основание этой идеи доказал в XVIII веке французский учёный Кондорсе для решений жюри присяжных («теорема Кондорсе о жюри»). В машинном обучении она превратилась в практические методы в 1990-х годах — с появлением бэггинга (Leo Breiman, 1996) и AdaBoost (Freund и Schapire).</p></div>
 
-  <h3>2.Как ансамбль влияет на биас и вариантность?</h3>
-  <p>Вспомните из статьи 10: ошибка модели ≈ смещение2 (bias) + дисперсия (variance) + шум. Две большие семьи ансамблей по-разному влияют на эти два компонента:</p>
+  <h3>2. Как ансамбль влияет на смещение и дисперсию?</h3>
+  <p>Вспомним лекцию 10: ошибка модели ≈ смещение² (bias) + дисперсия (variance) + шум. Два больших семейства ансамблей по-разному влияют на эти две составляющие:</p>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent-2)">Багинг (параллельный)</h4><p>Базовая модель: <b>глубокий, асабий</b> дерево небольшое смещение, большая дисперсия. Осередить много таких деревьев уменьшает дисперсию и почти не изменяет сдвиг. Дисперсия средней из n независимых моделей падает до σ2/n; корреляция ρ - это ρσ2 + (1 − ρ) σ2/n.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Бустинг (порядка)</h4><p>Базовая модель: <b>саиз</b> дерево (часто 13 глубины) большое смещение, небольшая дисперсия. Каждая новая модель исправляет оставшуюся ошибку и смещение постепенно уменьшается. Слишком много ступеней приводит к риску перенапряжения.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent-2)">Bagging (параллельный)</h4><p>Базовая модель: <b>глубокое, «нервное»</b> дерево — малое смещение, большая дисперсия. Усреднение многих таких деревьев уменьшает дисперсию, а смещение почти не меняется. Дисперсия среднего n независимых моделей падает до σ²/n; при корреляции ρ — ρσ² + (1 − ρ)σ²/n.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Boosting (последовательный)</h4><p>Базовая модель: <b>неглубокое</b> дерево (часто глубиной 1–3) — большое смещение, малая дисперсия. Каждая новая модель исправляет оставшуюся ошибку, и смещение постепенно уменьшается. Но при слишком большом числе шагов возникает риск переобучения.</p></div>
   </div>
 
-  <h3>3 . Голосование: hard и soft voting</h3>
-  <p>Самый простой ансамбль <b>различные алгоритмы</b> Это означает, что вы можете использовать различные методы обучения (такие как логистическая регрессия, k-NN и дерево решения) в одном массиве данных.</p>
-  <div class="table-wrap"><div class="cap">Таблица 13.1 Пример жесткого и мягкого голосования (один клиент, "Возвратит ли кредит?")</div>
-  <table><thead><tr><th>Модель</th><th>П ((ха)</th><th>Класс (от 0,5 до)</th></tr></thead><tbody>
+  <h3>3. Голосование: hard и soft voting</h3>
+  <p>Самый простой ансамбль — обучить <b>разные алгоритмы</b> (например, логистическую регрессию, k-NN и дерево решений) на одних данных и объединить их результаты.</p>
+  <div class="table-wrap"><div class="cap">Таблица 13.1. Пример hard и soft voting (один клиент: «вернёт ли кредит?»)</div>
+  <table><thead><tr><th>Модель</th><th>P(«да»)</th><th>Класс (порог 0.5)</th></tr></thead><tbody>
     <tr><td>Логистическая регрессия</td><td>0.45</td><td>нет</td></tr>
-    <tr><td>к-НН</td><td>0.48</td><td>нет</td></tr>
+    <tr><td>k-NN</td><td>0.48</td><td>нет</td></tr>
     <tr><td>Дерево решений</td><td>0.95</td><td>ha</td></tr>
-    <tr><td><b>Жесткое голосование</b></td><td>—</td><td><b>ни одного</b> (2 голоса против 1)</td></tr>
-    <tr><td><b>Мягкое голосование</b></td><td>(0.45+0.48+0.95)/3 = <b>0.627</b></td><td><b>Да , да</b></td></tr>
+    <tr><td><b>Hard voting</b></td><td>—</td><td><b>нет</b> (2 голоса против 1)</td></tr>
+    <tr><td><b>Soft voting</b></td><td>(0.45+0.48+0.95)/3 = <b>0.627</b></td><td><b>Да , да</b></td></tr>
   </tbody></table></div>
-  <p>Моделей мягкого голосования <b>Президента Республики Узбекистан</b> Если две модели говорят "нет", а третья - "да", то результат может быть "да". Обычно это работает лучше, но модели должны правильно оценивать вероятности.</p>
-  <div class="w-py" id="py-1" data-tez data-title="VotingClassifier: три модели вместе" data-desc="load_breast_cancer (569 пациентов, 30 знаков) опухоль опасная или безопасная. Сравните 5-кратную точность каждой модели и двух методов голосования." data-rows="16">
+  <p>Soft voting учитывает <b>уверенность</b> моделей: если две модели неуверенно говорят «нет», а третья — «твёрдо да», результатом может быть «да». Обычно он работает лучше, но модели должны правильно оценивать вероятности (быть откалиброванными).</p>
+  <div class="w-py" id="py-1" data-tez data-title="VotingClassifier: три модели вместе" data-desc="load_breast_cancer (569 пациентов, 30 признаков) — опухоль злокачественная или доброкачественная. Сравните 5-fold точность каждой модели и обоих способов голосования." data-rows="16">
   <script type="text/plain" class="kod">
 import warnings
 warnings.filterwarnings("ignore")
@@ -777,17 +777,17 @@ for nom, m in modellar.items():
     s = cross_val_score(m, X, y, cv=5)
     print(f"{nom:20s} {s.mean():.3f} ± {s.std():.3f}")
   </script></div>
-  <div class="callout warn"><span class="ct">Сосредоточиться на результате</span><p>В данном случае мягкий голосование немного ниже, чем жесткое голосование, потому что листья дерева решения почти чистые, поэтому оно дает очень близкие к 0 или 1, чрезвычайно надежные вероятности и притягивает среднее значение. Всегда проверяйте с помощью кросс-валидации, не будьте слепо уверены в правиле "обычно хорошо".</p></div>
+  <div class="callout warn"><span class="ct">Обратите внимание на результат</span><p>На этих данных soft voting оказывается чуть хуже hard voting. Причина в том, что листья дерева решений почти «чистые», поэтому оно выдаёт чрезмерно уверенные вероятности, очень близкие к 0 или 1, и перетягивает среднее на себя. Вывод: soft voting хорошо работает с откалиброванными вероятностями; всегда проверяйте кросс-валидацией и не верьте слепо правилу «обычно лучше».</p></div>
 
-  <h3>4. Багинг: загрузка + агрегация</h3>
-  <p><b>Багирование</b> (Bootstrap AGGregatING) метод получения нескольких моделей из одного алгоритма: каждая модель является основой <b>в копия bootstrap</b> Бутстрап может получить от n объектов <b>отменить</b> n случайностей: некоторые объекты падают 2×3 раза, а другие - вовсе не.</p>
+  <h3>4. Bagging: bootstrap + агрегирование</h3>
+  <p><b>Bagging</b> (Bootstrap AGGregatING) — способ получить разные модели из одного алгоритма: каждая модель обучается на <b>bootstrap-копии</b> исходных данных. Bootstrap — это n случайных выборов из n объектов <b>с возвращением</b>: одни объекты попадают 2–3 раза, другие не попадают вовсе.</p>
   <ol class="steps">
-    <li><div class="st-title">Bootstrap</div><p>Создается выборка B (например, B = 100). <b>не спускаться</b> вероятность (1 − 1/n)<sup>n</sup> ≈ е<sup>−1</sup> ≈ 0,368. то есть в каждой выборке содержится ≈ 63,2% уникальных объектов.</p></li>
-    <li><div class="st-title">Параллельное обучение</div><p>В каждой выборке обучается отдельная модель (обычно глубокое дерево).<code>n_jobs=-1</code>).</p></li>
-    <li><div class="st-title">Агрегация</div><p>В регрессии - средние прогнозы, в классификации - большинство голосов (или средняя вероятность).</p></li>
-    <li><div class="st-title">Оценка СОБ</div><p>Каждый объект был "неисследован" примерно для 37% моделей. Только с помощью голосовых прогнозов этих моделей можно оценить качество без тестового набора: <code>oob_score=True</code>.</p></li>
+    <li><div class="st-title">Bootstrap</div><p>Создаётся B выборок (например, B = 100). Вероятность того, что объект <b>не попадёт</b> в выборку, равна (1 − 1/n)<sup>n</sup> ≈ e<sup>−1</sup> ≈ 0.368. Значит, в каждой выборке есть ≈ 63.2% уникальных объектов.</p></li>
+    <li><div class="st-title">Параллельное обучение</div><p>На каждой выборке обучается отдельная модель (обычно глубокое дерево). Модели не зависят друг от друга — их можно обучать одновременно на разных ядрах процессора (<code>n_jobs=-1</code>).</p></li>
+    <li><div class="st-title">Агрегация</div><p>В регрессии — среднее предсказаний, в классификации — голос большинства (или среднее вероятностей).</p></li>
+    <li><div class="st-title">OOB-оценка</div><p>Каждый объект «не виден» примерно 37% моделей. Делая предсказание только их голосами, можно оценить качество без тестовой выборки: <code>oob_score=True</code>.</p></li>
   </ol>
-  <div class="w-py" id="py-2" data-title="Бутстрап: откуда 63,2%?" data-desc="Генератор случайных чисел numpy.random.default_rng(0) результат всегда один и тот же.">
+  <div class="w-py" id="py-2" data-title="Bootstrap: откуда берётся 63.2%?" data-desc="Генератор случайных чисел numpy.random.default_rng(0) — результат каждый раз одинаковый.">
   <script type="text/plain" class="kod">
 import numpy as np
 rng = np.random.default_rng(0)
@@ -801,18 +801,18 @@ print("Nazariy qiymat 1 - (1 - 1/n)^n:", round(1 - (1 - 1 / n) ** n, 4))
 print("Chegarada 1 - 1/e:", round(1 - np.exp(-1), 4))
   </script></div>
 
-  <h3>5. Random Forest: багинг + случайность символов</h3>
-  <p>Проблема в простом пакете заключается в том, что если один признак является очень сильным (например, "месячный доход" в кредитных рейтингах), то все деревья будут делать первое деление по этому знаку и останутся похожими друг на друга (корреляция ρ большая). <b>Random Forest (настоящий)</b> только для деления на каждом узле <b>части случайных знаков</b> Если вы видите, что деревья становятся более разнообразными, эффективность среднего сбора растений увеличивается.</p>
-  <div class="table-wrap"><div class="cap">Таблица 13.2 Основные гиперпараметры RandomForestClassifier</div>
-  <table><thead><tr><th>Параметр</th><th>Значение</th><th>Тишина / рекомендация</th></tr></thead><tbody>
-    <tr><td><code>n_estimators</code></td><td>Количество деревьев</td><td>100; увеличение не дает переустройства, только замедляет</td></tr>
-    <tr><td><code>max_features</code></td><td>Количество символов , показанных на каждом узле</td><td>В классификации <code>"sqrt"</code> (√ д)</td></tr>
-    <tr><td><code>max_depth</code>, <code>min_samples_leaf</code></td><td>Сложность дерева</td><td>Тихо безгранично глубоко; ограничьтесь шумной информацией</td></tr>
-    <tr><td><code>bootstrap</code>, <code>oob_score</code></td><td>Оценка загрузки и OOB</td><td><code>True</code>, <code>oob_score=True</code> бесплатная валидация</td></tr>
-    <tr><td><code>n_jobs</code>, <code>random_state</code></td><td>Параллельные вычисления, повторяемость</td><td><code>-1</code> (все ядра), любое целое число</td></tr>
+  <h3>5. Random Forest: bagging + случайность признаков</h3>
+  <p>У обычного бэггинга есть проблема: если один признак очень силён (например, «месячный доход» в кредитном скоринге), все деревья делают первое разбиение именно по нему и становятся похожими (корреляция ρ велика). <b>Random Forest</b>, предложенный Leo Breiman в 2001 году, в каждом узле рассматривает для разбиения только <b>случайную часть признаков</b> — деревья получаются разными, и эффект усреднения растёт.</p>
+  <div class="table-wrap"><div class="cap">Таблица 13.2. Основные гиперпараметры RandomForestClassifier</div>
+  <table><thead><tr><th>Параметр</th><th>Значение</th><th>По умолчанию / рекомендация</th></tr></thead><tbody>
+    <tr><td><code>n_estimators</code></td><td>Число деревьев</td><td>100; увеличение не вызывает переобучения, только замедляет</td></tr>
+    <tr><td><code>max_features</code></td><td>Число признаков, рассматриваемых в каждом узле</td><td>В классификации <code>"sqrt"</code> (√d)</td></tr>
+    <tr><td><code>max_depth</code>, <code>min_samples_leaf</code></td><td>Сложность дерева</td><td>По умолчанию глубина не ограничена; на зашумлённых данных ограничьте</td></tr>
+    <tr><td><code>bootstrap</code>, <code>oob_score</code></td><td>Использование bootstrap и OOB-оценка</td><td><code>True</code>, <code>oob_score=True</code> — бесплатная валидация</td></tr>
+    <tr><td><code>n_jobs</code>, <code>random_state</code></td><td>Параллельные вычисления, воспроизводимость</td><td><code>-1</code> (все ядра), любое целое число</td></tr>
   </tbody></table></div>
-  <p>Random Forest в качестве бонуса <b>значение знаков</b> (<code>feature_importances_</code>В 15-й лекции мы подробно рассмотрим эти и другие способы интерпретации.</p>
-  <div class="w-py" id="py-3" data-tez data-title="Random Forest: ООП и значение символов" data-rows="14">
+  <p>В качестве бонуса Random Forest даёт <b>важность признаков</b> (<code>feature_importances_</code>): насколько каждый признак в среднем по всем деревьям повышал чистоту узлов (Gini). Этот и другие методы интерпретации подробно разберём в лекции 15.</p>
+  <div class="w-py" id="py-3" data-tez data-title="Random Forest: OOB и важность признаков" data-rows="14">
   <script type="text/plain" class="kod">
 import numpy as np
 from sklearn.datasets import load_breast_cancer
@@ -834,38 +834,38 @@ for i in top:
     print(f"  {d.feature_names[i]:25s} {rf.feature_importances_[i]:.3f}")
   </script></div>
 
-  <h3>Идея 6.Бустинг: учиться на ошибках</h3>
-  <p>Модели в Boosting <b>в очередь</b> Представьте себе студента, который готовится к экзамену: после первого теста он больше повторяет то, что ему не понравилось, а после второго - все оставшиеся слабые места.</p>
+  <h3>6. Идея boosting: учиться на ошибках</h3>
+  <p>В boosting модели обучаются <b>по очереди</b>. Представьте студента, готовящегося к экзамену: после первого пробного теста он больше повторяет темы, где ошибся, после второго — оставшиеся слабые места. Каждый «этап» слаб, но вместе они дают крепкие знания.</p>
   <figure class="fig">
-    <svg viewBox="0 0 680 200" role="img" aria-label="Схема багирования и повышения">
+    <svg viewBox="0 0 680 200" role="img" aria-label="Схема bagging и boosting">
       <defs><marker id="m13ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#BDB6E2"/></marker></defs>
       <g font-family="Inter, sans-serif" font-size="13" fill="#F1EEFF">
-        <text x="20" y="22" fill="#38BDF8" font-weight="700">Багинг параллельный</text>
+        <text x="20" y="22" fill="#38BDF8" font-weight="700">Bagging — параллельный</text>
         <rect x="20" y="34" width="80" height="34" rx="8" fill="none" stroke="#38BDF8"/><text x="60" y="56" text-anchor="middle">данные</text>
-        <rect x="140" y="30" width="90" height="22" rx="6" fill="none" stroke="#38BDF8"/><text x="185" y="46" text-anchor="middle" font-size="11">загрузка 1</text>
-        <rect x="140" y="58" width="90" height="22" rx="6" fill="none" stroke="#38BDF8"/><text x="185" y="74" text-anchor="middle" font-size="11">загрузка 2</text>
-        <rect x="140" y="86" width="90" height="22" rx="6" fill="none" stroke="#38BDF8"/><text x="185" y="102" text-anchor="middle" font-size="11">загрузка B</text>
+        <rect x="140" y="30" width="90" height="22" rx="6" fill="none" stroke="#38BDF8"/><text x="185" y="46" text-anchor="middle" font-size="11">bootstrap 1</text>
+        <rect x="140" y="58" width="90" height="22" rx="6" fill="none" stroke="#38BDF8"/><text x="185" y="74" text-anchor="middle" font-size="11">bootstrap 2</text>
+        <rect x="140" y="86" width="90" height="22" rx="6" fill="none" stroke="#38BDF8"/><text x="185" y="102" text-anchor="middle" font-size="11">bootstrap B</text>
         <line x1="100" y1="51" x2="138" y2="41" stroke="#BDB6E2" marker-end="url(#m13ar)"/><line x1="100" y1="51" x2="138" y2="69" stroke="#BDB6E2" marker-end="url(#m13ar)"/><line x1="100" y1="51" x2="138" y2="97" stroke="#BDB6E2" marker-end="url(#m13ar)"/>
         <line x1="230" y1="41" x2="268" y2="66" stroke="#BDB6E2" marker-end="url(#m13ar)"/><line x1="230" y1="69" x2="268" y2="69" stroke="#BDB6E2" marker-end="url(#m13ar)"/><line x1="230" y1="97" x2="268" y2="72" stroke="#BDB6E2" marker-end="url(#m13ar)"/>
-        <rect x="270" y="52" width="70" height="34" rx="8" fill="rgba(56,189,248,.15)" stroke="#38BDF8"/><text x="305" y="74" text-anchor="middle" font-size="12">средне</text>
-        <text x="380" y="22" fill="#E879F9" font-weight="700">Boosting последовательность</text>
+        <rect x="270" y="52" width="70" height="34" rx="8" fill="rgba(56,189,248,.15)" stroke="#38BDF8"/><text x="305" y="74" text-anchor="middle" font-size="12">средний</text>
+        <text x="380" y="22" fill="#E879F9" font-weight="700">Boosting — последовательный</text>
         <rect x="380" y="52" width="60" height="34" rx="8" fill="none" stroke="#E879F9"/><text x="410" y="74" text-anchor="middle">h1 (всего)</text>
         <rect x="475" y="52" width="60" height="34" rx="8" fill="none" stroke="#E879F9"/><text x="505" y="74" text-anchor="middle">h2</text>
-        <rect x="570" y="52" width="60" height="34" rx="8" fill="none" stroke="#E879F9"/><text x="600" y="74" text-anchor="middle">h3 ...</text>
+        <rect x="570" y="52" width="60" height="34" rx="8" fill="none" stroke="#E879F9"/><text x="600" y="74" text-anchor="middle">h₃ …</text>
         <line x1="440" y1="69" x2="473" y2="69" stroke="#BDB6E2" marker-end="url(#m13ar)"/><line x1="535" y1="69" x2="568" y2="69" stroke="#BDB6E2" marker-end="url(#m13ar)"/>
         <text x="456" y="110" font-size="11" fill="#BDB6E2">ошибки /</text><text x="456" y="124" font-size="11" fill="#BDB6E2">qoldiqlar</text>
         <text x="551" y="110" font-size="11" fill="#BDB6E2">ошибки /</text><text x="551" y="124" font-size="11" fill="#BDB6E2">qoldiqlar</text>
-        <text x="380" y="160" font-size="12">F ((x) = α1h1 ((x) + α2h2 ((x) + α3h3 ((x) + ...</text>
-        <text x="20" y="160" font-size="12">F (x) = (h1 (x) + ... + h_B (x)) / B</text>
+        <text x="380" y="160" font-size="12">F(x) = α₁h₁(x) + α₂h₂(x) + α₃h₃(x) + …</text>
+        <text x="20" y="160" font-size="12">F(x) = (h₁(x) + … + h_B(x)) / B</text>
         <text x="20" y="184" font-size="11" fill="#BDB6E2">дисперсия ↓, модели независимы</text>
         <text x="380" y="184" font-size="11" fill="#BDB6E2">смещение ↓, каждая модель зависит от предыдущей</text>
       </g>
     </svg>
-    <figcaption><b>Рисунок 13.1</b> Багинг обучает модели параллельно, а бустинг - последовательно, каждый раз исходя из ошибки предыдущего.</figcaption>
+    <figcaption><b>Рисунок 13.1.</b> Bagging обучает модели параллельно и усредняет их; boosting обучает их последовательно, каждый раз учитывая ошибки предыдущих.</figcaption>
   </figure>
 
   <h3>7. AdaBoost: игра с весами</h3>
-  <p><b>AdaBoost (по умолчанию)</b> (Adaptive Boosting, Freund и Schapire, 1990-е годы) первый практически успешный алгоритм стимулирования. <b>тонка</b> (decision stump) одноразовое дерево. Для двух классов (y ∈ {−1, +1}) алгоритм:</p>
+  <p><b>AdaBoost</b> (Adaptive Boosting, Freund и Schapire, 1990-е годы) — первый практически успешный алгоритм бустинга. Базовая модель обычно <b>«пенёк»</b> (decision stump) — дерево с одним разбиением. Алгоритм для двух классов (y ∈ {−1, +1}):</p>
   <pre class="code"><span class="code-cap">AdaBoost — алгоритм</span>1. Og‘irliklar: wᵢ = 1/n (barcha obyektlar teng)
 2. m = 1 … M uchun:
      hₘ ni og‘irliklar bilan o‘qitish
@@ -875,24 +875,24 @@ for i in top:
      wᵢ ni yig‘indisi 1 bo‘ladigan qilib normallash
 3. F(x) = sign( Σ αₘ · hₘ(x) )</pre>
   <ol class="steps">
-    <li><div class="st-title">Пример: 10 объектов, 1 из которых ошибся на 3</div><p>Начальные массы 0.1. ε1 = 3 · 0.1 = <b>0.3</b>.</p></li>
-    <li><div class="st-title">Гласная мощность</div><p>α1 = 1⁄2 · ln(0.7 / 0.3) = 1⁄2 · ln 2.333 ≈ <b>0.424</b>. Ошибка приближается к 0,5, α → 0 (модель с бросающей трубкой не голосуется), а ошибка ближе к 0 - очень большая.</p></li>
-    <li><div class="st-title">Обновление весов</div><p>Ошибки: 0.1 · е<sup>0.424</sup> ≈ 0.1528; верные: 0.1 · е<sup>−0.424</sup> Итого 3·0.1528 + 7·0.0655 ≈ 0.917.</p></li>
-    <li><div class="st-title">Нормализация</div><p>Ошибки: 0.1528 / 0.917 ≈ <b>0.1667</b>, верные: ≈ <b>0.0714</b>Интересный факт: теперь общий вес ошибочных объектов составляет ровно 0,5 , и следующая тонка не сможет их игнорировать.</p></li>
+    <li><div class="st-title">Пример: 10 объектов, 1-й пенёк ошибся на 3</div><p>Начальные веса 0.1. ε₁ = 3 · 0.1 = <b>0.3</b>.</p></li>
+    <li><div class="st-title">Сила голоса</div><p>α₁ = ½ · ln(0.7 / 0.3) = ½ · ln 2.333 ≈ <b>0.424</b>. Если ошибка приближается к 0.5, то α → 0 (модель, бросающая монетку, не получает голоса), если к 0 — α очень велико.</p></li>
+    <li><div class="st-title">Обновление весов</div><p>Ошибочные: 0.1 · e<sup>0.424</sup> ≈ 0.1528; верные: 0.1 · e<sup>−0.424</sup> ≈ 0.0655. Сумма 3·0.1528 + 7·0.0655 ≈ 0.917.</p></li>
+    <li><div class="st-title">Нормализация</div><p>Ошибочные: 0.1528 / 0.917 ≈ <b>0.1667</b>, верные: ≈ <b>0.0714</b>. Любопытный факт: теперь суммарный вес ошибочных объектов ровно 0.5 — следующий пенёк не сможет их проигнорировать.</p></li>
   </ol>
 
-  <h3>8. Градиентный рост: обучение остаткам</h3>
-  <p><b>Повышение градиента</b> (Джером Фридман, 2001) Идея ещё проще: каждое новое дерево является частью существующего ансамбля. <b>остатков</b> (резидуальная, y − F ((x))), учится прогнозировать. в квадратно-хатолической регрессии остаток является обратным знаком градиента функции потери - отсюда и название алгоритма.</p>
-  <div class="callout def"><span class="ct">Формула</span><p>F0(x) = (среднее); на каждом этапе ri = yi − F<sub>m−1</sub>(xi), hm ← дерево, обученное рыжему цвету, <b>Fm(x) = F<sub>m−1</sub>(x) + η · hm(x)</b>. Где η <code>learning_rate</code> (0 &lt; η ≤ 1): маленькая η медленнее, но более надежное изучение (требуется больше дерева).</p></div>
-  <div class="table-wrap"><div class="cap">Таблица 13.3 Стоимость квартиры (млн. сум) Один шаг Gradient Boosting, η = 0.5</div>
-  <table><thead><tr><th>Площадь, м2</th><th>y</th><th>F0 =</th><th>r1 = y - F0</th><th>h1 (точка: площадь &lt; 62.5?)</th><th>F1 = F0 + 0.5·h1</th><th>r2 -</th></tr></thead><tbody>
+  <h3>8. Gradient Boosting: обучение на остатках</h3>
+  <p>Идея <b>Gradient Boosting</b> (Jerome Friedman, 2001) ещё проще: каждое новое дерево учится предсказывать <b>остатки</b> (residual, y − F(x)) текущего ансамбля. В регрессии с квадратичной ошибкой остаток — это в точности градиент функции потерь с обратным знаком, отсюда и название алгоритма.</p>
+  <div class="callout def"><span class="ct">Формула</span><p>F₀(x) = ȳ (среднее); на каждом шаге rᵢ = yᵢ − F<sub>m−1</sub>(xᵢ), hₘ ← неглубокое дерево, обученное на rᵢ, <b>Fₘ(x) = F<sub>m−1</sub>(x) + η · hₘ(x)</b>. Здесь η — <code>learning_rate</code> (0 &lt; η ≤ 1): малое η — обучение медленнее, но надёжнее (нужно больше деревьев).</p></div>
+  <div class="table-wrap"><div class="cap">Таблица 13.3. Цена квартиры (млн сумов) — один шаг Gradient Boosting, η = 0.5</div>
+  <table><thead><tr><th>Площадь, м²</th><th>y</th><th>F0 =</th><th>r₁ = y − F₀</th><th>h₁ (пенёк: площадь &lt; 62.5?)</th><th>F₁ = F₀ + 0.5·h₁</th><th>r2 -</th></tr></thead><tbody>
     <tr><td>40</td><td>300</td><td>470</td><td>−170</td><td>−110</td><td>415</td><td>−115</td></tr>
     <tr><td>55</td><td>420</td><td>470</td><td>−50</td><td>−110</td><td>415</td><td>5</td></tr>
     <tr><td>70</td><td>510</td><td>470</td><td>40</td><td>110</td><td>525</td><td>−15</td></tr>
     <tr><td>90</td><td>650</td><td>470</td><td>180</td><td>110</td><td>525</td><td>125</td></tr>
   </tbody></table></div>
-  <p>Сумма квадратов остатков снизилась с 65 400 до 29 100. Следующее дерево теперь учится r2 (в основном, разница между квартирами площадью 40 и 90 м2) и так далее.</p>
-  <div class="w-py" id="py-4" data-title="Вручную (с тоннами)" data-desc="Чистый Python: на каждом шаге найдите наилучшую дробь (единое деление) в остатках и добавьте η. eta и поменяйте количество шагов.">
+  <p>Сумма квадратов остатков упала с 65 400 до 29 100. Следующее дерево теперь изучает r₂ (в основном различие между квартирами в 40 и 90 м²) и так далее. Код ниже продолжает это ещё несколько шагов:</p>
+  <div class="w-py" id="py-4" data-title="Gradient Boosting вручную (на пеньках)" data-desc="Чистый Python: на каждом шаге находится лучший для остатков пенёк (одно разбиение) и добавляется с коэффициентом η. Попробуйте менять eta и число шагов.">
   <script type="text/plain" class="kod">
 x = [40, 55, 70, 90]
 y = [300, 420, 510, 650]
@@ -917,10 +917,10 @@ for m in range(1, qadam + 1):
     sse = sum((yi - fi) ** 2 for yi, fi in zip(y, F))
     print(f"{m}-qadam: bo‘linish x < {t}, F = {[round(v) for v in F]}, SSE = {sse:.0f}")
   </script></div>
-  <div class="callout info"><span class="ct">Знаете ли вы?</span><p>В практике наиболее распространены ускоренные библиотеки Gradient Boosting: <b>XGBoost</b> (2014), <b>LightGBM</b> (Microsoft, 2017) и <b>CatBoost</b> (Яндекс, 2017 особенно удобен с категориальными знаками). быстрый и в scikit-learn <code>HistGradientBoostingClassifier</code> Эти библиотеки по-прежнему хорошо конкурируют с глубокими нейронными сетями в виде табличных данных.</p></div>
+  <div class="callout info"><span class="ct">Знаете ли вы?</span><p>На практике широко распространены ускоренные библиотеки Gradient Boosting: <b>XGBoost</b> (2014), <b>LightGBM</b> (Microsoft, 2017) и <b>CatBoost</b> (Yandex, 2017 — особенно удобен с категориальными признаками). В scikit-learn тоже есть быстрый <code>HistGradientBoostingClassifier</code>. На табличных данных эти библиотеки и сейчас уверенно соперничают с глубокими нейронными сетями.</p></div>
 
-  <h3>9. Визуализатор: объединение и улучшение в одном файле</h3>
-  <p>Вот 1D регрессионная задача: x расстояние квартиры от центра города (км), y показатель цены (условная единица). Заполненные точки набор обучения, пустые круги набор теста, узкая линия фактическая зависимость. <b>Багирование</b> в режиме bootstrap, каждая тусклая линия представляет собой одно глубокое дерево на выборке, а толстая линия - их середину. <b>Повышение</b> в режиме "Толстая линия" постепенно уменьшает остатки. Нажмите на слайдер M (количество моделей) и посмотрите на график ниже, где показана ошибка train/test.</p>
+  <h3>9. Визуализатор: bagging и boosting на одних данных</h3>
+  <p>Ниже задача 1D-регрессии: x — расстояние квартиры от центра города (км), y — показатель цены (условные единицы). Закрашенные точки — обучающая выборка, пустые кружки — тестовая, штриховая линия — истинная зависимость. В режиме <b>Bagging</b> каждая бледная линия — одно глубокое дерево на bootstrap-выборке, жирная линия — их среднее. В режиме <b>Boosting</b> жирная линия шаг за шагом «латает» остатки. Двигайте слайдер M (число моделей) и следите на нижнем графике за ошибкой на train/test.</p>
   <div class="card" id="m13-bb">
     <style>
       #m13-bb .m13-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
@@ -933,14 +933,14 @@ for m in range(1, qadam + 1):
     </style>
     <h4 style="margin-top:0">:ik-aralash: Визуализатор бэггинга и бустинга</h4>
     <div class="m13-row">
-      <button class="btn sm m13-tab on" data-m="bag" type="button">Багирование</button><button class="btn sm m13-tab" data-m="bst" type="button">Повышение</button>
-      <label>глубина древесины <select class="m13-d" aria-label="Глубина дерева"><option value="1">1 (тонна)</option><option value="2">2</option><option value="3">3</option><option value="6" selected>6</option></select></label>
+      <button class="btn sm m13-tab on" data-m="bag" type="button">Bagging</button><button class="btn sm m13-tab" data-m="bst" type="button">Boosting</button>
+      <label>глубина дерева <select class="m13-d" aria-label="Глубина дерева"><option value="1">1 (пенёк)</option><option value="2">2</option><option value="3">3</option><option value="6" selected>6</option></select></label>
       <label>η <select class="m13-lr" aria-label="learning_rate"><option value="1">1.0</option><option value="0.5">0.5</option><option value="0.3" selected>0.3</option><option value="0.1">0.1</option></select></label>
       <button class="btn sm m13-new" type="button">:ik-takror: Новый bootstrap</button>
     </div>
-    <div class="m13-row"><span>количество моделей М:</span><input class="m13-M" type="range" min="1" max="80" value="1" aria-label="Количество моделей"><span class="m13-v m13-Mv">1</span><button class="btn sm primary m13-play" type="button">▶ 1 → 80</button></div>
-    <canvas class="m13-cv" width="680" height="300" aria-label="Прогнозные линии"></canvas>
-    <canvas class="m13-er" width="680" height="140" aria-label="График ошибок"></canvas>
+    <div class="m13-row"><span>число моделей M:</span><input class="m13-M" type="range" min="1" max="80" value="1" aria-label="Число моделей"><span class="m13-v m13-Mv">1</span><button class="btn sm primary m13-play" type="button">▶ 1 → 80</button></div>
+    <canvas class="m13-cv" width="680" height="300" aria-label="Линии предсказаний"></canvas>
+    <canvas class="m13-er" width="680" height="140" aria-label="График ошибки"></canvas>
     <div class="m13-st" aria-live="polite"></div>
   </div>
   <script>
@@ -1008,20 +1008,20 @@ for m in range(1, qadam + 1):
     build(); draw();
   })();
   </script>
-  <div class="callout note"><span class="ct">Понаблюдайте</span><p>(1) <b>Багирование</b>, глубина 6, M = 1: одно дерево может ощущать шум по лестнице, train error меньше, test error больше. <b>Повышение</b>, ткани (глубина 1), η = 0.3: почти горизонтальная линия на M = 1 (большое смещение), затем постепенно приближается к кривой. (3) Выберите глубину 6 и η = 1.0 при бустинге: через несколько шагов ошибка train близка к нулю, а тест ухудшается <b>переплетение</b>. (4) с η = 0.1 изучение медленнее, но более гладкое.</p></div>
+  <div class="callout note"><span class="ct">Понаблюдайте</span><p>(1) <b>Bagging</b>, глубина 6, M = 1: одно дерево «заучивает» даже шум — линия ступенчатая, ошибка на train мала, на test велика. При M = 80 линия сглаживается, ошибка на test падает. (2) <b>Boosting</b>, пеньки (глубина 1), η = 0.3: при M = 1 почти горизонтальная линия (большое смещение), затем она шаг за шагом приближается к кривой. (3) В Boosting выберите глубину 6 и η = 1.0: уже за несколько шагов ошибка на train близка к нулю, а на test ухудшается — <b>переобучение</b>. (4) При η = 0.1 обучение медленнее, но более гладкое.</p></div>
 
-  <h3>10.Стакинг и сравнение методов</h3>
-  <p><b>Складывание</b> (stacked generalization) Третий путь: прогнозы нескольких различных моделей в качестве новых символов <b>мета-модель</b>Для того чтобы избежать утечки, прогнозы базовых моделей получаются с помощью кросс-валидации (out-of-fold). <code>StackingClassifier</code> Это происходит автоматически.</p>
-  <div class="table-wrap"><div class="cap">Таблица 13.4 . Сравнение методов ансамбля</div>
-  <table><thead><tr><th>Критерий</th><th>Багинг / Random Forest</th><th>AdaBoost</th><th>Повышение градиента</th><th>Складывание</th></tr></thead><tbody>
-    <tr><td>Обучение</td><td>Параллельный</td><td>Последовательно</td><td>Последовательно</td><td>Двухступенчатый</td></tr>
-    <tr><td>Базовая модель</td><td>Глубокое дерево</td><td>Лишь</td><td>Дерево сосновое (плотность 38)</td><td>Различные алгоритмы</td></tr>
-    <tr><td>По большей части уменьшает</td><td>Дисперсия</td><td>Сдвиг</td><td>Сдвиг</td><td>Оба</td></tr>
-    <tr><td>Чувствительность к шуму</td><td>Низкий</td><td>Высокий (увеличивает вес аутлиера)</td><td>Среднее (η, подпример помогает)</td><td>Зависит от метамодели</td></tr>
-    <tr><td>Трудности настройки</td><td>Легко тихо и хорошо</td><td>Среднее</td><td>Много параметров (η, M, depth)</td><td>Сложный</td></tr>
+  <h3>10. Stacking и сравнение методов</h3>
+  <p><b>Stacking</b> (stacked generalization) — третий путь: предсказания нескольких разных моделей подаются как новые признаки в <b>мета-модель</b> (например, логистическую регрессию), которая учится, когда какой модели доверять. Чтобы не было утечки, предсказания базовых моделей получают через кросс-валидацию (out-of-fold) — <code>StackingClassifier</code> делает это автоматически.</p>
+  <div class="table-wrap"><div class="cap">Таблица 13.4. Сравнение ансамблевых методов</div>
+  <table><thead><tr><th>Критерий</th><th>Bagging / Random Forest</th><th>AdaBoost</th><th>Gradient Boosting</th><th>Stacking</th></tr></thead><tbody>
+    <tr><td>Обучение</td><td>Параллельный</td><td>Последовательно</td><td>Последовательно</td><td>Двухуровневая</td></tr>
+    <tr><td>Базовая модель</td><td>Глубокое дерево</td><td>Пенёк</td><td>Неглубокое дерево (глубина 3–8)</td><td>Разные алгоритмы</td></tr>
+    <tr><td>В основном уменьшает</td><td>Дисперсию</td><td>Сдвиг</td><td>Сдвиг</td><td>Оба</td></tr>
+    <tr><td>Чувствительность к шуму</td><td>Низкий</td><td>Высокая (вес выбросов чрезмерно растёт)</td><td>Средняя (помогают η, subsample)</td><td>Зависит от мета-модели</td></tr>
+    <tr><td>Сложность настройки</td><td>Просто — и по умолчанию хорошо</td><td>Средне</td><td>Много параметров (η, M, depth)</td><td>Сложный</td></tr>
     <tr><td>sklearn</td><td><code>RandomForestClassifier</code>, <code>BaggingClassifier</code></td><td><code>AdaBoostClassifier</code></td><td><code>GradientBoostingClassifier</code>, <code>HistGradientBoosting…</code></td><td><code>StackingClassifier</code></td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-5" data-tez data-title="Сравнение четырех ансамблей в одной таблице" data-desc="Это займет несколько секунд. В работе Лаборатории 20 вы проведете сравнение Gradient Boosting и AdaBoost в деталях." data-rows="16">
+  <div class="w-py" id="py-5" data-tez data-title="Сравнение четырёх ансамблей в одной таблице" data-desc="Выполняется несколько секунд. В лабораторной работе 20 вы подробно сравните Gradient Boosting и AdaBoost." data-rows="16">
   <script type="text/plain" class="kod">
 import warnings
 warnings.filterwarnings("ignore")
@@ -1058,10 +1058,10 @@ for nom, m in modellar.items():
   </script></div>
 </section>
 
-<section class="sec" data-toc="Задания по коду" data-sub="Практика">
-  <h2>Задания по коду</h2>
-  <p class="lead-p">Преобразовать формулы в код <b>Проверка</b> выходной формат должен быть в указанном виде.</p>
-  <div class="w-py" id="py-6" data-title="1.Подлинность голоса большинства" data-desc="Вычислите вероятность того, что n независимых моделей большинства голосов верны с помощью биномиальной формулы (math.comb) и выведите на точность 4 комнат: Ансамбль: 0.7840 ." data-stdin="3\n0.7">
+<section class="sec" data-toc="Задания по программированию" data-sub="Практика">
+  <h2>Задания по программированию</h2>
+  <p class="lead-p">Переведите формулы в код и нажмите кнопку <b>Проверить</b>. Формат вывода должен точно соответствовать условию.</p>
+  <div class="w-py" id="py-6" data-title="1. Точность голоса большинства" data-desc="Вводятся n (нечётное) и p. Вычислите по биномиальной формуле (math.comb) вероятность того, что голос большинства n независимых моделей верен, и выведите с точностью до 4 знаков: «Ansambl: 0.7840»." data-stdin="3\n0.7">
   <script type="text/plain" class="kod">
 import math
 n = int(input())
@@ -1076,7 +1076,7 @@ s = sum(math.comb(n, k) * p ** k * (1 - p) ** (n - k) for k in range(n // 2 + 1,
 print(f"Ansambl: {s:.4f}")
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="2 . Один шаг к AdaBoost" data-desc="В строке 1 - веса объектов, в строке 2 - результат тенки: 1 ошибочный, 0 правильный. Вывод: eps = ..., alpha = ... (4 номера) и новые нормированные весы (4 номера с пробелом)." data-stdin="0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1\n0 0 1 0 1 0 0 1 0 0">
+  <div class="w-py" id="py-7" data-title="2. Один шаг AdaBoost" data-desc="В 1-й строке — веса объектов, во 2-й — результат пенька: 1 — ошибка, 0 — верно. Выведите: «eps = …», «alpha = …» (4 знака) и нормализованные новые веса (4 знака, через пробел)." data-stdin="0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1\n0 0 1 0 1 0 0 1 0 0">
   <script type="text/plain" class="kod">
 import math
 w = list(map(float, input().split()))
@@ -1096,7 +1096,7 @@ print(f"alpha = {alpha:.4f}")
 print(" ".join(f"{v / s:.4f}" for v in yangi))
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="3. вероятность не загрузить Bootstrap" data-desc="Вычитаем вероятность того , что один объект не попадет в выборку n-размерного bootstrap (1 − 1/n) ^ n и ожидаемое количество объектов OOB: P = ... (4 ячейки), OOB ≈ ... (всего раунд)." data-stdin="100">
+  <div class="w-py" id="py-8" data-title="3. Вероятность не попасть в bootstrap-выборку" data-desc="Вводится n. Выведите вероятность (1 − 1/n)^n того, что объект не попадёт в bootstrap-выборку размера n, и ожидаемое число OOB-объектов: «P = …» (4 знака), «OOB ≈ …» (round до целого)." data-stdin="100">
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
@@ -1108,7 +1108,7 @@ print(f"P = {p:.4f}")
 print("OOB ≈", round(n * p))
   </script></div>
 
-  <div class="w-py" id="py-9" data-title="4 . Градиентный бустинг: один шаг" data-desc="В строке 1 - x, в строке 2 - y, в строке 3 - границы деления t и η. F0 = среднее значение; остаток определяется по x &lt; Разделите на группы t и x ≥ t и умножьте среднее значение остатков каждой группы на η. Выберите: F0 = ..., F1 = ... (числа с 1-й ячейкой) и SSE: перед -> после (1 ячейка)." data-stdin="40 55 70 90\n300 420 510 650\n62.5 0.5">
+  <div class="w-py" id="py-9" data-title="4. Gradient Boosting: один шаг" data-desc="В 1-й строке x, во 2-й y, в 3-й — порог разбиения t и η. F₀ = среднее; разделите остатки на группы x &lt; t и x ≥ t, умножьте средний остаток каждой группы на η и прибавьте. Выведите: «F0 = …», «F1 = …» (числа с 1 знаком, через пробел) и «SSE: oldin -> keyin» (1 знак)." data-stdin="40 55 70 90\n300 420 510 650\n62.5 0.5">
   <script type="text/plain" class="kod">
 x = list(map(float, input().split()))
 y = list(map(float, input().split()))
@@ -1132,7 +1132,7 @@ print("F1 =", " ".join(f"{v:.1f}" for v in F1))
 print(f"SSE: {oldin:.1f} -> {keyin:.1f}")
   </script></div>
 
-  <div class="w-py" id="py-10" data-tez data-title="5 . Random Forest: количество деревьев и ПОБ" data-desc="Введите n_estimators. в load_breast_cancer, прочитайте RandomForestClassifier ((n_estimators=n, oob_score=True, random_state=42) и выберите OOB: ... (3 номера)." data-stdin="100" data-rows="10">
+  <div class="w-py" id="py-10" data-tez data-title="5. Random Forest: число деревьев и OOB" data-desc="Вводится n_estimators. Обучите RandomForestClassifier(n_estimators=n, oob_score=True, random_state=42) на load_breast_cancer и выведите «OOB: …» (3 знака)." data-stdin="100" data-rows="10">
   <script type="text/plain" class="kod">
 import warnings
 warnings.filterwarnings("ignore")
@@ -1161,22 +1161,22 @@ print(f"OOB: {rf.oob_score_:.3f}")
 <section class="sec" data-toc="Частые ошибки" data-sub="Предупреждение">
   <h2>Частые ошибки</h2>
   <div class="table-wrap"><table><thead><tr><th>Ошибка</th><th>Что произойдёт</th><th>Правильный ответ</th></tr></thead><tbody>
-    <tr><td>Ансамбль из одинаковых моделей (5 одинаково настроенных логистических регрессий в одном данных)</td><td>Все делают одни и те же ошибки нулевая прибыль</td><td>Разнообразие: загрузка, случайные символы, различные алгоритмы.</td></tr>
-    <tr><td>На поднятии <code>learning_rate=1</code> и деревья высокорослые, многочисленные <code>n_estimators</code></td><td>Быстрый оверфитинг</td><td>Маленькое η (0.050.1), дерево, раннее остановка (<code>n_iter_no_change</code>)</td></tr>
-    <tr><td>Использовать AdaBoost с шумными ярлыками</td><td>Объекты с неправильными ярлыками все больше и больше утяжеляются</td><td>Очистка данных или Random Forest / Gradient Boosting</td></tr>
-    <tr><td>Слепая вера в важность Random Forest</td><td>Многозначные и коррелированные символы выглядят более важными</td><td>Проверка с помощью permutation importance (лекция 15)</td></tr>
-    <tr><td>В стекинге мета-модель должна соответствовать базовым <b>поезда</b> обучение в пророчествах</td><td>Leakage: метамодель чрезмерно оптимистична</td><td>Прогнозы вне формата (<code>StackingClassifier</code> cv параметр)</td></tr>
-    <tr><td>Считать обязательным масштабирование для деревянных ансамблей</td><td>Избыточная работа (безвредная, но ненужная)</td><td>Деревья безразличны к масштабированию символов; k-NN, SVM, необходим для логистической регрессии</td></tr>
+    <tr><td>Ансамбль из одинаковых моделей (5 одинаково настроенных логистических регрессий на одних данных)</td><td>Все ошибаются одинаково — пользы ноль</td><td>Разнообразие: bootstrap, случайные признаки, разные алгоритмы</td></tr>
+    <tr><td>В Boosting <code>learning_rate=1</code> и глубокие деревья, очень большое <code>n_estimators</code></td><td>Быстрое переобучение</td><td>Малое η (0.05–0.1), неглубокие деревья, early stopping (<code>n_iter_no_change</code>)</td></tr>
+    <tr><td>Использовать AdaBoost при зашумлённых метках</td><td>Вес объектов с неверными метками всё растёт</td><td>Очистить данные либо использовать Random Forest / Gradient Boosting</td></tr>
+    <tr><td>Слепо доверять важности признаков Random Forest</td><td>Признаки с большим числом значений и коррелированные выглядят «важнее»</td><td>Проверка с помощью permutation importance (лекция 15)</td></tr>
+    <tr><td>В Stacking обучать мета-модель на <b>train</b>-предсказаниях базовых моделей</td><td>Утечка: мета-модель чрезмерно оптимистична</td><td>Out-of-fold предсказания (параметр cv у <code>StackingClassifier</code>)</td></tr>
+    <tr><td>Думать, что для ансамблей деревьев масштабирование обязательно</td><td>Лишняя работа (вреда нет, но и пользы тоже)</td><td>Деревьям масштаб признаков безразличен; а для k-NN, SVM и логистической регрессии он нужен</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="minut"><h4>// ЗАПОМНИТЕ ЗА 1 МИНУТУ</h4><ol>
-    <li>Ансамбль работает, если модели <b>разнообразные</b> и каждый <b>лучше , чем случайно</b> Если есть.</li>
-    <li>Багинг: загрузка (≈63.2% редкость) + среднее → дисперсия ↓; OOB бесплатная валидация.</li>
-    <li>Random Forest = bagging + случайные символы на каждом узле (<code>max_features</code>).</li>
-    <li>AdaBoost: ε → α = 1⁄2 ln((1−ε)/ε) → масса ошибок ↑; итог голос, взвешенный на α.</li>
+    <li>Ансамбль работает, если модели <b>разные</b> и каждая <b>лучше случайной</b>.</li>
+    <li>Bagging: bootstrap (≈63.2% уникальных) + усреднение → дисперсия ↓; OOB — бесплатная валидация.</li>
+    <li>Random Forest = bagging + случайные признаки в каждом узле (<code>max_features</code>).</li>
+    <li>AdaBoost: ε → α = ½ ln((1−ε)/ε) → вес ошибок ↑; итог — взвешенное по α голосование.</li>
     <li>Gradient Boosting: F ← F + η · h(остаток); малый η + много деревьев + early stopping.</li>
   </ol></div>
   <div class="hayot">
@@ -1184,7 +1184,7 @@ print(f"OOB: {rf.oob_score_:.3f}")
     <div><span class="e">:ik-qalqon:</span><b>Выявление мошенничества</b>Для обнаружения подозрительных транзакций в платёжных системах вроде Payme или Click удобны ансамбли деревьев: быстрые и интерпретируемые.</div>
     <div><span class="e">:ik-savat:</span><b>Прогноз спроса</b>Магазины прогнозируют завтрашние продажи по признакам погоды, праздников и цены с помощью Random Forest или бустинга.</div>
   </div>
-  <div class="w-match" data-title="Метод и его особенности"><script type="application/json">
+  <div class="w-match" data-title="Метод и его особенность"><script type="application/json">
   [["Bagging","Параллельное обучение и централизация в выборках Bootstrap"],["Random Forest","Багинг + часть случайных символов на каждом узле"],["AdaBoost","Повышение веса ошибочно классифицированных объектов"],["Gradient Boosting","Каждое новое дерево зачитывается в остатки"],["Stacking","Прогнозы базовых моделей относятся к метамодели"],["Soft voting","Средняя вероятность класса"]]
   </script></div>
 </section>
@@ -1208,22 +1208,22 @@ print(f"OOB: {rf.oob_score_:.3f}")
 <section class="sec" data-toc="Контрольные вопросы" data-sub="Вопросы и ответы">
   <h2>Контрольные вопросы</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Почему методы ансамбля могут работать лучше, чем одна модель?</summary><p>Независимые ошибки уменьшают друг друга при усреднении (мудрость Соломона).</p></details>
-    <details class="qa"><summary>В чем разница между жестким и мягким голосованием?</summary><p>Большинство голосов по классу hard ; средние вероятности в классе soft , которые учитывают доверие моделей.</p></details>
-    <details class="qa"><summary>Как создается загрузочная выборка и что такое OOB?</summary><p>из n объектов возвращаются и выбираются n раз. ≈36.8% объекта, не попавшего в выборку - это ООБ; они служат для этой модели как тест.</p></details>
-    <details class="qa"><summary>Зачем нам max_features в Random Forest?</summary><p>В каждом узле вы видите случайную часть символов, что диверсифицирует деревья и уменьшает корреляцию между ними повышает эффективность усреднения.</p></details>
-    <details class="qa"><summary>Назовите шаги алгоритма AdaBoost.</summary><p>Равные веса → тяжесть обучения → расчет ε → α = 1⁄2 ln((1−ε)/ε) → повышение тяжести ошибок, уменьшение тяжести правильных, нормализация → повторение; конечный результат голос, взвешенный на α.</p></details>
-    <details class="qa"><summary>Что означает слово "градиент" в Gradient Boosting?</summary><p>На каждом шаге новая модель обучается на отрицательном градиенте функции потерь по F; при квадратичной ошибке это просто остаток y − F(x).</p></details>
-    <details class="qa"><summary>Как learning_rate и n_estimators связаны?</summary><p>Если η меньше, то для каждого шага требуется больше деревьев, чтобы достичь качества , но результат обычно более устойчивый.</p></details>
-    <details class="qa"><summary>С какими базовыми моделями работают багинг и бустинг, и почему?</summary><p>Багинг глубокие деревья (малое смещение, большая дисперсия: рассеяние должно быть уменьшено).</p></details>
-    <details class="qa"><summary>Как работает стекинг, и как он предотвращает утечку?</summary><p>Прогнозы различных моделей подаются в мета-модель как признаки. Прогнозы получаются с помощью кросс-валидации (out-of-fold) для предотвращения утечки.</p></details>
-    <details class="qa"><summary>Что такое XGBoost, LightGBM и CatBoost?</summary><p>Ускоренные и дополнительно регулируемые библиотеки Gradient Boosting; широко используются в табличных данных на практике и соревнованиях.</p></details>
+    <details class="qa"><summary>Почему ансамблевые методы могут работать лучше одной модели?</summary><p>Независимые ошибки при усреднении гасят друг друга (мудрость толпы). Условие: модели должны быть разными и каждая — лучше случайной.</p></details>
+    <details class="qa"><summary>В чём разница между hard и soft voting?</summary><p>Hard — голосование большинством по классам; soft — среднее вероятностей классов, учитывает уверенность моделей.</p></details>
+    <details class="qa"><summary>Как формируется bootstrap-выборка и что такое OOB?</summary><p>Из n объектов n раз выбирают с возвращением. ≈36.8% объектов, не попавших в выборку, — это OOB; они служат тестом для этой модели.</p></details>
+    <details class="qa"><summary>Зачем в Random Forest нужен max_features?</summary><p>Рассматривая в каждом узле случайную часть признаков, он делает деревья разными и уменьшает корреляцию между ними — эффект усреднения растёт.</p></details>
+    <details class="qa"><summary>Назовите шаги алгоритма AdaBoost.</summary><p>Равные веса → взвешенное обучение → вычисление ε → α = ½ ln((1−ε)/ε) → увеличить веса ошибок, уменьшить веса верных, нормализовать → повторить; итоговый результат — взвешенное по α голосование.</p></details>
+    <details class="qa"><summary>Что означает слово «gradient» в Gradient Boosting?</summary><p>На каждом шаге новая модель обучается на отрицательном градиенте функции потерь по F; при квадратичной ошибке это просто остаток y − F(x).</p></details>
+    <details class="qa"><summary>Как связаны learning_rate и n_estimators?</summary><p>Если η мало, вклад каждого шага мал — для нужного качества требуется больше деревьев, зато результат обычно устойчивее. Оптимальную пару подбирают кросс-валидацией или early stopping.</p></details>
+    <details class="qa"><summary>С какими базовыми моделями хорошо работают bagging и boosting и почему?</summary><p>Bagging — глубокие деревья (малое смещение, большая дисперсия: нужно снижать дисперсию). Boosting — неглубокие деревья (большое смещение, малая дисперсия: нужно постепенно снижать смещение).</p></details>
+    <details class="qa"><summary>Как работает stacking и как в нём предотвращают утечку?</summary><p>Предсказания разных моделей подаются мета-модели как признаки. Чтобы избежать утечки, предсказания получают через кросс-валидацию (out-of-fold).</p></details>
+    <details class="qa"><summary>Что такое XGBoost, LightGBM и CatBoost?</summary><p>Ускоренные библиотеки Gradient Boosting с дополнительной регуляризацией; широко применяются на табличных данных на практике и в соревнованиях.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Самостоятельная работа" data-sub="Задание">
   <h2>Самостоятельная работа</h2>
-  <p>Тема самостоятельного образования в программе предмета: <b>Алгоритмы Bagging, Boosting и Stacking</b> (4 часа) Сравните одно дерево, Random Forest, AdaBoost, Gradient Boosting и Stacking с 5-кратной кросс-валидацией в вашем наборе данных (или созданном вами набор данных); представьте результаты таблицы и 1-страничного анализа.</p>
+  <p>Тема самостоятельной работы из программы дисциплины: <b>«Алгоритмы Bagging, Boosting и Stacking»</b> (4 часа). На данных sklearn по своему варианту (или на составленном вами наборе) сравните одно дерево, Random Forest, AdaBoost, Gradient Boosting и Stacking с помощью 5-fold кросс-валидации; сдайте результаты с таблицей и анализом на 1 страницу.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
   ["load_breast_cancer: 5 моделей сравнения + 10 наиболее важных признаков от Random Forest.",
    "load_wine: мягкое и жесткое голосование (логистическая регрессия, k-NN, SVM) и их сравнение с одной моделью.",
@@ -1240,23 +1240,23 @@ print(f"OOB: {rf.oob_score_:.3f}")
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
-    <tr><td>Код работает без ошибок, вставлен random_state, CV выполнен правильно</td><td>2</td></tr>
-    <tr><td>Таблица результатов (в среднем ± std) и не менее одной графики</td><td>1</td></tr>
-    <tr><td>Различия в багировании / стимуляции / стекинге объяснены результатами</td><td>1</td></tr>
-    <tr><td>Выводы: какой метод сработал, ограничения.</td><td>1</td></tr>
+    <tr><td>Код работает без ошибок, задан random_state, CV выполнена правильно</td><td>2</td></tr>
+    <tr><td>Таблица результатов (среднее ± std) и хотя бы один график</td><td>1</td></tr>
+    <tr><td>Различия bagging / boosting / stacking объяснены на основе результатов</td><td>1</td></tr>
+    <tr><td>Вывод: какой метод показал себя лучше и почему, ограничения</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Итоги" data-sub="Завершение">
   <h2>Итоги</h2>
   <div class="takeaways">
-    <div><b>Ансамбль</b>Совокупность моделей сильнее разнообразия и случайности.</div>
-    <div><b>Голосование</b>Жёсткий - это голос большинства, мягкий - средняя вероятность.</div>
-    <div><b>Багирование</b>Bootstrap + параллельное обучение + уменьшается среднее → дисперсия; оценка OOB.</div>
-    <div><b>Random Forest (настоящий)</b>Багинг + случайные символы; также мощный с параметрами тишины.</div>
-    <div><b>AdaBoost</b>Веса: ошибки ↑; α = 1⁄2 ln((1−ε)/ε).</div>
-    <div><b>Повышение градиента</b>Деревья зачитываются в остатки; η и M равновесия.</div>
-    <div><b>Складывание</b>Метамодель объединяет прогнозы базовых моделей (out-of-fold).</div>
+    <div><b>Ансамбль</b>Разные модели, которые лучше случайных, вместе сильнее.</div>
+    <div><b>Voting</b>Hard — голос большинства, soft — среднее вероятностей.</div>
+    <div><b>Bagging</b>Bootstrap + параллельное обучение + усреднение → дисперсия уменьшается; OOB-оценка.</div>
+    <div><b>Random Forest</b>Bagging + случайные признаки; силён даже с параметрами по умолчанию.</div>
+    <div><b>AdaBoost</b>Веса: ошибки ↑; α = ½ ln((1−ε)/ε).</div>
+    <div><b>Gradient Boosting</b>Деревья обучаются на остатках; баланс η и M.</div>
+    <div><b>Stacking</b>Мета-модель объединяет предсказания базовых моделей (out-of-fold).</div>
     <div><b>Следующий шаг</b>Научный подбор гиперпараметров — лекция 14: кросс-валидация и grid search.</div>
   </div>
 </section>
