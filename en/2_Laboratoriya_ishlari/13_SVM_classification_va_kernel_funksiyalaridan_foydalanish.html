@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"SVM (Support Vector Machine) is","d":"A hyperplane-seeking model of the separator where the distance (margin) between classes is maximized. SVC classification, SVR regression"},
-   {"t":"Margin (boundary range)","d":"Ajratuvchi tekislikdan eng yaqin nuqtalargacha bo‘lgan «ko‘cha» kengligi: <code>2 / ||w||</code>."},
-   {"t":"Support vektorlar","d":"These are the points that lie on or within the boundary of the margin, and they're the only ones that define the model -- so even if you delete all the others, it doesn't change the result."},
-   {"t":"Soft margin and C","d":"Allowed to enter street at some points or cross in the wrong direction. C Fines for errors: large C narrow street, less error (risk of overfitting)."},
-   {"t":"Hinge loss","d":"<code>max(0, 1 − y·f(x))</code>: nuqta to‘g‘ri tomonda va margin tashqarisida bo‘lsa 0, aks holda chiziqli jarima."},
-   {"t":"Kernel trick","d":"Ma’lumotni yuqori o‘lchamga aniq o‘tkazmasdan, faqat skalyar ko‘paytmalarni yadro funksiyasi K(x, z) bilan hisoblash."},
-   {"t":"RBF core and gamma","d":"<code>K(x, z) = exp(−γ·||x − z||²)</code>. γ katta — har bir nuqta ta’siri tor, chegara egri-bugri (overfitting); kichik — silliq."},
-   {"t":"Polinomial yadro","d":"<code>K(x, z) = (γ·x·z + r)^d</code>. d — daraja; nuqtalar ko‘paytmalari (x₁x₂, x₁² …) belgisini yashirin qo‘shadi."}
+   {"t":"SVM (Support Vector Machine)","d":"A model that looks for the separating hyperplane with the maximum distance (margin) between classes. Classification: SVC; regression: SVR."},
+   {"t":"Margin","d":"The width of the “street” between the separating plane and the closest points: <code>2 / ||w||</code>."},
+   {"t":"Support vectors","d":"Points lying on the margin boundary or inside it. Only they define the model: delete the others and the result does not change."},
+   {"t":"Soft margin and C","d":"Some points are allowed to enter the “street” or cross to the wrong side. C is the penalty for errors: large C means a narrow street and few errors (risk of overfitting)."},
+   {"t":"Hinge loss","d":"<code>max(0, 1 − y·f(x))</code>: 0 if the point is on the correct side and outside the margin, otherwise a linear penalty."},
+   {"t":"Kernel trick","d":"Computing only dot products with a kernel function K(x, z), without explicitly mapping the data into a higher dimension."},
+   {"t":"RBF kernel and gamma","d":"<code>K(x, z) = exp(−γ·||x − z||²)</code>. Large γ: each point's influence is narrow and the boundary wiggly (overfitting); small γ: smooth."},
+   {"t":"Polynomial kernel","d":"<code>K(x, z) = (γ·x·z + r)^d</code>. d is the degree; it implicitly adds features made of products (x₁x₂, x₁² …)."}
   ]
   </script></div>
 </section>
@@ -712,10 +712,10 @@ code{color:var(--accent)}
     <div class="card"><h4 style="margin-top:0">Small C</h4><p>Tolerant of errors → wide margin, smooth boundary, many support vectors → risk of <b>underfitting</b>.</p></div>
   </div>
   <div class="w-tf" data-title="Warm-up"><script type="application/json">
-  [{"s":"Scaling of characters is important for SVM.","a":true,"e":"Yadro va margin masofaga bog‘liq; katta birlikdagi belgi hammasini egallab oladi."},
-   {"s":"As the RBF increases in gamma at a nucleus, the resolution threshold shifts.","a":false,"e":"On the contrary: each point has a smaller radius of impact, and the boundary is curved."},
-   {"s":"If we delete the non-support vector points, the trained SVM does not change.","a":true,"e":"The solution is only represented by support vectors."},
-   {"s":"A kernel trick is a technique that accurately transfers data to higher dimensions and stores it in memory.","a":false,"e":"Faqat K(x, z) qiymatlari hisoblanadi; RBF uchun yashirin fazo hatto cheksiz o‘lchamli."}]
+  [{"s":"Feature scaling is important for SVM.","a":true,"e":"The kernel and margin depend on distance; a feature in large units would take over everything."},
+   {"s":"In an RBF kernel, increasing gamma makes the decision boundary smoother.","a":false,"e":"On the contrary: each point's radius of influence shrinks and the boundary becomes wiggly."},
+   {"s":"If we delete the points that are not support vectors, the trained SVM does not change.","a":true,"e":"The solution is expressed only through the support vectors."},
+   {"s":"The kernel trick explicitly maps the data into a higher dimension and stores it in memory.","a":false,"e":"Only the values K(x, z) are computed; for RBF the hidden space is even infinite-dimensional."}]
   </script></div>
 </section>
 
@@ -792,21 +792,21 @@ for C in [0.01, 1, 100]:
       g.strokeStyle='rgba(255,255,255,.1)';g.beginPath();g.moveTo(0,H/2);g.lineTo(W,H/2);g.moveTo(W/2,0);g.lineTo(W/2,H);g.stroke();
       if(t>0){var rr=Math.sqrt(c/t);g.fillStyle='rgba(251,191,36,.08)';g.strokeStyle='#FBBF24';g.lineWidth=2.5;g.beginPath();g.arc(W/2,H/2,rr*S,0,7);g.fill();g.stroke();}
       P.forEach(function(p){g.fillStyle=p[2]?CB:CA;g.beginPath();g.arc(W/2+p[0]*S,H/2-p[1]*S,4,0,7);g.fill();});
-      g.fillStyle='#BDB6E2';g.font='13px Inter, without serif';g.fillText('2D: asl tekislik (x, y)',12,20);
+      g.fillStyle='#BDB6E2';g.font='13px Inter, sans-serif';g.fillText('2D: the original plane (x, y)',12,20);
       var c3=el('.a13-3'),h=c3.getContext('2d'),W3=c3.width,H3=c3.height,S3=120;h.clearRect(0,0,W3,H3);
       function pr(x,y,z){var x1=x*Math.cos(az)-y*Math.sin(az),y1=x*Math.sin(az)+y*Math.cos(az);var z2=y1*Math.cos(ev)*-0+y1*Math.cos(ev)+z*Math.sin(ev)*1.0;var dep=y1*Math.sin(ev)-z*Math.cos(ev);return [W3/2+x1*S3,H3*0.62-(z*Math.sin(ev)+y1*Math.cos(ev))*S3*0.9,dep];}
       h.strokeStyle='rgba(255,255,255,.18)';h.lineWidth=1;
       [[[-1.4,-1.4,0],[1.4,-1.4,0]],[[1.4,-1.4,0],[1.4,1.4,0]],[[1.4,1.4,0],[-1.4,1.4,0]],[[-1.4,1.4,0],[-1.4,-1.4,0]],[[0,0,0],[0,0,1.8]]].forEach(function(s){var a=pr.apply(null,s[0]),b=pr.apply(null,s[1]);h.beginPath();h.moveTo(a[0],a[1]);h.lineTo(b[0],b[1]);h.stroke();});
-      var zt=pr(0,0,1.85);h.fillStyle='#BDB6E2';h.font='13px Inter, without serif';h.fillText('z = x² + y²',zt[0]+6,zt[1]);
+      var zt=pr(0,0,1.85);h.fillStyle='#BDB6E2';h.font='13px Inter, sans-serif';h.fillText('z = x² + y²',zt[0]+6,zt[1]);
       var pts=P.map(function(p){var z=t*(p[0]*p[0]+p[1]*p[1]),q=pr(p[0],p[1],z);return {q:q,cl:p[2],z:z};});
       var below=pts.filter(function(o){return o.z<=c;}),above=pts.filter(function(o){return o.z>c;});
       function dot(o){h.fillStyle=o.cl?CB:CA;h.beginPath();h.arc(o.q[0],o.q[1],4,0,7);h.fill();}
       below.sort(function(a,b){return b.q[2]-a.q[2];}).forEach(dot);
       if(t>0){var cs=[[-1.4,-1.4],[1.4,-1.4],[1.4,1.4],[-1.4,1.4]].map(function(v){return pr(v[0],v[1],c);});h.fillStyle='rgba(251,191,36,.22)';h.strokeStyle='#FBBF24';h.lineWidth=1.5;h.beginPath();cs.forEach(function(q,i){i?h.lineTo(q[0],q[1]):h.moveTo(q[0],q[1]);});h.closePath();h.fill();h.stroke();}
       above.sort(function(a,b){return b.q[2]-a.q[2];}).forEach(dot);
-      h.fillStyle='#BDB6E2';h.fillText('3D: ko‘tarilgan fazo (x, y, z)',12,20);
+      h.fillStyle='#BDB6E2';h.fillText('3D: the lifted space (x, y, z)',12,20);
       var a=t>0?acc(c/t):0.5,st=el('.a13-st');st.className='a13-st'+(a>=0.97?' ok':'');
-      st.textContent=(t===0?'Ko‘tarish 0%: barcha nuqtalar z = 0 da. Tekislik hech narsani ajratmaydi.':'Tekislik z = '+c.toFixed(2)+'  →  2D dagi chegara: aylana r = '+Math.sqrt(c/t).toFixed(2))+'\nAniqlik: '+(a*100).toFixed(1)+'%\n'+(a>=0.97?'It\'s a flat sheet in 3D, but it spins in 2D! Kernel trick: the linear model is high-dimensional, and the nonlinear edge is on the original space.':'Raise the lift to 100% and place the plane height between the rings.');}
+      st.textContent=(t===0?'Lift 0%: all points are at z = 0. The plane separates nothing.':'Plane z = '+c.toFixed(2)+'  →  2D dagi chegara: aylana r = '+Math.sqrt(c/t).toFixed(2))+'\nAccuracy: '+(a*100).toFixed(1)+'%\n'+(a>=0.97?'A flat sheet in 3D, but a circle in 2D! That is the kernel trick: a linear model in high dimension is a nonlinear boundary in the original space.':'Raise the lift to 100% and set the plane height between the rings.');}
     ['.a13-t','.a13-c','.a13-az','.a13-el'].forEach(function(s){el(s).addEventListener('input',draw);});
     el('.a13-anim').addEventListener('click',function(){if(timer)clearInterval(timer);var s=el('.a13-t');s.value=0;timer=setInterval(function(){s.value=+s.value+2;var a=el('.a13-az');a.value=(+a.value+1)%360;draw();if(+s.value>=100){clearInterval(timer);timer=null;}},30);});
     el('.a13-best').addEventListener('click',function(){el('.a13-t').value=100;var b=0,lo=5,hi=5;for(var k=5;k<=200;k++){var v=acc(k/100);if(v>b){b=v;lo=hi=k;}else if(v===b&&hi===k-1){hi=k;}}el('.a13-c').value=Math.round((lo+hi)/2);draw();});
@@ -820,8 +820,8 @@ for C in [0.01, 1, 100]:
   </script>
   <div class="callout def"><span class="ct">The kernel trick in brief</span><p>In the simulator we computed the mapping <code>φ(x, y) = (x, y, x² + y²)</code> <b>explicitly</b>. An SVM never computes φ: in its formulas points appear only as the dot product <code>φ(a)·φ(b)</code>, and this product is computed directly by the kernel function <code>K(a, b)</code>. For example, <code>K(a, b) = (a·b + 1)²</code> in 2D equals a dot product in a 6-dimensional space, while the RBF kernel corresponds to an infinite-dimensional space.</p></div>
   <div class="w-trials" data-title="Make a prediction in the simulator"><script type="application/json">
-  [{"t":"Ko‘tarishsiz","task":"<p>Set the plane to any desired height.</p>","predict":{"q":"What's the best resolution?","o":["100%","≈ 50%","≈ 90%","0%"],"a":1},"result":"≈ 50% of the coin toss.","why":"Hamma nuqta z = 0 da: tekislik yo hammasidan yuqori, yo pastda.","more":"The linear SVM is equally incompetent in the original 2D space."},
-   {"t":"To‘liq ko‘tarish","task":"<p>Click on the Best plane button.</p>","predict":{"q":"What does the boundary look like in 2D?","o":["To‘g‘ri chiziq","Aylana","Parabola","Ko‘rinmaydi"],"a":1},"result":"Rotate between the rings, accuracy ≈ 100%.","why":"Tekislik z = c ning asl fazodagi izi — x² + y² = c, ya’ni aylana.","more":"Yuqori o‘lchamdagi chiziqli chegara = asl fazodagi nochiziqli chegara."}]
+  [{"t":"Without lifting","task":"<p>Lift 0%. Set the plane at any height.</p>","predict":{"q":"What is the best accuracy?","o":["100%","≈ 50%","≈ 90%","0%"],"a":1},"result":"≈ 50%: coin-toss level.","why":"All points are at z = 0: the plane is either above all of them or below.","more":"A linear SVM is just as powerless in the original 2D space."},
+   {"t":"Full lift","task":"<p>Press the “Best plane” button.</p>","predict":{"q":"What does the boundary look like in 2D?","o":["A straight line","Circle","Parabola","It does not appear"],"a":1},"result":"A circle between the rings, accuracy ≈ 100%.","why":"The trace of the plane z = c in the original space is x² + y² = c, i.e. a circle.","more":"A linear boundary in high dimension = a nonlinear boundary in the original space."}]
   </script></div>
 
   <h3>Sample task 2. Comparing kernels</h3>
@@ -1143,11 +1143,11 @@ print("Test:", round(m.score(X_te, y_te), 3))
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"What size does SVM maximize?","o":["Margin between classes","Support vector count","Train aniqligini","Yadro darajasini"],"a":0,"e":"Margin = 2/||w||; ||w|| ni kamaytirish margin’ni oshiradi."},
-   {"q":"w = (3, 4) bo‘lsa, margin kengligi qancha?","o":["0.4","2","5","0.2"],"a":0,"e":"2 / √(9 + 16) = 2/5 = 0.4."},
-   {"q":"How do you fix an RBF-SVM that is overfitting?","o":["Reducing C and/or gamma","Increase C and gamma","Yadroni poly ga almashtirib, degree=10","Remove the Scaling"],"a":0,"e":"A smaller C is a wider margin, and a smaller gamma is a smoother border."},
-   {"q":"What does kernel trick allow?","o":["Linear partitioning without explicitly computing the high-dimensional space","Printing data in 2D","Delete support vectors","Masshtablashsiz ishlash"],"a":0,"e":"K(a, b) = φ(a)·φ(b) — φ hisoblanmaydi."},
-   {"q":"What scheme does SVC use for the multi-class problem in silence?","o":["one-vs-one","one-vs-rest","softmax","one common plane"],"a":0,"e":"A separate classifier and voting for each pair of classes."}]
+  [{"q":"What quantity does SVM maximise?","o":["The margin between the classes","The number of support vectors","Train aniqligini","Kernel degree"],"a":0,"e":"Margin = 2/||w||; decreasing ||w|| increases the margin."},
+   {"q":"If w = (3, 4), what is the margin width?","o":["0.4","2","5","0.2"],"a":0,"e":"2 / √(9 + 16) = 2/5 = 0.4."},
+   {"q":"How would you fix an overfitted RBF-SVM?","o":["Decrease C and/or gamma","Increase C and gamma","Yadroni poly ga almashtirib, degree=10","Remove the scaling"],"a":0,"e":"Smaller C: wider margin; smaller gamma: smoother boundary."},
+   {"q":"What does the kernel trick make possible?","o":["Linear separation in a high-dimensional space without computing it explicitly","Reducing the data to 2D","Deleting support vectors","Working without scaling"],"a":0,"e":"K(a, b) = φ(a)·φ(b) — φ hisoblanmaydi."},
+   {"q":"Which scheme does SVC use by default for multiclass problems?","o":["one-vs-one","one-vs-rest","softmax","one common plane"],"a":0,"e":"A separate classifier for each pair of classes, followed by voting."}]
   </script></div>
 </section>
 
@@ -1182,7 +1182,7 @@ print("Test:", round(m.score(X_te, y_te), 3))
   <h2>Independent work</h2>
   <p>Independent work topic from the course syllabus: <b>“Support Vector Machine and kernel functions”</b> (4 hours). Carry out an SVM experiment according to your variant and prepare a report.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["load_iris (2 characters: petal length, width): draw the resolution boundaries of linear, poly, rbf cores.","make_moons(noise=0.25): gamma = 0.01…100 bo‘yicha validation curve.","make_circles: polinomial yadro, degree = 1…6 bo‘yicha test aniqligi.","load_breast_cancer: SVC va LogisticRegression; CV va ROC-AUC solishtirmasi.","load_wine: comparison of one-vs-one SVC and LinearSVC (one-vs-rest)","load_digits: C = 0.1…100, gamma = 0.0001…0.01 jadvali.","make_classification(n_samples=2000, n_features=20): SVC va LinearSVC o‘qitish vaqti va aniqligi.","load_diabetes: SVR (rbf) va LinearRegression; epsilon parametri ta’siri.","make_blobs (ajraladigan): C = 1000 (hard margin) da support vektorlarni chizib, ularni sanang.","load_breast_cancer: SVM comparison with StandardScaler and MinMaxScaler, without scaling.","make_moons + 10% label switched noise: effects of C on overfitting","Yadro funksiyasi K(a,b) = (a·b + 1)² uchun 2D da φ(x) ni qo‘lda yozib, K(a,b) = φ(a)·φ(b) ekanini 3 ta misolda tekshiring."]
+  ["load_iris (2 features: petal length, width): draw the decision boundaries of the linear, poly and rbf kernels.","make_moons(noise=0.25): validation curve over gamma = 0.01…100.","make_circles: polynomial kernel, test accuracy for degree = 1…6.","load_breast_cancer: SVC va LogisticRegression; CV va ROC-AUC solishtirmasi.","load_wine: compare one-vs-one SVC and LinearSVC (one-vs-rest).","load_digits: C = 0.1…100, gamma = 0.0001…0.01 jadvali.","make_classification(n_samples=2000, n_features=20): training time and accuracy of SVC and LinearSVC.","load_diabetes: SVR (rbf) va LinearRegression; epsilon parametri ta’siri.","make_blobs (ajraladigan): C = 1000 (hard margin) da support vektorlarni chizib, ularni sanang.","load_breast_cancer: compare SVM without scaling, with StandardScaler and with MinMaxScaler.","make_moons + noise with 10% of labels flipped: the effect of C on overfitting.","For the kernel K(a,b) = (a·b + 1)², write φ(x) by hand in 2D and check on 3 examples that K(a,b) = φ(a)·φ(b)."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1526,7 +1526,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

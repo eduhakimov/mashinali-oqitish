@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Train to‘plami","d":"Часть данных, изучающая параметры модели (w, b, подразделения дерева) обычно 6080%."},
-   {"t":"Validation to‘plami","d":"Отдельный раздел для выбора моделей и гиперпараметров."},
-   {"t":"Test to‘plami","d":"Только в самом конце, \"закрытый конверт\" - он оценивает истинное качество модели с новыми данными."},
-   {"t":"Hold-out","d":"Оценка данных по одному тесту на поезд. Быстро, но зависит от результатов (успеха)."},
-   {"t":"K-fold cross-validation","d":"Ma’lumot k bo‘lakka bo‘linadi; har safar bittasi test, qolgan k−1 tasi train. k ta natijaning o‘rtachasi olinadi."},
-   {"t":"Stratifikatsiya","d":"Сохранение доли каждого класса в разделе: если на 40% составляет \"спам\" в данном наборе данных, то и на ~40% - в каждом тестовом блоке."},
-   {"t":"random_state","d":"семя, повторяющее случайность."},
-   {"t":"Data leakage","d":"Внедрение тестирования (или будущего) в учебный процесс, который делает результат искусственно хорошим, а модель не работает в реальной жизни."}
+   {"t":"Обучающая выборка","d":"Часть данных, на которой обучаются параметры модели (w, b, разбиения деревьев), — обычно 60–80%."},
+   {"t":"Валидационная выборка","d":"Отдельная часть для выбора модели и гиперпараметров. При кросс-валидации её роль выполняют фолды."},
+   {"t":"Тестовая выборка","d":"«Запечатанный конверт», который используют только один раз в самом конце: он оценивает настоящее качество модели на новых данных."},
+   {"t":"Hold-out","d":"Оценка с однократным разбиением данных на train/test. Быстро, но результат зависит от разбиения (от везения)."},
+   {"t":"K-fold cross-validation","d":"Данные делятся на k частей; каждый раз одна — тест, остальные k−1 — train. Берётся среднее k результатов."},
+   {"t":"Stratifikatsiya","d":"Сохранение доли каждого класса при разбиении: если в датасете 40% «спама», то и в каждой тестовой части ~40%."},
+   {"t":"random_state","d":"«Зерно» (seed), делающее случайное разбиение воспроизводимым. Одно и то же число — одно и то же разбиение."},
+   {"t":"Data leakage","d":"Просачивание тестовых (или будущих) данных в процесс обучения. Результат искусственно хорош, а в реальной жизни модель не работает."}
   ]
   </script></div>
 </section>
@@ -740,10 +740,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout info"><span class="ct">:ik-info: Соглашения в sklearn</span><p><code>cross_val_score(model, X, y, cv=5)</code> автоматически использует <b>StratifiedKFold</b> для классификатора и обычный <b>KFold</b> для регрессора — оба <b>без перемешивания</b> (shuffle=False). Если данные отсортированы (например, классы идут подряд), явно задайте <code>KFold(5, shuffle=True, random_state=0)</code>. А <code>train_test_split</code> по умолчанию перемешивает и берёт <code>test_size=0.25</code>.</p></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"Проверка модели на основе обученных данных показывает ее истинное качество.","a":false,"e":"Model train’ni «yodlab» olishi mumkin; yangi ma’lumotdagi sifatni faqat ko‘rilmagan ma’lumot ko‘rsatadi."},
-   {"s":"В 5-кратном резюме каждый образец попадает в тестовую часть один раз.","a":true,"e":"Фолды не пересекаются и вместе покрывают весь набор данных."},
-   {"s":"random_state=42 modelni aniqroq qiladi.","a":false,"e":"Это просто повторяющаяся случайность. 42 это просто традиция (из комикса)."},
-   {"s":"stratify=y bo‘lishda sinflar nisbatini saqlaydi.","a":true,"e":"Это особенно важно в небольших или несоразмерных массивах данных."}]
+  [{"s":"Проверка модели на тех же данных, на которых она обучалась, показывает её настоящее качество.","a":false,"e":"Модель может «зазубрить» train; качество на новых данных покажут только невиданные данные."},
+   {"s":"В 5-fold CV каждый образец ровно один раз попадает в тестовую часть.","a":true,"e":"Фолды не пересекаются и вместе покрывают весь датасет."},
+   {"s":"random_state=42 делает модель точнее.","a":false,"e":"Он лишь делает случайность воспроизводимой. 42 — просто традиция (шутка из книги)."},
+   {"s":"stratify=y при разбиении сохраняет соотношение классов.","a":true,"e":"Особенно важно для маленьких или несбалансированных датасетов."}]
   </script></div>
 </section>
 
@@ -801,15 +801,15 @@ code{color:var(--accent)}
       d.F.forEach(function(f,fi){
         var set={}; f.forEach(function(i){ set[i]=1; }); var c1=f.filter(function(i){return d.y[i]===1;}).length;
         if(c1===0||c1===f.length) bad++;
-        html+='<div class="a06-row'+(fi===cur?' cur':'')+'"><span class="a06-fs">Fold '+(fi+1)+'</span><div class="a06-cells">'+d.y.map(function(c,i){ return '<span class="a06-c '+(set[i]?'te':'tr')+'"><i class="k'+c+'"></i></span>'; }).join('')+'</div><span class="a06-fs">test: '+f.length+' ('+Math.round(c1/f.length*100)+'% yashil)</span></div>';
+        html+='<div class="a06-row'+(fi===cur?' cur':'')+'"><span class="a06-fs">Fold '+(fi+1)+'</span><div class="a06-cells">'+d.y.map(function(c,i){ return '<span class="a06-c '+(set[i]?'te':'tr')+'"><i class="k'+c+'"></i></span>'; }).join('')+'</div><span class="a06-fs">test: '+f.length+' ('+Math.round(c1/f.length*100)+'% зелёных)</span></div>';
       });
       g.innerHTML=html;
       var msg=q('.a06-msg'), share=Math.round(d.y.filter(function(c){return c;}).length/d.n*100);
-      if(bad>0) msg.innerHTML=':ik-ogoh: '+bad+' в тестовой части каждой папки <b>один класс</b> Если модель была обучена в этой папке, то она почти не видела этот класс. Результат будет очень плохим или бессмысленным.';
-      else if(!d.st) msg.innerHTML=':ik-info: Aralashtirildi: endi har fold’da ikkala sinf bor, lekin ulushlar har xil (datasetda '+share+'% зеленый). В небольших наборах данных этот результат будет исключен.';
-      else msg.innerHTML=':ik-ok: StratifiedKFold: har fold’da yashil ulushi taxminan datasetdagidek ('+share+'%). Самый надежный выбор для классификации использует именно это для классификаторов cross_val_score.';
+      if(bad>0) msg.innerHTML=':ik-ogoh: '+bad+' фолд(ов) в тестовой части только <b>один класс</b>! При обучении на таком фолде модель почти не видела этот класс — результат очень плохой или бессмысленный. Включите shuffle или stratify.';
+      else if(!d.st) msg.innerHTML=':ik-info: Перемешано: теперь в каждом фолде есть оба класса, но доли разные (в датасете '+share+'% зелёных). На маленьких датасетах из-за этого результат «скачет».';
+      else msg.innerHTML=':ik-ok: StratifiedKFold: в каждом фолде доля зелёных примерно такая же, как в датасете ('+share+'%). Самый надёжный выбор для классификации — именно его cross_val_score использует для классификаторов.';
     }
-    q('.a06-go').addEventListener('click',function(){ if(timer){ clearInterval(timer); timer=null; cur=-1; draw(); this.textContent='▶ Фолды по очереди'; return; } var b=this; b.textContent='To‘xtatish'; cur=0; draw(); timer=setInterval(function(){ cur++; if(cur>=+q('.a06-k').value){ clearInterval(timer); timer=null; cur=-1; b.textContent='▶ Фолды по очереди'; } draw(); },900); });
+    q('.a06-go').addEventListener('click',function(){ if(timer){ clearInterval(timer); timer=null; cur=-1; draw(); this.textContent='▶ Фолды по очереди'; return; } var b=this; b.textContent='Остановка'; cur=0; draw(); timer=setInterval(function(){ cur++; if(cur>=+q('.a06-k').value){ clearInterval(timer); timer=null; cur=-1; b.textContent='▶ Фолды по очереди'; } draw(); },900); });
     w.addEventListener('input',draw); w.addEventListener('change',draw); draw();
   })();
   </script>
@@ -932,9 +932,9 @@ print(f"5-fold CV: {cv.mean():.3f} ± {cv.std():.3f}")
   </script></div>
 
   <div class="w-trials" data-title="Пробные задания: сначала предскажите"><script type="application/json">
-  [{"t":"Tartiblangan Iris va KFold(3)","task":"<pre class=\"code\">X, y = load_iris(return_X_y=True)   # y: 50 ta 0, 50 ta 1, 50 ta 2\ncross_val_score(LogisticRegression(max_iter=1000), X, y, cv=KFold(3))</pre>","predict":{"q":"Какой будет результат в случае сбора?","o":["[0.0, 0.0, 0.0]","[0.97, 0.97, 0.97]","[0.33, 0.33, 0.33]","Xato beradi"],"a":0},"result":"<code>[0. 0. 0.]</code>","why":"Тестная часть каждой строки один тип (например, только сетоса), в то время как на трене этот тип отсутствует. Модель не может предсказать класс, который она никогда не видела!","more":"<code>cv=5</code> (StratifiedKFold) yoki <code>KFold(3, shuffle=True, random_state=0)</code> bilan ~0.97."},
-   {"t":"test_size и округление","task":"<p>101 ta namunali datasetda <code>train_test_split(X, y, test_size=0.2)</code>.</p>","predict":{"q":"Сколько образцов будет в тесте?","o":["21","20","20.2","81"],"a":0},"result":"<b>21</b> ta (train — 80)","why":"sklearn test hajmini yuqoriga yaxlitlaydi: ceil(101 × 0.2) = ceil(20.2) = 21.","more":"Aniq son kerak bo‘lsa, butun son bering: <code>test_size=20</code>."},
-   {"t":"LOOCV narxi","task":"<p>Leave-One-Out кросс-валидация в 1000 образцовых наборов данных.</p>","predict":{"q":"Сколько раз будет читаться модель?","o":["1000","10","1","999"],"a":0},"result":"<b>1000</b> marta","why":"Каждый образец представляет собой по очереди единственный тестовый образец.","more":"Shuning uchun amalda k = 5 yoki 10 tanlanadi."}]
+  [{"t":"Отсортированный Iris и KFold(3)","task":"<pre class=\"code\">X, y = load_iris(return_X_y=True)   # y: 50 нулей, 50 единиц, 50 двоек\ncross_val_score(LogisticRegression(max_iter=1000), X, y, cv=KFold(3))</pre>","predict":{"q":"Какими получатся оценки по фолдам?","o":["[0.0, 0.0, 0.0]","[0.97, 0.97, 0.97]","[0.33, 0.33, 0.33]","Выдаст ошибку"],"a":0},"result":"<code>[0. 0. 0.]</code>","why":"Тестовая часть каждого фолда — один вид (например, только setosa), а в train этого вида нет вовсе. Модель не может предсказать класс, который никогда не видела!","more":"С <code>cv=5</code> (StratifiedKFold) или <code>KFold(3, shuffle=True, random_state=0)</code> получается ~0.97."},
+   {"t":"test_size и округление","task":"<p><code>train_test_split(X, y, test_size=0.2)</code> на датасете из 101 образца.</p>","predict":{"q":"Сколько образцов будет в test?","o":["21","20","20.2","81"],"a":0},"result":"<b>21</b> (в train — 80)","why":"sklearn test hajmini yuqoriga yaxlitlaydi: ceil(101 × 0.2) = ceil(20.2) = 21.","more":"Если нужно точное число, задайте целое: <code>test_size=20</code>."},
+   {"t":"Затратность LOOCV","task":"<p>Leave-One-Out кросс-валидация на датасете из 1000 образцов.</p>","predict":{"q":"Сколько раз будет обучаться модель?","o":["1000","10","1","999"],"a":0},"result":"<b>1000</b> раз","why":"Каждый образец по очереди становится единственным тестовым.","more":"Поэтому на практике выбирают k = 5 или 10."}]
   </script></div>
 </section>
 
@@ -1152,11 +1152,11 @@ print("Farq:", round(a - b, 3))
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Зачем нужен пакет валидации?","o":["Для выбора моделей и гиперпараметров, сохраняя тесто чистым","Основные сведения для обучения модели","Копия тестового набора","Для масштабирования данных"],"a":0,"e":"Если выбор будет сделан в тесте, то тест перестанет быть независимым."},
-   {"q":"200 образцов 4-кратного резюме. Сколько образцов в тестовой части каждой папки?","o":["50","40","150","4"],"a":0,"e":"200 / 4 = 50; train — 150."},
-   {"q":"Klassifikatsiyada <code>cross_val_score(model, X, y, cv=5)</code> qaysi bo‘lishni ishlatadi?","o":["StratifiedKFold (shuffle’siz)","KFold (с перетасовкой)","ShuffleSplit","LeaveOneOut"],"a":0,"e":"sklearn выбирает стратификацию папок для классификатора."},
-   {"q":"Как правильно написать результат CV в отчете?","o":["o‘rtacha ± standart og‘ish, masalan 0.927 ± 0.051","Лучший балл фолда","Первый балл","Только наихудший результат"],"a":0,"e":"Среднее ожидаемое качество, std его устойчивость."},
-   {"q":"Что означает, что StandardScaler подходит к целому X перед CV?","o":["Data leakage","Stratifikatsiya","Regularization","Augmentatsiya"],"a":0,"e":"Test fold’lari statistikasi o‘qitishga sizib kirdi; to‘g‘risi — Pipeline."}]
+  [{"q":"Для чего нужна валидационная выборка?","o":["Чтобы выбирать модели и гиперпараметры, сохраняя test «чистым»","Основные данные для обучения модели","Копия тестовой выборки","Для масштабирования данных"],"a":0,"e":"Если выбирать по test, он перестаёт быть независимым."},
+   {"q":"4-fold CV на 200 образцах. Сколько образцов в тестовой части каждого фолда?","o":["50","40","150","4"],"a":0,"e":"200 / 4 = 50; train — 150."},
+   {"q":"Какое разбиение использует <code>cross_val_score(model, X, y, cv=5)</code> при классификации?","o":["StratifiedKFold (без shuffle)","KFold (с shuffle)","ShuffleSplit","LeaveOneOut"],"a":0,"e":"Для классификатора sklearn выбирает стратифицированные фолды."},
+   {"q":"Как правильно записать результат CV в отчёте?","o":["среднее ± стандартное отклонение, например 0.927 ± 0.051","Лучшую оценку среди фолдов","Оценку первого фолда","Только худшую оценку среди фолдов"],"a":0,"e":"Среднее — ожидаемое качество, std — его стабильность."},
+   {"q":"Что такое fit StandardScaler на всём X до CV?","o":["Data leakage","Stratifikatsiya","Regularization","Augmentatsiya"],"a":0,"e":"Статистика тестовых фолдов просочилась в обучение; правильно — Pipeline."}]
   </script></div>
 </section>
 
@@ -1181,12 +1181,12 @@ print("Farq:", round(a - b, 3))
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
   ["load_iris + KNeighborsClassifier: n_neighbors = 1, 3, 5, 9, 15.",
    "load_wine + DecisionTreeClassifier: max_depth = 1, 2, 3, 5, None.",
-   "load_breast_cancer + LogisticRegression (StandardScaler bilan): C = 0.01, 0.1, 1, 10, 100.",
+   "load_breast_cancer + LogisticRegression (со StandardScaler): C = 0.01, 0.1, 1, 10, 100.",
    "load_digits + KNeighborsClassifier: n_neighbors = 1, 3, 5, 7, 11.",
    "load_diabetes + Ridge regressiya: alpha = 0.01, 0.1, 1, 10, 100 (scoring=\"r2\").",
-   "load_wine + KNeighborsClassifier (StandardScaler bilan): weights = \"uniform\" va \"distance\", k = 3, 7.",
+   "load_wine + KNeighborsClassifier (со StandardScaler): weights = \"uniform\" и \"distance\", k = 3, 7.",
    "load_breast_cancer + DecisionTreeClassifier: min_samples_leaf = 1, 2, 5, 10, 20.",
-   "load_iris + DecisionTreeClassifier: max_depth = 1–5; StratifiedKFold va oddiy KFold (shuffle’siz) natijalarini ham solishtiring.",
+   "load_iris + DecisionTreeClassifier: max_depth = 1–5; сравните также результаты StratifiedKFold и обычного KFold (без shuffle).",
    "load_diabetes + KNeighborsRegressor: n_neighbors = 3, 5, 10, 20, 40 (scoring=\"neg_mean_absolute_error\").",
    "make_classification(n_samples=200, random_state=0) + LogisticRegression: C = 0.001 … 100.",
    "load_digits + LogisticRegression(max_iter=2000): C = 0.01, 0.1, 1, 10.",
@@ -1423,7 +1423,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Запомните горячие клавиши');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' или ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1534,7 +1534,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/1_Maruza_darslari/06_Classification_va_Logistic_Regression.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/1_Maruza_darslari/06_Classification_va_Logistic_Regression.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/1_Maruza_darslari/06_Classification_va_Logistic_Regression.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/1_Maruza_darslari/06_Classification_va_Logistic_Regression.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/1_Maruza_darslari/06_Classification_va_Logistic_Regression.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "M06", "kind": "maruza", "num": 6, "prog": "ml", "title": "分类（Classification）与逻辑回归（Logistic Regression）", "lead": "Gmail 把邮件丢进“垃圾邮件”文件夹，Payme 拦截可疑支付，手机认出你的脸——这些都是<b>分类</b>：答案不是数值，而是<b>类别</b>。本课你将区分 binary（二分类）和 multiclass（多分类）问题，亲手体验 <b>sigmoid</b> 函数如何“产生”概率、什么是<b>决策边界</b>和 <b>log-loss</b>，并使用 scikit-learn 的 <code>LogisticRegression</code> 模型。", "duration": "2 个学时（80 分钟）", "goals": ["区分回归与分类问题，并将分类问题划分为二分类、多分类和多标签三类", "解释为什么线性回归不适合做分类", "写出 sigmoid 函数和逻辑回归模型，并将输出解释为概率", "分析决策边界（decision boundary）以及概率阈值（threshold）的影响", "计算 log-loss（binary cross-entropy）函数", "用 One-vs-Rest 和 softmax（multinomial）方法解决多分类问题", "在 scikit-learn 中使用 LogisticRegression、predict_proba 和 OneVsRestClassifier"], "plan": ["二分类与多分类的概念"], "file": "06_Classification_va_Logistic_Regression.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M06", "kind": "maruza", "num": 6, "prog": "ml", "title": "分类（Classification）与逻辑回归（Logistic Regression）", "lead": "Gmail 把邮件丢进“垃圾邮件”文件夹，Payme 拦截可疑支付，手机认出你的脸——这些都是<b>分类</b>：答案不是数值，而是<b>类别</b>。本课你将区分 binary（二分类）和 multiclass（多分类）问题，亲手体验 <b>sigmoid</b> 函数如何“产生”概率、什么是<b>决策边界</b>和 <b>log-loss</b>，并使用 scikit-learn 的 <code>LogisticRegression</code> 模型。", "duration": "2课时（80分钟）", "goals": ["区分回归与分类问题，并将分类问题划分为二分类、多分类和多标签三类", "解释为什么线性回归不适合做分类", "写出 sigmoid 函数和逻辑回归模型，并将输出解释为概率", "分析决策边界（decision boundary）以及概率阈值（threshold）的影响", "计算 log-loss（binary cross-entropy）函数", "用 One-vs-Rest 和 softmax（multinomial）方法解决多分类问题", "在 scikit-learn 中使用 LogisticRegression、predict_proba 和 OneVsRestClassifier"], "plan": ["二分类与多分类的概念"], "file": "06_Classification_va_Logistic_Regression.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>机器学习入门</span></a>
@@ -670,16 +670,16 @@ code{color:var(--accent)}
   <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"Klassifikatsiya","d":"问题在于将一个对象归入预先确定的类别：不是spam/spam，而是cat/dog/rabbit."},
-   {"t":"Binary classification","d":"两种类别分级： 1 （积极的等级，例如虚伪） 或 0 （负面的等级）."},
-   {"t":"Multiclass classification","d":"三个或更多的类别，每个物体都属于其中一个：花种，数字09，产品类别."},
-   {"t":"Multilabel","d":"一个作品可以有多种标签：电影既可是\"喜剧\"，也可是\"家庭\"."},
-   {"t":"Sigmoid","d":"σ(z) = 1 / (1 + e⁻ᶻ). Istalgan sonni (0, 1) oralig‘iga «siqadi» — ehtimollikka aylantiradi."},
-   {"t":"Logistik regressiya","d":"p = σ(w·x + b): chiziqli kombinatsiyani sigmoiddan o‘tkazib, musbat sinf ehtimolini bashorat qiluvchi model."},
-   {"t":"Qaror chegarasi","d":"决策边界：在符号阶段，它是模型类的交换线. 在逻辑回归中，它是一个直线."},
-   {"t":"Bo‘sag‘a (threshold)","d":"Ehtimollik qaysi qiymatdan oshsa «1» deyiladi. Sukut bo‘yicha 0.5, lekin masalaga qarab o‘zgartiriladi."},
-   {"t":"Log-loss","d":"Binary cross-entropy: −[y·log(p) + (1−y)·log(1−p)] ning o‘rtachasi. Ishonch bilan aytilgan xato javobni qattiq jazolaydi."},
-   {"t":"Softmax","d":"多等式概括：将k个分数 （logit） 的总和转换为k个可能性，其总和是1."}
+   {"t":"Klassifikatsiya","d":"把对象归入事先已知类别（class）之一的任务：垃圾/非垃圾邮件、猫/狗/兔子。"},
+   {"t":"Binary classification","d":"二分类：1（正类，例如“欺诈”）或 0（负类）。"},
+   {"t":"Multiclass classification","d":"三个或更多类别，每个对象恰好属于其中一个：花的种类、数字 0–9、商品类别。"},
+   {"t":"Multilabel","d":"一个对象带多个标签：一部电影可以既是“喜剧”又是“家庭片”。"},
+   {"t":"Sigmoid","d":"σ(z) = 1 / (1 + e⁻ᶻ)。把任意数值“压缩”到 (0, 1) 区间——转换为概率。"},
+   {"t":"逻辑回归","d":"p = σ(w·x + b)：把线性组合送入 sigmoid，从而预测正类概率的模型。"},
+   {"t":"决策边界","d":"Decision boundary：特征空间中模型改变类别判定的线（平面）。在逻辑回归中它是一条直线。"},
+   {"t":"阈值（threshold）","d":"概率超过多少时判为“1”。默认为 0.5，但可根据任务调整。"},
+   {"t":"Log-loss","d":"Binary cross-entropy：−[y·log(p) + (1−y)·log(1−p)] 的平均值。对自信的错误答案惩罚很重。"},
+   {"t":"Softmax","d":"多类别的推广：把 K 个得分（logit）转换为总和为 1 的 K 个概率。"}
   ]
   </script></div>
 </section>
@@ -701,10 +701,10 @@ code{color:var(--accent)}
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-ogoh: 类别不平衡</h4><p style="margin:0">如果 99.9% 的支付都是正常的，一个只会说“全部正常”的简单模型准确率就有 99.9%！因此在类别不平衡的问题中 accuracy 是不够的——第9讲学习其他指标。</p></div>
   </div>
   <div class="w-quiz" data-title="判断任务类型"><script type="application/json">
-  [{"q":"机器人可以将用户的情绪分为\"积极\"\"，中立\"或\"负面\".","o":["Multiclass","Binary","Regressiya","Multilabel"],"a":0,"e":"每个邮件都属于一个."},
-   {"q":"银行会评估客户是否愿意偿还贷款，然后说\"可以/不能\".","o":["Binary","Multiclass","Regressiya","Klasterlash"],"a":0,"e":"Ikki sinf; ehtimollik esa ichki ko‘rsatkich."},
-   {"q":"葡萄产品同时会被标记为\"未切割\"\"，新鲜\"\"免费送货\".","o":["Multilabel","Multiclass","Binary","Regressiya"],"a":0,"e":"一个对象的多个标签  multilabel."},
-   {"q":"预测明天的气温.","o":["Regressiya","Binary","Multiclass","Multilabel"],"a":0,"e":"这是一个连续数."}]
+  [{"q":"Telegram 机器人判断用户消息的情绪是“正面”“中性”还是“负面”。","o":["Multiclass","Binary","Regressiya","Multilabel"],"a":0,"e":"3 个类别，每条消息只属于其中一个。"},
+   {"q":"银行评估客户还贷的概率，并给出“放贷 / 不放贷”。","o":["Binary","Multiclass","Regressiya","Klasterlash"],"a":0,"e":"两个类别；概率只是内部指标。"},
+   {"q":"Uzum 商品同时被打上“折扣”“新品”“免费配送”标签。","o":["Multilabel","Multiclass","Binary","Regressiya"],"a":0,"e":"一个对象有多个标签——多标签（multilabel）。"},
+   {"q":"预测明天的气温。","o":["Regressiya","Binary","Multiclass","Multilabel"],"a":0,"e":"结果是一个连续数值。"}]
   </script></div>
 
   <h3>:ik-xato: 为什么线性回归不适合分类？</h3>
@@ -800,8 +800,8 @@ for z in [-6, -2, -1, 0, 1, 2, 6]:
         var x1=(px+step/2-P)/(W-P-10)*10, x2=(H-P-(py+step/2))/(H-P-10)*10, p=sig(w1*x1+w2*x2+b);
         ctx.fillStyle='rgba('+Math.round(bad[0]+(ok[0]-bad[0])*p)+','+Math.round(bad[1]+(ok[1]-bad[1])*p)+','+Math.round(bad[2]+(ok[2]-bad[2])*p)+',0.22)'; ctx.fillRect(px,py,step,step); }
       ctx.strokeStyle=css('--muted','#8580B0'); ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(P,10); ctx.lineTo(P,H-P); ctx.lineTo(W-10,H-P); ctx.stroke();
-      ctx.fillStyle=css('--text-2','#BDB6E2'); ctx.font='12px 字体，无形'; for(var k=0;k<=10;k+=2){ ctx.fillText(k,X(k)-4,H-P+15); ctx.fillText(k,P-18,Y(k)+4); }
-      ctx.fillText('tayyorlanish soati',W-120,H-4); ctx.fillText('mashq bali',P+4,20);
+      ctx.fillStyle=css('--text-2','#BDB6E2'); ctx.font='12px Inter, sans-serif'; for(var k=0;k<=10;k+=2){ ctx.fillText(k,X(k)-4,H-P+15); ctx.fillText(k,P-18,Y(k)+4); }
+      ctx.fillText('备考时长（小时）',W-120,H-4); ctx.fillText('训练得分',P+4,20);
       var zt=Math.log(t/(1-t));
       if(Math.abs(w2)>1e-6){ ctx.strokeStyle=css('--text','#F1EEFF'); ctx.lineWidth=2.5; ctx.setLineDash([7,5]); ctx.beginPath(); ctx.moveTo(X(0),Y((zt-b)/w2)); ctx.lineTo(X(10),Y((zt-b-w1*10)/w2)); ctx.save(); ctx.rect(P,10,W-P-10,H-P-10); ctx.clip(); ctx.stroke(); ctx.restore(); ctx.setLineDash([]); }
       else if(Math.abs(w1)>1e-6){ var xv=(zt-b)/w1; ctx.strokeStyle=css('--text','#F1EEFF'); ctx.lineWidth=2.5; ctx.setLineDash([7,5]); ctx.beginPath(); ctx.moveTo(X(xv),Y(0)); ctx.lineTo(X(xv),Y(10)); ctx.stroke(); ctx.setLineDash([]); }
@@ -816,14 +816,14 @@ for z in [-6, -2, -1, 0, 1, 2, 6]:
       s.strokeStyle=css('--muted','#8580B0'); s.lineWidth=1; s.beginPath(); s.moveTo(20,py2(0)); s.lineTo(SW-10,py2(0)); s.moveTo(zx(0),py2(0)+5); s.lineTo(zx(0),py2(1)-5); s.stroke();
       s.strokeStyle=css('--warn','#FBBF24'); s.setLineDash([5,4]); s.beginPath(); s.moveTo(20,py2(t)); s.lineTo(SW-10,py2(t)); s.stroke(); s.setLineDash([]);
       s.strokeStyle=css('--accent','#E879F9'); s.lineWidth=3; s.beginPath(); for(var z=-10; z<=10.01; z+=0.1){ var xx=zx(z), yy=py2(sig(z)); if(z===-10) s.moveTo(xx,yy); else s.lineTo(xx,yy); } s.stroke();
-      s.fillStyle=css('--text-2','#BDB6E2'); s.font='12px 字体，无形'; s.fillText('z = w₁x₁ + w₂x₂ + b',SW-150,SH-8); s.fillText('p = σ(z)',zx(0)+6,22); s.fillText('t = '+t.toFixed(2),24,py2(t)-6); s.fillText('−10',14,SH-14); s.fillText('+10',SW-30,SH-14);
+      s.fillStyle=css('--text-2','#BDB6E2'); s.font='12px Inter, sans-serif'; s.fillText('z = w₁x₁ + w₂x₂ + b',SW-150,SH-8); s.fillText('p = σ(z)',zx(0)+6,22); s.fillText('t = '+t.toFixed(2),24,py2(t)-6); s.fillText('−10',14,SH-14); s.fillText('+10',SW-30,SH-14);
       D.forEach(function(d,i){ var z=Math.max(-10,Math.min(10,w1*d[0]+w2*d[1]+b)), jit=(i%4)*4; s.fillStyle=d[2]?css('--ok','#34D399'):css('--bad','#FB7185'); s.beginPath(); if(d[2]) s.arc(zx(z),py2(sig(z))-jit,5,0,7); else s.rect(zx(z)-4,py2(sig(z))+jit-4,8,8); s.fill(); });
       w.querySelector('.m06-acc').textContent=(acc/D.length).toFixed(3); w.querySelector('.m06-ll').textContent=ll.toFixed(3); w.querySelector('.m06-fp').textContent=fp; w.querySelector('.m06-fn').textContent=fn;
       var msg=w.querySelector('.m06-msg');
-      if(ll<0.34) msg.innerHTML=':ik-kubok: Log-loss = '+ll.toFixed(3)+' — bu ma’lumotlar uchun deyarli eng yaxshi natija (sklearn ham ~0.33 topadi). Ikki nuqta baribir noto‘g‘ri: ma’lumotni bitta to‘g‘ri chiziq bilan to‘liq ajratib bo‘lmaydi.';
-      else if(t<0.3) msg.innerHTML=':ik-info: Bo‘sag‘a past: model «o‘tadi» deyishga juda tayyor — FN kamaydi, FP esa oshdi. Kasallik skriningida shunday qilinadi: bitta bemorni ham o‘tkazib yubormaslik muhim.';
-      else if(t>0.7) msg.innerHTML=':ik-info: Bo‘sag‘a yuqori: model faqat juda ishonchli bo‘lganda «o‘tadi» deydi — FP kamaydi, FN oshdi. Spam filtrida shunday: muhim xat spamga tushib qolmasin.';
-      else msg.innerHTML='Oq punktir — qaror chegarasi (p = t). Sariq hoshiyali nuqtalar — noto‘g‘ri tasniflangan talabalar. w₁ va w₂ chegaraning <b>og‘ishini</b>, b esa uning <b>joyini</b> o‘zgartiradi.';
+      if(ll<0.34) msg.innerHTML=':ik-kubok: Log-loss = '+ll.toFixed(3)+' ——对这组数据来说几乎是最好的结果（sklearn 得到的也是约 0.33）。仍有两个点分错：这些数据无法用一条直线完全分开。';
+      else if(t<0.3) msg.innerHTML=':ik-info: 阈值偏低：模型很容易判为“通过”——FN 减少，FP 增加。疾病筛查就是这样做的：重要的是不漏掉任何一个病人。';
+      else if(t>0.7) msg.innerHTML=':ik-info: 阈值偏高：模型只有在非常确信时才判为“通过”——FP 减少，FN 增加。垃圾邮件过滤就是如此：重要邮件不能被误判为垃圾。';
+      else msg.innerHTML='白色虚线是决策边界（p = t）。带黄色描边的点是分类错误的学生。w₁ 和 w₂ 改变边界的<b>倾斜度</b>，b 改变它的<b>位置</b>。';
     }
     function stopA(){ if(anim){ clearInterval(anim); anim=null; } }
     function train(){
@@ -916,13 +916,13 @@ for x, pi in zip(yangi, p):
     var w=document.getElementById('m06-soft'); if(!w) return;
     var C=[['Elektronika',2.5],['Kiyim',0.5],['Oziq-ovqat',-1]], box=w.querySelector('.m06-rows');
     C.forEach(function(c,i){ var r=document.createElement('div'); r.className='m06-r';
-      r.innerHTML='<span>'+c[0]+'</span><input type="range" min="-5" max="5" step="0.1" value="'+c[1]+'" aria-label="'+c[0]+' bali"><b class="m06-zv"></b><div class="m06-bw"><i></i></div><b class="m06-pv"></b>'; box.appendChild(r); });
+      r.innerHTML='<span>'+c[0]+'</span><input type="range" min="-5" max="5" step="0.1" value="'+c[1]+'" aria-label="'+c[0]+' 得分"><b class="m06-zv"></b><div class="m06-bw"><i></i></div><b class="m06-pv"></b>'; box.appendChild(r); });
     function upd(){
       var rows=box.querySelectorAll('.m06-r'), z=[], s=0, mx=-1e9, im=0;
       rows.forEach(function(r,i){ var v=parseFloat(r.querySelector('input').value); z.push(v); if(v>mx){mx=v;im=i;} });
       var e=z.map(function(v){ return Math.exp(v-mx); }); e.forEach(function(v){ s+=v; });
       rows.forEach(function(r,i){ var p=e[i]/s; r.querySelector('.m06-zv').textContent='z='+z[i].toFixed(1); r.querySelector('.m06-bw i').style.width=(p*100)+'%'; r.querySelector('.m06-pv').textContent=(p*100).toFixed(1)+'%'; });
-      w.querySelector('.m06-out').innerHTML='Bashorat: <b>'+C[im][0]+'</b> (ehtimol '+(e[im]/s*100).toFixed(1)+'%). Ehtimolliklar yig‘indisi: <b>'+(e.reduce(function(a,b){return a+b;},0)/s*100).toFixed(1)+'%</b>如果所有的分数都加上相同的数字，那么这些概率就不变了. 试试吧！';
+      w.querySelector('.m06-out').innerHTML='Bashorat: <b>'+C[im][0]+'</b> (ehtimol '+(e[im]/s*100).toFixed(1)+'%）。概率之和：<b>'+(e.reduce(function(a,b){return a+b;},0)/s*100).toFixed(1)+'%</b>。给所有得分加上同一个数，概率不会改变——试试看！';
     }
     box.addEventListener('input',upd); upd();
   })();
@@ -954,7 +954,7 @@ print("Koeffitsientlar matritsasi shakli:", soft.coef_.shape, "(sinflar x belgil
   <div class="callout tip"><span class="ct">:ik-miya: 逻辑回归——强有力的“起点”</span><p>任何分类项目都会首先尝试逻辑回归：训练快、能给出概率、系数易懂。如果更复杂的模型（k-NN、SVM、树模型——第7、8讲）没有明显更好，就应选简单的那个。它的局限是决策边界是<b>线性的</b>：无法分开“同心圆”这类数据（除非加入多项式特征）。</p></div>
 
   <div class="w-order" data-title="逻辑回归的预测步骤" data-desc="模型怎样对新对象给出答案？请排序。"><script type="application/json">
-  ["Belgilar vektorini olish: x = (soat, bal)","Chiziqli kombinatsiyani hisoblash: z = w·x + b","Sigmoiddan o‘tkazish: p = σ(z)","与空间进行比较： p ≥ t ？","声明类： 1 或 0"]
+  ["取特征向量：x =（时长，分数）","Chiziqli kombinatsiyani hisoblash: z = w·x + b","送入 sigmoid：p = σ(z)","与阈值比较：p ≥ t ?","给出类别：1 或 0"]
   </script></div>
 </section>
 
@@ -1012,11 +1012,11 @@ for x in [0, 2, 3]:
     <div><span class="e">:ik-yurak:</span><b>医学筛查</b>阈值设得低：多做一次检查也比漏掉一个病人代价小。</div>
   </div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
-  [{"s":"逻辑回归可以解决这些问题.","a":false,"e":"尽管有这个名字，它是分类模型：结果等级的概率."},
+  [{"s":"逻辑回归用于解决回归问题。","a":false,"e":"尽管名字里有“回归”，它是分类模型：结果是类别概率。"},
    {"s":"σ(0) = 0.5.","a":true,"e":"1 / (1 + e⁰) = 1/2."},
-   {"s":"Bo‘sag‘ani 0.5 dan 0.2 ga tushirsak, model ko‘proq obyektni «1» deb topadi.","a":true,"e":"现在只需要更低的信任：FN下降，FP增加."},
-   {"s":"软max概率的总和等于类数.","a":false,"e":"总和永远是1."},
-   {"s":"记录损失会对模型的答案进行严厉惩罚，因为它错误地将与信任混为一谈.","a":true,"e":"y = 1, p = 0.01 da −log(0.01) ≈ 4.6."}]
+   {"s":"如果把阈值从 0.5 降到 0.2，模型会把更多对象判为“1”。","a":true,"e":"现在较低的置信度就够了：FN 减少，FP 增加。"},
+   {"s":"softmax 概率之和等于类别数。","a":false,"e":"总和恒为 1。"},
+   {"s":"Log-loss 对模型“自信地答错”的情况惩罚很重。","a":true,"e":"y = 1, p = 0.01 da −log(0.01) ≈ 4.6."}]
   </script></div>
 </section>
 
@@ -1117,16 +1117,16 @@ print("Tur:", iris.target_names[m.predict([[6.1, 2.8, 4.7, 1.2]])[0]])
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 6 结业测试"><script type="application/json">
-  [{"q":"什么是二进制分类？","o":["检测邮件是不是垃圾邮件","识别手稿编号 （09）","预测公寓价格","在影片中添加多个类型标签"],"a":0,"e":"两个类：垃圾邮件/非垃圾邮件."},
-   {"q":"σ(z) funksiyasining qiymatlar sohasi?","o":["(0, 1)","[−1, 1]","(−∞, +∞)","{0, 1}"],"a":0,"e":"它永远不会达到0或1."},
-   {"q":"Logistik regressiyada z = 0 bo‘lsa, p = ?","o":["0.5","0","1","Aniqlanmagan"],"a":0,"e":"σ(0) = 1/2."},
-   {"q":"在双位数逻辑回归中，决策边界的形状是什么？","o":["To‘g‘ri chiziq","Aylana","Parabola","Siniq chiziq"],"a":0,"e":"w₁x₁ + w₂x₂ + b = 0 — chiziq tenglamasi."},
-   {"q":"Bo‘sag‘ani 0.5 dan 0.8 ga oshirsak, odatda nima bo‘ladi?","o":["减少FP，增加FN","增加FP，减少FN","两者都会减少","什么都不会改变"],"a":0,"e":"只有当模型非常可靠时，它才会说1."},
-   {"q":"y = 1 bo‘lgan namuna uchun model p = 0.01 desa, log-loss hissasi taxminan?","o":["4.6","0.01","0.69","0"],"a":0,"e":"−ln(0.01) ≈ 4.605."},
-   {"q":"为什么线性回归不适用于分类？","o":["结果从[0， 1]出发，并且边界对异常敏感","它读得太慢","它只能使用一个字符","它不支持数字符号"],"a":0,"e":"没有边界的直线是不可能的."},
-   {"q":"在一对其余的策略中，我们将在第4课时学习多少个二进制模型？","o":["4","6","1","16"],"a":0,"e":"每个类，这个类或其余的  4 （One-vs-One有6个）"},
-   {"q":"软max的主要特点是什么？","o":["概率是正的和总和为1","Har doim eng katta ehtimol 0.5 dan oshadi","仅适用于两个类","概率等于逻辑"],"a":0,"e":"pₖ = eᶻᵏ / Σ eᶻʲ."},
-   {"q":"<code>model.predict_proba(X)[:, 1]</code> nimani qaytaradi?","o":["确定每个物体的属性","每个对象的类别","Modelning koeffitsientlarini","Accuracy qiymatini"],"a":0,"e":"第二列是正数类的概率."}]
+  [{"q":"哪个任务是二分类（binary classification）？","o":["判断邮件是否为垃圾邮件","识别手写数字（0–9）","预测住房价格","给电影打上多个类型标签"],"a":0,"e":"两个类别：垃圾邮件 / 非垃圾邮件。"},
+   {"q":"函数 σ(z) 的值域是什么？","o":["(0, 1)","[−1, 1]","(−∞, +∞)","{0, 1}"],"a":0,"e":"sigmoid 永远不会恰好等于 0 或 1。"},
+   {"q":"逻辑回归中若 z = 0，则 p = ?","o":["0.5","0","1","Aniqlanmagan"],"a":0,"e":"σ(0) = 1/2."},
+   {"q":"两个特征的逻辑回归中，决策边界是什么形状？","o":["直线","圆形","Parabola","折线"],"a":0,"e":"w₁x₁ + w₂x₂ + b = 0 — chiziq tenglamasi."},
+   {"q":"把阈值从 0.5 提高到 0.8，通常会发生什么？","o":["FP 减少，FN 增加","FP 增加，FN 减少","两者都减少","什么都不会改变"],"a":0,"e":"模型只有在非常确信时才判为“1”。"},
+   {"q":"对 y = 1 的样本，若模型给出 p = 0.01，它对 log-loss 的贡献约为多少？","o":["4.6","0.01","0.69","0"],"a":0,"e":"−ln(0.01) ≈ 4.605."},
+   {"q":"为什么线性回归不适合做分类？","o":["结果会超出 [0, 1]，且边界对异常值敏感","它训练得非常慢","它只能处理一个特征","它不接受数值特征"],"a":0,"e":"无界的直线无法表示概率。"},
+   {"q":"在 One-vs-Rest 策略中，4 个类别要训练多少个二分类模型？","o":["4","6","1","16"],"a":0,"e":"每个类别训练一个“本类或其余”——共 4 个。（One-vs-One 则是 6 个。）"},
+   {"q":"softmax 的主要性质是什么？","o":["各概率为正且总和等于 1","最大的概率总是超过 0.5","它只适用于两个类别","各概率等于对应的 logit"],"a":0,"e":"pₖ = eᶻᵏ / Σ eᶻʲ."},
+   {"q":"<code>model.predict_proba(X)[:, 1]</code> 返回什么？","o":["每个对象属于类别 1 的概率","每个对象的类别","模型的系数","Accuracy qiymatini"],"a":0,"e":"第二列是正类的概率。"}]
   </script></div>
 </section>
 
@@ -1150,18 +1150,18 @@ print("Tur:", iris.target_names[m.predict([[6.1, 2.8, 4.7, 1.2]])[0]])
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习主题：<b>“Logistic Regression 与分类问题”</b>（4 学时）。按你的变体完成：(1) 说明该问题是二分类还是多分类，并指定正类；(2) 构造一个至少含 3 个特征、30–60 行的小数据集（可以是人造数据，但要合乎逻辑）；(3) 训练 <code>LogisticRegression</code> 并解释系数（哪个特征会提高“1”的概率）；(4) 比较三个阈值（0.3、0.5、0.7）下 FP 和 FN 的数量，并说明哪个更适合你的问题。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["电报：检测邮件是否是垃圾 （链接数量，有没有yutuq字，发送者的频道年龄）.",
-   "银行：确认贷款申请 （收入，贷款金额，工作经验，先前的延误数量）.",
-   "大学：学生是否成功完成学期 （复习，分数，独立作业）.",
-   "支付：交易是不是欺诈性 （金额，时钟，新设备，在常规城市之外）.",
-   "医疗：患者患糖尿病的风险 （年龄，体重指数，血糖，家族遗传）.",
-   "葡萄：客户是否会退回订单 （产品价格，类别，交货时间，评论评分）.",
-   "足球：帕塔科尔赢得比赛 （主队/客场，对手排名，过去5场比赛的积分）.",
-   "移动运营商：用户是否会转换给其他运营商 （月付费，通话数量，投诉）.",
-   "多类 ，如虹彩：根据叶子尺寸分离本地葡萄品种 （3 个品种） （人工数据）.",
-   "天气：明天是否会下雨 （湿度，压力，今天的多云，风）.",
-   "在线课程：学生是否会学 （入门次数，视频观看量，测试成绩）.",
-   "汽车沙龙：客户是否会在试驾后购买汽车 （年龄，收入，之前的汽车年龄，参观次数）."]
+  ["Telegram：判断消息是否为垃圾信息（链接数、是否含“中奖”一词、发送者频道的存续时间）。",
+   "银行：审批贷款申请（收入、贷款金额、工龄、以往逾期次数）。",
+   "大学：学生能否顺利通过本学期（出勤、期中分数、已提交的自主学习作业）。",
+   "Payme：交易是否为欺诈（金额、时刻、新设备、是否在常用城市之外）。",
+   "医疗：患者的糖尿病风险（年龄、BMI、血糖、家族遗传倾向）。",
+   "Uzum：顾客是否会退货（商品价格、类别、配送时长、评价评分）。",
+   "足球：“Paxtakor”能否赢下比赛（主场/客场、对手评分、近 5 场积分）。",
+   "移动运营商：用户是否会转网（月费、通话次数、投诉）。",
+   "类似 Iris 的多分类：按叶片尺寸区分本地葡萄品种（3 个品种，人工合成数据）。",
+   "天气：明天是否下雨（湿度、气压、今日云量、风）。",
+   "在线课程：学生是否会中途退课（登录次数、观看过的视频、测验分数）。",
+   "汽车经销商：顾客试驾后是否会购车（年龄、收入、旧车车龄、到店次数）。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1359,7 +1359,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1373,7 +1373,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1505,7 +1505,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

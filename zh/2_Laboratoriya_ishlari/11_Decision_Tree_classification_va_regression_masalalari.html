@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/11_Decision_Tree_classification_va_regression_masalalari.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/2_Laboratoriya_ishlari/11_Decision_Tree_classification_va_regression_masalalari.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/2_Laboratoriya_ishlari/11_Decision_Tree_classification_va_regression_masalalari.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/11_Decision_Tree_classification_va_regression_masalalari.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/11_Decision_Tree_classification_va_regression_masalalari.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "A11", "kind": "laboratoriya", "num": 11, "prog": "ml", "title": "决策树（Decision Tree）：分类与回归任务", "lead": "决策树能回答两类问题：<b>“用户会转为付费订阅吗？”</b>（分类）和<b>“这套公寓值多少钱？”</b>（回归）。今天两者你都要完成：按 Gini 和 MSE 手动找出最佳划分，训练 DecisionTreeClassifier 和 DecisionTreeRegressor，阅读树的规则，并在交互式“阶梯”可视化器中观察深度与过拟合的关系。", "duration": "2 个学时（80 分钟）", "goals": ["不借助库计算基尼指数、熵和加权划分质量", "在分类（Gini）和回归（MSE）中为数值特征找出最佳划分阈值", "训练 DecisionTreeClassifier，并解读 export_text 输出的规则和 feature_importances_", "解释 DecisionTreeRegressor 预测结果的“阶梯状”特性", "用 max_depth、min_samples_leaf 和 ccp_alpha 控制过拟合，并通过交叉验证选取它们", "以递归函数的形式自己编写一棵小型决策树"], "plan": ["决策树（Decision Tree）：分类与回归任务"], "file": "11_Decision_Tree_classification_va_regression_masalalari.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A11", "kind": "laboratoriya", "num": 11, "prog": "ml", "title": "决策树（Decision Tree）：分类与回归任务", "lead": "决策树能回答两类问题：<b>“用户会转为付费订阅吗？”</b>（分类）和<b>“这套公寓值多少钱？”</b>（回归）。今天两者你都要完成：按 Gini 和 MSE 手动找出最佳划分，训练 DecisionTreeClassifier 和 DecisionTreeRegressor，阅读树的规则，并在交互式“阶梯”可视化器中观察深度与过拟合的关系。", "duration": "2课时（80分钟）", "goals": ["不借助库计算基尼指数、熵和加权划分质量", "在分类（Gini）和回归（MSE）中为数值特征找出最佳划分阈值", "训练 DecisionTreeClassifier，并解读 export_text 输出的规则和 feature_importances_", "解释 DecisionTreeRegressor 预测结果的“阶梯状”特性", "用 max_depth、min_samples_leaf 和 ccp_alpha 控制过拟合，并通过交叉验证选取它们", "以递归函数的形式自己编写一棵小型决策树"], "plan": ["决策树（Decision Tree）：分类与回归任务"], "file": "11_Decision_Tree_classification_va_regression_masalalari.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>机器学习入门</span></a>
@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"DecisionTreeClassifier","d":"Sinf bashorat qiluvchi daraxt. Mezon: criterion=\"gini\" (sukut) yoki \"entropy\". Bargda — ko‘pchilik sinf."},
-   {"t":"DecisionTreeRegressor","d":"Son bashorat qiluvchi daraxt. Mezon: \"squared_error\" (MSE). Bargda — qiymatlar o‘rtachasi."},
-   {"t":"Bo‘linish (split)","d":"问题xj ≤ t：将集合分解为左 （有） 和右 （没有）.候选t 是邻数的中间值."},
-   {"t":"Dispersiyaning kamayishi","d":"在回归中： MSE_ota − （n_left/n·MSE_left + n_right/n·MSE _ right）. 选择最大的"},
-   {"t":"export_text","d":"sklearn.tree funksiyasi: daraxtni «|--- belgi <= chegara» ko‘rinishidagi matnli qoidalar sifatida chiqaradi."},
-   {"t":"feature_importances_","d":"每个符号在所有分数中所带来的混杂减小的总和 （规范化，总计1）."},
-   {"t":"min_samples_leaf","d":"每一片叶子的样本数量最小. 小的\"叫号符号\"会阻止叶子出现."},
-   {"t":"ccp_alpha","d":"成本复杂性剪除：砍掉比成长成本低的树枝."}
+   {"t":"DecisionTreeClassifier","d":"预测类别的树。准则：criterion=\"gini\"（默认）或 \"entropy\"。叶节点给出多数类。"},
+   {"t":"DecisionTreeRegressor","d":"预测数值的树。准则：\"squared_error\"（MSE）。叶节点给出取值的平均。"},
+   {"t":"划分（split）","d":"问题“xⱼ ≤ t”：把集合分成左（是）和右（否）两部分。候选 t 取相邻值的中点。"},
+   {"t":"方差减少量","d":"回归中：MSE_ota − (n_chap/n·MSE_chap + n_o‘ng/n·MSE_o‘ng)。取最大者。"},
+   {"t":"export_text","d":"sklearn.tree 的函数：以“|--- 特征 <= 阈值”形式的文本规则输出树。"},
+   {"t":"feature_importances_","d":"每个特征在所有划分中带来的不纯度减少之和（已归一化，总和为 1）。"},
+   {"t":"min_samples_leaf","d":"叶节点中的最少样本数。禁止出现小的“死记”叶子。"},
+   {"t":"ccp_alpha","d":"代价复杂度剪枝：对已长成的树剪掉收益小于“代价”的分支的力度。"}
   ]
   </script></div>
 </section>
@@ -719,10 +719,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout info"><span class="ct">回归树画出的是“阶梯”</span><p>每个叶节点返回一个常数，因此针对单个特征的预测曲线是<b>阶梯函数</b>。深度为 d 时，台阶最多有 2ᵈ 个。在训练范围之外，树仍返回边缘叶节点的值，也就是说它“无法外推”。</p></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"回归树的叶子是值中位数 （按节点）.","a":false,"e":"在 squared_error 标准中，是平均值. 如果选择绝对错误的标准，则是中间值."},
-   {"s":"树的深度为3，最多只有8个叶子.","a":true,"e":"Har bir daraja barglarni ko‘pi bilan ikki baravar oshiradi: 2³ = 8."},
-   {"s":"如果树在100平方米以下的公寓中被训练，它会线性地预测200平方米的价格.","a":false,"e":"树返回最边缘的叶子中位数，没有抽象."},
-   {"s":"feature_importances_ 的总和为 1","a":true,"e":"它们是规范比例."}]
+  [{"s":"回归树的叶节点中（默认）存放取值的中位数。","a":false,"e":"squared_error 准则下是均值。选择 absolute_error 准则时是中位数。"},
+   {"s":"深度为 3 的树最多有 8 个叶节点。","a":true,"e":"每一层最多使叶节点数翻倍：2³ = 8。"},
+   {"s":"如果树在 100 m² 以内的公寓上训练，它会对 200 m² 的价格做线性外推。","a":false,"e":"树返回最边缘叶节点的均值——不做外推。"},
+   {"s":"feature_importances_ 之和等于 1。","a":true,"e":"它们是归一化后的占比。"}]
   </script></div>
 </section>
 
@@ -976,7 +976,7 @@ print("\n" + export_text(m, feature_names=list(X.columns)))
       var T=qur(TR,d,L), X=function(v){ return 50+(v-30)/(125-30)*570; }, Y=function(v){ return 270-(v-15)/(80-15)*240; }, g='';
       [20,40,60,80].forEach(function(v){ g+='<line x1="50" x2="620" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#8580B0" stroke-opacity=".2"/><text x="44" y="'+(Y(v)+4)+'" fill="#8580B0" font-size="11" text-anchor="end">'+v+'</text>'; });
       [40,60,80,100,120].forEach(function(v){ g+='<text x="'+X(v)+'" y="288" fill="#8580B0" font-size="11" text-anchor="middle">'+v+'</text>'; });
-      g+='<text x="600" y="22" fill="#8580B0" font-size="11" text-anchor="end">narx (ming $) ↔ maydon (m²)</text>';
+      g+='<text x="600" y="22" fill="#8580B0" font-size="11" text-anchor="end">价格（千美元）↔ 面积（m²）</text>';
       var pth='', prev=null;
       for(var x=30;x<=125;x+=0.25){ var v=bash(T,x); if(prev===null) pth+='M'+X(x)+' '+Y(v)+' '; else if(v!==prev) pth+='L'+X(x)+' '+Y(prev)+' L'+X(x)+' '+Y(v)+' '; prev=v; }
       pth+='L'+X(125)+' '+Y(prev);
@@ -985,7 +985,7 @@ print("\n" + export_text(m, feature_names=list(X.columns)))
       g+='<path d="'+pth+'" fill="none" stroke="#E879F9" stroke-width="3"/>';
       w.querySelector('.a11-sv').innerHTML=g;
       var a=mse(T,TR), b=mse(T,TE);
-      w.querySelector('.a11-o').textContent='Barglar (pog‘onalar): '+barg(T)+'\nO‘quv RMSE = '+Math.sqrt(a).toFixed(2)+' ming $,  test RMSE = '+Math.sqrt(b).toFixed(2)+' ming $'+(d>=4&&L===1?'\nDiqqat: o‘quv xatosi deyarli nol — har bir barg 1–2 kvartirani «yodlagan».':'')+(d===0?'\nd = 0: daraxt hamma uchun bitta o‘rtacha narxni aytadi.':'');
+      w.querySelector('.a11-o').textContent='叶节点（台阶）数： '+barg(T)+'\n训练 RMSE = '+Math.sqrt(a).toFixed(2)+' ming $,  test RMSE = '+Math.sqrt(b).toFixed(2)+' 千美元'+(d>=4&&L===1?'\n注意：训练误差几乎为零——每个叶节点“记住”了 1–2 套公寓。':'')+(d===0?'\nd = 0：树对所有房子都给出同一个平均价格。':'');
     }
     dS.addEventListener('input',draw); lS.addEventListener('input',draw); draw();
   })();
@@ -1012,9 +1012,9 @@ for a in alfalar:
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"Barg qiymati","task":"<p>Regressiya daraxtining bitta bargiga narxlari 40, 44, 52 (ming $) bo‘lgan uchta kvartira tushdi.</p>","predict":{"q":"这一页是新公寓的预言吗？","o":["44","45.3","52","40"],"a":1},"result":"(40 + 44 + 52) / 3 ≈ <b>45.3</b>","why":"在 squared_error 标准中 ，页面值是平均 （最小化 MSE 的常数）.","more":"criterion=\"absolute_error\" bo‘lsa — mediana: 44."},
-   {"t":"Ekstrapolyatsiya","task":"<p>在38120平方米的公寓中， 树木被训练.</p>","predict":{"q":"结果会怎样？","o":["非常大的线继续","最大的公寓的平均价格","Xato chiqadi","0"],"a":1},"result":"边缘页的中点","why":"250 &gt; 所有的边界都是从右侧向最右边的页面.","more":"相反，线性模型和多项式模型在空间之外继续增长."},
-   {"t":"Takroriy qatorlar","task":"<p>数据库中有两个行，它们具有相同的符号但不同类别. 这棵树没有限制地生长.</p>","predict":{"q":"读取的准确率可以达到100%吗？","o":["是，始终如此","没有  任何查询都无法分离这些行","只有随着积","仅与几内亚"],"a":1},"result":"Yo‘q","why":"Belgilari bir xil obyektlar har doim bitta bargga tushadi; ulardan biri albatta noto‘g‘ri tasniflanadi.","more":"这是一个数据中不可减少的误差 （噪声） 的例子."}]
+  [{"t":"叶节点的值","task":"<p>回归树的一个叶节点中有三套公寓，价格为 40、44、52（千美元）。</p>","predict":{"q":"落入该叶节点的新公寓，预测值是多少？","o":["44","45.3","52","40"],"a":1},"result":"(40 + 44 + 52) / 3 ≈ <b>45.3</b>","why":"squared_error 准则下叶节点取均值（使 MSE 最小的常数）。","more":"若 criterion=\"absolute_error\"，则取中位数：44。"},
+   {"t":"Ekstrapolyatsiya","task":"<p>树在 38–120 m² 的公寓上训练。现在要预测一套 250 m² 的公寓。</p>","predict":{"q":"结果会怎样？","o":["非常大——直线继续延伸","面积最大公寓所在叶节点的均价","会报错","0"],"a":1},"result":"最边缘叶节点的均值","why":"250 &gt; 所有阈值——查询总是沿“右”分支走，落到最右边的叶节点。","more":"线性和多项式模型则相反——在范围之外继续增长。"},
+   {"t":"重复行","task":"<p>数据中有两行特征完全相同但类别不同。树在无限制条件下生长。</p>","predict":{"q":"训练准确率能达到 100% 吗？","o":["是，始终如此","不能——任何问题都无法把这两行分开","仅在使用熵时能","仅在使用 Gini 时能"],"a":1},"result":"否","why":"特征相同的对象总落入同一叶节点；其中必有一个被分错。","more":"这是数据中“不可约误差”（噪声）的例子。"}]
   </script></div>
 </section>
 
@@ -1328,11 +1328,11 @@ print(f"O‘quv aniqligi: {togri / len(y):.3f}")
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"在回归树中 ，分类是根据什么标准选择的 （以小数）？","o":["最小的重量级 MSE","Gini indeksi","Accuracy","最小的R2"],"a":0,"e":"criterion=\"squared_error\" — dispersiyaning eng katta kamayishi."},
-   {"q":"三个物体在页面上，它们的值为30，34，38.","o":["34","30","38","102"],"a":0,"e":"O‘rtacha: 102 / 3 = 34."},
+  [{"q":"回归树（默认）按什么准则选择划分？","o":["加权 MSE 最小","Gini indeksi","Accuracy","R² 最小"],"a":0,"e":"criterion=\"squared_error\"——方差减少量最大。"},
+   {"q":"一个叶节点中有三个对象，取值为 30、34、38。回归预测值是多少？","o":["34","30","38","102"],"a":0,"e":"均值：102 / 3 = 34。"},
    {"q":"[ha, ha, yo‘q, yo‘q, yo‘q] uchun Gini?","o":["0.48","0.5","0.4","0.6"],"a":0,"e":"1 − (0.4² + 0.6²) = 1 − 0.52 = 0.48."},
-   {"q":"min_samples_leaf = 5 nimani bildiradi?","o":["每张纸必须至少有5个样本","Daraxt chuqurligi 5","使用 5 个符号","5 marta cross-validation"],"a":0,"e":"通过禁止小叶子，减少过量."},
-   {"q":"为什么树模型不能超出学习区间？","o":["Har bir barg o‘zgarmas qiymat qaytaradi; chetdagi so‘rov chetki bargga tushadi","树只能使用整数","sklearn cheklovi","由于基尼指数"],"a":0,"e":"预测是阶函数."}]
+   {"q":"min_samples_leaf = 5 表示什么？","o":["每个叶节点至少要有 5 个样本","树深度 5","使用 5 个特征","5 折交叉验证"],"a":0,"e":"通过禁止过小的叶节点来减轻过拟合。"},
+   {"q":"为什么树模型无法在训练范围之外外推？","o":["每个叶节点返回常数值；边缘处的查询落入最边缘的叶节点","树只能处理整数","sklearn cheklovi","因为 Gini 指数"],"a":0,"e":"预测是一个阶梯函数。"}]
   </script></div>
 </section>
 
@@ -1354,17 +1354,17 @@ print(f"O‘quv aniqligi: {togri / len(y):.3f}")
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习题目：<b>“Decision Tree 算法的工作原理”</b>（4 学时）。按你的题号选一个分类或回归问题：1）手工计算根节点划分（至少 2 个特征）；2）训练 sklearn 决策树，将其规则与手工计算结果比较；3）用交叉验证选择 max_depth/min_samples_leaf；4）结合自己的结果说明决策树的弱点（过拟合、外推、不稳定）。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["评分：学生是否会放弃课程？ （继续，平均成绩，工作率为0/1）.",
-   "回归：安第市场果价格 （重量，品种代码，月份）.",
+  ["分类：学生会退课吗？（出勤、平均分、是否在工作 0/1）。",
+   "回归：安集延市场——甜瓜价格（重量、品种代码、月份）。",
    "Klassifikatsiya: load_iris; ildiz savolini qo‘lda tekshiring.",
    "Regressiya: sklearn.datasets.load_diabetes; max_depth 1…8 jadvali.",
    "Klassifikatsiya: load_wine; Gini va entropiya mezonlarini taqqoslang.",
-   "回归：出租车的价格 （公里，时间/分钟，夜间0/1） 你自己编写的25行.",
-   "分类：电子邮件垃圾 （链接数，免费的字符号，长度） 30行你自己创建.",
-   "回归：电能消耗 （温度，小时，周末 0/1）.",
+   "回归：出租车价格（距离 km、时间分钟、是否夜间 0/1）——自建 25 行。",
+   "分类：垃圾邮件（链接数、是否含“免费”一词、长度）——自建 30 行。",
+   "回归：用电量（温度、小时、是否休息日 0/1）。",
    "Klassifikatsiya: load_breast_cancer; ccp_alpha bo‘yicha kesish yo‘lini tahlil qiling.",
-   "回归：手机的价格 （内存GB，摄像头MP，年） 你自己编写的25行.",
-   "排名：足球比赛结果 （主场/客场，分数差异，最近5场比赛的积分）.",
+   "回归：手机价格（存储 GB、相机像素 MP、年份）——自建 25 行。",
+   "分类：足球比赛结果（主场/客场、评分差、最近 5 场积分）。",
    "Regressiya: make_regression(n_samples=200, n_features=3, noise=15, random_state=0); daraxt va LinearRegression ni taqqoslang."]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
@@ -1562,7 +1562,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1576,7 +1576,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1708,7 +1708,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

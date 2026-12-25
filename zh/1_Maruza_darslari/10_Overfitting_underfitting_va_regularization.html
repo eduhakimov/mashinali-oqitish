@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/1_Maruza_darslari/10_Overfitting_underfitting_va_regularization.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/1_Maruza_darslari/10_Overfitting_underfitting_va_regularization.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/1_Maruza_darslari/10_Overfitting_underfitting_va_regularization.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/1_Maruza_darslari/10_Overfitting_underfitting_va_regularization.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/1_Maruza_darslari/10_Overfitting_underfitting_va_regularization.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "M10", "kind": "maruza", "num": 10, "prog": "ml", "title": "过拟合（Overfitting）、欠拟合（underfitting）与正则化（regularization）", "lead": "把考题逐字背下来的学生，题目稍有变化就会不及格；而理解了内容的学生，面对新问题也能作答。模型也是如此：有的把训练数据<b>死记硬背</b>下来（过拟合），有的连基本规律都<b>没有抓住</b>（欠拟合）。本课你将学习误差的两个来源——<b>bias</b> 与 <b>variance</b> 之间的平衡，学会衡量模型在新数据上的表现，并用 <b>regularization</b> 来“约束”模型。", "duration": "2 个学时（80 分钟）", "goals": ["解释泛化（generalization）的概念以及训练误差、验证误差和测试误差的区别", "根据训练误差和验证误差诊断欠拟合与过拟合", "将期望误差分解为 bias²、variance 和不可约噪声，并阐明权衡（trade-off）的实质", "借助验证曲线论证模型复杂度（多项式次数、树深度、k）的选择", "区分 L1（Lasso）、L2（Ridge）和 Elastic Net 正则化的公式与作用", "选择应对过拟合的实用方法（更多数据、更简单的模型、交叉验证、早停、集成）"], "plan": ["偏差—方差权衡与模型泛化"], "file": "10_Overfitting_underfitting_va_regularization.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M10", "kind": "maruza", "num": 10, "prog": "ml", "title": "过拟合（Overfitting）、欠拟合（underfitting）与正则化（regularization）", "lead": "把考题逐字背下来的学生，题目稍有变化就会不及格；而理解了内容的学生，面对新问题也能作答。模型也是如此：有的把训练数据<b>死记硬背</b>下来（过拟合），有的连基本规律都<b>没有抓住</b>（欠拟合）。本课你将学习误差的两个来源——<b>bias</b> 与 <b>variance</b> 之间的平衡，学会衡量模型在新数据上的表现，并用 <b>regularization</b> 来“约束”模型。", "duration": "2课时（80分钟）", "goals": ["解释泛化（generalization）的概念以及训练误差、验证误差和测试误差的区别", "根据训练误差和验证误差诊断欠拟合与过拟合", "将期望误差分解为 bias²、variance 和不可约噪声，并阐明权衡（trade-off）的实质", "借助验证曲线论证模型复杂度（多项式次数、树深度、k）的选择", "区分 L1（Lasso）、L2（Ridge）和 Elastic Net 正则化的公式与作用", "选择应对过拟合的实用方法（更多数据、更简单的模型、交叉验证、早停、集成）"], "plan": ["偏差—方差权衡与模型泛化"], "file": "10_Overfitting_underfitting_va_regularization.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>机器学习入门</span></a>
@@ -670,16 +670,16 @@ code{color:var(--accent)}
   <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"Umumlashtirish (generalization)","d":"模型未在训练中看到 <b>新的</b> 这正是机器学习的主要目的."},
-   {"t":"过拟合 （超适应）","d":"模型将学习数据与噪音一起记住：列车错误很小，验证/测试错误很大."},
-   {"t":"不适合的","d":"模型非常简单：它无法理解基本规律."},
-   {"t":"Bias (siljish)","d":"模型的系统性缺陷：错误的简化导致预测偏离了平均值. 高偏差 → 不合适."},
-   {"t":"Variance (dispersiya)","d":"模型对学习数据的微小变化很敏感：如果训练不同的样本，预测会发生巨大的变化.高方差 → 过度调整."},
-   {"t":"不能减小的误差 （σ2）","d":"数据本身就是噪音，没有模型可以消除它."},
-   {"t":"Validation to‘plam","d":"模型的参数没有被研究，但可以用来选择超参数 （度量，深度，α） 的单独部分."},
-   {"t":"学习曲线","d":"列车和验证错误对教程大小的关系图. 这可以帮助分辨偏差或变量问题."},
-   {"t":"Regularization","d":"Loss funksiyasiga koeffitsientlar kattaligi uchun jarima qo‘shish: <code>Loss + α·||w||</code>. Modelni soddaroq bo‘lishga majburlaydi."},
-   {"t":"L1 / L2 jarima","d":"L1 (Lasso): <code>α·Σ|wᵢ|</code> — ba’zi koeffitsientlarni aynan 0 ga tushiradi. L2 (Ridge): <code>α·Σwᵢ²</code> — hammasini bir tekis kichraytiradi."}
+   {"t":"泛化（generalization）","d":"模型在训练时未见过的<b>新</b>数据上也能表现良好的能力。这正是 ML 的主要目标。"},
+   {"t":"过拟合（overfitting）","d":"模型连同噪声一起背下训练数据：训练误差很小，而验证/测试误差很大。"},
+   {"t":"欠拟合（underfitting）","d":"模型过于简单：连主要规律都抓不住。训练误差和验证误差都很大。"},
+   {"t":"偏差（bias）","d":"模型的系统性误差：由于错误的简化，预测值平均偏离真实值。偏差高 → 欠拟合。"},
+   {"t":"Variance (dispersiya)","d":"模型对训练集微小变化的敏感程度：换一批样本训练，预测结果就大幅改变。方差高 → 过拟合。"},
+   {"t":"不可约误差（σ²）","d":"数据本身的噪声。任何模型都无法消除它。"},
+   {"t":"验证集","d":"不用来学习模型参数、而用于选择超参数（次数、深度、α）的单独部分。"},
+   {"t":"学习曲线（learning curve）","d":"训练误差和验证误差随训练集规模变化的曲线图。有助于区分偏差问题和方差问题。"},
+   {"t":"Regularization","d":"在损失函数中加入对系数大小的惩罚：<code>Loss + α·||w||</code>。迫使模型变得更简单。"},
+   {"t":"L1 / L2 惩罚","d":"L1（Lasso）：<code>α·Σ|wᵢ|</code>——把一些系数精确压为 0。L2（Ridge）：<code>α·Σwᵢ²</code>——均匀缩小所有系数。"}
   ]
   </script></div>
 </section>
@@ -799,20 +799,20 @@ code{color:var(--accent)}
       var c2=w.querySelector('.m10-c2'),h=c2.getContext('2d'),W2=c2.width,H2=c2.height;h.clearRect(0,0,W2,H2);
       function X2(k){return 40+(k-1)*(W2-60)/14;} function lg(v){return Math.log10(Math.max(v,1e-4));}
       var lo=-4,hi=1;function Y2(v){var t=(lg(v)-lo)/(hi-lo);return H2-30-Math.max(0,Math.min(1,t))*(H2-50);}
-      h.strokeStyle=L;h.fillStyle=T;h.font='12px 字体，无形';
+      h.strokeStyle=L;h.fillStyle=T;h.font='12px Inter, sans-serif';
       for(var e=lo;e<=hi;e++){h.beginPath();h.moveTo(40,Y2(Math.pow(10,e)));h.lineTo(W2-15,Y2(Math.pow(10,e)));h.stroke();h.fillText('1e'+e,4,Y2(Math.pow(10,e))+4);}
       for(k=1;k<=15;k+=2)h.fillText(k,X2(k)-4,H2-10);
       function line(arr,cl){h.strokeStyle=cl;h.lineWidth=2.5;h.beginPath();arr.forEach(function(v,j){j?h.lineTo(X2(j+1),Y2(v)):h.moveTo(X2(j+1),Y2(v));});h.stroke();arr.forEach(function(v,j){h.fillStyle=cl;h.beginPath();h.arc(X2(j+1),Y2(v),3,0,7);h.fill();});}
       line(tr,A);line(va,B);
       h.strokeStyle=OK;h.setLineDash([4,4]);h.beginPath();h.moveTo(X2(d),20);h.lineTo(X2(d),H2-30);h.stroke();h.setLineDash([]);
-      h.font='13px 字体，无形';h.fillStyle=A;h.fillText('● train',48,H2-52);h.fillStyle=B;h.fillText('● validation',48,H2-36);
+      h.font='13px Inter, sans-serif';h.fillStyle=A;h.fillText('● train',48,H2-52);h.fillStyle=B;h.fillText('● validation',48,H2-36);
       D.best=best;
       var st=w.querySelector('.m10-st'),tE=tr[d-1],vE=va[d-1],diag,cls;
-      if(vE<=bv*1.25){diag='差距接近最小值的验证误差.';cls='ok';}
-      else if(d<best){diag='这是一个非常简单的模型，升级.';cls='warn';}
-      else {diag='OVERFITTING （高差异） 列车误差小，验证大.增加或减少λ值.';cls='bad';}
+      if(vE<=bv*1.25){diag='平衡——验证误差接近最小值。';cls='ok';}
+      else if(d<best){diag='欠拟合（偏差高）——模型过于简单，请提高次数。';cls='warn';}
+      else {diag='过拟合（方差高）——训练误差小，验证误差大。请增大 λ 或降低次数。';cls='bad';}
       st.className='m10-st '+cls;
-      st.textContent='Daraja '+d+', λ = '+(lam===0?'0':lam)+'\nTrain MSE      = '+tE.toFixed(4)+'\nValidation MSE = '+vE.toFixed(4)+'   (farq: '+(vE-tE).toFixed(4)+')\nShu λ da eng yaxshi daraja: '+best+' (val MSE = '+bv.toFixed(4)+')\nTashxis: '+diag;
+      st.textContent='Daraja '+d+', λ = '+(lam===0?'0':lam)+'\nTrain MSE      = '+tE.toFixed(4)+'\nValidation MSE = '+vE.toFixed(4)+'   （差值： '+(vE-tE).toFixed(4)+')\nShu λ da eng yaxshi daraja: '+best+' (val MSE = '+bv.toFixed(4)+')\nTashxis: '+diag;
     }
     w.querySelector('.m10-d').addEventListener('input',draw);
     w.querySelector('.m10-l').addEventListener('input',draw);
@@ -824,10 +824,10 @@ code{color:var(--accent)}
   })();
   </script>
   <div class="w-trials" data-title="在模拟器中试一试"><script type="application/json">
-  [{"t":"Daraja 15, λ = 0","task":"<p>Darajani 15 ga qo‘ying, λ = 0 qoldiring.</p>","predict":{"q":"验证错误和列车错误的关系是什么？","o":["Taxminan teng","比火车大多","小于火车","Ikkalasi ham 0"],"a":1},"result":"列车MSE几乎为0，而验证MSE则是几十倍或几百倍.","why":"16个系数的多项式几乎可以通过15个点，它会记住噪音，在这些点之间发生动.","more":"这是一个经典的过拟合：模型参数数量大于或等于数据."},
-   {"t":"更多数据","task":"<p>在9级点击\"学习积分\"，然后增加15→30→60→120的值.</p>","predict":{"q":"验证错误发生了什么？","o":["Oshadi","不减速 ，接近火车","O‘zgarmaydi","Nolga tushadi"],"a":1},"result":"随着数据的增加，曲线会平静下来，列车和验证错误越来越近.","why":"差异性是\"对数据的敏感度较低\".如果有太多点，那么复杂的模型也无法适应每一个点.","more":"但误差永远不会低于s2."},
-   {"t":"一级和更多信息","task":"<p>让点数增加到120个.</p>","predict":{"q":"Xato kamayadimi?","o":["是的，几乎是零.","几乎没有变化 两者都保持大","只有火车减小","验证值为零"],"a":1},"result":"这条直线不能代表波浪： train ≈ validation，这两者都很大.","why":"这是一个高偏差. 添加数据并不能解决偏差问题，我们需要复杂化模型.","more":"重要的一点是：收集数据只能解决差异问题."},
-   {"t":"Regularization","task":"<p>在15度， 15点. 从0到1e-3慢慢地增加λ.</p>","predict":{"q":"这条曲线的变化是什么？","o":["侧面发生","清除并减少验证错误","转换为一个水平线","O‘zgarmaydi"],"a":1},"result":"有关率会降低，振动会减弱，验证误差也会减少.","why":"模型的复杂度不是由 λ 来决定，而是由 λ 所决定.","more":"当 λ 变得很大 （10） 时，模型几乎变成了平线：现在是 underfitting！"}]
+  [{"t":"Daraja 15, λ = 0","task":"<p>把次数设为 15，保持 λ = 0。</p>","predict":{"q":"与训练误差相比，验证误差会怎样？","o":["大致相等","比训练误差大很多倍","比训练误差小","两者都为 0"],"a":1},"result":"训练 MSE 几乎为 0，而验证 MSE 大几十到几百倍。","why":"含 16 个系数的多项式几乎精确地穿过 15 个点——连噪声也背了下来。而在点与点之间剧烈振荡。","more":"这是典型的过拟合：模型参数个数等于或多于数据点个数。"},
+   {"t":"更多数据","task":"<p>在次数为 9 时点击“训练点”按钮，依次增加 15 → 30 → 60 → 120。</p>","predict":{"q":"验证误差会怎样？","o":["反而增加","下降并逐渐接近训练误差","保持不变","降为零"],"a":1},"result":"随着数据增多，曲线趋于平稳，训练误差和验证误差逐渐接近。","why":"方差就是对数据稀少的敏感性。点多时，即使复杂模型也无法“贴住”每一个点。","more":"但误差永远不会低于 σ²（噪声水平）。"},
+   {"t":"次数为 1 且数据很多","task":"<p>把次数设为 1，并把点数增加到 120。</p>","predict":{"q":"误差在减小吗？","o":["会，几乎降到零","几乎不变——两者都保持很大","只有训练误差下降","验证误差降为零"],"a":1},"result":"直线依然无法描述波形：训练 ≈ 验证，两者都很大。","why":"这是高偏差。增加数据解决不了偏差问题——需要让模型更复杂。","more":"实用结论：“收集数据”只能治方差问题。"},
+   {"t":"Regularization","task":"<p>次数 15，15 个点。把 λ 从 0 缓慢增大到 1e-3。</p>","predict":{"q":"曲线会如何变化？","o":["振荡得更剧烈","变得更平滑，验证误差下降","变成一条水平线","保持不变"],"a":1},"result":"系数缩小，振荡减弱，验证误差下降数倍。","why":"L2 惩罚使大系数变得“昂贵”。模型复杂度不再由次数、而由 λ 控制。","more":"如果 λ 非常大（10），模型几乎变成一条平直线：这下就欠拟合了！"}]
   </script></div>
 
   <h3>偏差与方差：打靶的比喻</h3>
@@ -1000,11 +1000,11 @@ for nom, m in modellar:
   </script></div>
   <div class="callout tip"><span class="ct">实用建议</span><p>1) 正则化前先对特征做<b>缩放</b>（StandardScaler）：惩罚看的是系数大小，而系数大小取决于特征的计量单位（苏姆和百万苏姆！）。2) 截距项（intercept）不受惩罚。3) <code>alpha</code> 不要凭眼力选，要用交叉验证：<code>RidgeCV</code>、<code>LassoCV</code> 或 <code>GridSearchCV</code>（第14讲）。</p></div>
   <div class="w-tf" data-title="快速检测：正则化"><script type="application/json">
-  [{"s":"拉索可能会把一些系数降到0.","a":true,"e":"因此，Lasso也可以作为特征选择工具."},
-   {"s":"如果加大的α值，模型就会变得复杂.","a":false,"e":"相反，罚款增加了，因子减少了，模型变得更加简单."},
-   {"s":"在逻辑回归中，参数C是罚款的反面： C大调整无力.","a":true,"e":"scikit-learn’da C = 1/α. Overfitting bo‘lsa C ni kamaytiring."},
-   {"s":"在调节之前，不需要对标志进行缩放.","a":false,"e":"Jarima barcha koeffitsientlarga bir xil qo‘llanadi; o‘lchov birligi katta belgi nohaq kam (yoki ko‘p) jarimalanadi."},
-   {"s":"应用更强的调节对不合适模型将会使其变得更好.","a":false,"e":"不合适会导致更高的偏差. 调节会进一步增加偏差."}]
+  [{"s":"Lasso（L1）可以把一些系数精确压为 0。","a":true,"e":"因此 Lasso 也被用作特征选择工具。"},
+   {"s":"在 Ridge 中增大 alpha 会使模型更复杂。","a":false,"e":"恰恰相反：惩罚增强，系数缩小，模型变简单。"},
+   {"s":"Logistic Regression 中的参数 C 与惩罚成反比：C 大则正则化弱。","a":true,"e":"在 scikit-learn 中 C = 1/α。如果过拟合，请减小 C。"},
+   {"s":"正则化之前不需要对特征做缩放。","a":false,"e":"惩罚对所有系数一视同仁；量纲大的特征会受到不公平的过少（或过多）惩罚。"},
+   {"s":"对欠拟合的模型施加更强的正则化会使它变好。","a":false,"e":"欠拟合就是偏差高。正则化会使偏差进一步增大。"}]
   </script></div>
 
   <h3>来自生活：泛化在哪里接受考验？</h3>
@@ -1073,10 +1073,10 @@ print("Test R2:", round(m.score(X_te, y_te), 3))
     <li>增加数据只能治方差；治偏差要用更复杂的模型。</li>
   </ol></div>
   <div class="w-match" data-title="症状与诊断"><script type="application/json">
-  [["Train 0.62, validation 0.60 aniqlik (kerak: 0.9)","不适合  高偏差"],["Train 1.00, validation 0.71","过拟合  高差异"],["Train 0.93, validation 0.91","可以在测试集中检查平衡"],["随着数据的增加 ， trainvalidation空间越来越小","变量问题，收集数据是有用的"],["拉索在20个符号中0了14个","L1 处罚选择了不需要的字符"]]
+  [["训练准确率 0.62，验证 0.60（目标：0.9）","欠拟合——偏差高"],["Train 1.00, validation 0.71","过拟合——方差高"],["Train 0.93, validation 0.91","达到平衡——可以在测试集上检验"],["随着数据增多，训练与验证之间的差距缩小","属于方差问题，收集数据有帮助"],["Lasso 把 20 个特征中的 14 个置为 0","L1 惩罚筛出了无用特征"]]
   </script></div>
   <div class="w-order" data-title="模型选择的正确顺序" data-desc="把步骤按正确顺序排列。"><script type="application/json">
-  ["将数据分成 train，validation 和 test （或 train + test 与 train 中的 CV） 的部分","在多个复杂度值的模型中进行列车训练","绘制一个验证曲线，在验证集中评估每个","选择最小验证错误的超参数","在测试套件中使用选择的模型进行一次最终评估"]
+  ["把数据分为 train、validation 和 test（或 train + test 并在 train 内做 CV）","在 train 上以多个复杂度取值训练模型","在验证集上评估每个模型并绘制验证曲线","选择验证误差最小的超参数","用选定模型在测试集上做一次最终评价"]
   </script></div>
 </section>
 
@@ -1161,16 +1161,16 @@ print("Validation MSE:", round(float(eng_mse), 4))
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 10 结业测试"><script type="application/json">
-  [{"q":"模型在训练中准确99%，在测试中准确68%.","o":["过拟合（高方差）","欠拟合（高偏差）","Muvozanat","Shovqin yo‘qligi"],"a":0,"e":"训练和测试之间的最大区别是，是一个学习记忆符号."},
-   {"q":"预期测试错的三个组成部分是什么？","o":["偏差2，差异和不可减小的噪声","准确性，精度和回忆","训练，验证和测试错误","L1，L2 和弹性网"],"a":0,"e":"E[(y − f̂)²] = Bias² + Var + σ²."},
-   {"q":"当模型的复杂性增加时通常会发生什么？","o":["偏差降低，变量增加","偏差增加，变量减少","两者都会减少","两者都会增加"],"a":0,"e":"复杂模型具有灵活性 （偏差低），但对数据敏感 （变异高）."},
-   {"q":"在学习曲线上，训练和验证的错误很快就会接近，而这两种错误都很高.","o":["添加更复杂的模型或新的字符","收集更多数据","Regularizationni kuchaytirish","放大测试集"],"a":0,"e":"这是一个高偏差的标志：加上数据和调整并没有帮助."},
-   {"q":"什么调整会使某些系数变为零？","o":["L1 (Lasso)","L2 (Ridge)","Hech biri","只有早期停止"],"a":0,"e":"罚款的L1边形将解决方案成箭头."},
-   {"q":"在scikit-learn的Ridge模型中，如果α增加...","o":["随着系数的缩小，模型变得更加简单.","model murakkablashadi","它们的系数是零","提高学习速度"],"a":0,"e":"的惩罚力.如果α大，则有强度调节."},
-   {"q":"在k-NN中，哪个情况是超标风险最大的？","o":["k = 1","k = 15","k = n (barcha nuqtalar)","k 没有影响"],"a":0,"e":"k = 1 da model har bir o‘quv nuqtasini, shu jumladan shovqinni ham yodlaydi."},
-   {"q":"如何选择一个超级参数？","o":["验证 （或交叉验证）","测试","Train","Istalgan"],"a":0,"e":"测试只是一个最终的，一次性评估."},
-   {"q":"不能减小的误差 （σ2） 取决于什么？","o":["Ma’lumotdagi shovqinga","Model turiga","Polinom darajasiga","alpha qiymatiga"],"a":0,"e":"这是数据本身的缺陷：测量错误，不考虑因素."},
-   {"q":"哪一种方法不能治愈不适合？","o":["Regularizationni kuchaytirish","提升多项式","添加新的有用标记","增加树深度"],"a":0,"e":"强度调节会使模型变得更简单，并增加偏差."}]
+  [{"q":"模型在 train 上准确率 99%，在 test 上 68%。这是什么情况？","o":["过拟合（高方差）","欠拟合（高偏差）","Muvozanat","没有噪声"],"a":0,"e":"训练与测试差距很大是背下训练数据的标志。"},
+   {"q":"期望测试误差由哪三部分组成？","o":["Bias²、方差和不可约噪声","Accuracy、precision 和 recall","训练、验证和测试误差","L1、L2 和 Elastic Net"],"a":0,"e":"E[(y − f̂)²] = Bias² + Var + σ²."},
+   {"q":"模型复杂度提高时通常会发生什么？","o":["偏差减小，方差增大","偏差增大，方差减小","两者都减少","两者都提高"],"a":0,"e":"复杂模型灵活（偏差低），但对数据敏感（方差高）。"},
+   {"q":"学习曲线上训练误差和验证误差很快靠拢，但两者都很高。应该怎么办？","o":["换更复杂的模型或添加新特征","收集更多数据","加强正则化","扩大测试集"],"a":0,"e":"这是高偏差的标志：增加数据和正则化都无济于事。"},
+   {"q":"哪种正则化会把部分系数精确压为零？","o":["L1 (Lasso)","L2 (Ridge)","Hech biri","只有 early stopping"],"a":0,"e":"L1 惩罚的菱形约束边界把解“拉”向坐标轴。"},
+   {"q":"在 scikit-learn 的 Ridge 模型中增大 alpha……","o":["系数缩小，模型变简单","模型变复杂","系数全部变为零","训练速度加快"],"a":0,"e":"alpha 是惩罚强度。alpha 大 → 正则化强。"},
+   {"q":"k-NN 中哪种情况过拟合风险最高？","o":["k = 1","k = 15","k = n（全部点）","k 没有任何影响"],"a":0,"e":"k = 1 时模型记住每个训练点，包括噪声。"},
+   {"q":"应当用哪个数据集来选择超参数？","o":["验证集（或交叉验证）","测试","Train","任意"],"a":0,"e":"测试集只用于最终的一次性评价。"},
+   {"q":"不可约误差（σ²）取决于什么？","o":["数据中的噪声","取决于模型类型","Polinom darajasiga","取决于 alpha 值"],"a":0,"e":"这种误差来自数据本身：测量误差、未考虑的因素。"},
+   {"q":"哪种方法治不了欠拟合？","o":["加强正则化","提高多项式次数","添加新的有用特征","增加树的深度"],"a":0,"e":"强正则化使模型更加简单，偏差增大。"}]
   </script></div>
 </section>
 
@@ -1200,7 +1200,7 @@ print("Validation MSE:", round(float(eng_mse), 4))
     <li>尝试用正则化或其他方法改进过拟合区域的模型，并比较结果。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["make_moons(n_samples=300, noise=0.3): DecisionTreeClassifier, max_depth = 1…15.","load_breast_cancer: KNeighborsClassifier, n_neighbors = 1…40 (StandardScaler bilan).","sin(2πx) + shovqin (σ = 0.2, 20 nuqta): polinom darajasi 1…14 (np.polyfit).","load_diabetes: PolynomialFeatures(degree=2) + Ridge, alpha = 0.001…1000 (logarifmik qadam).","make_classification(n_samples=200, n_features=20, n_informative=4): LogisticRegression, C = 0.001…1000.","load_wine: DecisionTreeClassifier, min_samples_leaf = 1…30.","make_circles(n_samples=300, noise=0.15, factor=0.5): SVC(kernel=\"rbf\"), gamma = 0.01…100.","load_digits: KNeighborsClassifier, n_neighbors = 1…25.","make_regression(n_samples=60, n_features=30, n_informative=5, noise=20): Lasso, alpha = 0.01…100 — nolga tushgan koeffitsientlar sonini ham yozing.","make_moons(n_samples=200, noise=0.25): RandomForestClassifier, max_depth = 1…15 va bitta DecisionTree bilan solishtiring.","cos(3x) + shovqin (x ∈ [0, 2], 25 nuqta): 12-darajali polinom + Ridge, alpha = 1e-8…10.","load_iris (faqat 2 ta belgi: petal length, petal width): KNeighborsClassifier, n_neighbors = 1…30 va qaror chegarasini tasvirlang."]
+  ["make_moons(n_samples=300, noise=0.3): DecisionTreeClassifier, max_depth = 1…15.","load_breast_cancer：KNeighborsClassifier，n_neighbors = 1…40（配合 StandardScaler）。","sin(2πx) + shovqin (σ = 0.2, 20 nuqta): polinom darajasi 1…14 (np.polyfit).","load_diabetes: PolynomialFeatures(degree=2) + Ridge, alpha = 0.001…1000 (logarifmik qadam).","make_classification(n_samples=200, n_features=20, n_informative=4): LogisticRegression, C = 0.001…1000.","load_wine: DecisionTreeClassifier, min_samples_leaf = 1…30.","make_circles(n_samples=300, noise=0.15, factor=0.5): SVC(kernel=\"rbf\"), gamma = 0.01…100.","load_digits: KNeighborsClassifier, n_neighbors = 1…25.","make_regression(n_samples=60, n_features=30, n_informative=5, noise=20)：Lasso，alpha = 0.01…100——同时记下被置零的系数个数。","make_moons(n_samples=200, noise=0.25)：RandomForestClassifier，max_depth = 1…15，并与单棵 DecisionTree 比较。","cos(3x) + shovqin (x ∈ [0, 2], 25 nuqta): 12-darajali polinom + Ridge, alpha = 1e-8…10.","load_iris（只用 2 个特征：petal length、petal width）：KNeighborsClassifier，n_neighbors = 1…30，并描述决策边界。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1398,7 +1398,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1412,7 +1412,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1433,7 +1433,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' 或 ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1544,7 +1544,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

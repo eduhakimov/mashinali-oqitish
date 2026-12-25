@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Binary classification","d":"There are two types of issues: 1 (positive, fraudulent, spam) or 0 (negative)."},
-   {"t":"Sigmoid (logistic function)","d":"σ(z) = 1 / (1 + e⁻ᶻ). Istalgan sonni 0 va 1 oralig‘iga o‘tkazadi; σ(0) = 0.5."},
-   {"t":"Logit","d":"z = w·x + b = ln(p / (1 − p)) — ehtimolning «log-odds» ko‘rinishi. Sigmoidga teskari funksiya."},
-   {"t":"Odds (ratio of chance)","d":"p / (1 − p). p = 0.8 bo‘lsa odds = 4 («4 ga 1»). eʷ — belgi 1 ga oshganda odds necha marta o‘zgarishi."},
-   {"t":"Log loss (binary cross-entropy)","d":"−[y·ln p + (1 − y)·ln(1 − p)] ning o‘rtachasi. Ishonch bilan aytilgan xato javobni qattiq jazolaydi."},
-   {"t":"predict_proba","d":"The slearn method: the probability of each class. [:, 1] is a positive class probability."},
-   {"t":"Decision boundary","d":"σ(z) = t bo‘ladigan nuqtalar. t = 0.5 da: w·x + b = 0 — to‘g‘ri chiziq (tekislik)."},
-   {"t":"C parametri","d":"sklearn’da regularizatsiya kuchiga teskari: kichik C — kuchli regularizatsiya, kichik og‘irliklar. Sukut bo‘yicha C = 1, L2."}
+   {"t":"Binary classification","d":"A two-class problem: 1 (positive: passed, fraudster, spam) or 0 (negative)."},
+   {"t":"Sigmoid (logistic function)","d":"σ(z) = 1 / (1 + e⁻ᶻ). Maps any number into the interval from 0 to 1; σ(0) = 0.5."},
+   {"t":"Logit","d":"z = w·x + b = ln(p / (1 − p)): the “log-odds” form of probability. The inverse of the sigmoid."},
+   {"t":"Odds (odds ratio)","d":"p / (1 − p). If p = 0.8, odds = 4 (“4 to 1”). eʷ is how many times the odds change when the feature increases by 1."},
+   {"t":"Log-loss (binary cross-entropy)","d":"The average of −[y·ln p + (1 − y)·ln(1 − p)]. It harshly penalises a wrong answer given with confidence."},
+   {"t":"predict_proba","d":"An sklearn method: the probability of each class. [:, 1] is the probability of the positive class."},
+   {"t":"Decision boundary","d":"The points where σ(z) = t. At t = 0.5: w·x + b = 0, a straight line (plane)."},
+   {"t":"C parametri","d":"In sklearn it is the inverse of regularisation strength: small C means strong regularisation and small weights. Default C = 1, L2."}
   ]
   </script></div>
 </section>
@@ -721,9 +721,9 @@ Loss = −(1/n)·Σ [yᵢ·ln pᵢ + (1 − yᵢ)·ln(1 − pᵢ)]
   <div class="callout info"><span class="ct">Interpreting odds</span><p>If w₁ = 0.8, then when x₁ increases by one unit the log-odds rise by 0.8 and the odds rise e⁰·⁸ ≈ <b>2.23 times</b>. If the features are scaled, “one unit” = “one standard deviation”. In a scaled model the absolute values of the coefficients let you compare the importance of the features.</p></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
   [{"s":"σ(0) = 0.5.","a":true,"e":"e⁰ = 1 → 1 / (1 + 1) = 0.5."},
-   {"s":"Logistik regressiyaning qaror chegarasi (t = 0.5) ikki belgida egri chiziq bo‘ladi.","a":false,"e":"w₁x₁ + w₂x₂ + b = 0 — to‘g‘ri chiziq. Egri chegara uchun polinom belgilar kerak."},
-   {"s":"The minimum log-loss value is 0.","a":true,"e":"Barcha obyektlar uchun to‘g‘ri sinfga p = 1 berilsa, ln 1 = 0."},
-   {"s":"If we increase C in the skeleton, then regularization increases.","a":false,"e":"The inverse of the regularization force C : a large C weak regularization."}]
+   {"s":"With two features, the decision boundary (t = 0.5) of logistic regression is a curve.","a":false,"e":"w₁x₁ + w₂x₂ + b = 0 is a straight line. A curved boundary needs polynomial features."},
+   {"s":"The smallest possible value of log-loss is 0.","a":true,"e":"If every object gets p = 1 for its correct class, ln 1 = 0."},
+   {"s":"In sklearn, increasing C strengthens regularisation.","a":false,"e":"C is the inverse of regularisation strength: large C means weak regularisation."}]
   </script></div>
 </section>
 
@@ -823,7 +823,7 @@ print(f"Chegaraviy soat (p = 0.5): {-b / w:.2f}")
       var PX=function(x){ return 50+x/11*570; }, PY=function(p){ return 250-p*210; }, g='';
       [0,0.5,1].forEach(function(p){ g+='<line x1="50" x2="620" y1="'+PY(p)+'" y2="'+PY(p)+'" stroke="#8580B0" stroke-opacity=".25"/><text x="44" y="'+(PY(p)+4)+'" fill="#8580B0" font-size="11" text-anchor="end" font-family="JetBrains Mono">'+p+'</text>'; });
       for(var k=0;k<=10;k+=2){ g+='<text x="'+PX(k)+'" y="272" fill="#8580B0" font-size="11" text-anchor="middle">'+k+'</text>'; }
-      g+='<text x="335" y="288" fill="#8580B0" font-size="11" text-anchor="middle">weekly hours of study</text>';
+      g+='<text x="335" y="288" fill="#8580B0" font-size="11" text-anchor="middle">weekly study hours</text>';
       var d=''; for(var i=0;i<=220;i++){ var x=i/20; d+=(i?'L':'M')+PX(x).toFixed(1)+' '+PY(s(h.W*x+h.B)).toFixed(1)+' '; }
       g+='<path d="'+d+'" fill="none" stroke="#E879F9" stroke-width="3"/>';
       var tog=0;
@@ -832,7 +832,7 @@ print(f"Chegaraviy soat (p = 0.5): {-b / w:.2f}")
       X.forEach(function(x,i){ var key=x+'_'+Yv[i]; sn[key]=(sn[key]||0)+1; var off=(sn[key]-1)*9; var p=s(h.W*x+h.B), yh=p>=t?1:0; if(yh===Yv[i]) tog++;
         g+='<circle cx="'+PX(x)+'" cy="'+(PY(Yv[i])+(Yv[i]?-off:off))+'" r="6" fill="'+(Yv[i]?'#34D399':'#FB7185')+'" stroke="'+(yh===Yv[i]?'none':'#fff')+'" stroke-width="2.5"/>'; });
       sv.innerHTML=g;
-      w.querySelector('.a09-o').innerHTML='Log-loss = <span class="a09-l">'+h.L.toFixed(4)+'</span>   Aniqlik (t = '+t.toFixed(2)+') = '+tog+' / '+X.length+'\nGradient: ∂L/∂w = '+h.gw.toFixed(4)+', ∂L/∂b = '+h.gb.toFixed(4)+'   Qadamlar: '+qadam+'\nOq halqali nuqtalar — noto‘g‘ri tasniflangan talabalar.';
+      w.querySelector('.a09-o').innerHTML='Log-loss = <span class="a09-l">'+h.L.toFixed(4)+'</span>   Accuracy (t = '+t.toFixed(2)+') = '+tog+' / '+X.length+'\nGradient: ∂L/∂w = '+h.gw.toFixed(4)+', ∂L/∂b = '+h.gb.toFixed(4)+'   Steps: '+qadam+'\nPoints with a white ring are misclassified students.';
     }
     function gd(n){ for(var i=0;i<n;i++){ var h=holat(); var W=h.W-0.15*h.gw, B=h.B-0.15*h.gb*3; wS.value=Math.max(-1,Math.min(3,W)); bS.value=Math.max(-15,Math.min(5,B)); qadam++; } draw(); }
     [wS,bS,tS].forEach(function(x){ x.addEventListener('input',draw); });
@@ -956,9 +956,9 @@ print("Eng ta’sirli belgilar:", [(data.feature_names[i], round(w[i], 2)) for i
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"Manfiy koeffitsient","task":"<p>Kredit modelida «joriy qarzlar» belgisining koeffitsienti w = −1.2 chiqdi (masshtablangan).</p>","predict":{"q":"What does this mean?","o":["Qarz bir standart og‘ishga oshsa, qaytarish odds i e⁻¹·² ≈ 0.30 marta (taxminan 3.3 baravar kamayadi)","Qarz ehtimolni 1.2% ga oshiradi","Belgi ahamiyatsiz","The model was trained incorrectly"],"a":0},"result":"Odds ≈ 0.30 marta o‘zgaradi","why":"In logistic regression, the probability of a positive class decreases as the negative sign w increases.","more":"If these explanatory signs are scaled, 1 is for standard deviation."},
-   {"t":"Chegaraviy nuqta","task":"<p>Bir belgili model: w = 0.8, b = −4.</p>","predict":{"q":"Qaysi x da p = 0.5?","o":["x = 5","x = −5","x = 0.2","x = 3.2"],"a":0},"result":"x* = −b / w = 5","why":"p = 0.5 ⇔ z = 0 ⇔ 0.8x − 4 = 0.","more":"t = 0.8 uchun: z = ln(0.8/0.2) ≈ 1.386 → x ≈ 6.73."},
-   {"t":"Ajraladigan ma’lumot","task":"<p>Everyone who passed had more than five hours of class, and everyone who didn't pass had less than five hours.</p>","predict":{"q":"What happens to w?","o":["It grows infinitely sigmoid becomes zinapoya","0 ga intiladi","Aniq 1 bo‘ladi","Manfiy bo‘ladi"],"a":0},"result":"w → ∞","why":"Toza ajraladigan ma’lumotda log-loss w oshgani sari kamayaveradi (0 ga intiladi, lekin yetmaydi). Shuning uchun sklearn sukut bo‘yicha L2 regularizatsiya (C = 1) qo‘shadi.","more":"The topic of regularization 10th lecture and 15th laboratory work."}]
+  [{"t":"Negative coefficient","task":"<p>In a credit model the coefficient of the “current debts” feature came out as w = −1.2 (scaled).</p>","predict":{"q":"What does this mean?","o":["If debt rises by one standard deviation, the repayment odds change by e⁻¹·² ≈ 0.30 times (about a 3.3-fold decrease)","Debt raises the probability by 1.2%","The feature is unimportant","The model was trained incorrectly"],"a":0},"result":"The odds change by ≈ 0.30 times","why":"In logistic regression eʷ is the odds multiplier. With negative w, the probability of the positive class drops as the feature grows.","more":"If the features are scaled, this interpretation is per “1 standard deviation”."},
+   {"t":"Boundary point","task":"<p>A one-feature model: w = 0.8, b = −4.</p>","predict":{"q":"At which x is p = 0.5?","o":["x = 5","x = −5","x = 0.2","x = 3.2"],"a":0},"result":"x* = −b / w = 5","why":"p = 0.5 ⇔ z = 0 ⇔ 0.8x − 4 = 0.","more":"For t = 0.8: z = ln(0.8/0.2) ≈ 1.386 → x ≈ 6.73."},
+   {"t":"Separable data","task":"<p>All who passed studied more than 5 hours, all who failed less than 5 hours. Gradient descent ran for a long time without regularisation.</p>","predict":{"q":"What happens to w?","o":["It grows without limit: the sigmoid turns into a “step”","It tends to 0","It becomes exactly 1","It becomes negative"],"a":0},"result":"w → ∞","why":"On cleanly separable data log-loss keeps falling as w grows (tending to 0 but never reaching it). That is why sklearn adds L2 regularisation (C = 1) by default.","more":"The topic of regularisation: Lecture 10 and Lab work 15."}]
   </script></div>
 </section>
 
@@ -1273,11 +1273,11 @@ print("Eng ta’sirli belgi:", belgilar[int(np.argmax(np.abs(w)))])
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"z = 0 bo‘lganda logistik regressiya qanday ehtimol beradi?","o":["0.5","0","1","0.25"],"a":0,"e":"σ(0) = 0.5 — qaror chegarasining o‘zi."},
-   {"q":"What loss function is minimized in logistic regression?","o":["Log loss (binary cross-entropy)","MSE","MAE","Gini indeksi"],"a":0,"e":"Log-loss is convoluted and severely penalizes trust errors."},
-   {"q":"Gradient ∂L/∂w = (1/n)·Σ(pᵢ − yᵢ)·xᵢ. Barcha pᵢ = yᵢ bo‘lsa, gradient…","o":["0 — parametrlar o‘zgarmaydi","cheksiz","1","manfiy"],"a":0,"e":"There are no errors and there is no update."},
-   {"q":"w = 0.693 (masshtablanmagan, belgi — soat). Bu…","o":["Each additional hour increases the odds by ≈ 2 times","Each hour increases the probability by 69%","Ehtimol 0.693 ga teng","Belgi ahamiyatsiz"],"a":0,"e":"e^0.693 ≈ 2."},
-   {"q":"A simple way to increase recall in a disproportionate amount?","o":["Chegarani pasaytirish yoki class_weight=\"balanced\"","Chegarani 0.99 qilish","Belgilarni o‘chirish","Reduce the size of test set"],"a":0,"e":"The model calls the positive class ha."}]
+  [{"q":"What probability does logistic regression give when z = 0?","o":["0.5","0","1","0.25"],"a":0,"e":"σ(0) = 0.5, the decision boundary itself."},
+   {"q":"Which loss function is minimised in logistic regression?","o":["Log-loss (binary cross-entropy)","MSE","MAE","Gini indeksi"],"a":0,"e":"Log-loss is convex and harshly penalises confident errors."},
+   {"q":"Gradient ∂L/∂w = (1/n)·Σ(pᵢ − yᵢ)·xᵢ. If all pᵢ = yᵢ, the gradient…","o":["0: the parameters do not change","cheksiz","1","manfiy"],"a":0,"e":"No error, so no update."},
+   {"q":"w = 0.693 (masshtablanmagan, belgi — soat). Bu…","o":["Each extra hour increases the odds ≈ 2 times","Each hour increases the probability by 69%","The probability is 0.693","The feature is unimportant"],"a":0,"e":"e^0.693 ≈ 2."},
+   {"q":"A simple way to raise recall in an imbalanced problem?","o":["Lower the threshold or use class_weight=\"balanced\"","Set the threshold to 0.99","Removing features","Make the test set smaller"],"a":0,"e":"The model says “yes” to the positive class more often."}]
   </script></div>
 </section>
 
@@ -1299,18 +1299,18 @@ print("Eng ta’sirli belgi:", belgilar[int(np.argmax(np.abs(w)))])
   <h2>Independent work</h2>
   <p>Independent work topic from the course syllabus: <b>“Logistic Regression and classification problems”</b> (4 hours). Following your variant, state a binary classification problem, prepare data with at least 2 features (20–40 rows or a ready dataset), build a logistic regression model, interpret the coefficients through odds and evaluate the model with accuracy, precision, recall, F1 and at least 3 thresholds.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Did the student qualify for a grant?",
-   "Does the customer open a bank deposit? (age, monthly income, number of previous calls).",
-   "Is the Telegram message spam? (the number of links, the proportion of capital letters, the length of the message).",
-   "Will an online order be canceled (delivery time, price, previous customer cancellations)?",
-   "Will the football team win at home? (score difference, points from last 5 games).",
-   "load_breast_cancer: Compare a model with only 5 worst ... marks and a full 30 mark.",
-   "Does the subscriber change operator? (contract duration, monthly payment, number of complaints).",
-   "Is the patient at risk for diabetes? (glucose, body mass index, age) AI.",
-   "Can a mobile app user subscribe? (minutes of daily usage during the free period, number of sections accessed).",
-   "Kredit karta to‘lovi firibgarlikmi? (summa, tun vaqti (0/1), oxirgi soatdagi to‘lovlar soni); class_weight=\"balanced\" ni sinang.",
-   "make_classification(n_samples=300, n_features=4, random_state=0): C ∈ {0.01, 1, 100} ta’sirini tahlil qiling.",
-   "Is the bus late? (distance, time (rain/normal), weather (rain 0/1))."]
+  ["Will a student win a grant? (DTM score, average school certificate grade).",
+   "Will a customer open a bank deposit? (age, monthly income, number of previous calls).",
+   "Is a Telegram message spam? (number of links, share of capital letters, message length).",
+   "Will an online order be cancelled? (delivery time, price, the customer's previous cancellations).",
+   "Will the football team win at home? (rating difference, points in the last 5 matches).",
+   "load_breast_cancer: compare a model with only the 5 “worst ...” features against the full 30-feature model.",
+   "Will a subscriber change operator? (contract length, monthly fee, number of complaints).",
+   "Is the patient at risk of diabetes? (glucose, body mass index, age): synthetic data.",
+   "Will a mobile app user subscribe? (daily minutes of use in the free period, number of sections opened).",
+   "Is a credit card payment fraud? (amount, night time (0/1), number of payments in the last hour); try class_weight=\"balanced\".",
+   "make_classification(n_samples=300, n_features=4, random_state=0): analyse the effect of C ∈ {0.01, 1, 100}.",
+   "Will the bus be late? (distance, hour (rush/normal), weather (rain 0/1))."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1653,7 +1653,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

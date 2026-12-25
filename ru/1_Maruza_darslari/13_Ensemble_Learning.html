@@ -670,16 +670,16 @@ code{color:var(--accent)}
   <p class="lead-p">Сначала попробуйте сами вспомнить значение термина, а затем нажмите на карточку и проверьте себя.</p>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
-   {"t":"Ansambl (ensemble)","d":"Модель, которая объединяет предсказания нескольких базовых моделей и даёт окончательное прогноз."},
-   {"t":"Базовая модель (base learner)","d":"Отдельная модель в составе ансамбля, часто называемая деревом решений."},
-   {"t":"Голосование (голосование)","d":"Hard voting — sinflar bo‘yicha ko‘pchilik ovoz; soft voting — sinf ehtimolliklarining o‘rtachasi."},
-   {"t":"Bootstrap tanlanma","d":"n ta obyektdan qaytarib (takrorlanishi mumkin) n ta tasodifiy tanlash. Har bir tanlanmada obyektlarning taxminan 63.2% i bor."},
-   {"t":"Агрегация загрузки","d":"Каждая модель будет прочитываться параллельно в отдельном наборе загрузки, результаты будут усреднены или записываются на звук."},
-   {"t":"Цена ООБ (out-of-bag)","d":"Har bir model uchun bootstrap’ga tushmagan (~36.8%) obyektlarda tekshiruv — alohida test to‘plamisiz sifatni baholash."},
-   {"t":"Random Forest","d":"Сводка деревьев + просмотр макс_файтов в каждом узле. Деревья могут быть более разнообразными."},
-   {"t":"Boosting","d":"Модели читаются последовательно: каждая новая модель пытается исправить ошибки предыдущей, в основном уменьшая предвзятость."},
-   {"t":"AdaBoost","d":"Adaptive Boosting: ошибочно классифицированные объекты получают увеличенный вес, при этом каждая модель в зависимости от точности голосования имеет вес α."},
-   {"t":"Gradient Boosting","d":"Каждое новое дерево учится на остатке текущего ансамбля (точнее, на градиенте функции потери) и умножается на learning_rate."}
+   {"t":"Ansambl (ensemble)","d":"Модель, объединяющая предсказания нескольких базовых моделей в итоговое предсказание."},
+   {"t":"Базовая модель (base learner)","d":"Отдельная модель в составе ансамбля. Часто это дерево решений (decision tree). Если очень простая — «слабый ученик» (weak learner)."},
+   {"t":"Голосование (voting)","d":"Hard voting — голосование большинства по классам; soft voting — среднее вероятностей классов."},
+   {"t":"Bootstrap tanlanma","d":"n случайных выборов с возвращением (возможны повторы) из n объектов. В каждой выборке около 63.2% объектов."},
+   {"t":"Bagging (bootstrap aggregating)","d":"Каждая модель параллельно обучается на своей bootstrap-выборке, результаты усредняются или голосуются. В основном уменьшает дисперсию (variance)."},
+   {"t":"OOB-оценка (out-of-bag)","d":"Проверка каждой модели на объектах, не попавших в её bootstrap-выборку (~36.8%), — оценка качества без отдельной тестовой выборки."},
+   {"t":"Random Forest","d":"Bagging деревьев плюс рассмотрение в каждом узле случайной части признаков (max_features). Деревья становятся разнообразнее."},
+   {"t":"Boosting","d":"Модели обучаются последовательно: каждая новая старается исправить ошибки предыдущих. В основном уменьшает смещение (bias)."},
+   {"t":"AdaBoost","d":"Adaptive Boosting: веса неверно классифицированных объектов увеличиваются, а каждая модель голосует с весом α в зависимости от точности."},
+   {"t":"Gradient Boosting","d":"Каждое новое дерево обучается на остатках текущего ансамбля (точнее, на градиенте функции потерь) и добавляется с множителем learning_rate."}
   ]
   </script></div>
 </section>
@@ -719,11 +719,11 @@ code{color:var(--accent)}
       P.forEach(function(v,k){ var h=v/mx*(H-50); cx.fillStyle=k>n/2?'#34D399':'#FB7185'; cx.fillRect(20+k*bw+1,H-26-h,Math.max(1,bw-2),h);
         if(n<=25||k%5===0){ cx.fillStyle='#8580B0'; cx.fillText(k,20+k*bw+bw/2-4,H-12); } });
       cx.strokeStyle='#FBBF24'; cx.setLineDash([5,4]); var xm=20+(Math.floor(n/2)+1)*bw; cx.beginPath(); cx.moveTo(xm,10); cx.lineTo(xm,H-26); cx.stroke(); cx.setLineDash([]);
-      cx.fillStyle='#F1EEFF'; cx.fillText('количество правильных голосов → (зеленый большинство правильно)',24,14);
-      var t='Bitta model: '+(100*p).toFixed(0)+'%   →   '+n+' независимой модели большинства голосов: '+(100*s).toFixed(1)+'%';
-      if(p<0.5&&n>1) t+='\nDiqqat: p < 0.5 bo‘lsa, ansambl bitta modeldan ham YOMONROQ — kuchsiz modellar «o‘rtachadan yaxshi» bo‘lishi shart.';
-      else if(p===0.5) t+='\np = 0.5 — tanga tashlash: ovoz berish hech narsa bermaydi.';
-      else t+='\nn oshgan sari ansambl aniqligi 100% ga intiladi (Kondorse teoremasi) — lekin faqat mustaqil xatolarda.';
+      cx.fillStyle='#F1EEFF'; cx.fillText('число верных голосов → (зелёный — большинство право)',24,14);
+      var t='Одна модель: '+(100*p).toFixed(0)+'%   →   '+n+' независимых моделей, голосование большинством: '+(100*s).toFixed(1)+'%';
+      if(p<0.5&&n>1) t+='\nВнимание: если p < 0.5, ансамбль ХУЖЕ одной модели — слабые модели обязаны быть «лучше среднего».';
+      else if(p===0.5) t+='\np = 0.5 — подбрасывание монеты: голосование ничего не даёт.';
+      else t+='\nС ростом n точность ансамбля стремится к 100% (теорема Кондорсе) — но только при независимых ошибках.';
       w.querySelector('.m13-st').textContent=t; }
     w.querySelector('.m13-n').addEventListener('input',draw); w.querySelector('.m13-p').addEventListener('input',draw); draw();
   })();
@@ -994,9 +994,9 @@ for m in range(1, qadam + 1):
       ex.lineWidth=1; ex.strokeStyle='#E879F9'; ex.setLineDash([4,3]); ex.beginPath(); ex.moveTo(exx(M),10); ex.lineTo(exx(M),He-18); ex.stroke(); ex.setLineDash([]);
       ex.font='10px JetBrains Mono, monospace'; ex.fillStyle='#8580B0'; ex.fillText('MSE: oq — train, sariq — test;  gorizontal — M (1…80)',34,12);
       var bt=1; E.forEach(function(v,m){ if(v[1]<E[bt-1][1]) bt=m+1; });
-      var t=(mode==='bag'?'Bagging':'Boosting (η = '+$('.m13-lr').value+')')+', chuqurlik '+$('.m13-d').value+', M = '+M+':  train MSE = '+E[M-1][0].toFixed(3)+',  test MSE = '+E[M-1][1].toFixed(3)+'\nEng kichik test MSE: M = '+bt+' da '+E[bt-1][1].toFixed(3)+'.';
-      if(mode==='bag') t+=' По мере увеличения M в дереве, тестовая погрешность стабилизируется избыточное дерево не повреждает.';
-      else t+=' При очень большой М в бусте и глубоких деревьях ошибка train приближается к нулю, а ошибка test может увеличиваться.';
+      var t=(mode==='bag'?'Bagging':'Boosting (η = '+$('.m13-lr').value+')')+', глубина '+$('.m13-d').value+', M = '+M+':  train MSE = '+E[M-1][0].toFixed(3)+',  test MSE = '+E[M-1][1].toFixed(3)+'\nНаименьший test MSE: M = '+bt+' da '+E[bt-1][1].toFixed(3)+'.';
+      if(mode==='bag') t+=' В Bagging с ростом M ошибка на тесте стабилизируется — лишние деревья не вредят.';
+      else t+=' В Boosting при очень большом M и глубоких деревьях ошибка на train стремится к 0, а на тесте может расти.';
       $('.m13-st').textContent=t; }
     var tm=null;
     w.querySelectorAll('.m13-tab').forEach(function(b){ b.addEventListener('click',function(){ mode=b.dataset.m; w.querySelectorAll('.m13-tab').forEach(function(x){ x.classList.toggle('on',x===b); });
@@ -1051,10 +1051,10 @@ for nom, m in modellar.items():
     print(f"{nom:18s} {s.mean():.3f} ± {s.std():.3f}")
   </script></div>
   <div class="w-tf" data-title="Быстрая проверка: тема 13.1"><script type="application/json">
-  [{"s":"В саду по очереди учат деревья, каждое из которых исправляет ошибку своего предшественника.","a":false,"e":"В саду деревья выращиваются параллельно друг другу."},
-   {"s":"Увеличение n_estimators в Random Forest обычно не приводит к переустройству.","a":true,"e":"Ko‘proq daraxt o‘rtachani barqarorlashtiradi; faqat hisoblash vaqti oshadi."},
-   {"s":"AdaBoost’da og‘irlikli xato ε = 0.5 bo‘lgan model katta α ovoz kuchiga ega bo‘ladi.","a":false,"e":"α = ½ ln(0.5/0.5) = 0: tasodifiy taxmin qiluvchi model ovoz bermaydi."},
-   {"s":"Если в Gradient Boosting уменьшается learning_rate, обычно требуется больше деревьев (n_estimators).","a":true,"e":"Поскольку каждый шаг меньше, для достижения цели требуется больше."}]
+  [{"s":"В Bagging деревья обучаются последовательно, каждое исправляет ошибки предыдущего.","a":false,"e":"Это boosting. В Bagging деревья обучаются параллельно и независимо друг от друга."},
+   {"s":"Увеличение n_estimators в Random Forest обычно не приводит к переобучению.","a":true,"e":"Больше деревьев стабилизируют среднее; растёт только время вычислений."},
+   {"s":"В AdaBoost модель с взвешенной ошибкой ε = 0.5 получает большой голос α.","a":false,"e":"α = ½ ln(0.5/0.5) = 0: tasodifiy taxmin qiluvchi model ovoz bermaydi."},
+   {"s":"Если в Gradient Boosting уменьшить learning_rate, обычно нужно больше деревьев (n_estimators).","a":true,"e":"Поскольку каждый шаг меньше, для достижения цели нужно больше шагов."}]
   </script></div>
 </section>
 
@@ -1185,23 +1185,23 @@ print(f"OOB: {rf.oob_score_:.3f}")
     <div><span class="e">:ik-savat:</span><b>Прогноз спроса</b>Магазины прогнозируют завтрашние продажи по признакам погоды, праздников и цены с помощью Random Forest или бустинга.</div>
   </div>
   <div class="w-match" data-title="Метод и его особенность"><script type="application/json">
-  [["Bagging","Параллельное обучение и централизация в выборках Bootstrap"],["Random Forest","Багинг + часть случайных символов на каждом узле"],["AdaBoost","Повышение веса ошибочно классифицированных объектов"],["Gradient Boosting","Каждое новое дерево зачитывается в остатки"],["Stacking","Прогнозы базовых моделей относятся к метамодели"],["Soft voting","Средняя вероятность класса"]]
+  [["Bagging","Параллельное обучение на bootstrap-выборках и усреднение"],["Random Forest","Bagging + случайная часть признаков в каждом узле"],["AdaBoost","Увеличение весов неверно классифицированных объектов"],["Gradient Boosting","Каждое новое дерево обучается на остатках"],["Stacking","Предсказания базовых моделей идут в мета-модель"],["Soft voting","Усреднение вероятностей классов"]]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Итоговый тест" data-sub="Контроль">
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 13"><script type="application/json">
-  [{"q":"Какой компонент ошибки модели в основном уменьшает Баггинг?","o":["Dispersiya (variance)","Siljish (bias)","Shovqin","Hech birini"],"a":0,"e":"Уредение независимых моделей уменьшает дисперсию."},
-   {"q":"Какова приблизительная доля уникальных объектов в выборе загрузки?","o":["63.2%","50%","36.8%","100%"],"a":0,"e":"1 − (1 − 1/n)^n ≈ 1 − 1/e ≈ 0.632; qolgan ≈ 36.8% — OOB."},
-   {"q":"В чем главная разница между Рэндом Форест и обычным банком?","o":["В каждом узле рассматривается случайная часть символов","Деревья читаются последовательно","Bootstrap ishlatilmaydi","Использовать только подкатегории"],"a":0,"e":"max_features уменьшает корреляцию между деревьями."},
-   {"q":"AdaBoost’da ε = 0.2 bo‘lsa, α nimaga teng?","o":["½·ln 4 ≈ 0.693","ln 0.2","0.2","0.8"],"a":0,"e":"α = ½ ln(0.8 / 0.2) = ½ ln 4 ≈ 0.693."},
-   {"q":"Что происходит с весом неправильно классифицированных объектов после обновления весов в AdaBoost?","o":["Oshadi","Kamayadi","O‘zgarmaydi","Станет равным нулю"],"a":0,"e":"Ular exp(α) ga ko‘paytiriladi — keyingi model ularga ko‘proq e’tibor beradi."},
-   {"q":"Каждое новое дерево в Gradient Boosting учится предсказывать что-то?","o":["Joriy ansamblning qoldiqlarini (y − F(x))","Asl y ni","Obyektlar og‘irliklarini","Belgilar muhimligini"],"a":0,"e":"Остаток в квадрате погрешности отрицательный градиент."},
-   {"q":"Gradient Boosting’da learning_rate = 0.1 ning ma’nosi nima?","o":["Har yangi daraxt hissasi 0.1 ga ko‘paytiriladi","10% древесины отбрасывается","Daraxt chuqurligi 0.1","Ma’lumotning 10% i ishlatiladi"],"a":0,"e":"F ← F + η·h: маленькие шаги более устойчивое обучение."},
-   {"q":"Что будет, если модели в жестком голосовании скажут \"нет\", \"нет\" или \"да\"?","o":["нет","ha","Aniqlab bo‘lmaydi","Ehtimolliklarga bog‘liq"],"a":0,"e":"Большинство голосов: 2 к 1."},
-   {"q":"Каким способом можно обучать базовые модели параллельно?","o":["Random Forest","AdaBoost","Gradient Boosting","Hech birida"],"a":0,"e":"В бустинге каждая модель зависит от предыдущей последовательностью."},
-   {"q":"Что читает метамодель в стекинге?","o":["Прогнозы базовых моделей","Квадраты оригинальных символов","Только лучшую модель","Bootstrap tanlanmalarni"],"a":0,"e":"Метамодель учится доверять базовой модели."}]
+  [{"q":"Какую составляющую ошибки модели в основном уменьшает bagging?","o":["Dispersiya (variance)","Смещение (bias)","Шум","Ни то ни другое"],"a":0,"e":"Усреднение независимых моделей уменьшает дисперсию."},
+   {"q":"Какова примерно доля уникальных объектов в bootstrap-выборке?","o":["63.2%","50%","36.8%","100%"],"a":0,"e":"1 − (1 − 1/n)^n ≈ 1 − 1/e ≈ 0.632; qolgan ≈ 36.8% — OOB."},
+   {"q":"В чём главное отличие Random Forest от обычного bagging?","o":["В каждом узле рассматривается случайная часть признаков","Деревья обучаются последовательно","Bootstrap не используется","Используются только пни"],"a":0,"e":"max_features уменьшает корреляцию между деревьями."},
+   {"q":"Чему равно α в AdaBoost, если ε = 0.2?","o":["½·ln 4 ≈ 0.693","ln 0.2","0.2","0.8"],"a":0,"e":"α = ½ ln(0.8 / 0.2) = ½ ln 4 ≈ 0.693."},
+   {"q":"Что происходит с весами неверно классифицированных объектов после обновления весов в AdaBoost?","o":["Увеличится","Уменьшится","Не меняется","Станет равным нулю"],"a":0,"e":"Они умножаются на exp(α) — следующая модель уделяет им больше внимания."},
+   {"q":"Что обучается предсказывать каждое новое дерево в Gradient Boosting?","o":["Остатки текущего ансамбля (y − F(x))","Asl y ni","Веса объектов","Важность признаков"],"a":0,"e":"При квадратичной ошибке остаток — это антиградиент."},
+   {"q":"Что означает learning_rate = 0.1 в Gradient Boosting?","o":["Вклад каждого нового дерева умножается на 0.1","10% деревьев отбрасывается","Глубина дерева 0.1","Используется 10% данных"],"a":0,"e":"F ← F + η·h: маленькие шаги — более устойчивое обучение."},
+   {"q":"Какой результат при hard voting, если модели говорят «нет», «нет», «да»?","o":["нет","ha","Определить невозможно","Зависит от вероятностей"],"a":0,"e":"Голосование большинством: 2 против 1."},
+   {"q":"В каком методе базовые модели можно обучать параллельно?","o":["Random Forest","AdaBoost","Gradient Boosting","Ни в одном"],"a":0,"e":"В boosting каждая модель зависит от предыдущей — это последовательный процесс."},
+   {"q":"На чём учится мета-модель в stacking?","o":["На предсказаниях базовых моделей","На квадратах исходных признаков","Только на лучшей модели","Bootstrap tanlanmalarni"],"a":0,"e":"Мета-модель учится, когда какой базовой модели доверять."}]
   </script></div>
 </section>
 
@@ -1225,18 +1225,18 @@ print(f"OOB: {rf.oob_score_:.3f}")
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Алгоритмы Bagging, Boosting и Stacking»</b> (4 часа). На данных sklearn по своему варианту (или на составленном вами наборе) сравните одно дерево, Random Forest, AdaBoost, Gradient Boosting и Stacking с помощью 5-fold кросс-валидации; сдайте результаты с таблицей и анализом на 1 страницу.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["load_breast_cancer: 5 моделей сравнения + 10 наиболее важных признаков от Random Forest.",
-   "load_wine: мягкое и жесткое голосование (логистическая регрессия, k-NN, SVM) и их сравнение с одной моделью.",
-   "load_digits: RandomForest’da n_estimators = 10, 50, 100, 300 uchun aniqlik va o‘qitish vaqti.",
+  ["load_breast_cancer: сравнение 5 моделей + 10 самых важных признаков Random Forest.",
+   "load_wine: soft и hard voting (логистическая регрессия, k-NN, SVM) и их сравнение с одиночными моделями.",
+   "load_digits: точность и время обучения RandomForest при n_estimators = 10, 50, 100, 300.",
    "load_iris: влияние n_estimators и learning_rate в AdaBoost (не менее 6 комбинаций).",
-   "load_diabetes (регрессия): RandomForestRegressor и GradientBoostingRegressor MAE и R2.",
-   "make_moons(noise=0.3): bitta daraxt va Random Forest qaror chegaralari (kompyuterda rasm).",
-   "load_breast_cancer: Gradient Boosting’da learning_rate = 1, 0.3, 0.1, 0.03 uchun o‘quv egri chiziqlari (staged_predict).",
-   "Вы создали набор из 200 строк \"Обучаемость студентов\": прогноз успеваемости, 4 ансамбля.",
-   "load_wine: StackingClassifier логистическая регрессия и дерево решения в качестве метамодели.",
-   "make_classification(n_samples=1000, flip_y=0.1): shovqinli yorliqlarda AdaBoost va Random Forest barqarorligi.",
-   "load_digits: BaggingClassifier(KNeighborsClassifier) — k-NN uchun bagging foyda beradimi?",
-   "любой набор не fetchable sklearn load_*: сравнение оценок OOB и 5-fold CV."]
+   "load_diabetes (регрессия): RandomForestRegressor и GradientBoostingRegressor — MAE и R².",
+   "make_moons(noise=0.3): границы решений одного дерева и Random Forest (рисунок на компьютере).",
+   "load_breast_cancer: кривые обучения Gradient Boosting при learning_rate = 1, 0.3, 0.1, 0.03 (staged_predict).",
+   "Составленный вами набор «успеваемость студентов» из 200 строк: прогноз сдачи экзамена, 4 ансамбля.",
+   "load_wine: StackingClassifier — логистическая регрессия и дерево решений в качестве мета-модели.",
+   "make_classification(n_samples=1000, flip_y=0.1): устойчивость AdaBoost и Random Forest при зашумлённых метках.",
+   "load_digits: BaggingClassifier(KNeighborsClassifier) — даёт ли bagging пользу для k-NN?",
+   "Любой набор sklearn load_* без fetch: сравните оценки OOB и 5-fold CV."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1580,7 +1580,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

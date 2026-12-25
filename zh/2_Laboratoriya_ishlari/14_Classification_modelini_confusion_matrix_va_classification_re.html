@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/14_Classification_modelini_confusion_matrix_va_classification_re.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/2_Laboratoriya_ishlari/14_Classification_modelini_confusion_matrix_va_classification_re.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/2_Laboratoriya_ishlari/14_Classification_modelini_confusion_matrix_va_classification_re.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/14_Classification_modelini_confusion_matrix_va_classification_re.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/14_Classification_modelini_confusion_matrix_va_classification_re.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "A14", "kind": "laboratoriya", "num": 14, "prog": "ml", "title": "使用混淆矩阵（confusion matrix）和分类报告（classification report）评估分类模型", "lead": "模型给出了 99% 的准确率——很棒吗？如果 1000 名患者中只有 10 人患病，一个回答“所有人都健康”的“模型”也能达到 99%，却找不出任何一个病人。所以分类不能只用一个数字来评价。在本实验课中，我们将手动并用 scikit-learn 构建 <b>confusion matrix</b>（混淆矩阵），先亲手计算 <b>precision、recall、F1</b>，再学习阅读 <b>classification report</b>，并根据任务选择决策<b>阈值</b>（threshold）。", "duration": "2 个学时（80 分钟）", "goals": ["为二分类和多分类问题构建混淆矩阵，并解释其中每个单元格", "按公式手工计算 accuracy、precision、recall、specificity 和 F1", "解读 sklearn.metrics 中 confusion_matrix 和 classification_report 的结果，并区分 macro 与 weighted 平均", "在不平衡数据上演示准确率悖论", "通过调整 predict_proba 的决策阈值来控制 precision 与 recall 的平衡", "根据错误代价（FN 和 FP）选择阈值"], "plan": ["使用混淆矩阵（confusion matrix）和分类报告（classification report）评估分类模型"], "file": "14_Classification_modelini_confusion_matrix_va_classification_re.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A14", "kind": "laboratoriya", "num": 14, "prog": "ml", "title": "使用混淆矩阵（confusion matrix）和分类报告（classification report）评估分类模型", "lead": "模型给出了 99% 的准确率——很棒吗？如果 1000 名患者中只有 10 人患病，一个回答“所有人都健康”的“模型”也能达到 99%，却找不出任何一个病人。所以分类不能只用一个数字来评价。在本实验课中，我们将手动并用 scikit-learn 构建 <b>confusion matrix</b>（混淆矩阵），先亲手计算 <b>precision、recall、F1</b>，再学习阅读 <b>classification report</b>，并根据任务选择决策<b>阈值</b>（threshold）。", "duration": "2课时（80分钟）", "goals": ["为二分类和多分类问题构建混淆矩阵，并解释其中每个单元格", "按公式手工计算 accuracy、precision、recall、specificity 和 F1", "解读 sklearn.metrics 中 confusion_matrix 和 classification_report 的结果，并区分 macro 与 weighted 平均", "在不平衡数据上演示准确率悖论", "通过调整 predict_proba 的决策阈值来控制 precision 与 recall 的平衡", "根据错误代价（FN 和 FP）选择阈值"], "plan": ["使用混淆矩阵（confusion matrix）和分类报告（classification report）评估分类模型"], "file": "14_Classification_modelini_confusion_matrix_va_classification_re.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>机器学习入门</span></a>
@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Confusion matrix","d":"根据实际类 （行） 和预测类 （列） 的对象数量表. 对角正确答案"},
-   {"t":"美国","d":"True Positive — to‘g‘ri «ha»; False Positive — noto‘g‘ri «ha» (I tur xato, «yolg‘on signal»); False Negative — noto‘g‘ri «yo‘q» (II tur xato, «o‘tkazib yuborish»); True Negative — to‘g‘ri «yo‘q»."},
-   {"t":"Precision (aniqlik)","d":"<code>TP / (TP + FP)</code> 那些说\"模特儿\"的人中有多少人真的是\"\"."},
-   {"t":"召回 （完全性，灵敏度）","d":"<code>TP / (TP + FN)</code> 是真实存在的."},
-   {"t":"Specificity","d":"<code>TN / (TN + FP)</code> 的真实数量是多少？"},
-   {"t":"F1-score","d":"精度和回调的平均音： <code>2·P·R / (P + R)</code>一个是低的，F1也是."},
-   {"t":"Classification report","d":"每个类的精度，回忆，F1和支持 （该类对象的数量），以及准确性，宏观平均值，加权平均值表."},
-   {"t":"决策门","d":"Ehtimollik shu qiymatdan katta bo‘lsa «ha» deyiladi (sukut bo‘yicha 0.5). Uni o‘zgartirib precision va recall muvozanati boshqariladi."}
+   {"t":"Confusion matrix","d":"按真实类别（行）和预测类别（列）统计对象数量的表格。对角线是正确结果。"},
+   {"t":"美国","d":"True Positive——正确的“是”；False Positive——错误的“是”（第一类错误，“误报”）；False Negative——错误的“否”（第二类错误，“漏报”）；True Negative——正确的“否”。"},
+   {"t":"Precision（精确率）","d":"<code>TP / (TP + FP)</code>——模型判为“是”的样本中真正为“是”的比例。"},
+   {"t":"Recall（召回率、灵敏度）","d":"<code>TP / (TP + FN)</code>——真实的“是”中被找出的比例。"},
+   {"t":"Specificity","d":"<code>TN / (TN + FP)</code>——真实的“否”中被正确判为“否”的比例。"},
+   {"t":"F1-score","d":"精确率与召回率的调和平均：<code>2·P·R / (P + R)</code>。其中一个低，F1 就低。"},
+   {"t":"Classification report","d":"列出每个类别的 precision、recall、F1 和 support（该类对象数），以及 accuracy、macro avg、weighted avg 的表格。"},
+   {"t":"决策阈值（threshold）","d":"概率大于该值时判为“是”（默认 0.5）。调整它可以控制精确率与召回率的平衡。"}
   ]
   </script></div>
 </section>
@@ -727,10 +727,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout def"><span class="ct">多分类：平均方式</span><p>每个类别轮流作为“正类”计算 P、R、F1。然后：<b>macro avg</b> 是各类别的简单平均（每类权重相同，小类别也被计入）；<b>weighted avg</b> 是按 support 加权的平均（大类别占主导）。两者差距很大说明小类别预测得很差。</p></div>
   <div class="w-tf" data-title="热身"><script type="application/json">
-  [{"s":"如果调用量增加，准确性通常会下降.","a":true,"e":"为了发现更多的ha，边界被缩小了，假信号 （FP） 的数量增加."},
-   {"s":"F1 = (P + R) / 2.","a":false,"e":"F1  Harmonic Average： 2PR/（P+R. 这更接近小数值."},
-   {"s":"这样，我们可以得到 [TN，FP]，[FN，TP] 的二进制混矩阵结果.","a":true,"e":"排成0和1：行是真相，列是预言."},
-   {"s":"在不均衡的数据中，准确度是最可靠的指标.","a":false,"e":"准确性悖论：大众级别的猜测也能提供更高的准确性."}]
+  [{"s":"提高召回率时，精确率通常会下降。","a":true,"e":"要找出更多“是”，就降低阈值——误报（FP）随之增多。"},
+   {"s":"F1 = (P + R) / 2.","a":false,"e":"F1 是调和平均：2PR/(P + R)，它更靠近较小的那个值。"},
+   {"s":"sklearn 的二分类 confusion_matrix 结果形如 [[TN, FP], [FN, TP]]。","a":true,"e":"类别按 0、1 顺序排列：行是真实值，列是预测值。"},
+   {"s":"在类别不平衡的数据上，accuracy 是最可靠的指标。","a":false,"e":"准确率悖论：一律猜多数类也能得到很高的准确率。"}]
   </script></div>
 </section>
 
@@ -840,14 +840,14 @@ print(classification_report(y_true, y_pred, target_names=["oddiy", "spam"], digi
       function X(v){return 25+v*(W-50);}
       g.fillStyle='rgba(232,121,249,.08)';g.fillRect(X(t),10,W-25-X(t),H-40);
       g.strokeStyle='rgba(255,255,255,.25)';g.beginPath();g.moveTo(X(0),H-30);g.lineTo(X(1),H-30);g.stroke();
-      g.fillStyle='#BDB6E2';g.font='12px 字体，无形';[0,0.25,0.5,0.75,1].forEach(function(v){g.fillText(v.toFixed(2),X(v)-12,H-10);});
+      g.fillStyle='#BDB6E2';g.font='12px Inter, sans-serif';[0,0.25,0.5,0.75,1].forEach(function(v){g.fillText(v.toFixed(2),X(v)-12,H-10);});
       D.forEach(function(d,i){var x=X(d[0]),y=d[1]?45:90,p=d[0]>=t;g.fillStyle=d[1]?'#E879F9':'#38BDF8';g.beginPath();g.arc(x,y,9,0,7);g.fill();
         if(p!==!!d[1]){g.strokeStyle=p?'#FBBF24':'#FB7185';g.lineWidth=3;g.beginPath();g.arc(x,y,13,0,7);g.stroke();}});
       g.fillStyle='#E879F9';g.fillText('spam',W-60,30);g.fillStyle='#38BDF8';g.fillText('oddiy',W-60,118);
       g.strokeStyle='#FBBF24';g.lineWidth=3;g.beginPath();g.moveTo(X(t),5);g.lineTo(X(t),H-25);g.stroke();
-      g.fillStyle='#FBBF24';g.fillText('← oddiy | spam →',X(t)-55,H-34);
+      g.fillStyle='#FBBF24';g.fillText('← 正常 | 垃圾邮件 →',X(t)-55,H-34);
       var cost=r.FN*cfn+r.FP*cfp;
-      el('.a14-me').innerHTML='';var txt='Accuracy    '+m.A.toFixed(3)+'\nPrecision   '+m.P.toFixed(3)+'\nRecall      '+m.R.toFixed(3)+'\nSpecificity '+m.S.toFixed(3)+'\nF1          '+m.F.toFixed(3)+'\n\nXatolar narxi = '+r.FN+'×'+cfn+' + '+r.FP+'×'+cfp+' = '+cost+'\n(sariq halqa — FP, qizil halqa — FN)';
+      el('.a14-me').innerHTML='';var txt='Accuracy    '+m.A.toFixed(3)+'\nPrecision   '+m.P.toFixed(3)+'\nRecall      '+m.R.toFixed(3)+'\nSpecificity '+m.S.toFixed(3)+'\nF1          '+m.F.toFixed(3)+'\n\n错误代价 = '+r.FN+'×'+cfn+' + '+r.FP+'×'+cfp+' = '+cost+'\n(sariq halqa — FP, qizil halqa — FN)';
       el('.a14-me').textContent=txt;}
     function scan(f){var b=0,bv=null;for(var k=0;k<=100;k++){var v=f(k/100);if(bv===null||v<bv){bv=v;b=k;}}el('.a14-t').value=b;draw();}
     ['.a14-t','.a14-cfn','.a14-cfp'].forEach(function(s){el(s).addEventListener('input',draw);});
@@ -857,9 +857,9 @@ print(classification_report(y_true, y_pred, target_names=["oddiy", "spam"], digi
   })();
   </script>
   <div class="w-trials" data-title="在模拟器中先做预测"><script type="application/json">
-  [{"t":"Chegara 0","task":"<p>Chegarani 0.00 ga qo‘ying.</p>","predict":{"q":"什么是回调和精度？","o":["Recall = 1, precision = spam ulushi (0.4)","Ikkalasi ham 1","Recall = 0, precision = 1","Ikkalasi ham 0"],"a":0},"result":"Recall = 1.000, precision = 0.400.","why":"所有邮件是垃圾邮件：没有任何垃圾邮件被遗漏，但所有普通的邮件都进入了垃圾文件.","more":"说\"是的\"的人会增加回忆力，因此仅靠回忆力就不够."},
-   {"t":"Chegara 0.9","task":"<p>Chegarani 0.90 ga qo‘ying.</p>","predict":{"q":"Nima bo‘ladi?","o":["精确度高，回忆力低","召回高，精确度低","Ikkalasi ham 1","Accuracy 0"],"a":0},"result":"Precision = 1.000, recall ≈ 0.25.","why":"只有最值得信赖的3条被认为是垃圾邮件，它们确实是垃圾邮件.","more":"在垃圾邮件过器中，这并不是很糟糕：你可能会错过一封重要电子邮件而不会把它扔到垃圾邮件里."},
-   {"t":"FN qimmat","task":"<p>FN narxi = 20, FP narxi = 1 qilib, «Eng arzon chegarani top» ni bosing.</p>","predict":{"q":"这边界会移向何方？","o":["Pastga (0.3 atrofi va undan past)","Yuqoriga (0.9 atrofi)","0.5 da qoladi","1.0 ga"],"a":0},"result":"边界下降了：几乎所有的垃圾邮件都被发现，FP增加.","why":"一个错误就等于20个虚假信号.","more":"医疗查也是如此：错过疾病比额外的检查要贵得多."}]
+  [{"t":"Chegara 0","task":"<p>把阈值设为 0.00。</p>","predict":{"q":"召回率和精确率会怎样？","o":["Recall = 1, precision = spam ulushi (0.4)","两者都是 1","Recall = 0, precision = 1","两者都为 0"],"a":0},"result":"Recall = 1.000, precision = 0.400.","why":"所有消息都判为“垃圾”：没有漏掉任何垃圾邮件，但正常邮件也全进了垃圾箱。","more":"“一律说是”会虚高召回率——所以只看召回率是不够的。"},
+   {"t":"Chegara 0.9","task":"<p>把阈值设为 0.90。</p>","predict":{"q":"会发生什么？","o":["精确率高，召回率低","召回率高，精确率低","两者都是 1","Accuracy 0"],"a":0},"result":"Precision = 1.000, recall ≈ 0.25.","why":"只有最有把握的 3 条被判为“垃圾”——它们确实是垃圾邮件，但其余垃圾邮件漏过去了。","more":"对垃圾邮件过滤器来说这不算坏：宁可漏掉一封垃圾邮件，也别把重要邮件扔进垃圾箱。"},
+   {"t":"FN qimmat","task":"<p>把 FN 代价设为 20、FP 代价设为 1，点击“找出代价最小的阈值”。</p>","predict":{"q":"阈值会移向哪里？","o":["下移（约 0.3 及以下）","偏高（约 0.9）","保持在 0.5","1.0 ga"],"a":0},"result":"阈值降低：几乎所有垃圾邮件都被找出，FP 增多。","why":"一次漏报相当于 20 次误报——模型变得“谨慎”。","more":"医学筛查也一样：漏诊的代价远高于多做一次检查。"}]
   </script></div>
 
   <h3>示例任务 3. 真实模型：乳腺癌诊断</h3>
@@ -1247,11 +1247,11 @@ print(f"Test FN={fn} FP={fp}")
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"TP = 30, FP = 10, FN = 20. Precision va recall?","o":["P = 0.75, R = 0.6","P = 0.6, R = 0.75","P = 0.75, R = 0.75","P = 0.5, R = 0.6"],"a":0,"e":"P = 30/40, R = 30/50."},
-   {"q":"在癌症筛查中，哪个指标最重要？","o":["Recall (sensitivity)","精确率","准确率","Specificity"],"a":0,"e":"错过疾病 （FN） 是最昂贵的错误."},
-   {"q":"Qaror chegarasi 0.5 dan 0.3 ga tushirilsa, odatda…","o":["回忆力增加，精度下降","精度增加，回忆减少","两者都会增加","保持不变"],"a":0,"e":"更多的物体被发现是ha."},
-   {"q":"在分类报告中，如果宏观平均值和权重平均值有很大的区别，那么这意味着什么？","o":["预测小学年级比高中生更糟糕","Model ideal","准确性计算不当","Support noto‘g‘ri"],"a":0,"e":"宏赋予每个类相同的权重，加权给较大的类."},
-   {"q":"sklearn’da binar confusion_matrix(y_true, y_pred).ravel() qaysi tartibda qaytadi?","o":["在线视频播放","tp， fp， fn， tn 在","tp， fn， fp， tn 在","fp， tp， tn， fn 在"],"a":0,"e":"矩阵是[TN， FP]，[FN， TP]]."}]
+  [{"q":"TP = 30，FP = 10，FN = 20。Precision 和 recall 是多少？","o":["P = 0.75, R = 0.6","P = 0.6, R = 0.75","P = 0.75, R = 0.75","P = 0.5, R = 0.6"],"a":0,"e":"P = 30/40, R = 30/50."},
+   {"q":"在癌症筛查中，哪个指标最重要？","o":["Recall (sensitivity)","精确率","准确率","Specificity"],"a":0,"e":"漏诊（FN）是代价最高的错误。"},
+   {"q":"把决策阈值从 0.5 降到 0.3，通常会……","o":["召回率上升，精确率下降","精确率上升，召回率下降","两者都上升","保持不变"],"a":0,"e":"更多对象被判为“是”。"},
+   {"q":"如果 classification report 中 macro avg 与 weighted avg 差别很大，说明什么？","o":["小类别的预测效果比大类别差","Model ideal","accuracy 计算错误","support 有误"],"a":0,"e":"macro 给每个类别相同权重，weighted 偏重大类别。"},
+   {"q":"sklearn 中二分类 confusion_matrix(y_true, y_pred).ravel() 按什么顺序返回？","o":["在线视频播放","tp， fp， fn， tn 在","tp， fn， fp， tn 在","fp， tp， tn， fn 在"],"a":0,"e":"矩阵为 [[TN, FP], [FN, TP]]。"}]
   </script></div>
 </section>
 
@@ -1286,7 +1286,7 @@ print(f"Test FN={fn} FP={fp}")
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习题目：<b>“Classification 模型的评估指标”</b>（4 学时）。按你的题号训练模型，撰写完整的评估报告：混淆矩阵、分类报告、至少一项阈值分析和结论。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["load_breast_cancer + RandomForest: malignant uchun recall ≥ 0.98 beradigan chegara.","load_iris + LogisticRegression：一个 3×3 矩阵，宏和加权 F1.","load_wine + SVC： 比较没有缩放和缩放的矩阵.","load_digits + KNN： 最常混的3对数字及其图像.","make_classification(weights=[0.97]): Dummy, LogReg, LogReg(class_weight=\"balanced\") — accuracy paradoksi.","make_classification(weights=[0.9]): precision–recall egri chizig‘i (precision_recall_curve) va eng yaxshi F1 chegarasi.","load_breast_cancer： 在FN值5和FP值1的边界 （在验证中选择）.","40条短信和一个简单的密码规则：手持矩阵和指标.","load_digits： 只有找到8的数字 （二进制） 的精度和召回平衡.","load_wine + DecisionTree: max_depth = 1…6 bo‘yicha macro F1 jadvali.","make_moons + LogisticRegression va SVC(rbf): ROC-AUC va F1 solishtirmasi.","load_breast_cancer：是一个5倍矩阵，包含了cross_val_predict和一个分类报告."]
+  ["load_breast_cancer + RandomForest：使 malignant 类召回率 ≥ 0.98 的阈值。","load_iris + LogisticRegression：3×3 矩阵，macro 与 weighted F1。","load_wine + SVC：比较缩放前后的混淆矩阵。","load_digits + KNN：最容易混淆的 3 对数字及其图像。","make_classification(weights=[0.97]): Dummy, LogReg, LogReg(class_weight=\"balanced\") — accuracy paradoksi.","make_classification(weights=[0.9])：precision–recall 曲线（precision_recall_curve）与最佳 F1 阈值。","load_breast_cancer：按 FN 代价 5、FP 代价 1 确定阈值（在验证集上选择）。","自建 40 条短信（垃圾/正常）和一条简单的关键词规则：手工计算矩阵与指标。","load_digits：只识别数字“8”（二分类）——权衡精确率与召回率。","load_wine + DecisionTree：max_depth = 1…6 时的 macro F1 表。","make_moons + LogisticRegression 与 SVC(rbf)：比较 ROC-AUC 和 F1。","load_breast_cancer：用 cross_val_predict 得到 5 折混淆矩阵和 classification report。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1484,7 +1484,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1498,7 +1498,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1519,7 +1519,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' 或 ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1630,7 +1630,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

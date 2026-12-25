@@ -669,16 +669,16 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
-   {"t":"Data cleaning (ma’lumotni tozalash)","d":"Xato, takroriy, noto‘g‘ri formatdagi va ma’nosiz qiymatlarni topib tuzatish yoki olib tashlash jarayoni."},
-   {"t":"Preprocessing (dastlabki ishlov)","d":"Ma’lumotni modelga tayyorlash: tozalash, to‘ldirish, kodlash (encoding), masshtablash."},
-   {"t":"Missing value (yo‘qolgan qiymat)","d":"Katakda qiymat yo‘qligi. pandas’da NaN (Not a Number) yoki None bilan ifodalanadi."},
-   {"t":"Imputation (to‘ldirish)","d":"Yo‘qolgan qiymat o‘rniga taxminiy qiymat qo‘yish: o‘rtacha, mediana, moda yoki boshqa model bashorati."},
-   {"t":"Outlier (chetga chiqqan qiymat)","d":"Boshqa qiymatlardan keskin farq qiladigan kuzatuv. Xato ham, haqiqiy noyob hodisa ham bo‘lishi mumkin."},
-   {"t":"IQR (kvartillararo oraliq)","d":"Q3 − Q1: ma’lumotning o‘rtadagi 50% i egallagan oraliq. Outlier qoidasi: [Q1 − 1.5·IQR; Q3 + 1.5·IQR] dan tashqarisi."},
-   {"t":"Z-score (standart ball)","d":"z = (x − μ) / σ: qiymat o‘rtachadan necha standart chetlanish uzoqda. Odatda |z| > 3 — outlier."},
-   {"t":"Normalizatsiya (Min-Max)","d":"x' = (x − min) / (max − min): qiymatlarni [0; 1] oralig‘iga keltirish."},
-   {"t":"Standartlashtirish (standardization)","d":"x' = (x − μ) / σ: o‘rtachasi 0, standart chetlanishi 1 bo‘lgan shkalaga o‘tkazish."},
-   {"t":"Duplikat (takroriy qator)","d":"To‘liq yoki asosiy ustunlari bo‘yicha bir xil bo‘lgan qatorlar. Ular modelga bir obyektning «ovozini» ikki barobar qilib beradi."}
+   {"t":"Data cleaning (очистка данных)","d":"Процесс поиска и исправления или удаления ошибочных, повторяющихся, неверно отформатированных и бессмысленных значений."},
+   {"t":"Предобработка (preprocessing)","d":"Подготовка данных для модели: очистка, заполнение пропусков, кодирование (encoding), масштабирование."},
+   {"t":"Missing value (пропущенное значение)","d":"Отсутствие значения в ячейке. В pandas обозначается как NaN (Not a Number) или None."},
+   {"t":"Imputation (заполнение пропусков)","d":"Подстановка оценочного значения вместо пропуска: среднее, медиана, мода или предсказание другой модели."},
+   {"t":"Выброс (outlier)","d":"Наблюдение, резко отличающееся от других значений. Это может быть и ошибка, и настоящее редкое событие."},
+   {"t":"IQR (межквартильный размах)","d":"Q3 − Q1: интервал, в который входят центральные 50% данных. Правило выбросов: всё вне [Q1 − 1.5·IQR; Q3 + 1.5·IQR]."},
+   {"t":"Z-score (стандартизованная оценка)","d":"z = (x − μ) / σ: на сколько стандартных отклонений значение удалено от среднего. Обычно |z| > 3 — выброс."},
+   {"t":"Normalizatsiya (Min-Max)","d":"x' = (x − min) / (max − min): приведение значений к диапазону [0; 1]."},
+   {"t":"Стандартизация (standardization)","d":"x' = (x − μ) / σ: переход к шкале со средним 0 и стандартным отклонением 1."},
+   {"t":"Дубликат (повторяющаяся строка)","d":"Строки, совпадающие полностью или по основным столбцам. Они удваивают «голос» одного объекта в модели."}
   ]
   </script></div>
 </section>
@@ -687,7 +687,7 @@ code{color:var(--accent)}
   <h2>Data cleaning, missing values, outliers и normalization</h2>
   <p class="lead-p">Предварительная обработка состоит из четырёх этапов: (1) <b>очистка</b> — исправление ошибок, (2) работа с <b>пропущенными значениями</b>, (3) поиск и обработка <b>выбросов (outliers)</b>, (4) приведение признаков к единой шкале — <b>нормализация</b>. Порядок важен: например, если выброс останется, Min-Max-нормализация будет испорчена.</p>
   <div class="w-order" data-title="Расположите этапы предварительной обработки по порядку" data-desc="Восстановите обычный порядок работы (перетащите или нажимайте ↑ ↓)."><script type="application/json">
-  ["Ma’lumotni yuklash va ko‘zdan kechirish (shape, head, info)","Takroriy qatorlarni olib tashlash va turlarni tuzatish","Datasetni train va test qismlariga bo‘lish","Yo‘qolgan qiymatlarni train statistikasi bilan to‘ldirish","Outlierlarni aniqlash va qayta ishlash","Belgilarni masshtablash (normalizatsiya) va modelni o‘qitish"]
+  ["Загрузить и осмотреть данные (shape, head, info)","Удалить повторяющиеся строки и исправить типы","Разделить датасет на части train и test","Заполнить пропуски статистиками из train","Найти и обработать выбросы","Масштабировать признаки (нормализация) и обучить модель"]
   </script></div>
 
   <h3>1. Data cleaning: «болезни» данных</h3>
@@ -812,10 +812,10 @@ print("\nYo‘qolgan qiymatlar:\n", df.isna().sum())
       });
       w.querySelector('tbody').innerHTML=html;
       var full={1:known(1),2:known(2),3:known(3)}, real={1:R.map(function(r){return r[1];}),2:R.map(function(r){return r[2];}),3:R.map(function(r){return r[3];})};
-      var lines=['<b>Qatorlar:</b> '+left+' / '+R.length];
-      if(s==='mean'||s==='median'||s==='group'){ var en=0,nn=0; R.forEach(function(r,i){ if(isNa(i,3)){ en+=Math.abs(fillVal(i,3)-r[3]); nn++; } }); lines.push('<b>narx bo‘yicha to‘ldirish xatosi</b> (o‘rtacha |to‘ldirilgan − haqiqiy|): '+(en/nn).toFixed(1)+' mln'); }
-      [1,3].forEach(function(j){ var a=cols[j]; lines.push('<b>'+C[j]+'</b>: o‘rtacha = '+mean(a).toFixed(1)+', std = '+sd(a).toFixed(1)+' <span style="color:var(--muted)">(haqiqiy: '+mean(real[j]).toFixed(1)+' / '+sd(real[j]).toFixed(1)+')</span>'); });
-      var tip={raw:'Har bir ustunda 2–4 ta bo‘shliq bor. Model NaN bilan ishlay olmaydi — biror strategiya tanlang.',drop:':ik-ogoh: dropna() 12 qatordan atigi '+left+' tasini qoldirdi! Kichik datasetda bu juda qimmat.',mean:'O‘rtacha bilan to‘ldirish std ni kamaytiradi: barcha bo‘shliqlarga bir xil qiymat qo‘yildi. Yunusobodning qimmat kvartirasi o‘rniga «o‘rtacha» narx qo‘yilgani ham sezilarli xato.',median:'Mediana o‘rtachaga qaraganda outlierlarga chidamliroq, lekin u ham tuman farqini bilmaydi.',group:':ik-ok: Tuman bo‘yicha mediana o‘rtacha hisobda haqiqiy narxlarga eng yaqin keldi (to‘ldirish xatosini boshqa strategiyalar bilan solishtiring) — chunki narx tumanga kuchli bog‘liq. Bu guruh bo‘yicha to‘ldirish (groupby + transform).',real:'Bular yashirin haqiqiy qiymatlar. Strategiyalarning natijasini shular bilan solishtiring.'};
+      var lines=['<b>Строки:</b> '+left+' / '+R.length];
+      if(s==='mean'||s==='median'||s==='group'){ var en=0,nn=0; R.forEach(function(r,i){ if(isNa(i,3)){ en+=Math.abs(fillVal(i,3)-r[3]); nn++; } }); lines.push('<b>ошибка заполнения по цене</b> (среднее |заполненное − настоящее|): '+(en/nn).toFixed(1)+' mln'); }
+      [1,3].forEach(function(j){ var a=cols[j]; lines.push('<b>'+C[j]+'</b>: среднее = '+mean(a).toFixed(1)+', std = '+sd(a).toFixed(1)+' <span style="color:var(--muted)">(истинное: '+mean(real[j]).toFixed(1)+' / '+sd(real[j]).toFixed(1)+')</span>'); });
+      var tip={raw:'В каждом столбце 2–4 пропуска. Модель не умеет работать с NaN — выберите стратегию.',drop:':ik-ogoh: Из 12 строк dropna() оставил всего '+left+' шт.! На маленьком датасете это слишком дорого.',mean:'Заполнение средним уменьшает std: во все пропуски подставлено одно и то же значение. Подставить «среднюю» цену вместо дорогой квартиры в Юнусабаде — тоже заметная ошибка.',median:'Медиана устойчивее к выбросам, чем среднее, но и она не учитывает различия между районами.',group:':ik-ok: Медиана по району в среднем оказалась ближе всего к настоящим ценам (сравните ошибку заполнения с другими стратегиями), потому что цена сильно зависит от района. Это заполнение по группам (groupby + transform).',real:'Это скрытые настоящие значения. Сравните с ними результаты стратегий.'};
       w.querySelector('.m03-o').innerHTML=lines.join('<br>')+'<br>'+tip[s];
     }
     w.querySelectorAll('.m03-b .btn').forEach(function(b){ b.addEventListener('click',function(){ w.querySelectorAll('.m03-b .btn').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); s=b.getAttribute('data-s'); draw(); }); });
@@ -895,7 +895,7 @@ print("Tuman medianasi bilan:", c["narx"].tolist())
     function f(x){ return Math.round(x*100)/100; }
     function upd(){
       var a=inp.value.split(/[,;\s]+/).map(Number).filter(function(x){return !isNaN(x)&&isFinite(x);}); a.sort(function(x,y){return x-y;});
-      if(a.length<4){ sv.innerHTML='<text x="20" y="60" fill="#BDB6E2" font-size="14">Kamida 4 ta son kiriting.</text>'; return; }
+      if(a.length<4){ sv.innerHTML='<text x="20" y="60" fill="#BDB6E2" font-size="14">Введите не менее 4 чисел.</text>'; return; }
       var q1=q(a,.25), q2=q(a,.5), q3=q(a,.75), iqr=q3-q1, lo=q1-1.5*iqr, hi=q3+1.5*iqr;
       var ins=a.filter(function(x){return x>=lo&&x<=hi;}), out=a.filter(function(x){return x<lo||x>hi;});
       var mn=Math.min(a[0],lo), mx=Math.max(a[a.length-1],hi), L=30, Wd=580; function X(v){ return L+(v-mn)/(mx-mn||1)*Wd; }
@@ -907,8 +907,8 @@ print("Tuman medianasi bilan:", c["narx"].tolist())
       s+='<rect x="'+X(q1)+'" y="35" width="'+Math.max(1,X(q3)-X(q1))+'" height="40" rx="5" fill="rgba(56,189,248,.25)" stroke="#38BDF8" stroke-width="2"/><line x1="'+X(q2)+'" y1="35" x2="'+X(q2)+'" y2="75" stroke="#FDE68A" stroke-width="3"/>';
       a.forEach(function(v){ var o=v<lo||v>hi; s+='<circle cx="'+X(v)+'" cy="95" r="'+(o?6:3.5)+'" fill="'+(o?'#FB7185':'#34D399')+'"/>'; });
       sv.innerHTML=s;
-      w.querySelector('.m03-t').innerHTML=[['Q1',q1],['Mediana',q2],['Q3',q3],['IQR',iqr],['Pastki',lo],['Yuqori',hi]].map(function(p){return '<div>'+p[0]+'<b>'+f(p[1])+'</b></div>';}).join('');
-      w.querySelector('.m03-m').innerHTML=out.length?':ik-ogoh: Outlier(lar): <b>'+out.join(', ')+'</b>. Avval ularning sababini aniqlang: xatomi yoki haqiqiy noyob holatmi?':':ik-ok: IQR qoidasi bo‘yicha outlier yo‘q.';
+      w.querySelector('.m03-t').innerHTML=[['Q1',q1],['Mediana',q2],['Q3',q3],['IQR',iqr],['Нижняя',lo],['Yuqori',hi]].map(function(p){return '<div>'+p[0]+'<b>'+f(p[1])+'</b></div>';}).join('');
+      w.querySelector('.m03-m').innerHTML=out.length?':ik-ogoh: Outlier(lar): <b>'+out.join(', ')+'</b>. Сначала выясните их причину: это ошибка или действительно редкий случай?':':ik-ok: По правилу IQR выбросов нет.';
     }
     inp.addEventListener('input',upd); upd();
   })();
@@ -922,9 +922,9 @@ print("Tuman medianasi bilan:", c["narx"].tolist())
     <tr><td>Хранение</td><td>ничего не делать, выбрать устойчивую модель (деревья)</td><td>выброс настоящий и важный (мошенничество, поломка)</td></tr>
   </tbody></table></div>
   <div class="w-trials" data-title="Сделайте прогноз, затем проверьте"><script type="application/json">
-  [{"t":"O‘rtacha va mediana","task":"<p>Guruhdagi 5 talabaning oylik daromadi (mln so‘m): 1, 1, 2, 2, 94 (oxirgisi — biznes bilan shug‘ullanadigan talaba).</p>","predict":{"q":"O‘rtacha va mediana qancha?","o":["o‘rtacha 20, mediana 2","o‘rtacha 2, mediana 20","ikkalasi ham 20","ikkalasi ham 2"],"a":0},"result":"o‘rtacha = 100 / 5 = 20, mediana = 2","why":"Bitta katta qiymat o‘rtachani «tortib» ketdi, mediana esa deyarli o‘zgarmadi. Shuning uchun outlier bor ma’lumotni mediana bilan to‘ldirish va tavsiflash xavfsizroq.","more":"Davlat statistikasi ham daromadlarni ko‘pincha mediana bilan ifodalaydi."},
-   {"t":"IQR chegarasi","task":"<p>Qiymatlar uchun Q1 = 50, Q3 = 70.</p>","predict":{"q":"IQR qoidasi bo‘yicha yuqori chegara qancha?","o":["100","85","70","105"],"a":0},"result":"IQR = 20; yuqori = 70 + 1.5 × 20 = 100","why":"Pastki chegara esa 50 − 30 = 20. 100 dan katta yoki 20 dan kichik qiymatlar — outlier."},
-   {"t":"Z-score","task":"<p>O‘rtacha ball μ = 70, standart chetlanish σ = 8. Talaba 94 ball oldi.</p>","predict":{"q":"Uning z-score’i qancha?","o":["3","24","2.4","−3"],"a":0},"result":"z = (94 − 70) / 8 = 3","why":"U o‘rtachadan rosa 3 σ yuqorida — |z| &gt; 3 qoidasining chegarasida. Bu ajoyib natija, xato emas: outlier har doim ham «yomon» emas."}]
+  [{"t":"Среднее и медиана","task":"<p>Месячный доход 5 студентов группы (млн сумов): 1, 1, 2, 2, 94 (последний — студент, занимающийся бизнесом).</p>","predict":{"q":"Чему равны среднее и медиана?","o":["среднее 20, медиана 2","среднее 2, медиана 20","оба равны 20","оба равны 2"],"a":0},"result":"среднее = 100 / 5 = 20, медиана = 2","why":"Одно большое значение «утянуло» среднее, а медиана почти не изменилась. Поэтому данные с выбросами безопаснее заполнять и описывать медианой.","more":"Государственная статистика тоже часто выражает доходы через медиану."},
+   {"t":"Граница IQR","task":"<p>Для значений Q1 = 50, Q3 = 70.</p>","predict":{"q":"Чему равна верхняя граница по правилу IQR?","o":["100","85","70","105"],"a":0},"result":"IQR = 20; yuqori = 70 + 1.5 × 20 = 100","why":"Нижняя граница равна 50 − 30 = 20. Значения больше 100 или меньше 20 — выбросы."},
+   {"t":"Z-score","task":"<p>Средний балл μ = 70, стандартное отклонение σ = 8. Студент получил 94 балла.</p>","predict":{"q":"Чему равен его z-score?","o":["3","24","2.4","−3"],"a":0},"result":"z = (94 − 70) / 8 = 3","why":"Он ровно на 3 σ выше среднего — на границе правила |z| &gt; 3. Это отличный результат, а не ошибка: выброс не всегда «плохой»."}]
   </script></div>
 
   <h3>4. Normalization: приведение признаков к единой шкале</h3>
@@ -966,15 +966,15 @@ print("Tuman medianasi bilan:", c["narx"].tolist())
       if(k==='raw'){ x0=0; x1=3000; y0=0; y1=3000; } else { x0=Math.min.apply(null,xs); x1=Math.max.apply(null,xs); y0=Math.min.apply(null,ys); y1=Math.max.apply(null,ys); var px=(x1-x0)*.12, py=(y1-y0)*.12; x0-=px; x1+=px; y0-=py; y1+=py; }
       function X(v){ return 50+(v-x0)/(x1-x0)*480; } function Y(v){ return 290-(v-y0)/(y1-y0)*260; }
       var s='<line x1="50" y1="290" x2="530" y2="290" stroke="rgba(255,255,255,.3)"/><line x1="50" y1="290" x2="50" y2="20" stroke="rgba(255,255,255,.3)"/>';
-      s+='<text x="290" y="318" fill="#BDB6E2" font-size="12" text-anchor="middle">maydon'+(k==='raw'?' (m²) — o‘q 0…3000 (metro bilan bir xil shkala!)':k==='mm'?' (0…1)':' (z)')+'</text>';
+      s+='<text x="290" y="318" fill="#BDB6E2" font-size="12" text-anchor="middle">maydon'+(k==='raw'?' (м²) — ось 0…3000 (тот же масштаб, что и у метро!)':k==='mm'?' (0…1)':' (z)')+'</text>';
       s+='<text x="16" y="160" fill="#BDB6E2" font-size="12" text-anchor="middle" transform="rotate(-90 16 160)">metro_m'+(k==='raw'?' (m)':k==='mm'?' (0…1)':' (z)')+'</text>';
       pts.forEach(function(p,i){ var b=i===best; s+='<line x1="'+X(q[0])+'" y1="'+Y(q[1])+'" x2="'+X(p[0])+'" y2="'+Y(p[1])+'" stroke="'+(b?'#34D399':'rgba(255,255,255,.12)')+'" stroke-width="'+(b?3:1)+'"/>'; });
       pts.forEach(function(p,i){ var b=i===best; s+='<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="'+(b?9:7)+'" fill="'+(b?'#34D399':'#38BDF8')+'"/><text x="'+(X(p[0])+11)+'" y="'+(Y(p[1])-9)+'" fill="#F1EEFF" font-size="12" font-weight="700">'+P[i][0]+'</text>'; });
       s+='<path d="M'+X(q[0])+' '+(Y(q[1])-11)+' l3.2 7.5 8 .6 -6.1 5.2 1.9 7.8 -7-4.2 -7 4.2 1.9-7.8 -6.1-5.2 8-.6z" fill="#FDE68A"/>';
       sv.innerHTML=s;
       var b=P[best];
-      var txt='<b>Eng yaqin qo‘shni: '+b[0]+'</b> ('+b[3]+', '+b[1]+' m², metrogacha '+b[2]+' m), masofa = '+d[best].toFixed(k==='raw'?1:3)+'.<br>';
-      txt+=k==='raw'?':ik-ogoh: Xom qiymatlarda masofani deyarli faqat metro_m belgilaydi: 1 metr farq ham 1 kvadrat metr farq bilan teng «og‘irlikda». Maydondagi 20–35 m² lik farq sezilmay qoladi.':k==='mm'?'Min-Max: har ikki belgi 0…1 oralig‘ida — endi maydon ham, metro ham teng hissa qo‘shadi.':'Standartlashtirish: har bir belgi o‘z o‘rtachasidan necha σ uzoqda ekani bilan o‘lchanadi.';
+      var txt='<b>Ближайший сосед: '+b[0]+'</b> ('+b[3]+', '+b[1]+' m², metrogacha '+b[2]+' m), masofa = '+d[best].toFixed(k==='raw'?1:3)+'.<br>';
+      txt+=k==='raw'?':ik-ogoh: В сырых значениях расстояние определяет почти один metro_m: разница в 1 метр «весит» столько же, сколько разница в 1 квадратный метр. Разница в площади в 20–35 м² остаётся незаметной.':k==='mm'?'Min-Max: оба признака в диапазоне 0…1 — теперь и площадь, и метро вносят равный вклад.':'Стандартизация: каждый признак измеряется тем, на сколько σ он удалён от своего среднего.';
       w.querySelector('.m03-o').innerHTML=txt;
     }
     w.querySelectorAll('.m03-b .btn').forEach(function(bt){ bt.addEventListener('click',function(){ w.querySelectorAll('.m03-b .btn').forEach(function(x){x.classList.remove('on');}); bt.classList.add('on'); k=bt.getAttribute('data-k'); draw(); }); });
@@ -1102,30 +1102,30 @@ print("Outlierlar:", [x for x in maydon if x < past or x > yuqori])
     <div><span class="e">:ik-savat:</span><b>Торговля</b>Продажи в «чёрную пятницу» — настоящий выброс. Удалите их — и модель не сможет прогнозировать праздничный спрос.</div>
   </div>
   <div class="w-match" data-title="Ситуация и правильное решение"><script type="application/json">
-  [["«Toshkent», «toshkent », «TOSHKENT»","str.strip().str.lower() bilan bir xil ko‘rinishga keltirish"],["Narx ustunida 8% bo‘shliq, taqsimot qiyshiq","Заполнение медианой"],["«tuman» ustunida bir nechta bo‘shliq","Moda (eng ko‘p uchraydigan qiymat) bilan to‘ldirish"],["Maydon = 540 m² (aslida 54)","Manbadan tekshirib tuzatish"],["k-NN uchun maydon va metro_m","StandardScaler yoki MinMaxScaler"],["Firibgarlik tranzaksiyalari juda katta summada","Saqlash — aynan ular eng muhim"]]
+  [["«Toshkent», «toshkent », «TOSHKENT»","Привести к единому виду с помощью str.strip().str.lower()"],["В столбце цены 8% пропусков, распределение скошено","Заполнение медианой"],["Несколько пропусков в столбце «tuman»","Заполнить модой (самым частым значением)"],["Maydon = 540 m² (aslida 54)","Проверить по источнику и исправить"],["Площадь и metro_m для k-NN","StandardScaler или MinMaxScaler"],["У мошеннических транзакций очень крупные суммы","Сохранить — именно они самые важные"]]
   </script></div>
   <div class="w-tf" data-title="Верно или неверно?"><script type="application/json">
-  [{"s":"Mediana outlierlarga o‘rtachadan ko‘ra chidamliroq.","a":true,"e":"Mediana tartiblangan qatorning o‘rtasidagi qiymat — chetdagi bitta ulkan son unga deyarli ta’sir qilmaydi."},
-   {"s":"Min-Max normalizatsiyadan keyin test qiymatlari ham albatta [0; 1] oralig‘ida bo‘ladi.","a":false,"e":"Min va max train’dan olinadi; test qiymati train oralig‘idan chiqsa, natija 0 dan kichik yoki 1 dan katta bo‘ladi."},
-   {"s":"Standartlashtirishdan keyin belgining o‘rtachasi 0, standart chetlanishi 1 bo‘ladi (train’da).","a":true,"e":"x' = (x − μ) / σ formulasining xossasi."},
-   {"s":"Qaror daraxtlari uchun masshtablash juda muhim.","a":false,"e":"Daraxt har bir belgini alohida chegara bilan bo‘ladi; masshtab tartibni o‘zgartirmaydi."},
-   {"s":"O‘rtacha bilan to‘ldirish ustunning dispersiyasini kamaytiradi.","a":true,"e":"Ko‘p kataklarga bir xil qiymat qo‘yiladi, natijada tarqoqlik sun’iy ravishda kichrayadi."}]
+  [{"s":"Медиана устойчивее к выбросам, чем среднее.","a":true,"e":"Медиана — значение в середине упорядоченного ряда: одно огромное число с краю почти не влияет на неё."},
+   {"s":"После Min-Max нормализации тестовые значения тоже обязательно окажутся в диапазоне [0; 1].","a":false,"e":"Min и max берутся из train; если тестовое значение выходит за диапазон train, результат будет меньше 0 или больше 1."},
+   {"s":"После стандартизации среднее признака равно 0, а стандартное отклонение — 1 (на train).","a":true,"e":"Свойство формулы x' = (x − μ) / σ."},
+   {"s":"Для деревьев решений масштабирование очень важно.","a":false,"e":"Дерево разбивает каждый признак по отдельному порогу; масштаб не меняет порядок."},
+   {"s":"Заполнение средним уменьшает дисперсию столбца.","a":true,"e":"Во многие ячейки ставится одно и то же значение, и разброс искусственно уменьшается."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Итоговый тест" data-sub="Контроль">
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 3"><script type="application/json">
-  [{"q":"«Garbage in, garbage out» tamoyilining ma’nosi:","o":["Sifatsiz ma’lumotdan sifatli model chiqmaydi","Keraksiz ustunlarni o‘chirish kerak","Model chiqishini tozalash kerak","Axlat fayllarni o‘chirish"],"a":0,"e":"Ma’lumot sifati model sifatini cheklaydi."},
-   {"q":"pandas’da har bir ustundagi yo‘qolgan qiymatlar sonini qaysi ifoda beradi?","o":["df.isna().sum()","df.dropna()","df.count_na()","df.missing()"],"a":0,"e":"isna() — True/False jadval, sum() — har ustun bo‘yicha True lar soni."},
-   {"q":"Narx ustunida outlierlar bor. Bo‘shliqlarni nima bilan to‘ldirish yaxshiroq?","o":["Mediana","Средне","Nol","Maksimum"],"a":0,"e":"Mediana chetdagi qiymatlarga chidamli."},
-   {"q":"Kategorial ustundagi bo‘shliqlarni to‘ldirishning eng sodda usuli:","o":["Moda (eng ko‘p uchraydigan qiymat)","Средне","Standartlashtirish","Min-Max"],"a":0,"e":"Matnli toifalar uchun o‘rtacha hisoblab bo‘lmaydi."},
-   {"q":"Q1 = 40, Q3 = 60. IQR qoidasi bo‘yicha pastki chegara:","o":["10","20","40","−10"],"a":0,"e":"IQR = 20; 40 − 1.5 × 20 = 10."},
-   {"q":"μ = 100, σ = 15. x = 145 uchun z-score:","o":["3","45","−3","1.5"],"a":0,"e":"(145 − 100) / 15 = 3."},
-   {"q":"Min-Max formulasi qaysi?","o":["(x − min) / (max − min)","(x − μ) / σ","(x − mediana) / IQR","x / max"],"a":0,"e":"Natija train’da [0; 1] oralig‘ida bo‘ladi."},
-   {"q":"Scaler bilan ishlashning to‘g‘ri tartibi:","o":["Bo‘lish → fit(X_train) → transform(X_train) va transform(X_test)","fit(X) → bo‘lish → transform","Bo‘lish → fit(X_test) → transform(X_train)","fit_transform(X_train) va fit_transform(X_test)"],"a":0,"e":"Statistika faqat train’dan olinadi, ikkala qismga bir xil qo‘llanadi."},
-   {"q":"Qaysi model uchun masshtablash eng kam ahamiyatga ega?","o":["Decision Tree","k-NN","SVM","K-Means"],"a":0,"e":"Daraxtlar belgilarni alohida chegaralar bilan ajratadi."},
-   {"q":"Yuqori daromadli mijozlar daromadini yozmagan. Bu qaysi yo‘qolish mexanizmi?","o":["MNAR","MCAR","MAR","Duplikat"],"a":0,"e":"Bo‘shliq qiymatning o‘ziga bog‘liq — tasodifiy emas."}]
+  [{"q":"Смысл принципа «garbage in, garbage out»:","o":["Из некачественных данных не выйдет качественная модель","Ненужные столбцы следует удалять","Выход модели нужно очищать","Удаление мусорных файлов"],"a":0,"e":"Качество данных ограничивает качество модели."},
+   {"q":"Какое выражение в pandas даёт число пропусков в каждом столбце?","o":["df.isna().sum()","df.dropna()","df.count_na()","df.missing()"],"a":0,"e":"isna() — таблица True/False, sum() — количество True по каждому столбцу."},
+   {"q":"В столбце цены есть выбросы. Чем лучше заполнить пропуски?","o":["Mediana","Средне","Nol","Maksimum"],"a":0,"e":"Mediana chetdagi qiymatlarga chidamli."},
+   {"q":"Самый простой способ заполнить пропуски в категориальном столбце:","o":["Мода (самое частое значение)","Средне","Standartlashtirish","Min-Max"],"a":0,"e":"Для текстовых категорий нельзя вычислить среднее."},
+   {"q":"Q1 = 40, Q3 = 60. Нижняя граница по правилу IQR:","o":["10","20","40","−10"],"a":0,"e":"IQR = 20; 40 − 1.5 × 20 = 10."},
+   {"q":"μ = 100, σ = 15. z-score для x = 145:","o":["3","45","−3","1.5"],"a":0,"e":"(145 − 100) / 15 = 3."},
+   {"q":"Какова формула Min-Max?","o":["(x − min) / (max − min)","(x − μ) / σ","(x − mediana) / IQR","x / max"],"a":0,"e":"На train результат лежит в диапазоне [0; 1]."},
+   {"q":"Правильный порядок работы со scaler:","o":["Разбиение → fit(X_train) → transform(X_train) и transform(X_test)","fit(X) → разбиение → transform","Разбиение → fit(X_test) → transform(X_train)","fit_transform(X_train) и fit_transform(X_test)"],"a":0,"e":"Статистики берутся только из train и одинаково применяются к обеим частям."},
+   {"q":"Для какой модели масштабирование наименее важно?","o":["Decision Tree","k-NN","SVM","K-Means"],"a":0,"e":"Деревья разделяют признаки отдельными порогами."},
+   {"q":"Клиенты с высоким доходом не указали доход. Какой это механизм пропусков?","o":["MNAR","MCAR","MAR","Duplikat"],"a":0,"e":"Пропуск зависит от самого значения — он не случаен."}]
   </script></div>
 </section>
 
@@ -1155,7 +1155,7 @@ print("Outlierlar:", [x for x in maydon if x < past or x > yuqori])
     <li>Обоснуйте, какой метод вы выберете для задачи из своего варианта (тип модели, выбросы, известны ли границы).</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание (датасет)"><script type="application/json">
-  ["Talabalar: yosh, GPA, haftalik o‘qish soati","Kvartiralar: maydon, qavat, metrogacha masofa","Avtomobillar: yil, probeg (km), dvigatel hajmi","Bank mijozlari: yosh, oylik daromad, kredit summasi","Mobil abonentlar: oylik daqiqalar, internet GB, SMS soni","Do‘kon mahsulotlari: narx, kunlik sotuv, ombordagi qoldiq","Ob-havo: harorat, namlik (%), shamol tezligi","Fermer xo‘jaliklari: maydon (ga), hosil (s/ga), suv sarfi","Sportchilar: bo‘y, vazn, 100 m yugurish vaqti","Taksi safarlari: masofa, davomiylik, narx","Elektr iste’moli: xonadon maydoni, aholi soni, oylik kVt·soat","Onlayn kurslar: video soni, o‘rtacha ko‘rish vaqti, tinglovchilar soni"]
+  ["Студенты: возраст, GPA, часы учёбы в неделю","Квартиры: площадь, этаж, расстояние до метро","Автомобили: год, пробег (км), объём двигателя","Клиенты банка: возраст, месячный доход, сумма кредита","Мобильные абоненты: минуты в месяц, интернет в ГБ, число SMS","Товары магазина: цена, дневные продажи, остаток на складе","Погода: температура, влажность (%), скорость ветра","Фермерские хозяйства: площадь (га), урожайность (ц/га), расход воды","Спортсмены: рост, вес, время бега на 100 м","Поездки такси: расстояние, длительность, цена","Расход электроэнергии: площадь жилья, число жильцов, кВт·ч в месяц","Онлайн-курсы: число видео, среднее время просмотра, число слушателей"]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1499,7 +1499,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

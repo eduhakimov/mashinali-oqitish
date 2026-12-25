@@ -670,14 +670,14 @@ code{color:var(--accent)}
   <p class="lead-p">Прежде чем нажать на карточку, попробуйте сами вспомнить определение.</p>
   <div class="w-flip" data-title="8 основных терминов"><script type="application/json">
   [
-   {"t":"Klasterlash (clustering)","d":"Группировка объектов без ярлыков по их схожести: похожие внутри группы, отличающиеся между группами."},
-   {"t":"Sentroid (centroid)","d":"Центр кластера средняя величина всех точек в кластере по каждому знаку. Обычно это не одна из реальных точек."},
-   {"t":"Inertsiya (WCSS)","d":"Within-Cluster Sum of Squares: сумма квадратов расстояния от каждой точки до ее центра. Это то, что уменьшает K-Means. <code>inertia_</code>."},
-   {"t":"Lloyd algoritmi","d":"Klassik K-Means: 1) har nuqtani eng yaqin markazga tayinlash; 2) markazlarni o‘z nuqtalari o‘rtachasiga ko‘chirish; tayinlashlar o‘zgarmaguncha takrorlash."},
-   {"t":"k-means++","d":"Умный исходный отбор: первый центр выбирается случайным образом, а все остальные - с вероятностью, пропорциональной квадрату расстояния от существующих центров."},
-   {"t":"n_init","d":"Сколько раз запускать K-Means из различных исходных состояний, чтобы получить наименьший результат инерции защиту от плохого локального минимума."},
-   {"t":"Метод локтя (elbow method)","d":"k = 1, 2, 3, … uchun inertsiya grafigida keskin «bukilish» nuqtasi — klasterlar soni uchun tabiiy nomzod."},
-   {"t":"Силуэтный коэффициент","d":"Har nuqta uchun s = (b − a) / max(a, b): a — o‘z klasteridagi o‘rtacha masofa, b — eng yaqin boshqa klastergacha o‘rtacha masofa. −1 dan 1 gacha; 1 ga yaqin — yaxshi ajralgan."}
+   {"t":"Klasterlash (clustering)","d":"Разбиение неразмеченных объектов на группы по сходству: внутри группы похожи, между группами различны. Вид обучения без учителя (unsupervised learning)."},
+   {"t":"Sentroid (centroid)","d":"Центр кластера — среднее значение точек кластера по каждому признаку. Обычно это не одна из реальных точек."},
+   {"t":"Inertsiya (WCSS)","d":"Within-Cluster Sum of Squares: сумма квадратов расстояний от каждой точки до своего центра. Именно её уменьшает K-Means. В sklearn — <code>inertia_</code>."},
+   {"t":"Lloyd algoritmi","d":"Классический K-Means: 1) назначить каждую точку ближайшему центру; 2) перенести центры в среднее своих точек; повторять, пока назначения не перестанут меняться."},
+   {"t":"k-means++","d":"Умный выбор начала: первый центр случаен, следующие выбираются с вероятностью, пропорциональной квадрату расстояния от имеющихся центров. В sklearn по умолчанию."},
+   {"t":"n_init","d":"Сколько раз запускать K-Means из разных начальных состояний. Берётся результат с наименьшей инерцией — защита от плохого локального минимума."},
+   {"t":"Метод локтя (elbow method)","d":"Точка резкого «излома» на графике инерции для k = 1, 2, 3, … — естественный кандидат на число кластеров."},
+   {"t":"Коэффициент силуэта (silhouette)","d":"Для каждой точки s = (b − a) / max(a, b): a — среднее расстояние внутри своего кластера, b — среднее расстояние до ближайшего другого кластера. От −1 до 1; близко к 1 — хорошо разделено."}
   ]
   </script></div>
 </section>
@@ -730,10 +730,10 @@ Maqsad: J = Σᵢ ‖xᵢ − μ_cᵢ‖²  (inertsiya) — har qadamda kamayadi
     <tr><td>—</td><td>Чувствителен к масштабу (евклидово расстояние)</td><td><code>StandardScaler</code> либо <code>MinMaxScaler</code></td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"Инерция не увеличивается с каждой итерацией.","a":true,"e":"И назначение, и обновление уменьшают J или оставляют его неизменным."},
-   {"s":"K-Means всегда находит лучшее решение.","a":false,"e":"Только локальный минимум. поэтому запускается с нескольких исходных состояний (n_init)."},
-   {"s":"По мере увеличения количества кластеров оптимальная инерция уменьшается.","a":true,"e":"k = n bo‘lsa, har nuqta o‘z markazi — inertsiya 0. Shuning uchun k ni «eng kichik inertsiya» bo‘yicha tanlab bo‘lmaydi."},
-   {"s":"Для K-Means доход следует выражать в сумах, а возраст - в годах потому что это реальные единицы.","a":false,"e":"Разница в миллионах долларов, разница в возрасте - десятки, а расстояние определяется только доходом."}]
+  [{"s":"В K-Means инерция не растёт ни на одной итерации.","a":true,"e":"И назначение, и обновление уменьшают J или оставляют без изменений. Поэтому алгоритм обязательно остановится."},
+   {"s":"K-Means всегда находит лучшее (глобальное) решение.","a":false,"e":"Только локальный минимум. Поэтому его запускают из нескольких начальных состояний (n_init)."},
+   {"s":"С ростом числа кластеров лучшая инерция уменьшается.","a":true,"e":"Если k = n, каждая точка — свой центр, инерция 0. Поэтому выбирать k по «наименьшей инерции» нельзя."},
+   {"s":"Для K-Means правильно оставить доход в сумах, а возраст в годах — ведь это исходные единицы.","a":false,"e":"Разница в сумах — миллионы, в возрасте — десятки: расстояние будет определять только доход. Сначала нужно масштабировать."}]
   </script></div>
 </section>
 
@@ -794,30 +794,30 @@ Maqsad: J = Σᵢ ‖xᵢ − μ_cᵢ‖²  (inertsiya) — har qadamda kamayadi
     function msg(t){ $('.a16-st').textContent=t; }
     function faza(p){ ph=p; w.querySelectorAll('.a16-ph span').forEach(function(s){ s.className=(+s.dataset.p===p)?'on':''; }); }
     function reset(){ if(tmr){clearTimeout(tmr);tmr=null;} C=[]; L=D.map(function(){return -1;}); hist=[]; it=0; faza(0);
-      msg($('.a16-in').value==='cl'?'Maydonni '+K()+' раз(а) щёлкните, чтобы расставить центры.':'0) Нажмите на кнопку Центров и выберите начальные центры.'); draw(); }
-    function markaz(){ if(C.length>=K()&&ph>0){ msg('Центры уже есть.'); return; }
-      var m=$('.a16-in').value; if(m==='cl'){ msg('Режим вручную: щелкнуть поле (опять) '+(K()-C.length)+' ta).'); return; }
+      msg($('.a16-in').value==='cl'?'Поле '+K()+' раз(а) щёлкните, чтобы расставить центры.':'Нажмите «0) Центры» — будут выбраны начальные центры.'); draw(); }
+    function markaz(){ if(C.length>=K()&&ph>0){ msg('Центры уже есть. Чтобы начать заново, нажмите «Заново».'); return; }
+      var m=$('.a16-in').value; if(m==='cl'){ msg('Ручной режим: нажимайте на поле (ещё нужно '+(K()-C.length)+' ta).'); return; }
       seed=Math.floor(Math.random()*1e6)+7; C=[];
       if(m==='rn'){ var u={}; while(C.length<K()){ var j=Math.floor(rnd()*D.length); if(!u[j]){u[j]=1;C.push(D[j].slice());} } }
       else { C.push(D[Math.floor(rnd()*D.length)].slice());
         while(C.length<K()){ var dd=D.map(function(p){ return Math.min.apply(null,C.map(function(c){return d2(p,c);})); }), s=dd.reduce(function(a,b){return a+b;},0), r=rnd()*s, acc=0;
           for(var i=0;i<D.length;i++){ acc+=dd[i]; if(acc>=r){ C.push(D[i].slice()); break; } } } }
-      faza(1); msg('Markazlar tanlandi ('+(m==='pp'?'k-means++: каждый последующий центр с более отдаленной точки':'tasodifiy '+K()+' ta mijoz')+'). Endi «1) Tayinlash».'); draw(); }
-    function tayin(){ if(C.length<K()){ msg('Avval '+K()+' Нам нужен центр.'); return -1; } var ch=0;
+      faza(1); msg('Центры выбраны ('+(m==='pp'?'k-means++: каждый следующий центр — из более далёкой точки':'случайный '+K()+' клиент(ов)')+'). Теперь «1) Назначить».'); draw(); }
+    function tayin(){ if(C.length<K()){ msg('Сначала '+K()+' центр(а/ов).'); return -1; } var ch=0;
       D.forEach(function(p,i){ var b=0; for(var j=1;j<C.length;j++) if(d2(p,C[j])<d2(p,C[b])) b=j; if(b!==L[i]) ch++; L[i]=b; });
-      hist.push(sse()); if(ch===0&&it>0){ faza(3); msg('Ни один клиент не изменил кластер алгоритм приблизился. '+it+' ta yangilash, inertsiya = '+sse().toFixed(2)+'. «Qaytadan» bilan boshqa boshlang‘ich holatni sinang.'); }
-      else { faza(2); msg('Tayinlash: '+ch+' ta mijoz klasterini o‘zgartirdi. Inertsiya = '+sse().toFixed(2)+'. Endi «2) Yangilash».'); }
+      hist.push(sse()); if(ch===0&&it>0){ faza(3); msg('Ни один клиент не сменил кластер — алгоритм сошёлся. '+it+' обновл., инерция = '+sse().toFixed(2)+'. Попробуйте другое начальное состояние кнопкой «Заново».'); }
+      else { faza(2); msg('Tayinlash: '+ch+' клиент(ов) сменили кластер. Инерция = '+sse().toFixed(2)+'. Теперь «2) Обновить».'); }
       draw(); return ch; }
-    function yangi(){ if(L[0]<0){ msg('Avval «1) Tayinlash».'); return; } var mv=0;
+    function yangi(){ if(L[0]<0){ msg('Сначала «1) Назначить».'); return; } var mv=0;
       C=C.map(function(c,j){ var s=[0,0],n=0; D.forEach(function(p,i){ if(L[i]===j){s[0]+=p[0];s[1]+=p[1];n++;} }); if(!n) return c; var nc=[s[0]/n,s[1]/n]; mv=Math.max(mv,Math.sqrt(d2(nc,c))); return nc; });
-      it++; hist.push(sse()); faza(1); msg(it+'-обновление: центры переместились в центр своих клиентов (наибольшее смещение '+mv.toFixed(3)+'). Inertsiya = '+sse().toFixed(2)+'. Endi yana «1) Tayinlash».'); draw(); }
+      it++; hist.push(sse()); faza(1); msg(it+'-е обновление: центры переместились в среднее своих клиентов (наибольший сдвиг '+mv.toFixed(3)+'). Inertsiya = '+sse().toFixed(2)+'. Теперь снова «1) Назначить».'); draw(); }
     function avto(){ if(tmr) return; if(C.length<K()){ if($('.a16-in').value==='cl'){ msg('Сначала поставьте центры.'); return; } markaz(); }
       var n=0; (function qadam(){ n++; if(n>60||ph===3){ tmr=null; return; } if(ph===1||ph===0){ tayin(); } else if(ph===2){ yangi(); } tmr=setTimeout(qadam,ph===3?0:520); })(); }
     function draw(){
       cx.clearRect(0,0,W,H); cx.font='11px JetBrains Mono, monospace'; cx.fillStyle='#8580B0'; cx.strokeStyle='rgba(255,255,255,.08)'; cx.lineWidth=1;
       for(var gx=0;gx<=20;gx+=5){ cx.beginPath(); cx.moveTo(X(gx),Y(0)); cx.lineTo(X(gx),Y(100)); cx.stroke(); cx.fillText(gx,X(gx)-4,H-PB+14); }
       for(var gy=0;gy<=100;gy+=20){ cx.beginPath(); cx.moveTo(X(0),Y(gy)); cx.lineTo(X(20),Y(gy)); cx.stroke(); cx.fillText(gy,PL-26,Y(gy)+4); }
-      cx.fillText('доход, млн сумов/месяц →',W-190,H-6); cx.save(); cx.translate(12,Y(30)); cx.rotate(-Math.PI/2); cx.fillText('xarid balli →',0,0); cx.restore();
+      cx.fillText('доход, млн сум/мес →',W-190,H-6); cx.save(); cx.translate(12,Y(30)); cx.rotate(-Math.PI/2); cx.fillText('xarid balli →',0,0); cx.restore();
       if(ph===2){ cx.globalAlpha=.35; D.forEach(function(p,i){ if(L[i]<0) return; var c=C[L[i]]; cx.strokeStyle=COL[L[i]]; cx.beginPath(); cx.moveTo(X(p[0]),Y(p[1])); cx.lineTo(X(c[0]),Y(c[1])); cx.stroke(); }); cx.globalAlpha=1; }
       D.forEach(function(p,i){ cx.fillStyle=L[i]>=0?COL[L[i]]:'#BDB6E2'; cx.globalAlpha=.9; cx.beginPath(); cx.arc(X(p[0]),Y(p[1]),5,0,7); cx.fill(); });
       cx.globalAlpha=1;
@@ -830,11 +830,11 @@ Maqsad: J = Σᵢ ‖xᵢ − μ_cᵢ‖²  (inertsiya) — har qadamda kamayadi
     cv.addEventListener('click',function(e){ if($('.a16-in').value!=='cl'||C.length>=K()) return;
       var b=cv.getBoundingClientRect(), px=(e.clientX-b.left)/b.width*W, py=(e.clientY-b.top)/b.height*H;
       var vx=(px-PL)/(W-PL-14)*20, vy=(H-PB-py)/(H-PB-14)*100; C.push([Math.max(0,Math.min(20,vx)),Math.max(0,Math.min(100,vy))]);
-      if(C.length<K()) msg('Yana '+(K()-C.length)+' центр(ов) нужно поставить.'); else { faza(1); msg('Центры готовы. 1) Нажмите на назначение.'); } draw(); });
+      if(C.length<K()) msg('Ещё '+(K()-C.length)+' центр(ов) нужно поставить.'); else { faza(1); msg('Центры готовы. Нажмите «1) Назначить».'); } draw(); });
     $('.a16-b0').addEventListener('click',markaz); $('.a16-b1').addEventListener('click',tayin); $('.a16-b2').addEventListener('click',yangi);
     $('.a16-auto').addEventListener('click',avto); $('.a16-rs').addEventListener('click',reset);
     $('.a16-k').addEventListener('input',function(){ $('.a16-kv').textContent=this.value; reset(); });
-    $('.a16-in').addEventListener('change',reset); $('.a16-sc').addEventListener('change',function(){ if(C.length) { L=D.map(function(){return -1;}); hist=[]; it=0; faza(1); msg('Изменилось измерение расстояния. Центры остались на месте снова 1) Назначение.'); draw(); } });
+    $('.a16-in').addEventListener('change',reset); $('.a16-sc').addEventListener('change',function(){ if(C.length) { L=D.map(function(){return -1;}); hist=[]; it=0; faza(1); msg('Мера расстояния изменилась. Центры остались на месте — снова «1) Назначить».'); draw(); } });
     reset();
   })();
   </script>
@@ -1000,14 +1000,14 @@ print(df["klaster"].value_counts().sort_index())
       cx.strokeStyle='rgba(255,255,255,.1)'; cx.fillStyle='#8580B0';
       for(var g=0;g<=4;g++){ var v=mn+(mx-mn)*g/4, y=py(v,mx,mn); cx.beginPath(); cx.moveTo(50,y); cx.lineTo(W-20,y); cx.stroke(); cx.fillText(v.toFixed(mode==='I'?0:2),6,y+4); }
       res.forEach(function(o){ cx.fillText('k='+o.k,px(o.k)-12,H-18); });
-      cx.fillText(mode==='I'?'Инерция (меньше - хорошо, но больше k всегда меньше)':'силуэт (большой хороший)',60,16);
+      cx.fillText(mode==='I'?'инерция (меньше — лучше, но с ростом k всегда падает)':'силуэт (больше — лучше)',60,16);
       cx.strokeStyle=mode==='I'?'#E879F9':'#38BDF8'; cx.lineWidth=2.5; cx.beginPath(); var f=true;
       res.forEach(function(o,q){ if(mode==='S'&&o.S===null) return; var x=px(o.k), y=py(vals[q],mx,mn); if(f){cx.moveTo(x,y);f=false;} else cx.lineTo(x,y); }); cx.stroke(); cx.lineWidth=1;
       res.forEach(function(o,q){ if(mode==='S'&&o.S===null) return; var x=px(o.k), y=py(vals[q],mx,mn); cx.fillStyle=(sel===o.k)?'#FBBF24':(mode==='I'?'#E879F9':'#38BDF8'); cx.beginPath(); cx.arc(x,y,sel===o.k?8:5,0,7); cx.fill(); });
     }
     function info(k){ var o=res[k-1]; sel=k; draw();
       var t='k = '+k+': inertsiya = '+o.I.toFixed(2)+(o.S===null?' (siluet k = 1 da aniqlanmaydi)':', siluet = '+o.S.toFixed(3));
-      if(k>1){ var p=res[k-2]; t+='. Oldingi k ga nisbatan inertsiya '+(100*(p.I-o.I)/p.I).toFixed(1)+'% kamaydi.'; }
+      if(k>1){ var p=res[k-2]; t+='. Инерция по сравнению с предыдущим k '+(100*(p.I-o.I)/p.I).toFixed(1)+'% kamaydi.'; }
       w.querySelector('.a16-st').textContent=t; }
     cv.addEventListener('click',function(e){ var b=cv.getBoundingClientRect(), x=(e.clientX-b.left)/b.width*W, bk=1, bd=1e9;
       res.forEach(function(o){ var d=Math.abs(px(o.k)-x); if(d<bd){bd=d;bk=o.k;} }); info(bk); });
@@ -1017,8 +1017,8 @@ print(df["klaster"].value_counts().sort_index())
       var x0=1,y0=res[0].I,x1=8,y1=res[7].I, bk=1, bd=-1;
       res.forEach(function(o){ var xn=(o.k-x0)/(x1-x0), yn=(o.I-y1)/(y0-y1), d=Math.abs(xn+yn-1)/Math.SQRT2; if(o.I<y0+(y1-y0)*xn && d>bd){bd=d;bk=o.k;} });
       var bs=2; res.forEach(function(o){ if(o.S!==null&&o.S>res[bs-1].S) bs=o.k; });
-      info(bk); w.querySelector('.a16-st').textContent+=' | Tirsak (chiziqdan eng uzoq nuqta): k = '+bk+'; siluet maksimumi: k = '+bs+'.'; });
-    draw(); w.querySelector('.a16-st').textContent='Нажмите на точку в графике или Автоматически найти диаграмму.';
+      info(bk); w.querySelector('.a16-st').textContent+=' | Локоть (самая далёкая от прямой точка): k = '+bk+'; siluet maksimumi: k = '+bs+'.'; });
+    draw(); w.querySelector('.a16-st').textContent='Нажмите на точку графика или «Найти локоть автоматически».';
   })();
   </script>
   <div class="callout warn"><span class="ct">Обратите внимание</span><p>Кнопка «Найти локоть автоматически» (точка, самая далёкая от прямой, соединяющей начало и конец графика) на этих данных показывает <b>k = 4</b>, а силуэт — <b>k = 5</b>. Это не ошибка: при k = 4 инерция ещё резко убывает, а после k = 5 убывание почти прекращается. Критерии дополняют друг друга — окончательное решение принимайте, глядя на центры, по их бизнес-смыслу.</p></div>
@@ -1026,10 +1026,10 @@ print(df["klaster"].value_counts().sort_index())
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"k = n bo‘lsa","task":"<p>40 ta mijoz uchun <code>KMeans(n_clusters=40, n_init=1).fit(X)</code> bajarildi.</p>","predict":{"q":"Какая будет инерция?","o":["0 ga teng","Максимальное значение","1 ga teng","Xato beradi"],"a":0},"result":"<code>0.0</code>","why":"Har bir mijoz o‘zining markazi bo‘lib qoladi — masofalar nolga teng. Shuning uchun «inertsiya eng kichik bo‘lgan k» degan mezon har doim k = n ni tanlaydi va foydasiz.","more":"Некоторые версии склеарна дают предупреждение при наличии повторяющихся точек."},
-   {"t":"Yorliq raqamlari","task":"<p>Bir xil ma’lumotda KMeans’ni <code>random_state=1</code> va <code>random_state=7</code> bilan ishga tushirdingiz. Guruhlar (kim kim bilan birga) bir xil chiqdi.</p>","predict":{"q":"labels_ - это то же самое?","o":["Конечно , одно и то же","Не обязательно быть одинаковыми цифры могут меняться","Всегда наоборот","Xato beradi"],"a":1},"result":"Разделение одинаковое, но 0-кластер и 3-кластер могут быть переименованы.","why":"Номер кластера - это просто название: для K-Means нет разницы между 0 и 3. Поэтому сравнивайте результаты по объемам или центрам, а не по номеру на этикетке.","more":"Для сравнения двух разделов <code>adjusted_rand_score</code> Она не обращает внимания на то, что цифры меняются."},
-   {"t":"Masshtablashsiz","task":"<p>Доход в млн. сумов (318), баллы от 1100. Обучение KMeans без классификации.</p>","predict":{"q":"Что определяет кластеры?","o":["Daromad","Баллы","Ikkalasi teng","Yosh"],"a":1},"result":"Asosan <b>ball</b>.","why":"В евклидовом расстоянии разница в баллах (десятки единиц) намного больше, чем разница в доходах (несколько единиц). она возведена в квадрат и полностью равнивает расстояние.","more":"Выключите масштабирование в симуляторе и посмотрите на это."},
-   {"t":"Yangilashdan keyin","task":"<p>Инерция после шага назначения была 120, теперь центры обновлены.</p>","predict":{"q":"Какой должна быть новая инерция?","o":["120 dan katta","120 или меньше","Har doim 0","Aniq 60"],"a":1},"result":"≤ 120","why":"Точка , которая уменьшает сумму квадратов для данного набора точек, является средним значением.","more":"Это математическое доказательство приближения K-Means."}]
+  [{"t":"Если k = n","task":"<p>Для 40 клиентов выполнили <code>KMeans(n_clusters=40, n_init=1).fit(X)</code>.</p>","predict":{"q":"Чему будет равна inertia_?","o":["Равно 0","Наибольшему значению","Равно 1","Выдаст ошибку"],"a":0},"result":"<code>0.0</code>","why":"Каждый клиент сам становится своим центром — расстояния равны нулю. Поэтому критерий «k с наименьшей инерцией» всегда выбирает k = n и бесполезен.","more":"Некоторые версии sklearn выдают предупреждение при повторяющихся точках."},
+   {"t":"Номера меток","task":"<p>Вы запустили KMeans на одних и тех же данных с <code>random_state=1</code> и <code>random_state=7</code>. Группы (кто с кем) получились одинаковыми.</p>","predict":{"q":"Совпадают ли в точности и массивы labels_?","o":["Обязательно совпадают","Не обязательно — номера могут поменяться местами","Всегда наоборот","Выдаст ошибку"],"a":1},"result":"Разбиение то же, но названия «кластер 0» и «кластер 3» могли поменяться.","why":"Номер кластера — всего лишь имя: для K-Means «0» и «3» неразличимы. Поэтому сравнивайте результаты по размерам или центрам, а не по номерам меток.","more":"Для сравнения двух разбиений используют <code>adjusted_rand_score</code> — ей всё равно, как переставлены номера."},
+   {"t":"Masshtablashsiz","task":"<p>Доход в млн сум (3–18), балл от 1 до 100. KMeans обучили без масштабирования.</p>","predict":{"q":"Какой признак в основном определяет кластеры?","o":["Daromad","Баллы","Ikkalasi teng","Yosh"],"a":1},"result":"Asosan <b>ball</b>.","why":"В евклидовом расстоянии разница баллов (десятки) намного больше разницы доходов (единицы) — возведённая в квадрат, она полностью «захватывает» расстояние.","more":"Выключите масштабирование в симуляторе и убедитесь в этом сами."},
+   {"t":"После обновления","task":"<p>После шага назначения инерция была 120. Теперь центры обновили.</p>","predict":{"q":"Какой может быть новая инерция?","o":["Больше 120","120 или меньше","Всегда 0","Ровно 60"],"a":1},"result":"≤ 120","why":"Для данного набора точек сумму квадратов минимизирует именно среднее. Значит, перемещение центра в среднее не может увеличить инерцию.","more":"Это основа математического доказательства сходимости K-Means."}]
   </script></div>
 </section>
 
@@ -1819,11 +1819,11 @@ for _, r in prof.iterrows():
     <div><span class="e">:ik-xarita:</span><b>Логистика</b>Кластеризовать адреса доставки и разместить в каждом кластере по одному курьеру или складу.</div>
   </div>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Что делается на этапе назначения K-Means?","o":["Каждая точка прикрепляется к ближайшему центру","Перемещение центров в середину","изменяется значение k","Ma’lumot masshtablanadi"],"a":0,"e":"Tayinlash — argmin masofa; yangilash — o‘rtacha."},
-   {"q":"Что используется для отображения центра, найденного в скорректированных данных в исходной единице?","o":["scaler.inverse_transform()","scaler.fit_transform()","km.predict()","np.round()"],"a":0,"e":"inverse_transform переворачивает масштабирование."},
-   {"q":"Siluet koeffitsiyenti 0.75 va 0.25 bo‘lgan ikki variantdan qaysi biri yaxshiroq ajralgan?","o":["0.75","0.25","Farqi yo‘q","Невозможно произнести без инерции"],"a":0,"e":"Чем ближе к 1 силуэт, тем больше плотность и расстояние между кластерами."},
-   {"q":"n_init=10 nimani anglatadi?","o":["Алгоритм запускается с 10 различных исходных положений, получая наименьший результат инерции.","Найдено 10 кластеров","Остановится после 10 итераций","Данные делятся на 10 частей"],"a":0,"e":"Предел итераций max_iter, количество кластеров n_clusters."},
-   {"q":"Какой правильный способ привлечь новых клиентов к существующему сегменту?","o":["km.predict(scaler.transform(yangi))","km.fit(yangi)","scaler.fit_transform(yangi) va keyin km.fit_predict","Необходимо переобучить нового клиента, добавив его в базу данных"],"a":0,"e":"O‘qitilgan scaler va model bilan transform + predict; fit qilinmaydi."}]
+  [{"q":"Что выполняется на шаге назначения в K-Means?","o":["Каждая точка прикрепляется к ближайшему центру","Центры переносятся в среднее","Меняется значение k","Данные масштабируются"],"a":0,"e":"Назначение — argmin расстояния; обновление — среднее."},
+   {"q":"Чем пользуются, чтобы увидеть центр, найденный на масштабированных данных, в исходных единицах?","o":["scaler.inverse_transform()","scaler.fit_transform()","km.predict()","np.round()"],"a":0,"e":"inverse_transform выполняет обратное масштабирование."},
+   {"q":"Какой из двух вариантов с силуэтом 0.75 и 0.25 лучше разделён?","o":["0.75","0.25","Нет разницы","Нельзя сказать без инерции"],"a":0,"e":"Чем ближе силуэт к 1, тем плотнее кластеры и тем дальше они друг от друга."},
+   {"q":"Что означает n_init=10?","o":["Алгоритм запускается из 10 разных начальных состояний и берётся результат с наименьшей инерцией","Находится 10 кластеров","Останавливается после 10 итераций","Данные делятся на 10 частей"],"a":0,"e":"Предел итераций — max_iter, число кластеров — n_clusters."},
+   {"q":"Как правильно отнести нового клиента к существующему сегменту?","o":["km.predict(scaler.transform(yangi))","km.fit(yangi)","scaler.fit_transform(новый) и затем km.fit_predict","Нужно добавить клиента в данные и обучить заново"],"a":0,"e":"transform + predict обученными scaler и моделью; fit не делается."}]
   </script></div>
 </section>
 
@@ -1845,18 +1845,18 @@ for _, r in prof.iterrows():
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«K-Means clustering и определение оптимального числа кластеров»</b> (4 часа). По своему варианту самостоятельно составьте учебный набор данных не менее чем из 30 строк (или используйте функцию <code>make_blobs</code> из sklearn), кластеризуйте K-Means, обоснуйте k методами локтя и силуэта и дайте каждому кластеру осмысленное название.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Абоненты мобильного оператора: тарифные сегменты на ежемесячный интернет (GB) и минуты звонков.",
-   "Читатели библиотеки: количество приобретенных книг в месяц и средняя продолжительность чтения (день).",
-   "Члены фитнес-зала: количество посещений в неделю и продолжительность одного посещения (минуты).",
-   "Студенты: процент посещаемости и средний балл группы учебной активности.",
-   "Онлайн-магазин: количество покупок за дни и год с момента последней покупки (части R и F РФМ).",
-   "Заказы на такси: расстояние (км) и время следования (023 часа) виды заказов.",
-   "Клиенты кафе: средний чек (тыс. сумов) и количество посещений в месяц.",
-   "Автобусные остановки: количество пассажиров в день и расстояние до центра города (км).",
-   "Модели смартфонов: цена (млн сум) и емкость батареи (mA·hour) сегменты рынка.",
-   "Клиенты банка: доля ежемесячного оборота по картам (млн сум) и онлайн-платежей (%).",
-   "Игроки: ежедневное время игры (час) и внутриигровые покупки (тысяча сумов).",
-   "Фермерские хозяйства: площадь земель (гектар) и урожайность с гектара (центнер) условные данные."]
+  ["Абоненты мобильного оператора: интернет в месяц (ГБ) и минуты звонков — тарифные сегменты.",
+   "Читатели библиотеки: число взятых книг в месяц и средний срок чтения (дни).",
+   "Посетители фитнес-зала: число посещений в неделю и длительность одного посещения (минуты).",
+   "Студенты: процент посещаемости и средний балл — группы учебной активности.",
+   "Интернет-магазин: дни с последней покупки и число покупок в год (части R и F из RFM).",
+   "Заказы такси: расстояние (км) и время поездки (час 0–23) — типы заказов.",
+   "Клиенты кафе: средний чек (тыс. сум) и число визитов в месяц.",
+   "Автобусные остановки: число пассажиров в день и расстояние до центра (км).",
+   "Модели смартфонов: цена (млн сум) и ёмкость батареи (мА·ч) — сегменты рынка.",
+   "Клиенты банка: месячный оборот по карте (млн сум) и доля онлайн-платежей (%).",
+   "Игроки: время игры в день (часы) и внутриигровые покупки (тыс. сум).",
+   "Фермерские хозяйства: площадь (га) и урожайность с гектара (ц) — условные данные."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -2200,7 +2200,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

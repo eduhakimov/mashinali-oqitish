@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"NaN","d":"«Not a Number» — pandas/NumPy’da yo‘qolgan sonli qiymat belgisi. <code>NaN == NaN</code> har doim False, shuning uchun tekshirish faqat <code>isna()</code> bilan."},
-   {"t":"dropna(subset=…)","d":"Faqat ko‘rsatilgan ustunlarda bo‘shlig‘i bor qatorlarni o‘chiradi. Masalan, target bo‘sh qatorlar: <code>dropna(subset=[\"narx\"])</code>."},
-   {"t":"fillna","d":"Bo‘shliqlarni berilgan qiymat (son, o‘rtacha, mediana, moda) yoki boshqa Series bilan to‘ldiradi."},
-   {"t":"groupby + transform","d":"Har bir qatorga o‘z guruhining statistikasini qaytaradi (o‘lchami asl ustun bilan bir xil) — guruh bo‘yicha to‘ldirish uchun."},
-   {"t":"SimpleImputer","d":"scikit-learn to‘ldirgichi: <code>strategy=\"mean\" | \"median\" | \"most_frequent\" | \"constant\"</code>; fit — train’da, transform — train va test’da."},
-   {"t":"IQR koeffitsiyenti k","d":"Chegaralar Q1 − k·IQR va Q3 + k·IQR. k = 1.5 — klassik («ehtimoliy outlier»), k = 3 — faqat juda keskin qiymatlar («ekstremal»)."},
-   {"t":"clip (winsorizing)","d":"Chegaradan chiqqan qiymatni chegaraning o‘ziga tenglash: <code>s.clip(past, yuqori)</code>. Obyekt saqlanadi, ta’siri kamayadi."},
-   {"t":"log1p","d":"log(1 + x) transformatsiyasi: katta qiymatlarni «siqadi», o‘ngga qiyshiq taqsimotni simmetrikroq qiladi."}
+   {"t":"NaN","d":"“Not a Number” — the mark of a missing numeric value in pandas/NumPy. <code>NaN == NaN</code> is always False, so check only with <code>isna()</code>."},
+   {"t":"dropna(subset=…)","d":"Deletes rows that have gaps only in the listed columns. For example, rows with an empty target: <code>dropna(subset=[\"narx\"])</code>."},
+   {"t":"fillna","d":"Fills gaps with a given value (a number, mean, median, mode) or with another Series."},
+   {"t":"groupby + transform","d":"Returns to each row the statistic of its own group (the same size as the original column) — for group-wise filling."},
+   {"t":"SimpleImputer","d":"The scikit-learn imputer: <code>strategy=\"mean\" | \"median\" | \"most_frequent\" | \"constant\"</code>; fit on train, transform on train and test."},
+   {"t":"IQR koeffitsiyenti k","d":"The bounds are Q1 − k·IQR and Q3 + k·IQR. k = 1.5 is classic (“probable outlier”), k = 3 only very extreme values (“extreme”)."},
+   {"t":"clip (winsorizing)","d":"Setting a value outside the bounds equal to the bound itself: <code>s.clip(past, yuqori)</code>. The object is kept, its influence decreases."},
+   {"t":"log1p","d":"The log(1 + x) transformation: “compresses” large values and makes a right-skewed distribution more symmetric."}
   ]
   </script></div>
 </section>
@@ -723,10 +723,10 @@ code{color:var(--accent)}
     </ul></div>
   </div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"<code>df[\"narx\"] == np.nan</code> ifodasi bo‘sh kataklarni topadi.","a":false,"e":"NaN o‘ziga ham teng emas, natija har doim False. To‘g‘risi: <code>df[\"narx\"].isna()</code>."},
-   {"s":"O‘rtacha bilan to‘ldirish ustunning o‘rtachasini o‘zgartirmaydi.","a":true,"e":"Bo‘shliqlarga aynan o‘rtacha qo‘yilsa, yangi o‘rtacha eskisiga teng qoladi (lekin std kamayadi)."},
-   {"s":"IQR koeffitsiyenti k ni oshirsak, outlierlar soni ortadi.","a":false,"e":"k kattalashsa, chegaralar kengayadi va kamroq qiymat chegaradan chiqadi."},
-   {"s":"Bitta katta outlier z-score usulining o‘zini ham «buzishi» mumkin.","a":true,"e":"U o‘rtacha va standart chetlanishni oshiradi, natijada boshqa chetki qiymatlarning z si kichrayadi."}]
+  [{"s":"The expression <code>df[\"narx\"] == np.nan</code> finds the empty cells.","a":false,"e":"NaN is not equal even to itself, the result is always False. The correct way: <code>df[\"narx\"].isna()</code>."},
+   {"s":"Filling with the mean does not change the column's mean.","a":true,"e":"If the gaps get exactly the mean, the new mean stays equal to the old one (but std decreases)."},
+   {"s":"If we increase the IQR coefficient k, the number of outliers grows.","a":false,"e":"As k grows, the bounds widen and fewer values fall outside them."},
+   {"s":"One large outlier can also “break” the z-score method itself.","a":true,"e":"It inflates the mean and the standard deviation, so the z of other extreme values becomes smaller."}]
   </script></div>
 </section>
 
@@ -907,10 +907,10 @@ for c in ["maydon", "metro_m", "narx"]:
     print(f"{'':8s} z>3 : {s[z.abs() > 3].tolist()}   max|z| = {z.abs().max():.2f}")
   </script></div>
   <div class="w-trials" data-title="Test cases: predict first"><script type="application/json">
-  [{"t":"dropna qancha qoldiradi?","task":"<p>17 qatorli datasetda 7 ta qatorda kamida bitta NaN bor.</p>","predict":{"q":"df.dropna() dan keyin nechta qator qoladi?","o":["10","15","7","17"],"a":0},"result":"<code>10</code>","why":"dropna() sukut bo‘yicha (how=\"any\") kamida bitta bo‘shlig‘i bor har qanday qatorni o‘chiradi: 17 − 7 = 10."},
-   {"t":"O‘rtacha bilan to‘ldirish","task":"<p>narx ustunida 15 ta qiymat (o‘rtacha 1344) va 2 ta NaN bor. Bo‘shliqlarni o‘rtacha bilan to‘ldiramiz.</p>","predict":{"q":"Yangi o‘rtacha qancha bo‘ladi?","o":["1344","Kamayadi","Ortadi","620"],"a":0},"result":"<code>1344.0</code> — o‘zgarmaydi","why":"Qo‘shilgan qiymatlar aynan o‘rtachaga teng. Lekin taqsimot «torayadi»: std kamayadi. Mediana bilan to‘ldirsak, o‘rtacha 1258.8 ga tushadi."},
-   {"t":"k ni o‘zgartirish","task":"<p>metro_m uchun k = 1.5 da 3 ta outlier (2500, 2800, 3000) topildi.</p>","predict":{"q":"k = 3.0 da nechta bo‘ladi?","o":["0","3","6","1"],"a":0},"result":"<code>0</code>","why":"Chegara 2418.75 dan 3487.50 gacha kengaydi — barcha qiymatlar ichkarida. «Outlier» tushunchasi tanlangan qoidaga bog‘liq."},
-   {"t":"clip","task":"<pre class=\"code\">s = pd.Series([10, 20, 30, 1000])\nprint(s.clip(0, 100).tolist())</pre>","predict":{"q":"Natija?","o":["[10, 20, 30, 100]","[10, 20, 30]","[0, 20, 30, 100]","[10, 20, 30, 1000]"],"a":0},"result":"<code>[10, 20, 30, 100]</code>","why":"Chegaradan chiqqan qiymat chegaraga tenglashtiriladi, qator o‘chirilmaydi."}]
+  [{"t":"How many does dropna keep?","task":"<p>In a dataset of 17 rows, 7 rows have at least one NaN.</p>","predict":{"q":"How many rows remain after df.dropna()?","o":["10","15","7","17"],"a":0},"result":"<code>10</code>","why":"By default (how=\"any\"), dropna() removes every row that has at least one missing value: 17 − 7 = 10."},
+   {"t":"Filling with the mean","task":"<p>The narx column has 15 values (mean 1344) and 2 NaN. We fill the gaps with the mean.</p>","predict":{"q":"What will the new mean be?","o":["1344","It becomes shorter","Ortadi","620"],"a":0},"result":"<code>1344.0</code>: it does not change","why":"The added values are exactly equal to the mean. But the distribution “narrows”: std decreases. If we fill with the median, the mean drops to 1258.8."},
+   {"t":"Changing k","task":"<p>For metro_m, 3 outliers (2500, 2800, 3000) were found with k = 1.5.</p>","predict":{"q":"How many will there be with k = 3.0?","o":["0","3","6","1"],"a":0},"result":"<code>0</code>","why":"The boundary widened from 2418.75 to 3487.50, so all values are inside. What counts as an “outlier” depends on the rule you choose."},
+   {"t":"clip","task":"<pre class=\"code\">s = pd.Series([10, 20, 30, 1000])\nprint(s.clip(0, 100).tolist())</pre>","predict":{"q":"Natija?","o":["[10, 20, 30, 100]","[10, 20, 30]","[0, 20, 30, 100]","[10, 20, 30, 1000]"],"a":0},"result":"<code>[10, 20, 30, 100]</code>","why":"A value beyond the boundary is set equal to the boundary; the row is not removed."}]
   </script></div>
 
   <h3>Interactive: outlier detector</h3>
@@ -949,10 +949,10 @@ for c in ["maydon", "metro_m", "narx"]:
   (function(){
     var w=document.getElementById('a03-od'); if(!w) return;
     var D=[
-      {n:'narx (mln so‘m) — 9800 kiritish xatosi',u:'mln',v:[620,1050,330,840,980,450,500,360,1480,560,520,1190,890,9800,590],x:'9800 — xato: boshqa e’lonlar bilan solishtirsak, bu 980 bo‘lishi kerak. To‘g‘ri yo‘l — tuzatish yoki NaN qilib to‘ldirish.'},
-      {n:'maydon (m²) — 520 kiritish xatosi',u:'m²',v:[54,78,38,72,58,520,40,35,105,82,50,70,80,64,96,61],x:'520 m² li 2 xonali kvartira bo‘lmaydi — ortiqcha 0. 105 va 96 esa haqiqiy katta kvartiralar: k ni kichraytirsangiz, ular ham «outlier» bo‘lib qoladi.'},
-      {n:'metro_m (m) — haqiqiy uzoq uylar',u:'m',v:[600,900,2500,700,400,500,3000,1200,650,1100,1500,2800,350,750,1000,1300],x:'2500–3000 m — Sergeli kvartiralari haqiqatan metrodan uzoq. Bular xato emas, muhim ma’lumot: o‘chirsak, model chekka tumanlarni «unutadi».'},
-      {n:'oylik daromad (mln so‘m) — o‘ngga qiyshiq',u:'mln',v:[3.2,4.1,2.8,5.5,3.9,4.4,3.0,6.1,2.5,4.8,3.6,48,5.0,3.3,4.0,2.9,7.5,3.8,12,4.6],x:'Daromad taqsimoti tabiiy ravishda o‘ngga qiyshiq: 48 va 12 — haqiqiy yuqori daromadlar bo‘lishi mumkin. Bunday ustunlar uchun log1p ko‘pincha eng yaxshi tanlov.'}
+      {n:'price (mln soum): 9800 is an entry error',u:'mln',v:[620,1050,330,840,980,450,500,360,1480,560,520,1190,890,9800,590],x:'9800 is an error: compared with other listings, it should be 980. The right way is to correct it, or set it to NaN and fill it.'},
+      {n:'area (m²): 520 is an entry error',u:'m²',v:[54,78,38,72,58,520,40,35,105,82,50,70,80,64,96,61],x:'There is no 2-room flat of 520 m²: there is an extra 0. But 105 and 96 really are large flats: if you lower k, they become “outliers” too.'},
+      {n:'metro_m (m): homes that really are far',u:'m',v:[600,900,2500,700,400,500,3000,1200,650,1100,1500,2800,350,750,1000,1300],x:'2500–3000 m: the Sergeli flats really are far from the metro. These are not errors but important information: if we delete them, the model “forgets” the outlying districts.'},
+      {n:'monthly income (mln soum): right-skewed',u:'mln',v:[3.2,4.1,2.8,5.5,3.9,4.4,3.0,6.1,2.5,4.8,3.6,48,5.0,3.3,4.0,2.9,7.5,3.8,12,4.6],x:'Income distribution is naturally right-skewed: 48 and 12 may well be real high incomes. For such columns log1p is often the best choice.'}
     ];
     var di=0, qo='iqr', act='none', sel=w.querySelector('.a03-d'), sl=w.querySelector('.a03-s'), sv=w.querySelector(':scope > svg');
     D.forEach(function(d,i){ var o=document.createElement('option'); o.value=i; o.textContent=d.n; sel.appendChild(o); });
@@ -964,7 +964,7 @@ for c in ["maydon", "metro_m", "narx"]:
     function bounds(a,t){ if(qo==='iqr'){ var q1=q(a,.25), q3=q(a,.75), i=q3-q1; return [q1-t*i,q3+t*i]; } var m=mean(a), s=sd(a); return [m-t*s,m+t*s]; }
     function row(nm,a){ return '<tr><th>'+nm+'</th><td>'+a.length+'</td><td>'+f(mean(a))+'</td><td>'+f(q(a,.5))+'</td><td>'+f(sd(a))+'</td><td>'+f(Math.min.apply(null,a))+'</td><td>'+f(Math.max.apply(null,a))+'</td></tr>'; }
     function draw(){
-      var d=D[di], a=d.v, t=+sl.value; w.querySelector('.a03-v').textContent=t.toFixed(1); w.querySelector('.a03-lb').textContent=qo==='iqr'?'k':'|z| chegarasi';
+      var d=D[di], a=d.v, t=+sl.value; w.querySelector('.a03-v').textContent=t.toFixed(1); w.querySelector('.a03-lb').textContent=qo==='iqr'?'k':'|z| threshold';
       var b=bounds(a,t), out=a.filter(function(v){return v<b[0]||v>b[1];});
       var mn=Math.min.apply(null,a.concat([b[0]])), mx=Math.max.apply(null,a.concat([b[1]])), L=30, W=560; function X(v){ return L+(v-mn)/((mx-mn)||1)*W; }
       var s='<rect x="'+X(b[0])+'" y="18" width="'+Math.max(1,X(b[1])-X(b[0]))+'" height="104" fill="rgba(52,211,153,.10)" stroke="rgba(52,211,153,.5)" stroke-dasharray="4 3"/>';
@@ -975,16 +975,16 @@ for c in ["maydon", "metro_m", "narx"]:
       s+='<line x1="'+L+'" y1="164" x2="'+(L+W)+'" y2="164" stroke="rgba(255,255,255,.25)"/><text x="'+L+'" y="162" fill="#BDB6E2" font-size="10">'+f(mn)+'</text><text x="'+(L+W)+'" y="162" fill="#BDB6E2" font-size="10" text-anchor="end">'+f(mx)+'</text>';
       sv.innerHTML=s;
       var after, nm;
-      if(act==='del'){ after=a.filter(function(v){return v>=b[0]&&v<=b[1];}); nm='O‘chirilgandan keyin'; }
-      else if(act==='clip'){ after=a.map(function(v){ return Math.min(Math.max(v,b[0]),b[1]); }); nm='clip dan keyin'; }
-      else if(act==='log'){ after=a.map(function(v){ return Math.log(1+v); }); nm='log1p dan keyin'; }
-      var html=row('Asl ma’lumot',a); if(after&&after.length) html+=row(nm,after);
+      if(act==='del'){ after=a.filter(function(v){return v>=b[0]&&v<=b[1];}); nm='After removal'; }
+      else if(act==='clip'){ after=a.map(function(v){ return Math.min(Math.max(v,b[0]),b[1]); }); nm='After clip'; }
+      else if(act==='log'){ after=a.map(function(v){ return Math.log(1+v); }); nm='After log1p'; }
+      var html=row('Original data',a); if(after&&after.length) html+=row(nm,after);
       w.querySelector('.a03-t').innerHTML=html;
-      var msg='<b>'+out.length+' ta outlier</b>'+(out.length?': '+out.join(', ')+'. ':'. ')+d.x;
-      if(act==='del') msg+='<br>:ik-ogoh: O‘chirish '+(a.length-after.length)+' ta obyektni yo‘qotdi.';
-      if(act==='clip') msg+='<br>clip: obyektlar soni saqlandi, lekin chetki qiymatlar chegaraga «tortildi» — o‘rtacha va std keskin kamaydi.';
-      if(act==='log') msg+='<br>log1p: barcha qiymatlar «siqildi». Endi o‘rtacha va mediana bir-biriga ancha yaqin — taqsimot simmetrikroq. Natijani modeldan keyin teskari o‘zgartirish kerak: expm1.';
-      if(qo==='z') msg+='<br>Diqqat: z-score uchun o‘rtacha va std outlierning o‘zi bilan birga hisoblandi — shuning uchun kichik datasetda u «o‘zini yashirishi» mumkin.';
+      var msg='<b>'+out.length+' outliers</b>'+(out.length?': '+out.join(', ')+'. ':'. ')+d.x;
+      if(act==='del') msg+='<br>:ik-ogoh: Removal lost '+(a.length-after.length)+' object(s).';
+      if(act==='clip') msg+='<br>clip: the number of objects is preserved, but extreme values are “pulled” to the boundary, so the mean and std drop sharply.';
+      if(act==='log') msg+='<br>log1p: all values are “compressed”. Now the mean and median are much closer, so the distribution is more symmetric. The result must be transformed back after the model: expm1.';
+      if(qo==='z') msg+='<br>Note: for the z-score, the mean and std were computed including the outlier itself, so in a small dataset it can “hide itself”.';
       w.querySelector('.a03-m').innerHTML=msg;
     }
     sel.addEventListener('change',function(){ di=+sel.value; draw(); });
@@ -1675,11 +1675,11 @@ print("Eng ko‘p tuman:", t["tuman"].mode()[0])
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"Target (narx) ustuni bo‘sh bo‘lgan qatorlar bilan odatda nima qilinadi?","o":["O‘chiriladi","O‘rtacha bilan to‘ldiriladi","0 bilan to‘ldiriladi","Test qismiga o‘tkaziladi"],"a":0,"e":"Model to‘qib chiqarilgan javobni o‘rganmasligi uchun bunday qatorlar chiqariladi."},
+  [{"q":"What is usually done with rows where the target (narx) column is empty?","o":["They are removed","They are filled with the mean","They are filled with 0","They are moved to the test set"],"a":0,"e":"Such rows are dropped so that the model does not learn made-up answers."},
    {"q":"<code>s.quantile(0.25) = 52</code>, <code>s.quantile(0.75) = 80</code>, k = 1.5. Yuqori chegara:","o":["122","108","94","80"],"a":0,"e":"IQR = 28; 80 + 1.5 × 28 = 122."},
-   {"q":"Qaysi usul obyektni saqlab, faqat uning chetki qiymatini o‘zgartiradi?","o":["clip","dropna","drop_duplicates","SimpleImputer"],"a":0,"e":"clip qiymatni chegaraga tenglaydi."},
-   {"q":"Kategorial ustundagi NaN ni to‘ldirishning to‘g‘ri yozuvi:","o":["<code>s.fillna(s.mode()[0])</code>","<code>s.fillna(s.mean())</code>","<code>s.fillna(s.mode())</code>","<code>s.dropna(s.mode())</code>"],"a":0,"e":"mode() Series qaytaradi — birinchi elementni olamiz."},
-   {"q":"Nima uchun xato outlierlarni to‘ldirishdan OLDIN NaN qilish kerak?","o":["Aks holda mediana/o‘rtacha outlier ta’sirida hisoblanadi","pandas boshqacha ishlamaydi","NaN tezroq ishlaydi","Bu shart emas"],"a":0,"e":"To‘ldiruvchi statistika «toza» qiymatlardan olinishi kerak."}]
+   {"q":"Which method keeps the object and changes only its extreme value?","o":["clip","dropna","drop_duplicates","SimpleImputer"],"a":0,"e":"clip sets the value to the boundary."},
+   {"q":"The correct way to write filling NaN in a categorical column:","o":["<code>s.fillna(s.mode()[0])</code>","<code>s.fillna(s.mean())</code>","<code>s.fillna(s.mode())</code>","<code>s.dropna(s.mode())</code>"],"a":0,"e":"mode() returns a Series, so we take the first element."},
+   {"q":"Why should erroneous outliers be turned into NaN BEFORE filling?","o":["Otherwise the median/mean is computed under the outliers' influence","pandas cannot work any other way","NaN runs faster","It is not necessary"],"a":0,"e":"The filling statistic must be taken from “clean” values."}]
   </script></div>
 </section>
 
@@ -1708,7 +1708,7 @@ print("Eng ko‘p tuman:", t["tuman"].mode()[0])
     <li>Write a <code>tozala()</code> function like the one in the Boss level for your own dataset and comment on every step.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment (dataset)"><script type="application/json">
-  ["Talabalar: yosh, GPA, davomat %, haftalik o‘qish soati, fakultet","Bank mijozlari: yosh, oylik daromad, kredit summasi, staj, viloyat","Avtomobil e’lonlari: yil, probeg, dvigatel hajmi, narx, marka","Taksi safarlari: masofa, davomiylik, narx, choy puli, tuman","Onlayn do‘kon: narx, chegirma %, sotuvlar soni, reyting, toifa","Elektr iste’moli: maydon, aholi, oylik kVt·soat, to‘lov, mahalla","Ob-havo stansiyasi: harorat, namlik, bosim, shamol, oy","Fitnes ilovasi: qadamlar, kaloriya, uyqu soati, puls, hafta kuni","Mobil abonentlar: daqiqalar, GB, SMS, oylik to‘lov, tarif","Kafe buyurtmalari: summa, taomlar soni, kutish vaqti, choy puli, filial","Fermerlar: maydon (ga), hosil (s/ga), suv sarfi, o‘g‘it, ekin turi","Kutubxona: sahifalar, o‘qilgan marta, reyting, nashr yili, janr"]
+  ["Students: age, GPA, attendance %, weekly study hours, faculty","Bank customers: age, monthly income, loan amount, work experience, region","Car listings: year, mileage, engine size, price, make","Taxi rides: distance, duration, fare, tip, district","Online store: price, discount %, number of sales, rating, category","Electricity use: floor area, residents, monthly kWh, bill, neighbourhood","Weather station: temperature, humidity, pressure, wind, month","Fitness app: steps, calories, hours of sleep, pulse, day of week","Mobile subscribers: minutes, GB, SMS, monthly fee, plan","Café orders: total, number of dishes, waiting time, tip, branch","Farmers: area (ha), yield (c/ha), water use, fertiliser, crop type","Library: pages, times read, rating, publication year, genre"]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -2053,7 +2053,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

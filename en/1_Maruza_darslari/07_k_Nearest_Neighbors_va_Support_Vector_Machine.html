@@ -670,16 +670,16 @@ code{color:var(--accent)}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Klassifikatsiya (classification)","d":"Placing the object in one of the predefined classes: spam / not spam, olma / nok / behi."},
-   {"t":"k-NN (k-Nearest Neighbors)","d":"Closest to the new object <b>and k</b> It's an algorithm that finds every single case study and grades it with the majority of votes."},
-   {"t":"Lazy learning","d":"The model doesn't compute anything in the training phase, it just remembers information."},
-   {"t":"Distance metric function","d":"Two objects measure how small they are: Euclid, Manhattan, Minkowski, Chebyshev."},
-   {"t":"Scaling feature","d":"Uniform size of the characters (StandardScaler, MinMaxScaler) is required for distance-based algorithms."},
-   {"t":"SVM (Support Vector Machine) is","d":"Between two classes <b>the maximum margin</b> The algorithm for finding the limit of a vector that passes through an axis is called the method of support vectors."},
-   {"t":"Giper-tekislik (hyperplane)","d":"n o‘lchamli fazoni ikkiga bo‘luvchi «tekislik»: w·x + b = 0. 2D da — to‘g‘ri chiziq, 3D da — tekislik."},
-   {"t":"Margin (oraliq)","d":"The width of street from the dividing line to the nearest points in both classes: 2 / ‖w‖."},
-   {"t":"Support vectors","d":"The study points that lie on or within the boundary of a margin. They're the only ones that define the boundary, so even if you delete all the others, the model doesn't change."},
-   {"t":"Trick of the kernel","d":"A way to compute the scalar product of a higher-dimensional space without moving data into it."}
+   {"t":"Klassifikatsiya (classification)","d":"Assigning an object to one of the classes known in advance: “spam / not spam”, “apple / pear / quince”. A supervised learning problem."},
+   {"t":"k-NN (k-Nearest Neighbors)","d":"An algorithm that finds the <b>k</b> training examples nearest to a new object and assigns a class by their majority vote."},
+   {"t":"Lazy learning","d":"The model computes nothing at the training stage, it only remembers the data. All computation happens at prediction time. k-NN is like that."},
+   {"t":"Distance metric","d":"Measures how “far apart” two objects are: Euclidean, Manhattan, Minkowski, Chebyshev."},
+   {"t":"Feature scaling","d":"Bringing features to the same scale (StandardScaler, MinMaxScaler). Mandatory for distance-based algorithms."},
+   {"t":"SVM (Support Vector Machine)","d":"An algorithm that finds the separating boundary passing between two classes with the <b>largest margin</b>. In Russian: метод опорных векторов."},
+   {"t":"Hyperplane","d":"A “plane” that splits n-dimensional space in two: w·x + b = 0. In 2D it is a straight line, in 3D a plane."},
+   {"t":"Margin","d":"The width of the “street” from the separating boundary to the nearest points of both classes: 2 / ‖w‖."},
+   {"t":"Support vectors","d":"Training points lying on the margin boundary or inside it. Only they determine the boundary — even if you delete the rest, the model does not change."},
+   {"t":"Kernel trick","d":"A way to compute the dot product in a high-dimensional space without “moving” the data there. For nonlinear boundaries: poly, rbf."}
   ]
   </script></div>
 </section>
@@ -849,7 +849,7 @@ print("Bashorat:", max(ovozlar, key=ovozlar.get))
         cx.globalAlpha=1;
       }
       pts.forEach(function(p){ cx.beginPath(); cx.arc(p.x,p.y,6,0,7); cx.fillStyle=COL[p.c]; cx.fill(); cx.strokeStyle='rgba(0,0,0,.45)'; cx.stroke(); });
-      if(!pts.length){ out.textContent='First, add a few points from the A/B/C classes.'; return; }
+      if(!pts.length){ out.textContent='First add a few points of classes A/B/C.'; return; }
       var kk=Math.min(k,pts.length), r=tasnif(q,kk);
       var R=r.nb[r.nb.length-1].d;
       cx.setLineDash([6,5]); cx.strokeStyle='#E879F9'; cx.lineWidth=1.5; cx.beginPath();
@@ -859,10 +859,10 @@ print("Bashorat:", max(ovozlar, key=ovozlar.get))
       r.nb.forEach(function(n){ cx.beginPath(); cx.moveTo(q.x,q.y); cx.lineTo(n.o.x,n.o.y); cx.strokeStyle=COL[n.c]; cx.lineWidth=1.3; cx.stroke(); });
       cx.beginPath(); cx.moveTo(q.x,q.y-11); cx.lineTo(q.x+10,q.y+8); cx.lineTo(q.x-10,q.y+8); cx.closePath();
       cx.fillStyle=COL[r.c]; cx.fill(); cx.lineWidth=2.5; cx.strokeStyle='#fff'; cx.stroke(); cx.lineWidth=1;
-      var t='k = '+kk+' ta qo‘shni · ovozlar: A = '+r.v[0]+', B = '+r.v[1]+', C = '+r.v[2]+'\nBashorat: sinf '+NOM[r.c]+(r.teng?'  (ovozlar teng — eng yaqin qo‘shni hal qildi)':'');
-      t+='\nEng yaqin 3 tasi: '+r.nb.slice(0,3).map(function(n){ return NOM[n.c]+' ('+n.d.toFixed(0)+' px)'; }).join(', ');
-      if(k>pts.length) t+='\n:ik-ogoh: k nuqtalar sonidan katta — barcha nuqtalar qo‘shni bo‘lib qoldi.';
-      out.innerHTML=t.replace(/:ik-ogoh:/,'<b style="color:var(--warn)">Diqqat:</b>');
+      var t='k = '+kk+' neighbors · votes: A = '+r.v[0]+', B = '+r.v[1]+', C = '+r.v[2]+'\nBashorat: sinf '+NOM[r.c]+(r.teng?'  (votes are tied — the nearest neighbor decided)':'');
+      t+='\nNearest 3: '+r.nb.slice(0,3).map(function(n){ return NOM[n.c]+' ('+n.d.toFixed(0)+' px)'; }).join(', ');
+      if(k>pts.length) t+='\n:ik-ogoh: k is larger than the number of points — all the points became neighbors.';
+      out.innerHTML=t.replace(/:ik-ogoh:/,'<b style="color:var(--warn)">Note:</b>');
     }
     function pos(e){ var b=cv.getBoundingClientRect(); return {x:(e.clientX-b.left)*cv.width/b.width,y:(e.clientY-b.top)*cv.height/b.height}; }
     cv.addEventListener('click',function(e){ var p=pos(e); if(mode==='q'){ q=p; } else { pts.push({x:p.x,y:p.y,c:+mode}); } draw(); });
@@ -927,10 +927,10 @@ print(f"StandardScaler bilan:      {masht.score(X_te, y_te):.3f}")
   <div class="callout info"><span class="ct">Did you know?</span><p><b>The curse of dimensionality</b>: when there are hundreds of features, the distances from random points to their nearest and farthest neighbours become almost equal — the notion of “nearest” blurs. That is why features are often selected or PCA is applied before k-NN (Lectures 4 and 12). To speed up search in large datasets, KD-tree and Ball-tree structures are used: in sklearn, <code>algorithm="auto"</code> chooses them itself.</p></div>
 
   <div class="w-tf" data-title="Quick check: k-NN"><script type="application/json">
-  [{"s":"k-NN da <code>fit()</code> chaqirilganda model og‘irliklari gradient tushish bilan hisoblanadi.","a":false,"e":"k-NN dangasa: fit stores only data (mostly builds a search tree)."},
-   {"s":"k = 1 bo‘lganda k-NN o‘quv to‘plamida 100% aniqlik beradi (takroriy nuqtalar bo‘lmasa).","a":true,"e":"The nearest neighbor of each learning point is itself, so the learning accuracy is tricky and needs to be checked in a test."},
-   {"s":"Distance-based algorithms don't need to scale characters.","a":false,"e":"Instead, is mandatory. The character in the major unity can fully represent the distance ."},
-   {"s":"The distance from Manhattan is never less than the Euclidean distance.","a":true,"e":"|a|+|b| ≥ √(a²+b²) har doim bajariladi (uchburchak tengsizligi)."}]
+  [{"s":"In k-NN, when <code>fit()</code> is called, the model weights are computed by gradient descent.","a":false,"e":"k-NN is “lazy”: fit only stores the data (at most it builds a search tree). There are no weights at all."},
+   {"s":"With k = 1, k-NN gives 100% accuracy on the training set (if there are no duplicate points).","a":true,"e":"The nearest neighbor of each training point is itself. So training accuracy is deceptive and checking on test is essential."},
+   {"s":"Distance-based algorithms do not require feature scaling.","a":false,"e":"On the contrary — it is mandatory. A feature in large units “takes over” the distance completely."},
+   {"s":"Manhattan distance is never smaller than Euclidean distance.","a":true,"e":"|a|+|b| ≥ √(a²+b²) always holds (triangle inequality)."}]
   </script></div>
 
   <h3>8. The idea of SVM: the widest street between two neighbourhoods</h3>
@@ -1011,7 +1011,7 @@ print(f"StandardScaler bilan:      {masht.score(X_te, y_te):.3f}")
         P.forEach(function(p){ var s=p.x*ux+p.y*uy; if(p.c>0) mnP=Math.min(mnP,s); else mxN=Math.max(mxN,s); });
         var gap=mnP-mxN; if(gap>best){ best=gap; bt=d; bc=(mnP+mxN)/2; }
       }
-      if(best<=0){ o.textContent='Classes are not separated by a line (a dash). True SVM uses soft margin (C) in this case.'; return; }
+      if(best<=0){ o.textContent='The classes cannot be separated by a line (heavily mixed). A real SVM uses a soft margin (C) in such a case.'; return; }
       var t=bt%180, flip=bt>=180;
       var ux=Math.cos(t*Math.PI/180), uy=Math.sin(t*Math.PI/180), c=flip?-bc:bc;
       th.value=t; of.value=Math.round(c-(C.x*ux+C.y*uy)); draw(true, t, c-(C.x*ux+C.y*uy));
@@ -1037,10 +1037,10 @@ print(f"StandardScaler bilan:      {masht.score(X_te, y_te):.3f}")
         if(yom){ cx.lineWidth=3; cx.strokeStyle='#fff'; cx.stroke(); cx.lineWidth=1; }
         if(r.xato===0 && Math.abs(Math.abs(s)-r.m)<0.8){ sv++; cx.beginPath(); cx.arc(p.x,p.y,12,0,7); cx.strokeStyle='#FBBF24'; cx.lineWidth=2.5; cx.stroke(); cx.lineWidth=1; }
       });
-      if(r.xato){ o.textContent='Noto‘g‘ri tomonda: '+r.xato+' dot (white circle) The line does not separate the classes Change the angle and shift.'; return; }
+      if(r.xato){ o.textContent='On the wrong side: '+r.xato+' points (white ring). The line does not separate the classes — change the angle and the shift.'; return; }
       var kenglik=2*r.m;
       if(kenglik>rekord+0.05){ rekord=kenglik; w.querySelector('.m07-rek').textContent=rekord.toFixed(1)+' px'; }
-      o.textContent='Barcha nuqtalar to‘g‘ri ajratildi ✓\nKo‘cha (margin) kengligi: '+kenglik.toFixed(1)+' px\nTayanch vektorlar: '+sv+' ta (yellow ring)'+(aniq?'\nBu — SVM topgan eng keng ko‘cha (qattiq margin).':'');
+      o.textContent='All points are separated correctly ✓\nStreet (margin) width: '+kenglik.toFixed(1)+' px\nSupport vectors: '+sv+' (yellow ring)'+(aniq?'\nThis is the widest street found by SVM (hard margin).':'');
     }
     cv.addEventListener('click',function(e){ var b=cv.getBoundingClientRect(); P.push({x:(e.clientX-b.left)*cv.width/b.width,y:(e.clientY-b.top)*cv.height/b.height,c:+w.querySelector('.m07-cl').value}); rekord=0; w.querySelector('.m07-rek').textContent='—'; draw(); });
     th.addEventListener('input',function(){ draw(); }); of.addEventListener('input',function(){ draw(); });
@@ -1212,12 +1212,12 @@ print(max(set(qoshni), key=qoshni.count))
     <li>C is the penalty for errors (large C → narrow margin); the kernel trick gives a non-linear boundary (rbf, poly), gamma is the radius of influence.</li>
   </ol></div>
   <div class="w-match" data-title="Concept and its meaning"><script type="application/json">
-  [["k = 1","Highly sensitive to noise, 100% in training"],["weights=\"distance\"","The nearest neighbor gets more votes"],["Tayanch vektor","Point at the margin boundary"],["Katta C","Narrow margin, low reading error"],["kernel=\"rbf\"","Curved boundary"],["StandardScaler","Mean 0, standard deviation 1"]]
+  [["k = 1","Very sensitive to noise, 100% on training"],["weights=\"distance\"","A closer neighbor gets a bigger vote"],["Tayanch vektor","A point on the margin boundary"],["Large C","Narrow margin, few training errors"],["kernel=\"rbf\"","Nonlinear (curved) boundary"],["StandardScaler","Mean 0, standard deviation 1"]]
   </script></div>
   <div class="w-trials" data-title="Predict, then check"><script type="application/json">
-  [{"t":"k = n bo‘lsa","task":"<p>O‘quv to‘plamida 60 ta «A» va 40 ta «B» bor (n = 100). k-NN ni <code>k = 100</code> bilan ishlatdik.</p>","predict":{"q":"What is the prediction for an optional new point?","o":["Har doim A","Har doim B","Dependent on the position of a point","Xato chiqadi"],"a":0},"result":"Har doim <b>A</b>","why":"Barcha 100 ta nuqta qo‘shni bo‘ladi, ovozlar har doim 60:40. Model eng ko‘p uchraydigan sinfni qaytaradigan «dummy» klassifikatorga aylanadi.","more":"This is the extreme case of underfitting."},
-   {"t":"Delete the remote point","task":"<p>We've trained the linear SVM by removing 10 points on a straight line, far away from the edge of the curve, and retrain the model.</p>","predict":{"q":"How does the dividing line change?","o":["Umuman o‘zgarmaydi","Biroz siljiydi","Butunlay o‘zgaradi","Margin expands twice"],"a":0},"result":"O‘zgarmaydi","why":"The boundary is only defined by the basis vectors. The distant points are not active under optimization conditions.","more":"You've tested this yourself in an interactive visualizer."},
-   {"t":"Income and age","task":"<p>Two characters in k-NN: age (1870) and monthly income (in sums, millions).</p>","predict":{"q":"What's the main character that determines distance?","o":["Yosh","Daromad","Ikkalasi teng","Hech biri"],"a":1},"result":"<b>Daromad</b>","why":"The difference in income is millions, the difference in age is tens, and when you add up the squares, the contribution of age is almost zero.","more":"The solution is StandardScaler or MinMaxScaler."}]
+  [{"t":"If k = n","task":"<p>The training set has 60 “A” and 40 “B” (n = 100). We used k-NN with <code>k = 100</code>.</p>","predict":{"q":"What will the prediction be for any new point?","o":["Always A","Always B","It depends on where the point is","An error occurs"],"a":0},"result":"Always <b>A</b>","why":"All 100 points are neighbors, and the votes are always 60:40. The model turns into a “dummy” classifier that returns the most frequent class.","more":"This is the most extreme case of underfitting."},
+   {"t":"Deleting a far-away point","task":"<p>A linear SVM was trained. We removed from the training set 10 points lying on the correct side, well away from the margin boundary, and retrained the model.</p>","predict":{"q":"How does the separating boundary change?","o":["It does not change at all","It shifts slightly","It changes completely","The margin becomes twice as wide"],"a":0},"result":"Does not change","why":"The boundary is determined only by the support vectors. Far-away points are not “active” in the optimization constraints.","more":"You checked this yourself in the interactive visualizer."},
+   {"t":"Income and age","task":"<p>Two features in k-NN: age (18–70) and monthly income (in soum, millions). No scaling was done.</p>","predict":{"q":"Which feature mainly determines the distance?","o":["Age","Daromad","Ikkalasi teng","Hech biri"],"a":1},"result":"<b>Daromad</b>","why":"Income differences are in millions, age differences in tens. In the sum of squares the contribution of age is almost zero.","more":"The solution is StandardScaler or MinMaxScaler."}]
   </script></div>
 </section>
 
@@ -1315,16 +1315,16 @@ print(f"{eng} {vazn[eng]:.3f}")
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 7"><script type="application/json">
-  [{"q":"What does the k-NN algorithm do in the fitness training phase?","o":["Stores read-only data","Finding weights by gradient descent","The separator creates a hyperplane","Daraxt o‘stiradi"],"a":0,"e":"k-NN lazy algorithm: all calculations are in the prediction."},
-   {"q":"(0, 0) va (3, 4) nuqtalar orasidagi Manxetten masofasi nechaga teng?","o":["7","5","4","12"],"a":0,"e":"|3 − 0| + |4 − 0| = 7. Evklid masofasi esa 5 bo‘lardi."},
-   {"q":"k juda kichik (k = 1) bo‘lsa, k-NN da qanday muammo yuzaga keladi?","o":["Overfitting: hypersensitivity to noise","Underfitting: the model is too simple","Model o‘qitilmaydi","Masofa hisoblanmaydi"],"a":0,"e":"Each random point is surrounded by a region."},
-   {"q":"Why do we need to scale characters before k-NN?","o":["To prevent the greater-than sign from fully specifying a distance","To learn the model more quickly","to automatically select k","To reduce the number of classes"],"a":0,"e":"All characters in the distance formula must have equal rights."},
-   {"q":"Which boundary does the SVM choose?","o":["With the largest margin between classes","Maximum number of passes","Coordinate passing through","Tasodifiy ajratuvchi"],"a":0,"e":"Maximum margin classifier is the main idea of SVM."},
-   {"q":"In SVM, the support vectors are...","o":["study points that lie within or on the margin","all the study points","only incorrectly classified points","w vektorining koordinatalari"],"a":0,"e":"These are the only points that define a boundary."},
-   {"q":"w = (3, 4) bo‘lsa, margin kengligi 2/‖w‖ nechaga teng?","o":["0.4","0.2","2.5","5"],"a":0,"e":"‖w‖ = √(9 + 16) = 5; 2/5 = 0.4."},
-   {"q":"What happens if we make C too large in SVM?","o":["The margin narrows, the model tries to avoid learning errors","Margin kengayadi","The kernel will automatically change to rbf","The number of base vectors always increases"],"a":0,"e":"Large C large fine for error → narrow margin, risk of overfitting."},
-   {"q":"What is the essence of kernel trick?","o":["Finding a scalar product in high-dimensional space without computing φ","Ma’lumotni kichraytirish","Belgilarni o‘chirish","Select k automatically"],"a":0,"e":"K(a, b) = φ(a)·φ(b) — φ aniq hisoblanmaydi."},
-   {"q":"One class encloses the other.","o":["SVC(kernel=\"rbf\")","SVC(kernel=\"linear\")","Logistic regression only","No model can be separated"],"a":0,"e":"You need a fine-grained border The RBF kernel provides this (k-NN also works well)."}]
+  [{"q":"What does the k-NN algorithm do at the training (fit) stage?","o":["It merely stores the training data","It finds weights by gradient descent","It builds a separating hyperplane","It grows a tree"],"a":0,"e":"k-NN is a lazy algorithm: all computation is at prediction time."},
+   {"q":"What is the Manhattan distance between the points (0, 0) and (3, 4)?","o":["7","5","4","12"],"a":0,"e":"|3 − 0| + |4 − 0| = 7. The Euclidean distance would be 5."},
+   {"q":"What problem arises in k-NN if k is very small (k = 1)?","o":["Overfitting: excessive sensitivity to noise","Underfitting: the model is too simple","The model is not trained","Distance is not computed"],"a":0,"e":"A separate region appears around every random point."},
+   {"q":"Why must features be scaled before k-NN?","o":["So that a feature in large units does not completely dominate the distance","So that the model trains faster","In order to choose k automatically","In order to reduce the number of classes"],"a":0,"e":"All features should have equal rights in the distance formula."},
+   {"q":"Which boundary does SVM choose?","o":["The one with the largest margin between the classes","The one passing through the most points","The one passing through the origin","A random separator"],"a":0,"e":"The maximum margin classifier is the core idea of SVM."},
+   {"q":"Support vectors in SVM are…","o":["training points lying on the margin boundary or inside it","all the training points","only the misclassified points","the coordinates of the vector w"],"a":0,"e":"Only these points determine the boundary."},
+   {"q":"If w = (3, 4), what is the margin width 2/‖w‖?","o":["0.4","0.2","2.5","5"],"a":0,"e":"‖w‖ = √(9 + 16) = 5; 2/5 = 0.4."},
+   {"q":"What happens if we make the C parameter in SVM very large?","o":["The margin narrows, the model tries to allow no training errors","The margin widens","The kernel automatically switches to rbf","The number of support vectors always increases"],"a":0,"e":"A large C is a heavy penalty for errors → narrow margin, risk of overfitting."},
+   {"q":"What is the essence of the kernel trick?","o":["Finding the dot product in a high-dimensional space without computing φ","Making the data smaller","Removing features","Choosing k automatically"],"a":0,"e":"K(a, b) = φ(a)·φ(b) — φ aniq hisoblanmaydi."},
+   {"q":"One class surrounds the other in a ring. Which model fits best?","o":["SVC(kernel=\"rbf\")","SVC(kernel=\"linear\")","Only logistic regression","No model can separate them"],"a":0,"e":"A nonlinear boundary is needed — the RBF kernel provides it (k-NN also works well)."}]
   </script></div>
 </section>
 
@@ -1354,18 +1354,18 @@ print(f"{eng} {vazn[eng]:.3f}")
     <li>A 1-page summary: which model works well with which parameter, and why.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["load_iris: classification of flower types (4 characters, 3 classes). compare k-NN and SVM.",
-   "load_wine: wine varieties (13 characters). Specify the scaling effect for both k-NN and SVM.",
-   "load_breast_cancer: o‘smani tasniflash (30 belgi). RBF-SVM uchun gamma ∈ {0.001, 0.01, 0.1} ni sinang.",
-   "load_digits: handwritten numbers (64 characters). compare the Euclidean and Manhattan distances in k-NN.",
-   "make_moons(n_samples=300, noise=0.25): yarim oylar. Linear va rbf yadrolarini taqqoslang.",
-   "make_circles(n_samples=300, factor=0.5, noise=0.1): halqalar. z = x² + y² belgisini qo‘lda qo‘shib, linear SVM bilan sinang.",
-   "A 30-line table that you created: students (% of attendance, average score) → grant/contract. with k-NN.",
-   "A 30-line table that you have created: fruits (weight g, diameter cm) → apple/dot/behi. k-NN and SVM.",
-   "make_blobs(centers=3, cluster_std=1.5, random_state=1): 3 sinfli SVM (one-vs-one) va k-NN.",
-   "load_iris faqat 2 belgisi (petal length, petal width): k = 1, 5, 25 uchun qaror chegarasini so‘z bilan tasvirlang va aniqliklarni solishtiring.",
-   "load_breast_cancer: C ∈ {0.01, 0.1, 1, 10, 100} uchun chiziqli SVM tayanch vektorlar sonini jadvalga yozing va tahlil qiling.",
-   "load_digits: k-NN da weights=\"uniform\" va weights=\"distance\" ni k = 1…10 da solishtiring."]
+  ["load_iris: classify flower species (4 features, 3 classes). Compare k-NN and SVM.",
+   "load_wine: wine varieties (13 features). Show the effect of scaling for both k-NN and SVM.",
+   "load_breast_cancer: tumor classification (30 features). For RBF-SVM try gamma ∈ {0.001, 0.01, 0.1}.",
+   "load_digits: handwritten digits (64 features). Compare Euclidean and Manhattan distances in k-NN.",
+   "make_moons(n_samples=300, noise=0.25): half-moons. Compare the linear and rbf kernels.",
+   "make_circles(n_samples=300, factor=0.5, noise=0.1): rings. Add the feature z = x² + y² by hand and try it with a linear SVM.",
+   "A 30-row table you make yourself: students (attendance %, average score) → “grant / contract”. With k-NN.",
+   "A 30-row table you make yourself: fruits (weight g, diameter cm) → “apple / pear / quince”. k-NN and SVM.",
+   "make_blobs(centers=3, cluster_std=1.5, random_state=1): 3-class SVM (one-vs-one) and k-NN.",
+   "Only 2 features of load_iris (petal length, petal width): describe in words the decision boundary for k = 1, 5, 25 and compare the accuracies.",
+   "load_breast_cancer: for C ∈ {0.01, 0.1, 1, 10, 100}, record the number of support vectors of a linear SVM in a table and analyze it.",
+   "load_digits: in k-NN, compare weights=\"uniform\" and weights=\"distance\" for k = 1…10."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1709,7 +1709,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

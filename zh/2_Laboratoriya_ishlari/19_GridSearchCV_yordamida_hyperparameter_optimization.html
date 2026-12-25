@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/19_GridSearchCV_yordamida_hyperparameter_optimization.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/2_Laboratoriya_ishlari/19_GridSearchCV_yordamida_hyperparameter_optimization.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/2_Laboratoriya_ishlari/19_GridSearchCV_yordamida_hyperparameter_optimization.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/19_GridSearchCV_yordamida_hyperparameter_optimization.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/19_GridSearchCV_yordamida_hyperparameter_optimization.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "A19", "kind": "laboratoriya", "num": 19, "prog": "ml", "title": "使用 GridSearchCV 进行超参数优化（hyperparameter optimization）", "lead": "模型已选定，数据已就绪——但 <code>C=1</code>、<code>max_depth=None</code>、<code>n_neighbors=5</code> 这类默认设置对你的问题是最优的吗？今天我们不靠猜测，而是用<b>系统化搜索</b>来拧动“调节旋钮”：手写循环 → <code>GridSearchCV</code> → 在 <code>Pipeline</code> 中搜索 → 分析 <code>cv_results_</code> → <code>RandomizedSearchCV</code>。全部在浏览器中的 scikit-learn 上完成。", "duration": "2 个学时（80 分钟）", "goals": ["清楚地解释参数（由模型学习得到）与超参数（由你选定）的区别", "构建 param_grid，并预先算出参数组合数和训练（fit）次数", "将 GridSearchCV 与 Pipeline 配合使用，并正确解读 best_params_、best_score_ 和测试结果", "对比 cv_results_ 表中的训练与 CV 结果，找出过拟合/欠拟合区域", "根据问题目标（accuracy、recall、f1）选择 scoring 参数", "用 RandomizedSearchCV 节省计算预算，并将结果与 GridSearchCV 进行比较", "遵守不把测试集“消耗”在超参数选择上的规则"], "plan": ["使用 GridSearchCV 进行超参数优化（hyperparameter optimization）"], "file": "19_GridSearchCV_yordamida_hyperparameter_optimization.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A19", "kind": "laboratoriya", "num": 19, "prog": "ml", "title": "使用 GridSearchCV 进行超参数优化（hyperparameter optimization）", "lead": "模型已选定，数据已就绪——但 <code>C=1</code>、<code>max_depth=None</code>、<code>n_neighbors=5</code> 这类默认设置对你的问题是最优的吗？今天我们不靠猜测，而是用<b>系统化搜索</b>来拧动“调节旋钮”：手写循环 → <code>GridSearchCV</code> → 在 <code>Pipeline</code> 中搜索 → 分析 <code>cv_results_</code> → <code>RandomizedSearchCV</code>。全部在浏览器中的 scikit-learn 上完成。", "duration": "2课时（80分钟）", "goals": ["清楚地解释参数（由模型学习得到）与超参数（由你选定）的区别", "构建 param_grid，并预先算出参数组合数和训练（fit）次数", "将 GridSearchCV 与 Pipeline 配合使用，并正确解读 best_params_、best_score_ 和测试结果", "对比 cv_results_ 表中的训练与 CV 结果，找出过拟合/欠拟合区域", "根据问题目标（accuracy、recall、f1）选择 scoring 参数", "用 RandomizedSearchCV 节省计算预算，并将结果与 GridSearchCV 进行比较", "遵守不把测试集“消耗”在超参数选择上的规则"], "plan": ["使用 GridSearchCV 进行超参数优化（hyperparameter optimization）"], "file": "19_GridSearchCV_yordamida_hyperparameter_optimization.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>机器学习入门</span></a>
@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Giperparametr (hyperparameter)","d":"在教学中 <b>在此之前</b> 您要选择的设置： <code>C</code>, <code>gamma</code>, <code>max_depth</code>, <code>n_neighbors</code>模型不会从数据中学习."},
-   {"t":"Parametr (parameter)","d":"Model <code>fit()</code> paytida ma’lumotdan o‘rganadigan qiymatlar: chiziqli modelda <code>coef_</code>, <code>intercept_</code>; daraxtda bo‘linish chegaralari."},
-   {"t":"网格 （param_grid）","d":"Sinaladigan qiymatlar lug‘ati: <code>{\"C\": [0.1, 1, 10], \"gamma\": [0.01, 0.1]}</code> → 3 × 2 = 6 ta kombinatsiya."},
-   {"t":"GridSearchCV","d":"在网格里 <b>每一个</b> 通过k-fold的交叉验证来评估组合，然后选择最好的组合并重新训练整个列车."},
-   {"t":"RandomizedSearchCV","d":"取代所有组合 <code>n_iter</code> 在大格子上，它可以节省大量的时间."},
-   {"t":"最好的参数 / 最好的成绩","d":"最好的组合及其 <b>平均简历结果</b> （不是测试结果！）"},
-   {"t":"cv_results_","d":"Har bir kombinatsiya bo‘yicha batafsil hisobot: <code>mean_test_score</code>, <code>std_test_score</code>, <code>rank_test_score</code>, vaqtlar. <code>pd.DataFrame</code> ga aylantirib tahlil qilinadi."},
-   {"t":"数据泄露","d":"测试或验证数据的信息被入到教学中，假设高分，而在现实生活中，模型失败了."}
+   {"t":"Giperparametr (hyperparameter)","d":"在训练<b>之前</b>由你选定的设置：<code>C</code>、<code>gamma</code>、<code>max_depth</code>、<code>n_neighbors</code>。模型不会从数据中学习它。"},
+   {"t":"参数（parameter）","d":"模型在 <code>fit()</code> 时从数据中学到的值：线性模型中是 <code>coef_</code>、<code>intercept_</code>；树中是划分阈值。"},
+   {"t":"参数网格（param_grid）","d":"待尝试取值的字典：<code>{\"C\": [0.1, 1, 10], \"gamma\": [0.01, 0.1]}</code> → 3 × 2 = 6 种组合。"},
+   {"t":"GridSearchCV","d":"用 k 折交叉验证评估网格中的<b>每一种</b>组合、选出最优者并在整个训练集上重新训练（refit）的工具。"},
+   {"t":"RandomizedSearchCV","d":"不尝试全部组合，而是随机抽取 <code>n_iter</code> 个。网格很大时能大幅节省时间。"},
+   {"t":"best_params_ / best_score_","d":"最优组合及其<b>交叉验证平均得分</b>（不是测试得分！）。"},
+   {"t":"cv_results_","d":"每种组合的详细报告：<code>mean_test_score</code>、<code>std_test_score</code>、<code>rank_test_score</code> 以及耗时。可转换为 <code>pd.DataFrame</code> 进行分析。"},
+   {"t":"数据泄漏（data leakage）","d":"测试或验证数据的信息“渗入”训练。结果虚高，而在现实中模型会垮掉。"}
   ]
   </script></div>
 </section>
@@ -716,10 +716,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout tip"><b>对数刻度法则。</b>对 <code>C</code>、<code>gamma</code>、<code>alpha</code>、<code>learning_rate</code> 这类超参数，不要按 0.1、0.2、0.3……尝试，而要按<b>10 倍步长</b>尝试：0.001、0.01、0.1、1、10。先用范围大的“粗”网格，再在胜出值附近用“细”网格。</div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"<code>LogisticRegression</code> 根据第 <code>coef_</code> 值是的超参数.","a":false,"e":"coef_ — model fit() paytida o‘rganadigan parametr. Giperparametr — masalan, C, penalty."},
-   {"s":"3 × 4 panjara va <code>cv=5</code> bo‘lsa, GridSearchCV jami 60 marta CV o‘qitishini bajaradi (refit’dan tashqari).","a":true,"e":"12 kombinatsiya × 5 fold = 60. refit=True bo‘lsa, yana 1 marta butun train’da: 61."},
-   {"s":"<code>best_score_</code> 测试套件中最好的模型的精度.","a":false,"e":"best_score_ — train ichidagi cross-validation o‘rtachasi. Test natijasi uchun grid.score(X_test, y_test)."},
-   {"s":"如果根据测试结果选择超参数，则测试值将是乐观的 （假高）.","a":true,"e":"测试是\"已见的\"：我们根据它进行了选择，所以选择在简历中只有一次，而测试是在最后一次."}]
+  [{"s":"<code>LogisticRegression</code> 的 <code>coef_</code> 值是超参数。","a":false,"e":"coef_ 是模型在 fit() 时学到的参数。超参数例如 C、penalty。"},
+   {"s":"3 × 4 网格加 <code>cv=5</code> 时，GridSearchCV 共执行 60 次交叉验证训练（不含 refit）。","a":true,"e":"12 种组合 × 5 折 = 60。若 refit=True，再在整个训练集上训练 1 次：61。"},
+   {"s":"<code>best_score_</code> 是最优模型在测试集上的准确率。","a":false,"e":"best_score_ 是训练集内部交叉验证的平均值。测试结果请用 grid.score(X_test, y_test)。"},
+   {"s":"如果按测试集结果选超参数，测试评估就会过于乐观（虚高）。","a":true,"e":"测试集就成了“看过的”：我们是迎合它做选择的。因此用交叉验证做选择，测试只在最后做一次。"}]
   </script></div>
 </section>
 
@@ -860,9 +860,9 @@ print(f"Test (bir marta): {grid.score(X_te, y_te):.3f}")
       return 'rgb('+Math.round(a[0]+(b[0]-a[0])*f)+','+Math.round(a[1]+(b[1]-a[1])*f)+','+Math.round(a[2]+(b[2]-a[2])*f)+')'; }
     function gcol(d){ var t=Math.max(0,Math.min(1,d/0.4)); return 'rgb('+Math.round(40+215*t)+','+Math.round(110-60*t)+','+Math.round(90+20*t)+')'; }
     function diag(i,j){ var c=CV[i][j], t=TR[i][j];
-      if(t<0.9 && c<0.9) return 'UNDERFIT： train 和 CV 都是非常简单的低模型 （强度调节）.';
-      if(t-c>0.05) return 'OVERFIT: train '+t.toFixed(3)+' 而简历则是 '+c.toFixed(3)+' 记住了一个模型列车.';
-      return '好的区域： 列车和简历接近，总结起来很好.'; }
+      if(t<0.9 && c<0.9) return 'UNDERFIT（欠拟合）：训练和交叉验证得分都低——模型过于简单（正则化过强）。';
+      if(t-c>0.05) return 'OVERFIT: train '+t.toFixed(3)+' 左右，而交叉验证为 '+c.toFixed(3)+' ——模型把训练集背下来了。';
+      return '良好区域：训练与交叉验证得分接近且都高——泛化良好。'; }
     var best=[0,0]; for(var i=0;i<6;i++) for(var j=0;j<6;j++) if(CV[i][j]>CV[best[0]][best[1]]) best=[i,j];
     function build(){
       var h='<tr><th>C \\ gamma</th>'+Gs.map(function(g){return '<th>'+g+'</th>';}).join('')+'</tr>';
@@ -884,39 +884,39 @@ print(f"Test (bir marta): {grid.score(X_te, y_te):.3f}")
     tab.addEventListener('click',function(e){ var td=e.target.closest('td'); if(!td||busy) return; var i=+td.dataset.i, j=+td.dataset.j;
       if(mode==='game'){
         if(td.classList.contains('op')) return;
-        if(opened>=6){ info.textContent='工作结束了. 再按"玩"，重新开始.'; return; }
+        if(opened>=6){ info.textContent='尝试次数已用完。再次点击“游戏”按钮重新开始。'; return; }
         td.classList.add('op'); opened++; if(found<0||CV[i][j]>CV[found[0]][found[1]]) found=[i,j]; paint();
-        cnt.textContent='Ochilgan: '+opened+' / 6 · fit sarfi: '+(opened*(+kS.value))+' (grid search 36 tasini ochardi)';
+        cnt.textContent='已打开： '+opened+' / 6 · fit sarfi: '+(opened*(+kS.value))+' (grid search 36 tasini ochardi)';
         if(opened===6){ var fv=CV[found[0]][found[1]], bv=CV[best[0]][best[1]];
-          info.innerHTML=(fv>=bv?':ik-kubok: Ajoyib! Siz global eng yaxshi katakni topdingiz: ':':ik-info: Sizning eng yaxshingiz: ')+'C='+Cs[found[0]]+', gamma='+Gs[found[1]]+' → '+fv.toFixed(3)+'\nGrid search g‘olibi: C='+Cs[best[0]]+', gamma='+Gs[best[1]]+' → '+bv.toFixed(3)+'\nFarq: '+(bv-fv).toFixed(3)+'. Bilimli «taxmin» (log shkala, o‘rta zona) random search’dan ham tezroq topishi mumkin!';
+          info.innerHTML=(fv>=bv?':ik-kubok: 太棒了！你找到了全局最优的格子： ':':ik-info: 你的最好成绩： ')+'C='+Cs[found[0]]+'，gamma='+Gs[found[1]]+' → '+fv.toFixed(3)+'\nGrid search 的优胜者：C='+Cs[best[0]]+'，gamma='+Gs[best[1]]+' → '+bv.toFixed(3)+'\nFarq: '+(bv-fv).toFixed(3)+'。有依据的“猜测”（对数刻度、中间区域）可能比 random search 还快找到！';
           cell(best[0],best[1]).classList.add('best'); }
-        else info.textContent='C='+Cs[i]+', gamma='+Gs[j]+' → CV '+CV[i][j].toFixed(3)+'. Yana '+(6-opened)+' ta urinish.';
+        else info.textContent='C='+Cs[i]+'，gamma='+Gs[j]+' → CV '+CV[i][j].toFixed(3)+'。还有 '+(6-opened)+' 次尝试。';
         return; }
       clear(); td.classList.add('sel');
       info.textContent='C = '+Cs[i]+', gamma = '+Gs[j]+'\nCV: '+CV[i][j].toFixed(3)+' ± '+SD[i][j].toFixed(3)+'   train: '+TR[i][j].toFixed(3)+'\n'+diag(i,j);
     });
     w.querySelectorAll('.a19-top .btn').forEach(function(b){ b.addEventListener('click',function(){ if(busy) return;
       w.querySelectorAll('.a19-top .btn').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); mode=b.dataset.m; clear();
-      if(mode==='game'){ opened=0; found=-1; tab.querySelectorAll('td').forEach(function(td){ td.classList.remove('op'); }); info.textContent='已关闭的单元格.选择6个单元格，然后打开查出最高的简历结果.'; cnt.textContent='Ochilgan: 0 / 6'; }
-      else if(mode==='gap') info.textContent='绿色的差异很小 （总结得很好）.红色的差异远高于火车CV：超区 （大gamma）.';
-      else if(mode==='tr') info.textContent='Train aniqligi o‘ng-pastga qarab 1.000 ga intiladi — lekin bu yaxshilik belgisi emas! CV bilan solishtiring.';
+      if(mode==='game'){ opened=0; found=-1; tab.querySelectorAll('td').forEach(function(td){ td.classList.remove('op'); }); info.textContent='格子是盖住的。选 6 个打开——找出最高的交叉验证得分。'; cnt.textContent='已打开：0 / 6'; }
+      else if(mode==='gap') info.textContent='绿色——差距小（泛化良好）。偏红——训练得分远高于交叉验证：过拟合区（gamma 大）。';
+      else if(mode==='tr') info.textContent='训练准确率向右下方趋近 1.000——但这并非好事！请与交叉验证对比。';
       else info.textContent='点击单元格……';
       if(mode!=='game') cnt.textContent='Fit 计数器：—';
       paint(); }); });
-    kS.addEventListener('input',function(){ w.querySelector('.a19-kv').textContent=kS.value; cnt.textContent='网格搜索价值： '+fits(36)+'.  Random search: '+fits(8)+'.'; });
+    kS.addEventListener('input',function(){ w.querySelector('.a19-kv').textContent=kS.value; cnt.textContent='Grid search 的代价： '+fits(36)+'.  Random search: '+fits(8)+'.'; });
     function runSeq(list,label){ if(busy) return; if(mode==='game'){ w.querySelector('.a19-top .btn[data-m="cv"]').click(); }
       busy=true; clear(); var k=0, bi=-1, bj=-1, k5=+kS.value;
       (function step(){ if(k>0){ var p=list[k-1]; cell(p[0],p[1]).classList.remove('scan'); }
         if(k>=list.length){ busy=false; cell(bi,bj).classList.add('best');
           var gb=CV[best[0]][best[1]], fb=CV[bi][bj];
-          info.textContent=label+' tugadi.\nG‘olib: C='+Cs[bi]+', gamma='+Gs[bj]+' → CV '+fb.toFixed(3)+(label==='Random search'?('\nGlobal eng yaxshi (grid): '+gb.toFixed(3)+' · farq '+(gb-fb).toFixed(3)+' · fit tejaldi: '+((36-list.length)*k5)):'\nbest_params_ = {"svc__C": '+Cs[bi]+', "svc__gamma": '+Gs[bj]+'}\nKeyin refit: g‘olib butun train’da yana 1 marta o‘qitiladi.');
+          info.textContent=label+' 已完成。\n优胜者：C='+Cs[bi]+'，gamma='+Gs[bj]+' → CV '+fb.toFixed(3)+(label==='随机搜索（Random search）'?('\nGlobal eng yaxshi (grid): '+gb.toFixed(3)+' · 差值 '+(gb-fb).toFixed(3)+' · fit tejaldi: '+((36-list.length)*k5)):'\nbest_params_ = {"svc__C": '+Cs[bi]+', "svc__gamma": '+Gs[bj]+'}\n然后 refit：优胜者在整个训练集上再训练 1 次。');
           return; }
         var q=list[k]; cell(q[0],q[1]).classList.add('scan'); if(bi<0||CV[q[0]][q[1]]>CV[bi][bj]){ bi=q[0]; bj=q[1]; }
-        k++; cnt.textContent=label+': '+k+' / '+list.length+' kombinatsiya · '+(k*k5)+' fit bajarildi'; setTimeout(step,list.length>10?70:220); })();
+        k++; cnt.textContent=label+': '+k+' / '+list.length+' kombinatsiya · '+(k*k5)+' 次 fit 已完成'; setTimeout(step,list.length>10?70:220); })();
     }
     w.querySelector('.a19-grid').addEventListener('click',function(){ var L=[]; for(var i=0;i<6;i++) for(var j=0;j<6;j++) L.push([i,j]); runSeq(L,'Grid search'); });
     w.querySelector('.a19-rnd').addEventListener('click',function(){ var all=[]; for(var i=0;i<6;i++) for(var j=0;j<6;j++) all.push([i,j]);
-      for(var a=all.length-1;a>0;a--){ var b=Math.floor(rnd()*(a+1)); var t=all[a]; all[a]=all[b]; all[b]=t; } runSeq(all.slice(0,8),'Random search'); });
+      for(var a=all.length-1;a>0;a--){ var b=Math.floor(rnd()*(a+1)); var t=all[a]; all[a]=all[b]; all[b]=t; } runSeq(all.slice(0,8),'随机搜索（Random search）'); });
     build();
   })();
   </script>
@@ -1005,10 +1005,10 @@ print("Random g‘olibi:", r.best_params_)
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"Fit soni","task":"<pre class=\"code\">param_grid = {\"max_depth\": [2, 4, 6, None],\n              \"min_samples_leaf\": [1, 5, 10]}\nGridSearchCV(tree, param_grid, cv=5).fit(X, y)</pre>","predict":{"q":"Jami nechta fit bajariladi (refit=True)?","o":["61","12","60","17"],"a":0,"e":""},"result":"<b>61</b> = 4 × 3 × 5 + 1","why":"每个12种组合都读到5倍 （60），然后在整个数据中再做一次 （refit）.","more":"refit=False bersangiz, 60 bo‘ladi, lekin grid.predict() ishlamaydi."},
-   {"t":"Prefikssiz kalit","task":"<pre class=\"code\">pipe = Pipeline([(\"sc\", StandardScaler()), (\"svc\", SVC())])\nGridSearchCV(pipe, {\"C\": [1, 10]}, cv=5).fit(X, y)</pre>","predict":{"q":"Nima bo‘ladi?","o":["Ishlaydi, C sozlanadi","值错误： 不有效的参数C","配置标准Scaler 的 C","警告和默认C"],"a":1},"result":"<b>错误值</b>： 估计管道的无效参数C","why":"Pipeline’da parametr nomi <code>qadam__parametr</code> shaklida: <code>\"svc__C\"</code>.","more":"Mavjud nomlarni ko‘rish: <code>pipe.get_params().keys()</code>."},
-   {"t":"什么是best_score？","task":"<pre class=\"code\">grid.fit(X_train, y_train)\nprint(grid.best_score_)   # 0.977\nprint(grid.score(X_test, y_test))</pre>","predict":{"q":"best_score_ 是根据什么数据计算的？","o":["在 train 中的 CV 验证文件中 （平均）","test to‘plamida","在整个列车中 （refit模型）","train + test 组合使用"],"a":0},"result":"<b>简历验证文件的中位</b>","why":"GridSearchCV 根本没有看到测试. best_score_ 是获胜组合的 5 个验证分数中的平均值.","more":"Shuning uchun hisobotda ikkala raqamni ham alohida yozing: «CV: 0.977, test: 0.979»."},
-   {"t":"线性核和玛","task":"<pre class=\"code\">param_grid = {\"svc__kernel\": [\"linear\"],\n              \"svc__C\": [0.1, 1, 10],\n              \"svc__gamma\": [0.001, 0.01, 0.1, 1]}</pre>","predict":{"q":"这个网格有什么问题？","o":["在线核中不使用 12种组合中的 9个是无用的","没有什么是正确的","不应该是内核列表","C 必须是负数"],"a":0},"result":"<b>没有账户</b>： 每个C的结果重复4次","why":"只有在rbf，poly和sigmoid的核中才有意义.","more":"Yechim — lug‘atlar ro‘yxati: <code>[{\"svc__kernel\": [\"linear\"], \"svc__C\": [...]}, {\"svc__kernel\": [\"rbf\"], \"svc__C\": [...], \"svc__gamma\": [...]}]</code>."}]
+  [{"t":"Fit soni","task":"<pre class=\"code\">param_grid = {\"max_depth\": [2, 4, 6, None],\n              \"min_samples_leaf\": [1, 5, 10]}\nGridSearchCV(tree, param_grid, cv=5).fit(X, y)</pre>","predict":{"q":"总共执行多少次 fit（refit=True）？","o":["61","12","60","17"],"a":0,"e":""},"result":"<b>61</b> = 4 × 3 × 5 + 1","why":"12 种组合各在 5 折上训练（60 次），然后优胜者在全部数据上再训练一次（refit）。","more":"若设 refit=False 则为 60 次，但 grid.predict() 无法使用。"},
+   {"t":"不带前缀的键","task":"<pre class=\"code\">pipe = Pipeline([(\"sc\", StandardScaler()), (\"svc\", SVC())])\nGridSearchCV(pipe, {\"C\": [1, 10]}, cv=5).fit(X, y)</pre>","predict":{"q":"会发生什么？","o":["可以运行，调节 C","ValueError: Invalid parameter 'C'","调节的是 StandardScaler 的 C","给出警告并使用默认 C"],"a":1},"result":"<b>ValueError</b>: Invalid parameter 'C' for estimator Pipeline","why":"Pipeline 中参数名的形式为 <code>步骤__参数</code>：<code>\"svc__C\"</code>。","more":"查看可用名称：<code>pipe.get_params().keys()</code>。"},
+   {"t":"best_score_ 是什么？","task":"<pre class=\"code\">grid.fit(X_train, y_train)\nprint(grid.best_score_)   # 0.977\nprint(grid.score(X_test, y_test))</pre>","predict":{"q":"best_score_ 是在哪些数据上计算的？","o":["训练集内部交叉验证的验证折上（取平均）","测试集上","整个训练集上（refit 后的模型）","训练集 + 测试集一起"],"a":0},"result":"<b>交叉验证各验证折的平均值</b>","why":"GridSearchCV 完全看不到测试集。best_score_ 是优胜组合 5 个验证得分的平均值。","more":"因此报告中要把两个数字分开写：“CV: 0.977, test: 0.979”。"},
+   {"t":"线性核与 gamma","task":"<pre class=\"code\">param_grid = {\"svc__kernel\": [\"linear\"],\n              \"svc__C\": [0.1, 1, 10],\n              \"svc__gamma\": [0.001, 0.01, 0.1, 1]}</pre>","predict":{"q":"这个网格有什么问题？","o":["线性核不使用 gamma——12 种组合中有 9 种是白费的","没有问题，一切正确","kernel 不能是列表","C 应该为负数"],"a":0},"result":"<b>无用计算</b>：对每个 C，结果重复 4 次","why":"gamma 只对 rbf、poly、sigmoid 核有意义。","more":"解决办法是使用字典列表：<code>[{\"svc__kernel\": [\"linear\"], \"svc__C\": [...]}, {\"svc__kernel\": [\"rbf\"], \"svc__C\": [...], \"svc__gamma\": [...]}]</code>。"}]
   </script></div>
 </section>
 
@@ -1352,11 +1352,11 @@ print(f"Bazaviy test: {base.score(X_te, y_te):.3f}")
     <p><b>搜索</b>——在训练集内部用 CV 进行。<b>网格</b>——用对数刻度，先宽后细。<b>Pipeline</b>——scaler 等预处理步骤放在内部，键名写成 <code>qadam__param</code>。<b>报告</b>——CV 与测试分开写。<b>预算</b>紧张时——用 RandomizedSearchCV。</p></div>
   <div class="hayot"><b>现实中：</b>在 Uzum Market 或 Payme 这样的公司，推荐模型和欺诈检测模型每月都用新数据重新训练。超参数搜索不靠手工，而是在夜间由自动化“流水线”（MLOps）启动：GridSearchCV 或贝叶斯优化找出最佳设置，结果与上一版模型比较后再上线。</div>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"Pipeline qadami <code>(\"knn\", KNeighborsClassifier())</code> deb nomlangan. Panjarada qo‘shnilar soni qanday yoziladi?","o":["<code>\"knn__n_neighbors\"</code>","<code>\"n_neighbors\"</code>","<code>\"knn.n_neighbors\"</code>","<code>\"KNeighborsClassifier__n_neighbors\"</code>"],"a":0,"e":"步骤名称 + 两个底线 + 参数名称"},
-   {"q":"<code>{\"C\": [0.1, 1, 10, 100], \"gamma\": [0.01, 0.1]}</code>, <code>cv=10</code>. CV o‘qitishlari soni?","o":["80","8","18","40"],"a":0,"e":"4 × 2 = 8 kombinatsiya × 10 fold = 80 (refit bilan 81)."},
-   {"q":"GridSearchCV natijasida g‘olib <code>C=100</code> — panjaradagi eng katta qiymat. Nima qilish kerak?","o":["将网格扩展到 1000，10000 个方向并重新搜索","没有，结果已经出来了.","返回C为1","在测试集合中选择C"],"a":0,"e":"如果最佳值在边缘，那么实际的最佳值可能会出现在网外."},
-   {"q":"随机搜索CV 在哪里特别有用？","o":["如果有很多超参数 ，只有一些是重要的","如果只有一个超参数和3个值","如果没有测试套件","Model o‘qitilmasa"],"a":0,"e":"随机尝试的小数量在每个关键轴上测试多个不同的值."},
-   {"q":"为什么 <code>StandardScaler</code> 在 GridSearchCV 的管道中？","o":["在每个文件中 ，仅在该文件的训练部分内设置扩展器 （以防止漏洞）","否则SVC将无法工作","Tezlik uchun","因为scaler的hyperparameter"],"a":0,"e":"管道外的扩展使我们无法学习验证统计数据."}]
+  [{"q":"Pipeline 步骤命名为 <code>(\"knn\", KNeighborsClassifier())</code>。网格中近邻数应如何书写？","o":["<code>\"knn__n_neighbors\"</code>","<code>\"n_neighbors\"</code>","<code>\"knn.n_neighbors\"</code>","<code>\"KNeighborsClassifier__n_neighbors\"</code>"],"a":0,"e":"步骤名 + 两个下划线 + 参数名。"},
+   {"q":"<code>{\"C\": [0.1, 1, 10, 100], \"gamma\": [0.01, 0.1]}</code>，<code>cv=10</code>。交叉验证训练次数是多少？","o":["80","8","18","40"],"a":0,"e":"4 × 2 = 8 种组合 × 10 折 = 80（含 refit 为 81）。"},
+   {"q":"GridSearchCV 的优胜者是 <code>C=100</code>——网格中的最大值。应该怎么做？","o":["把网格向 1000、10000 扩展后重新搜索","什么都不做，结果已可用","把 C 改回 1","在测试集上选 C"],"a":0,"e":"若最优值落在边界上，真正的最佳值可能在网格之外。"},
+   {"q":"什么情况下 RandomizedSearchCV 特别有用？","o":["超参数很多而其中只有部分重要时","只有一个超参数且只有 3 个取值时","没有测试集时","模型不需要训练时"],"a":0,"e":"少量随机尝试就能在每个重要维度上试到许多不同取值。"},
+   {"q":"为什么 <code>StandardScaler</code> 应放在传给 GridSearchCV 的 pipeline 内部？","o":["为了让每一折中 scaler 只在该折的训练部分上拟合（防止泄漏）","因为否则 SVC 无法运行","为了速度","因为 scaler 是超参数"],"a":0,"e":"在 Pipeline 之外做缩放会把验证折的统计量“泄漏”给训练。"}]
   </script></div>
 </section>
 
@@ -1380,18 +1380,18 @@ print(f"Bazaviy test: {base.score(X_te, y_te):.3f}")
   <p>课程大纲中的自主学习主题：<b>“Cross-validation and hyperparameter optimization”</b>（4 学时）。</p>
   <p>按照你的变式完成：(1) 基线模型及其 5 折 CV 结果；(2) GridSearchCV（至少 2 个超参数、至少 12 种组合）和 RandomizedSearchCV（<code>n_iter</code> 约为 grid 组合数的 1/3）；(3) 由 <code>cv_results_</code> 得到的热力图或前 5 名表格；(4) 测试结果和结论。所有地方使用 <code>random_state=42</code>。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["load_breast_cancer, SVC (rbf): C va gamma; scoring=\"recall\" (xavfli sinf uchun y==0 ni 1 qiling).",
+  ["load_breast_cancer，SVC (rbf)：C 和 gamma；scoring=\"recall\"（把危险类别 y==0 设为 1）。",
    "load_wine, KNeighborsClassifier: n_neighbors (1–31), weights, p; Pipeline + StandardScaler.",
-   "load_iris, DecisionTreeClassifier: max_depth, min_samples_leaf, criterion; daraxt chuqurligi va CV grafigi.",
-   "load_digits (8×8 raqamlar), SVC: C va gamma; data-tez bilan, panjara 4×4 dan oshmasin.",
-   "load_breast_cancer, LogisticRegression: C, penalty (l1/l2, solver=\"liblinear\"); nolga tenglashgan koeffitsiyentlar soni.",
-   "load_wine, RandomForestClassifier: n_estimators (50, 100, 200), max_depth, max_features; RandomizedSearchCV bilan.",
-   "load_diabetes (regressiya), Ridge: alpha (log shkala 0.001–1000); scoring=\"r2\" va \"neg_mean_absolute_error\".",
+   "load_iris，DecisionTreeClassifier：max_depth、min_samples_leaf、criterion；树深度与交叉验证得分的图。",
+   "load_digits（8×8 数字），SVC：C 和 gamma；数据处理要快，网格不超过 4×4。",
+   "load_breast_cancer，LogisticRegression：C、penalty（l1/l2，solver=\"liblinear\"）；变为零的系数个数。",
+   "load_wine，RandomForestClassifier：n_estimators (50, 100, 200)、max_depth、max_features；使用 RandomizedSearchCV。",
+   "load_diabetes（回归），Ridge：alpha（对数刻度 0.001–1000）；scoring=\"r2\" 和 \"neg_mean_absolute_error\"。",
    "load_diabetes, KNeighborsRegressor: n_neighbors, weights; Pipeline + StandardScaler; MAE.",
-   "make_classification(n_samples=600, n_features=20, n_informative=5, random_state=42), SVC: kernel ro‘yxatli panjara (linear | rbf+gamma).",
-   "make_moons(n_samples=400, noise=0.3, random_state=42), SVC: C va gamma; heatmap va «yaxshi zona» diagonali.",
-   "load_breast_cancer, DecisionTreeClassifier: max_depth va ccp_alpha; «bir standart xato» qoidasi bilan sodda daraxtni tanlang.",
-   "load_iris，模型循环：LogisticRegression，SVC，KNN 在一个GridSearchCV中 （替换模型步骤）."]
+   "make_classification(n_samples=600, n_features=20, n_informative=5, random_state=42)，SVC：按核分列表的网格（linear | rbf+gamma）。",
+   "make_moons(n_samples=400, noise=0.3, random_state=42)，SVC：C 和 gamma；热力图与“良好区域”对角带。",
+   "load_breast_cancer，DecisionTreeClassifier：max_depth 和 ccp_alpha；用“一个标准误”规则选出较简单的树。",
+   "load_iris，模型锦标赛：在一个 GridSearchCV 中比较 LogisticRegression、SVC、KNN（替换模型步骤）。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1590,7 +1590,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1604,7 +1604,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1625,7 +1625,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' 或 ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1736,7 +1736,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/18_PCA_yuqori_olchamli_malumotlarni_vizuallashtirish_va_olchamni.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/2_Laboratoriya_ishlari/18_PCA_yuqori_olchamli_malumotlarni_vizuallashtirish_va_olchamni.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/2_Laboratoriya_ishlari/18_PCA_yuqori_olchamli_malumotlarni_vizuallashtirish_va_olchamni.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/18_PCA_yuqori_olchamli_malumotlarni_vizuallashtirish_va_olchamni.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/18_PCA_yuqori_olchamli_malumotlarni_vizuallashtirish_va_olchamni.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "A18", "kind": "laboratoriya", "num": 18, "prog": "ml", "title": "PCA：高维数据的可视化与降维", "lead": "每张手写数字图像由 8×8 = 64 个像素组成，也就是一个 64 维的点。我们如何在屏幕上展示它？这 64 个数真的全都需要吗？今天你将学习主成分分析（PCA）：先在二维点云中手动寻找“最佳坐标轴”，然后用纯 Python 计算协方差矩阵和特征值，再用 scikit-learn 压缩 64 维的数字图像，测量保留了多少信息以及模型准确率如何变化。", "duration": "2 个学时（80 分钟）", "goals": ["解释 PCA 的几何意义（方差最大方向、投影误差最小）", "对数据进行中心化，并手工及用 numpy 计算协方差矩阵", "求出 2×2 协方差矩阵的特征值和解释方差比例", "用 sklearn PCA 降维，并解读 explained_variance_ratio_", "确定达到给定比例（例如 95%）所需的主成分个数", "用 inverse_transform 度量重构误差", "说明 PCA 之前进行标准化为何重要"], "plan": ["PCA：高维数据的可视化与降维"], "file": "18_PCA_yuqori_olchamli_malumotlarni_vizuallashtirish_va_olchamni.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A18", "kind": "laboratoriya", "num": 18, "prog": "ml", "title": "PCA：高维数据的可视化与降维", "lead": "每张手写数字图像由 8×8 = 64 个像素组成，也就是一个 64 维的点。我们如何在屏幕上展示它？这 64 个数真的全都需要吗？今天你将学习主成分分析（PCA）：先在二维点云中手动寻找“最佳坐标轴”，然后用纯 Python 计算协方差矩阵和特征值，再用 scikit-learn 压缩 64 维的数字图像，测量保留了多少信息以及模型准确率如何变化。", "duration": "2课时（80分钟）", "goals": ["解释 PCA 的几何意义（方差最大方向、投影误差最小）", "对数据进行中心化，并手工及用 numpy 计算协方差矩阵", "求出 2×2 协方差矩阵的特征值和解释方差比例", "用 sklearn PCA 降维，并解读 explained_variance_ratio_", "确定达到给定比例（例如 95%）所需的主成分个数", "用 inverse_transform 度量重构误差", "说明 PCA 之前进行标准化为何重要"], "plan": ["PCA：高维数据的可视化与降维"], "file": "18_PCA_yuqori_olchamli_malumotlarni_vizuallashtirish_va_olchamni.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>机器学习入门</span></a>
@@ -670,14 +670,14 @@ code{color:var(--accent)}
   <p class="lead-p">点击卡片之前，请先自己回忆定义。</p>
   <div class="w-flip" data-title="8 个基本术语"><script type="application/json">
   [
-   {"t":"减小尺寸 （dimensionality reduction）","d":"获取d个标记的数据 &lt; 用尽可能少的数据丢失来表示 d 个新字符."},
-   {"t":"主组件 （principal component）","d":"Ma’lumot dispersiyasi eng katta bo‘lgan yo‘nalish (PC1); keyingilari oldingilariga perpendikulyar va qolgan dispersiyaning eng kattasini oladi."},
-   {"t":"Markazlash (centering)","d":"从每一列中取出它的平均值. 在PCA之前的必需步骤是：  sklearn PCA会自行执行."},
-   {"t":"Kovariatsiya matritsasi","d":"d × d 是一个对称矩阵：每个符号在斜边上的分散，其余的单元格中的符号对的共变."},
-   {"t":"属性向量和属性值","d":"Cv = λv. Kovariatsiya matritsasining xos vektorlari — bosh komponentalar yo‘nalishi, xos qiymatlari — shu yo‘nalishdagi dispersiya."},
-   {"t":"解释差异的比例","d":"explained_variance_ratio_：每个组件保持了总差异的多少. λi / Σλ等于"},
-   {"t":"Rekonstruksiya xatosi","d":"压缩数据到k个组件，然后用 inverse_transform返回的值 （平均平方误差）."},
-   {"t":"碎石图","d":"按组件的分散率列和累积线来选择多少组件."}
+   {"t":"降维（dimensionality reduction）","d":"用 k &lt; d 个新特征表示含 d 个特征的数据，并尽量减少信息损失。"},
+   {"t":"主成分（principal component）","d":"数据方差最大的方向（PC1）；后续方向与之前的垂直，并取剩余方差中最大者。"},
+   {"t":"Markazlash (centering)","d":"每列减去自身均值。PCA 前的必要步骤——sklearn 的 PCA 会自动完成。"},
+   {"t":"Kovariatsiya matritsasi","d":"d × d 对称矩阵：对角线是各特征方差，其余为特征对的协方差。"},
+   {"t":"特征向量与特征值","d":"Cv = λv。协方差矩阵的特征向量是主成分方向，特征值是该方向上的方差。"},
+   {"t":"解释方差比例","d":"explained_variance_ratio_：每个主成分保留总方差的比例。等于 λᵢ / Σλ。"},
+   {"t":"重构误差","d":"把数据压缩到 k 个主成分再用 inverse_transform 还原后，与原值的差异（均方误差）。"},
+   {"t":"碎石图","d":"各主成分方差占比的柱状图与累积折线——用于决定取几个主成分。"}
   ]
   </script></div>
 </section>
@@ -730,10 +730,10 @@ Qaytarish:            X̂ = Z · [v₁ … v_k]ᵀ + o‘rtacha  — inverse_tra
     <tr><td>主成分的符号是任意的</td><td>v 和 −v 都是特征向量</td><td>不同库得到的 PC 符号相反是正常现象</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"在PCA之后的第一个组件是其中一个原始符号本身 （例如，数学分数）.","a":false,"e":"PC1 — barcha belgilarning chiziqli kombinatsiyasi, masalan 0.70·matematika + 0.71·fizika."},
-   {"s":"所有组件的 explained_variance_ratio_总和等于1","a":true,"e":"k = d bo‘lsa, ma’lumot to‘liq saqlanadi — ulushlar yig‘indisi 1."},
-   {"s":"通过使用类标签 （y），PCA可以找到最好的分类箭头.","a":false,"e":"这是LDA的工作.PCA没有教师，只关注X的分散度."},
-   {"s":"Yo‘nalish bo‘yicha proyeksiya dispersiyasi + proyeksiya xatosi (perpendikulyar masofalar) = umumiy dispersiya.","a":true,"e":"毕法哥定理：因此，最大限度的差距就等于最小化误差."}]
+  [{"s":"PCA 后的第一主成分就是某个原始特征本身（例如“数学成绩”）。","a":false,"e":"PC1 是所有特征的线性组合，例如 0.70·数学 + 0.71·物理。"},
+   {"s":"所有主成分的 explained_variance_ratio_ 之和等于 1。","a":true,"e":"若 k = d，数据完全保留——占比之和为 1。"},
+   {"s":"PCA 利用类别标签（y）寻找最能区分类别的轴。","a":false,"e":"那是 LDA 的工作。PCA 是无监督的——只看 X 的方差。"},
+   {"s":"某方向上的投影方差 + 投影误差（垂直距离）= 总方差。","a":true,"e":"勾股定理：因此最大化方差与最小化误差是一回事。"}]
   </script></div>
 </section>
 
@@ -794,7 +794,7 @@ Qaytarish:            X̂ = Z · [v₁ … v_k]ᵀ + o‘rtacha  — inverse_tra
       $('.a18-v').textContent=deg+'°';
       var cv=$('.a18-cv'), cx=cv.getContext('2d'); cx.clearRect(0,0,W,H); cx.font='11px JetBrains Mono, monospace'; cx.fillStyle='#8580B0'; cx.strokeStyle='rgba(255,255,255,.08)';
       for(var g=30;g<=100;g+=10){ cx.beginPath(); cx.moveTo(X(g),Y(25)); cx.lineTo(X(g),Y(105)); cx.stroke(); cx.beginPath(); cx.moveTo(X(25),Y(g)); cx.lineTo(X(105),Y(g)); cx.stroke(); cx.fillText(g,X(g)-8,H-14); cx.fillText(g,4,Y(g)+4); }
-      cx.fillText('matematika →',W-110,H-2); cx.fillText('fizika ↑',8,14);
+      cx.fillText('数学 →',W-110,H-2); cx.fillText('物理 ↑',8,14);
       cx.strokeStyle='#38BDF8'; cx.lineWidth=2; cx.beginPath(); cx.moveTo(X(mx-60*c),Y(my-60*s)); cx.lineTo(X(mx+60*c),Y(my+60*s)); cx.stroke(); cx.lineWidth=1;
       P.forEach(function(p){ var t=(p[0]-mx)*c+(p[1]-my)*s, qx=mx+t*c, qy=my+t*s;
         if($('.a18-ln').checked){ cx.strokeStyle='rgba(251,113,133,.7)'; cx.beginPath(); cx.moveTo(X(p[0]),Y(p[1])); cx.lineTo(X(qx),Y(qy)); cx.stroke(); }
@@ -805,17 +805,17 @@ Qaytarish:            X̂ = Z · [v₁ … v_k]ᵀ + o‘rtacha  — inverse_tra
       var mxv=Math.max(A,Cc,proj(th1()))*1.05; ux.strokeStyle='#E879F9'; ux.lineWidth=2; ux.beginPath();
       for(var d=0;d<=180;d+=2){ var vx=24+d/180*(Wc-34), vy=Hc-22-proj(d*Math.PI/180)/mxv*(Hc-40); if(!d) ux.moveTo(vx,vy); else ux.lineTo(vx,vy); } ux.stroke();
       ux.strokeStyle='#FB7185'; ux.beginPath(); for(d=0;d<=180;d+=2){ vx=24+d/180*(Wc-34); vy=Hc-22-(tot-proj(d*Math.PI/180))/mxv*(Hc-40); if(!d) ux.moveTo(vx,vy); else ux.lineTo(vx,vy); } ux.stroke(); ux.lineWidth=1;
-      ux.fillStyle='#8580B0'; ux.fillText('0°',18,Hc-6); ux.fillText('90°',Wc/2-6,Hc-6); ux.fillText('180°',Wc-34,Hc-6); ux.fillText('差距 （） 和误差 （红）  在角度上',6,12);
+      ux.fillStyle='#8580B0'; ux.fillText('0°',18,Hc-6); ux.fillText('90°',Wc/2-6,Hc-6); ux.fillText('180°',Wc-34,Hc-6); ux.fillText('方差（粉色）与误差（红色）——随角度变化',6,12);
       var px=24+deg/180*(Wc-34); ux.strokeStyle='#FBBF24'; ux.setLineDash([4,3]); ux.beginPath(); ux.moveTo(px,18); ux.lineTo(px,Hc-22); ux.stroke(); ux.setLineDash([]);
       var v=proj(th), e=tot-v, best=proj(th1());
       $('.a18-b1').style.width=(100*v/tot)+'%'; $('.a18-b2').style.width=(100*e/tot)+'%';
-      $('.a18-st').textContent='Proyeksiya dispersiyasi: '+v.toFixed(1)+'\nProyeksiya xatosi:      '+e.toFixed(1)+'\nUmumiy dispersiya:      '+tot.toFixed(1)+' (= '+A.toFixed(1)+' + '+Cc.toFixed(1)+')\nSaqlangan ulush: '+(100*v/tot).toFixed(1)+'%  (PC1 da: '+(100*best/tot).toFixed(1)+'%)';
+      $('.a18-st').textContent='Proyeksiya dispersiyasi: '+v.toFixed(1)+'\n投影误差：      '+e.toFixed(1)+'\nUmumiy dispersiya:      '+tot.toFixed(1)+' (= '+A.toFixed(1)+' + '+Cc.toFixed(1)+')\n保留比例： '+(100*v/tot).toFixed(1)+'%  (PC1 da: '+(100*best/tot).toFixed(1)+'%)';
     }
     var tm=null;
     $('.a18-a').addEventListener('input',draw); $('.a18-ln').addEventListener('change',draw);
     $('.a18-ds').addEventListener('change',function(){ data(); draw(); });
     $('.a18-pc1').addEventListener('click',function(){ var d=Math.round(th1()*180/Math.PI)%180; $('.a18-a').value=d; draw();
-      $('.a18-st').textContent+='\nPC1: θ = '+(th1()*180/Math.PI).toFixed(1)+'° (formula: ½·atan2(2b, a − c)). Bu yo‘nalishda dispersiya maksimal, xato minimal.'; });
+      $('.a18-st').textContent+='\nPC1: θ = '+(th1()*180/Math.PI).toFixed(1)+'°（公式：½·atan2(2b, a − c)）。该方向上方差最大、误差最小。'; });
     $('.a18-an').addEventListener('click',function(){ if(tm) return; var d=0; tm=setInterval(function(){ $('.a18-a').value=d; draw(); d+=3; if(d>179){ clearInterval(tm); tm=null; } },60); });
     data(); draw();
   })();
@@ -918,8 +918,8 @@ for k, tur in enumerate(iris.target_names):
       for(var i=0;i<N;i++){ cx.fillStyle=i<k?'#E879F9':'rgba(232,121,249,.25)'; var h=R[i]/0.15*(H-44)*0.3; cx.fillRect(40+i*bw+1,H-24-h,bw-2,h); if(i%5===4) { cx.fillStyle='#8580B0'; cx.fillText(i+1,40+i*bw,H-10); } }
       cx.strokeStyle='#38BDF8'; cx.lineWidth=2; cx.beginPath(); for(i=0;i<N;i++){ var x=40+i*bw+bw/2; if(!i) cx.moveTo(x,Y(cum[i])); else cx.lineTo(x,Y(cum[i])); } cx.stroke(); cx.lineWidth=1;
       cx.setLineDash([5,4]); cx.strokeStyle='#FBBF24'; cx.beginPath(); cx.moveTo(40,Y(t)); cx.lineTo(W-10,Y(t)); cx.stroke(); cx.beginPath(); cx.moveTo(40+(k-0.5)*bw,Y(0)); cx.lineTo(40+(k-0.5)*bw,Y(1)); cx.stroke(); cx.setLineDash([]);
-      cx.fillStyle='#F1EEFF'; cx.fillText('ustunlar — har komponenta ulushi (masshtab ×3); ko‘k chiziq — yig‘indi',44,14);
-      w.querySelector('.a18-st').textContent='Kerakli komponentalar: k = '+k+' (yig‘indi '+(100*cum[k-1]).toFixed(1)+'%)\nSiqish: 64 → '+k+' belgi, ya’ni '+(64/k).toFixed(1)+' marta kamroq son saqlanadi\nPC1 + PC2: '+(100*cum[1]).toFixed(1)+'%  在二维图中 ，数字只能部分分开';
+      cx.fillStyle='#F1EEFF'; cx.fillText('柱形为各主成分占比（比例 ×3）；蓝线为累积和',44,14);
+      w.querySelector('.a18-st').textContent='所需主成分数：k = '+k+' （累计 '+(100*cum[k-1]).toFixed(1)+'%）\n压缩：64 → '+k+' 个特征，即 '+(64/k).toFixed(1)+' 倍，需存储的数字更少\nPC1 + PC2： '+(100*cum[1]).toFixed(1)+'%——在二维图上数字只能部分区分开';
     }
     w.querySelector('.a18-t').addEventListener('input',draw);
     w.querySelectorAll('.a18-q').forEach(function(b){ b.addEventListener('click',function(){ w.querySelector('.a18-t').value=b.dataset.t; draw(); }); });
@@ -951,10 +951,10 @@ print("PCA dan tiklangan:"); chiz(Xr[0])
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"Masshtabsiz PCA","task":"<p>Ikki belgi: yillik daromad (so‘mda, millionlab) va yosh (yilda). Masshtablashsiz <code>PCA(n_components=1)</code> o‘qitildi.</p>","predict":{"q":"什么是PC1的近似值？","o":["Yoshga","Daromadga","Ikkalasining yarmiga","Hech biriga"],"a":1},"result":"PC1 ≈ daromad (yo‘nalish ≈ (1, 0)), ulush ≈ 1.0.","why":"差异取决于单位：分数的差异大于小数的十亿倍.PCA寻找最大的差异，并找到它.","more":"在boss任务的wine中，你可以看到这一点."},
-   {"t":"k = d bo‘lsa","task":"<p>iris (4 belgi) uchun <code>PCA(n_components=4)</code>, so‘ng <code>inverse_transform(transform(X))</code>.</p>","predict":{"q":"什么是重建错误？","o":["Katta","实际上为零 （在分类错误级别）","Aynan 1","Xato beradi"],"a":1},"result":"≈1e-30左右，实际上是零.","why":"如果所有的组件都被保存，那么这只是一个坐标系的转换 - 没有任何数据丢失.","more":"只有 k 的压缩 &lt; 这样做是因为d."},
-   {"t":"Ishora","task":"<p>Bir xil ma’lumotda numpy <code>eigh</code> va sklearn <code>PCA</code> bilan PC1 vektori olindi: (0.52, −0.27, 0.58, 0.56) va (−0.52, 0.27, −0.58, −0.56).</p>","predict":{"q":"哪一个是错误的？","o":["numpy","sklearn","两者都是正确的","两者都错"],"a":2},"result":"这两者都是正确的.","why":"如果v是一个特征向量，那么-v也是一个特征向量.方向 （箭头） 是相同的，只是与箭头相反.","more":"Shuning uchun testlarda komponentalarni emas, ulushlar yoki |hissa| ni solishtiramiz."},
-   {"t":"Komponentalar soni","task":"<p><code>PCA(n_components=0.9).fit(X)</code> — butun son emas, 0 va 1 orasidagi son berildi.</p>","predict":{"q":"Nima bo‘ladi?","o":["错误：必须是整数","自动选择最小的 k ，保持 90% 的差距","获得9个组件","仅获取PC1"],"a":1},"result":"k avtomatik tanlanadi; uni <code>pca.n_components_</code> dan o‘qiysiz.","why":"在窗口0 &lt; n_components &lt; 1 被理解为存储的分散率.","more":"digits uchun 0.9 → 21 ta komponenta."}]
+  [{"t":"不缩放的 PCA","task":"<p>两个特征：年收入（苏姆，数百万）和年龄（岁）。在未缩放的数据上训练 <code>PCA(n_components=1)</code>。</p>","predict":{"q":"PC1 几乎等于哪个特征？","o":["Yoshga","Daromadga","两者各占一半","都不是"],"a":1},"result":"PC1 ≈ 收入（方向 ≈ (1, 0)），占比 ≈ 1.0。","why":"方差与单位有关：以苏姆计的方差比年龄的方差大数十亿倍。PCA 寻找“最大方差”，找到的就是它。","more":"在 Boss 任务中，你会在 wine 数据上亲眼看到这一点。"},
+   {"t":"若 k = d","task":"<p>对 iris（4 个特征）做 <code>PCA(n_components=4)</code>，再做 <code>inverse_transform(transform(X))</code>。</p>","predict":{"q":"重构误差是多少？","o":["大","实际上为零（舍入误差级别）","恰好 1","报错"],"a":1},"result":"约 1e-30——实际上为零。","why":"若保留全部主成分，这只是坐标系旋转——不丢失任何信息。","more":"只有当 k &lt; d 时才会发生压缩。"},
+   {"t":"Ishora","task":"<p>在同一数据上，用 numpy 的 <code>eigh</code> 和 sklearn 的 <code>PCA</code> 求得 PC1 向量：(0.52, −0.27, 0.58, 0.56) 和 (−0.52, 0.27, −0.58, −0.56)。</p>","predict":{"q":"哪一个是错的？","o":["numpy","sklearn","两个都正确","两者都错"],"a":2},"result":"两个都正确。","why":"若 v 是特征向量，−v 也是。方向（轴）相同，只是箭头相反。","more":"因此测试中比较的不是主成分本身，而是占比或 |贡献|。"},
+   {"t":"主成分个数","task":"<p><code>PCA(n_components=0.9).fit(X)</code>——传入的不是整数，而是 0 到 1 之间的数。</p>","predict":{"q":"会发生什么？","o":["报错：主成分个数必须是整数","自动选出能保留 90% 方差的最小 k","取 9 个主成分","只取 PC1"],"a":1},"result":"k 自动选定；可从 <code>pca.n_components_</code> 读取。","why":"在 sklearn 中，0 &lt; n_components &lt; 1 表示要保留的方差比例。","more":"对 digits，0.9 → 21 个主成分。"}]
   </script></div>
 </section>
 
@@ -1234,11 +1234,11 @@ for sarlavha, M in [("Masshtabsiz", X), ("Masshtabli", StandardScaler().fit_tran
     <div><span class="e">:ik-tarmoq:</span><b>传感器</b>将工厂数百个传感器信号压缩为几个主成分，以便及早发现故障。</div>
   </div>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"在PCA中，第一个主组件是什么方向？","o":["投影分散最大的方向","最大的字符列","最好的分类方向","最小分散的方向"],"a":0,"e":"Sinflarni ajratuvchi yo‘nalish — LDA; PCA yorliqlarga qaramaydi."},
-   {"q":"如果分数为6，3，1，PC1和PC2的差距是多少？","o":["90%","60%","30%","100%"],"a":0,"e":"(6 + 3) / (6 + 3 + 1) = 0.9."},
-   {"q":"在PCA之前，什么时候需要StandardScaler？","o":["如果符号的单位和尺度不同","如果符号数小于2","如果数据包含类标签","总是有害的"],"a":0,"e":"否则，一个大规模的标志会占据分散."},
-   {"q":"什么方法可以将压缩数据恢复到原始空间？","o":["inverse_transform","fit_transform","predict","components_"],"a":0,"e":"X̂ = Z · Vᵀ + o‘rtacha."},
-   {"q":"如何将PCA与测试数据结合起来？","o":["数据泄露 评价过于乐观","模型加速，没有其他影响","组件数量减少","Xato beradi"],"a":0,"e":"测试数据不应影响模型的训练."}]
+  [{"q":"PCA 的第一主成分是哪个方向？","o":["投影方差最大的方向","数值最大的特征列","最能区分类别的方向","方差最小的方向"],"a":0,"e":"区分类别的方向是 LDA；PCA 不看标签。"},
+   {"q":"如果特征值为 6、3、1，PC1 和 PC2 一起保留多少方差？","o":["90%","60%","30%","100%"],"a":0,"e":"(6 + 3) / (6 + 3 + 1) = 0.9."},
+   {"q":"什么情况下 PCA 之前特别需要 StandardScaler？","o":["特征的单位和尺度不同时","特征少于 2 个时","数据带有类别标签时","任何时候都有害"],"a":0,"e":"否则尺度大的特征会独占方差。"},
+   {"q":"哪个方法把压缩后的数据还原到原始空间？","o":["inverse_transform","fit_transform","predict","components_"],"a":0,"e":"X̂ = Z · Vᵀ + 均值。"},
+   {"q":"把测试数据一起用来 fit PCA 会导致什么？","o":["数据泄漏——评估结果过于乐观","模型变快，没有其他影响","主成分数量减少","报错"],"a":0,"e":"测试数据不应影响模型训练——请使用 Pipeline。"}]
   </script></div>
 </section>
 
@@ -1260,18 +1260,18 @@ for sarlavha, M in [("Masshtabsiz", X), ("Masshtabli", StandardScaler().fit_tran
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习主题：<b>“PCA and dimensionality reduction”</b>（4 学时）。用你变式的数据做 PCA：标准化，绘制碎石图，求出 90% 和 95% 对应的主成分数量，画出二维投影图，并通过原始特征解释 PC1 和 PC2。另外：与用 <code>sklearn.manifold.TSNE</code> 得到的二维图进行比较。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["load_iris： 4 个字符， 3 种 PC1，PC2 的注释和分类.",
-   "load_wine： 13 个字符标准化和无标的比较.",
-   "load_breast_cancer： 30 个字符 95% 的组件数和 PCA + LogisticRegression 的精度.",
-   "load_digits： 64 个像素的数字图片，在 2， 10， 30 的组件中进行了重建.",
-   "load_diabetes： 10 个字符 PCA + LinearRegression， R2 的变化取决于组件数.",
-   "你自己编写的30名学生在6门科目中的成绩是否有整体能力？",
-   "你自己创建了25款智能手机的8个标签，价格细分在二维平面上.",
-   "这里是你创建的：20个城市的12个月平均温度 （条件） 气候类型.",
+  ["load_iris：4 个特征、3 个品种——解读 PC1、PC2 以及品种的分离情况。",
+   "load_wine：13 个特征——比较标准化与不标准化。",
+   "load_breast_cancer：30 个特征——达到 95% 所需的主成分数及 PCA + LogisticRegression 的准确率。",
+   "load_digits：64 个像素——用 2、10、30 个主成分重构的数字图像。",
+   "load_diabetes：10 个特征——PCA + LinearRegression，R² 随主成分数的变化。",
+   "自建数据：30 名学生 6 门课的成绩——是否存在“总体成绩”主成分？",
+   "自建数据：25 款智能手机的 8 项技术指标——二维平面上的价格分层。",
+   "自建数据：20 个城市 12 个月的平均气温（虚构）——气候类型。",
    "make_classification(n_features=20, n_informative=4, random_state=0) — nechta komponenta «foydali»?",
-   "load_digits：仅限于0和1的数字，它们在PC1上有多大区别？",
-   "make_blobs(n_features=10, centers=4, random_state=1) — PCA 2D va K-Means klasterlari solishtirish.",
-   "load_breast_cancer: PCA dan keyin K-Means (k = 2) va haqiqiy sinflar mosligi (adjusted_rand_score)."]
+   "load_digits：只取数字 0 和 1——它们在 PC1 上分离得如何？",
+   "make_blobs(n_features=10, centers=4, random_state=1)——比较 PCA 2D 与 K-Means 簇。",
+   "load_breast_cancer：PCA 之后做 K-Means（k = 2），并与真实类别比较吻合度（adjusted_rand_score）。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1469,7 +1469,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1483,7 +1483,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1504,7 +1504,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' 或 ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1615,7 +1615,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

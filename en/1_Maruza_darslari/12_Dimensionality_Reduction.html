@@ -670,16 +670,16 @@ code{color:var(--accent)}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Dimensionality reduction","d":"Number of characters from d to k &lt; Reduce by d to retain the key information in the data."},
-   {"t":"Curse of dimensionality","d":"As the size increases, space becomes smaller: points become narrower, distances are more similar, and the model requires more data."},
-   {"t":"Feature extraction","d":"Creating new, fewer characters from a combination of old characters (PCA, LDA). Unlike feature selection, is not selected but changed."},
-   {"t":"PCA (Principal Component Analysis) is used","d":"A linear method of projecting data in mutually perpendicular directions with the greatest dispersion."},
-   {"t":"The main component","d":"Yangi o‘q: PC1 — dispersiya eng katta yo‘nalish, PC2 — PC1 ga perpendikulyar yo‘nalishlar ichida eng kattasi va h.k."},
-   {"t":"Kovariatsiya matritsasi","d":"The d×d matrix is the dispersion of each character on the diagonal, covariating a pair of characters in the remaining cells."},
-   {"t":"The eigenvector and the eigenvalue","d":"<code>C·v = λ·v</code>. Kovariatsiya matritsasining xos vektorlari — bosh komponentalar yo‘nalishi, xos qiymatlari — shu yo‘nalishdagi dispersiya."},
-   {"t":"Explained variance ratio","d":"The proportion of dispersion explained by each component: <code>λᵢ / Σλ</code>. The component is usually taken until the sum reaches 9095%."},
-   {"t":"Rekonstruksiya xatosi","d":"Ma’lumotni k komponentaga siqib, so‘ng qayta tiklaganda yo‘qolgan qism: <code>||x − x̂||²</code>."},
-   {"t":"t-SNE","d":"A nonlinear approach to visualization that tries to keep nearby points close in 2D, not applying them to a new point, just for viewing."}
+   {"t":"Dimensionality reduction","d":"Reducing the number of features from d to k &lt; d while keeping the main information in the data."},
+   {"t":"Curse of dimensionality","d":"As dimension grows the space “empties out”: points become sparse, distances look alike, and the model needs more data."},
+   {"t":"Feature extraction","d":"Creating a smaller number of new features from combinations of the old ones (PCA, LDA). Unlike feature selection, features are not selected but transformed."},
+   {"t":"PCA (Principal Component Analysis)","d":"A linear method that projects data onto mutually perpendicular directions of the largest variance."},
+   {"t":"Principal component","d":"A new axis: PC1 is the direction of largest variance, PC2 the largest among directions perpendicular to PC1, and so on."},
+   {"t":"Kovariatsiya matritsasi","d":"A d×d matrix: the variance of each feature on the diagonal, the covariance of feature pairs in the other cells."},
+   {"t":"Eigenvector and eigenvalue","d":"<code>C·v = λ·v</code>. The eigenvectors of the covariance matrix are the directions of the principal components; the eigenvalues are the variance along them."},
+   {"t":"Explained variance ratio","d":"The share of variance explained by each component: <code>λᵢ / Σλ</code>. Usually components are taken until their sum reaches 90–95%."},
+   {"t":"Reconstruction error","d":"The part lost when data is compressed into k components and then restored: <code>||x − x̂||²</code>."},
+   {"t":"t-SNE","d":"A nonlinear method for visualization: it tries to keep nearby points close in 2D too. It cannot be applied to a new point; it is only for viewing."}
   ]
   </script></div>
 </section>
@@ -772,17 +772,17 @@ for d in [2, 3, 10, 50, 100, 500, 1000]:
       g.strokeStyle='rgba(52,211,153,.35)';g.setLineDash([5,5]);g.lineWidth=1.5;g.beginPath();g.moveTo(X(4*u[1]),Y(-4*u[0]));g.lineTo(X(-4*u[1]),Y(4*u[0]));g.stroke();g.setLineDash([]);
       P.forEach(function(p){g.fillStyle='#E879F9';g.beginPath();g.arc(X(p[0]),Y(p[1]),4,0,7);g.fill();});
       P.forEach(function(p){var t=p[0]*u[0]+p[1]*u[1];g.fillStyle='#38BDF8';g.beginPath();g.arc(X(t*u[0]),Y(t*u[1]),2.6,0,7);g.fill();});
-      g.fillStyle='#34D399';g.font='13px Inter, without serif';g.fillText('tanlangan o‘q',X(5.2*u[0])+6,Y(5.2*u[1]));
+      g.fillStyle='#34D399';g.font='13px Inter, sans-serif';g.fillText('selected axis',X(5.2*u[0])+6,Y(5.2*u[1]));
       var n=P.length,ratio=vu/tot,bt=best*Math.PI/180,bv=0;P.forEach(function(p){var t=p[0]*Math.cos(bt)+p[1]*Math.sin(bt);bv+=t*t;});var bratio=bv/tot;
       var b=w.querySelector('.m12-b'),h=b.getContext('2d'),BW=b.width,BH=b.height;h.clearRect(0,0,BW,BH);
       h.fillStyle='rgba(255,255,255,.06)';h.fillRect(30,30,60,BH-80);h.fillRect(110,30,60,BH-80);
       h.fillStyle='#34D399';h.fillRect(30,30+(BH-80)*(1-ratio),60,(BH-80)*ratio);
       h.fillStyle='#FBBF24';h.fillRect(110,30+(BH-80)*(1-bratio),60,(BH-80)*bratio);
-      h.fillStyle='#BDB6E2';h.font='12px Inter, without serif';h.fillText('siz',48,BH-30);h.fillText('PC1',125,BH-30);
-      h.fillText((ratio*100).toFixed(1)+'%',32,22);h.fillText((bratio*100).toFixed(1)+'%',112,22);h.fillText('saqlangan dispersiya',22,BH-10);
+      h.fillStyle='#BDB6E2';h.font='12px Inter, sans-serif';h.fillText('siz',48,BH-30);h.fillText('PC1',125,BH-30);
+      h.fillText((ratio*100).toFixed(1)+'%',32,22);h.fillText((bratio*100).toFixed(1)+'%',112,22);h.fillText('retained variance',22,BH-10);
       var st=w.querySelector('.m12-st'),diff=Math.abs(((deg-best+90+180)%180)-90);
       st.className='m12-st'+(diff<3?' ok':'');
-      st.textContent='O‘q burchagi: '+deg+'°   (PC1 burchagi: '+best.toFixed(1)+'°)\nO‘qdagi dispersiya:  '+(vu/n).toFixed(3)+'   jami: '+(tot/n).toFixed(3)+'\nSaqlangan ulush:     '+(ratio*100).toFixed(1)+'%   proyeksiya xatosi: '+((tot-vu)/n).toFixed(3)+'\n'+(diff<3?'That\'s it! This is PC1: maximum dispersion, minimum projection error.':'The sum of the squares of the lengths of the dashed lines is missing information.');}
+      st.textContent='Axis angle: '+deg+'°   (PC1 angle: '+best.toFixed(1)+'°)\nVariance along the axis:  '+(vu/n).toFixed(3)+'   jami: '+(tot/n).toFixed(3)+'\nRetained share:     '+(ratio*100).toFixed(1)+'%   projection error: '+((tot-vu)/n).toFixed(3)+'\n'+(diff<3?'You found it! This is PC1: variance is maximal, projection error minimal.':'The sum of the squared lengths of the pink lines is the lost information. Reduce it.');}
     w.querySelector('.m12-a').addEventListener('input',draw);
     w.querySelector('.m12-r').addEventListener('input',function(){gen();draw();});
     w.querySelector('.m12-pr').addEventListener('change',draw);
@@ -793,9 +793,9 @@ for d in [2, 3, 10, 50, 100, 500, 1000]:
   })();
   </script>
   <div class="w-trials" data-title="Observe in the simulator"><script type="application/json">
-  [{"t":"Kuchli korrelyatsiya","task":"<p>Korrelyatsiyani 0.95 ga qo‘yib, «PC1 ni ko‘rsat» tugmasini bosing.</p>","predict":{"q":"How much dispersion does PC1 hold?","o":["Taxminan 50%","95% dan ko‘proq","10%","0%"],"a":1},"result":"Usually 95 to 98%: the cloud is almost a line.","why":"When two characters are strongly connected, they're actually two versions of the same hidden character.","more":"For example, the area and number of rooms in an apartment is a component of one floor."},
-   {"t":"Korrelyatsiya yo‘q","task":"<p>Set the correlation to 0 and rotate the arrow automatically.</p>","predict":{"q":"How much does the conserved proportion depend on the angle?","o":["Very strongly dependent","Almost unrelated always around 50%","Doim 100%","Doim 0%"],"a":1},"result":"The ratio is about 45 to 55 percent.","why":"The cloud is almost circular: no direction is dominant.","more":"Conclusion: PCA is effective when symptoms are correlated."},
-   {"t":"Perpendikulyar o‘q","task":"<p>Find PC1, and then add 90° to the angle.</p>","predict":{"q":"What's the dispersion on this axis?","o":["Eng katta","The smallest is PC2","Equal to PC1","Nolga teng"],"a":1},"result":"Minimal share saved: this direction is PC2.","why":"In 2D, PC1 and PC2 are perpendicular to each other and the sum of their dispersions is equal to the total dispersion.","more":"So the ratio of PC1 + PC2 is always 100%."}]
+  [{"t":"Strong correlation","task":"<p>Set the correlation to 0.95 and press “Show PC1”.</p>","predict":{"q":"How much variance does PC1 keep?","o":["About 50%","More than 95%","10%","0%"],"a":1},"result":"Usually 95–98%: the cloud has almost turned into a line.","why":"If two features are strongly related, they are in effect two views of one “hidden” feature. One axis is enough.","more":"For example, the area of an apartment and the number of rooms form a single “size” component."},
+   {"t":"No correlation","task":"<p>Set the correlation to 0 and rotate the axis automatically.</p>","predict":{"q":"How much does the retained share depend on the angle?","o":["Very strongly","Hardly at all — it always stays around 50%","Always 100%","Always 0%"],"a":1},"result":"The share fluctuates around 45–55%.","why":"The cloud is almost circular: no direction stands out. Here PCA reduces dimension to no benefit.","more":"Conclusion: PCA is effective when features are correlated."},
+   {"t":"Perpendicular axis","task":"<p>Find PC1, then add 90° to the angle.</p>","predict":{"q":"What is the variance on this axis?","o":["The largest","The smallest — this is PC2","Equal to PC1","Equals zero"],"a":1},"result":"The retained share is minimal: this direction is PC2.","why":"In 2D, PC1 and PC2 are perpendicular and their variances add up to the total variance.","more":"So the shares of PC1 + PC2 always give 100%."}]
   </script></div>
 
   <h3>The PCA algorithm step by step</h3>
@@ -927,10 +927,10 @@ print("Aylanalar, KernelPCA 3D: ", round(cross_val_score(lr, z2, y, cv=5).mean()
   </script></div>
   <div class="callout note"><span class="ct">A warning about t-SNE</span><p>t-SNE draws wonderful pictures, but: the sizes of clusters and the distances between them are meaningless; the result depends on <code>perplexity</code> and randomness; a new point cannot be placed (there is no <code>transform</code>). So t-SNE is not for models, only for <b>looking</b> at data.</p></div>
   <div class="w-tf" data-title="Quick check"><script type="application/json">
-  [{"s":"LDA uses class labels to reduce the size.","a":true,"e":"LDA supervised approach: looks for the lines that best distinguish classes."},
-   {"s":"In a 3-class problem, the LDA can return 5 components.","a":false,"e":"LDA komponentalari soni ≤ min(belgilar soni, sinflar soni − 1) = 2."},
-   {"s":"The kernel PCA can isolate nonlinear structures (such as loops).","a":true,"e":"The kernel function transfers data to a higher-dimensional space, where the linear PCA operates."},
-   {"s":"It is common practice to use the t-SNE result as a logistic regression notation.","a":false,"e":"t-SNE da transform yo‘q va masofalar buzilgan; u vizualizatsiya vositasi."}]
+  [{"s":"LDA uses class labels in dimensionality reduction.","a":true,"e":"LDA is a supervised method: it seeks the directions that separate the classes best."},
+   {"s":"In a 3-class problem, LDA can return 5 components.","a":false,"e":"The number of LDA components ≤ min(number of features, number of classes − 1) = 2."},
+   {"s":"Kernel PCA can separate nonlinear structures (for example, circles).","a":true,"e":"The kernel function “lifts” the data into a high-dimensional space, where linear PCA works."},
+   {"s":"Using t-SNE output as features for Logistic Regression is a common practice.","a":false,"e":"t-SNE has no transform and distances are distorted; it is a visualization tool."}]
   </script></div>
 
   <h3>Real-life examples</h3>
@@ -1003,10 +1003,10 @@ print("Test aniqlik:", round(m.score(Z_te, y_te), 3))
     <li>LDA is supervised; Kernel PCA, t-SNE and UMAP are nonlinear; Truncated SVD is for sparse text data.</li>
   </ol></div>
   <div class="w-match" data-title="Task and method"><script type="application/json">
-  [["Compressing a sparse matrix with 10 000 columns of TF-IDF","Truncated SVD"],["You have class labels, you need 2 arrows separating them best","LDA"],["Separate inner circles on one axis","The kernel is PCA (RBF)"],["Display a beautiful 2D map of 64-dimensional numbers in the report","t-SNE"],["Compress 30 characters in front of the model with 95% dispersion","PCA"]]
+  [["Compressing a sparse matrix with 10,000 TF-IDF columns","Truncated SVD"],["There are class labels and you need 2 axes that separate them best","LDA"],["Separating nested circles on one axis","Kernel PCA (RBF)"],["Showing a nice 2D map of 64-dimensional digits in a lecture","t-SNE"],["Compressing 30 correlated features with 95% variance before a model","PCA"]]
   </script></div>
   <div class="w-order" data-title="Stages of PCA" data-desc="Put them in the correct order."><script type="application/json">
-  ["Centralization and standardization of signs","Calculating the covariance matrix","Finding eigenvalues and eigenvectors","Select k by sorting the partial values in descending order","Projects data onto selected vectors"]
+  ["Centering and standardizing the features","Computing the covariance matrix","Finding the eigenvalues and eigenvectors","Sorting eigenvalues in descending order and choosing k of them","Projecting the data onto the chosen vectors"]
   </script></div>
 </section>
 
@@ -1106,16 +1106,16 @@ print("PC1 ulushi:", round(float(pca.explained_variance_ratio_[0]), 3))
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 12"><script type="application/json">
-  [{"q":"What is the direction of the first principal component of PCA?","o":["The direction with the largest data dispersion","The direction that best separates the classes","Direction of minimum dispersion","The first character axis"],"a":0,"e":"Separating classes is the purpose of LDA."},
-   {"q":"Why is StandardScaler used before PCA?","o":["When the units of characters are different, to avoid that a character in a larger unit occupies the dispersion","Since PCA only works with integers","To increase the number of components","To make negative the eigenvalues"],"a":0,"e":"The dispersion depends on the unit: soums and millions of soums."},
-   {"q":"The exponents are 6, 3, 1. What is the explained variance ratio of PC1?","o":["0.6","0.3","6","0.1"],"a":0,"e":"6 / (6 + 3 + 1) = 0.6."},
-   {"q":"<code>PCA(n_components=0.95)</code> nimani anglatadi?","o":["Minimum components required to maintain 95% dispersion","95 ta komponenta","5% komponentalarni tashlash","Testga 95% ma’lumot"],"a":0,"e":"Given a fractional number, is the cumulative quotient limit."},
-   {"q":"How are the major components related?","o":["Perpendikulyar (ortogonal)","Parallel","45° burchak ostida","Tasodifiy"],"a":0,"e":"The covariance matrix is symmetric, and its eigenvectors are orthogonal."},
-   {"q":"Which method uses class labels?","o":["LDA","PCA","t-SNE","Truncated SVD"],"a":0,"e":"LDA supervised size reduction."},
-   {"q":"What is the best way to separate two inner circles on a single axis?","o":["The kernel is PCA (RBF core)","Oddiy PCA","Truncated SVD","Feature selection"],"a":0,"e":"Linear PCA is not able to isolate the loops."},
-   {"q":"What is the main application of t-SNE?","o":["Visualize high-dimensional data in 2D/3D","Compress characters for the model","Compress rare text by default","Regressiya"],"a":0,"e":"You can't transform new points in the t-SNE."},
-   {"q":"What is the curse of dimensionality?","o":["As the size increases , the data gets smaller and distances get smaller","The more characters , the better the model","Not enough computer memory","PCA ishlamaydi"],"a":0,"e":"So distance-based approaches get worse at higher dimensions."},
-   {"q":"What is the formula for projection in PCA?","o":["Z = (X − μ)·W","Z = X + W","Z = W / X","Z = Xᵀ·y"],"a":0,"e":"The centered data is multiplied by the selected specific vector matrix."}]
+  [{"q":"Which direction is the first principal component of PCA?","o":["The direction of the largest data variance","The direction separating the classes best","The direction of the smallest variance","The axis of the first feature"],"a":0,"e":"Separating classes is the goal of LDA."},
+   {"q":"Why is StandardScaler applied before PCA?","o":["So that, when units differ, a feature in large units does not take over the variance","Because PCA works only with integers","To increase the number of components","To make the eigenvalues negative"],"a":0,"e":"Variance depends on the unit: soum versus millions of soum."},
+   {"q":"The eigenvalues are 6, 3, 1. What is the explained variance ratio of PC1?","o":["0.6","0.3","6","0.1"],"a":0,"e":"6 / (6 + 3 + 1) = 0.6."},
+   {"q":"What does <code>PCA(n_components=0.95)</code> mean?","o":["The fewest components needed to keep 95% of the variance","95 components","Dropping 5% of the components","95% of the data for the test"],"a":0,"e":"If a fraction is given, it is the cumulative share threshold."},
+   {"q":"How are the principal components positioned relative to each other?","o":["Perpendikulyar (ortogonal)","Parallel","At a 45° angle","Tasodifiy"],"a":0,"e":"The covariance matrix is symmetric, so its eigenvectors are orthogonal."},
+   {"q":"Which method uses class labels?","o":["LDA","PCA","t-SNE","Truncated SVD"],"a":0,"e":"LDA is supervised dimensionality reduction."},
+   {"q":"Which method is suitable for separating two nested circles on one axis?","o":["Kernel PCA (RBF kernel)","Ordinary PCA","Truncated SVD","Feature selection"],"a":0,"e":"Linear PCA cannot separate circles."},
+   {"q":"What is the main use of t-SNE?","o":["Visualizing high-dimensional data in 2D/3D","Compressing features for a model","Compressing sparse texts","Regressiya"],"a":0,"e":"New points cannot be transformed in t-SNE."},
+   {"q":"What does the curse of dimensionality mean?","o":["As dimension grows, data becomes sparse and differences in distance vanish","With many features the model always improves","The computer runs out of memory","PCA does not work"],"a":0,"e":"That is why distance-based methods get worse in high dimensions."},
+   {"q":"By which formula is the projection computed in PCA?","o":["Z = (X − μ)·W","Z = X + W","Z = W / X","Z = Xᵀ·y"],"a":0,"e":"The centered data is multiplied by the matrix of chosen eigenvectors."}]
   </script></div>
 </section>
 
@@ -1146,7 +1146,7 @@ print("PC1 ulushi:", round(float(pca.explained_variance_ratio_[0]), 3))
     <li>Compare with the second method in your variant and write a conclusion.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["load_iris: Compare the accuracy of PCA and LDA (2D), kNN.","load_wine: PCA (95%) + LogisticRegression; 13 belgining hammasi bilan solishtiring.","load_digits: Compare the visualization of PCA 2D with that of t-SNE 2D (500 images).","load_breast_cancer: 30 belgi; PCA (90%) dan keyin SVM aniqligi qanday o‘zgaradi?","make_circles: PCA va KernelPCA (rbf, gamma = 1, 5, 15) taqqoslang.","load_diabetes: PCA + LinearRegression, table R2 with the number of components from 1 to 10.","make_swiss_roll (n=1000): PCA va Isomap 2D proyeksiyasini taqqoslang.","load_digits: PCA bilan siqish va inverse_transform orqali tiklash; k = 5, 10, 20, 40 da rekonstruksiya xatosi.","Use your 20 students x 6 subject grades to find the most obvious and human factors with PCA.","load_wine: PCA va NMF (MinMaxScaler bilan) 3 komponenta; komponentalarni talqin qiling.","load_breast_cancer: Compare the class separation of PCA and LDA (1 component) in histogram form.","make_classification(n_samples=500, n_features=50, n_informative=5): PCA (k = 2…50) + LogisticRegression, CV aniqlik grafigi."]
+  ["load_iris: PCA and LDA (2D), compare kNN accuracy.","load_wine: PCA (95%) + LogisticRegression; 13 belgining hammasi bilan solishtiring.","load_digits: compare the PCA 2D and t-SNE 2D (500 images) visualizations.","load_breast_cancer: 30 belgi; PCA (90%) dan keyin SVM aniqligi qanday o‘zgaradi?","make_circles: compare PCA and KernelPCA (rbf, gamma = 1, 5, 15).","load_diabetes: PCA + LinearRegression, a table of R² for 1…10 components.","make_swiss_roll (n=1000): compare the 2D projections of PCA and Isomap.","load_digits: PCA bilan siqish va inverse_transform orqali tiklash; k = 5, 10, 20, 40 da rekonstruksiya xatosi.","Grades of 20 students × 6 subjects you make yourself: find the “exact sciences” and “humanities” factors with PCA.","load_wine: PCA va NMF (MinMaxScaler bilan) 3 komponenta; komponentalarni talqin qiling.","load_breast_cancer: compare class separation with PCA and LDA (1 component) as histograms.","make_classification(n_samples=500, n_features=50, n_informative=5): PCA (k = 2…50) + LogisticRegression, a plot of CV accuracy."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1379,7 +1379,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Memorize the keyboard shortcuts');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' or ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1490,7 +1490,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

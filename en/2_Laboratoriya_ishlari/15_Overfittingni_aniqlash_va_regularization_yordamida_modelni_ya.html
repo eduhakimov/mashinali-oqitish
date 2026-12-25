@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Learning curve","d":"Train and validation results depend on the size of the study set. sklearn: <code>learning_curve</code>."},
-   {"t":"Validation curve","d":"The dependence of the train and validation result on a single hyperparameter (alpha, degree, max_depth). sklearn: <code>validation_curve</code>."},
-   {"t":"Ridge (L2)","d":"<code>MSE + α·Σw²</code>. Shrinks the coefficients by one line to zero (shrinkage)."},
-   {"t":"Lasso (L1)","d":"<code>MSE + α·Σ|w|</code>. Kichik koeffitsientlarni aynan nolga tushiradi (sparsity) — belgilarni tanlaydi."},
-   {"t":"Elastic Net","d":"L1 va L2 aralashmasi; <code>l1_ratio</code> — L1 ulushi. Bog‘liq belgilar guruhini birga saqlaydi."},
-   {"t":"alpha (α)","d":"Jarima kuchi. 0 — oddiy regressiya; katta — juda sodda model. Logistic Regression va SVM da teskari parametr: C ≈ 1/α."},
-   {"t":"PolynomialFeatures","d":"Creates the degrees and multiples of characters: (x1, x2) → (1, x1, x2, x12, x1x2, x22)."},
-   {"t":"RidgeCV / LassoCV","d":"models that automatically select the best from a list of alpha values with internal cross-validation."}
+   {"t":"Learning curve","d":"How the train and validation score depends on the training set size. sklearn: <code>learning_curve</code>."},
+   {"t":"Validation curve","d":"How the train and validation score depends on one hyperparameter (alpha, degree, max_depth). sklearn: <code>validation_curve</code>."},
+   {"t":"Ridge (L2)","d":"<code>MSE + α·Σw²</code>. Shrinks the coefficients evenly towards zero (shrinkage)."},
+   {"t":"Lasso (L1)","d":"<code>MSE + α·Σ|w|</code>. Sets small coefficients exactly to zero (sparsity), so it selects features."},
+   {"t":"Elastic Net","d":"A mix of L1 and L2; <code>l1_ratio</code> is the L1 share. It keeps groups of correlated features together."},
+   {"t":"alpha (α)","d":"Penalty strength. 0 is ordinary regression; large means a very simple model. In Logistic Regression and SVM the inverse parameter: C ≈ 1/α."},
+   {"t":"PolynomialFeatures","d":"Creates powers and products of features: (x₁, x₂) → (1, x₁, x₂, x₁², x₁x₂, x₂²). The complexity is the degree."},
+   {"t":"RidgeCV / LassoCV","d":"Models that automatically choose the best alpha from a list by internal cross-validation."}
   ]
   </script></div>
 </section>
@@ -706,10 +706,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout def"><span class="ct">The formulas in scikit-learn</span><p><b>Ridge:</b> <code>||y − Xw||² + α·||w||²</code> &nbsp; <b>Lasso:</b> <code>(1/2n)·||y − Xw||² + α·||w||₁</code> &nbsp; <b>ElasticNet:</b> <code>(1/2n)·||y − Xw||² + α·ρ·||w||₁ + ½·α·(1 − ρ)·||w||²</code>. The intercept is not penalized. The alpha scale differs between Ridge and Lasso: the same alpha does not penalize them with equal strength.</p></div>
   <div class="w-tf" data-title="Warm-up"><script type="application/json">
-  [{"s":"In a learning curve, the large gap between the train and validation curves is denoted by overfitting.","a":true,"e":"The model knows train much better than validation the variance is high."},
-   {"s":"When alpha is too large in lasso, all the coefficients are going to be 0.","a":true,"e":"The model then only predicts the mean (intercept) strong underfitting."},
-   {"s":"StandardScaler is not required prior to regularization.","a":false,"e":"The fine is proportional to the magnitude of the coefficient, and the magnitude is proportional to the scale of the character."},
-   {"s":"The alpha should be selected based on the test set result.","a":false,"e":"Test only final grade. alpha with CV or validation."}]
+  [{"s":"A large gap between the train and validation curves on a learning curve is a sign of overfitting.","a":true,"e":"The model knows train much better than validation: high variance."},
+   {"s":"If alpha in Lasso is very large, all coefficients become 0.","a":true,"e":"Then the model predicts only the mean (intercept): strong underfitting."},
+   {"s":"StandardScaler is not necessary before regularisation.","a":false,"e":"The penalty depends on the size of the coefficient, and the size depends on the feature scale."},
+   {"s":"It is correct to choose alpha by the test set result.","a":false,"e":"The test set is only for the final evaluation. alpha is chosen with CV or validation."}]
   </script></div>
 </section>
 
@@ -820,20 +820,20 @@ for nom, reg in [("LinearRegression", LinearRegression()), ("Ridge(alpha=1)", Ri
       var cv=w.querySelector('.a15-b'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
       var M=4.5,y0=H/2;function Y(v){return y0-v/M*(H/2-30);}
       g.strokeStyle='rgba(255,255,255,.25)';g.beginPath();g.moveTo(30,y0);g.lineTo(W-10,y0);g.stroke();
-      g.font='12px Inter, without serif';
+      g.font='12px Inter, sans-serif';
       for(var k=0;k<d;k++){var x=45+k*(W-60)/d,bw=(W-60)/d-14;
         g.strokeStyle='rgba(255,255,255,.45)';g.setLineDash([4,3]);g.strokeRect(x,Math.min(Y(ts[k]),y0),bw,Math.abs(Y(ts[k])-y0)||1);g.setLineDash([]);
         g.fillStyle=Math.abs(wv[k])<1e-6?'rgba(133,128,176,.5)':CL[k];var v=Math.max(-M,Math.min(M,wv[k]));g.fillRect(x+4,Math.min(Y(v),y0),bw-8,Math.abs(Y(v)-y0)||2);
         g.fillStyle='#BDB6E2';g.fillText('x'+(k+1),x+bw/2-7,H-8);g.fillText(wv[k].toFixed(2),x+bw/2-14,v>=0?Y(v)-6:Y(v)+14);}
-      g.fillStyle='#BDB6E2';g.fillText('coefficients (frame real)',35,18);
+      g.fillStyle='#BDB6E2';g.fillText('coefficients (outline: true values)',35,18);
       var P=path(),c2=w.querySelector('.a15-p'),h=c2.getContext('2d'),W2=c2.width,H2=c2.height;h.clearRect(0,0,W2,H2);
       function X2(ee){return 40+(ee+30)/60*(W2-60);}function Y2(v){return H2/2-v/M*(H2/2-30);}
       h.strokeStyle='rgba(255,255,255,.25)';h.beginPath();h.moveTo(40,H2/2);h.lineTo(W2-15,H2/2);h.stroke();
       for(k=0;k<d;k++){h.strokeStyle=CL[k];h.lineWidth=2;h.beginPath();P.forEach(function(p,q){var yy=Y2(Math.max(-M,Math.min(M,p[1][k])));q?h.lineTo(X2(p[0]),yy):h.moveTo(X2(p[0]),yy);});h.stroke();}
       h.strokeStyle='#F1EEFF';h.setLineDash([5,4]);h.beginPath();h.moveTo(X2(e),15);h.lineTo(X2(e),H2-25);h.stroke();h.setLineDash([]);
-      h.fillStyle='#BDB6E2';h.font='12px Inter, without serif';[-3,-2,-1,0,1,2,3].forEach(function(p){h.fillText('1e'+p,X2(p*10)-10,H2-8);});h.fillText('koeffitsient yo‘llari ('+(mode==='ridge'?'Ridge':'Lasso')+')',45,18);
+      h.fillStyle='#BDB6E2';h.font='12px Inter, sans-serif';[-3,-2,-1,0,1,2,3].forEach(function(p){h.fillText('1e'+p,X2(p*10)-10,H2-8);});h.fillText('coefficient paths ('+(mode==='ridge'?'Ridge':'Lasso')+')',45,18);
       var nz=wv.filter(function(v){return Math.abs(v)>1e-6;}).length,tr=mse(wv,Xs,TR.y),va=mse(wv,Vs,VA.y);
-      w.querySelector('.a15-st').textContent=(mode==='ridge'?'Ridge':'Lasso')+', alpha = '+(al<0.01?al.toExponential(2):al.toFixed(3))+'\nTrain MSE = '+tr.toFixed(3)+'   Validation MSE = '+va.toFixed(3)+'\nNoldan farqli koeffitsientlar: '+nz+' / 8   ||w||₂ = '+Math.sqrt(wv.reduce(function(a,b){return a+b*b;},0)).toFixed(3)+'\n'+(va<=bestV()[1]*1.05?'Balance zone: the validation error is close to a minimum.':e<bestV()[0]?'Overfitting: train error is small, validation is large increase alpha.':'Underfitting: the penalty is too strong to reduce alpha.');}
+      w.querySelector('.a15-st').textContent=(mode==='ridge'?'Ridge':'Lasso')+', alpha = '+(al<0.01?al.toExponential(2):al.toFixed(3))+'\nTrain MSE = '+tr.toFixed(3)+'   Validation MSE = '+va.toFixed(3)+'\nNonzero coefficients: '+nz+' / 8   ||w||₂ = '+Math.sqrt(wv.reduce(function(a,b){return a+b*b;},0)).toFixed(3)+'\n'+(va<=bestV()[1]*1.05?'Balance zone: validation error is close to its minimum.':e<bestV()[0]?'Overfitting: train error is small, validation error large, so increase alpha.':'Underfitting: the penalty is too strong, so decrease alpha.');}
     var BV={};function bestV(){if(BV[mode])return BV[mode];var be=-30,bv=1e9;for(var e2=-30;e2<=30;e2++){var v2=mse(fit(Math.pow(10,e2/10)),Vs,VA.y);if(v2<bv){bv=v2;be=e2;}}BV[mode]=[be,bv];return BV[mode];}
     w.querySelector('.a15-a').addEventListener('input',draw);
     w.querySelectorAll('.a15-tg button').forEach(function(b){b.addEventListener('click',function(){mode=b.dataset.m;w.querySelectorAll('.a15-tg button').forEach(function(x){x.classList.toggle('on',x===b);});draw();});});
@@ -842,9 +842,9 @@ for nom, reg in [("LinearRegression", LinearRegression()), ("Ridge(alpha=1)", Ri
   })();
   </script>
   <div class="w-trials" data-title="Make a prediction in the simulator"><script type="application/json">
-  [{"t":"Lasso, alpha ≈ 0.3","task":"<p>Lasso rejimida alpha ni 0.3 atrofiga qo‘ying.</p>","predict":{"q":"How many coefficients are going to differ from zero?","o":["8 tasi ham","Approximately 34 mainly real important characters","0 ta","Faqat 1 ta"],"a":1},"result":"Usually you're left with x1, x3, x6 (and sometimes one more).","why":"L1 can't buy a token that has the smallest payoff, which is exactly 0.","more":"This makes Lasso an automatic feature selection tool."},
-   {"t":"Ridge, alpha = 1000","task":"<p>Push alpha to the maximum value (1000) in Ridge mode.</p>","predict":{"q":"What happens to the coefficients?","o":["Hammasi aynan 0","It's all very small, but different from zero.","O‘zgarmaydi","Kattalashadi"],"a":1},"result":"Almost all of the columns disappear, but unlike Nol: 8 / 8.","why":"L2 reduces the penalty coefficients proportionally, but does not reduce them to zero.","more":"Train and validation error are both large now underfitting."},
-   {"t":"The best alpha","task":"<p>In both modes, click Best alpha and compare the validation MSE.</p>","predict":{"q":"Which one is expected to be better at this information?","o":["Lasso because the actual model is rare (only 3 characters are important)","Ridge — doim","Cannot be different","Hech biri"],"a":0},"result":"Usually, a lasso gives slightly better or equal results.","why":"That's the assumption of most real coefficients being zero over L1.","more":"If all of the characters had played a little bit, Ridge would have won."}]
+  [{"t":"Lasso, alpha ≈ 0.3","task":"<p>In Lasso mode set alpha to around 0.3.</p>","predict":{"q":"How many coefficients remain nonzero?","o":["All 8","About 3–4, mostly the truly important features","0 ta","Only 1"],"a":1},"result":"Usually x1, x3, x6 (and sometimes one more) remain.","why":"The L1 penalty does not “buy” features of little benefit: their coefficient is exactly 0.","more":"This turns Lasso into a tool for automatic feature selection."},
+   {"t":"Ridge, alpha = 1000","task":"<p>In Ridge mode push alpha to its largest value (1000).</p>","predict":{"q":"What happens to the coefficients?","o":["All exactly 0","All are very small but nonzero","Does not change","It grows"],"a":1},"result":"All the bars almost disappear, yet “Nonzero: 8 / 8”.","why":"The L2 penalty shrinks coefficients proportionally but never sets them to zero.","more":"Both train and validation errors are large: now it is underfitting."},
+   {"t":"Best alpha","task":"<p>Press “Best alpha” in both modes and compare validation MSE.</p>","predict":{"q":"Which one is expected to be better on this data?","o":["Lasso, because the true model is sparse (only 3 features matter)","Ridge — always","There cannot be a difference","Hech biri"],"a":0},"result":"Lasso usually gives a slightly better or equal result.","why":"Most of the true coefficients are zero, which is exactly the assumption of L1.","more":"If all features had a small effect, Ridge would win."}]
   </script></div>
 
   <h3>Sample task 3. Ridge: the validation curve over alpha and RidgeCV</h3>
@@ -1193,11 +1193,11 @@ print("G‘olib:", max(natija, key=natija.get))
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"Polinom darajasi 15 da train MSE = 0.01, test MSE = 2.4. Birinchi qadam?","o":["Add or subtract Ridge/Lasso","Increase the level to 20","set alpha to 0","Testni kichraytirish"],"a":0,"e":"This powerful overfitting model needs to be limited."},
-   {"q":"What's the main difference between Lasso and Ridge?","o":["Reduces some coefficients to exactly zero","Koeffitsientlarni kattalashtiradi","Intercept’ni jarimalaydi","Works only in the classification"],"a":0,"e":"L1 sparsity and feature selection."},
+  [{"q":"Polinom darajasi 15 da train MSE = 0.01, test MSE = 2.4. Birinchi qadam?","o":["Add Ridge/Lasso or reduce the degree","Increase the degree to 20","Set alpha to 0","Make the test set smaller"],"a":0,"e":"This is strong overfitting: the model must be constrained."},
+   {"q":"The main difference between Lasso and Ridge?","o":["It sets some coefficients exactly to zero","It enlarges the coefficients","It penalises the intercept","It works only in classification"],"a":0,"e":"L1: sparsity and feature selection."},
    {"q":"S(z = −2.5, α = 1) soft-thresholding natijasi?","o":["−1.5","−2.5","0","1.5"],"a":0,"e":"sign(−2.5)·max(2.5 − 1, 0) = −1.5."},
-   {"q":"As alpha increases in the validation_curve, the train error grows and then the validation error decreases. Which alpha is selected?","o":["Validation error is minimal","Train error is minimal","Eng katta","Eng kichik"],"a":0,"e":"The minimum of validation is the balance between bias and variance."},
-   {"q":"LogisticRegression(C=0.001) qanday model?","o":["It has strong regularization, very simple.","Regularizationsiz","Overfitting qiluvchi","L1 li"],"a":0,"e":"C = 1/α: kichik C — kuchli jarima."}]
+   {"q":"In a validation_curve, as alpha grows the train error rises while the validation error first falls, then rises. Which alpha is chosen?","o":["The one with minimal validation error","The one with minimal train error","The largest","The smallest one"],"a":0,"e":"The validation minimum is the balance of bias and variance."},
+   {"q":"LogisticRegression(C=0.001) qanday model?","o":["Strongly regularised, very simple","Regularizationsiz","The overfitting one","L1 li"],"a":0,"e":"C = 1/α: small C means a strong penalty."}]
   </script></div>
 </section>
 
@@ -1232,7 +1232,7 @@ print("G‘olib:", max(natija, key=natija.get))
   <h2>Independent work</h2>
   <p>Independent work topic from the course syllabus: <b>“Regularization: L1 and L2 regularization”</b> (4 hours). Build an overfitting model according to your variant, diagnose it and improve it with L1/L2.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["sin(2x) + shovqin, 25 nuqta: degree = 12, Ridge alpha = 1e-6…1e3 validation curve.","load_diabetes: PolynomialFeatures(2) + Lasso; alpha bo‘yicha tanlangan belgilar jadvali.","make_regression(n_samples=50, n_features=100, n_informative=10): LinearRegression, Ridge, Lasso, ElasticNet solishtirmasi.","load_breast_cancer: LogisticRegression L1 va L2, C = 0.001…1000; noldan farqli koeffitsientlar soni grafigi.","exp(x/2) + shovqin, 30 nuqta: degree = 10, learning curve (LinearRegression va Ridge).","load_diabetes: RidgeCV va LassoCV alpha’lari va test R²; koeffitsient yo‘llari grafigi.","O‘zingiz tuzgan 30 ta kvartira (maydon, xonalar, qavat, yosh, masofa → narx): degree = 3 bilan overfitting va Ridge.","make_classification(n_samples=200, n_features=50, n_informative=5): LogisticRegression C bo‘yicha validation curve.","cos(3x) + shovqin: degree = 15, Lasso vs Ridge — qaysi darajadagi hadlar qoladi?","load_diabetes: ElasticNet, l1_ratio = 0.1, 0.5, 0.9; ElasticNetCV natijalari.","make_regression and collinear signs (three shaded copies of a single sign): Compare Lasso's and Ridge's coefficients.","load_breast_cancer: train hajmi 30, 60, 120, 240 da L2 LogisticRegression learning curve, C = 0.01 va 100."]
+  ["sin(2x) + shovqin, 25 nuqta: degree = 12, Ridge alpha = 1e-6…1e3 validation curve.","load_diabetes: PolynomialFeatures(2) + Lasso; alpha bo‘yicha tanlangan belgilar jadvali.","make_regression(n_samples=50, n_features=100, n_informative=10): LinearRegression, Ridge, Lasso, ElasticNet solishtirmasi.","load_breast_cancer: LogisticRegression L1 va L2, C = 0.001…1000; noldan farqli koeffitsientlar soni grafigi.","exp(x/2) + noise, 30 points: degree = 10, learning curve (LinearRegression and Ridge).","load_diabetes: RidgeCV va LassoCV alpha’lari va test R²; koeffitsient yo‘llari grafigi.","Your own 30 flats (area, rooms, floor, age, distance → price): overfitting with degree = 3, and Ridge.","make_classification(n_samples=200, n_features=50, n_informative=5): validation curve over C for LogisticRegression.","cos(3x) + noise: degree = 15, Lasso vs Ridge: terms of which degrees remain?","load_diabetes: ElasticNet, l1_ratio = 0.1, 0.5, 0.9; ElasticNetCV natijalari.","Collinear features from make_regression (3 noisy copies of one feature): compare the Lasso and Ridge coefficients.","load_breast_cancer: learning curve of L2 LogisticRegression at train sizes 30, 60, 120, 240, C = 0.01 and 100."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1465,7 +1465,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Memorize the keyboard shortcuts');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' or ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1576,7 +1576,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

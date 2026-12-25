@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/1_Maruza_darslari/07_k_Nearest_Neighbors_va_Support_Vector_Machine.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/1_Maruza_darslari/07_k_Nearest_Neighbors_va_Support_Vector_Machine.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/1_Maruza_darslari/07_k_Nearest_Neighbors_va_Support_Vector_Machine.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/1_Maruza_darslari/07_k_Nearest_Neighbors_va_Support_Vector_Machine.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/1_Maruza_darslari/07_k_Nearest_Neighbors_va_Support_Vector_Machine.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "M07", "kind": "maruza", "num": 7, "prog": "ml", "title": "k 近邻（k-Nearest Neighbors）与支持向量机（Support Vector Machine）", "lead": "你知道“告诉我你的朋友是谁，我就知道你是什么人”这句谚语吗？<b>k-Nearest Neighbors (k-NN)</b> 正是基于这一思想：新对象的类别由离它最近的邻居投票决定。<b>Support Vector Machine (SVM)</b> 则另辟蹊径：在两个类别之间开出尽可能<b>宽的“街道”</b>。本课你将手算这两种算法，在交互式实验场中试用，并在 scikit-learn 中运行。", "duration": "2 个学时（80 分钟）", "goals": ["将分类算法分为基于距离（k-NN）和基于边界（SVM）两类", "计算欧几里得距离、曼哈顿距离和闵可夫斯基距离，并手工推出 k-NN 的预测结果", "解释 k 值和特征缩放（scaling）如何影响 k-NN 的结果", "阐释 SVM 中超平面、间隔（margin）和支持向量（support vectors）的概念", "举例解释软间隔（C 参数）和核技巧（linear、poly、rbf）的思想", "在 scikit-learn 中训练 KNeighborsClassifier 和 SVC 模型并评估结果"], "plan": ["分类算法的工作原理"], "file": "07_k_Nearest_Neighbors_va_Support_Vector_Machine.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M07", "kind": "maruza", "num": 7, "prog": "ml", "title": "k 近邻（k-Nearest Neighbors）与支持向量机（Support Vector Machine）", "lead": "你知道“告诉我你的朋友是谁，我就知道你是什么人”这句谚语吗？<b>k-Nearest Neighbors (k-NN)</b> 正是基于这一思想：新对象的类别由离它最近的邻居投票决定。<b>Support Vector Machine (SVM)</b> 则另辟蹊径：在两个类别之间开出尽可能<b>宽的“街道”</b>。本课你将手算这两种算法，在交互式实验场中试用，并在 scikit-learn 中运行。", "duration": "2课时（80分钟）", "goals": ["将分类算法分为基于距离（k-NN）和基于边界（SVM）两类", "计算欧几里得距离、曼哈顿距离和闵可夫斯基距离，并手工推出 k-NN 的预测结果", "解释 k 值和特征缩放（scaling）如何影响 k-NN 的结果", "阐释 SVM 中超平面、间隔（margin）和支持向量（support vectors）的概念", "举例解释软间隔（C 参数）和核技巧（linear、poly、rbf）的思想", "在 scikit-learn 中训练 KNeighborsClassifier 和 SVC 模型并评估结果"], "plan": ["分类算法的工作原理"], "file": "07_k_Nearest_Neighbors_va_Support_Vector_Machine.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>机器学习入门</span></a>
@@ -670,16 +670,16 @@ code{color:var(--accent)}
   <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"Klassifikatsiya (classification)","d":"将对象置于预先确定的类之一： spam / 不是垃圾， olma / 点 / behi. 是一个监督的教学问题."},
-   {"t":"k-NN （k-近邻）","d":"最接近新对象 <b>k 在</b> 算法可以找到每个课题的例子，并以大多数人的意见给出分数."},
-   {"t":"慢学习 （lazy learning）","d":"模型在训练中不会计算，只会记住数据.所有的计算都是在预测过程中完成的. k-NN 就这样."},
-   {"t":"距离函数 （distance metric）","d":"测量两个物体的距离：尤克利德，曼哈顿，明科夫斯基，切比舍夫."},
-   {"t":"功能扩展","d":"将符号缩小到相同的尺寸 （StandardScaler，MinMaxScaler）. 对于基于距离的算法来说是强制性的."},
-   {"t":"支持向量机 （SVM）","d":"在两个类之间 <b>最大间隔 （边际）</b> 这是一个算法，它可以找到一个除界线. 俄语：方法的轴向量."},
-   {"t":"Giper-tekislik (hyperplane)","d":"n o‘lchamli fazoni ikkiga bo‘luvchi «tekislik»: w·x + b = 0. 2D da — to‘g‘ri chiziq, 3D da — tekislik."},
-   {"t":"Margin (oraliq)","d":"从分界线到两个阶的最近点之间的街宽度： 2 / ‖w‖."},
-   {"t":"支持向量","d":"边缘边界或边际边界内的学习点.它们是唯一标志着边界的东西，即使你删除了其他这些，模型也不会改变."},
-   {"t":"内核的技巧","d":"这是一个计算尺度乘法方法，它不需要将数据传输到一个更高维空间.对于无线边界：poly，rbf."}
+   {"t":"Klassifikatsiya (classification)","d":"把对象归入事先已知的某一类别：“垃圾邮件 / 非垃圾邮件”“苹果 / 梨 / 榅桲”。属于监督学习问题。"},
+   {"t":"k-NN（k-Nearest Neighbors）","d":"找出离新对象最近的 <b>k</b> 个训练样本，并按多数表决给出类别的算法。"},
+   {"t":"惰性学习（lazy learning）","d":"模型在训练阶段什么也不计算，只记住数据。所有计算都在预测时完成。k-NN 就是如此。"},
+   {"t":"距离函数（distance metric）","d":"衡量两个对象相距多“远”：欧几里得、曼哈顿、闵可夫斯基、切比雪夫。"},
+   {"t":"特征缩放（feature scaling）","d":"把特征调整到相同尺度（StandardScaler、MinMaxScaler）。对基于距离的算法是必需的。"},
+   {"t":"SVM（Support Vector Machine）","d":"寻找以<b>最大间隔（margin）</b>分开两个类别的决策边界的算法。俄语称：метод опорных векторов。"},
+   {"t":"超平面（hyperplane）","d":"把 n 维空间一分为二的“平面”：w·x + b = 0。二维中是直线，三维中是平面。"},
+   {"t":"间隔（margin）","d":"分界线两侧到两类最近点之间的“街道”宽度：2 / ‖w‖。"},
+   {"t":"支持向量（support vectors）","d":"位于间隔边界上或间隔内部的训练点。只有它们决定边界——即使删掉其余的点，模型也不变。"},
+   {"t":"核技巧（kernel trick）","d":"无需把数据“搬”到高维空间，就能算出那里内积的方法。用于非线性边界：poly、rbf。"}
   ]
   </script></div>
 </section>
@@ -849,7 +849,7 @@ print("Bashorat:", max(ovozlar, key=ovozlar.get))
         cx.globalAlpha=1;
       }
       pts.forEach(function(p){ cx.beginPath(); cx.arc(p.x,p.y,6,0,7); cx.fillStyle=COL[p.c]; cx.fill(); cx.strokeStyle='rgba(0,0,0,.45)'; cx.stroke(); });
-      if(!pts.length){ out.textContent='首先，从A/B/C等级加上几个点.'; return; }
+      if(!pts.length){ out.textContent='请先添加几个 A/B/C 类的点。'; return; }
       var kk=Math.min(k,pts.length), r=tasnif(q,kk);
       var R=r.nb[r.nb.length-1].d;
       cx.setLineDash([6,5]); cx.strokeStyle='#E879F9'; cx.lineWidth=1.5; cx.beginPath();
@@ -859,10 +859,10 @@ print("Bashorat:", max(ovozlar, key=ovozlar.get))
       r.nb.forEach(function(n){ cx.beginPath(); cx.moveTo(q.x,q.y); cx.lineTo(n.o.x,n.o.y); cx.strokeStyle=COL[n.c]; cx.lineWidth=1.3; cx.stroke(); });
       cx.beginPath(); cx.moveTo(q.x,q.y-11); cx.lineTo(q.x+10,q.y+8); cx.lineTo(q.x-10,q.y+8); cx.closePath();
       cx.fillStyle=COL[r.c]; cx.fill(); cx.lineWidth=2.5; cx.strokeStyle='#fff'; cx.stroke(); cx.lineWidth=1;
-      var t='k = '+kk+' ta qo‘shni · ovozlar: A = '+r.v[0]+', B = '+r.v[1]+', C = '+r.v[2]+'\nBashorat: sinf '+NOM[r.c]+(r.teng?'  (ovozlar teng — eng yaqin qo‘shni hal qildi)':'');
-      t+='\nEng yaqin 3 tasi: '+r.nb.slice(0,3).map(function(n){ return NOM[n.c]+' ('+n.d.toFixed(0)+' px)'; }).join(', ');
-      if(k>pts.length) t+='\n:ik-ogoh: k nuqtalar sonidan katta — barcha nuqtalar qo‘shni bo‘lib qoldi.';
-      out.innerHTML=t.replace(/:ik-ogoh:/,'<b style="color:var(--warn)">Diqqat:</b>');
+      var t='k = '+kk+' 个邻居 · 票数：A = '+r.v[0]+', B = '+r.v[1]+', C = '+r.v[2]+'\nBashorat: sinf '+NOM[r.c]+(r.teng?'  （票数相同——由最近邻决定）':'');
+      t+='\n最近的 3 个： '+r.nb.slice(0,3).map(function(n){ return NOM[n.c]+' ('+n.d.toFixed(0)+' px)'; }).join(', ');
+      if(k>pts.length) t+='\n:ik-ogoh: k 大于点的总数——所有点都成了邻居。';
+      out.innerHTML=t.replace(/:ik-ogoh:/,'<b style="color:var(--warn)">注意：</b>');
     }
     function pos(e){ var b=cv.getBoundingClientRect(); return {x:(e.clientX-b.left)*cv.width/b.width,y:(e.clientY-b.top)*cv.height/b.height}; }
     cv.addEventListener('click',function(e){ var p=pos(e); if(mode==='q'){ q=p; } else { pts.push({x:p.x,y:p.y,c:+mode}); } draw(); });
@@ -927,10 +927,10 @@ print(f"StandardScaler bilan:      {masht.score(X_te, y_te):.3f}")
   <div class="callout info"><span class="ct">你知道吗？</span><p><b>维数灾难</b>（curse of dimensionality）：当特征有数百个时，随机点到最近邻和最远邻的距离几乎相等——“最近”这个概念变得模糊。因此常在 k-NN 之前做特征选择或应用 PCA（第4讲和第12讲）。为加快大型数据库中的查找，会使用 KD-tree 和 Ball-tree 结构：sklearn 中的 <code>algorithm="auto"</code> 会自动选择。</p></div>
 
   <div class="w-tf" data-title="快速检测：k-NN"><script type="application/json">
-  [{"s":"k-NN da <code>fit()</code> chaqirilganda model og‘irliklari gradient tushish bilan hisoblanadi.","a":false,"e":"k-NN dangasa：fit仅存储数据 （大多构建搜索树）.没有权重."},
-   {"s":"k = 1 bo‘lganda k-NN o‘quv to‘plamida 100% aniqlik beradi (takroriy nuqtalar bo‘lmasa).","a":true,"e":"每个学习点的近邻是. 所以，学习准确性是欺骗性的，必须在测试中进行检查."},
-   {"s":"在基于距离的算法中，字符不需要缩放.","a":false,"e":"相反，是强制性的.大单位的符号可以完全覆盖距离."},
-   {"s":"曼哈顿的距离永远不会小于欧几里德的距离.","a":true,"e":"|a|+|b| ≥ √(a²+b²) har doim bajariladi (uchburchak tengsizligi)."}]
+  [{"s":"在 k-NN 中调用 <code>fit()</code> 时，用梯度下降计算模型权重。","a":false,"e":"k-NN 是“惰性”的：fit 只保存数据（最多建一棵搜索树）。根本没有权重。"},
+   {"s":"当 k = 1 时，k-NN 在训练集上准确率为 100%（若没有重复点）。","a":true,"e":"每个训练点的最近邻就是它自己。所以训练准确率具有欺骗性，必须在测试集上检验。"},
+   {"s":"基于距离的算法不需要对特征做缩放。","a":false,"e":"恰恰相反——缩放是必需的。数值大的特征会完全“主导”距离。"},
+   {"s":"曼哈顿距离永远不会小于欧几里得距离。","a":true,"e":"|a|+|b| ≥ √(a²+b²) 恒成立（三角不等式）。"}]
   </script></div>
 
   <h3>8. SVM 的思想：两个街区之间最宽的马路</h3>
@@ -1011,7 +1011,7 @@ print(f"StandardScaler bilan:      {masht.score(X_te, y_te):.3f}")
         P.forEach(function(p){ var s=p.x*ux+p.y*uy; if(p.c>0) mnP=Math.min(mnP,s); else mxN=Math.max(mxN,s); });
         var gap=mnP-mxN; if(gap>best){ best=gap; bt=d; bc=(mnP+mxN)/2; }
       }
-      if(best<=0){ o.textContent='类是没有线的.真正的SVM使用软边缘 （C）.'; return; }
+      if(best<=0){ o.textContent='两个类别无法用直线分开（混杂严重）。真正的 SVM 在这种情况下使用软间隔（soft margin，C）。'; return; }
       var t=bt%180, flip=bt>=180;
       var ux=Math.cos(t*Math.PI/180), uy=Math.sin(t*Math.PI/180), c=flip?-bc:bc;
       th.value=t; of.value=Math.round(c-(C.x*ux+C.y*uy)); draw(true, t, c-(C.x*ux+C.y*uy));
@@ -1037,10 +1037,10 @@ print(f"StandardScaler bilan:      {masht.score(X_te, y_te):.3f}")
         if(yom){ cx.lineWidth=3; cx.strokeStyle='#fff'; cx.stroke(); cx.lineWidth=1; }
         if(r.xato===0 && Math.abs(Math.abs(s)-r.m)<0.8){ sv++; cx.beginPath(); cx.arc(p.x,p.y,12,0,7); cx.strokeStyle='#FBBF24'; cx.lineWidth=2.5; cx.stroke(); cx.lineWidth=1; }
       });
-      if(r.xato){ o.textContent='Noto‘g‘ri tomonda: '+r.xato+' 这条线不能分类，所以改变角度和移动.'; return; }
+      if(r.xato){ o.textContent='位于错误一侧： '+r.xato+' 个点（白色圆环）。这条直线没有分开类别——请改变角度和平移量。'; return; }
       var kenglik=2*r.m;
       if(kenglik>rekord+0.05){ rekord=kenglik; w.querySelector('.m07-rek').textContent=rekord.toFixed(1)+' px'; }
-      o.textContent='Barcha nuqtalar to‘g‘ri ajratildi ✓\nKo‘cha (margin) kengligi: '+kenglik.toFixed(1)+' px\nTayanch vektorlar: '+sv+' 一个 （黄色环）'+(aniq?'\nBu — SVM topgan eng keng ko‘cha (qattiq margin).':'');
+      o.textContent='所有点都已正确分开 ✓\n街道（margin）宽度： '+kenglik.toFixed(1)+' px\n支持向量： '+sv+' 个（黄色圆环）'+(aniq?'\n这是 SVM 找到的最宽“街道”（硬间隔）。':'');
     }
     cv.addEventListener('click',function(e){ var b=cv.getBoundingClientRect(); P.push({x:(e.clientX-b.left)*cv.width/b.width,y:(e.clientY-b.top)*cv.height/b.height,c:+w.querySelector('.m07-cl').value}); rekord=0; w.querySelector('.m07-rek').textContent='—'; draw(); });
     th.addEventListener('input',function(){ draw(); }); of.addEventListener('input',function(){ draw(); });
@@ -1212,12 +1212,12 @@ print(max(set(qoshni), key=qoshni.count))
     <li>C 是对错误的惩罚（C 大 → 间隔窄）；核技巧实现非线性边界（rbf、poly），gamma 控制影响半径。</li>
   </ol></div>
   <div class="w-match" data-title="概念及其含义"><script type="application/json">
-  [["k = 1","对于噪音非常敏感， 100% 的学习率"],["weights=\"distance\"","最接近的邻居获得更多票数"],["Tayanch vektor","边缘边界的点"],["Katta C","边缘窄，读错率低"],["kernel=\"rbf\"","没有斜边"],["StandardScaler","平均值 0 ，标准偏差 1"]]
+  [["k = 1","对噪声非常敏感，训练集上 100%"],["weights=\"distance\"","越近的邻居票数权重越大"],["Tayanch vektor","间隔边界上的点"],["较大的 C","间隔窄，训练误差少"],["kernel=\"rbf\"","非线性（弯曲的）边界"],["StandardScaler","均值 0，标准差 1"]]
   </script></div>
   <div class="w-trials" data-title="先预测，再检查"><script type="application/json">
-  [{"t":"k = n bo‘lsa","task":"<p>O‘quv to‘plamida 60 ta «A» va 40 ta «B» bor (n = 100). k-NN ni <code>k = 100</code> bilan ishlatdik.</p>","predict":{"q":"对于任意的新点，预测是什么？","o":["Har doim A","Har doim B","取决于点位置","Xato chiqadi"],"a":0},"result":"Har doim <b>A</b>","why":"Barcha 100 ta nuqta qo‘shni bo‘ladi, ovozlar har doim 60:40. Model eng ko‘p uchraydigan sinfni qaytaradigan «dummy» klassifikatorga aylanadi.","more":"这就是不合适的极端状态."},
-   {"t":"删除远点","task":"<p>训练了线性SVM. 我们从学习套件中删除了10个直线点，远离边缘边界，然后重新训练模型.</p>","predict":{"q":"区分符是如何变化的？","o":["Umuman o‘zgarmaydi","Biroz siljiydi","Butunlay o‘zgaradi","边际扩大两倍"],"a":0},"result":"O‘zgarmaydi","why":"边界只能用基准向量来确定. 在优化条件下，远点是不活跃的.","more":"你在互动可视化器中已经检查过了."},
-   {"t":"收入和年龄","task":"<p>在k-NN中，两个符号是年龄 （1870） 和月收入 （数百万美元）.没有排序.</p>","predict":{"q":"哪一个符号是最重要的距离？","o":["Yosh","Daromad","Ikkalasi teng","Hech biri"],"a":1},"result":"<b>Daromad</b>","why":"收入差异数以百万计，年龄差异数以十万计.","more":"解决方案是 StandardScaler 或 MinMaxScaler."}]
+  [{"t":"若 k = n","task":"<p>训练集中有 60 个“A”和 40 个“B”（n = 100）。我们用 <code>k = 100</code> 运行 k-NN。</p>","predict":{"q":"对任意一个新点，预测结果会是什么？","o":["总是 A","总是 B","取决于该点的位置","会报错"],"a":0},"result":"总是 <b>A</b>","why":"全部 100 个点都是邻居，票数总是 60:40。模型退化为总是返回最常见类别的“dummy”分类器。","more":"这是欠拟合最极端的情形。"},
+   {"t":"删除远处的点","task":"<p>训练了一个线性 SVM。然后从训练集中删掉 10 个位于正确一侧、远离间隔边界的点，重新训练模型。</p>","predict":{"q":"分界线会如何变化？","o":["完全不变","略微移动","彻底改变","间隔扩大一倍"],"a":0},"result":"保持不变","why":"边界只由支持向量决定。远处的点在优化约束中并不“起作用”。","more":"你已在交互式可视化工具中亲自验证过这一点。"},
+   {"t":"收入与年龄","task":"<p>k-NN 中有两个特征：年龄（18–70）和月收入（单位苏姆，数以百万计）。未做缩放。</p>","predict":{"q":"距离主要由哪个特征决定？","o":["年龄","Daromad","Ikkalasi teng","Hech biri"],"a":1},"result":"<b>Daromad</b>","why":"收入差异以百万计，年龄差异只有几十。在平方和中，年龄的贡献几乎为零。","more":"解决办法是 StandardScaler 或 MinMaxScaler。"}]
   </script></div>
 </section>
 
@@ -1315,16 +1315,16 @@ print(f"{eng} {vazn[eng]:.3f}")
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 7 结业测试"><script type="application/json">
-  [{"q":"在训练阶段，k-NN算法会做什么？","o":["仅存储阅读数据","通过梯度下降找到重量","分离器可以构建超平面","Daraxt o‘stiradi"],"a":0,"e":"k-NN  惰算法：所有计算都是在预测的时间."},
-   {"q":"(0, 0) va (3, 4) nuqtalar orasidagi Manxetten masofasi nechaga teng?","o":["7","5","4","12"],"a":0,"e":"|3 − 0| + |4 − 0| = 7. Evklid masofasi esa 5 bo‘lardi."},
-   {"q":"k juda kichik (k = 1) bo‘lsa, k-NN da qanday muammo yuzaga keladi?","o":["过度调整：对噪音的过敏","不合适：模型过于简单","Model o‘qitilmaydi","Masofa hisoblanmaydi"],"a":0,"e":"每一个随机点的周围都会形成一个区域."},
-   {"q":"为什么在 k-NN 之前需要缩放字符？","o":["为了避免大单位符号完全显示距离","为了更快地训练模型","为了自动选择 k","为了减少课堂数量"],"a":0,"e":"在距离公式中，所有的符号都必须具有同等权限."},
-   {"q":"什么是SVM选择的边界？","o":["具有最大的跨类边缘","最多一次通过","坐标过头的位置","Tasodifiy ajratuvchi"],"a":0,"e":"最大的边际分类器是SVM的基本概念."},
-   {"q":"在SVM中，支持向量是...","o":["在边缘或内部的学习点","所有学习点","只有错误分类的点","w vektorining koordinatalari"],"a":0,"e":"只有这些点才能确定边界."},
-   {"q":"w = (3, 4) bo‘lsa, margin kengligi 2/‖w‖ nechaga teng?","o":["0.4","0.2","2.5","5"],"a":0,"e":"‖w‖ = √(9 + 16) = 5; 2/5 = 0.4."},
-   {"q":"如果我们在SVM中让C变得太大，会发生什么？","o":["边际缩小，模型试图避免学习错误","Margin kengayadi","核心会自动转换为rbf","基向量的数量总是增加"],"a":0,"e":"大C 错误大罚款 → 狭窄的边际，过剩的风险."},
-   {"q":"核心的特点是什么？","o":["在不计算 φ 的情况下 ，求一个高维空间的标数乘法","Ma’lumotni kichraytirish","Belgilarni o‘chirish","自动选择 k"],"a":0,"e":"K(a, b) = φ(a)·φ(b) — φ aniq hisoblanmaydi."},
-   {"q":"一个类是另一个类的环形. 哪一种模式最适合？","o":["SVC(kernel=\"rbf\")","SVC(kernel=\"linear\")","只有逻辑回归","没有模型可分离"],"a":0,"e":"需要精确的边界 RBF 内核提供 （k-NN也可以）."}]
+  [{"q":"k-NN 算法在训练（fit）阶段做什么？","o":["仅仅保存训练数据","用梯度下降求权重","构造分离超平面","生长出一棵树"],"a":0,"e":"k-NN 是惰性（lazy）算法：所有计算都在预测时进行。"},
+   {"q":"点 (0, 0) 与 (3, 4) 之间的曼哈顿距离是多少？","o":["7","5","4","12"],"a":0,"e":"|3 − 0| + |4 − 0| = 7。而欧几里得距离是 5。"},
+   {"q":"如果 k 很小（k = 1），k-NN 会出现什么问题？","o":["过拟合：对噪声过度敏感","欠拟合：模型过于简单","模型不会被训练","不计算距离"],"a":0,"e":"每个随机点周围都会形成自己的区域。"},
+   {"q":"为什么在 k-NN 之前要缩放特征？","o":["以免数值大的特征完全决定距离","为了让模型训练得更快","为了自动选择 k","为了减少类别数"],"a":0,"e":"在距离公式中，所有特征应当地位平等。"},
+   {"q":"SVM 选择哪一条边界？","o":["类间间隔最大的那条","经过点数最多的那条","经过坐标原点的那条","随机分割器"],"a":0,"e":"最大间隔分类器是 SVM 的核心思想。"},
+   {"q":"SVM 中的支持向量（support vectors）是……","o":["位于间隔边界上或内部的训练点","全部训练点","仅仅是分类错误的点","向量 w 的各个坐标"],"a":0,"e":"只有这些点决定边界。"},
+   {"q":"若 w = (3, 4)，间隔宽度 2/‖w‖ 是多少？","o":["0.4","0.2","2.5","5"],"a":0,"e":"‖w‖ = √(9 + 16) = 5; 2/5 = 0.4."},
+   {"q":"如果把 SVM 的参数 C 设得很大，会怎样？","o":["间隔变窄，模型力求不犯训练错误","间隔变宽","核函数自动换成 rbf","支持向量的数量一定增加"],"a":0,"e":"C 大意味着对错误惩罚重 → 间隔窄，有过拟合风险。"},
+   {"q":"核技巧的本质是什么？","o":["不计算 φ 就得到高维空间中的内积","缩小数据","删除特征","自动选择 k"],"a":0,"e":"K(a, b) = φ(a)·φ(b) — φ aniq hisoblanmaydi."},
+   {"q":"一个类别呈环状包围另一个类别。哪个模型最合适？","o":["SVC(kernel=\"rbf\")","SVC(kernel=\"linear\")","只有逻辑回归","任何模型都分不开"],"a":0,"e":"需要非线性边界——RBF 核可以提供（k-NN 效果也很好）。"}]
   </script></div>
 </section>
 
@@ -1354,18 +1354,18 @@ print(f"{eng} {vazn[eng]:.3f}")
     <li>1 页小结：哪个模型用哪个参数效果好，原因是什么。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["load_iris：花种分类 （4 个字符， 3 个级别）. 比较 k-NN 和 SVM.",
-   "load_wine：葡萄酒品种 （13 个字符）. 请为 k-NN 和 SVM 表示分级效应.",
-   "load_breast_cancer: o‘smani tasniflash (30 belgi). RBF-SVM uchun gamma ∈ {0.001, 0.01, 0.1} ni sinang.",
-   "load_digits：手写数字 （64 个字符）. 在 k-NN 中，比较欧几里德和曼哈顿的距离.",
-   "make_moons(n_samples=300, noise=0.25): yarim oylar. Linear va rbf yadrolarini taqqoslang.",
-   "make_circles(n_samples=300, factor=0.5, noise=0.1): halqalar. z = x² + y² belgisini qo‘lda qo‘shib, linear SVM bilan sinang.",
-   "你自己创建的30行表：学生 （成绩百分比，平均分数） → 助学金/合同.",
-   "你自己创建的30行表：果实 （重量g，直径cm） → 果/点/豆. k-NN和SVM.",
-   "make_blobs(centers=3, cluster_std=1.5, random_state=1): 3 sinfli SVM (one-vs-one) va k-NN.",
-   "load_iris faqat 2 belgisi (petal length, petal width): k = 1, 5, 25 uchun qaror chegarasini so‘z bilan tasvirlang va aniqliklarni solishtiring.",
-   "load_breast_cancer: C ∈ {0.01, 0.1, 1, 10, 100} uchun chiziqli SVM tayanch vektorlar sonini jadvalga yozing va tahlil qiling.",
-   "load_digits: k-NN da weights=\"uniform\" va weights=\"distance\" ni k = 1…10 da solishtiring."]
+  ["load_iris：对花的种类分类（4 个特征，3 个类别）。比较 k-NN 和 SVM。",
+   "load_wine：葡萄酒品种（13 个特征）。分别展示缩放对 k-NN 和 SVM 的影响。",
+   "load_breast_cancer：肿瘤分类（30 个特征）。对 RBF-SVM 尝试 gamma ∈ {0.001, 0.01, 0.1}。",
+   "load_digits：手写数字（64 个特征）。比较 k-NN 中的欧几里得距离与曼哈顿距离。",
+   "make_moons(n_samples=300, noise=0.25)：半月形数据。比较 linear 与 rbf 核。",
+   "make_circles(n_samples=300, factor=0.5, noise=0.1)：环形数据。手动添加特征 z = x² + y²，并用线性 SVM 尝试。",
+   "自行编制的 30 行表格：学生（出勤率 %、平均分）→“奖学金名额 / 自费”。用 k-NN。",
+   "自行编制的 30 行表格：水果（重量 g、直径 cm）→“苹果 / 梨 / 榅桲”。用 k-NN 和 SVM。",
+   "make_blobs(centers=3, cluster_std=1.5, random_state=1)：三分类 SVM（one-vs-one）与 k-NN。",
+   "只用 load_iris 的 2 个特征（petal length、petal width）：用文字描述 k = 1、5、25 时的决策边界，并比较准确率。",
+   "load_breast_cancer：对 C ∈ {0.01, 0.1, 1, 10, 100}，把线性 SVM 的支持向量数记入表格并加以分析。",
+   "load_digits：在 k-NN 中比较 k = 1…10 时的 weights=\"uniform\" 与 weights=\"distance\"。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1563,7 +1563,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1577,7 +1577,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1709,7 +1709,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

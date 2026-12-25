@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Kategoriyali belgi","d":"Это столбец с категориями, а не цифрами: город, способ оплаты, цвет кожи, уровень образования."},
-   {"t":"Nominal","d":"Tartibi yo‘q kategoriyalar: Andijon, Toshkent, Namangan; Payme, Click, Naqd."},
-   {"t":"Ordinal","d":"Tabiiy tartibi bor kategoriyalar: bronza &lt; kumush &lt; oltin; S &lt; M &lt; L &lt; XL; bakalavr &lt; magistr."},
+   {"t":"Kategoriyali belgi","d":"Столбец, значения которого — не числа, а категории: город, способ оплаты, цвет, уровень образования."},
+   {"t":"Nominal","d":"Категории без порядка: Андижан, Ташкент, Наманган; Payme, Click, Наличные."},
+   {"t":"Ordinal","d":"Категории с естественным порядком: бронза &lt; серебро &lt; золото; S &lt; M &lt; L &lt; XL; бакалавр &lt; магистр."},
    {"t":"Encoding","d":"Преобразование категорий в числа, понятные модели."},
-   {"t":"Label Encoding","d":"По одному целому числу для каждой категории: Click → 0, Cash → 1, Payment → 2 (в алфавитном порядке)."},
-   {"t":"One-Hot Encoding","d":"Отдельные столбцы 0/1 для каждой категории: город_Андижан, город_Ташкент, ... В каждом ряду точно одна 1."},
-   {"t":"Переменная ловушка Dummy","d":"Сумма одно-горячих столбцов всегда равна 1 и они выпадают линейно друг от друга. В линейных моделях один столбец убрано (drop_first)."},
-   {"t":"Kardinallik","d":"Количество различных категорий на вершине. Высокая кардинальность (например, 5000 махаллей) делает one-hot очень сложным."}
+   {"t":"Label Encoding","d":"Одно целое число на категорию: Click → 0, Naqd → 1, Payme → 2 (по алфавиту). В основном для целевой переменной."},
+   {"t":"One-Hot Encoding","d":"Отдельный столбец 0/1 для каждой категории: shahar_Andijon, shahar_Toshkent, … В каждой строке ровно одна 1."},
+   {"t":"Ловушка фиктивных переменных","d":"Сумма one-hot-столбцов всегда 1 — они линейно выражаются друг через друга. В линейных моделях один столбец отбрасывают (drop_first)."},
+   {"t":"Kardinallik","d":"Число различных категорий в столбце. Высокая кардинальность (например, 5000 махаллей) делает one-hot очень «широким»."}
   ]
   </script></div>
 </section>
@@ -718,10 +718,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout info"><span class="ct">:ik-info: Деревья — исключение</span><p>Decision Tree и Random Forest (лабораторные работы 11–12) не умножают числа, а только делят по условию «x &lt; c?». Поэтому они часто хорошо работают и с номинальными признаками, закодированными через Label/Ordinal. А для линейных моделей и моделей на основе расстояний One-Hot для номинального признака обязателен.</p></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"Размер одежды (S, M, L, XL) ординарный знак.","a":true,"e":"С . &lt; M &lt; L &lt; XL есть естественный порядок."},
-   {"s":"Коды 0, 1, 2 для способа оплаты (Payme, Click, Cash) соответствуют линейной модели.","a":false,"e":"Номинальный символ: 0, 1, 2 создает ложный порядок и расстояние."},
-   {"s":"В One-Hot Encoding в каждом ряду будет по одной 1.","a":true,"e":"Объект относится только к одной категории (кроме неизвестной категории все столбцы 0)."},
-   {"s":"4 города one-hot (с drop_first), получается 4 столбца.","a":false,"e":"drop_first убрал один столбец: осталось 3"}]
+  [{"s":"Размер одежды (S, M, L, XL) — порядковый признак.","a":true,"e":"S &lt; M &lt; L &lt; XL — есть естественный порядок."},
+   {"s":"Для способа оплаты (Payme, Click, Naqd) коды 0, 1, 2 подходят линейной модели.","a":false,"e":"Это номинальный признак: 0, 1, 2 создают ложный порядок и расстояние. Нужен One-Hot."},
+   {"s":"При One-Hot Encoding в каждой строке ровно одна 1.","a":true,"e":"Объект принадлежит только одной категории (кроме неизвестной категории — тогда все столбцы 0)."},
+   {"s":"Если 4 города закодировать one-hot (с drop_first), получится 4 столбца.","a":false,"e":"drop_first отбрасывает один столбец: остаётся 3."}]
   </script></div>
 </section>
 
@@ -787,7 +787,7 @@ print("\nTo'lov usullari:\n", df["tolov"].value_counts())
   <script>
   (function(){
     var w=document.getElementById('a04-enc'); if(!w) return;
-    var R=[["Andijon","Payme","oltin"],["Toshkent","Click","bronza"],["Farg‘ona","Naqd","kumush"],["Namangan","Payme","bronza"],["Toshkent","Naqd","oltin"],["Andijon","Click","kumush"]];
+    var R=[["Andijon","Payme","oltin"],["Toshkent","Click","bronza"],["Фергана","Naqd","kumush"],["Namangan","Payme","bronza"],["Toshkent","Naqd","oltin"],["Andijon","Click","kumush"]];
     var COL=["shahar","tolov","daraja"], ORD={bronza:0,kumush:1,oltin:2}, mode="xom", sel=[];
     function cats(j){ var s={}; R.forEach(function(r){ s[r[j]]=1; }); return Object.keys(s).sort(function(a,b){ return a.localeCompare(b,'uz'); }); }
     function enc(){
@@ -805,17 +805,17 @@ print("\nTo'lov usullari:\n", df["tolov"].value_counts())
       var e=enc(), th=w.querySelector('thead'), tb=w.querySelector('tbody');
       th.innerHTML='<tr><th>#</th>'+e.H.map(function(h){ return '<th>'+h+'</th>'; }).join('')+'</tr>';
       tb.innerHTML=e.M.map(function(r,i){ return '<tr data-i="'+i+'" class="'+(sel.indexOf(i)>=0?'sel':'')+'"><td>'+(i+1)+'</td>'+r.map(function(v){ return '<td class="'+((mode==="oh"||mode==="ohd")&&v===1?'one':'')+'">'+v+'</td>'; }).join('')+'</tr>'; }).join('');
-      var inf=w.querySelector('.a04-info'), txt='Ustunlar soni: <b>'+e.H.length+'</b>. ';
-      if(mode==="xom") txt+='Текстовая таблица не может быть введена непосредственно в модель.';
-      else if(mode==="label") txt+='Har kategoriya alifbo bo‘yicha raqam oldi: Andijon=0, Farg‘ona=1, Namangan=2, Toshkent=3. Diqqat: «daraja» da ham bronza=0, kumush=1, oltin=2 chiqdi — bu tasodifan to‘g‘ri tartib!';
-      else if(mode==="ord") txt+='daraja — ordinal: tartibni o‘zimiz berdik (bronza=0 &lt; kumush=1 &lt; oltin=2). shahar va tolov hali ham Label — soxta tartib saqlanmoqda.';
-      else if(mode==="oh") txt+='Каждая категория является отдельной колонкой. по каждому оригинальному столбцу в строке есть только один 1.';
-      else txt+='Har guruhdan birinchi ustun tashlandi (Andijon, Click, bronza — «bazaviy» kategoriya). Barcha nollar = bazaviy kategoriya. Chiziqli modellarda dummy trap’dan qutqaradi.';
+      var inf=w.querySelector('.a04-info'), txt='Число столбцов: <b>'+e.H.length+'</b>. ';
+      if(mode==="xom") txt+='Текстовая таблица — напрямую в модель подать нельзя. Выберите метод.';
+      else if(mode==="label") txt+='Каждая категория получила номер по алфавиту: Andijon=0, Farg‘ona=1, Namangan=2, Toshkent=3. Обратите внимание: в «daraja» тоже вышло bronza=0, kumush=1, oltin=2 — случайно это верный порядок!';
+      else if(mode==="ord") txt+='daraja — порядковый признак: порядок задали мы сами (bronza=0 &lt; kumush=1 &lt; oltin=2). shahar и tolov всё ещё Label — ложный порядок сохраняется.';
+      else if(mode==="oh") txt+='Каждая категория — отдельный столбец. По каждому исходному столбцу в строке ровно одна 1. Столбцов стало больше, но ложный порядок исчез.';
+      else txt+='Из каждой группы отброшен первый столбец (Andijon, Click, bronza — «базовая» категория). Все нули = базовая категория. В линейных моделях это спасает от ловушки фиктивных переменных.';
       if(sel.length===2 && mode!=="xom"){
         var a=e.M[sel[0]], b=e.M[sel[1]], d=0; for(var k=0;k<a.length;k++){ d+=(a[k]-b[k])*(a[k]-b[k]); }
-        txt+='<br>:ik-kompas: '+(sel[0]+1)+' va '+(sel[1]+1)+'- расстояние между строками: <b>'+Math.sqrt(d).toFixed(3)+'</b>';
-        if(mode==="label"||mode==="ord"){ var sa=R[sel[0]][0], sb=R[sel[1]][0]; if(sa!==sb) txt+=' (shaharlar «'+sa+'» va «'+sb+'ложная разница между: '+Math.abs(cats(0).indexOf(sa)-cats(0).indexOf(sb))+')'; }
-        else txt+=' В one-hot любой из двух городов находится на одинаковом расстоянии (√2): ни один не ближе другого.';
+        txt+='<br>:ik-kompas: '+(sel[0]+1)+' va '+(sel[1]+1)+'— расстояние между этими строками: <b>'+Math.sqrt(d).toFixed(3)+'</b>';
+        if(mode==="label"||mode==="ord"){ var sa=R[sel[0]][0], sb=R[sel[1]][0]; if(sa!==sb) txt+=' (города «'+sa+'» и «'+sb+'» — мнимая разница между ними: '+Math.abs(cats(0).indexOf(sa)-cats(0).indexOf(sb))+')'; }
+        else txt+=' — в one-hot любые два разных города находятся на одинаковом расстоянии (вклад √2): ни один не «ближе» другого.';
       } else if(mode!=="xom") txt+='<br>Нажмите на две строки, чтобы увидеть расстояние.';
       inf.innerHTML=txt;
     }
@@ -849,9 +849,9 @@ print(df.to_string(index=False))
   </script></div>
 
   <div class="w-trials" data-title="Пробные задания: сначала предскажите"><script type="application/json">
-  [{"t":"LabelEncoder tartibi","task":"<pre class=\"code\">from sklearn.preprocessing import LabelEncoder\nle = LabelEncoder().fit([\"Payme\", \"Naqd\", \"Click\", \"Payme\"])\nprint(le.transform([\"Payme\"]))</pre>","predict":{"q":"Nima chiqadi?","o":["[0]","[1]","[2]","[3]"],"a":2},"result":"<code>[2]</code>","why":"LabelEncoder kategoriyalarni alifbo bo‘yicha saralaydi: Click=0, Naqd=1, Payme=2. Birinchi uchrash tartibi emas!","more":"<code>le.classes_</code> — kodlar tartibini ko‘rsatadi."},
-   {"t":"Noma’lum kategoriya","task":"<p>OrdinalEncoder Andijon, Namangan, Toshkent bilan o‘qitildi. Keyin <code>transform([[\"Xiva\"]])</code> chaqirildi (sukut sozlamalar).</p>","predict":{"q":"Nima bo‘ladi?","o":["ValueError: неизвестная категория","Xiva = 3 deb kodlanadi","Xiva = 0","Xiva = -1"],"a":0},"result":"<b>Ошибка значения</b>Найдено: неизвестные категории ['Хива']","why":"Sukut bo‘yicha <code>handle_unknown=\"error\"</code>. Real tizimda yangi shahar har doim paydo bo‘lishi mumkin!","more":"<code>OrdinalEncoder(handle_unknown=\"use_encoded_value\", unknown_value=-1)</code> yoki OneHotEncoder’da <code>handle_unknown=\"ignore\"</code>."},
-   {"t":"Карта и отсутствие ключа","task":"<pre class=\"code\">s = pd.Series([\"S\", \"M\", \"XXL\"])\nprint(s.map({\"S\": 0, \"M\": 1, \"L\": 2}).tolist())</pre>","predict":{"q":"Natija?","o":["[0, 1, 2]","[0, 1, nan]","KeyError","[0, 1, -1]"],"a":1},"result":"<code>[0.0, 1.0, nan]</code>","why":"Значение отсутствует в словаре <code>NaN</code> не будет ошибок, но затем модель упадёт из NaN.","more":"map’dan keyin <code>isna().sum()</code> bilan tekshirish odat bo‘lsin."}]
+  [{"t":"Порядок LabelEncoder","task":"<pre class=\"code\">from sklearn.preprocessing import LabelEncoder\nle = LabelEncoder().fit([\"Payme\", \"Naqd\", \"Click\", \"Payme\"])\nprint(le.transform([\"Payme\"]))</pre>","predict":{"q":"Что выведет?","o":["[0]","[1]","[2]","[3]"],"a":2},"result":"<code>[2]</code>","why":"LabelEncoder сортирует категории по алфавиту: Click=0, Naqd=1, Payme=2. Не в порядке первого появления!","more":"<code>le.classes_</code> — показывает порядок кодов."},
+   {"t":"Неизвестная категория","task":"<p>OrdinalEncoder обучили на Andijon, Namangan, Toshkent. Затем вызвали <code>transform([[\"Xiva\"]])</code> (настройки по умолчанию).</p>","predict":{"q":"Что произойдёт?","o":["ValueError: неизвестная категория","Кодируется как Xiva = 3","Xiva = 0","Xiva = -1"],"a":0},"result":"<b>ValueError</b>: Found unknown categories ['Xiva']","why":"По умолчанию <code>handle_unknown=\"error\"</code>. В реальной системе новый город может появиться в любой момент!","more":"<code>OrdinalEncoder(handle_unknown=\"use_encoded_value\", unknown_value=-1)</code> или в OneHotEncoder <code>handle_unknown=\"ignore\"</code>."},
+   {"t":"map и отсутствующий ключ","task":"<pre class=\"code\">s = pd.Series([\"S\", \"M\", \"XXL\"])\nprint(s.map({\"S\": 0, \"M\": 1, \"L\": 2}).tolist())</pre>","predict":{"q":"Natija?","o":["[0, 1, 2]","[0, 1, nan]","KeyError","[0, 1, -1]"],"a":1},"result":"<code>[0.0, 1.0, nan]</code>","why":"Значение, которого нет в словаре, превращается в <code>NaN</code> — ошибки нет, но позже модель «падает» на NaN.","more":"Возьмите за привычку после map проверять через <code>isna().sum()</code>."}]
   </script></div>
 </section>
 
@@ -1303,11 +1303,11 @@ for p in pipe.predict_proba(yangi)[:, 1]:
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Уровень образования: бакалавр, магистр, докторант Каким образом кодируется?","o":["OrdinalEncoder (по порядку)","One- Hot (в любом порядке)","Кодирование необязательно","Frequency encoding"],"a":0,"e":"Есть естественный порядок: бакалавр &lt; магистр &lt; аспирант."},
-   {"q":"Сколько столбцов получится, если сделать 5 брендов One-Hot (без drop_first)?","o":["5","4","1","25"],"a":0,"e":"Одна колонка для каждой категории."},
-   {"q":"<code>OneHotEncoder(handle_unknown=\"ignore\")</code> noma’lum kategoriyani qanday kodlaydi?","o":["Barcha ustunlar 0","Xato beradi","Открывает новый столбец","Как наиболее распространенная категория"],"a":0,"e":"Не принадлежит ни к одной определенной категории всего 0."},
-   {"q":"Для чего предназначен LabelEncoder?","o":["Для кодирования класса (ов) цели","Для изготовления номинальных знаков на линейную модель","Масштабирование числа","Разделить текст на слова"],"a":0,"e":"U bitta ustun (y) uchun; belgilar uchun OrdinalEncoder/OneHotEncoder."},
-   {"q":"Nega train va test’ni alohida <code>pd.get_dummies</code> qilish xavfli?","o":["Количество и порядок столбцов могут не совпадать","U juda sekin","U NaN qaytaradi","Кодирует только числа"],"a":0,"e":"Если тест содержит новую категорию или нет, набор столбцов будет отличаться."}]
+  [{"q":"Каким методом кодируют «Уровень образования: бакалавр, магистр, докторант»?","o":["OrdinalEncoder (с заданным порядком)","One-Hot (порядок не важен)","Кодировать не нужно","Frequency encoding"],"a":0,"e":"Есть естественный порядок: бакалавр &lt; магистр &lt; докторант."},
+   {"q":"Если 5 брендов закодировать One-Hot (без drop_first), сколько столбцов получится?","o":["5","4","1","25"],"a":0,"e":"По одному столбцу на каждую категорию."},
+   {"q":"Как <code>OneHotEncoder(handle_unknown=\"ignore\")</code> кодирует неизвестную категорию?","o":["Все столбцы равны 0","Выдаст ошибку","Создаёт новый столбец","Как самую частую категорию"],"a":0,"e":"Не относится ни к одной известной категории — всё по нулям."},
+   {"q":"Для чего в основном предназначен LabelEncoder?","o":["Для кодирования классов целевой переменной (y)","Для подготовки номинальных признаков к линейной модели","Для масштабирования чисел","Для разбиения текста на слова"],"a":0,"e":"Он для одного столбца (y); для признаков — OrdinalEncoder/OneHotEncoder."},
+   {"q":"Почему опасно делать <code>pd.get_dummies</code> отдельно для train и test?","o":["Число и порядок столбцов могут не совпасть","Он очень медленный","Он возвращает NaN","Он кодирует только числа"],"a":0,"e":"Если в тесте есть новые или отсутствующие категории, набор столбцов будет другим."}]
   </script></div>
 </section>
 
@@ -1330,17 +1330,17 @@ for p in pipe.predict_proba(yangi)[:, 1]:
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Методы feature engineering»</b> (4 часа). По своему варианту составьте таблицу из 20–40 строк (минимум 2 номинальных, 1 порядковый и 1 числовой столбец, а также целевая переменная). Обоснуйте тип каждого категориального столбца, закодируйте его подходящим методом (вручную и через sklearn), затем постройте модель с <code>ColumnTransformer + Pipeline</code> и сравните результат cross-validation с вариантом «всё через Label».</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Студенты: факультет, общежитие (да/нет), курс (14), уровень владения языком (A1C1) → GPA семестра.",
-   "Автомобильные объявления (OLX): марка, цвет, коробка передач, состояние (плохое/среднее/хорошее/отличное) → цена.",
-   "Ресторанные заказы: тип блюда, способ оплаты, уровень горкости (низкий/средний/высокий) → наличие чая.",
-   "Мобильные тарифы: оператор, тип тарифа, статус клиента (обычный/silver/gold) → переход на другой оператор.",
-   "Магазин одежды: категория, цвет, размер (XSXXL), сезон → возвращено ли.",
-   "Банковские карты: тип карты (Uzcard/Humo/Visa), город, категория клиента (standard/premium/VIP) → месячный оборот.",
-   "Погода: направление ветра (С, Ю, З, В), облачность (открыто/частично/полностью), температура → будет ли дождь.",
-   "Квартиры: район, состояние ремонта (неремонтный/косметический/евро), тип дома (кирпичный/панельный/монолитный), площадь → цена.",
-   "Онлайн-курсы: платформа, тема, уровень сложности (начальный/средний/высокий) → завершен ли курс.",
-   "Футбольные матчи: команда, соперник, место игры (дом/гость), турнирный этап (группа/1/8/квартал/полуфинал/финал) → количество голов.",
-   "Клиенты кафе: возрастная группа (1824/2534/35+), время посещения (утром/полудням/вечером), способ оплаты → сумма чека.",
+  ["Студенты: факультет, общежитие (да/нет), курс (1–4), уровень языка (A1–C1) → GPA за семестр.",
+   "Объявления об авто (OLX): марка, цвет, коробка передач, состояние (плохое/среднее/хорошее/отличное) → цена.",
+   "Заказы в ресторане: тип блюда, способ оплаты, острота (низкая/средняя/высокая) → были ли чаевые.",
+   "Мобильные тарифы: оператор, тип тарифа, статус клиента (обычный/silver/gold) → перейдёт ли к другому оператору.",
+   "Магазин одежды: категория, цвет, размер (XS–XXL), сезон → вернули ли товар.",
+   "Банковские карты: тип карты (Uzcard/Humo/Visa), город, категория клиента (стандарт/премиум/VIP) → месячный оборот.",
+   "Погода: направление ветра (С, Ю, З, В), облачность (ясно/переменная/сплошная), температура → был ли дождь.",
+   "Квартиры: район, состояние ремонта (без ремонта/косметический/евро), тип дома (кирпич/панель/монолит), площадь → цена.",
+   "Онлайн-курсы: платформа, тема, уровень сложности (начальный/средний/высокий) → окончен ли курс.",
+   "Футбольные матчи: команда, соперник, место игры (дома/в гостях), стадия турнира (группа/1/8/четверть/полуфинал/финал) → число голов.",
+   "Клиенты кафе: возрастная группа (18–24/25–34/35+), время визита (утро/обед/вечер), способ оплаты → сумма чека.",
    "Книжный магазин: жанр, язык (узбекский/русский/английский), тип обложки, год издания → проданные экземпляры."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
@@ -1574,7 +1574,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Запомните горячие клавиши');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' или ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1685,7 +1685,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

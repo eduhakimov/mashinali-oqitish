@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Confusion matrix","d":"Таблица количества объектов по фактическим классам (строкам) и прогнозируемым классам (колонкам). Диагональ правильные ответы."},
-   {"t":"TP, FP, FN, TN","d":"True Positive — to‘g‘ri «ha»; False Positive — noto‘g‘ri «ha» (I tur xato, «yolg‘on signal»); False Negative — noto‘g‘ri «yo‘q» (II tur xato, «o‘tkazib yuborish»); True Negative — to‘g‘ri «yo‘q»."},
-   {"t":"Precision (aniqlik)","d":"<code>TP / (TP + FP)</code> Сколько из тех, кто говорит модель да на самом деле да."},
-   {"t":"Recall (полнота, чувствительность)","d":"<code>TP / (TP + FN)</code> сколько истинных ха было найдено."},
-   {"t":"Specificity","d":"<code>TN / (TN + FP)</code> Сколько из истинных нет называется правильными нет."},
-   {"t":"F1-score","d":"Гармоническая середина Precision и recall: <code>2·P·R / (P + R)</code>Если один из них ниже, то F1 тоже."},
-   {"t":"Classification report","d":"Для каждого класса таблицы precision, recall, F1 и support (количество объектов в этом классе), а также accuracy, macro avg, weighted avg."},
-   {"t":"Порог разрешения","d":"Ehtimollik shu qiymatdan katta bo‘lsa «ha» deyiladi (sukut bo‘yicha 0.5). Uni o‘zgartirib precision va recall muvozanati boshqariladi."}
+   {"t":"Confusion matrix","d":"Таблица числа объектов по истинным классам (строки) и предсказанным (столбцы). Диагональ — верные ответы."},
+   {"t":"TP, FP, FN, TN","d":"True Positive — верное «да»; False Positive — неверное «да» (ошибка I рода, «ложная тревога»); False Negative — неверное «нет» (ошибка II рода, «пропуск»); True Negative — верное «нет»."},
+   {"t":"Precision (точность)","d":"<code>TP / (TP + FP)</code> — какая доля ответов модели «да» действительно «да»."},
+   {"t":"Recall (полнота, sensitivity)","d":"<code>TP / (TP + FN)</code> — какая доля настоящих «да» найдена."},
+   {"t":"Specificity","d":"<code>TN / (TN + FP)</code> — какая доля настоящих «нет» верно названа «нет»."},
+   {"t":"F1-score","d":"Гармоническое среднее precision и recall: <code>2·P·R / (P + R)</code>. Если одно из них низкое, то и F1 низкий."},
+   {"t":"Classification report","d":"Таблица precision, recall, F1 и support (число объектов этого класса) для каждого класса, а также accuracy, macro avg, weighted avg."},
+   {"t":"Порог решения (threshold)","d":"Если вероятность больше этого значения, ответ «да» (по умолчанию 0.5). Меняя его, управляют балансом precision и recall."}
   ]
   </script></div>
 </section>
@@ -727,10 +727,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout def"><span class="ct">Много классов: усреднения</span><p>Каждый класс по очереди считается «positive», и для него вычисляются P, R, F1. Затем: <b>macro avg</b> — простое среднее по классам (вес каждого класса одинаков, малые классы тоже учитываются); <b>weighted avg</b> — среднее, взвешенное по support (преобладают большие классы). Если разница между ними велика, малые классы предсказываются плохо.</p></div>
   <div class="w-tf" data-title="Разминка"><script type="application/json">
-  [{"s":"При увеличении вызова, как правило, точность снижается.","a":true,"e":"Для того чтобы найти больше ха, порог снижается увеличивается число ложных сигналов (FP)."},
-   {"s":"F1 = (P + R) / 2.","a":false,"e":"F1 Гармоническая средняя: 2PR/(P + R)."},
-   {"s":"Результат бинарной матрицы confusion_matrix скорпорации выглядит как [[TN, FP], [FN, TP]].","a":true,"e":"Уроки расположены в порядке 0, 1: ряд правда, столбец пророчество."},
-   {"s":"Точность является наиболее надежным показателем в неуравновешенных данных.","a":false,"e":"Парадокс точности: предположение большинства класса также дает высокую точность."}]
+  [{"s":"При повышении recall precision обычно снижается.","a":true,"e":"Чтобы находить больше «да», порог снижают — растёт число ложных тревог (FP)."},
+   {"s":"F1 = (P + R) / 2.","a":false,"e":"F1 — гармоническое среднее: 2PR/(P + R). Оно ближе к меньшему значению."},
+   {"s":"Бинарная confusion_matrix в sklearn имеет вид [[TN, FP], [FN, TP]].","a":true,"e":"Классы в порядке 0, 1: строка — истина, столбец — прогноз."},
+   {"s":"На несбалансированных данных accuracy — самая надёжная метрика.","a":false,"e":"Парадокс accuracy: угадывание большинства тоже даёт высокую accuracy."}]
   </script></div>
 </section>
 
@@ -840,14 +840,14 @@ print(classification_report(y_true, y_pred, target_names=["oddiy", "spam"], digi
       function X(v){return 25+v*(W-50);}
       g.fillStyle='rgba(232,121,249,.08)';g.fillRect(X(t),10,W-25-X(t),H-40);
       g.strokeStyle='rgba(255,255,255,.25)';g.beginPath();g.moveTo(X(0),H-30);g.lineTo(X(1),H-30);g.stroke();
-      g.fillStyle='#BDB6E2';g.font='12px Интер, безсерифный';[0,0.25,0.5,0.75,1].forEach(function(v){g.fillText(v.toFixed(2),X(v)-12,H-10);});
+      g.fillStyle='#BDB6E2';g.font='12px Inter, sans-serif';[0,0.25,0.5,0.75,1].forEach(function(v){g.fillText(v.toFixed(2),X(v)-12,H-10);});
       D.forEach(function(d,i){var x=X(d[0]),y=d[1]?45:90,p=d[0]>=t;g.fillStyle=d[1]?'#E879F9':'#38BDF8';g.beginPath();g.arc(x,y,9,0,7);g.fill();
         if(p!==!!d[1]){g.strokeStyle=p?'#FBBF24':'#FB7185';g.lineWidth=3;g.beginPath();g.arc(x,y,13,0,7);g.stroke();}});
       g.fillStyle='#E879F9';g.fillText('spam',W-60,30);g.fillStyle='#38BDF8';g.fillText('oddiy',W-60,118);
       g.strokeStyle='#FBBF24';g.lineWidth=3;g.beginPath();g.moveTo(X(t),5);g.lineTo(X(t),H-25);g.stroke();
-      g.fillStyle='#FBBF24';g.fillText('← oddiy | spam →',X(t)-55,H-34);
+      g.fillStyle='#FBBF24';g.fillText('← обычное | спам →',X(t)-55,H-34);
       var cost=r.FN*cfn+r.FP*cfp;
-      el('.a14-me').innerHTML='';var txt='Accuracy    '+m.A.toFixed(3)+'\nPrecision   '+m.P.toFixed(3)+'\nRecall      '+m.R.toFixed(3)+'\nSpecificity '+m.S.toFixed(3)+'\nF1          '+m.F.toFixed(3)+'\n\nXatolar narxi = '+r.FN+'×'+cfn+' + '+r.FP+'×'+cfp+' = '+cost+'\n(sariq halqa — FP, qizil halqa — FN)';
+      el('.a14-me').innerHTML='';var txt='Accuracy    '+m.A.toFixed(3)+'\nPrecision   '+m.P.toFixed(3)+'\nRecall      '+m.R.toFixed(3)+'\nSpecificity '+m.S.toFixed(3)+'\nF1          '+m.F.toFixed(3)+'\n\nЦена ошибок = '+r.FN+'×'+cfn+' + '+r.FP+'×'+cfp+' = '+cost+'\n(sariq halqa — FP, qizil halqa — FN)';
       el('.a14-me').textContent=txt;}
     function scan(f){var b=0,bv=null;for(var k=0;k<=100;k++){var v=f(k/100);if(bv===null||v<bv){bv=v;b=k;}}el('.a14-t').value=b;draw();}
     ['.a14-t','.a14-cfn','.a14-cfp'].forEach(function(s){el(s).addEventListener('input',draw);});
@@ -857,9 +857,9 @@ print(classification_report(y_true, y_pred, target_names=["oddiy", "spam"], digi
   })();
   </script>
   <div class="w-trials" data-title="Сделайте прогноз в симуляторе"><script type="application/json">
-  [{"t":"Chegara 0","task":"<p>Chegarani 0.00 ga qo‘ying.</p>","predict":{"q":"Что будет призывом и точностью?","o":["Recall = 1, precision = spam ulushi (0.4)","Ikkalasi ham 1","Recall = 0, precision = 1","Ikkalasi ham 0"],"a":0},"result":"Recall = 1.000, precision = 0.400.","why":"Все сообщения - спам: никакого спама не было пропущено, но все обычные сообщения попали в папку спама.","more":"Сказать \"да\" всему искусственно увеличивает рекол поэтому сам по себе рекол недостаточен."},
-   {"t":"Chegara 0.9","task":"<p>Chegarani 0.90 ga qo‘ying.</p>","predict":{"q":"Nima bo‘ladi?","o":["Высокая точность, низкий отзыв","Призыв выше, точность ниже","Ikkalasi ham 1","Accuracy 0"],"a":0},"result":"Precision = 1.000, recall ≈ 0.25.","why":"Только три наиболее надежных сообщения были объявлены спамом - они действительно стали спамом, но остальные спамы прошли.","more":"В спам-фильтре это не так уж и плохо: лучше пропустить один спам, чем отправить важную электронную почту в спам."},
-   {"t":"FN qimmat","task":"<p>FN narxi = 20, FP narxi = 1 qilib, «Eng arzon chegarani top» ni bosing.</p>","predict":{"q":"Куда движется граница?","o":["Pastga (0.3 atrofi va undan past)","Yuqoriga (0.9 atrofi)","0.5 da qoladi","1.0 ga"],"a":0},"result":"Порог снижается: обнаруживается почти весь спам, увеличивается FP.","why":"Один промах - это 20 ложных сигналов модель осторожна.","more":"То же самое касается медицинского скрининга: пропуск болезни намного дороже, чем дополнительное обследование."}]
+  [{"t":"Chegara 0","task":"<p>Поставьте порог 0.00.</p>","predict":{"q":"Какими будут recall и precision?","o":["Recall = 1, precision = spam ulushi (0.4)","Оба равны 1","Recall = 0, precision = 1","Обе равны 0"],"a":0},"result":"Recall = 1.000, precision = 0.400.","why":"Все сообщения «спам»: ни один спам не пропущен, но и все обычные сообщения попали в спам.","more":"«Всему говорить да» искусственно повышает recall — поэтому одного recall недостаточно."},
+   {"t":"Chegara 0.9","task":"<p>Поставьте порог 0.90.</p>","predict":{"q":"Что произойдёт?","o":["Precision высокий, recall низкий","Recall высокий, precision низкий","Оба равны 1","Accuracy 0"],"a":0},"result":"Precision = 1.000, recall ≈ 0.25.","why":"«Спамом» названы только 3 самых уверенных сообщения — они действительно спам, но остальной спам прошёл.","more":"Для спам-фильтра это неплохо: лучше пропустить один спам, чем отправить важное письмо в спам."},
+   {"t":"FN qimmat","task":"<p>Задайте цену FN = 20, цену FP = 1 и нажмите «Найти самый дешёвый порог».</p>","predict":{"q":"Куда сместится порог?","o":["Вниз (около 0.3 и ниже)","Вверх (около 0.9)","Останется 0.5","1.0 ga"],"a":0},"result":"Порог снижается: находятся почти все спамы, FP растёт.","why":"Один пропуск равен 20 ложным тревогам — модель становится «осторожной».","more":"В медицинском скрининге так же: пропустить болезнь гораздо дороже дополнительного обследования."}]
   </script></div>
 
   <h3>Типовое задание 3. Реальная модель: диагностика рака молочной железы</h3>
@@ -1247,11 +1247,11 @@ print(f"Test FN={fn} FP={fp}")
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"TP = 30, FP = 10, FN = 20. Precision va recall?","o":["P = 0.75, R = 0.6","P = 0.6, R = 0.75","P = 0.75, R = 0.75","P = 0.5, R = 0.6"],"a":0,"e":"P = 30/40, R = 30/50."},
-   {"q":"Какая метрика важнее всего при скрининге рака?","o":["Recall (sensitivity)","Precision","Accuracy","Specificity"],"a":0,"e":"Пропускать болезнь (FN) - самая дорогая ошибка."},
-   {"q":"Qaror chegarasi 0.5 dan 0.3 ga tushirilsa, odatda…","o":["увеличивается отзыв, уменьшается точность","увеличение точности, уменьшение отзыва","оба увеличиваются","ничего не меняется"],"a":0,"e":"Скорее всего, объект будет ha."},
-   {"q":"Что это означает, если в классификационном отчете макроавг и взвешенный авг сильно отличаются?","o":["Малые классы прогнозируются хуже старших","Model ideal","Неправильно рассчитанная Accuracy","Support noto‘g‘ri"],"a":0,"e":"Макро придает каждому классу равный вес, а взвешенные более крупным классам."},
-   {"q":"sklearn’da binar confusion_matrix(y_true, y_pred).ravel() qaysi tartibda qaytadi?","o":["tn, fp, fn, tp","tp, fp, fn, tn","tp, fn, fp, tn","fp, tp, tn, fn"],"a":0,"e":"Матрица представляет собой [[TN, FP]], [FN, TP]]."}]
+  [{"q":"TP = 30, FP = 10, FN = 20. Precision и recall?","o":["P = 0.75, R = 0.6","P = 0.6, R = 0.75","P = 0.75, R = 0.75","P = 0.5, R = 0.6"],"a":0,"e":"P = 30/40, R = 30/50."},
+   {"q":"Какая метрика важнее всего при скрининге рака?","o":["Recall (sensitivity)","Precision","Accuracy","Specificity"],"a":0,"e":"Пропуск болезни (FN) — самая дорогая ошибка."},
+   {"q":"Если порог решения снизить с 0.5 до 0.3, обычно…","o":["recall растёт, precision падает","precision растёт, recall падает","оба растут","ничего не меняется"],"a":0,"e":"Больше объектов признаётся «да»."},
+   {"q":"Что означает, если в classification report macro avg и weighted avg сильно различаются?","o":["Малые классы предсказываются хуже больших","Model ideal","Accuracy вычислена неверно","Support неверен"],"a":0,"e":"Macro даёт всем классам равный вес, weighted — больше большим классам."},
+   {"q":"В каком порядке возвращается бинарная confusion_matrix(y_true, y_pred).ravel() в sklearn?","o":["tn, fp, fn, tp","tp, fp, fn, tn","tp, fn, fp, tn","fp, tp, tn, fn"],"a":0,"e":"Матрица [[TN, FP], [FN, TP]]."}]
   </script></div>
 </section>
 
@@ -1286,7 +1286,7 @@ print(f"Test FN={fn} FP={fp}")
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Метрики оценки модели Classification»</b> (4 часа). Обучите модель по своему варианту и подготовьте полный отчёт об оценке: confusion matrix, classification report, не менее одного анализа порога и вывод.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["load_breast_cancer + RandomForest: malignant uchun recall ≥ 0.98 beradigan chegara.","load_iris + LogisticRegression: матрица 3×3, макрос и взвешенная F1.","load_wine + SVC: сравнить матрицы без масштабирования и со масштабированием.","load_digits + KNN: 3 наиболее часто путаемые пары цифр и их изображения .","make_classification(weights=[0.97]): Dummy, LogReg, LogReg(class_weight=\"balanced\") — accuracy paradoksi.","make_classification(weights=[0.9]): precision–recall egri chizig‘i (precision_recall_curve) va eng yaxshi F1 chegarasi.","load_breast_cancer: ФН по цене 5 , FP по цене 1 (выберите при валидации).","40 смс-сообщений, которые вы написали сами, и простое правило ключевых слов: матрицы и метрики вручную.","load_digits: баланс точности и отзывов только для нахождения (бинарного) числа 8.","load_wine + DecisionTree: max_depth = 1…6 bo‘yicha macro F1 jadvali.","make_moons + LogisticRegression va SVC(rbf): ROC-AUC va F1 solishtirmasi.","load_breast_cancer: 5-fold матрица с cross_val_predict и классификационным отчетом."]
+  ["load_breast_cancer + RandomForest: порог, дающий recall ≥ 0.98 для malignant.","load_iris + LogisticRegression: матрица 3×3, macro и weighted F1.","load_wine + SVC: сравните матрицы без масштабирования и с ним.","load_digits + KNN: 3 самые путаемые пары цифр и их изображения.","make_classification(weights=[0.97]): Dummy, LogReg, LogReg(class_weight=\"balanced\") — accuracy paradoksi.","make_classification(weights=[0.9]): кривая precision–recall (precision_recall_curve) и лучший порог по F1.","load_breast_cancer: порог при цене FN 5 и FP 1 (выберите на validation).","Составленные вами 40 SMS (спам/обычные) и простое правило по ключевым словам: матрица и метрики вручную.","load_digits: найти только цифру «8» (бинарно) — баланс precision и recall.","load_wine + DecisionTree: таблица macro F1 для max_depth = 1…6.","make_moons + LogisticRegression и SVC(rbf): сравнение ROC-AUC и F1.","load_breast_cancer: матрица и classification report на 5-fold с помощью cross_val_predict."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1519,7 +1519,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Запомните горячие клавиши');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' или ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1630,7 +1630,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

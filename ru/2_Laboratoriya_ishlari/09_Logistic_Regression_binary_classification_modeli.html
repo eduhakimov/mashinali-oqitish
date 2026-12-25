@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Binary classification","d":"Проблемы двух классов: 1 (положительный: прошел, мошенник, спам) или 0 (отрицательный)."},
-   {"t":"Сигмоид (логистическая функция)","d":"σ(z) = 1 / (1 + e⁻ᶻ). Istalgan sonni 0 va 1 oralig‘iga o‘tkazadi; σ(0) = 0.5."},
-   {"t":"Logit","d":"z = w·x + b = ln(p / (1 − p)) — ehtimolning «log-odds» ko‘rinishi. Sigmoidga teskari funksiya."},
-   {"t":"Odds (отношение возможностей)","d":"p / (1 − p). p = 0.8 bo‘lsa odds = 4 («4 ga 1»). eʷ — belgi 1 ga oshganda odds necha marta o‘zgarishi."},
-   {"t":"Лог- потеря (бинарная кросс- энтропия)","d":"−[y·ln p + (1 − y)·ln(1 − p)] ning o‘rtachasi. Ishonch bilan aytilgan xato javobni qattiq jazolaydi."},
-   {"t":"predict_proba","d":"Метод sklearn: вероятность каждого класса. [:, 1] положительная вероятность класса."},
-   {"t":"Граница решения","d":"σ(z) = t bo‘ladigan nuqtalar. t = 0.5 da: w·x + b = 0 — to‘g‘ri chiziq (tekislik)."},
-   {"t":"C parametri","d":"sklearn’da regularizatsiya kuchiga teskari: kichik C — kuchli regularizatsiya, kichik og‘irliklar. Sukut bo‘yicha C = 1, L2."}
+   {"t":"Binary classification","d":"Задача с двумя классами: 1 (положительный: сдал, мошенник, спам) или 0 (отрицательный)."},
+   {"t":"Сигмоида (логистическая функция)","d":"σ(z) = 1 / (1 + e⁻ᶻ). Переводит любое число в интервал от 0 до 1; σ(0) = 0.5."},
+   {"t":"Logit","d":"z = w·x + b = ln(p / (1 − p)) — представление вероятности в виде «log-odds». Функция, обратная сигмоиде."},
+   {"t":"Odds (отношение шансов)","d":"p / (1 − p). При p = 0.8 odds = 4 («4 к 1»). eʷ — во сколько раз меняются odds при росте признака на 1."},
+   {"t":"Log-loss (бинарная кросс-энтропия)","d":"Среднее значение −[y·ln p + (1 − y)·ln(1 − p)]. Жёстко наказывает уверенно данный неверный ответ."},
+   {"t":"predict_proba","d":"Метод sklearn: вероятность каждого класса. [:, 1] — вероятность положительного класса."},
+   {"t":"Граница решения (decision boundary)","d":"Точки, где σ(z) = t. При t = 0.5: w·x + b = 0 — прямая (плоскость)."},
+   {"t":"C parametri","d":"В sklearn обратна силе регуляризации: малое C — сильная регуляризация, малые веса. По умолчанию C = 1, L2."}
   ]
   </script></div>
 </section>
@@ -721,9 +721,9 @@ Loss = −(1/n)·Σ [yᵢ·ln pᵢ + (1 − yᵢ)·ln(1 − pᵢ)]
   <div class="callout info"><span class="ct">Интерпретация odds (шансов)</span><p>Если w₁ = 0.8, то при увеличении x₁ на единицу log-odds растёт на 0.8, а odds — в e⁰·⁸ ≈ <b>2.23 раза</b>. Если признаки масштабированы, «одна единица» = «одно стандартное отклонение». В масштабированной модели модули коэффициентов позволяют сравнивать важность признаков.</p></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
   [{"s":"σ(0) = 0.5.","a":true,"e":"e⁰ = 1 → 1 / (1 + 1) = 0.5."},
-   {"s":"Logistik regressiyaning qaror chegarasi (t = 0.5) ikki belgida egri chiziq bo‘ladi.","a":false,"e":"w₁x₁ + w₂x₂ + b = 0 — to‘g‘ri chiziq. Egri chegara uchun polinom belgilar kerak."},
-   {"s":"Минимальное значение лог-лосса 0.","a":true,"e":"Barcha obyektlar uchun to‘g‘ri sinfga p = 1 berilsa, ln 1 = 0."},
-   {"s":"Если увеличить С в глюкозе, то будет усилена регуляризация.","a":false,"e":"Противоположность силе регуляризации C : большая С слабая регуляризация."}]
+   {"s":"Граница решения логистической регрессии (t = 0.5) при двух признаках — кривая.","a":false,"e":"w₁x₁ + w₂x₂ + b = 0 — прямая. Для криволинейной границы нужны полиномиальные признаки."},
+   {"s":"Наименьшее значение log-loss равно 0.","a":true,"e":"Если всем объектам для правильного класса дано p = 1, то ln 1 = 0."},
+   {"s":"Если в sklearn увеличить C, регуляризация усилится.","a":false,"e":"C обратна силе регуляризации: большое C — слабая регуляризация."}]
   </script></div>
 </section>
 
@@ -823,7 +823,7 @@ print(f"Chegaraviy soat (p = 0.5): {-b / w:.2f}")
       var PX=function(x){ return 50+x/11*570; }, PY=function(p){ return 250-p*210; }, g='';
       [0,0.5,1].forEach(function(p){ g+='<line x1="50" x2="620" y1="'+PY(p)+'" y2="'+PY(p)+'" stroke="#8580B0" stroke-opacity=".25"/><text x="44" y="'+(PY(p)+4)+'" fill="#8580B0" font-size="11" text-anchor="end" font-family="JetBrains Mono">'+p+'</text>'; });
       for(var k=0;k<=10;k+=2){ g+='<text x="'+PX(k)+'" y="272" fill="#8580B0" font-size="11" text-anchor="middle">'+k+'</text>'; }
-      g+='<text x="335" y="288" fill="#8580B0" font-size="11" text-anchor="middle">учебный час в неделю</text>';
+      g+='<text x="335" y="288" fill="#8580B0" font-size="11" text-anchor="middle">часы учёбы в неделю</text>';
       var d=''; for(var i=0;i<=220;i++){ var x=i/20; d+=(i?'L':'M')+PX(x).toFixed(1)+' '+PY(s(h.W*x+h.B)).toFixed(1)+' '; }
       g+='<path d="'+d+'" fill="none" stroke="#E879F9" stroke-width="3"/>';
       var tog=0;
@@ -832,7 +832,7 @@ print(f"Chegaraviy soat (p = 0.5): {-b / w:.2f}")
       X.forEach(function(x,i){ var key=x+'_'+Yv[i]; sn[key]=(sn[key]||0)+1; var off=(sn[key]-1)*9; var p=s(h.W*x+h.B), yh=p>=t?1:0; if(yh===Yv[i]) tog++;
         g+='<circle cx="'+PX(x)+'" cy="'+(PY(Yv[i])+(Yv[i]?-off:off))+'" r="6" fill="'+(Yv[i]?'#34D399':'#FB7185')+'" stroke="'+(yh===Yv[i]?'none':'#fff')+'" stroke-width="2.5"/>'; });
       sv.innerHTML=g;
-      w.querySelector('.a09-o').innerHTML='Log-loss = <span class="a09-l">'+h.L.toFixed(4)+'</span>   Aniqlik (t = '+t.toFixed(2)+') = '+tog+' / '+X.length+'\nGradient: ∂L/∂w = '+h.gw.toFixed(4)+', ∂L/∂b = '+h.gb.toFixed(4)+'   Qadamlar: '+qadam+'\nOq halqali nuqtalar — noto‘g‘ri tasniflangan talabalar.';
+      w.querySelector('.a09-o').innerHTML='Log-loss = <span class="a09-l">'+h.L.toFixed(4)+'</span>   Точность (t = '+t.toFixed(2)+') = '+tog+' / '+X.length+'\nGradient: ∂L/∂w = '+h.gw.toFixed(4)+', ∂L/∂b = '+h.gb.toFixed(4)+'   Шагов: '+qadam+'\nТочки с белым кольцом — неверно классифицированные студенты.';
     }
     function gd(n){ for(var i=0;i<n;i++){ var h=holat(); var W=h.W-0.15*h.gw, B=h.B-0.15*h.gb*3; wS.value=Math.max(-1,Math.min(3,W)); bS.value=Math.max(-15,Math.min(5,B)); qadam++; } draw(); }
     [wS,bS,tS].forEach(function(x){ x.addEventListener('input',draw); });
@@ -956,9 +956,9 @@ print("Eng ta’sirli belgilar:", [(data.feature_names[i], round(w[i], 2)) for i
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"Manfiy koeffitsient","task":"<p>Kredit modelida «joriy qarzlar» belgisining koeffitsienti w = −1.2 chiqdi (masshtablangan).</p>","predict":{"q":"Что это означает?","o":["Qarz bir standart og‘ishga oshsa, qaytarish odds i e⁻¹·² ≈ 0.30 marta (taxminan 3.3 baravar kamayadi)","Qarz ehtimolni 1.2% ga oshiradi","Belgi ahamiyatsiz","Ошибка обучения модели"],"a":0},"result":"Odds ≈ 0.30 marta o‘zgaradi","why":"В логистической регрессии ew является коэффициентом шансов, так как увеличение отрицательного знака w уменьшает вероятность положительного класса.","more":"Если эти знаки измерения масштабированы, то 1 - это стандартное отклонение."},
-   {"t":"Chegaraviy nuqta","task":"<p>Bir belgili model: w = 0.8, b = −4.</p>","predict":{"q":"Qaysi x da p = 0.5?","o":["x = 5","x = −5","x = 0.2","x = 3.2"],"a":0},"result":"x* = −b / w = 5","why":"p = 0.5 ⇔ z = 0 ⇔ 0.8x − 4 = 0.","more":"t = 0.8 uchun: z = ln(0.8/0.2) ≈ 1.386 → x ≈ 6.73."},
-   {"t":"Ajraladigan ma’lumot","task":"<p>Все прошедшие обучение провели более пяти часов, а все не прошедшие - менее пяти.</p>","predict":{"q":"Что будет с w?","o":["Растет бесконечно сигмоид превращается в зинапоя","0 ga intiladi","Aniq 1 bo‘ladi","Manfiy bo‘ladi"],"a":0},"result":"w → ∞","why":"Toza ajraladigan ma’lumotda log-loss w oshgani sari kamayaveradi (0 ga intiladi, lekin yetmaydi). Shuning uchun sklearn sukut bo‘yicha L2 regularizatsiya (C = 1) qo‘shadi.","more":"Тема регуляризации — лекция 10 и лабораторная работа 15."}]
+  [{"t":"Отрицательный коэффициент","task":"<p>В кредитной модели коэффициент признака «текущие долги» получился w = −1.2 (масштабированный).</p>","predict":{"q":"Что это означает?","o":["Если долг вырастет на одно стандартное отклонение, odds возврата изменятся в e⁻¹·² ≈ 0.30 раза (уменьшатся примерно в 3.3 раза)","Долг повышает вероятность на 1.2%","Признак не важен","Модель обучена неверно"],"a":0},"result":"Odds изменятся примерно в 0.30 раза","why":"В логистической регрессии eʷ — множитель odds. При отрицательном w с ростом признака вероятность положительного класса падает.","more":"Если признаки масштабированы, это толкование относится к «1 стандартному отклонению»."},
+   {"t":"Граничная точка","task":"<p>Модель с одним признаком: w = 0.8, b = −4.</p>","predict":{"q":"При каком x будет p = 0.5?","o":["x = 5","x = −5","x = 0.2","x = 3.2"],"a":0},"result":"x* = −b / w = 5","why":"p = 0.5 ⇔ z = 0 ⇔ 0.8x − 4 = 0.","more":"Для t = 0.8: z = ln(0.8/0.2) ≈ 1.386 → x ≈ 6.73."},
+   {"t":"Разделимые данные","task":"<p>Все сдавшие занимались больше 5 часов, все не сдавшие — меньше 5. Градиентный спуск долго работал без регуляризации.</p>","predict":{"q":"Что произойдёт с w?","o":["Растёт бесконечно — сигмоида превращается в «ступеньку»","Стремится к 0","Станет ровно 1","Станет отрицательным"],"a":0},"result":"w → ∞","why":"На чисто разделимых данных log-loss всё уменьшается с ростом w (стремится к 0, но не достигает). Поэтому sklearn по умолчанию добавляет L2-регуляризацию (C = 1).","more":"Тема регуляризации — лекция 10 и лабораторная работа 15."}]
   </script></div>
 </section>
 
@@ -1273,11 +1273,11 @@ print("Eng ta’sirli belgi:", belgilar[int(np.argmax(np.abs(w)))])
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"z = 0 bo‘lganda logistik regressiya qanday ehtimol beradi?","o":["0.5","0","1","0.25"],"a":0,"e":"σ(0) = 0.5 — qaror chegarasining o‘zi."},
-   {"q":"Какая функция потери минимизируется в логистической регрессии?","o":["Лог- потеря (бинарная кросс- энтропия)","MSE","MAE","Gini indeksi"],"a":0,"e":"Лог-лосс является ошибочным и жестоко наказывает за ошибку доверия."},
-   {"q":"Gradient ∂L/∂w = (1/n)·Σ(pᵢ − yᵢ)·xᵢ. Barcha pᵢ = yᵢ bo‘lsa, gradient…","o":["0 — parametrlar o‘zgarmaydi","cheksiz","1","manfiy"],"a":0,"e":"Нет ошибок нет обновлений."},
-   {"q":"w = 0.693 (masshtablanmagan, belgi — soat). Bu…","o":["Каждый дополнительный час увеличивает шансы в 2 раза","Каждый час увеличивает вероятность на 69%","Ehtimol 0.693 ga teng","Belgi ahamiyatsiz"],"a":0,"e":"e^0.693 ≈ 2."},
-   {"q":"Простой способ увеличить отзыв в непропорциональной массе?","o":["Chegarani pasaytirish yoki class_weight=\"balanced\"","Chegarani 0.99 qilish","Belgilarni o‘chirish","Уменьшить набор тестов"],"a":0,"e":"Модель называет положительный класс скорее ха."}]
+  [{"q":"Какую вероятность даёт логистическая регрессия при z = 0?","o":["0.5","0","1","0.25"],"a":0,"e":"σ(0) = 0.5 — сама граница решения."},
+   {"q":"Какая функция потерь минимизируется в логистической регрессии?","o":["Log-loss (бинарная кросс-энтропия)","MSE","MAE","Gini indeksi"],"a":0,"e":"Log-loss выпукла и жёстко наказывает уверенные ошибки."},
+   {"q":"Градиент ∂L/∂w = (1/n)·Σ(pᵢ − yᵢ)·xᵢ. Если все pᵢ = yᵢ, то градиент…","o":["0 — параметры не изменятся","cheksiz","1","manfiy"],"a":0,"e":"Нет ошибки — нет и обновления."},
+   {"q":"w = 0.693 (masshtablanmagan, belgi — soat). Bu…","o":["Каждый дополнительный час увеличивает odds примерно в 2 раза","Каждый час увеличивает вероятность на 69%","Вероятность равна 0.693","Признак не важен"],"a":0,"e":"e^0.693 ≈ 2."},
+   {"q":"Простой способ повысить recall в несбалансированной задаче?","o":["Понизить порог или class_weight=\"balanced\"","Сделать порог 0.99","Удалить признаки","Уменьшить тестовую выборку"],"a":0,"e":"Модель чаще отвечает «да» положительному классу."}]
   </script></div>
 </section>
 
@@ -1299,18 +1299,18 @@ print("Eng ta’sirli belgi:", belgilar[int(np.argmax(np.abs(w)))])
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Logistic Regression и задачи классификации»</b> (4 часа). По своему варианту поставьте задачу бинарной классификации, подготовьте данные минимум с 2 признаками (20–40 строк или готовый датасет), постройте модель логистической регрессии, интерпретируйте коэффициенты через odds и оцените модель по accuracy, precision, recall, F1, а также минимум при 3 порогах.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Прошел ли студент на грант? (оценка GPA, средняя оценка школьного аттестата).",
-   "Откроет ли клиент депозит в банке? (возраст, месячный доход, количество предыдущих звонков).",
-   "Является ли сообщение Telegram спамом? (количество ссылок, доля заглавных букв, длина сообщения).",
-   "Будет ли отменен онлайн-заказ? (срок доставки, цена, предыдущие аннулирования клиентом).",
-   "Победит ли футбольная команда дома? (разница в рейтинге, очки за последние 5 матчей).",
-   "load_breast_cancer: сравнить модель с только 5 знаками worst ... и модель с полными 30 .",
-   "Меняет ли абонент оператора? (продолжительность контракта, ежемесячная плата, количество жалоб).",
-   "Есть ли у пациента риск развития диабета? (глюкоза, индекс массы тела, возраст) Искусственные данные.",
-   "Подписывается ли пользователь мобильного приложения? (минуты ежедневного использования во время бесплатного периода, количество просмотренных разделов).",
-   "Kredit karta to‘lovi firibgarlikmi? (summa, tun vaqti (0/1), oxirgi soatdagi to‘lovlar soni); class_weight=\"balanced\" ni sinang.",
-   "make_classification(n_samples=300, n_features=4, random_state=0): C ∈ {0.01, 1, 100} ta’sirini tahlil qiling.",
-   "Задерживается ли автобус? (расстояние, час (мороз/обыкновенный), погода (дождь 0/1))."]
+  ["Поступит ли абитуриент на грант? (балл DTM, средний балл аттестата).",
+   "Откроет ли клиент банковский вклад? (возраст, месячный доход, число прошлых звонков).",
+   "Является ли сообщение в Telegram спамом? (число ссылок, доля заглавных букв, длина сообщения).",
+   "Отменят ли онлайн-заказ? (срок доставки, цена, прошлые отмены клиента).",
+   "Победит ли футбольная команда дома? (разница рейтингов, очки за последние 5 матчей).",
+   "load_breast_cancer: сравните модель только с 5 признаками «worst ...» и полную модель с 30 признаками.",
+   "Сменит ли абонент оператора? (срок договора, ежемесячная плата, число жалоб).",
+   "Есть ли у пациента риск диабета? (глюкоза, индекс массы тела, возраст) — искусственные данные.",
+   "Оформит ли пользователь мобильного приложения подписку? (минуты использования в день в пробный период, число открытых разделов).",
+   "Является ли платёж по карте мошенническим? (сумма, ночное время (0/1), число платежей за последний час); попробуйте class_weight=\"balanced\".",
+   "make_classification(n_samples=300, n_features=4, random_state=0): проанализируйте влияние C ∈ {0.01, 1, 100}.",
+   "Опоздает ли автобус? (расстояние, час (пик/обычный), погода (дождь 0/1))."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1653,7 +1653,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

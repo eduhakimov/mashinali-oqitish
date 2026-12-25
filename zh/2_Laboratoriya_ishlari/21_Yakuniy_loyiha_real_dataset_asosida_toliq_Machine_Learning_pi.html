@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/21_Yakuniy_loyiha_real_dataset_asosida_toliq_Machine_Learning_pi.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/2_Laboratoriya_ishlari/21_Yakuniy_loyiha_real_dataset_asosida_toliq_Machine_Learning_pi.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/2_Laboratoriya_ishlari/21_Yakuniy_loyiha_real_dataset_asosida_toliq_Machine_Learning_pi.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/21_Yakuniy_loyiha_real_dataset_asosida_toliq_Machine_Learning_pi.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/21_Yakuniy_loyiha_real_dataset_asosida_toliq_Machine_Learning_pi.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "A21", "kind": "laboratoriya", "num": 21, "prog": "ml", "title": "期末项目：基于真实数据集构建完整的机器学习（Machine Learning）流水线（pipeline）", "lead": "本课程的最后一个实验。我们把 20 个实验中分别学过的部分——清洗、encoding、缩放、划分、模型、指标、调参——组装成一个<b>无数据泄漏、可复现的 ML pipeline</b>：<code>Pipeline</code> + <code>ColumnTransformer</code> → 模型选择 → <code>GridSearchCV</code> → 在测试集上做最终评估 → 保存 → <b>模型卡</b>。最后是结业项目答辩标准和课程总结。", "duration": "2 个学时（80 分钟）", "goals": ["按顺序规划 ML 项目的各个阶段（问题 → 数据 → 预处理 → 模型 → 评估 → 部署）", "在 ColumnTransformer 中为数值特征和类别特征组合 Imputer、Scaler 和 OneHotEncoder", "识别数据泄漏（data leakage）的类型，并用 pipeline 加以防范", "用 cross_validate 比较多个模型，并对整个 pipeline 进行 GridSearchCV 搜索", "在测试集上对最终模型进行一次性评估，与基线模型比较，并用业务语言解读指标", "保存训练好的 pipeline，重新加载后对新样本进行预测", "编写模型卡片，并依据评分标准进行结课项目答辩"], "plan": ["期末项目：基于真实数据集构建完整的机器学习（Machine Learning）流水线（pipeline）"], "file": "21_Yakuniy_loyiha_real_dataset_asosida_toliq_Machine_Learning_pi.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A21", "kind": "laboratoriya", "num": 21, "prog": "ml", "title": "期末项目：基于真实数据集构建完整的机器学习（Machine Learning）流水线（pipeline）", "lead": "本课程的最后一个实验。我们把 20 个实验中分别学过的部分——清洗、encoding、缩放、划分、模型、指标、调参——组装成一个<b>无数据泄漏、可复现的 ML pipeline</b>：<code>Pipeline</code> + <code>ColumnTransformer</code> → 模型选择 → <code>GridSearchCV</code> → 在测试集上做最终评估 → 保存 → <b>模型卡</b>。最后是结业项目答辩标准和课程总结。", "duration": "2课时（80分钟）", "goals": ["按顺序规划 ML 项目的各个阶段（问题 → 数据 → 预处理 → 模型 → 评估 → 部署）", "在 ColumnTransformer 中为数值特征和类别特征组合 Imputer、Scaler 和 OneHotEncoder", "识别数据泄漏（data leakage）的类型，并用 pipeline 加以防范", "用 cross_validate 比较多个模型，并对整个 pipeline 进行 GridSearchCV 搜索", "在测试集上对最终模型进行一次性评估，与基线模型比较，并用业务语言解读指标", "保存训练好的 pipeline，重新加载后对新样本进行预测", "编写模型卡片，并依据评分标准进行结课项目答辩"], "plan": ["期末项目：基于真实数据集构建完整的机器学习（Machine Learning）流水线（pipeline）"], "file": "21_Yakuniy_loyiha_real_dataset_asosida_toliq_Machine_Learning_pi.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>机器学习入门</span></a>
@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"ML pipeline","d":"从原始数据到预测，所有步骤的顺序. scikit-learn 一个 <code>Pipeline</code> 项目名： <code>fit</code> 和第 <code>predict</code> 他会自行完成每一个步骤."},
-   {"t":"ColumnTransformer","d":"不同列的处理方式：数列为Imput + Scaler，类别为Imput + OneHotEncoder.结果将并行组合在一起."},
-   {"t":"SimpleImputer","d":"填写空值 （NaN）： <code>mean</code>, <code>median</code>, <code>most_frequent</code>, <code>constant</code>. 只有在列车上才能学习补充值."},
-   {"t":"handle_unknown=\"ignore\"","d":"OneHotEncoder参数：如果出现未经训练的类别 （例如，新地区），将所有列设为0而不会产生错误."},
-   {"t":"数据泄露","d":"预测时不存在的信息，或是关于测试的信息被入训练中.假高得分在现实生活中的模型失败了."},
-   {"t":"标记泄漏 （目标泄露）","d":"符号之间是否包含标志本身或其后出现的信息 （例如，合同终止日期）."},
-   {"t":"基本模型 （基线）","d":"Eng sodda «model»: <code>DummyClassifier(strategy=\"most_frequent\")</code>. Haqiqiy model undan sezilarli yaxshi bo‘lmasa — foydasiz."},
-   {"t":"模型卡 （model card）","d":"简要的模型文件：任务，信息，指标，基本比较，限制，公平性和风险."}
+   {"t":"ML pipeline","d":"从原始数据到预测的全部步骤序列。在 scikit-learn 中是一个 <code>Pipeline</code> 对象：<code>fit</code> 和 <code>predict</code> 会自动执行所有步骤。"},
+   {"t":"ColumnTransformer","d":"对不同列做不同处理：数值列用 Imputer + Scaler，类别列用 Imputer + OneHotEncoder。结果按列拼接在一起。"},
+   {"t":"SimpleImputer","d":"填补缺失值（NaN）：<code>mean</code>、<code>median</code>、<code>most_frequent</code>、<code>constant</code>。填充值只从训练集学习。"},
+   {"t":"handle_unknown=\"ignore\"","d":"OneHotEncoder 的参数：遇到训练时未见过的类别（如新的州）时不报错，而是把所有列置为 0。"},
+   {"t":"数据泄漏（data leakage）","d":"把预测时无法获得的信息或测试集信息带入训练。结果虚高，而现实中模型会垮掉。"},
+   {"t":"目标泄漏（target leakage）","d":"特征中含有目标本身或在其之后才出现的信息（例如“合同解除日期”）。"},
+   {"t":"基准模型（baseline）","d":"最简单的“模型”：<code>DummyClassifier(strategy=\"most_frequent\")</code>。如果真正的模型没有明显更好，它就毫无用处。"},
+   {"t":"模型卡片（model card）","d":"关于模型的简短文档：任务、数据、指标、与基准的对比、局限、公平性与风险。给模型使用者的“说明书”。"}
   ]
   </script></div>
 </section>
@@ -719,10 +719,10 @@ code{color:var(--accent)}
     <tr><td>保存与部署</td><td><code>joblib.dump</code>, <code>pickle</code></td><td>21</td><td>版本兼容性</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"<code>df.fillna(df.mean())</code> ni train_test_split’dan oldin bajarish — sizish emas, chunki o‘rtacha qiymat «nishon» emas.","a":false,"e":"平均测试行也参与了测试的教学. 在补充管道中，只需要从训练中学习."},
-   {"s":"<code>Pipeline</code> 在 GridSearchCV 中，它会重复每个文件的预处理，只适用于该文件的学习部分.","a":true,"e":"这就是为什么预处理必须在管道中."},
-   {"s":"基本的 <code>DummyClassifier</code> 这样一来，我们可以比实际模型更准确.","a":true,"e":"在一个不平衡的数据集中，如果我们说\"一切都留下来\"，那就得到了70%.所以在回忆时，f1需要ROC-AUC. 我们今天将看到这一点."},
-   {"s":"保存模型时，只能存储模型，必须将Scaler和Encoder分开.","a":false,"e":"整个管道将被存储在一个单一的对象中，包括预处理.这是管道的一个最大优势."}]
+  [{"s":"在 train_test_split 之前执行 <code>df.fillna(df.mean())</code> 不算泄漏，因为均值不是“目标”。","a":false,"e":"均值的计算包含了测试行——测试信息进入了训练。填补应放在 Pipeline 内，且只从训练集学习。"},
+   {"s":"在 GridSearchCV 中，<code>Pipeline</code> 在每一折里都只用该折的训练部分重新拟合预处理。","a":true,"e":"正因如此，预处理必须放在 pipeline 内部。"},
+   {"s":"基准 <code>DummyClassifier</code> 的 accuracy 可能高于真正的模型。","a":true,"e":"在不平衡数据集上，说“所有人都留下”就能得 70%。因此还需要 recall、f1、ROC-AUC——今天我们就会看到。"},
+   {"s":"保存模型时只保存模型，Scaler 和 Encoder 需另外保存。","a":false,"e":"整个 Pipeline 作为一个对象保存——预处理也在其中。这是 pipeline 最大的优点。"}]
   </script></div>
 </section>
 
@@ -877,18 +877,18 @@ print(list(pre.get_feature_names_out()))
   (function(){
     var w=document.getElementById('a21-pb'); if(!w) return;
     var S={
-      load:{t:'数据上传和 EDA （info， describe， 类平衡）',k:'load'},
+      load:{t:'加载数据并做 EDA（info、describe、类别平衡）',k:'load'},
       split:{t:'train_test_split(X, y, stratify=y, random_state=42)',k:'split'},
-      pre:{t:'管道： ColumnTransformer （输入器 + Scaler + OneHot） 只适用于列车',k:'prep_train'},
-      cv:{t:'通过 cross_validate 对比模型 （在列车上）',k:'cv'},
-      grid:{t:'整个管道 （在列车上）',k:'tune_cv'},
-      fit:{t:'在全列车中修改获胜管道',k:'fit'},
-      test:{t:'在测试套件中一次评估',k:'test'},
+      pre:{t:'Pipeline：ColumnTransformer（Imputer + Scaler + OneHot）——只在训练集上 fit',k:'prep_train'},
+      cv:{t:'用 cross_validate 比较模型（在训练集上）',k:'cv'},
+      grid:{t:'对整个 pipeline 做 GridSearchCV（在训练集上）',k:'tune_cv'},
+      fit:{t:'在整个训练集上训练优胜 pipeline（refit）',k:'fit'},
+      test:{t:'在测试集上评估一次（仅一次）',k:'test'},
       save:{t:'Model kartasi + joblib.dump(pipeline)',k:'save'},
-      x1:{t:'StandardScaler().fit(X) — butun ma’lumotda, split’dan oldin',k:'prep_all'},
+      x1:{t:'StandardScaler().fit(X)——在全部数据上、划分之前',k:'prep_all'},
       x2:{t:'df.fillna(df.mean()) — butun datasetda',k:'prep_all'},
-      x3:{t:'根据测试结果选择最佳C',k:'tune_test'},
-      x4:{t:'再检查测试并正模型',k:'test'}
+      x3:{t:'根据测试结果选最优 C',k:'tune_test'},
+      x4:{t:'再看一次测试结果，然后“微调”模型',k:'test'}
     };
     var ORDER=['load','split','pre','cv','grid','fit','test','save'];
     var pal=['grid','x2','test','load','x3','pre','save','x1','split','fit','x4','cv'], zone=[], drag=null;
@@ -901,8 +901,8 @@ print(list(pre.get_feature_names_out()))
     function render(){ P.innerHTML=''; Z.innerHTML='';
       pal.forEach(function(id){ P.appendChild(item(id,false)); });
       zone.forEach(function(id,i){ Z.appendChild(item(id,true,i)); });
-      if(!pal.length) P.innerHTML='<div class="a21-empty">所有的步骤都被使用了.</div>';
-      if(!zone.length) Z.innerHTML='<div class="a21-empty">走在这个地方.</div>'; }
+      if(!pal.length) P.innerHTML='<div class="a21-empty">所有步骤都已用上。</div>';
+      if(!zone.length) Z.innerHTML='<div class="a21-empty">把步骤拖到这里……</div>'; }
     function move(id,before){ pal=pal.filter(function(x){return x!==id;}); zone=zone.filter(function(x){return x!==id;});
       var i=before?zone.indexOf(before):-1; if(i<0) zone.push(id); else zone.splice(i,0,id); render(); }
     P.addEventListener('click',function(e){ var it=e.target.closest('.a21-it'); if(it) move(it.dataset.id,null); });
@@ -920,22 +920,22 @@ print(list(pre.get_feature_names_out()))
     function check(){
       var msg=[], bad={}, seen={}, first=null;
       zone.forEach(function(id,i){ var k=S[id].k, n=i+1;
-        if(k==='prep_all'){ msg.push(['no','Sizish ('+n+'-qadam): «'+S[id].t+'也可以从测试行中获取统计数据.']); bad[id]=1; }
-        if(k==='tune_test'){ msg.push(['no','Sizish ('+n+'-step）： 根据测试的超参数选择 测试不再是新数据. 使用 GridSearchCV （CV）.']); bad[id]=1; }
-        if(['prep_train','cv','tune_cv','fit','test'].indexOf(k)>=0 && !seen.split){ msg.push(['no','Tartib ('+n+'-qadam): «'+S[id].t+'是分离之前的.']); bad[id]=1; }
-        if(['cv','tune_cv','fit'].indexOf(k)>=0 && !seen.prep_train){ msg.push(['wr','Tartib ('+n+'-步骤：在模型预处理管道之前. 首先，我们需要组装管道.']); bad[id]=1; }
-        if(k==='test' && seen.test){ msg.push(['no','Sizish ('+n+'-step）： 测试正在重复使用.  开始适应测试. 一次测试！']); bad[id]=1; }
-        if(k==='test' && !seen.fit){ msg.push(['no','Tartib ('+n+'-步骤：评估未受过训练的模型 之前是合适的.']); bad[id]=1; }
-        if(k==='tune_cv' && seen.test){ msg.push(['no','Tartib ('+n+'步骤：在昨晚的测试之后，对这个结果进行调整.']); bad[id]=1; }
-        if(k==='save' && !seen.test){ msg.push(['wr','Tartib ('+n+'-步骤）：保存未经评估的模型 没有编号.']); bad[id]=1; }
-        if(k==='load' && i>0){ msg.push(['wr','序列：数据上传应该是第一步.']); bad[id]=1; }
+        if(k==='prep_all'){ msg.push(['no','泄漏（步骤'+n+'步）：“'+S[id].t+'”——统计量也取自测试行。请在 Pipeline 内完成此操作。']); bad[id]=1; }
+        if(k==='tune_test'){ msg.push(['no','泄漏（步骤'+n+'）：超参数正在按测试集选择——测试集已不是“新数据”。请用 GridSearchCV（CV）。']); bad[id]=1; }
+        if(['prep_train','cv','tune_cv','fit','test'].indexOf(k)>=0 && !seen.split){ msg.push(['no','顺序（'+n+'步）：“'+S[id].t+'”排在划分（split）之前。']); bad[id]=1; }
+        if(['cv','tune_cv','fit'].indexOf(k)>=0 && !seen.prep_train){ msg.push(['wr','顺序（'+n+'）：模型排在预处理 pipeline 之前。请先组装 Pipeline。']); bad[id]=1; }
+        if(k==='test' && seen.test){ msg.push(['no','泄漏（步骤'+n+'）：测试集被重复使用——开始“迎合测试集”。测试只能一次！']); bad[id]=1; }
+        if(k==='test' && !seen.fit){ msg.push(['no','顺序（'+n+'）：在评估未训练的模型——请先 fit。']); bad[id]=1; }
+        if(k==='tune_cv' && seen.test){ msg.push(['no','顺序（'+n+'）：在测试之后做 tuning——这是在迎合测试结果。']); bad[id]=1; }
+        if(k==='save' && !seen.test){ msg.push(['wr','顺序（'+n+'）：保存了未经评估的模型——模型卡片里没有可填的数字。']); bad[id]=1; }
+        if(k==='load' && i>0){ msg.push(['wr','顺序：加载数据应是第一步。']); bad[id]=1; }
         seen[k]=1; });
       ['load','split','prep_train','fit','test'].forEach(function(k){ if(!seen[k]) msg.push(['no','Yetishmaydi: «'+S[ {load:'load',split:'split',prep_train:'pre',fit:'fit',test:'test'}[k] ].t+'»']); });
-      if(!seen.tune_cv && !seen.cv) msg.push(['wr','建议：选择一个模型 （cross_validate） 或添加 GridSearchCV 否则，最好的模型是无效的.']);
-      if(!seen.save) msg.push(['wr','建议：模型地图和维护阶段在没有实施项目之前是不完整的.']);
+      if(!seen.tune_cv && !seen.cv) msg.push(['wr','建议：加入模型选择（cross_validate）或 GridSearchCV——否则“最好”的模型没有依据。']);
+      if(!seen.save) msg.push(['wr','建议：模型卡片和保存步骤——没有部署，项目就不算完成。']);
       Z.querySelectorAll('.a21-it').forEach(function(d){ d.classList.toggle('bad',!!bad[d.dataset.id]); d.classList.toggle('good',!bad[d.dataset.id]); });
       var errs=msg.filter(function(m){return m[0]==='no';}).length;
-      var h=errs===0 ? '<div class="a21-ok">:ik-kubok: Pipeline sizishsiz va to‘g‘ri tartibda! '+(msg.length?'Kichik tavsiyalar:':'很棒，这正是我们最终设计的体.')+'</div>' : '<div class="a21-no">:ik-ogoh: '+errs+' 发现了以下严重问题：</div>';
+      var h=errs===0 ? '<div class="a21-ok">:ik-kubok: Pipeline 没有泄漏且顺序正确！ '+(msg.length?'几点小建议：':'很好——这正是期末项目的骨架。')+'</div>' : '<div class="a21-no">:ik-ogoh: '+errs+' 个严重问题：</div>';
       h+=msg.map(function(m){ return '<div class="a21-'+m[0]+'">'+(m[0]==='no'?'✗ ':'! ')+m[1]+'</div>'; }).join('');
       R.innerHTML=h; }
     w.querySelector('.a21-chk').addEventListener('click',check);
@@ -1096,10 +1096,10 @@ for i, p in enumerate(yuklangan.predict_proba(yangi)[:, 1], 1):
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"Yangi kategoriya","task":"<pre class=\"code\">ohe = OneHotEncoder()          # handle_unknown ko‘rsatilmagan\nmodel.fit(X_tr, y_tr)           # viloyatlar: 5 ta\nmodel.predict(yangi)            # viloyat = \"Navoiy\"</pre>","predict":{"q":"Nima bo‘ladi?","o":["错误值：发现未知类别","纳瓦伊将自动成为塔什干","Bashorat 0.5","警告和正常预测"],"a":0},"result":"<b>错误值</b>发现： 未知类别","why":"Standart <code>handle_unknown=\"error\"</code>. Real tizimda bu — ishlab turgan servisning to‘xtashi.","more":"<code>OneHotEncoder(handle_unknown=\"ignore\")</code> — noma’lum kategoriya uchun hamma ustun 0."},
-   {"t":"剩余和标志","task":"<pre class=\"code\">X = df                         # ketdi ham ichida!\npre = ColumnTransformer([...num..., ...kat...],\n                        remainder=\"passthrough\")\ncross_val_score(Pipeline([(\"pre\", pre), (\"clf\", LogisticRegression())]), X, y)</pre>","predict":{"q":"准确的简历大约需要多少？","o":["≈ 1.000 (soxta)","≈ 0.77","≈ 0.70","Xato beradi"],"a":0},"result":"<b>≈ 1.000</b> — nishon sizishi","why":"<code>passthrough</code> 其他列 <code>ketdi</code> 模型可以看到答案.","more":"Qoida: <code>X = df.drop(columns=\"ketdi\")</code> va shubhali «juda yaxshi» natijani doim tekshiring."},
-   {"t":"模特和模型","task":"<p>Test: 105 ta «qoldi», 45 ta «ketdi». Model: TN=72, FP=33, FN=13, TP=32. Dummy hammasiga «qoldi» deydi.</p>","predict":{"q":"哪一个更准确？","o":["Dummy (0.700 &gt; 0.693)","Model","Teng","Hisoblab bo‘lmaydi"],"a":0},"result":"Dummy: <b>0.700</b>, model: <b>0.693</b>","why":"Muvozanatsiz sinflarda accuracy aldaydi. Dummy recall = 0, model recall = 0.711.","more":"所以在模型卡上，准确性并不是单独存在的."},
-   {"t":"管道参数名称","task":"<pre class=\"code\">pipe = Pipeline([(\"pre\", ColumnTransformer([\n    (\"num\", Pipeline([(\"imp\", SimpleImputer()), (\"sc\", StandardScaler())]), num), ...])),\n    (\"clf\", LogisticRegression())])</pre>","predict":{"q":"在数列输入策略中，GridSearchCV的关键是什么？","o":["pre__num__imp__strategy","imp__strategy","num__strategy","pre__imp__strategy"],"a":0},"result":"<code>pre__num__imp__strategy</code>","why":"每个内层的名称 <code>__</code> 链接为：管道步骤 → 变压器名称 → 内置步骤 → 参数.","more":"Shubha bo‘lsa: <code>[k for k in pipe.get_params() if \"strategy\" in k]</code>."}]
+  [{"t":"新类别","task":"<pre class=\"code\">ohe = OneHotEncoder()          # 未指定 handle_unknown\nmodel.fit(X_tr, y_tr)           # 州：5 个\nmodel.predict(yangi)            # viloyat = \"Navoiy\"</pre>","predict":{"q":"会发生什么？","o":["ValueError: Found unknown categories ['Navoiy']","Navoiy 会自动当作 Toshkent","Bashorat 0.5","给出警告并正常预测"],"a":0},"result":"<b>ValueError</b>: Found unknown categories","why":"默认是 <code>handle_unknown=\"error\"</code>。在真实系统中，这意味着正在运行的服务中断。","more":"<code>OneHotEncoder(handle_unknown=\"ignore\")</code>——未知类别时所有列为 0。"},
+   {"t":"remainder 与目标列","task":"<pre class=\"code\">X = df                         # ketdi 也在里面！\npre = ColumnTransformer([...num..., ...kat...],\n                        remainder=\"passthrough\")\ncross_val_score(Pipeline([(\"pre\", pre), (\"clf\", LogisticRegression())]), X, y)</pre>","predict":{"q":"交叉验证准确率大约是多少？","o":["≈ 1.000（虚假）","≈ 0.77","≈ 0.70","报错"],"a":0},"result":"<b>≈ 1.000</b> — nishon sizishi","why":"<code>passthrough</code> 把其余列（包括 <code>ketdi</code>）传给模型。模型“看到”了答案。","more":"规则：<code>X = df.drop(columns=\"ketdi\")</code>，并且永远要核查好得可疑的结果。"},
+   {"t":"Dummy 与模型","task":"<p>测试集：105 个“留下”，45 个“流失”。模型：TN=72，FP=33，FN=13，TP=32。Dummy 对所有人都回答“留下”。</p>","predict":{"q":"哪一个的 accuracy 更高？","o":["Dummy (0.700 &gt; 0.693)","Model","相等","无法计算"],"a":0},"result":"Dummy: <b>0.700</b>, model: <b>0.693</b>","why":"类别不平衡时 accuracy 会骗人。Dummy 的 recall = 0，模型的 recall = 0.711。","more":"因此模型卡片中不能只写 accuracy。"},
+   {"t":"Pipeline 参数名","task":"<pre class=\"code\">pipe = Pipeline([(\"pre\", ColumnTransformer([\n    (\"num\", Pipeline([(\"imp\", SimpleImputer()), (\"sc\", StandardScaler())]), num), ...])),\n    (\"clf\", LogisticRegression())])</pre>","predict":{"q":"数值列 imputer 策略的 GridSearchCV 键是什么？","o":["pre__num__imp__strategy","imp__strategy","num__strategy","pre__imp__strategy"],"a":0},"result":"<code>pre__num__imp__strategy</code>","why":"每一层嵌套名称用 <code>__</code> 串接：pipeline 步骤 → 转换器名 → 内部步骤 → 参数。","more":"如不确定：<code>[k for k in pipe.get_params() if \"strategy\" in k]</code>。"}]
   </script></div>
 </section>
 
@@ -1820,11 +1820,11 @@ print(f"Bazaviy (Dummy) test accuracy: {dummy.score(X_te, y_te):.3f}")
     <p><b>Split</b>——在第一个学习步骤之前。<b>Pipeline</b>——Imputer、Scaler、Encoder 和模型在同一个对象里；只在训练集上 fit。<b>ColumnTransformer</b>——数值和类别走不同分支，<code>handle_unknown="ignore"</code>。<b>选择与调参</b>——在 CV 中、针对整个 pipeline 进行。<b>测试</b>——只做一次。<b>基线模型</b>和合适的指标。<b>保存</b>——整个 pipeline + 版本 + 模型卡。</p></div>
   <div class="hayot"><b>现实中：</b>银行评分、运营商的用户流失、网店的需求预测——在这些场景中，模型都不是一次建成就完事：随着新数据到来，pipeline 会重新训练，结果受到监控并与旧模型比较（MLOps）。由于 pipeline 是单一对象，这一流程很容易自动化：<code>fit</code> → 评估 → <code>joblib.dump</code> → 服务器加载新文件。</div>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"哪些情况会被视为数据泄露？","o":["在分割之前使用 StandardScaler 扩展整个数据库","在管道中使用StandardScaler","测试套件的最后一次评估","设置一个random_state"],"a":0,"e":"从测试行中获取平均值和 std."},
-   {"q":"在ColumnTransformer中 <code>remainder</code> 什么是标准值，这意味着什么？","o":["\"drop\" — ro‘yxatda yo‘q ustunlar tashlanadi","\"passthrough\" — hammasi o‘tadi","\"error\" — xato beradi","\"mean\" — o‘rtacha bilan to‘ldiradi"],"a":0,"e":"因此，未显示的柱子 （包括随机留下的标记） 不会落入模型但在passthrough时会落入."},
-   {"q":"新的用户没有在Navoiy的训练中. 如何让服务持续下去？","o":["OneHotEncoder(handle_unknown=\"ignore\")","每天重新训练模型","写纳瓦伊为塔什干","LabelEncoder ishlatish"],"a":0,"e":"对于未知类别，所有 one-hot 列都为 0."},
-   {"q":"Test: model accuracy 0.693, Dummy 0.700. To‘g‘ri xulosa?","o":["在不平衡的等级中， accuracy 不够 需要用recall/precision/AUC进行评估","模型是无用的，需要使用Dummy","测试计算错误","准确度始终是最重要的指标"],"a":0,"e":"模拟器没有找到任何退出用户 （回调为0），而模型发现了71%的客户."},
-   {"q":"在模型投入生产过程中，我们需要做些什么？","o":["整个Pipeline （预处理 + 模型），版本和模型卡","仅使用模型系数","只有测试套件","Faqat notebook’ni"],"a":0,"e":"新的数据需要在管道中使用相同的预处理."}]
+  [{"q":"下列哪种情况属于数据泄漏？","o":["划分前用 StandardScaler 缩放整个数据集","在 Pipeline 内使用 StandardScaler","最后在测试集上评估一次","设定 random_state"],"a":0,"e":"scaler 的均值和 std 也取自测试行。"},
+   {"q":"ColumnTransformer 中 <code>remainder</code> 的默认值是什么？它意味着什么？","o":["\"drop\"——丢弃列表中没有的列","\"passthrough\"——全部保留通过","\"error\"——报错","\"mean\"——用均值填充"],"a":0,"e":"因此未列出的列（包括不小心留下的目标列）不会进入模型——但用 passthrough 时会进入。"},
+   {"q":"新用户所在的州“Navoiy”在训练时不存在。怎样才能让服务不中断？","o":["OneHotEncoder(handle_unknown=\"ignore\")","每天重新训练模型","把 Navoiy 记作 Toshkent","使用 LabelEncoder"],"a":0,"e":"未知类别时所有独热列都为 0。"},
+   {"q":"测试：模型 accuracy 0.693，Dummy 0.700。正确结论是什么？","o":["类别不平衡时 accuracy 不够——应用 recall/precision/AUC 评估","模型没用，应使用 Dummy","测试算错了","accuracy 永远是最重要的指标"],"a":0,"e":"Dummy 一个流失用户都找不出（recall 0），而模型能找出 71%。"},
+   {"q":"把模型投入生产时应保存什么？","o":["整个 Pipeline（预处理 + 模型）、版本号和模型卡片","只保存模型系数","只保存测试集","只保存 notebook"],"a":0,"e":"新数据必须经过完全相同的预处理——它就在 pipeline 里。"}]
   </script></div>
 </section>
 
@@ -1848,18 +1848,18 @@ print(f"Bazaviy (Dummy) test accuracy: {dummy.score(X_te, y_te):.3f}")
   <p>课程大纲中的自主学习主题：<b>“自主项目：基于真实数据集开发机器学习系统”</b>（4 学时）。</p>
   <p>针对你变式中的问题，从公开来源找一个<b>真实数据集</b>（Kaggle、UCI Machine Learning Repository、data.gov.uz、OpenML 或 scikit-learn 内置数据集），完整复现 Boss 关的骨架：EDA、Pipeline + ColumnTransformer、基线 + 3 个模型的 CV、GridSearchCV、测试、保存的模型、模型卡、7 张幻灯片的演示文稿。按表 21.3 的标准答辩。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["Telekom abonentlari ketishi (churn): klassifikatsiya; metrika — recall va f1; chegara tanlash tahlili.",
-   "Bank kredit arizalari (default xavfi): klassifikatsiya; muvozanatsizlik, class_weight; adolat bo‘limi majburiy.",
-   "Ko‘chmas mulk narxi (masalan, kvartira narxlari): regressiya; MAE, R²; log(narx) transformatsiyasi.",
-   "Talabalar o‘zlashtirishi (yakuniy baho yoki o‘qishni tashlash xavfi): klassifikatsiya yoki regressiya; kategoriyali belgilar ko‘p.",
+  ["电信用户流失（churn）：分类；指标为 recall 和 f1；阈值选择分析。",
+   "银行贷款申请（违约风险）：分类；类别不平衡、class_weight；必须包含公平性章节。",
+   "房地产价格（如公寓价格）：回归；MAE、R²；log(价格) 变换。",
+   "学生学业表现（期末成绩或退学风险）：分类或回归；类别特征很多。",
    "Yurak kasalligi xavfi (klinik ochiq dataset): klassifikatsiya; recall ustuvor; tibbiy etika cheklovlari kartada.",
-   "Vino sifati (UCI Wine Quality): regressiya yoki «yaxshi/yomon» klassifikatsiya; ikki yondashuvni solishtiring.",
-   "Onlayn do‘kon buyurtmalari qaytarilishi: klassifikatsiya; vaqt bo‘yicha split (o‘tmish → kelajak).",
-   "Avtomobil narxi (ikkinchi qo‘l bozor): regressiya; ko‘p kategoriyali belgilar, handle_unknown majburiy.",
-   "Elektr energiyasi iste’moli (soatlik): regressiya; vaqt belgilari (soat, hafta kuni), vaqt bo‘yicha CV (TimeSeriesSplit).",
-   "Spam SMS/xatlar: matn klassifikatsiyasi; TfidfVectorizer pipeline ichida; precision ustuvor.",
-   "Diabet rivoji (sklearn load_diabetes) yoki Pima diabet dataseti: regressiya/klassifikatsiya; bazaviy chiziqli model bilan solishtirish.",
-   "Taksi/yetkazib berish vaqti: regressiya; masofa va vaqt belgilari yaratish (feature engineering), outlierlar."]
+   "葡萄酒品质（UCI Wine Quality）：回归或“好/差”分类；比较两种方法。",
+   "网店订单退货：分类；按时间划分（过去 → 未来）。",
+   "汽车价格（二手市场）：回归；类别特征多，必须设置 handle_unknown。",
+   "用电量（按小时）：回归；时间特征（小时、星期几），按时间的交叉验证（TimeSeriesSplit）。",
+   "垃圾短信/邮件：文本分类；TfidfVectorizer 放在 pipeline 内；优先保证 precision。",
+   "糖尿病进展（sklearn load_diabetes）或 Pima 糖尿病数据集：回归/分类；与基准线性模型比较。",
+   "出租车/配送时间：回归；构造距离与时间特征（特征工程）、异常值。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（自主项目）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -2059,7 +2059,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -2073,7 +2073,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -2094,7 +2094,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' 或 ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -2205,7 +2205,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

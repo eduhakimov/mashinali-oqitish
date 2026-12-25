@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Поддержка векторных машин (SVM)","d":"Модель поиска разделительного гиперплоскости, где расстояние (маржина) между классами является максимальным. Классификация SVC, регрессия SVR."},
-   {"t":"Маржа (пограничный интервал)","d":"Ajratuvchi tekislikdan eng yaqin nuqtalargacha bo‘lgan «ko‘cha» kengligi: <code>2 / ||w||</code>."},
-   {"t":"Support vektorlar","d":"Точки, которые находятся в пределах границы или внутри нее. только они определяют модель если вы удалите все остальные, результат не изменится."},
-   {"t":"Софт маржин и C","d":"В некоторых точках разрешено входить на улицу или перейти в неправильную сторону. штраф за ошибки C: большая C узкая улица, меньше ошибок (риск overfitting)."},
-   {"t":"Hinge loss","d":"<code>max(0, 1 − y·f(x))</code>: nuqta to‘g‘ri tomonda va margin tashqarisida bo‘lsa 0, aks holda chiziqli jarima."},
-   {"t":"Kernel trick","d":"Ma’lumotni yuqori o‘lchamga aniq o‘tkazmasdan, faqat skalyar ko‘paytmalarni yadro funksiyasi K(x, z) bilan hisoblash."},
-   {"t":"Ядро и гамма RBF","d":"<code>K(x, z) = exp(−γ·||x − z||²)</code>. γ katta — har bir nuqta ta’siri tor, chegara egri-bugri (overfitting); kichik — silliq."},
-   {"t":"Polinomial yadro","d":"<code>K(x, z) = (γ·x·z + r)^d</code>. d — daraja; nuqtalar ko‘paytmalari (x₁x₂, x₁² …) belgisini yashirin qo‘shadi."}
+   {"t":"SVM (Support Vector Machine)","d":"Модель, ищущая разделяющую гиперплоскость с максимальным расстоянием (margin) между классами. Классификация — SVC, регрессия — SVR."},
+   {"t":"Margin (ширина зазора)","d":"Ширина «улицы» от разделяющей плоскости до ближайших точек: <code>2 / ||w||</code>."},
+   {"t":"Опорные векторы","d":"Точки на границе margin или внутри неё. Только они определяют модель — если удалить остальные, результат не изменится."},
+   {"t":"Soft margin и C","d":"Некоторым точкам разрешено заходить на «улицу» или на неверную сторону. C — штраф за ошибки: большое C — узкая улица, мало ошибок (риск переобучения)."},
+   {"t":"Hinge loss","d":"<code>max(0, 1 − y·f(x))</code>: 0, если точка на верной стороне и вне margin, иначе линейный штраф."},
+   {"t":"Kernel trick","d":"Вычисление только скалярных произведений с помощью функции ядра K(x, z), без явного перевода данных в пространство большей размерности."},
+   {"t":"RBF-ядро и gamma","d":"<code>K(x, z) = exp(−γ·||x − z||²)</code>. Большое γ — влияние каждой точки узкое, граница извилистая (переобучение); малое — гладкая."},
+   {"t":"Полиномиальное ядро","d":"<code>K(x, z) = (γ·x·z + r)^d</code>. d — степень; неявно добавляет признаки-произведения (x₁x₂, x₁² …)."}
   ]
   </script></div>
 </section>
@@ -712,10 +712,10 @@ code{color:var(--accent)}
     <div class="card"><h4 style="margin-top:0">C малое</h4><p>Терпимость к ошибкам → широкий margin, гладкая граница, много опорных векторов → риск <b>underfitting</b>.</p></div>
   </div>
   <div class="w-tf" data-title="Разминка"><script type="application/json">
-  [{"s":"Масштабирование символов важно для SVM.","a":true,"e":"Yadro va margin masofaga bog‘liq; katta birlikdagi belgi hammasini egallab oladi."},
-   {"s":"Когда RBF увеличивается в ядре гамма, граница решения сдвигается.","a":false,"e":"Наоборот: радиус воздействия каждой точки уменьшается, граница становится кривой."},
-   {"s":"Если мы удалим невекторные точки поддержки, обученная SVM не изменится.","a":true,"e":"Решение может быть выражено только через векторы поддержки."},
-   {"s":"Трик ядра позволяет точно передавать данные в более высокий размер и хранить их в памяти.","a":false,"e":"Faqat K(x, z) qiymatlari hisoblanadi; RBF uchun yashirin fazo hatto cheksiz o‘lchamli."}]
+  [{"s":"Для SVM масштабирование признаков важно.","a":true,"e":"Ядро и margin зависят от расстояния; признак в крупных единицах захватывает всё."},
+   {"s":"В RBF-ядре при росте gamma граница решения становится глаже.","a":false,"e":"Наоборот: радиус влияния каждой точки уменьшается, граница становится извилистой."},
+   {"s":"Если удалить точки, не являющиеся опорными векторами, обученный SVM не изменится.","a":true,"e":"Решение выражается только через опорные векторы."},
+   {"s":"Kernel trick явно переводит данные в пространство большей размерности и хранит их в памяти.","a":false,"e":"Вычисляются только значения K(x, z); для RBF скрытое пространство даже бесконечномерно."}]
   </script></div>
 </section>
 
@@ -792,21 +792,21 @@ for C in [0.01, 1, 100]:
       g.strokeStyle='rgba(255,255,255,.1)';g.beginPath();g.moveTo(0,H/2);g.lineTo(W,H/2);g.moveTo(W/2,0);g.lineTo(W/2,H);g.stroke();
       if(t>0){var rr=Math.sqrt(c/t);g.fillStyle='rgba(251,191,36,.08)';g.strokeStyle='#FBBF24';g.lineWidth=2.5;g.beginPath();g.arc(W/2,H/2,rr*S,0,7);g.fill();g.stroke();}
       P.forEach(function(p){g.fillStyle=p[2]?CB:CA;g.beginPath();g.arc(W/2+p[0]*S,H/2-p[1]*S,4,0,7);g.fill();});
-      g.fillStyle='#BDB6E2';g.font='13px Интер, безсерифный';g.fillText('2D: asl tekislik (x, y)',12,20);
+      g.fillStyle='#BDB6E2';g.font='13px Inter, sans-serif';g.fillText('2D: исходная плоскость (x, y)',12,20);
       var c3=el('.a13-3'),h=c3.getContext('2d'),W3=c3.width,H3=c3.height,S3=120;h.clearRect(0,0,W3,H3);
       function pr(x,y,z){var x1=x*Math.cos(az)-y*Math.sin(az),y1=x*Math.sin(az)+y*Math.cos(az);var z2=y1*Math.cos(ev)*-0+y1*Math.cos(ev)+z*Math.sin(ev)*1.0;var dep=y1*Math.sin(ev)-z*Math.cos(ev);return [W3/2+x1*S3,H3*0.62-(z*Math.sin(ev)+y1*Math.cos(ev))*S3*0.9,dep];}
       h.strokeStyle='rgba(255,255,255,.18)';h.lineWidth=1;
       [[[-1.4,-1.4,0],[1.4,-1.4,0]],[[1.4,-1.4,0],[1.4,1.4,0]],[[1.4,1.4,0],[-1.4,1.4,0]],[[-1.4,1.4,0],[-1.4,-1.4,0]],[[0,0,0],[0,0,1.8]]].forEach(function(s){var a=pr.apply(null,s[0]),b=pr.apply(null,s[1]);h.beginPath();h.moveTo(a[0],a[1]);h.lineTo(b[0],b[1]);h.stroke();});
-      var zt=pr(0,0,1.85);h.fillStyle='#BDB6E2';h.font='13px Интер, безсерифный';h.fillText('z = x² + y²',zt[0]+6,zt[1]);
+      var zt=pr(0,0,1.85);h.fillStyle='#BDB6E2';h.font='13px Inter, sans-serif';h.fillText('z = x² + y²',zt[0]+6,zt[1]);
       var pts=P.map(function(p){var z=t*(p[0]*p[0]+p[1]*p[1]),q=pr(p[0],p[1],z);return {q:q,cl:p[2],z:z};});
       var below=pts.filter(function(o){return o.z<=c;}),above=pts.filter(function(o){return o.z>c;});
       function dot(o){h.fillStyle=o.cl?CB:CA;h.beginPath();h.arc(o.q[0],o.q[1],4,0,7);h.fill();}
       below.sort(function(a,b){return b.q[2]-a.q[2];}).forEach(dot);
       if(t>0){var cs=[[-1.4,-1.4],[1.4,-1.4],[1.4,1.4],[-1.4,1.4]].map(function(v){return pr(v[0],v[1],c);});h.fillStyle='rgba(251,191,36,.22)';h.strokeStyle='#FBBF24';h.lineWidth=1.5;h.beginPath();cs.forEach(function(q,i){i?h.lineTo(q[0],q[1]):h.moveTo(q[0],q[1]);});h.closePath();h.fill();h.stroke();}
       above.sort(function(a,b){return b.q[2]-a.q[2];}).forEach(dot);
-      h.fillStyle='#BDB6E2';h.fillText('3D: ko‘tarilgan fazo (x, y, z)',12,20);
+      h.fillStyle='#BDB6E2';h.fillText('3D: поднятое пространство (x, y, z)',12,20);
       var a=t>0?acc(c/t):0.5,st=el('.a13-st');st.className='a13-st'+(a>=0.97?' ok':'');
-      st.textContent=(t===0?'Ko‘tarish 0%: barcha nuqtalar z = 0 da. Tekislik hech narsani ajratmaydi.':'Tekislik z = '+c.toFixed(2)+'  →  2D dagi chegara: aylana r = '+Math.sqrt(c/t).toFixed(2))+'\nAniqlik: '+(a*100).toFixed(1)+'%\n'+(a>=0.97?'Это трюк ядра: линейная модель увеличена, а нелинейный край находится в пространстве.':'Добавьте подъем до 100% и поместите высоту плоскости между кольцами.');}
+      st.textContent=(t===0?'Подъём 0%: все точки на z = 0. Плоскость ничего не разделяет.':'Плоскость z = '+c.toFixed(2)+'  →  2D dagi chegara: aylana r = '+Math.sqrt(c/t).toFixed(2))+'\nТочность: '+(a*100).toFixed(1)+'%\n'+(a>=0.97?'В 3D — плоский лист, а в 2D — окружность! Это и есть kernel trick: линейная модель в высокой размерности — нелинейная граница в исходном пространстве.':'Доведите подъём до 100% и установите высоту плоскости между кольцами.');}
     ['.a13-t','.a13-c','.a13-az','.a13-el'].forEach(function(s){el(s).addEventListener('input',draw);});
     el('.a13-anim').addEventListener('click',function(){if(timer)clearInterval(timer);var s=el('.a13-t');s.value=0;timer=setInterval(function(){s.value=+s.value+2;var a=el('.a13-az');a.value=(+a.value+1)%360;draw();if(+s.value>=100){clearInterval(timer);timer=null;}},30);});
     el('.a13-best').addEventListener('click',function(){el('.a13-t').value=100;var b=0,lo=5,hi=5;for(var k=5;k<=200;k++){var v=acc(k/100);if(v>b){b=v;lo=hi=k;}else if(v===b&&hi===k-1){hi=k;}}el('.a13-c').value=Math.round((lo+hi)/2);draw();});
@@ -820,8 +820,8 @@ for C in [0.01, 1, 100]:
   </script>
   <div class="callout def"><span class="ct">Kernel trick вкратце</span><p>В симуляторе мы <b>явно</b> вычислили отображение <code>φ(x, y) = (x, y, x² + y²)</code>. SVM же никогда не вычисляет φ: в его формулах точки участвуют только в виде скалярного произведения <code>φ(a)·φ(b)</code>, а это произведение вычисляется напрямую ядерной функцией <code>K(a, b)</code>. Например, <code>K(a, b) = (a·b + 1)²</code> в 2D равно скалярному произведению в 6-мерном пространстве, а RBF-ядро соответствует бесконечномерному пространству.</p></div>
   <div class="w-trials" data-title="Сделайте прогноз в симуляторе"><script type="application/json">
-  [{"t":"Ko‘tarishsiz","task":"<p>Поднимайтесь на 0%.</p>","predict":{"q":"Какова наилучшая точность?","o":["100%","≈ 50%","≈ 90%","0%"],"a":1},"result":"≈ 50% коэффициент броска монеты.","why":"Hamma nuqta z = 0 da: tekislik yo hammasidan yuqori, yo pastda.","more":"Линейный SVM также неспособен в реальном 2D-пространстве."},
-   {"t":"To‘liq ko‘tarish","task":"<p>Нажмите Лучшая плоскость.</p>","predict":{"q":"Как выглядит граница в 2D?","o":["To‘g‘ri chiziq","Aylana","Parabola","Ko‘rinmaydi"],"a":1},"result":"Вращение между кольцами, точность ≈ 100%.","why":"Tekislik z = c ning asl fazodagi izi — x² + y² = c, ya’ni aylana.","more":"Yuqori o‘lchamdagi chiziqli chegara = asl fazodagi nochiziqli chegara."}]
+  [{"t":"Без подъёма","task":"<p>Подъём 0%. Поставьте плоскость на любую высоту.</p>","predict":{"q":"Какова лучшая точность?","o":["100%","≈ 50%","≈ 90%","0%"],"a":1},"result":"≈ 50% — уровень подбрасывания монеты.","why":"Все точки на z = 0: плоскость либо выше всех, либо ниже.","more":"Линейный SVM точно так же бессилен в исходном 2D-пространстве."},
+   {"t":"Полный подъём","task":"<p>Нажмите кнопку «Лучшая плоскость».</p>","predict":{"q":"Как выглядит граница в 2D?","o":["Прямая линия","Окружность","Parabola","Не отображается"],"a":1},"result":"Окружность между кольцами, точность ≈ 100%.","why":"След плоскости z = c в исходном пространстве — x² + y² = c, то есть окружность.","more":"Линейная граница в высокой размерности = нелинейная граница в исходном пространстве."}]
   </script></div>
 
   <h3>Типовое задание 2. Сравнение ядер</h3>
@@ -1143,11 +1143,11 @@ print("Test:", round(m.score(X_te, y_te), 3))
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Какую величину максимизирует SVM?","o":["Показать межклассную границу","Количество поддерживаемых векторов","Train aniqligini","Yadro darajasini"],"a":0,"e":"Margin = 2/||w||; ||w|| ni kamaytirish margin’ni oshiradi."},
-   {"q":"w = (3, 4) bo‘lsa, margin kengligi qancha?","o":["0.4","2","5","0.2"],"a":0,"e":"2 / √(9 + 16) = 2/5 = 0.4."},
-   {"q":"Как исправить RBF-SVM, которая является Overfitting?","o":["Снижение C и / или гамма","Повышение C и гамма","Yadroni poly ga almashtirib, degree=10","Удалить масштабирование"],"a":0,"e":"Меньше C более широкий предел, меньше гамма более гладкая граница."},
-   {"q":"Что позволяет Kernel trick?","o":["Высокомерное пространство не рассчитывается точно, поэтому линейная разделка","Преобразовать данные в 2D","Удалить векторы поддержки","Masshtablashsiz ishlash"],"a":0,"e":"K(a, b) = φ(a)·φ(b) — φ hisoblanmaydi."},
-   {"q":"Какую схему по умолчанию использует SVC в многоклассной задаче?","o":["one-vs-one","one-vs-rest","softmax","одна общая плоскость"],"a":0,"e":"Отдельный классификатор и голосование для каждой пары классов."}]
+  [{"q":"Какую величину максимизирует SVM?","o":["Margin между классами","Число опорных векторов","Train aniqligini","Степень ядра"],"a":0,"e":"Margin = 2/||w||; уменьшение ||w|| увеличивает margin."},
+   {"q":"Если w = (3, 4), чему равна ширина margin?","o":["0.4","2","5","0.2"],"a":0,"e":"2 / √(9 + 16) = 2/5 = 0.4."},
+   {"q":"Как исправить переобученный RBF-SVM?","o":["Уменьшить C и/или gamma","Увеличить C и gamma","Yadroni poly ga almashtirib, degree=10","Убрать масштабирование"],"a":0,"e":"Меньше C — шире margin, меньше gamma — глаже граница."},
+   {"q":"Что позволяет kernel trick?","o":["Линейное разделение в многомерном пространстве без явного его вычисления","Свести данные к 2D","Удалить опорные векторы","Работать без масштабирования"],"a":0,"e":"K(a, b) = φ(a)·φ(b) — φ hisoblanmaydi."},
+   {"q":"Какую схему по умолчанию использует SVC в многоклассовой задаче?","o":["one-vs-one","one-vs-rest","softmax","одна общая плоскость"],"a":0,"e":"Отдельный классификатор на каждую пару классов и голосование."}]
   </script></div>
 </section>
 
@@ -1182,7 +1182,7 @@ print("Test:", round(m.score(X_te, y_te), 3))
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Support Vector Machine и ядерные функции»</b> (4 часа). Проведите эксперимент с SVM по своему варианту и подготовьте отчёт.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["load_iris (2 символа: petal length, width): начертите границы решения ядра линейных, поли, rbf.","make_moons(noise=0.25): gamma = 0.01…100 bo‘yicha validation curve.","make_circles: polinomial yadro, degree = 1…6 bo‘yicha test aniqligi.","load_breast_cancer: SVC va LogisticRegression; CV va ROC-AUC solishtirmasi.","load_wine: сравнение one-vs-one SVC и LinearSVC (one-vs-rest).","load_digits: C = 0.1…100, gamma = 0.0001…0.01 jadvali.","make_classification(n_samples=2000, n_features=20): SVC va LinearSVC o‘qitish vaqti va aniqligi.","load_diabetes: SVR (rbf) va LinearRegression; epsilon parametri ta’siri.","make_blobs (ajraladigan): C = 1000 (hard margin) da support vektorlarni chizib, ularni sanang.","load_breast_cancer: сравнение SVM с StandardScaler и MinMaxScaler без масштабирования.","make_moons + 10% шума с замены ярлыков: влияние C на перефункционирование","Yadro funksiyasi K(a,b) = (a·b + 1)² uchun 2D da φ(x) ni qo‘lda yozib, K(a,b) = φ(a)·φ(b) ekanini 3 ta misolda tekshiring."]
+  ["load_iris (2 признака: petal length, width): постройте границы решения для ядер linear, poly, rbf.","make_moons(noise=0.25): validation curve по gamma = 0.01…100.","make_circles: полиномиальное ядро, точность на тесте для degree = 1…6.","load_breast_cancer: SVC va LogisticRegression; CV va ROC-AUC solishtirmasi.","load_wine: сравнение one-vs-one SVC и LinearSVC (one-vs-rest).","load_digits: C = 0.1…100, gamma = 0.0001…0.01 jadvali.","make_classification(n_samples=2000, n_features=20): время обучения и точность SVC и LinearSVC.","load_diabetes: SVR (rbf) va LinearRegression; epsilon parametri ta’siri.","make_blobs (ajraladigan): C = 1000 (hard margin) da support vektorlarni chizib, ularni sanang.","load_breast_cancer: сравнение SVM без масштабирования, со StandardScaler и MinMaxScaler.","make_moons + шум с 10% заменённых меток: влияние C на переобучение.","Для ядра K(a,b) = (a·b + 1)² выпишите φ(x) в 2D вручную и проверьте на 3 примерах, что K(a,b) = φ(a)·φ(b)."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1526,7 +1526,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Feature scaling","d":"Приведение символов в сопоставимый одномерный диапазон: пусть каждый символ войдет в модель с приблизительно равным голосом."},
-   {"t":"Normalizatsiya (Min-Max)","d":"x′ = (x − min) / (max − min). Natija [0, 1] oralig‘ida (train ma’lumoti uchun)."},
-   {"t":"Standartlash (z-score)","d":"z = (x − μ) / σ. Natija o‘rtachasi 0, standart og‘ishi 1 bo‘lgan belgi."},
-   {"t":"MinMaxScaler","d":"sklearn’dagi Min-Max normalizator. data_min_, data_max_ ni eslab qoladi; feature_range bilan oraliqni o‘zgartirish mumkin."},
-   {"t":"StandardScaler","d":"стандартный z-score в шкале. запоминает mean_ (μ) и scale_ (σ, популяция std)."},
-   {"t":"RobustScaler","d":"(x − median) / IQR. Outlierlarga chidamli: median va kvartillararo oraliqdan foydalanadi."},
-   {"t":"fit / transform","d":"fit — parametrlarni (min, max, μ, σ) hisoblash; transform — ularni qo‘llash. fit_transform — ikkalasi birdan (faqat train’da!)."},
-   {"t":"inverse_transform","d":"Возвращение масштабированного значения в исходные единицы: чтобы показать прогноз снова в сумах или годах."}
+   {"t":"Feature scaling","d":"Приведение признаков к единому сопоставимому диапазону: каждый признак должен входить в модель примерно с равным «голосом»."},
+   {"t":"Normalizatsiya (Min-Max)","d":"x′ = (x − min) / (max − min). Результат в диапазоне [0, 1] (для обучающих данных)."},
+   {"t":"Standartlash (z-score)","d":"z = (x − μ) / σ. Результат — признак со средним 0 и стандартным отклонением 1."},
+   {"t":"MinMaxScaler","d":"Min-Max-нормализатор в sklearn. Запоминает data_min_, data_max_; диапазон можно изменить через feature_range."},
+   {"t":"StandardScaler","d":"Стандартизатор z-score в sklearn. Запоминает mean_ (μ) и scale_ (σ, std генеральной совокупности)."},
+   {"t":"RobustScaler","d":"(x − median) / IQR. Устойчив к выбросам: использует медиану и межквартильный размах."},
+   {"t":"fit / transform","d":"fit — вычисление параметров (min, max, μ, σ); transform — их применение. fit_transform — оба действия сразу (только на train!)."},
+   {"t":"inverse_transform","d":"Возврат масштабированного значения в исходные единицы: чтобы снова показать прогноз в сумах или годах."}
   ]
   </script></div>
 </section>
@@ -721,10 +721,10 @@ code{color:var(--accent)}
   </div>
   <div class="callout warn"><span class="ct">:ik-ogoh: Золотое правило: fit только на train</span><p>Скейлер выучивает из данных <code>min</code>, <code>max</code>, <code>μ</code>, <code>σ</code>. Если сделать <code>fit</code> на всём датасете, статистика тестовой выборки «просочится» в train (data leakage) и результат на тесте будет выглядеть лучше, чем есть на самом деле. Правильный порядок: <code>train_test_split</code> → <code>scaler.fit(X_train)</code> → <code>transform(X_train)</code> и <code>transform(X_test)</code>. Значения теста могут выйти за [0, 1] — это нормально.</p></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"После StandardScaler каждый символ имеет среднюю величину 0, стандартное отклонение 1 (в данных поезда).","a":true,"e":"z = (x − μ)/σ ta’rifining o‘zi shu."},
-   {"s":"Масштабирование для Random Forest значительно повышает точность.","a":false,"e":"Деревья работают с границей разделения монотонное изменение не изменит результат."},
-   {"s":"MinMaxScaler’dan keyin test to‘plamida 1.2 qiymati paydo bo‘lishi xato belgisi.","a":false,"e":"Значение теста может быть больше максимума train' это нормальное состояние."},
-   {"s":"RobustScaler обычно лучше, чем MinMaxScaler при большом количестве аутлиеров.","a":true,"e":"Выберите один большой отклонённый максимум, и все остальные значения будут около нуля."}]
+  [{"s":"После StandardScaler у каждого признака среднее 0 и стандартное отклонение 1 (на обучающих данных).","a":true,"e":"Это и есть определение z = (x − μ)/σ."},
+   {"s":"Для Random Forest масштабирование заметно повышает точность.","a":false,"e":"Деревья работают с порогами разбиения — монотонное преобразование не меняет результат."},
+   {"s":"Появление значения 1.2 в тестовой выборке после MinMaxScaler — признак ошибки.","a":false,"e":"Тестовое значение может быть больше максимума train — это нормально."},
+   {"s":"Если выбросов много, RobustScaler обычно лучше, чем MinMaxScaler.","a":true,"e":"Один крупный выброс «растягивает» max и сжимает все остальные значения около 0."}]
   </script></div>
 </section>
 
@@ -782,10 +782,10 @@ code{color:var(--accent)}
       return [r/ux*(W-L-R)/(64-18), r/uy*(H-T-B)/(25000-2000)]; }
     function draw(rr){
       var acc=css('--accent','#E879F9'), ok=css('--ok','#34D399'), bad=css('--bad','#FB7185'), tx=css('--text-2','#BDB6E2'), mu2=css('--muted','#8580B0');
-      cx.clearRect(0,0,W,H); cx.font='12px Интер, безсерифный'; cx.fillStyle=tx; cx.strokeStyle=mu2; cx.lineWidth=1;
+      cx.clearRect(0,0,W,H); cx.font='12px Inter, sans-serif'; cx.fillStyle=tx; cx.strokeStyle=mu2; cx.lineWidth=1;
       for(var a=20;a<=60;a+=10){ cx.globalAlpha=.25; cx.beginPath(); cx.moveTo(X(a),T); cx.lineTo(X(a),H-B); cx.stroke(); cx.globalAlpha=1; cx.fillText(a,X(a)-7,H-B+16); }
       for(var m=4000;m<=24000;m+=4000){ cx.globalAlpha=.25; cx.beginPath(); cx.moveTo(L,Y(m)); cx.lineTo(W-R,Y(m)); cx.stroke(); cx.globalAlpha=1; cx.fillText(m/1000+'k',L-34,Y(m)+4); }
-      cx.fillText('yosh',W-R-30,H-6); cx.fillText('заработная плата, тысяча сумов',L+4,T+12);
+      cx.fillText('yosh',W-R-30,H-6); cx.fillText('зарплата, тыс. сум',L+4,T+12);
       var N=nb(mode);
       cx.save(); cx.beginPath(); cx.rect(L,T,W-L-R,H-T-B); cx.clip();
       cx.strokeStyle=acc; cx.setLineDash([6,5]); cx.lineWidth=2; cx.fillStyle='rgba('+css('--accent-rgb','232,121,249')+',.08)';
@@ -801,12 +801,12 @@ code{color:var(--accent)}
       cancelAnimationFrame(anim);
       (function f(now){ var k=Math.min(1,(now-t0)/600), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2, lr=[Math.exp(Math.log(start[0])+(Math.log(tgt[0])-Math.log(start[0]))*e), Math.exp(Math.log(start[1])+(Math.log(tgt[1])-Math.log(start[1]))*e)]; draw(lr); if(k<1) anim=requestAnimationFrame(f); else prevR=tgt; })(t0);
       var box=w.querySelector('.a05-nb'), q=tr(Q,mode), unit=mode==='raw'?'':' (masshtablangan)';
-      box.innerHTML='<b>Новый клиент:</b> 26 лет, 9000 тысяч сумов → '+(mode==='raw'?'xom':'['+q[0].toFixed(2)+', '+q[1].toFixed(2)+']')+'<br><b>3 ближайших'+unit+':</b>'+N.map(function(k,j){ var d=D[k.i]; return '<div>'+(j+1)+'. '+d[0]+' yosh, '+d[1]+' → '+(d[2]?'<span style="color:var(--ok)">qaytargan</span>':'<span style="color:var(--bad)">qaytarmagan</span>')+', masofa '+(mode==='raw'?k.d.toFixed(0):k.d.toFixed(3))+'</div>'; }).join('');
+      box.innerHTML='<b>Новый клиент:</b> 26 лет, 9000 тыс. сум → '+(mode==='raw'?'xom':'['+q[0].toFixed(2)+', '+q[1].toFixed(2)+']')+'<br><b>3 ближайших'+unit+':</b>'+N.map(function(k,j){ var d=D[k.i]; return '<div>'+(j+1)+'. '+d[0]+' yosh, '+d[1]+' → '+(d[2]?'<span style="color:var(--ok)">qaytargan</span>':'<span style="color:var(--bad)">qaytarmagan</span>')+', расстояние '+(mode==='raw'?k.d.toFixed(0):k.d.toFixed(3))+'</div>'; }).join('');
       var ay=0, am=0; N.forEach(function(k){ ay+=k.ay; am+=k.am; }); var py=ay/(ay+am)*100;
       w.querySelector('.a05-by').style.width=py+'%'; w.querySelector('.a05-bm').style.width=(100-py)+'%'; w.querySelector('.a05-py').textContent=py.toFixed(1)+'%'; w.querySelector('.a05-pm').textContent=(100-py).toFixed(1)+'%';
       var v=N.filter(function(k){ return D[k.i][2]; }).length, msg=w.querySelector('.a05-msg');
-      msg.innerHTML='Прогноз (большинство голосов от 3 соседей): <b>'+(v>=2?'<span style="color:var(--ok)">kreditni qaytaradi</span>':'<span style="color:var(--bad)">qaytarmaydi</span>')+'</b> ('+v+' / 3). '+
-        (mode==='raw'?':ik-ogoh: Masofaning deyarli 100% i maoshdan kelyapti! «Doira» aslida yotiq yo‘l-yo‘l chiziq: model faqat maoshi o‘xshashlarni qidiradi, yoshni umuman ko‘rmaydi.':':ik-ok: Endi ikkala belgi ham masofaga hissa qo‘shadi va «doira» haqiqatan doiraga o‘xshaydi. Qo‘shnilar — yoshi ham, maoshi ham yaqin mijozlar.');
+      msg.innerHTML='Прогноз (большинство голосов 3 соседей): <b>'+(v>=2?'<span style="color:var(--ok)">вернёт кредит</span>':'<span style="color:var(--bad)">qaytarmaydi</span>')+'</b> ('+v+' / 3). '+
+        (mode==='raw'?':ik-ogoh: Почти 100% расстояния определяется зарплатой! «Круг» на самом деле — горизонтальная полоса: модель ищет только похожих по зарплате, а возраст вообще не видит.':':ik-ok: Теперь оба признака вносят вклад в расстояние, и «круг» действительно похож на круг. Соседи — клиенты, близкие и по возрасту, и по зарплате.');
     }
     w.querySelector('.a05-bt').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; mode=b.dataset.m; w.querySelectorAll('.a05-bt button').forEach(function(x){ x.classList.toggle('on',x===b); }); upd(); });
     upd();
@@ -917,9 +917,9 @@ for nom, sc in [("masshtabsiz", None), ("MinMax", MinMaxScaler()), ("Standard", 
   </script></div>
 
   <div class="w-trials" data-title="Пробные задания: сначала предскажите"><script type="application/json">
-  [{"t":"Однозначный столбец","task":"<pre class=\"code\">X = np.array([[5], [5], [5]])\nprint(MinMaxScaler().fit_transform(X).ravel())</pre>","predict":{"q":"Nima chiqadi? (max − min = 0)","o":["[0. 0. 0.]","ZeroDivisionError","[nan nan nan]","[1. 1. 1.]"],"a":0},"result":"<code>[0. 0. 0.]</code>","why":"Склеарн защищен от деления на ноль: если интервал равен 0, он принимает его как 1.","more":"StandardScaler ham σ = 0 bo‘lsa scale_ ni 1 qiladi. Bunday ustunni baribir tashlash kerak (4-ma’ruza: VarianceThreshold)."},
-   {"t":"Масштабирование и линейная регрессия","task":"<p><code>LinearRegression</code> Сначала в необработанном X, а затем в StandardScaler.</p>","predict":{"q":"Как изменится тест R2?","o":["Aynan o‘zgarmaydi","Albatta oshadi","Albatta kamayadi","Модель перестанет работать"],"a":0},"result":"R2 одинаково, только <code>coef_</code> изменяется","why":"Chiziqli o‘zgartirish koeffitsientlarga «singib» ketadi: w′ = w·σ. Bashoratlar aynan bir xil.","more":"Но для Ridge/Lasso (regularization) и gradient descent масштаб влияет на результат!"},
-   {"t":"feature_range","task":"<pre class=\"code\">sc = MinMaxScaler(feature_range=(-1, 1))\nprint(sc.fit_transform([[0], [5], [10]]).ravel())</pre>","predict":{"q":"Natija?","o":["[-1.  0.  1.]","[0.  0.5 1. ]","[-1. -0.5 0. ]","[0. 5. 10.]"],"a":0},"result":"<code>[-1.  0.  1.]</code>","why":"Avval [0, 1] ga, keyin [a, b] ga chiziqli cho‘ziladi: x′ = a + (x − min)(b − a)/(max − min).","more":"[-1, 1] oralig‘i ba’zi neyron tarmoq aktivatsiyalari (tanh) uchun qulay."}]
+  [{"t":"Столбец с одинаковыми значениями","task":"<pre class=\"code\">X = np.array([[5], [5], [5]])\nprint(MinMaxScaler().fit_transform(X).ravel())</pre>","predict":{"q":"Что получится? (max − min = 0)","o":["[0. 0. 0.]","ZeroDivisionError","[nan nan nan]","[1. 1. 1.]"],"a":0},"result":"<code>[0. 0. 0.]</code>","why":"sklearn защищён от деления на ноль: если размах равен 0, он считает его равным 1.","more":"StandardScaler тоже при σ = 0 делает scale_ равным 1. Такой столбец всё равно стоит удалить (лекция 4: VarianceThreshold)."},
+   {"t":"Масштабирование и LinearRegression","task":"<p><code></code>LinearRegression сначала обучили на сырых X, затем на X после StandardScaler.</p>","predict":{"q":"Как изменится R² на тесте?","o":["Совсем не изменится","Обязательно вырастет","Обязательно упадёт","Модель перестанет работать"],"a":0},"result":"R² тот же, меняется только <code>coef_</code>","why":"Линейное преобразование «поглощается» коэффициентами: w′ = w·σ. Прогнозы в точности те же.","more":"Но для Ridge/Lasso (регуляризация) и градиентного спуска масштаб влияет на результат!"},
+   {"t":"feature_range","task":"<pre class=\"code\">sc = MinMaxScaler(feature_range=(-1, 1))\nprint(sc.fit_transform([[0], [5], [10]]).ravel())</pre>","predict":{"q":"Natija?","o":["[-1.  0.  1.]","[0.  0.5 1. ]","[-1. -0.5 0. ]","[0. 5. 10.]"],"a":0},"result":"<code>[-1.  0.  1.]</code>","why":"Сначала в [0, 1], затем линейно растягивается в [a, b]: x′ = a + (x − min)(b − a)/(max − min).","more":"[-1, 1] oralig‘i ba’zi neyron tarmoq aktivatsiyalari (tanh) uchun qulay."}]
   </script></div>
 </section>
 
@@ -1137,11 +1137,11 @@ print("G‘olib:", eng_nom)
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Значения 10, 20, 30 - на что превращается 20 по Ми-Макс?","o":["0.5","0.2","1.0","0.67"],"a":0,"e":"(20 − 10)/(30 − 10) = 0.5."},
-   {"q":"μ = 50, σ = 10. x = 70 ning z-score i?","o":["2","0.7","20","−2"],"a":0,"e":"(70 − 50)/10 = 2 — o‘rtachadan 2 σ yuqori."},
-   {"q":"Какая модель наиболее чувствительна к масштабированию?","o":["k-NN","Decision Tree","Random Forest","Gradient Boosting"],"a":0,"e":"k-NN зависит от прямого расстояния."},
-   {"q":"Как правильно масштабировать тестовый набор?","o":["scaler.transform(X_test) (scaler train’da fit qilingan)","scaler.fit_transform(X_test)","Test’ni masshtablamaslik","Соединить Train и Test"],"a":0,"e":"Параметры могут быть получены только из поезда."},
-   {"q":"Есть один очень большой отрывок между зарплатами.","o":["RobustScaler","MinMaxScaler","Hech qaysi","feature_range=(0, 100) bilan MinMaxScaler"],"a":0,"e":"Медиана и IQ устойчивы к отклонениям."}]
+  [{"q":"Значения 10, 20, 30. Во что превратится 20 по Min-Max?","o":["0.5","0.2","1.0","0.67"],"a":0,"e":"(20 − 10)/(30 − 10) = 0.5."},
+   {"q":"μ = 50, σ = 10. Чему равен z-score для x = 70?","o":["2","0.7","20","−2"],"a":0,"e":"(70 − 50)/10 = 2 — на 2 σ выше среднего."},
+   {"q":"Какая модель наиболее чувствительна к масштабированию?","o":["k-NN","Decision Tree","Random Forest","Gradient Boosting"],"a":0,"e":"k-NN напрямую опирается на расстояние."},
+   {"q":"Как правильно масштабировать тестовую выборку?","o":["scaler.transform(X_test) (scaler обучен на train)","scaler.fit_transform(X_test)","Не масштабировать test","Делать fit на объединённых train и test"],"a":0,"e":"Параметры берутся только из train."},
+   {"q":"Среди зарплат есть один очень большой выброс. Какой scaler подойдёт?","o":["RobustScaler","MinMaxScaler","Ни один","MinMaxScaler с feature_range=(0, 100)"],"a":0,"e":"Медиана и IQR устойчивы к выбросам."}]
   </script></div>
 </section>
 
@@ -1164,18 +1164,18 @@ print("G‘olib:", eng_nom)
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Сравнение методов normalization и standardization»</b> (4 часа). По датасету своего варианта (из sklearn или собственная таблица из 30+ строк): (1) покажите в таблице min, max, среднее, std и наличие выбросов для каждого признака; (2) примените масштабирование MinMax, Standard и Robust; (3) сравните результаты cross-validation минимум на двух моделях (одна на расстояниях, другая — дерево); (4) объясните, какой метод оказался лучше и почему.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["sklearn load_breast_cancer: k-NN va logistik regressiya; 30 ta belgi orasidagi masshtab farqini tahlil qiling.",
-   "sklearn load_diabetes: Ridge regressiya va Decision Tree regressor; R² bo‘yicha solishtiring.",
-   "sklearn load_iris: k-NN (k = 1, 5, 15) — masshtabning ta’siri k ga bog‘liqmi?",
-   "sklearn load_wine: SVM (SVC) va Random Forest; StandardScaler va RobustScaler’ni solishtiring.",
-   "sklearn load_digits: piksel qiymatlari 0–16; MinMaxScaler kerakmi? k-NN bilan isbotlang.",
-   "Вы написали: клиенты банка (возраст, заработная плата, сумма кредита) k-NN с возвратом кредита.",
-   "Вы построили: квартиры (площадь, этаж, расстояние до метро в м) k-NN с регрессором.",
-   "Вы написали: получили ли студенты (процент успеваемости, средний балл, библиотечные часы) стипендию с k-NN.",
-   "Вы создали: автомобили (год, пробег км, объем двигателя) эксперимент RobustScaler с наружным пробком.",
-   "make_classification(n_samples=300, random_state=0) natijasining bir ustunini 1000 ga ko‘paytirib, masshtab ta’sirini o‘rganing.",
-   "Вы создали: смартфоны (в сумах, GB оперативной памяти, камера MP) Кластеры K-Means без масштабирования и с масштабированием.",
-   "sklearn load_breast_cancer: Сравните скорость приближения SGDClassifier (n_iter_) с масштабом и без масштаба."]
+  ["sklearn load_breast_cancer: k-NN и логистическая регрессия; проанализируйте разницу масштабов 30 признаков.",
+   "sklearn load_diabetes: регрессия Ridge и Decision Tree regressor; сравните по R².",
+   "sklearn load_iris: k-NN (k = 1, 5, 15) — зависит ли влияние масштаба от k?",
+   "sklearn load_wine: SVM (SVC) и Random Forest; сравните StandardScaler и RobustScaler.",
+   "sklearn load_digits: значения пикселей 0–16; нужен ли MinMaxScaler? Докажите с помощью k-NN.",
+   "Составьте сами: клиенты банка (возраст, зарплата, сумма кредита) — возврат кредита с помощью k-NN.",
+   "Составьте сами: квартиры (площадь, этаж, расстояние до метро в м) — цена с помощью k-NN regressor.",
+   "Составьте сами: студенты (посещаемость %, GPA, часы в библиотеке) — получают ли стипендию, с помощью k-NN.",
+   "Составьте сами: автомобили (год, пробег в км, объём двигателя) — эксперимент с RobustScaler при выбросах в пробеге.",
+   "Умножьте один столбец результата make_classification(n_samples=300, random_state=0) на 1000 и изучите влияние масштаба.",
+   "Составьте сами: смартфоны (цена в сумах, RAM ГБ, камера МП) — кластеры K-Means без масштабирования и с ним.",
+   "sklearn load_breast_cancer: сравните скорость сходимости SGDClassifier (n_iter_) с масштабированием и без."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1519,7 +1519,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Polinomial regressiya","d":"y = w₀ + w₁x + w₂x² + … + w_d·xᵈ ko‘rinishidagi model. Parametrlarga nisbatan chiziqli, x ga nisbatan — egri."},
-   {"t":"Уровень полинома (degree)","d":"Modeldagi x ning eng yuqori darajasi d. d = 1 — to‘g‘ri chiziq, d = 2 — parabola. Asosiy giperparametr."},
-   {"t":"PolynomialFeatures","d":"transformar sklearn: [x] → [1, x, x2, ..., xd]. Если есть несколько символов, то добавляет их множители (x1·x2)."},
-   {"t":"Pipeline","d":"Ketma-ket qadamlarni (masshtablash → kengaytirish → model) bitta obyektga birlashtirish: make_pipeline(...)."},
-   {"t":"Underfitting","d":"Модель довольно проста: ошибки обучения и тестирования очень велики."},
-   {"t":"Overfitting","d":"Модель запоминает шум: ошибка чтения очень мала, ошибка тестирования - большая."},
-   {"t":"R² (determinatsiya koeffitsienti)","d":"1 − SS_res / SS_tot. 1 идеальный, 0 средний уровень, отрицательный хуже среднего."},
-   {"t":"RMSE","d":"√MSE — o‘rtacha kvadratik xatoning ildizi; y bilan bir xil birlikda (masalan, litr/100 km)."}
+   {"t":"Полиномиальная регрессия","d":"Модель вида y = w₀ + w₁x + w₂x² + … + w_d·xᵈ. Линейна по параметрам, по x — кривая."},
+   {"t":"Степень полинома (degree)","d":"Наибольшая степень d переменной x в модели. d = 1 — прямая, d = 2 — парабола. Главный гиперпараметр."},
+   {"t":"PolynomialFeatures","d":"Трансформер sklearn: [x] → [1, x, x², …, xᵈ]. При нескольких признаках добавляет и их произведения (x₁·x₂)."},
+   {"t":"Pipeline","d":"Объединение последовательных шагов (масштабирование → расширение → модель) в один объект: make_pipeline(...)."},
+   {"t":"Underfitting","d":"Модель слишком проста: велики и ошибка на train, и на test. Например, прямая для U-образной формы."},
+   {"t":"Overfitting","d":"Модель заучивает шум: ошибка на train очень мала, на test велика. Например, полином 11-й степени на 12 точек."},
+   {"t":"R² (determinatsiya koeffitsienti)","d":"1 − SS_res / SS_tot. 1 — идеал, 0 — на уровне среднего, отрицательное — хуже среднего."},
+   {"t":"RMSE","d":"√MSE — корень из среднеквадратичной ошибки; в тех же единицах, что и y (например, л/100 км)."}
   ]
   </script></div>
 </section>
@@ -728,14 +728,14 @@ code{color:var(--accent)}
     <tr><td>R2 (всего)</td><td>1 − Σ(yᵢ − ŷᵢ)² / Σ(yᵢ − ȳ)²</td><td>birliksiz</td><td>«какая доля дисперсии объяснена»</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"Для обучения полиномиальной регрессии требуется специальный класс PolynomialRegression.","a":false,"e":"PolynomialFeatures + простой LinearRegression достаточно линейный по отношению к параметрам модели."},
-   {"s":"По мере повышения уровня ошибки в учебном наборе уменьшаются или остаются неизменными.","a":true,"e":"Высокоуровневая модель включает в себя низкие уровни (избыточные коэффициенты могут быть равны 0)."},
-   {"s":"Так же и погрешность теста всегда уменьшается с уровнем.","a":false,"e":"После определённого уровня ошибки тестирования начинают расти overfitting."},
-   {"s":"R² может быть отрицательным.","a":true,"e":"Если модель делает прогноз хуже среднего (например, в тесте), R2 &lt; 0."}]
+  [{"s":"Для обучения полиномиальной регрессии нужен специальный класс «PolynomialRegression».","a":false,"e":"Достаточно PolynomialFeatures + обычной LinearRegression — модель линейна по параметрам."},
+   {"s":"С ростом степени ошибка на обучающей выборке уменьшается или не меняется.","a":true,"e":"Модель высокой степени включает в себя модели низших степеней (лишние коэффициенты могут быть 0)."},
+   {"s":"Ошибка на тесте тоже всегда уменьшается с ростом степени.","a":false,"e":"После некоторой степени ошибка на тесте начинает расти — переобучение."},
+   {"s":"R² может быть отрицательным.","a":true,"e":"Если модель предсказывает хуже, чем просто среднее (например, на тесте), то R² &lt; 0."}]
   </script></div>
 </section>
 
-<section class="sec" data-toc="Polinomial regressiya" data-sub="Тема 8.1">
+<section class="sec" data-toc="Полиномиальная регрессия" data-sub="Тема 8.1">
   <h2>Polynomial Regression: моделирование нелинейной зависимости</h2>
   <p class="lead-p">Пошагово выполним пять разобранных заданий. Запускайте код, меняйте числа и записывайте результаты в отчёт. При первом запуске загружается scikit-learn (10–30 секунд).</p>
 
@@ -917,7 +917,7 @@ for d in range(1, 9):
       TE.forEach(function(p){ h+='<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="4" fill="none" stroke="#38BDF8" stroke-width="1.5"/>'; });
       TR.forEach(function(p){ h+='<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="5" fill="#FB7185"/>'; });
       h+='<path d="'+pth+'" fill="none" stroke="#E879F9" stroke-width="3"/>';
-      h+='<text x="24" y="250" fill="#34D399" font-size="11">- - действительная связь</text><text x="190" y="250" fill="#FB7185" font-size="11">• обучение</text><text x="260" y="250" fill="#38BDF8" font-size="11">кольцо test</text>';
+      h+='<text x="24" y="250" fill="#34D399" font-size="11">- - истинная зависимость</text><text x="190" y="250" fill="#FB7185" font-size="11">• обучающие</text><text x="260" y="250" fill="#38BDF8" font-size="11">кольцо — тест</text>';
       w.querySelector('.a08-f').innerHTML=h;
       var tr=[], te=[], mx=0;
       for(var k=0;k<=dmax;k++){ var wk=fit(TR,k); tr.push(mse(wk,TR)); te.push(mse(wk,TE)); }
@@ -928,11 +928,11 @@ for d in range(1, 9):
       for(var k2=0;k2<=dmax;k2++){ p1+=(k2?'L':'M')+E(k2)+' '+V(tr[k2])+' '; p2+=(k2?'L':'M')+E(k2)+' '+V(te[k2])+' '; }
       e+='<path d="'+p1+'" fill="none" stroke="#FB7185" stroke-width="2.5"/><path d="'+p2+'" fill="none" stroke="#38BDF8" stroke-width="2.5"/>';
       e+='<line x1="'+E(Math.min(d,dmax))+'" x2="'+E(Math.min(d,dmax))+'" y1="25" y2="225" stroke="#FBBF24" stroke-dasharray="4 4"/>';
-      e+='<text x="140" y="245" fill="#8580B0" font-size="11" text-anchor="middle">уровень d (011)</text><text x="40" y="20" fill="#FB7185" font-size="11">учебные МСЭ</text><text x="140" y="20" fill="#38BDF8" font-size="11">тестовое МСЭ</text>';
+      e+='<text x="140" y="245" fill="#8580B0" font-size="11" text-anchor="middle">степень d (0–11)</text><text x="40" y="20" fill="#FB7185" font-size="11">MSE на train</text><text x="140" y="20" fill="#38BDF8" font-size="11">MSE на test</text>';
       w.querySelector('.a08-e').innerHTML=e;
       var best=0; te.forEach(function(v,i){ if(v<te[best]) best=i; });
-      var dd=Math.min(d,dmax), holat = dd<best-1&&te[dd]>te[best]*1.3 ? 'UNDERFITTING: модель довольно проста, обе ошибки большие.' : (dd>best+2&&te[dd]>te[best]*1.3 ? 'ОВЕРФИТИНГ: ошибка чтения маленькая, ошибка тестирования увеличивается модель запоминает шум.' : 'Зона равновесия: ошибка теста близка к минимуму.');
-      w.querySelector('.a08-o').textContent='d = '+dd+': o‘quv MSE = '+tr[dd].toFixed(4)+', test MSE = '+te[dd].toFixed(4)+'\nTest bo‘yicha eng yaxshi daraja: d = '+best+'\n'+holat;
+      var dd=Math.min(d,dmax), holat = dd<best-1&&te[dd]>te[best]*1.3 ? 'UNDERFITTING: модель слишком проста, обе ошибки велики.' : (dd>best+2&&te[dd]>te[best]*1.3 ? 'OVERFITTING: ошибка на train мала, ошибка на test растёт — модель заучивает шум.' : 'Зона равновесия: ошибка на тесте близка к минимуму.');
+      w.querySelector('.a08-o').textContent='d = '+dd+': MSE на train = '+tr[dd].toFixed(4)+', test MSE = '+te[dd].toFixed(4)+'\nЛучшая степень по тесту: d = '+best+'\n'+holat;
     }
     sl.addEventListener('input',draw);
     kb.addEventListener('change',function(){ yarat(); draw(); });
@@ -970,9 +970,9 @@ print("Tanlangan daraja:", eng)
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"n nuqta, n − 1 daraja","task":"<p>10 учебных точек (разного xli) обучены полиному 9-го уровня.</p>","predict":{"q":"Сколько будет стоить обучение MSE?","o":["Примерно 0 линия проходит через все точки","Juda katta","Тест равен MSE","Hisoblab bo‘lmaydi"],"a":0},"result":"O‘quv MSE ≈ 0","why":"Именно через 10 точек проходит одно многочленное число девяти степеней (интерполяция).","more":"Поэтому ошибка в чтении не подходит для выбора степени."},
-   {"t":"Два символа, уровень 3","task":"<p><code>PolynomialFeatures(degree=3, include_bias=False)</code> ikki belgili [x₁, x₂] ga qo‘llandi.</p>","predict":{"q":"Сколько символов получится?","o":["6","9","10","5"],"a":1},"result":"<b>9</b>","why":"Bias bilan C(2+3, 3) = 10 ta; include_bias=False birlikni olib tashlaydi → 9: x₁, x₂, x₁², x₁x₂, x₂², x₁³, x₁²x₂, x₁x₂², x₂³.","more":"В таблице 2 ниже вы сами подсчитываете."},
-   {"t":"Ekstrapolyatsiya","task":"<p>Yoqilg‘i modeli 20–130 km/soat oralig‘ida o‘qitilgan (d = 6). Undan 200 km/soat uchun bashorat so‘raldi.</p>","predict":{"q":"Можно ли доверять пророчеству?","o":["Да, многочлен ясен повсюду","Нет за пределами учебного интервала высокоуровневые полиномы резко падают","Faqat d = 6 bo‘lgani uchun ha","Да , если R2 выше"],"a":1},"result":"Ishonib bo‘lmaydi","why":"Полинамия быстро растет или падает в пределах интервала и за его пределами на xd. любая модель достоверна только в том диапазоне, который она видит.","more":"Экстраполяция является самым опасным применением регрессии."}]
+  [{"t":"n точек, степень n − 1","task":"<p>На 10 обучающих точках (с разными x) обучили полином 9-й степени.</p>","predict":{"q":"Чему будет равен MSE на train?","o":["Примерно 0 — кривая проходит через все точки","Очень большим","Равен MSE на тесте","Вычислить нельзя"],"a":0},"result":"MSE на train ≈ 0","why":"Через 10 точек проходит ровно один полином 9-й степени (интерполяция). Это крайний случай переобучения: ошибка на тесте обычно очень велика.","more":"Поэтому ошибка на train не годится для выбора степени."},
+   {"t":"Два признака, степень 3","task":"<p><code></code>PolynomialFeatures(degree=3, include_bias=False)</p> применили к двум признакам [x₁, x₂].","predict":{"q":"Сколько признаков получится?","o":["6","9","10","5"],"a":1},"result":"<b>9</b>","why":"С bias их C(2+3, 3) = 10; include_bias=False убирает единицу → 9: x₁, x₂, x₁², x₁x₂, x₂², x₁³, x₁²x₂, x₁x₂², x₂³.","more":"В задании 2 ниже вы посчитаете их число сами."},
+   {"t":"Ekstrapolyatsiya","task":"<p>Модель расхода топлива обучена на диапазоне 20–130 км/ч (d = 6). У неё запросили прогноз для 200 км/ч.</p>","predict":{"q":"Можно ли доверять прогнозу?","o":["Да, полином точен везде","Нет — вне обучающего диапазона полином высокой степени резко «улетает»","Да, только потому что d = 6","Да, если R² высокий"],"a":1},"result":"Доверять нельзя","why":"У краёв диапазона и за ними полином быстро растёт или падает из-за члена xᵈ. Любая модель надёжна только в том диапазоне, который видела.","more":"Экстраполяция — самое опасное применение регрессии."}]
   </script></div>
 </section>
 
@@ -1235,10 +1235,10 @@ print(f"15:30 harorat: {m.predict(pd.DataFrame({'soat': [15.5]}))[0]:.1f}")
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Почему полиномиальная регрессия изучается с помощью LinearRegression?","o":["Модель является линейной по отношению к параметрам w","линейная по отношению к x","нет других моделей в склерне","Полиномы на самом деле прямые"],"a":0,"e":"После введения новых символов x2, x3 ... ŷ - их линейная комбинация."},
-   {"q":"PolynomialFeatures(degree=2) bir belgili [x] ga qo‘llansa (include_bias=True)?","o":["[1, x, x²]","[x, x²]","[x²]","[1, x]"],"a":0,"e":"Добавляется столбик единиц по тишине."},
-   {"q":"Учебный МСЭ слишком мал, а тестовый - большой.","o":["Overfitting","Underfitting","Ideal model","Ma’lumot yetarli"],"a":0,"e":"Модель запомнила звуки обучения."},
-   {"q":"Самый надежный способ выбрать степень полиномия?","o":["Минимальная ошибка кросс-валидации","Максимальный уровень R2","Har doim d = 2","Максимальный уровень"],"a":0,"e":"CV Средняя ошибка теста по нескольким пунктам."},
+  [{"q":"Почему полиномиальная регрессия обучается с помощью LinearRegression?","o":["Модель линейна по параметрам w","Она линейна по x","В sklearn нет другой модели","Полином на самом деле прямая линия"],"a":0,"e":"После введения новых признаков x², x³ … ŷ — это их линейная комбинация."},
+   {"q":"PolynomialFeatures(degree=2), применённый к одному признаку [x] (include_bias=True)?","o":["[1, x, x²]","[x, x²]","[x²]","[1, x]"],"a":0,"e":"По умолчанию добавляется и столбец единиц."},
+   {"q":"MSE на train очень мал, на test велик. Это…","o":["Overfitting","Underfitting","Ideal model","Данных достаточно"],"a":0,"e":"Модель заучила шум обучающих данных."},
+   {"q":"Какой самый надёжный способ выбрать степень полинома?","o":["Минимум ошибки кросс-валидации","Максимум R² на train","Всегда d = 2","Наибольшая степень"],"a":0,"e":"CV — средняя ошибка на тесте по нескольким частям."},
    {"q":"np.polyfit(x, y, 2) natijasi [0.5, −3, 7]. Parabola uchi x* = ?","o":["3","−3","7","0.5"],"a":0,"e":"x* = −b/(2a) = 3/1 = 3."}]
   </script></div>
 </section>
@@ -1261,18 +1261,18 @@ print(f"15:30 harorat: {m.predict(pd.DataFrame({'soat': [15.5]}))[0]:.1f}")
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Метрики оценки регрессионной модели»</b> (4 часа). По своему варианту составьте (или найдите) данные из 15–30 точек, постройте модель полиномиальной регрессии и оцените её по MAE, MSE, RMSE, R². Составьте таблицу метрик на обучении/тесте для d = 1…6 и выберите степень с помощью cross-validation.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Продажа мороженого и температура воздуха (−5...40 °C): продажи снижаются как в холодное, так и в жаркое время.",
-   "Батарея телефона: яркость экрана (%) и время работы на одном заряде.",
-   "Урожайность хлопка и нормы полива: избыток воды тоже вред.",
-   "Возраст и игровой рейтинг футболиста (1838 лет): пик среднего возраста.",
-   "Скорость и частота сердечных сокращений велосипедиста.",
-   "Возраст автомобиля (год) и рыночная цена: сначала быстро, затем медленно дешевеет.",
-   "Количество пассажиров метро в сутки (по часам, два пика).",
-   "Частота процессора компьютера (GGs) и расход энергии.",
-   "Час обучения и результат экзамена: влияние усталости на переподготовку.",
-   "Цена и спрос: количество продаж при росте цены на продукцию (кривая кривая).",
+  ["Продажи мороженого и температура воздуха (−5…40 °C): и в холод, и в зной продажи падают.",
+   "Аккумулятор телефона: яркость экрана (%) и время работы от одной зарядки.",
+   "Урожайность хлопка и норма полива: избыток воды тоже вреден.",
+   "Возраст футболиста и рейтинг игры (18–38 лет): пик в среднем возрасте.",
+   "Скорость велосипедиста и частота пульса.",
+   "Возраст автомобиля (лет) и рыночная цена: сначала дешевеет быстро, потом медленно.",
+   "Число пассажиров метро в течение суток (по часам, два пика).",
+   "Частота процессора компьютера (ГГц) и энергопотребление.",
+   "Часы учёбы и результат экзамена: эффект усталости при чрезмерной подготовке.",
+   "Цена и спрос: число продаж при росте цены товара (нелинейная кривая).",
    "Заказ Uzum Market: расстояние (км) и время доставки (минуты).",
-   "Quyosh panelining quvvati va kun soati (6:00–20:00)."]
+   "Мощность солнечной панели и час дня (6:00–20:00)."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1504,7 +1504,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Запомните горячие клавиши');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' или ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1615,7 +1615,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

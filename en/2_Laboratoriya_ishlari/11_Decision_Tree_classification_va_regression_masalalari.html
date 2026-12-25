@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"DecisionTreeClassifier","d":"Sinf bashorat qiluvchi daraxt. Mezon: criterion=\"gini\" (sukut) yoki \"entropy\". Bargda — ko‘pchilik sinf."},
-   {"t":"DecisionTreeRegressor","d":"Son bashorat qiluvchi daraxt. Mezon: \"squared_error\" (MSE). Bargda — qiymatlar o‘rtachasi."},
-   {"t":"Bo‘linish (split)","d":"Question xj ≤ t: divides the set into left (ha) and right (no) parts."},
-   {"t":"Dispersiyaning kamayishi","d":"In regression: MSE_ota − (n_left/n·MSE_left + n_right/n•MSE_right). The largest one is selected."},
-   {"t":"export_text","d":"sklearn.tree funksiyasi: daraxtni «|--- belgi <= chegara» ko‘rinishidagi matnli qoidalar sifatida chiqaradi."},
-   {"t":"feature_importances_","d":"The sum of the decreases in interference that each sign produces across all distributions (normalised, sum 1)."},
-   {"t":"min_samples_leaf","d":"Minimum number of samples per leaf."},
-   {"t":"ccp_alpha","d":"Cost-complexity pruning: the power to cut off branches that are less costly than a mature tree."}
+   {"t":"DecisionTreeClassifier","d":"A tree that predicts a class. Criterion: criterion=\"gini\" (default) or \"entropy\". A leaf gives the majority class."},
+   {"t":"DecisionTreeRegressor","d":"A tree that predicts a number. Criterion: \"squared_error\" (MSE). A leaf gives the average of the values."},
+   {"t":"Split","d":"The question “xⱼ ≤ t”: splits the set into a left (yes) and a right (no) part. Candidate t values are midpoints between neighbouring values."},
+   {"t":"Variance reduction","d":"In regression: MSE_ota − (n_chap/n·MSE_chap + n_o‘ng/n·MSE_o‘ng). The largest one is chosen."},
+   {"t":"export_text","d":"An sklearn.tree function: prints the tree as text rules of the form “|--- feature <= threshold”."},
+   {"t":"feature_importances_","d":"The total impurity decrease each feature brings across all splits (normalised, sum 1)."},
+   {"t":"min_samples_leaf","d":"The minimum number of samples in a leaf. It forbids tiny “memorising” leaves."},
+   {"t":"ccp_alpha","d":"Cost-complexity pruning: the strength of cutting branches of a grown tree whose benefit is less than their “cost”."}
   ]
   </script></div>
 </section>
@@ -719,10 +719,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout info"><span class="ct">A regression tree draws a “staircase”</span><p>Each leaf returns one constant number, so the plot of predictions against a single feature is a <b>step function</b>. With depth d there are at most 2ᵈ steps. Outside the training range the tree still returns the value of the edge leaf, that is, it “cannot extrapolate”.</p></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"The median of the values in a regression tree is found on the stem (in parentheses).","a":false,"e":"mean in the squared_error criterion. median if absolute_error is selected."},
-   {"s":"A tree with a depth of 3 will have at most 8 leaves.","a":true,"e":"Har bir daraja barglarni ko‘pi bilan ikki baravar oshiradi: 2³ = 8."},
-   {"s":"If the tree is trained in apartments up to 100 m2, it predicts a price for 200 m2 linearly.","a":false,"e":"The tree returns the middle of the outermost leaf no extrapolation."},
-   {"s":"The sum of feature_importances_ is 1","a":true,"e":"These are normalized ratios."}]
+  [{"s":"By default, a leaf of a regression tree holds the median of the values.","a":false,"e":"With the squared_error criterion it is the mean. With absolute_error it is the median."},
+   {"s":"A tree of depth 3 has at most 8 leaves.","a":true,"e":"Each level at most doubles the leaves: 2³ = 8."},
+   {"s":"If a tree is trained on flats up to 100 m², it predicts the price for 200 m² by continuing linearly.","a":false,"e":"The tree returns the average of the outermost leaf: there is no extrapolation."},
+   {"s":"The feature_importances_ sum to 1.","a":true,"e":"They are normalised shares."}]
   </script></div>
 </section>
 
@@ -976,7 +976,7 @@ print("\n" + export_text(m, feature_names=list(X.columns)))
       var T=qur(TR,d,L), X=function(v){ return 50+(v-30)/(125-30)*570; }, Y=function(v){ return 270-(v-15)/(80-15)*240; }, g='';
       [20,40,60,80].forEach(function(v){ g+='<line x1="50" x2="620" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#8580B0" stroke-opacity=".2"/><text x="44" y="'+(Y(v)+4)+'" fill="#8580B0" font-size="11" text-anchor="end">'+v+'</text>'; });
       [40,60,80,100,120].forEach(function(v){ g+='<text x="'+X(v)+'" y="288" fill="#8580B0" font-size="11" text-anchor="middle">'+v+'</text>'; });
-      g+='<text x="600" y="22" fill="#8580B0" font-size="11" text-anchor="end">narx (ming $) ↔ maydon (m²)</text>';
+      g+='<text x="600" y="22" fill="#8580B0" font-size="11" text-anchor="end">price (thousand $) ↔ area (m²)</text>';
       var pth='', prev=null;
       for(var x=30;x<=125;x+=0.25){ var v=bash(T,x); if(prev===null) pth+='M'+X(x)+' '+Y(v)+' '; else if(v!==prev) pth+='L'+X(x)+' '+Y(prev)+' L'+X(x)+' '+Y(v)+' '; prev=v; }
       pth+='L'+X(125)+' '+Y(prev);
@@ -985,7 +985,7 @@ print("\n" + export_text(m, feature_names=list(X.columns)))
       g+='<path d="'+pth+'" fill="none" stroke="#E879F9" stroke-width="3"/>';
       w.querySelector('.a11-sv').innerHTML=g;
       var a=mse(T,TR), b=mse(T,TE);
-      w.querySelector('.a11-o').textContent='Barglar (pog‘onalar): '+barg(T)+'\nO‘quv RMSE = '+Math.sqrt(a).toFixed(2)+' ming $,  test RMSE = '+Math.sqrt(b).toFixed(2)+' ming $'+(d>=4&&L===1?'\nDiqqat: o‘quv xatosi deyarli nol — har bir barg 1–2 kvartirani «yodlagan».':'')+(d===0?'\nd = 0: daraxt hamma uchun bitta o‘rtacha narxni aytadi.':'');
+      w.querySelector('.a11-o').textContent='Leaves (steps): '+barg(T)+'\nTraining RMSE = '+Math.sqrt(a).toFixed(2)+' ming $,  test RMSE = '+Math.sqrt(b).toFixed(2)+' thousand $'+(d>=4&&L===1?'\nNote: the training error is almost zero: each leaf has “memorised” 1–2 flats.':'')+(d===0?'\nd = 0: the tree gives one average price for everyone.':'');
     }
     dS.addEventListener('input',draw); lS.addEventListener('input',draw); draw();
   })();
@@ -1012,9 +1012,9 @@ for a in alfalar:
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"Barg qiymati","task":"<p>Regressiya daraxtining bitta bargiga narxlari 40, 44, 52 (ming $) bo‘lgan uchta kvartira tushdi.</p>","predict":{"q":"The prediction for the new apartment that falls on this leaf?","o":["44","45.3","52","40"],"a":1},"result":"(40 + 44 + 52) / 3 ≈ <b>45.3</b>","why":"The leaf value is the mean of squared_error (a constant that minimizes MSE).","more":"criterion=\"absolute_error\" bo‘lsa — mediana: 44."},
-   {"t":"Ekstrapolyatsiya","task":"<p>The tree was trained in 38×120 m2 apartments.</p>","predict":{"q":"What will the result be?","o":["Very large line continues","Average cost of the lot with the largest apartments","Xato chiqadi","0"],"a":1},"result":"Center of the outer leaf","why":"250 &gt; all boundaries query always goes from the right branches to the rightmost leaf.","more":"Linear and polynomial models, on the other hand, continue to grow outside of ."},
-   {"t":"Takroriy qatorlar","task":"<p>The tree has two rows in the data that have the same characters, but different classes.</p>","predict":{"q":"Will the reading be 100% accurate?","o":["Yes, always","No no query can separate such rows","Only with entropy","Only with Guinea"],"a":1},"result":"Yo‘q","why":"Belgilari bir xil obyektlar har doim bitta bargga tushadi; ulardan biri albatta noto‘g‘ri tasniflanadi.","more":"This is an example of irreducible error in the data."}]
+  [{"t":"Leaf value","task":"<p>Three flats priced 40, 44, 52 (thousand $) fell into one leaf of a regression tree.</p>","predict":{"q":"What is the prediction for a new flat falling into this leaf?","o":["44","45.3","52","40"],"a":1},"result":"(40 + 44 + 52) / 3 ≈ <b>45.3</b>","why":"With the squared_error criterion the leaf value is the mean (the constant that minimises MSE).","more":"With criterion=\"absolute_error\" it is the median: 44."},
+   {"t":"Ekstrapolyatsiya","task":"<p>The tree was trained on flats of 38–120 m². A prediction was requested for a 250 m² flat.</p>","predict":{"q":"What will the result be?","o":["Very large: the line continues","The average price of the leaf with the largest flats","An error occurs","0"],"a":1},"result":"The average of the outermost leaf","why":"250 &gt; all thresholds: the query always goes down the “right” branches and ends up in the rightmost leaf.","more":"Linear and polynomial models, on the contrary, keep growing outside the range."},
+   {"t":"Duplicate rows","task":"<p>The data has two rows with identical features but different classes. The tree was grown without restrictions.</p>","predict":{"q":"Will the training accuracy be 100%?","o":["Yes, always","No: no question can separate such rows","Only with entropy","Only with Gini"],"a":1},"result":"No","why":"Objects with identical features always fall into the same leaf; one of them is bound to be misclassified.","more":"This is an example of “irreducible error” (noise) in the data."}]
   </script></div>
 </section>
 
@@ -1328,11 +1328,11 @@ print(f"O‘quv aniqligi: {togri / len(y):.3f}")
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"By what criterion is the division in a regression tree selected (by subtraction)?","o":["The smallest of the weighed MSEs","Gini indeksi","Accuracy","Minimum of R2"],"a":0,"e":"criterion=\"squared_error\" — dispersiyaning eng katta kamayishi."},
-   {"q":"The regression prediction?","o":["34","30","38","102"],"a":0,"e":"O‘rtacha: 102 / 3 = 34."},
+  [{"q":"By which criterion is a split chosen in a regression tree (by default)?","o":["The smallest weighted MSE","Gini indeksi","Accuracy","The smallest R²"],"a":0,"e":"criterion=\"squared_error\": the largest reduction in variance."},
+   {"q":"Three objects with values 30, 34, 38 fell into a leaf. The regression prediction?","o":["34","30","38","102"],"a":0,"e":"The mean: 102 / 3 = 34."},
    {"q":"[ha, ha, yo‘q, yo‘q, yo‘q] uchun Gini?","o":["0.48","0.5","0.4","0.6"],"a":0,"e":"1 − (0.4² + 0.6²) = 1 − 0.52 = 0.48."},
-   {"q":"min_samples_leaf = 5 nimani bildiradi?","o":["Each leaf must have at least 5 samples","Daraxt chuqurligi 5","5 characters will be used","5 marta cross-validation"],"a":0,"e":"It restricts small leaves and reduces overfitting."},
-   {"q":"Why can't tree models extrapolate outside of the learning interval?","o":["Har bir barg o‘zgarmas qiymat qaytaradi; chetdagi so‘rov chetki bargga tushadi","Tree works only with integers","sklearn cheklovi","Because of the Gini index"],"a":0,"e":"Predictive function of degree ."}]
+   {"q":"What does min_samples_leaf = 5 mean?","o":["Each leaf must have at least 5 samples","Tree depth 5","5 features are used","5-fold cross-validation"],"a":0,"e":"It reduces overfitting by forbidding tiny leaves."},
+   {"q":"Why can't tree models extrapolate outside the training range?","o":["Each leaf returns a constant value; a query at the edge falls into the outermost leaf","A tree works only with integers","sklearn cheklovi","Because of the Gini index"],"a":0,"e":"The prediction is a step function."}]
   </script></div>
 </section>
 
@@ -1354,17 +1354,17 @@ print(f"O‘quv aniqligi: {togri / len(y):.3f}")
   <h2>Independent work</h2>
   <p>Independent work topic from the course syllabus: <b>“How the Decision Tree algorithm works”</b> (4 hours). Take one classification or regression problem according to your variant: 1) compute the root split by hand (at least 2 features); 2) train an sklearn tree and compare its rules with your hand calculation; 3) choose max_depth/min_samples_leaf by cross-validation; 4) show the weak points of the tree (overfitting, extrapolation, instability) using your own results.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Classification: Will the student drop out of the course? (continuation, average score, work 0/1).",
-   "Regression: Andijan market price of the pumpkin (weight, variety code, month).",
+  ["Classification: will a student drop out of the course? (attendance, average score, working 0/1).",
+   "Regression: Andijan market, melon price (weight, variety code, month).",
    "Klassifikatsiya: load_iris; ildiz savolini qo‘lda tekshiring.",
    "Regressiya: sklearn.datasets.load_diabetes; max_depth 1…8 jadvali.",
    "Klassifikatsiya: load_wine; Gini va entropiya mezonlarini taqqoslang.",
-   "Regression: the cost of a taxi (distance km, time minute, night 0/1) 25 rows you created.",
-   "Classification: email spam (number of links, free word count, length) 30 lines created by you.",
+   "Regression: taxi fare (distance km, time in minutes, night 0/1), your own 25 rows.",
+   "Classification: email spam (number of links, whether the word “free” appears, length), your own 30 rows.",
    "Regression: electricity consumption (temperature, hour, day off 0/1).",
    "Klassifikatsiya: load_breast_cancer; ccp_alpha bo‘yicha kesish yo‘lini tahlil qiling.",
-   "Regression: the cost of a phone (GB memory, MP camera, year) 25 rows you made.",
-   "Classification: the result of a football match (home/away, rating difference, points in the last 5 games).",
+   "Regression: phone price (storage GB, camera MP, year), your own 25 rows.",
+   "Classification: football match result (home/away, rating difference, points from the last 5 matches).",
    "Regressiya: make_regression(n_samples=200, n_features=3, noise=15, random_state=0); daraxt va LinearRegression ni taqqoslang."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
@@ -1708,7 +1708,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

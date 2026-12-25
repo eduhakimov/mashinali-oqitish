@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Kategoriyali belgi","d":"It's a column with categories instead of numbers: city, payment method, color, education level."},
-   {"t":"Nominal","d":"Tartibi yo‘q kategoriyalar: Andijon, Toshkent, Namangan; Payme, Click, Naqd."},
-   {"t":"Ordinal","d":"Tabiiy tartibi bor kategoriyalar: bronza &lt; kumush &lt; oltin; S &lt; M &lt; L &lt; XL; bakalavr &lt; magistr."},
-   {"t":"Encoding","d":"Convert categories into numbers that the model understands."},
-   {"t":"Label Encoding","d":"One integer for each category: Click → 0, Cash → 1, Payment → 2 (in alphabetical order), mostly for the target."},
-   {"t":"One-Hot Encoding","d":"A separate 0/1 column for each category: city_Andijon, city_Tashkent,... Each row has exactly one 1."},
-   {"t":"Dummy variable trap","d":"The sum of the one-hot columns is always 1 and they are linearly spaced. drop_first in linear models"},
-   {"t":"Kardinallik","d":"The number of different categories on top. A high cardinality (say, 5000 mahalla) makes a one-hot very complicated."}
+   {"t":"Kategoriyali belgi","d":"A column whose values are categories rather than numbers: city, payment method, colour, education level."},
+   {"t":"Nominal","d":"Categories with no order: Andijan, Tashkent, Namangan; Payme, Click, Cash."},
+   {"t":"Ordinal","d":"Categories with a natural order: bronze &lt; silver &lt; gold; S &lt; M &lt; L &lt; XL; bachelor &lt; master."},
+   {"t":"Encoding","d":"Turning categories into numbers that a model understands."},
+   {"t":"Label Encoding","d":"One integer per category: Click → 0, Naqd → 1, Payme → 2 (in alphabetical order). Mainly for the target."},
+   {"t":"One-Hot Encoding","d":"A separate 0/1 column for each category: shahar_Andijon, shahar_Toshkent, … Exactly one 1 in each row."},
+   {"t":"Dummy variable trap","d":"The sum of one-hot columns is always 1, so they are linearly dependent on each other. In linear models one column is dropped (drop_first)."},
+   {"t":"Kardinallik","d":"The number of distinct categories in a column. High cardinality (for example, 5000 neighbourhoods) makes one-hot very “wide”."}
   ]
   </script></div>
 </section>
@@ -718,10 +718,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout info"><span class="ct">:ik-info: Trees are an exception</span><p>Decision Tree and Random Forest (Lab works 11–12) do not multiply numbers; they only split by “x &lt; c?”. So they often work well even with nominal features encoded with Label/Ordinal. For linear models and distance-based models, however, One-Hot is mandatory for a nominal feature.</p></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"Clothing size (S, M, L, XL) is an ordinal sign.","a":true,"e":"S is &lt; M &lt; L &lt; XL there is a natural order."},
-   {"s":"The codes 0, 1, 2 for the payment method (Pay, Click, Cash) correspond to a linear model.","a":false,"e":"The nominal character: 0, 1, 2 creates false order and distance."},
-   {"s":"In One-Hot Encoding, each row has exactly one 1.","a":true,"e":"The object belongs to only one category (except for the unknown category all column 0)."},
-   {"s":"If 4 cities are one-hot (with drop_first), you get 4 columns.","a":false,"e":"drop_first drops one column: there are 3 left."}]
+  [{"s":"Clothing size (S, M, L, XL) is an ordinal feature.","a":true,"e":"S &lt; M &lt; L &lt; XL: there is a natural order."},
+   {"s":"For the payment method (Payme, Click, Naqd), the codes 0, 1, 2 suit a linear model.","a":false,"e":"It is a nominal feature: 0, 1, 2 create a false order and distance. One-Hot is needed."},
+   {"s":"In One-Hot Encoding there is exactly one 1 in each row.","a":true,"e":"An object belongs to only one category (except an unknown category, where all columns are 0)."},
+   {"s":"One-hot encoding 4 cities (with drop_first) produces 4 columns.","a":false,"e":"drop_first drops one column: 3 remain."}]
   </script></div>
 </section>
 
@@ -787,7 +787,7 @@ print("\nTo'lov usullari:\n", df["tolov"].value_counts())
   <script>
   (function(){
     var w=document.getElementById('a04-enc'); if(!w) return;
-    var R=[["Andijon","Payme","oltin"],["Toshkent","Click","bronza"],["Farg‘ona","Naqd","kumush"],["Namangan","Payme","bronza"],["Toshkent","Naqd","oltin"],["Andijon","Click","kumush"]];
+    var R=[["Andijon","Payme","oltin"],["Toshkent","Click","bronza"],["Fergana","Naqd","kumush"],["Namangan","Payme","bronza"],["Toshkent","Naqd","oltin"],["Andijon","Click","kumush"]];
     var COL=["shahar","tolov","daraja"], ORD={bronza:0,kumush:1,oltin:2}, mode="xom", sel=[];
     function cats(j){ var s={}; R.forEach(function(r){ s[r[j]]=1; }); return Object.keys(s).sort(function(a,b){ return a.localeCompare(b,'uz'); }); }
     function enc(){
@@ -805,18 +805,18 @@ print("\nTo'lov usullari:\n", df["tolov"].value_counts())
       var e=enc(), th=w.querySelector('thead'), tb=w.querySelector('tbody');
       th.innerHTML='<tr><th>#</th>'+e.H.map(function(h){ return '<th>'+h+'</th>'; }).join('')+'</tr>';
       tb.innerHTML=e.M.map(function(r,i){ return '<tr data-i="'+i+'" class="'+(sel.indexOf(i)>=0?'sel':'')+'"><td>'+(i+1)+'</td>'+r.map(function(v){ return '<td class="'+((mode==="oh"||mode==="ohd")&&v===1?'one':'')+'">'+v+'</td>'; }).join('')+'</tr>'; }).join('');
-      var inf=w.querySelector('.a04-info'), txt='Ustunlar soni: <b>'+e.H.length+'</b>. ';
-      if(mode==="xom") txt+='A table of contents cannot be fed directly to the model.';
-      else if(mode==="label") txt+='Har kategoriya alifbo bo‘yicha raqam oldi: Andijon=0, Farg‘ona=1, Namangan=2, Toshkent=3. Diqqat: «daraja» da ham bronza=0, kumush=1, oltin=2 chiqdi — bu tasodifan to‘g‘ri tartib!';
-      else if(mode==="ord") txt+='daraja — ordinal: tartibni o‘zimiz berdik (bronza=0 &lt; kumush=1 &lt; oltin=2). shahar va tolov hali ham Label — soxta tartib saqlanmoqda.';
-      else if(mode==="oh") txt+='Each category is a separate column, with exactly one row for each original column.';
-      else txt+='Har guruhdan birinchi ustun tashlandi (Andijon, Click, bronza — «bazaviy» kategoriya). Barcha nollar = bazaviy kategoriya. Chiziqli modellarda dummy trap’dan qutqaradi.';
+      var inf=w.querySelector('.a04-info'), txt='Number of columns: <b>'+e.H.length+'</b>. ';
+      if(mode==="xom") txt+='A table of text: it cannot be fed to a model directly. Choose a method.';
+      else if(mode==="label") txt+='Each category got a number in alphabetical order: Andijon=0, Farg‘ona=1, Namangan=2, Toshkent=3. Note: in “daraja” too we got bronza=0, kumush=1, oltin=2, which happens to be the correct order by chance!';
+      else if(mode==="ord") txt+='daraja is ordinal: we set the order ourselves (bronza=0 &lt; kumush=1 &lt; oltin=2). shahar and tolov are still Label encoded, so the false order remains.';
+      else if(mode==="oh") txt+='Each category is a separate column. For each original column there is exactly one 1 per row. There are more columns, but the false order is gone.';
+      else txt+='The first column of each group was dropped (Andijon, Click, bronza: the “base” category). All zeros = base category. In linear models this avoids the dummy trap.';
       if(sel.length===2 && mode!=="xom"){
         var a=e.M[sel[0]], b=e.M[sel[1]], d=0; for(var k=0;k<a.length;k++){ d+=(a[k]-b[k])*(a[k]-b[k]); }
-        txt+='<br>:ik-kompas: '+(sel[0]+1)+' va '+(sel[1]+1)+'- the distance between lines: <b>'+Math.sqrt(d).toFixed(3)+'</b>';
-        if(mode==="label"||mode==="ord"){ var sa=R[sel[0]][0], sb=R[sel[1]][0]; if(sa!==sb) txt+=' (shaharlar «'+sa+'» va «'+sb+'False difference between : '+Math.abs(cats(0).indexOf(sa)-cats(0).indexOf(sb))+')'; }
-        else txt+=' In one-hot, any two cities are equidistant (√2 contribution): neither is closer than the other.';
-      } else if(mode!=="xom") txt+='<br>Click the two rows to see the distance.';
+        txt+='<br>:ik-kompas: '+(sel[0]+1)+' va '+(sel[1]+1)+'rows, distance between them: <b>'+Math.sqrt(d).toFixed(3)+'</b>';
+        if(mode==="label"||mode==="ord"){ var sa=R[sel[0]][0], sb=R[sel[1]][0]; if(sa!==sb) txt+=' (cities “'+sa+'” and “'+sb+'” have a false difference of '+Math.abs(cats(0).indexOf(sa)-cats(0).indexOf(sb))+')'; }
+        else txt+=' — in one-hot, any two different cities are the same distance apart (a √2 contribution): none is “closer” than another.';
+      } else if(mode!=="xom") txt+='<br>Click two rows to see the distance.';
       inf.innerHTML=txt;
     }
     w.querySelector('.a04-bt').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; mode=b.dataset.m; w.querySelectorAll('.a04-bt button').forEach(function(x){ x.classList.toggle('on',x===b); }); draw(); });
@@ -849,9 +849,9 @@ print(df.to_string(index=False))
   </script></div>
 
   <div class="w-trials" data-title="Trial exercises: predict first"><script type="application/json">
-  [{"t":"LabelEncoder tartibi","task":"<pre class=\"code\">from sklearn.preprocessing import LabelEncoder\nle = LabelEncoder().fit([\"Payme\", \"Naqd\", \"Click\", \"Payme\"])\nprint(le.transform([\"Payme\"]))</pre>","predict":{"q":"Nima chiqadi?","o":["[0]","[1]","[2]","[3]"],"a":2},"result":"<code>[2]</code>","why":"LabelEncoder kategoriyalarni alifbo bo‘yicha saralaydi: Click=0, Naqd=1, Payme=2. Birinchi uchrash tartibi emas!","more":"<code>le.classes_</code> — kodlar tartibini ko‘rsatadi."},
-   {"t":"Noma’lum kategoriya","task":"<p>OrdinalEncoder Andijon, Namangan, Toshkent bilan o‘qitildi. Keyin <code>transform([[\"Xiva\"]])</code> chaqirildi (sukut sozlamalar).</p>","predict":{"q":"Nima bo‘ladi?","o":["ValueError: unknown category","Xiva = 3 deb kodlanadi","Xiva = 0","Xiva = -1"],"a":0},"result":"<b>ValueError is</b>: Found unknown categories ['Xiva']","why":"Sukut bo‘yicha <code>handle_unknown=\"error\"</code>. Real tizimda yangi shahar har doim paydo bo‘lishi mumkin!","more":"<code>OrdinalEncoder(handle_unknown=\"use_encoded_value\", unknown_value=-1)</code> yoki OneHotEncoder’da <code>handle_unknown=\"ignore\"</code>."},
-   {"t":"map and no key","task":"<pre class=\"code\">s = pd.Series([\"S\", \"M\", \"XXL\"])\nprint(s.map({\"S\": 0, \"M\": 1, \"L\": 2}).tolist())</pre>","predict":{"q":"Natija?","o":["[0, 1, 2]","[0, 1, nan]","KeyError","[0, 1, -1]"],"a":1},"result":"<code>[0.0, 1.0, nan]</code>","why":"Values not in the dictionary <code>NaN</code> It's not going to make any mistakes, but then the model will fall off of NaN.","more":"map’dan keyin <code>isna().sum()</code> bilan tekshirish odat bo‘lsin."}]
+  [{"t":"LabelEncoder ordering","task":"<pre class=\"code\">from sklearn.preprocessing import LabelEncoder\nle = LabelEncoder().fit([\"Payme\", \"Naqd\", \"Click\", \"Payme\"])\nprint(le.transform([\"Payme\"]))</pre>","predict":{"q":"What will be output?","o":["[0]","[1]","[2]","[3]"],"a":2},"result":"<code>[2]</code>","why":"LabelEncoder sorts categories alphabetically: Click=0, Naqd=1, Payme=2. Not in order of first appearance!","more":"<code>le.classes_</code> shows the order of the codes."},
+   {"t":"Unknown category","task":"<p>OrdinalEncoder was trained on Andijon, Namangan, Toshkent. Then <code>transform([[\"Xiva\"]])</code> was called (default settings).</p>","predict":{"q":"What happens?","o":["ValueError: unknown category","It is encoded as Xiva = 3","Xiva = 0","Xiva = -1"],"a":0},"result":"<b>ValueError</b>: Found unknown categories ['Xiva']","why":"The default is <code>handle_unknown=\"error\"</code>. In a real system a new city can always appear!","more":"<code>OrdinalEncoder(handle_unknown=\"use_encoded_value\", unknown_value=-1)</code> or, in OneHotEncoder, <code>handle_unknown=\"ignore\"</code>."},
+   {"t":"map and a missing key","task":"<pre class=\"code\">s = pd.Series([\"S\", \"M\", \"XXL\"])\nprint(s.map({\"S\": 0, \"M\": 1, \"L\": 2}).tolist())</pre>","predict":{"q":"Natija?","o":["[0, 1, 2]","[0, 1, nan]","KeyError","[0, 1, -1]"],"a":1},"result":"<code>[0.0, 1.0, nan]</code>","why":"A value that is not in the dictionary becomes <code>NaN</code>: no error is raised, but later the model “crashes” on NaN.","more":"Make it a habit to check with <code>isna().sum()</code> after map."}]
   </script></div>
 </section>
 
@@ -1303,11 +1303,11 @@ for p in pipe.predict_proba(yangi)[:, 1]:
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"Education level: bachelor, master, doctorate How is it coded?","o":["OrdinalEncoder (sorted)","One-Hot (no matter the order)","No coding required","Frequency encoding"],"a":0,"e":"There is a natural order: bachelor &lt; Master ' s degree &lt; I was a doctoral student."},
-   {"q":"How many columns would you have if 5 brands were One-Hot (without drop_first)?","o":["5","4","1","25"],"a":0,"e":"One column for each category."},
-   {"q":"<code>OneHotEncoder(handle_unknown=\"ignore\")</code> noma’lum kategoriyani qanday kodlaydi?","o":["Barcha ustunlar 0","Xato beradi","Opens a new column","As the most common category"],"a":0,"e":"Does not belong to any particular category Total 0."},
-   {"q":"What is LabelEncoder primarily designed for?","o":["To encode the class of target (s)","For the preparation of nominal characters on a linear model","To scale numbers","To divide text into words"],"a":0,"e":"U bitta ustun (y) uchun; belgilar uchun OrdinalEncoder/OneHotEncoder."},
-   {"q":"Nega train va test’ni alohida <code>pd.get_dummies</code> qilish xavfli?","o":["The number and order of columns may not match","U juda sekin","U NaN qaytaradi","It encodes only numbers"],"a":0,"e":"The set of columns is different if the test has a new category or no category."}]
+  [{"q":"Which method encodes “Education level: bachelor, master, doctoral student”?","o":["OrdinalEncoder (with a given order)","One-Hot (order does not matter)","No encoding is needed","Frequency encoding"],"a":0,"e":"There is a natural order: bachelor &lt; master &lt; doctoral student."},
+   {"q":"If 5 brands are One-Hot encoded (without drop_first), how many columns are created?","o":["5","4","1","25"],"a":0,"e":"One column per category."},
+   {"q":"How does <code>OneHotEncoder(handle_unknown=\"ignore\")</code> encode an unknown category?","o":["All columns are 0","It raises an error","It opens a new column","As the most frequent category"],"a":0,"e":"It belongs to none of the known categories, so everything is 0."},
+   {"q":"What is LabelEncoder mainly intended for?","o":["Encoding the target (y) classes","Preparing nominal features for a linear model","Scaling numbers","Splitting text into words"],"a":0,"e":"It is for a single column (y); for features use OrdinalEncoder/OneHotEncoder."},
+   {"q":"Why is it risky to apply <code>pd.get_dummies</code> to train and test separately?","o":["The number and order of columns may not match","It is very slow","It returns NaN","It encodes only numbers"],"a":0,"e":"If the test set has new or missing categories, the set of columns differs."}]
   </script></div>
 </section>
 
@@ -1330,18 +1330,18 @@ for p in pipe.predict_proba(yangi)[:, 1]:
   <h2>Independent work</h2>
   <p>Independent work topic from the course syllabus: <b>“Feature engineering methods”</b> (4 hours). Following your variant, build a table of 20–40 rows (at least 2 nominal, 1 ordinal and 1 numeric column, plus a target). Justify the type of each categorical column, encode it with a suitable method (by hand and with sklearn), then build a model with <code>ColumnTransformer + Pipeline</code> and compare the cross-validation result with the “everything Label” version.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Students: Faculty, dormitory (yes/no), course (14), level of language proficiency (A1C1) → GPA for the semester.",
-   "The car ads (OLX): brand, color, gearbox, condition (bad/average/good/great) → the price.",
-   "Restaurant orders: type of food, method of payment, level of bitterness (low/medium/high) → presence or absence of tea.",
-   "Mobile tariffs: operator, type of tariff, status of the customer (plain/silver/gold) → switching to another operator.",
-   "Clothing store: category, color, size (XSXXL), season → whether returned.",
-   "Bank cards: type of card (Uzcard/Humo/Visa), city, category of the client (standard/premium/VIP) → monthly turnover.",
-   "Weather: wind direction (W, J, W, E), cloudiness (open/partial/full), temperature → whether it will rain.",
-   "Apartments: district, state of repair (unrepaired/cosmetic/new), type of house (brick/panel/monolithic), area → price.",
-   "Online courses: platform, topic, level of difficulty (elementary/intermediate/advanced) → whether the course has been completed.",
-   "Football games: team, opponent, venue (home/away), tournament stage (group/1/8/quarter/half/final) → number of goals scored.",
-   "Customers of the cafe: age group (1824/2534/35+), time of visit (morning/evening/evening), method of payment → cheque amount.",
-   "Bookshop: genre, language (Uzbek/Russian/English), type of cover, year of publication → number of copies sold."]
+  ["Students: faculty, dormitory (yes/no), year (1–4), language level (A1–C1) → semester GPA.",
+   "Car listings (OLX): make, colour, transmission, condition (poor/fair/good/excellent) → price.",
+   "Restaurant orders: dish type, payment method, spiciness (low/medium/high) → whether there was a tip.",
+   "Mobile plans: operator, plan type, customer status (regular/silver/gold) → whether they switch to another operator.",
+   "Clothing store: category, colour, size (XS–XXL), season → whether it was returned.",
+   "Bank cards: card type (Uzcard/Humo/Visa), city, customer tier (standard/premium/VIP) → monthly turnover.",
+   "Weather: wind direction (N, S, W, E), cloud cover (clear/partly/overcast), temperature → whether it rained.",
+   "Flats: district, renovation state (none/cosmetic/European-style), building type (brick/panel/monolithic), area → price.",
+   "Online courses: platform, topic, difficulty level (beginner/intermediate/advanced) → whether the course was completed.",
+   "Football matches: team, opponent, venue (home/away), tournament stage (group/round of 16/quarter/semi/final) → number of goals.",
+   "Café customers: age group (18–24/25–34/35+), time of visit (morning/noon/evening), payment method → bill amount.",
+   "Bookshop: genre, language (Uzbek/Russian/English), cover type, publication year → copies sold."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1574,7 +1574,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Memorize the keyboard shortcuts');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' or ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1685,7 +1685,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

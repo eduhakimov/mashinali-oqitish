@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"k-NN klassifikatori","d":"The new object is given a class by the majority vote of the nearest k learning examples. sklearn: KNeighborsClassifier."},
-   {"t":"k-NN regressori","d":"Predicts the weighted average of neighborhood values. sklearn: KNeighborsRegressor"},
-   {"t":"Minkowski masofasi","d":"(Σ|aᵢ − bᵢ|ᵖ)^(1/p). p = 1 — Manxetten, p = 2 — Evklid, p → ∞ — Chebyshev."},
-   {"t":"MinMaxScaler","d":"x′ = (x − min) / (max − min). Har bir belgi [0, 1] oralig‘iga keladi."},
-   {"t":"StandardScaler","d":"z = (x − μ) / σ. O‘rtacha 0, standart og‘ish 1. Outlierlarga MinMax’dan chidamliroq."},
-   {"t":"Leave-one-out (LOO)","d":"Testing each object in turn and training the others. it's very natural and cheap for k-NN."},
-   {"t":"Cross-validation","d":"Ma’lumotni K bo‘lakka bo‘lib, har birini navbat bilan test qilish; giperparametr (k) tanlashning ishonchli usuli."},
-   {"t":"weights=\"distance\"","d":"A neighbour's voice is more likely to be influenced by a neighbor close in proportion to 1/d."}
+   {"t":"k-NN klassifikatori","d":"Assigns a class to a new object by majority vote of the k nearest training examples. sklearn: KNeighborsClassifier."},
+   {"t":"k-NN regressori","d":"Predicts the (weighted) average of the neighbours' values. sklearn: KNeighborsRegressor."},
+   {"t":"Minkowski distance","d":"(Σ|aᵢ − bᵢ|ᵖ)^(1/p). p = 1 — Manxetten, p = 2 — Evklid, p → ∞ — Chebyshev."},
+   {"t":"MinMaxScaler","d":"x′ = (x − min) / (max − min). Each feature is brought into the [0, 1] range."},
+   {"t":"StandardScaler","d":"z = (x − μ) / σ. Mean 0, standard deviation 1. More robust to outliers than MinMax."},
+   {"t":"Leave-one-out (LOO)","d":"Testing on each object in turn while training on the rest. Very natural and cheap for k-NN."},
+   {"t":"Cross-validation","d":"Split the data into K parts and test on each in turn: a reliable way to choose the hyperparameter (k)."},
+   {"t":"weights=\"distance\"","d":"A neighbour's vote is proportional to 1/d: a close neighbour has more influence."}
   ]
   </script></div>
 </section>
@@ -723,9 +723,9 @@ code{color:var(--accent)}
   <div class="callout warn"><span class="ct">Remember</span><p>In k-NN <b>scaling is part of the algorithm</b>. Put it inside a Pipeline: <code>make_pipeline(StandardScaler(), KNeighborsClassifier())</code>. Then in every fold of cross-validation the scaler is trained only on the training part.</p></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
   [{"s":"Minkowski masofasi p = 1 da Manxetten masofasiga teng.","a":true,"e":"(Σ|d|¹)¹ = Σ|d|."},
-   {"s":"All values after MinMaxScaler are in the range [0, 1] (in the study set).","a":true,"e":"In a test, the values outside of the min/max range can be less than 0 or greater than 1."},
-   {"s":"It's true that k-NN da k is chosen based on the accuracy of the study set.","a":false,"e":"k = 1 o‘quvda doim 100% beradi. Validatsiya yoki cross-validation kerak."},
-   {"s":"KNeighborsRegressor returns the mean of the values of neighbors.","a":true,"e":"weights=\"distance\" bo‘lsa — vaznli o‘rtacha."}]
+   {"s":"After MinMaxScaler all values lie in the [0, 1] range (on the training set).","a":true,"e":"On the test set, values outside the training min/max can be less than 0 or greater than 1."},
+   {"s":"It is correct to choose k in k-NN by accuracy on the training set.","a":false,"e":"k = 1 always gives 100% on training. Validation or cross-validation is needed."},
+   {"s":"KNeighborsRegressor returns the average of the neighbours' values.","a":true,"e":"With weights=\"distance\", it is a weighted average."}]
   </script></div>
 </section>
 
@@ -871,8 +871,8 @@ print("Bashorat:", Counter(s for d, s, _ in masofa[:5]).most_common(1)[0][0])
       function P(v){ return [20+(v[0]-O.x0)*sx, 360-(v[1]-O.y0)*sy]; }
       cx.clearRect(0,0,cv.width,cv.height);
       cx.strokeStyle='rgba(133,128,176,.35)'; cx.beginPath(); cx.moveTo(20,20); cx.lineTo(20,360); cx.lineTo(620,360); cx.stroke();
-      cx.fillStyle='#8580B0'; cx.font='12px Inter, without serif';
-      cx.fillText(md==='raw'?'og‘irlik (g)  →':'og‘irlik (masshtablangan) →',470,375); cx.fillText(md==='raw'?'↑ diameter (cm) the same unit!':'↑ diametr (masshtablangan)',26,16);
+      cx.fillStyle='#8580B0'; cx.font='12px Inter, sans-serif';
+      cx.fillText(md==='raw'?'weight (g)  →':'weight (scaled) →',470,375); cx.fillText(md==='raw'?'↑ diameter (cm): same units!':'↑ diametr (masshtablangan)',26,16);
       var qt=tr(q), R=D.map(function(r){ return {d:dist(tr(r),qt),c:r[2],r:r}; }).sort(function(a,b){ return a.d-b.d; }), nb=R.slice(0,k), v=[0,0,0];
       nb.forEach(function(n){ v[n.c]++; }); var bc=v.indexOf(Math.max.apply(null,v));
       var rad=nb[nb.length-1].d, c0=P(qt), t=w.querySelector('.a10-d').value;
@@ -885,7 +885,7 @@ print("Bashorat:", Counter(s for d, s, _ in masofa[:5]).most_common(1)[0][0])
       nb.forEach(function(n){ var p=P(tr(n.r)); cx.beginPath(); cx.moveTo(c0[0],c0[1]); cx.lineTo(p[0],p[1]); cx.strokeStyle=COL[n.c]; cx.stroke(); });
       D.forEach(function(r){ var p=P(tr(r)); cx.beginPath(); cx.arc(p[0],p[1],6,0,7); cx.fillStyle=COL[r[2]]; cx.fill(); });
       cx.beginPath(); cx.arc(c0[0],c0[1],8,0,7); cx.fillStyle='#fff'; cx.fill(); cx.lineWidth=3; cx.strokeStyle=COL[bc]; cx.stroke(); cx.lineWidth=1;
-      w.querySelector('.a10-o').textContent='So‘rov: '+q[0].toFixed(0)+' g, '+q[1].toFixed(2)+' sm → bashorat: '+NOM[bc].toUpperCase()+'   (ovozlar: olma '+v[0]+', nok '+v[1]+', behi '+v[2]+')\nEng yaqin 3 tasi: '+nb.slice(0,3).map(function(n){ return NOM[n.c]+' ('+n.r[0]+' g, '+n.r[1]+' sm)'; }).join('; ')+(md==='raw'?'\nDiqqat: bu rejimda masofani deyarli faqat og‘irlik belgilaydi.':'');
+      w.querySelector('.a10-o').textContent='Query: '+q[0].toFixed(0)+' g, '+q[1].toFixed(2)+' sm → bashorat: '+NOM[bc].toUpperCase()+'   (votes: apple '+v[0]+', nok '+v[1]+', behi '+v[2]+')\nNearest 3: '+nb.slice(0,3).map(function(n){ return NOM[n.c]+' ('+n.r[0]+' g, '+n.r[1]+' sm)'; }).join('; ')+(md==='raw'?'\nNote: in this mode, distance is determined almost entirely by weight.':'');
     }
     cv.addEventListener('click',function(e){
       var b=cv.getBoundingClientRect(), px=(e.clientX-b.left)*cv.width/b.width, py=(e.clientY-b.top)*cv.height/b.height;
@@ -974,9 +974,9 @@ for k in (1, 3, 5):
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"Ortiqcha belgi","task":"<p>The character (1, 2, 3, ...) of the order number on the conveyor is added to the fruit data and StandardScaler is applied.</p>","predict":{"q":"How does the k-NN specification typically change?","o":["Oshadi","Sound random character adds noise to the distance","O‘zgarmaydi","It will always be 100%"],"a":1},"result":"Odatda <b>tushadi</b>","why":"k-NN barcha belgilarni teng og‘irlikda hisobga oladi; sinfga aloqasiz belgi «yaqinlik»ni buzadi.","more":"Therefore, it is useful to select characters before k-NN (Lecture 4)."},
-   {"t":"New sized fruit in test","task":"<p>The MinMaxScaler training kit (weight 140320 g) was used.</p>","predict":{"q":"What's its scaled weight?","o":["1.0","≈ 1.44","0","Xato chiqadi"],"a":1},"result":"(400 − 140) / 180 ≈ <b>1.44</b>","why":"The scalar doesn't truncate the test value, it just replaces the linearity of the reading with min/max i.","more":"clip=True parametri bilan [0, 1] ga qirqish mumkin."},
-   {"t": "Teng ovoz", "task": "<p>3 sinfli masala, k = 4. Qo‘shnilar: olma, olma, nok, nok (eng yaqini — nok).</p>", "predict": {"q": "sklearn (weights=\"uniform\") nima qaytaradi?", "o": ["nok", "olma", "Tasodifiy sinf", "Xato chiqadi"], "a": 0}, "result": "<b>nok</b>", "why": "Equivalently, sklearn returns the class in the list of classes_ (alphabetically: beehive, nut, apple) that preceded it. This time it matched its nearest neighbor, but this is random!", "more": "Teng ovozlarga tayanmang: toq k (ikki sinfda) yoki weights=\"distance\" ishlating."}]
+  [{"t":"Irrelevant feature","task":"<p>A “number on the conveyor” feature (1, 2, 3, …) was added to the fruit data and StandardScaler was applied.</p>","predict":{"q":"How does k-NN accuracy usually change?","o":["It goes up","It drops: a random feature adds noise to the distance","Does not change","It is always 100%"],"a":1},"result":"It usually <b>drops</b>","why":"k-NN weighs all features equally; a feature unrelated to the class distorts “closeness”.","more":"That is why feature selection before k-NN is useful (Lecture 4)."},
+   {"t":"A fruit of a new size in the test set","task":"<p>MinMaxScaler was fitted on the training set (weight 140–320 g). A 400-gram quince appeared in the test set.</p>","predict":{"q":"What is its scaled weight?","o":["1.0","≈ 1.44","0","An error occurs"],"a":1},"result":"(400 − 140) / 180 ≈ <b>1.44</b>","why":"The scaler does not clip test values; it only transforms them linearly using the training min/max.","more":"With the clip=True parameter values can be clipped to [0, 1]."},
+   {"t": "Tied vote", "task": "<p>A 3-class problem, k = 4. Neighbours: apple, apple, pear, pear (the nearest is a pear).</p>", "predict": {"q": "What does sklearn (weights=\"uniform\") return?", "o": ["nok", "olma", "Random class", "An error occurs"], "a": 0}, "result": "<b>nok</b>", "why": "On a tie sklearn returns the class that comes first in classes_ (alphabetically: behi, nok, olma). This time it matched the nearest neighbour, but that is chance!", "more": "Do not rely on ties: use an odd k (with two classes) or weights=\"distance\"."}]
   </script></div>
 </section>
 
@@ -1260,11 +1260,11 @@ print("Bashoratlar bir xil:", bool((mine == skl).all()))
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"If mass (g) and diameter (cm) are not scaled, what determines the distance in k-NN?","o":["Og‘irlik","Diametr","Ikkalasi teng","Sinf nomi"],"a":0,"e":"Weight differences are dozens, and diameter differences are less than 1."},
-   {"q":"What is the MinMaxScaler formula?","o":["(x − min) / (max − min)","(x − μ) / σ","x / max","log(x)"],"a":0,"e":"The result is in the training set [0, 1]."},
-   {"q":"(0, 0) va (3, 4) orasidagi Chebyshev masofasi?","o":["4","5","7","3"],"a":0,"e":"max(|3|, |4|) = 4."},
-   {"q":"KNeighborsClassifier(p=1) qaysi masofani ishlatadi?","o":["Manxetten","Evklid","Chebyshev","Kosinus"],"a":0,"e":"Minkowski p = 1."},
-   {"q":"What is the correct way to choose k?","o":["Best mean accuracy by cross-validation","Maximum reading accuracy k","Har doim k = 1","Best k in the test suite"],"a":0,"e":"O‘quv aniqligi k = 1 ni tanlaydi, test bo‘yicha tanlash — leakage."}]
+  [{"q":"If weight (g) and diameter (cm) are not scaled, what mainly determines the distance in k-NN?","o":["Weight","Diametr","Ikkalasi teng","Sinf nomi"],"a":0,"e":"Weight differences are in the tens, diameter differences less than 1."},
+   {"q":"Which is the MinMaxScaler formula?","o":["(x − min) / (max − min)","(x − μ) / σ","x / max","log(x)"],"a":0,"e":"On the training set the result is in the [0, 1] range."},
+   {"q":"Chebyshev distance between (0, 0) and (3, 4)?","o":["4","5","7","3"],"a":0,"e":"max(|3|, |4|) = 4."},
+   {"q":"Which distance does KNeighborsClassifier(p=1) use?","o":["Manxetten","Evklid","Chebyshev","Kosinus"],"a":0,"e":"Minkowski p = 1."},
+   {"q":"What is the right way to choose k?","o":["The best mean accuracy in cross-validation","The k with the maximum training accuracy","Always k = 1","The best k on the test set"],"a":0,"e":"Training accuracy would pick k = 1, and choosing by the test set is leakage."}]
   </script></div>
 </section>
 
@@ -1287,17 +1287,17 @@ print("Bashoratlar bir xil:", bool((mine == skl).all()))
   <p>Independent work topic from the course syllabus: <b>“The k-NN algorithm and distance functions”</b> (4 hours). On the dataset of your variant: 1) write k-NN without libraries; 2) compare the Euclidean, Manhattan and Chebyshev distances; 3) put the results without scaling, with MinMax and with Standard in a table; 4) choose k by cross-validation and report the final test accuracy.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["load_iris: barcha 4 belgi, k = 1…20, uch xil masofa.",
-   "load_wine: determine the scaling effect (method 3) and the best k.",
-   "load_breast_cancer: weights=\"uniform\" va \"distance\" ni taqqoslang.",
+   "load_wine: determine the effect of scaling (3 methods) and the best k.",
+   "load_breast_cancer: compare weights=\"uniform\" and \"distance\".",
    "load_digits: 1797 rasm, 64 belgi; k-NN aniqligi va bashorat vaqtini o‘lchang (time moduli).",
-   "The 30-line data you created: phone model segment (price, GB of memory, MP of camera) → budget / medium / flagship.",
-   "The data you created: students (grades, average, library visits) → excellent/good/satisfactory.",
-   "make_moons(n_samples=200, noise=0.3, random_state=0): k = 1, 15, 75 da aniqlik va chegara shaklini tahlil qiling.",
-   "KNeighborsRegressor: the price of an apartment (area, rooms, floor) is a 25-line data structure that you create.",
-   "load_iris: k-NN and compare the logistic regression to 5-fold CV.",
-   "Add a random (noise) character to the fruit data and show how accuracy changes.",
-   "load_wine: kosinus masofasi (metric=\"cosine\") va Evklidni taqqoslang.",
-   "The data you created: car (engine size, weight, price) → sedan / crossover / truck."]
+   "Your own 30-row data: phone model segment (price, storage GB, camera MP) → “budget / mid-range / flagship”.",
+   "Your own data: students (attendance, average score, library visits) → “excellent / good / satisfactory”.",
+   "make_moons(n_samples=200, noise=0.3, random_state=0): analyse accuracy and boundary shape at k = 1, 15, 75.",
+   "KNeighborsRegressor: flat price (area, rooms, floor), your own 25-row data.",
+   "load_iris: compare k-NN and logistic regression with 5-fold CV.",
+   "Add a random (noise) feature to the fruit data and show how accuracy changes.",
+   "load_wine: compare cosine distance (metric=\"cosine\") and Euclidean.",
+   "Your own data: car (engine size, weight, price) → “sedan / crossover / truck”."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1640,7 +1640,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Learning curve","d":"В зависимости от размера учебного пакета результат обучения и валидации. sklearn: <code>learning_curve</code>."},
-   {"t":"Validation curve","d":"В зависимости от одного гиперпараметра (alpha, degree, max_depth) результатов тренировки и валидации. sklearn: <code>validation_curve</code>."},
-   {"t":"Ridge (L2)","d":"<code>MSE + α·Σw²</code>. Уменьшает коэффициенты по отношению к нулю (shrinkage)."},
-   {"t":"Lasso (L1)","d":"<code>MSE + α·Σ|w|</code>. Kichik koeffitsientlarni aynan nolga tushiradi (sparsity) — belgilarni tanlaydi."},
-   {"t":"Elastic Net","d":"L1 va L2 aralashmasi; <code>l1_ratio</code> — L1 ulushi. Bog‘liq belgilar guruhini birga saqlaydi."},
-   {"t":"alpha (α)","d":"Jarima kuchi. 0 — oddiy regressiya; katta — juda sodda model. Logistic Regression va SVM da teskari parametr: C ≈ 1/α."},
-   {"t":"PolynomialFeatures","d":"Создает уровни и умножения символов: (x1, x2) → (1, x1, x2, x12, x1x2, x22)."},
-   {"t":"RidgeCV / LassoCV","d":"модели, которые автоматически выбирают лучший из списка значений альфа с внутренней перекрестной валидацией."}
+   {"t":"Кривая обучения (learning curve)","d":"Зависимость результата на train и validation от размера обучающей выборки. sklearn: <code>learning_curve</code>."},
+   {"t":"Validation curve","d":"Зависимость результата на train и validation от одного гиперпараметра (alpha, degree, max_depth). sklearn: <code>validation_curve</code>."},
+   {"t":"Ridge (L2)","d":"<code>MSE + α·Σw²</code>. Равномерно сжимает коэффициенты к нулю (shrinkage)."},
+   {"t":"Lasso (L1)","d":"<code>MSE + α·Σ|w|</code>. Обнуляет малые коэффициенты точно в ноль (sparsity) — отбирает признаки."},
+   {"t":"Elastic Net","d":"Смесь L1 и L2; <code>l1_ratio</code> — доля L1. Сохраняет группу связанных признаков вместе."},
+   {"t":"alpha (α)","d":"Сила штрафа. 0 — обычная регрессия; большая — очень простая модель. В Logistic Regression и SVM обратный параметр: C ≈ 1/α."},
+   {"t":"PolynomialFeatures","d":"Создаёт степени и произведения признаков: (x₁, x₂) → (1, x₁, x₂, x₁², x₁x₂, x₂²). Сложность — degree."},
+   {"t":"RidgeCV / LassoCV","d":"Модели, автоматически выбирающие лучшее alpha из списка с помощью внутренней кросс-валидации."}
   ]
   </script></div>
 </section>
@@ -706,10 +706,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout def"><span class="ct">Формулы в scikit-learn</span><p><b>Ridge:</b> <code>||y − Xw||² + α·||w||²</code> &nbsp; <b>Lasso:</b> <code>(1/2n)·||y − Xw||² + α·||w||₁</code> &nbsp; <b>ElasticNet:</b> <code>(1/2n)·||y − Xw||² + α·ρ·||w||₁ + ½·α·(1 − ρ)·||w||²</code>. Свободный член (intercept) не штрафуется. Шкалы alpha у Ridge и Lasso различаются — одна и та же alpha штрафует их с разной силой.</p></div>
   <div class="w-tf" data-title="Разминка"><script type="application/json">
-  [{"s":"Большое пространство в кривой обучения между линиями train и validation является символом overfitting.","a":true,"e":"Модель знает тренинги намного лучше, чем валидация."},
-   {"s":"Когда альфа в Лассо слишком велика, все коэффициенты становятся 0.","a":true,"e":"В этом случае модель будет предсказывать только среднее значение (интерцепт) сильный underfitting."},
-   {"s":"StandardScaler не требуется перед регуляцией.","a":false,"e":"Штраф зависит от величины коэффициента, а величина - от масштаба символа."},
-   {"s":"Выберите альфу по результатам тестовой сетки.","a":false,"e":"Test только окончательная оценка. alpha с CV или validation."}]
+  [{"s":"Большой разрыв между кривыми train и validation на learning curve — признак переобучения.","a":true,"e":"Модель знает train гораздо лучше, чем validation, — высокий variance."},
+   {"s":"Если alpha в Lasso очень велика, все коэффициенты станут 0.","a":true,"e":"Тогда модель предсказывает только среднее (intercept) — сильное недообучение."},
+   {"s":"Перед regularization StandardScaler не обязателен.","a":false,"e":"Штраф зависит от величины коэффициента, а величина — от масштаба признака."},
+   {"s":"Правильно выбирать alpha по результату на тестовой выборке.","a":false,"e":"Test — только для итоговой оценки. alpha — через CV или validation."}]
   </script></div>
 </section>
 
@@ -820,20 +820,20 @@ for nom, reg in [("LinearRegression", LinearRegression()), ("Ridge(alpha=1)", Ri
       var cv=w.querySelector('.a15-b'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
       var M=4.5,y0=H/2;function Y(v){return y0-v/M*(H/2-30);}
       g.strokeStyle='rgba(255,255,255,.25)';g.beginPath();g.moveTo(30,y0);g.lineTo(W-10,y0);g.stroke();
-      g.font='12px Интер, безсерифный';
+      g.font='12px Inter, sans-serif';
       for(var k=0;k<d;k++){var x=45+k*(W-60)/d,bw=(W-60)/d-14;
         g.strokeStyle='rgba(255,255,255,.45)';g.setLineDash([4,3]);g.strokeRect(x,Math.min(Y(ts[k]),y0),bw,Math.abs(Y(ts[k])-y0)||1);g.setLineDash([]);
         g.fillStyle=Math.abs(wv[k])<1e-6?'rgba(133,128,176,.5)':CL[k];var v=Math.max(-M,Math.min(M,wv[k]));g.fillRect(x+4,Math.min(Y(v),y0),bw-8,Math.abs(Y(v)-y0)||2);
         g.fillStyle='#BDB6E2';g.fillText('x'+(k+1),x+bw/2-7,H-8);g.fillText(wv[k].toFixed(2),x+bw/2-14,v>=0?Y(v)-6:Y(v)+14);}
-      g.fillStyle='#BDB6E2';g.fillText('коэффициенты (рамка действительная)',35,18);
+      g.fillStyle='#BDB6E2';g.fillText('коэффициенты (рамка — истинные)',35,18);
       var P=path(),c2=w.querySelector('.a15-p'),h=c2.getContext('2d'),W2=c2.width,H2=c2.height;h.clearRect(0,0,W2,H2);
       function X2(ee){return 40+(ee+30)/60*(W2-60);}function Y2(v){return H2/2-v/M*(H2/2-30);}
       h.strokeStyle='rgba(255,255,255,.25)';h.beginPath();h.moveTo(40,H2/2);h.lineTo(W2-15,H2/2);h.stroke();
       for(k=0;k<d;k++){h.strokeStyle=CL[k];h.lineWidth=2;h.beginPath();P.forEach(function(p,q){var yy=Y2(Math.max(-M,Math.min(M,p[1][k])));q?h.lineTo(X2(p[0]),yy):h.moveTo(X2(p[0]),yy);});h.stroke();}
       h.strokeStyle='#F1EEFF';h.setLineDash([5,4]);h.beginPath();h.moveTo(X2(e),15);h.lineTo(X2(e),H2-25);h.stroke();h.setLineDash([]);
-      h.fillStyle='#BDB6E2';h.font='12px Интер, безсерифный';[-3,-2,-1,0,1,2,3].forEach(function(p){h.fillText('1e'+p,X2(p*10)-10,H2-8);});h.fillText('koeffitsient yo‘llari ('+(mode==='ridge'?'Ridge':'Lasso')+')',45,18);
+      h.fillStyle='#BDB6E2';h.font='12px Inter, sans-serif';[-3,-2,-1,0,1,2,3].forEach(function(p){h.fillText('1e'+p,X2(p*10)-10,H2-8);});h.fillText('пути коэффициентов ('+(mode==='ridge'?'Ridge':'Lasso')+')',45,18);
       var nz=wv.filter(function(v){return Math.abs(v)>1e-6;}).length,tr=mse(wv,Xs,TR.y),va=mse(wv,Vs,VA.y);
-      w.querySelector('.a15-st').textContent=(mode==='ridge'?'Ridge':'Lasso')+', alpha = '+(al<0.01?al.toExponential(2):al.toFixed(3))+'\nTrain MSE = '+tr.toFixed(3)+'   Validation MSE = '+va.toFixed(3)+'\nNoldan farqli koeffitsientlar: '+nz+' / 8   ||w||₂ = '+Math.sqrt(wv.reduce(function(a,b){return a+b*b;},0)).toFixed(3)+'\n'+(va<=bestV()[1]*1.05?'Зона равновесия: ошибка валидации близка к минимуму.':e<bestV()[0]?'Overfitting: train error меньше, validation больше увеличить альфа.':'Underfitting: штраф очень сильный alpha уменьшить.');}
+      w.querySelector('.a15-st').textContent=(mode==='ridge'?'Ridge':'Lasso')+', alpha = '+(al<0.01?al.toExponential(2):al.toFixed(3))+'\nTrain MSE = '+tr.toFixed(3)+'   Validation MSE = '+va.toFixed(3)+'\nНенулевых коэффициентов: '+nz+' / 8   ||w||₂ = '+Math.sqrt(wv.reduce(function(a,b){return a+b*b;},0)).toFixed(3)+'\n'+(va<=bestV()[1]*1.05?'Зона равновесия: ошибка на validation близка к минимуму.':e<bestV()[0]?'Overfitting: ошибка на train мала, на validation велика — увеличьте alpha.':'Underfitting: штраф слишком силён — уменьшите alpha.');}
     var BV={};function bestV(){if(BV[mode])return BV[mode];var be=-30,bv=1e9;for(var e2=-30;e2<=30;e2++){var v2=mse(fit(Math.pow(10,e2/10)),Vs,VA.y);if(v2<bv){bv=v2;be=e2;}}BV[mode]=[be,bv];return BV[mode];}
     w.querySelector('.a15-a').addEventListener('input',draw);
     w.querySelectorAll('.a15-tg button').forEach(function(b){b.addEventListener('click',function(){mode=b.dataset.m;w.querySelectorAll('.a15-tg button').forEach(function(x){x.classList.toggle('on',x===b);});draw();});});
@@ -842,9 +842,9 @@ for nom, reg in [("LinearRegression", LinearRegression()), ("Ridge(alpha=1)", Ri
   })();
   </script>
   <div class="w-trials" data-title="Сделайте прогноз в симуляторе"><script type="application/json">
-  [{"t":"Lasso, alpha ≈ 0.3","task":"<p>Lasso rejimida alpha ni 0.3 atrofiga qo‘ying.</p>","predict":{"q":"Сколько коэффициентов будет отличаться от нуля?","o":["8 tasi ham","Приблизительно 34 в основном реальные существенные знаки","0 ta","Faqat 1 ta"],"a":1},"result":"Обычно остается х1, х3, х6 (иногда еще один).","why":"L1 не покупает знаки, которые приносят небольшую выгоду, с коэффициентом точно 0.","more":"Это превращает Лассо в инструмент автоматического выбора функций."},
-   {"t":"Ridge, alpha = 1000","task":"<p>Нажмите на альфа, чтобы получить максимальное значение (1000) в режиме Ridge.</p>","predict":{"q":"Что происходит с коэффициентами?","o":["Hammasi aynan 0","Все очень маленькие, но отличные от нуля.","O‘zgarmaydi","Kattalashadi"],"a":1},"result":"Почти все столбцы исчезли, но в отличие от Нуль: 8 / 8.","why":"L2 пропорционально уменьшает штрафные коэффициенты, но не сводит их к нулю.","more":"Поезд и ошибка валидации оба большие теперь не подходят."},
-   {"t":"Лучший альфа","task":"<p>В обоих режимах нажмите Best alpha и сравните validation MSE.</p>","predict":{"q":"Какой из них лучше справляется с этой задачей?","o":["Лассо , потому что настоящая модель редкая (важны только 3 символа)","Ridge — doim","Не может быть разницы","Hech biri"],"a":0},"result":"Обычно Лассо дает немного лучше или равное результату.","why":"Это гипотеза, что большинство действительных коэффициентов - нуль L1.","more":"Если бы все эти персонажи хоть немного действовали, Ридж победил бы."}]
+  [{"t":"Lasso, alpha ≈ 0.3","task":"<p>В режиме Lasso установите alpha около 0.3.</p>","predict":{"q":"Сколько коэффициентов останутся ненулевыми?","o":["Все 8","Примерно 3–4 — в основном действительно важные признаки","0 ta","Только 1"],"a":1},"result":"Обычно остаются x1, x3, x6 (и иногда ещё один).","why":"Штраф L1 не «покупает» признаки с малой пользой — их коэффициент ровно 0.","more":"Это делает Lasso инструментом автоматического отбора признаков."},
+   {"t":"Ridge, alpha = 1000","task":"<p>В режиме Ridge сдвиньте alpha на максимум (1000).</p>","predict":{"q":"Что происходит с коэффициентами?","o":["Все ровно 0","Все очень малы, но не равны нулю","Не меняется","Увеличится"],"a":1},"result":"Все столбики почти исчезают, но «Ненулевых: 8 / 8».","why":"Штраф L2 пропорционально уменьшает коэффициенты, но не обнуляет их.","more":"Ошибки на train и validation обе велики — теперь это underfitting."},
+   {"t":"Лучшее alpha","task":"<p>Нажмите «Лучшее alpha» в обоих режимах и сравните MSE на validation.</p>","predict":{"q":"Какой из них, ожидается, будет лучше на этих данных?","o":["Lasso — потому что истинная модель разреженная (важны лишь 3 признака)","Ridge — всегда","Разницы быть не может","Hech biri"],"a":0},"result":"Обычно Lasso даёт чуть лучший или равный результат.","why":"Большинство истинных коэффициентов нулевые — именно это предполагает L1.","more":"Если бы все признаки влияли понемногу, победил бы Ridge."}]
   </script></div>
 
   <h3>Типовое задание 3. Ridge: validation curve по alpha и RidgeCV</h3>
@@ -1193,11 +1193,11 @@ print("G‘olib:", max(natija, key=natija.get))
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Polinom darajasi 15 da train MSE = 0.01, test MSE = 2.4. Birinchi qadam?","o":["Добавить или уменьшить уровень Ridge/Lasso","Повышение уровня на 20","Отобразить альфу на 0","Testni kichraytirish"],"a":0,"e":"Необходимо ограничить эту мощную модель перегрузки."},
-   {"q":"Основные отличия Лассо от Риджа?","o":["Понижает некоторые коэффициенты до нуля","Koeffitsientlarni kattalashtiradi","Intercept’ni jarimalaydi","Работает только в классификаторе"],"a":0,"e":"L1 sparsity и feature selection."},
+  [{"q":"Polinom darajasi 15 da train MSE = 0.01, test MSE = 2.4. Birinchi qadam?","o":["Добавить Ridge/Lasso или уменьшить степень","Увеличить степень до 20","Сделать alpha равным 0","Уменьшить тестовую выборку"],"a":0,"e":"Это сильное переобучение — модель нужно ограничить."},
+   {"q":"Главное отличие Lasso от Ridge?","o":["Обнуляет некоторые коэффициенты точно в ноль","Увеличивает коэффициенты","Штрафует intercept","Работает только в классификации"],"a":0,"e":"L1 — разреженность и отбор признаков."},
    {"q":"S(z = −2.5, α = 1) soft-thresholding natijasi?","o":["−1.5","−2.5","0","1.5"],"a":0,"e":"sign(−2.5)·max(2.5 − 1, 0) = −1.5."},
-   {"q":"По мере роста альфа в curve_validation ошибка train увеличивалась, а затем уменьшалась. Какую альфу выбрать?","o":["Ошибка валидации минимальная","Ошибка поезда минимальная","Eng katta","Eng kichik"],"a":0,"e":"Валидационный минимум баланс биаса и вариантности."},
-   {"q":"LogisticRegression(C=0.001) qanday model?","o":["Сильная регуляризация, очень простая","Regularizationsiz","Overfitting qiluvchi","L1 li"],"a":0,"e":"C = 1/α: kichik C — kuchli jarima."}]
+   {"q":"В validation_curve с ростом alpha ошибка на train растёт, а на validation сначала падает, потом растёт. Какое alpha выбрать?","o":["С минимальной ошибкой на validation","С минимальной ошибкой на train","Наибольшая","Самое маленькое"],"a":0,"e":"Минимум на validation — баланс bias и variance."},
+   {"q":"LogisticRegression(C=0.001) qanday model?","o":["С сильной regularization, очень простая","Regularizationsiz","Переобучающийся","L1 li"],"a":0,"e":"C = 1/α: малое C — сильный штраф."}]
   </script></div>
 </section>
 
@@ -1232,7 +1232,7 @@ print("G‘olib:", max(natija, key=natija.get))
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Regularization: L1 и L2 regularization»</b> (4 часа). По своему варианту постройте переобучающуюся модель, поставьте диагноз и улучшите её с помощью L1/L2.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["sin(2x) + shovqin, 25 nuqta: degree = 12, Ridge alpha = 1e-6…1e3 validation curve.","load_diabetes: PolynomialFeatures(2) + Lasso; alpha bo‘yicha tanlangan belgilar jadvali.","make_regression(n_samples=50, n_features=100, n_informative=10): LinearRegression, Ridge, Lasso, ElasticNet solishtirmasi.","load_breast_cancer: LogisticRegression L1 va L2, C = 0.001…1000; noldan farqli koeffitsientlar soni grafigi.","exp(x/2) + shovqin, 30 nuqta: degree = 10, learning curve (LinearRegression va Ridge).","load_diabetes: RidgeCV va LassoCV alpha’lari va test R²; koeffitsient yo‘llari grafigi.","O‘zingiz tuzgan 30 ta kvartira (maydon, xonalar, qavat, yosh, masofa → narx): degree = 3 bilan overfitting va Ridge.","make_classification(n_samples=200, n_features=50, n_informative=5): LogisticRegression C bo‘yicha validation curve.","cos(3x) + shovqin: degree = 15, Lasso vs Ridge — qaysi darajadagi hadlar qoladi?","load_diabetes: ElasticNet, l1_ratio = 0.1, 0.5, 0.9; ElasticNetCV natijalari.","make_regression и коллинеарные символы (копии одного знака с тремя колебаниями): Сравните коэффициенты Лассо и Риджа","load_breast_cancer: train hajmi 30, 60, 120, 240 da L2 LogisticRegression learning curve, C = 0.01 va 100."]
+  ["sin(2x) + shovqin, 25 nuqta: degree = 12, Ridge alpha = 1e-6…1e3 validation curve.","load_diabetes: PolynomialFeatures(2) + Lasso; alpha bo‘yicha tanlangan belgilar jadvali.","make_regression(n_samples=50, n_features=100, n_informative=10): LinearRegression, Ridge, Lasso, ElasticNet solishtirmasi.","load_breast_cancer: LogisticRegression L1 va L2, C = 0.001…1000; noldan farqli koeffitsientlar soni grafigi.","exp(x/2) + шум, 30 точек: degree = 10, learning curve (LinearRegression и Ridge).","load_diabetes: RidgeCV va LassoCV alpha’lari va test R²; koeffitsient yo‘llari grafigi.","Составленные вами 30 квартир (площадь, комнаты, этаж, возраст, расстояние → цена): переобучение при degree = 3 и Ridge.","make_classification(n_samples=200, n_features=50, n_informative=5): validation curve по C для LogisticRegression.","cos(3x) + шум: degree = 15, Lasso против Ridge — члены каких степеней остаются?","load_diabetes: ElasticNet, l1_ratio = 0.1, 0.5, 0.9; ElasticNetCV natijalari.","Коллинеарные признаки на основе make_regression (3 зашумлённые копии одного признака): сравните коэффициенты Lasso и Ridge.","load_breast_cancer: learning curve L2 LogisticRegression при размерах train 30, 60, 120, 240, C = 0.01 и 100."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1465,7 +1465,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Запомните горячие клавиши');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' или ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1576,7 +1576,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/1_Maruza_darslari/05_Supervised_learning_Linear_Regression.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/1_Maruza_darslari/05_Supervised_learning_Linear_Regression.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/1_Maruza_darslari/05_Supervised_learning_Linear_Regression.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/1_Maruza_darslari/05_Supervised_learning_Linear_Regression.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/1_Maruza_darslari/05_Supervised_learning_Linear_Regression.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "M05", "kind": "maruza", "num": 5, "prog": "ml", "title": "监督学习（Supervised learning）。线性回归（Linear Regression）", "lead": "你在 OLX 上看到一则公寓广告：80 m²，价格 6.5 万美元。是贵还是便宜？能回答这个问题的最简单、最著名的模型就是<b>线性回归</b>。本课你将手动在散点之间画出“最佳直线”，用 <b>loss function</b> 衡量它的误差，并逐步观察计算机如何借助 <b>gradient descent</b> 找到这条直线。", "duration": "2 个学时（80 分钟）", "goals": ["用生活实例解释监督学习和回归问题", "写出一元和多元线性回归模型，并解释其系数", "手工及用代码计算残差（residual）以及 MSE、MAE、RMSE 损失函数", "运用最小二乘法（解析解）公式", "从零编写梯度下降算法，并解释学习率的影响（收敛缓慢、振荡、发散）", "使用 scikit-learn 的 LinearRegression 和 SGDRegressor 模型"], "plan": ["线性回归模型、loss function与gradient descent"], "file": "05_Supervised_learning_Linear_Regression.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M05", "kind": "maruza", "num": 5, "prog": "ml", "title": "监督学习。Linear Regression", "lead": "你在 OLX 上看到一则公寓广告：80 m²，价格 6.5 万美元。是贵还是便宜？能回答这个问题的最简单、最著名的模型就是<b>线性回归</b>。本课你将手动在散点之间画出“最佳直线”，用 <b>loss function</b> 衡量它的误差，并逐步观察计算机如何借助 <b>gradient descent</b> 找到这条直线。", "duration": "2课时（80分钟）", "goals": ["用生活实例解释监督学习和回归问题", "写出一元和多元线性回归模型，并解释其系数", "手工及用代码计算残差（residual）以及 MSE、MAE、RMSE 损失函数", "运用最小二乘法（解析解）公式", "从零编写梯度下降算法，并解释学习率的影响（收敛缓慢、振荡、发散）", "使用 scikit-learn 的 LinearRegression 和 SGDRegressor 模型"], "plan": ["线性回归模型、loss function与gradient descent"], "file": "05_Supervised_learning_Linear_Regression.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>机器学习入门</span></a>
@@ -652,7 +652,7 @@ code{color:var(--accent)}
 <main>
 <header class="hero">
   <span class="kicker">讲座 · 机器学习 · Python</span>
-  <h1>监督学习（Supervised learning）。线性回归（Linear Regression）</h1>
+  <h1>监督学习。Linear Regression</h1>
   <p class="lead">你在 OLX 上看到一则公寓广告：80 m²，价格 6.5 万美元。是贵还是便宜？能回答这个问题的最简单、最著名的模型就是<b>线性回归</b>。本课你将手动在散点之间画出“最佳直线”，用 <b>loss function</b> 衡量它的误差，并逐步观察计算机如何借助 <b>gradient descent</b> 找到这条直线。</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>讲座 5</b></span>
@@ -670,16 +670,16 @@ code{color:var(--accent)}
   <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"Supervised learning","d":"辅导学习：给模型一个正确的答案 （y） 和符号 （X），它学会了 X → y 的关系."},
-   {"t":"Regressiya","d":"结果是一个连续数：价格，温度，交付时间，分数."},
-   {"t":"线性回归","d":"Model: ŷ = w₁x₁ + w₂x₂ + … + b. Natija belgilarning og‘irlikli yig‘indisi."},
-   {"t":"Og‘irlik (weight, w)","d":"这是一个指标变化率，它表示预测的变化是多少."},
-   {"t":"自由边界 （bias，b）","d":"Intercept: barcha belgilar 0 bo‘lganda bashorat qiymati; chiziqning Oy o‘qini kesish nuqtasi."},
-   {"t":"Qoldiq (residual)","d":"Haqiqiy va bashorat qilingan qiymat farqi: e = y − ŷ."},
-   {"t":"Loss function","d":"错误函数：用一个数字来衡量模型的差异 （MSE，MAE）."},
-   {"t":"MSE","d":"平均平方误差：余数的平方值. 这会对严重错误造成很大的惩罚."},
-   {"t":"Gradient","d":"函数的最小增长方向，是指该函数的乘积向量. 我们可以反过来缩小它."},
-   {"t":"Learning rate (α)","d":"学习速度：在梯度下降的步数. 非常小的缓慢，很大的远离."}
+   {"t":"监督学习","d":"监督学习：把特征（X）和正确答案（y）一起交给模型，让它学习 X → y 的关系。"},
+   {"t":"Regressiya","d":"结果为连续数值的问题：价格、气温、配送时间、分数。"},
+   {"t":"线性回归","d":"模型：ŷ = w₁x₁ + w₂x₂ + … + b。结果是各特征的加权和。"},
+   {"t":"权重（weight，w）","d":"表示某特征增加 1 个单位时预测值变化多少的系数。"},
+   {"t":"偏置（bias，b）","d":"Intercept：所有特征为 0 时的预测值；直线与 y 轴的交点。"},
+   {"t":"Qoldiq (residual)","d":"真实值与预测值之差：e = y − ŷ。"},
+   {"t":"Loss function","d":"损失函数：用一个数衡量模型有多差（MSE、MAE）。"},
+   {"t":"MSE","d":"Mean Squared Error：残差平方的平均值。对大误差惩罚很重。"},
+   {"t":"Gradient","d":"由偏导数组成、指向函数增长最快方向的向量。要让函数减小，就沿反方向走。"},
+   {"t":"学习率（α）","d":"学习率：梯度下降中的步长。太小则慢，太大则发散。"}
   ]
   </script></div>
 </section>
@@ -766,7 +766,7 @@ code{color:var(--accent)}
     function par(){ var wv=(yb-ya)/(xb-xa); return {w:wv,b:ya-wv*xa}; }
     function draw(){
       var acc=css('--accent','#E879F9'), ac2=css('--accent-2','#38BDF8'), mu=css('--muted','#8580B0'), wr=css('--warn','#FBBF24'), ok=css('--ok','#34D399'), tx=css('--text-2','#BDB6E2');
-      cx.clearRect(0,0,W,H); cx.strokeStyle=mu; cx.lineWidth=1; cx.font='12px 字体，无形'; cx.fillStyle=tx;
+      cx.clearRect(0,0,W,H); cx.strokeStyle=mu; cx.lineWidth=1; cx.font='12px Inter, sans-serif'; cx.fillStyle=tx;
       for(var gx=40; gx<=130; gx+=10){ cx.globalAlpha=.25; cx.beginPath(); cx.moveTo(px(gx),T); cx.lineTo(px(gx),H-B); cx.stroke(); cx.globalAlpha=1; cx.fillText(gx,px(gx)-8,H-B+16); }
       for(var gy=0; gy<=110; gy+=20){ cx.globalAlpha=.25; cx.beginPath(); cx.moveTo(L,py(gy)); cx.lineTo(W-R,py(gy)); cx.stroke(); cx.globalAlpha=1; cx.fillText(gy,L-28,py(gy)+4); }
       cx.fillText('maydon, m²',W-R-80,H-6); cx.fillText('价格（千美元）',L+4,T+10);
@@ -781,8 +781,8 @@ code{color:var(--accent)}
       var m=mse(q.w,q.b);
       w.querySelector('.m05-w').textContent=q.w.toFixed(3); w.querySelector('.m05-b').textContent=q.b.toFixed(2); w.querySelector('.m05-mse').textContent=m.toFixed(1);
       var msg=w.querySelector('.m05-msg'), r=m/ols.m;
-      if(w.dataset.show){ w.querySelector('.m05-best').textContent=ols.m.toFixed(1); msg.innerHTML=(r<1.05?':ik-kubok: Zo‘r! Sizning chizig‘ingiz optimalga juda yaqin. ':'绿色点最小平方线： ')+'w* = '+ols.w.toFixed(3)+', b* = '+ols.b.toFixed(2)+'. Har qanday boshqa chiziqning MSE si bundan katta — buni o‘zingiz tekshirib ko‘ring.'; }
-      else msg.innerHTML = r<1.1 ? ':ik-ok: Juda yaxshi! MSE optimalga 10% dan kamroq farq qiladi. Endi javobni ochib solishtiring.' : r<1.5 ? '你正在接近它. 放大方形：哪个是最大的方形？' : '拖动圆点，让直线穿过点“云”的中间。';
+      if(w.dataset.show){ w.querySelector('.m05-best').textContent=ols.m.toFixed(1); msg.innerHTML=(r<1.05?':ik-kubok: 太棒了！你的直线已非常接近最优解。 ':'绿色虚线是最小二乘直线： ')+'w* = '+ols.w.toFixed(3)+', b* = '+ols.b.toFixed(2)+'。任何其他直线的 MSE 都比它大——你可以自己验证。'; }
+      else msg.innerHTML = r<1.1 ? ':ik-ok: 非常好！MSE 与最优值相差不到 10%。现在打开答案对比一下吧。' : r<1.5 ? '你正在接近。打开平方显示：最大的方块在哪里？' : '拖动圆点，让直线穿过点“云”的中间。';
     }
     function pos(e){ var r=cv.getBoundingClientRect(); return {x:(e.clientX-r.left)*W/r.width, y:(e.clientY-r.top)*H/r.height}; }
     cv.addEventListener('pointerdown',function(e){ var p=pos(e); var da=Math.hypot(p.x-px(xa),p.y-py(ya)), db=Math.hypot(p.x-px(xb),p.y-py(yb)); drag = da<db ? 'a':'b'; if(Math.min(da,db)>60) drag=(p.x<W/2?'a':'b'); cv.setPointerCapture(e.pointerId); move(e); });
@@ -915,26 +915,26 @@ print("Bashorat (90 m², 3 xona, 10 yil):", round(w @ [1, 90, 3, 10], 1))
       ctx.strokeStyle='#ffffff'; ctx.lineWidth=2; ctx.beginPath(); st.path.forEach(function(p,i){ var x=mx(p[0]), y=my(p[1]); x=Math.max(-50,Math.min(Wd+50,x)); y=Math.max(-50,Math.min(Hd+50,y)); if(i) ctx.lineTo(x,y); else ctx.moveTo(x,y); }); ctx.stroke();
       ctx.fillStyle=css('--ok','#34D399'); ctx.beginPath(); ctx.arc(mx(opt.w),my(opt.b),6,0,7); ctx.fill();
       var cur=st.path[st.path.length-1]; ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(Math.max(4,Math.min(Wd-4,mx(cur[0]))),Math.max(4,Math.min(Hd-4,my(cur[1]))),5,0,7); ctx.fill();
-      ctx.fillStyle='rgba(255,255,255,.85)'; ctx.font='12px 字体，无形'; ctx.fillText('w →',Wd-34,Hd-8); ctx.fillText('↑ b',6,14); ctx.fillText('minimum',mx(opt.w)+8,my(opt.b)-8);
+      ctx.fillStyle='rgba(255,255,255,.85)'; ctx.font='12px Inter, sans-serif'; ctx.fillText('w →',Wd-34,Hd-8); ctx.fillText('↑ b',6,14); ctx.fillText('minimum',mx(opt.w)+8,my(opt.b)-8);
       var f=fitC.getContext('2d'), FW=fitC.width, FH=fitC.height; f.clearRect(0,0,FW,FH);
       var x0=Math.min.apply(null,X), x1=Math.max.apply(null,X), pad=(x1-x0)*.1; x0-=pad; x1+=pad;
       function fx(v){ return 30+(v-x0)/(x1-x0)*(FW-40); } function fy(v){ return FH-25-(v/110)*(FH-40); }
       f.strokeStyle=css('--muted','#8580B0'); f.beginPath(); f.moveTo(30,FH-25); f.lineTo(FW-10,FH-25); f.moveTo(30,FH-25); f.lineTo(30,10); f.stroke();
-      f.fillStyle=css('--text-2','#BDB6E2'); f.font='12px 字体，无形'; f.fillText(w.querySelector('.m05-std').checked?'x (standartlangan maydon)':'x = maydon / 100',FW-170,FH-6); f.fillText('narx',34,18);
+      f.fillStyle=css('--text-2','#BDB6E2'); f.font='12px Inter, sans-serif'; f.fillText(w.querySelector('.m05-std').checked?'x (standartlangan maydon)':'x = maydon / 100',FW-170,FH-6); f.fillText('narx',34,18);
       for(var i=0;i<n;i++){ f.fillStyle=css('--accent-2','#38BDF8'); f.beginPath(); f.arc(fx(X[i]),fy(Y[i]),5,0,7); f.fill(); }
       f.save(); f.beginPath(); f.rect(30,0,FW-30,FH-25); f.clip(); f.strokeStyle=css('--accent','#E879F9'); f.lineWidth=3; f.beginPath(); f.moveTo(fx(x0),fy(cur[0]*x0+cur[1])); f.lineTo(fx(x1),fy(cur[0]*x1+cur[1])); f.stroke(); f.restore();
       var l=lossC.getContext('2d'), LW=lossC.width, LH=lossC.height; l.clearRect(0,0,LW,LH);
       var ls=st.loss.filter(function(v){return isFinite(v);}), mxL=Math.log(Math.max.apply(null,ls)+1), mnL=Math.log(opt.J+1e-9)-0.2, N=Math.max(50,ls.length);
       l.strokeStyle=css('--warn','#FBBF24'); l.lineWidth=2; l.beginPath(); ls.forEach(function(v,i){ var x=10+i/(N-1)*(LW-20), y=LH-12-(Math.log(Math.min(v,1e9)+1e-9)-mnL)/(mxL-mnL+1e-9)*(LH-24); y=Math.max(2,Math.min(LH-2,y)); if(i) l.lineTo(x,y); else l.moveTo(x,y); }); l.stroke();
-      l.fillStyle=css('--text-2','#BDB6E2'); l.font='12px 字体，无形'; l.fillText('经过MSE （逻辑尺度）',12,14);
+      l.fillStyle=css('--text-2','#BDB6E2'); l.font='12px Inter, sans-serif'; l.fillText('MSE（对数刻度）——按训练轮次',12,14);
       w.querySelector('.m05-ep').textContent=st.ep; w.querySelector('.m05-wv').textContent=fmt(cur[0]); w.querySelector('.m05-bv').textContent=fmt(cur[1]);
       var jj=st.loss[st.loss.length-1]; w.querySelector('.m05-mv').textContent=isFinite(jj)?fmt(jj):'∞'; w.querySelector('.m05-gv').textContent=st.g!=null?fmt(st.g):'—';
       var msg=w.querySelector('.m05-msg'), lr=parseFloat(w.querySelector('.m05-lr').value);
-      if(st.div) msg.innerHTML=':ik-xato: <b>Divergensiya!</b> α = '+lr+' 太大了，每一步都越来越远.';
-      else if(st.ep===0) msg.innerHTML='选择α，然后点击"启动".绿色点是最小二次数.';
-      else if(jj<opt.J*1.001) msg.innerHTML=':ik-kubok: Minimumga yetildi: '+st.reached+'-epoxada. '+(w.querySelector('.m05-std').checked?'在标准化的x上，圆形的向曲线正面朝着中心，所以很快.':'现在让我们启动标准化x.');
-      else if(st.ep>20 && st.loss[st.ep]>st.loss[st.ep-1]*0.999 && st.loss[st.ep]<st.loss[1]) msg.innerHTML='这条路沿着一个长而狭窄的谷缓慢地移动：这是一张拉伸的圆，因为x的尺度不同于b.';
-      else msg.innerHTML='渐变的下降正在发生，所以损失曲线应该是向下的.';
+      if(st.div) msg.innerHTML=':ik-xato: <b>发散！</b> α = '+lr+' 太大了：每一步都“越过”最小值，越走越远。请减小 α。';
+      else if(st.ep===0) msg.innerHTML='选择 α 并点击“运行”按钮。绿点是最小二乘解（最小值）。';
+      else if(jj<opt.J*1.001) msg.innerHTML=':ik-kubok: Minimumga yetildi: '+st.reached+'-epoxada. '+(w.querySelector('.m05-std').checked?'x 标准化后，“碗”呈圆形——梯度直指中心，所以非常快。':'现在打开“标准化 x”做个对比。');
+      else if(st.ep>20 && st.loss[st.ep]>st.loss[st.ep-1]*0.999 && st.loss[st.ep]<st.loss[1]) msg.innerHTML='路径很长，沿着狭窄的“山谷”缓慢前进：loss 等高图是拉长的椭圆，因为 x 的尺度与 b 不同。';
+      else msg.innerHTML='梯度下降运行中……loss 曲线应当下降。';
     }
     function fmt(v){ var a=Math.abs(v); return a>=1e5?v.toExponential(1):a>=100?v.toFixed(1):v.toFixed(3); }
     w.querySelector('.m05-step').addEventListener('click',step);
@@ -947,9 +947,9 @@ print("Bashorat (90 m², 3 xona, 10 yil):", round(w @ [1, 90, 3, 10], 1))
   </script>
 
   <div class="w-trials" data-title="学习率：先猜一猜"><script type="application/json">
-  [{"t":"Juda kichik α","task":"<p>Animatorda α = 0.01 tanlang va 400 epoxa ishlating.</p>","predict":{"q":"Nima bo‘ladi?","o":["接近最小值的速度太慢了 ，不足400个环","立即离开","在 1 个步骤中达到最小值","没有更改"],"a":0},"result":"损失可以减少，但速度很慢.","why":"步骤很小，朝着正确的方向迈进，但至少需要数千个环状物.","more":"实际上，这需要花费太长时间."},
-   {"t":"Chegaradan oshgan α","task":"<p>α = 0.6 tanlang (x standartlanmagan).</p>","predict":{"q":"如何改变Loss？","o":["Tez kamayadi","随着时间的推移而增长 （分散）","O‘zgarmaydi","开始增长，然后减弱"],"a":1},"result":"偏离：大规模经济向无限发展","why":"Cosa在直径上非常窄：大步每次都超过最小值，并且每个跳跃都比之前更长.","more":"Bu ma’lumotlarda α ning chegarasi taxminan 0.57; 0.55 da tebranib bo‘lsa-da yaqinlashadi."},
-   {"t":"Standartlashning sehri","task":"<p>«x ni standartlash» ni yoqing va α = 0.5 bilan ishga tushiring.</p>","predict":{"q":"在多长时间内达到最小值？","o":["1–3 epoxada","Taxminan 100 epoxada","Hech qachon","在1000多个时代"],"a":0},"result":"Bir-ikki qadamda","why":"在标准化的x中，平均值为0，分散率为1  loss cosis 圆形，梯度直指中心.","more":"因此 ，在使用梯度下降的模型之前 ，我们会使用StandardScaler （实验室5）."}]
+  [{"t":"α 过小","task":"<p>在动画演示中选择 α = 0.01，运行 400 轮。</p>","predict":{"q":"会发生什么？","o":["非常缓慢地接近最小值——400 轮还不够","立刻就开始发散","只用 1 步就到达最小值","完全没有任何变化"],"a":0},"result":"loss 在下降，但非常缓慢","why":"步子很小：方向是对的，但要走到最小值需要数千轮。","more":"在实践中，这就是“训练时间太长”这类抱怨的原因。"},
+   {"t":"超过上限的 α","task":"<p>α = 0.6 tanlang (x standartlanmagan).</p>","predict":{"q":"loss 会如何变化？","o":["迅速下降","振荡并不断增大（发散）","保持不变","先增大后减小"],"a":1},"result":"发散：MSE 趋于无穷大","why":"“碗”在陡峭方向上很窄：大步长每次都越过最小值，而且每一跳都比上一跳更远。","more":"对这组数据，α 的上限约为 0.57；取 0.55 时虽有振荡但仍能收敛。"},
+   {"t":"标准化的魔力","task":"<p>打开“标准化 x”，用 α = 0.5 运行。</p>","predict":{"q":"需要多少轮到达最小值？","o":["1–3 epoxada","大约 100 个 epoch","从不","超过 1000 轮"],"a":0},"result":"一两步就到","why":"标准化后的 x 均值为 0、方差为 1——loss 的“碗”呈圆形，梯度直指中心。","more":"因此在使用梯度下降的模型之前要应用 StandardScaler（实验课 5）。"}]
   </script></div>
 
   <h4>从零编写梯度下降</h4>
@@ -1033,7 +1033,7 @@ print("Yangi kvartira (90 m², 3 xona, 10 yil):", round(lr.predict(pd.DataFrame(
   <div class="callout tip"><span class="ct">:ik-miya: 线性回归什么时候效果好？</span><p>该模型建立在四个假设之上：（1）关系确实是线性的；（2）残差相互独立；（3）对所有 x，残差方差大致相同；（4）特征之间没有很强的相关性（无多重共线性）。关系是曲线时用多项式特征（实验课8），特征多且有噪声时用 regularization（第10讲）。</p></div>
 
   <div class="w-match" data-title="概念及其含义"><script type="application/json">
-  [["<code>w</code> (og‘irlik)","预测变化随着标志增加1个"],["<code>b</code> (bias)","所有符号为 0 的预测"],["MSE","剩余平方的中位数"],["Gradient","loss 是增长最快的趋势"],["Learning rate","梯度下降阶段的大小"],["Epoxa","通过所有样本进行一次完整切换"]]
+  [["<code>w</code>（权重）","特征增加 1 个单位时预测值的变化"],["<code>b</code> (bias)","所有特征为 0 时的预测值"],["MSE","残差平方的平均值"],["Gradient","loss 增长最快的方向"],["学习率","梯度下降的步长"],["Epoxa","对全部样本完整遍历一次"]]
   </script></div>
 </section>
 
@@ -1089,11 +1089,11 @@ print(f"w = {round(w, 2)}, b = {round(b, 2)}")
     <div><span class="e">:ik-robot:</span><b>神经网络</b>ChatGPT之类的模型同样是用梯度下降（Adam）学习数十亿个参数的。</div>
   </div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
-  [{"s":"MSE是所有余额的总和.","a":false,"e":"MSE 是剩余平方的中位数.模块的中位数是 MAE."},
-   {"s":"最小平方线总是经过 （x̄，） 点.","a":true,"e":"b = ȳ − w·x̄ formulasidan kelib chiqadi."},
-   {"s":"学习率越高，梯度下降的速度就会更快.","a":false,"e":"在大于边界的α时，算法超越了最小值并偏离 （分歧）."},
-   {"s":"斯托卡斯蒂克计算每一步都使用一个随机样本.","a":true,"e":"所以他的步伐很快，但路上有噪音."},
-   {"s":"Chiziqli regressiyada w = 0.8 «belgi 1 birlik oshsa, bashorat 0.8 ga oshadi» degani.","a":true,"e":"系数的意思是，如果其他符号保持不变."}]
+  [{"s":"MSE 是所有残差之和的绝对值。","a":false,"e":"MSE 是残差平方的平均值。绝对值的平均值是 MAE。"},
+   {"s":"最小二乘直线总是经过点 (x̄, ȳ)。","a":true,"e":"由公式 b = ȳ − w·x̄ 可得。"},
+   {"s":"学习率越大，梯度下降收敛得越快、越可靠。","a":false,"e":"当 α 超过上限时，算法会越过最小值并越走越远（发散）。"},
+   {"s":"随机梯度下降（Stochastic GD）每一步使用一个随机样本。","a":true,"e":"因此步子很快，但路径噪声大。"},
+   {"s":"在线性回归中，w = 0.8 表示“特征增加 1 个单位，预测值增加 0.8”。","a":true,"e":"在其他特征不变的前提下——这就是系数的含义。"}]
   </script></div>
 </section>
 
@@ -1208,16 +1208,16 @@ print(" ".join(str(round(v, 1)) for v in p))
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="第5讲总测验"><script type="application/json">
-  [{"q":"什么是回归问题？","o":["预测公寓价格","检测邮件是不是垃圾邮件","检测图片中是否有猫或狗","将客户分成组"],"a":0,"e":"结果是连续数价格."},
-   {"q":"<code>ŷ = 0.8x + 1</code> modelida x 10 ga oshsa, ŷ qanchaga oshadi?","o":["8 ga","0.8 ga","10 ga","9 ga"],"a":0,"e":"Har 1 birlik — 0.8; 10 birlik — 8."},
-   {"q":"Haqiqiy qiymatlar [2, 4], bashoratlar [3, 2]. MSE = ?","o":["2.5","1.5","5","3"],"a":0,"e":"Qoldiqlar −1 va 2; kvadratlar 1 va 4; o‘rtacha 2.5."},
-   {"q":"什么是EIA与MCE的优势？","o":["不太敏感于异常值 ，并且在目标单位","总是小于","代数存在于任何地方","仅在分类中运行"],"a":0,"e":"模块不会像正方形那样强化大错误."},
-   {"q":"用最小平方方法 <code>b</code> 如何找到它？","o":["b = ȳ − w·x̄","b = x̄ − w·ȳ","b = ȳ / x̄","b = Σy / n"],"a":0,"e":"这条线经过 （x̄，） 点."},
-   {"q":"在梯度下降中，该参数是如何更新的？","o":["w ← w − α·∂J/∂w","w ← w + α·∂J/∂w","w ← α·∂J/∂w","w ← w / α"],"a":0,"e":"在减的方向上，与梯度相反."},
-   {"q":"如果学习率太高，会发生什么？","o":["损失随着时间的推移而增加 （偏差）","模型会立即提供一个精确的解决方案","缩了，结果没有变化","没有影响α"],"a":0,"e":"每一个步骤都超越了最低限度."},
-   {"q":"小批量梯度下降是什么意思？","o":["每次更新使用一个小组 （例如 64 个） 的样本","每次更新使用一个模板","在每次更新中使用所有模板","仅执行一次 epoch"],"a":0,"e":"这是一个批量和随机GD之间的平衡."},
-   {"q":"为什么要在渐变下降之前对符号进行标准化？","o":["损失的密度会变得更加圆形，接近速度也会加快.","为了使模型具有线性","为了使 MSE 等于零","删除偏差"],"a":0,"e":"不同尺度的符号使得图表表面变成了一个长圆."},
-   {"q":"<code>LinearRegression().fit(x, y)</code> da x bir o‘lchamli massiv bo‘lsa?","o":["ValueError  X必须是二维的","模型自动运行","预测为零","只显示警告"],"a":0,"e":"x.reshape(-1, 1) yoki df[[\"maydon\"]] kerak."}]
+  [{"q":"哪一个问题是回归问题？","o":["预测住房价格","判断邮件是否为垃圾邮件","判断图片中是猫还是狗","将顾客划分为若干组"],"a":0,"e":"结果是连续数值——价格。"},
+   {"q":"在模型 <code>ŷ = 0.8x + 1</code> 中，x 增加 10 时 ŷ 增加多少？","o":["8 ga","0.8 ga","10 ga","9 ga"],"a":0,"e":"每 1 个单位是 0.8；10 个单位就是 8。"},
+   {"q":"真实值 [2, 4]，预测值 [3, 2]。MSE = ?","o":["2.5","1.5","5","3"],"a":0,"e":"残差为 −1 和 2；平方为 1 和 4；平均值为 2.5。"},
+   {"q":"MAE 相比 MSE 的优势是什么？","o":["对异常值不那么敏感，且单位与目标一致","它总是更小","它处处可导","它只适用于分类"],"a":0,"e":"绝对值不会像平方那样放大大误差。"},
+   {"q":"最小二乘法中 <code>b</code> 怎样求得？","o":["b = ȳ − w·x̄","b = x̄ − w·ȳ","b = ȳ / x̄","b = Σy / n"],"a":0,"e":"直线经过点 (x̄, ȳ)。"},
+   {"q":"梯度下降中参数如何更新？","o":["w ← w − α·∂J/∂w","w ← w + α·∂J/∂w","w ← α·∂J/∂w","w ← w / α"],"a":0,"e":"沿梯度的反方向——即 loss 减小的方向。"},
+   {"q":"学习率过大会发生什么？","o":["loss 振荡并增大（发散）","模型立即得到精确解","所需轮次减少，结果不变","什么也不会发生——α 没有影响"],"a":0,"e":"每一步都越过最小值。"},
+   {"q":"mini-batch gradient descent 是什么意思？","o":["每次更新使用一小批样本（例如 64 个）","每次更新只使用一个样本","每次更新使用全部样本","只执行一个训练轮次"],"a":0,"e":"它是批量梯度下降与随机梯度下降之间的折中。"},
+   {"q":"为什么在梯度下降前要对特征做标准化？","o":["loss 曲面更接近圆形，收敛更快","为了让模型成为线性模型","为了让 MSE 等于零","为了去掉偏置项"],"a":0,"e":"尺度不同的特征会使 loss 曲面变成拉长的椭圆。"},
+   {"q":"如果 <code>LinearRegression().fit(x, y)</code> 中的 x 是一维数组会怎样？","o":["ValueError——X 必须是二维的","模型会自动运行","预测结果全部为零","只显示警告"],"a":0,"e":"需要 x.reshape(-1, 1) 或 df[[\"maydon\"]]。"}]
   </script></div>
 </section>
 
@@ -1241,18 +1241,18 @@ print(" ".join(str(round(v, 1)) for v in p))
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习主题：<b>“Linear Regression 算法的数学基础”</b>（4 学时）和<b>“Gradient Descent 算法及其变体”</b>（4 学时）。按照你那份题目：（1）构造一个 15–25 行的小数据集（真实数据，或符合逻辑的人工数据）；（2）用最小二乘公式手工（Excel 或 Python）计算 w 和 b；（3）从零编写梯度下降，并比较至少 3 种不同学习率的 loss 曲线（matplotlib，在自己的电脑上）；（4）用 <code>LinearRegression</code> 检验结果；（5）在书面部分简要比较 batch、SGD、mini-batch 以及 Momentum/Adam 变体。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["Kvartira maydoni (m²) → narx (ming $): Andijon shahri e’lonlari asosida.",
-   "出租车行程 （公里） → 价格 （索姆）：根据Yandex Go的支票.",
-   "学习时间 → 测试成绩 （0100）：根据同学的要求.",
-   "气温 （°C） →冰淋销售量 （单位）：以夏季天数计算.",
-   "汽车年龄 （年） → OLX 的价格 （千万索姆）：根据一个模型.",
-   "手机屏幕的对角 （英寸） → 价格 （百万美金）：一个品牌.",
-   "广告费用 （百万索姆） → 月销售额 （百万索姆）：小店.",
-   "Ish staji (yil) → oylik maosh (mln so‘m): hh.uz vakansiyalari asosida.",
-   "跑步距离 （公里） →消耗卡路里：健身应用程序数据.",
-   "家庭人数 → 每月的电费 （苏姆）",
-   "帖子长度 （字数） → 浏览次数 （每个频道）.",
-   "灌数量 → 棉花产率 （s / g）： 安迪жан地区农场 （人工数据）."]
+  ["房屋面积（m²）→ 价格（千美元）：基于安集延市的房源广告。",
+   "出租车行程距离（km）→ 价格（苏姆）：基于 Yandex Go 账单。",
+   "学习时长（小时）→ 测验分数（0–100）：基于对同班同学的调查。",
+   "气温（°C）→ 冰淇淋销量（个）：按夏季各日统计。",
+   "车龄（年）→ OLX 上的价格（百万苏姆）：针对同一车型。",
+   "手机屏幕对角线（英寸）→ 价格（百万苏姆）：针对同一品牌。",
+   "广告支出（百万苏姆）→ 月销售额（百万苏姆）：一家小商店。",
+   "工龄（年）→ 月薪（百万苏姆）：基于 hh.uz 招聘信息。",
+   "跑步距离（km）→ 消耗热量：健身应用数据。",
+   "家庭人数 → 每月电费（苏姆）。",
+   "Telegram 帖子长度（词数）→ 浏览量（针对同一频道）。",
+   "灌溉次数 → 棉花单产（公担/公顷）：安集延州农场（人工合成数据）。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1450,7 +1450,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1464,7 +1464,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1596,7 +1596,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

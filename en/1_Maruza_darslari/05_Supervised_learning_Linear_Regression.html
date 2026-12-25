@@ -670,16 +670,16 @@ code{color:var(--accent)}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Supervised learning","d":"Guided learning: the model is given correct answers (y) along with marks (X), and learns that X → y are related."},
-   {"t":"Regressiya","d":"The result is a continuous number: price, temperature, delivery time, scores."},
-   {"t":"Linear regression","d":"Model: ŷ = w₁x₁ + w₂x₂ + … + b. Natija belgilarning og‘irlikli yig‘indisi."},
-   {"t":"Og‘irlik (weight, w)","d":"The coefficient that indicates how much the prediction changes when the sign increases by 1."},
-   {"t":"Free boundary (bias, b)","d":"Intercept: barcha belgilar 0 bo‘lganda bashorat qiymati; chiziqning Oy o‘qini kesish nuqtasi."},
-   {"t":"Qoldiq (residual)","d":"Haqiqiy va bashorat qilingan qiymat farqi: e = y − ŷ."},
-   {"t":"Loss function","d":"Error function: measures how bad the model is with a single number (MSE, MAE)."},
-   {"t":"MSE","d":"Mean squared error: the mean of the remainder squares."},
-   {"t":"Gradient","d":"We're going in the opposite direction to reduce."},
-   {"t":"Learning rate (α)","d":"The learning rate is the step size in gradient descent: a very small moves slowly, a very large moves away."}
+   {"t":"Supervised learning","d":"Supervised learning: the model is given the features (X) together with the correct answers (y) and learns the relationship X → y."},
+   {"t":"Regressiya","d":"A problem whose result is a continuous number: price, temperature, delivery time, scores."},
+   {"t":"Linear regression","d":"Model: ŷ = w₁x₁ + w₂x₂ + … + b. The result is a weighted sum of the features."},
+   {"t":"Weight (w)","d":"A coefficient showing how much the prediction changes when a feature increases by 1 unit."},
+   {"t":"Bias (b)","d":"Intercept: the prediction when all features are 0; the point where the line crosses the y-axis."},
+   {"t":"Qoldiq (residual)","d":"The difference between the actual and predicted value: e = y − ŷ."},
+   {"t":"Loss function","d":"Loss function: measures how bad the model is with a single number (MSE, MAE)."},
+   {"t":"MSE","d":"Mean Squared Error: the average of the squared residuals. Punishes large errors severely."},
+   {"t":"Gradient","d":"The vector of partial derivatives showing the direction of fastest increase of a function. To decrease it we go the opposite way."},
+   {"t":"Learning rate (α)","d":"Learning rate: the step size in gradient descent. Too small — slow, too large — it diverges."}
   ]
   </script></div>
 </section>
@@ -766,7 +766,7 @@ code{color:var(--accent)}
     function par(){ var wv=(yb-ya)/(xb-xa); return {w:wv,b:ya-wv*xa}; }
     function draw(){
       var acc=css('--accent','#E879F9'), ac2=css('--accent-2','#38BDF8'), mu=css('--muted','#8580B0'), wr=css('--warn','#FBBF24'), ok=css('--ok','#34D399'), tx=css('--text-2','#BDB6E2');
-      cx.clearRect(0,0,W,H); cx.strokeStyle=mu; cx.lineWidth=1; cx.font='12px Inter, without serif'; cx.fillStyle=tx;
+      cx.clearRect(0,0,W,H); cx.strokeStyle=mu; cx.lineWidth=1; cx.font='12px Inter, sans-serif'; cx.fillStyle=tx;
       for(var gx=40; gx<=130; gx+=10){ cx.globalAlpha=.25; cx.beginPath(); cx.moveTo(px(gx),T); cx.lineTo(px(gx),H-B); cx.stroke(); cx.globalAlpha=1; cx.fillText(gx,px(gx)-8,H-B+16); }
       for(var gy=0; gy<=110; gy+=20){ cx.globalAlpha=.25; cx.beginPath(); cx.moveTo(L,py(gy)); cx.lineTo(W-R,py(gy)); cx.stroke(); cx.globalAlpha=1; cx.fillText(gy,L-28,py(gy)+4); }
       cx.fillText('maydon, m²',W-R-80,H-6); cx.fillText('price, thousand $',L+4,T+10);
@@ -781,8 +781,8 @@ code{color:var(--accent)}
       var m=mse(q.w,q.b);
       w.querySelector('.m05-w').textContent=q.w.toFixed(3); w.querySelector('.m05-b').textContent=q.b.toFixed(2); w.querySelector('.m05-mse').textContent=m.toFixed(1);
       var msg=w.querySelector('.m05-msg'), r=m/ols.m;
-      if(w.dataset.show){ w.querySelector('.m05-best').textContent=ols.m.toFixed(1); msg.innerHTML=(r<1.05?':ik-kubok: Zo‘r! Sizning chizig‘ingiz optimalga juda yaqin. ':'Green dot least squares line: ')+'w* = '+ols.w.toFixed(3)+', b* = '+ols.b.toFixed(2)+'. Har qanday boshqa chiziqning MSE si bundan katta — buni o‘zingiz tekshirib ko‘ring.'; }
-      else msg.innerHTML = r<1.1 ? ':ik-ok: Juda yaxshi! MSE optimalga 10% dan kamroq farq qiladi. Endi javobni ochib solishtiring.' : r<1.5 ? 'Turn on the squares: where are the largest squares?' : 'Drag the circles so that the line passes through the middle of the “cloud” of points.';
+      if(w.dataset.show){ w.querySelector('.m05-best').textContent=ols.m.toFixed(1); msg.innerHTML=(r<1.05?':ik-kubok: Great! Your line is very close to the optimum. ':'The green dashed line is the least squares line: ')+'w* = '+ols.w.toFixed(3)+', b* = '+ols.b.toFixed(2)+'. The MSE of any other line is larger than this — check it yourself.'; }
+      else msg.innerHTML = r<1.1 ? ':ik-ok: Very good! The MSE differs from the optimum by less than 10%. Now reveal the answer and compare.' : r<1.5 ? 'You are getting closer. Turn on the squares: where are the largest ones?' : 'Drag the circles so that the line passes through the middle of the “cloud” of points.';
     }
     function pos(e){ var r=cv.getBoundingClientRect(); return {x:(e.clientX-r.left)*W/r.width, y:(e.clientY-r.top)*H/r.height}; }
     cv.addEventListener('pointerdown',function(e){ var p=pos(e); var da=Math.hypot(p.x-px(xa),p.y-py(ya)), db=Math.hypot(p.x-px(xb),p.y-py(yb)); drag = da<db ? 'a':'b'; if(Math.min(da,db)>60) drag=(p.x<W/2?'a':'b'); cv.setPointerCapture(e.pointerId); move(e); });
@@ -915,26 +915,26 @@ print("Bashorat (90 m², 3 xona, 10 yil):", round(w @ [1, 90, 3, 10], 1))
       ctx.strokeStyle='#ffffff'; ctx.lineWidth=2; ctx.beginPath(); st.path.forEach(function(p,i){ var x=mx(p[0]), y=my(p[1]); x=Math.max(-50,Math.min(Wd+50,x)); y=Math.max(-50,Math.min(Hd+50,y)); if(i) ctx.lineTo(x,y); else ctx.moveTo(x,y); }); ctx.stroke();
       ctx.fillStyle=css('--ok','#34D399'); ctx.beginPath(); ctx.arc(mx(opt.w),my(opt.b),6,0,7); ctx.fill();
       var cur=st.path[st.path.length-1]; ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(Math.max(4,Math.min(Wd-4,mx(cur[0]))),Math.max(4,Math.min(Hd-4,my(cur[1]))),5,0,7); ctx.fill();
-      ctx.fillStyle='rgba(255,255,255,.85)'; ctx.font='12px Inter, without serif'; ctx.fillText('w →',Wd-34,Hd-8); ctx.fillText('↑ b',6,14); ctx.fillText('minimum',mx(opt.w)+8,my(opt.b)-8);
+      ctx.fillStyle='rgba(255,255,255,.85)'; ctx.font='12px Inter, sans-serif'; ctx.fillText('w →',Wd-34,Hd-8); ctx.fillText('↑ b',6,14); ctx.fillText('minimum',mx(opt.w)+8,my(opt.b)-8);
       var f=fitC.getContext('2d'), FW=fitC.width, FH=fitC.height; f.clearRect(0,0,FW,FH);
       var x0=Math.min.apply(null,X), x1=Math.max.apply(null,X), pad=(x1-x0)*.1; x0-=pad; x1+=pad;
       function fx(v){ return 30+(v-x0)/(x1-x0)*(FW-40); } function fy(v){ return FH-25-(v/110)*(FH-40); }
       f.strokeStyle=css('--muted','#8580B0'); f.beginPath(); f.moveTo(30,FH-25); f.lineTo(FW-10,FH-25); f.moveTo(30,FH-25); f.lineTo(30,10); f.stroke();
-      f.fillStyle=css('--text-2','#BDB6E2'); f.font='12px Inter, without serif'; f.fillText(w.querySelector('.m05-std').checked?'x (standartlangan maydon)':'x = maydon / 100',FW-170,FH-6); f.fillText('narx',34,18);
+      f.fillStyle=css('--text-2','#BDB6E2'); f.font='12px Inter, sans-serif'; f.fillText(w.querySelector('.m05-std').checked?'x (standartlangan maydon)':'x = maydon / 100',FW-170,FH-6); f.fillText('narx',34,18);
       for(var i=0;i<n;i++){ f.fillStyle=css('--accent-2','#38BDF8'); f.beginPath(); f.arc(fx(X[i]),fy(Y[i]),5,0,7); f.fill(); }
       f.save(); f.beginPath(); f.rect(30,0,FW-30,FH-25); f.clip(); f.strokeStyle=css('--accent','#E879F9'); f.lineWidth=3; f.beginPath(); f.moveTo(fx(x0),fy(cur[0]*x0+cur[1])); f.lineTo(fx(x1),fy(cur[0]*x1+cur[1])); f.stroke(); f.restore();
       var l=lossC.getContext('2d'), LW=lossC.width, LH=lossC.height; l.clearRect(0,0,LW,LH);
       var ls=st.loss.filter(function(v){return isFinite(v);}), mxL=Math.log(Math.max.apply(null,ls)+1), mnL=Math.log(opt.J+1e-9)-0.2, N=Math.max(50,ls.length);
       l.strokeStyle=css('--warn','#FBBF24'); l.lineWidth=2; l.beginPath(); ls.forEach(function(v,i){ var x=10+i/(N-1)*(LW-20), y=LH-12-(Math.log(Math.min(v,1e9)+1e-9)-mnL)/(mxL-mnL+1e-9)*(LH-24); y=Math.max(2,Math.min(LH-2,y)); if(i) l.lineTo(x,y); else l.moveTo(x,y); }); l.stroke();
-      l.fillStyle=css('--text-2','#BDB6E2'); l.font='12px Inter, without serif'; l.fillText('MSE (log scale) by epochs',12,14);
+      l.fillStyle=css('--text-2','#BDB6E2'); l.font='12px Inter, sans-serif'; l.fillText('MSE (log scale) — by epochs',12,14);
       w.querySelector('.m05-ep').textContent=st.ep; w.querySelector('.m05-wv').textContent=fmt(cur[0]); w.querySelector('.m05-bv').textContent=fmt(cur[1]);
       var jj=st.loss[st.loss.length-1]; w.querySelector('.m05-mv').textContent=isFinite(jj)?fmt(jj):'∞'; w.querySelector('.m05-gv').textContent=st.g!=null?fmt(st.g):'—';
       var msg=w.querySelector('.m05-msg'), lr=parseFloat(w.querySelector('.m05-lr').value);
-      if(st.div) msg.innerHTML=':ik-xato: <b>Divergensiya!</b> α = '+lr+' It\'s very large: it\'s moving further and further away from the minimum with each step.';
-      else if(st.ep===0) msg.innerHTML='Select α and press Start. green dot least squares (minimum)';
-      else if(jj<opt.J*1.001) msg.innerHTML=':ik-kubok: Minimumga yetildi: '+st.reached+'-epoxada. '+(w.querySelector('.m05-std').checked?'The circular gradient of a standardised x in space is oriented straight to the center, so it\'s very fast.':'Now turn on the x standardization.');
-      else if(st.ep>20 && st.loss[st.ep]>st.loss[st.ep-1]*0.999 && st.loss[st.ep]<st.loss[1]) msg.innerHTML='The path moves slowly along a long, narrow valley: the map of loss is an ellipse stretched because the scale of x differs from that of b.';
-      else msg.innerHTML='Gradient descent is working... the Loss curve should be going down.';
+      if(st.div) msg.innerHTML=':ik-xato: <b>Divergence!</b> α = '+lr+' is too large: each step “overshot” the minimum and moved further and further away. Reduce α.';
+      else if(st.ep===0) msg.innerHTML='Choose α and press the “Run” button. The green point is the least squares solution (minimum).';
+      else if(jj<opt.J*1.001) msg.innerHTML=':ik-kubok: Minimumga yetildi: '+st.reached+'-epoxada. '+(w.querySelector('.m05-std').checked?'With standardized x the “bowl” is circular — the gradient points straight to the center, so it is very fast.':'Now turn on “standardize x” and compare.');
+      else if(st.ep>20 && st.loss[st.ep]>st.loss[st.ep-1]*0.999 && st.loss[st.ep]<st.loss[1]) msg.innerHTML='The path is long, creeping slowly along a narrow “valley”: the loss map is a stretched ellipse because the scale of x differs from that of b.';
+      else msg.innerHTML='Gradient descent is running… The loss curve should go down.';
     }
     function fmt(v){ var a=Math.abs(v); return a>=1e5?v.toExponential(1):a>=100?v.toFixed(1):v.toFixed(3); }
     w.querySelector('.m05-step').addEventListener('click',step);
@@ -947,9 +947,9 @@ print("Bashorat (90 m², 3 xona, 10 yil):", round(w @ [1, 90, 3, 10], 1))
   </script>
 
   <div class="w-trials" data-title="Learning rate: predict first"><script type="application/json">
-  [{"t":"Juda kichik α","task":"<p>Animatorda α = 0.01 tanlang va 400 epoxa ishlating.</p>","predict":{"q":"Nima bo‘ladi?","o":["Approaching the minimum too slowly Less than 400 epochs","Immediately moves away","Reaching the minimum in 1 step","No changes will be made"],"a":0},"result":"Loss decreases, but very slowly","why":"The steps are small: they're in the right direction, but it takes thousands of epochs to get to a minimum.","more":"In practice, this \"training takes too long\" is the reason for his complaint."},
-   {"t":"Chegaradan oshgan α","task":"<p>α = 0.6 tanlang (x standartlanmagan).</p>","predict":{"q":"How does Loss change?","o":["Tez kamayadi","Increases by rounding (divergence)","O‘zgarmaydi","First it grows, then it shrinks"],"a":1},"result":"Divergence: SMEs are reaching for the infinite","why":"Cosa is too narrow in the vertical direction: a large step exceeds the minimum each time, and every jump is longer than the previous one.","more":"Bu ma’lumotlarda α ning chegarasi taxminan 0.57; 0.55 da tebranib bo‘lsa-da yaqinlashadi."},
-   {"t":"Standartlashning sehri","task":"<p>«x ni standartlash» ni yoqing va α = 0.5 bilan ishga tushiring.</p>","predict":{"q":"How many epochs does it take to reach the minimum?","o":["1–3 epoxada","Taxminan 100 epoxada","Hech qachon","More than 1000 epochs"],"a":0},"result":"Bir-ikki qadamda","why":"At standardised x, the mean is 0, the dispersion is circular at 1 loss cosine , and the gradient faces directly toward the center.","more":"Therefore , StandardScaler is used before models that use gradient descent (Lab 5)."}]
+  [{"t":"Too small α","task":"<p>Choose α = 0.01 in the animator and run 400 epochs.</p>","predict":{"q":"What happens?","o":["It approaches the minimum very slowly — 400 epochs are not enough","It diverges immediately","It reaches the minimum in 1 step","There is no change at all"],"a":0},"result":"The loss decreases, but very slowly","why":"The steps are small: the direction is right, but thousands of epochs are needed to reach the minimum.","more":"In practice this is the cause of the complaint “training is taking too long”."},
+   {"t":"α beyond the limit","task":"<p>α = 0.6 tanlang (x standartlanmagan).</p>","predict":{"q":"How does the loss change?","o":["It decreases quickly","It oscillates and keeps growing (divergence)","Does not change","It grows first, then decreases"],"a":1},"result":"Divergence: MSE tends to infinity","why":"The “bowl” is very narrow in the steep direction: a large step overshoots the minimum every time, and each jump is longer than the previous one.","more":"For this data the limit of α is about 0.57; at 0.55 it oscillates but still converges."},
+   {"t":"The magic of standardization","task":"<p>Turn on “standardize x” and run with α = 0.5.</p>","predict":{"q":"In how many epochs does it reach the minimum?","o":["1–3 epoxada","In about 100 epochs","Never","In more than 1000 epochs"],"a":0},"result":"In one or two steps","why":"Standardized x has mean 0 and variance 1 — the loss “bowl” is circular and the gradient points straight to the center.","more":"That is why StandardScaler is applied before models that use gradient descent (Lab work 5)."}]
   </script></div>
 
   <h4>Writing gradient descent from scratch</h4>
@@ -1033,7 +1033,7 @@ print("Yangi kvartira (90 m², 3 xona, 10 yil):", round(lr.predict(pd.DataFrame(
   <div class="callout tip"><span class="ct">:ik-miya: When does linear regression work well?</span><p>The model rests on four assumptions: (1) the relationship really is linear; (2) the residuals are independent of one another; (3) the variance of the residuals is roughly the same for all x; (4) the features are not very strongly correlated with each other (no multicollinearity). If the relationship is curved, use polynomial features (Lab work 8); if there are many noisy features, use regularization (Lecture 10).</p></div>
 
   <div class="w-match" data-title="Concept and its meaning"><script type="application/json">
-  [["<code>w</code> (og‘irlik)","prediction change when the sign increases by 1 unit"],["<code>b</code> (bias)","predict when all characters are 0"],["MSE","the median of the squares of residuals"],["Gradient","loss is the fastest growing trend"],["Learning rate","gradient descent step size"],["Epoxa","one full pass on all samples"]]
+  [["<code>w</code> (weight)","change in prediction when a feature grows by 1 unit"],["<code>b</code> (bias)","the prediction when all features are 0"],["MSE","average of the squared residuals"],["Gradient","direction in which the loss grows fastest"],["Learning rate","step size of gradient descent"],["Epoxa","one full pass over all samples"]]
   </script></div>
 </section>
 
@@ -1089,11 +1089,11 @@ print(f"w = {round(w, 2)}, b = {round(b, 2)}")
     <div><span class="e">:ik-robot:</span><b>Neural networks</b>Models like ChatGPT also learn billions of parameters with that very gradient descent (Adam).</div>
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"The MSE is the modulus of the sum of all residuals.","a":false,"e":"MSE is the median of the squares of the residuals."},
-   {"s":"The line of least squares always passes through the point (x̄, ).","a":true,"e":"b = ȳ − w·x̄ formulasidan kelib chiqadi."},
-   {"s":"The higher the learning rate, the faster and more reliable the gradient descent approach.","a":false,"e":"When α is greater than the threshold, the algorithm diverges beyond the minimum."},
-   {"s":"Stochastic GD uses one random sample at each step.","a":true,"e":"So his steps are fast, but the road is noisy."},
-   {"s":"Chiziqli regressiyada w = 0.8 «belgi 1 birlik oshsa, bashorat 0.8 ga oshadi» degani.","a":true,"e":"That's what the coefficient means, with all other signs intact."}]
+  [{"s":"MSE is the absolute value of the sum of all residuals.","a":false,"e":"MSE is the average of the squared residuals. The average of the absolute values is MAE."},
+   {"s":"The least squares line always passes through the point (x̄, ȳ).","a":true,"e":"This follows from the formula b = ȳ − w·x̄."},
+   {"s":"The larger the learning rate, the faster and more reliably gradient descent converges.","a":false,"e":"With α above the limit, the algorithm overshoots the minimum and moves away (divergence)."},
+   {"s":"Stochastic GD uses one random sample at each step.","a":true,"e":"So its steps are fast, but its path is noisy."},
+   {"s":"In linear regression, w = 0.8 means “if the feature increases by 1 unit, the prediction increases by 0.8”.","a":true,"e":"With the other features unchanged — that is the meaning of a coefficient."}]
   </script></div>
 </section>
 
@@ -1208,16 +1208,16 @@ print(" ".join(str(round(v, 1)) for v in p))
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test on Lecture 5"><script type="application/json">
-  [{"q":"What is a regression problem?","o":["Forecasting the price of an apartment","Determine if an email is spam or not","Determining if a picture has a cat or dog","Grouping of clients"],"a":0,"e":"The result is a continuous number price."},
-   {"q":"<code>ŷ = 0.8x + 1</code> modelida x 10 ga oshsa, ŷ qanchaga oshadi?","o":["8 ga","0.8 ga","10 ga","9 ga"],"a":0,"e":"Har 1 birlik — 0.8; 10 birlik — 8."},
-   {"q":"Haqiqiy qiymatlar [2, 4], bashoratlar [3, 2]. MSE = ?","o":["2.5","1.5","5","3"],"a":0,"e":"Qoldiqlar −1 va 2; kvadratlar 1 va 4; o‘rtacha 2.5."},
-   {"q":"What are the advantages of EIA over EMC?","o":["Less sensitive to outliers and at the target unit","Always smaller","The derivative is everywhere","Works only in the classification"],"a":0,"e":"The module doesn't magnify large errors as a square."},
-   {"q":"Least squares method <code>b</code> How do you find it?","o":["b = ȳ − w·x̄","b = x̄ − w·ȳ","b = ȳ / x̄","b = Σy / n"],"a":0,"e":"The line passes through the point (x̄, )."},
-   {"q":"How is the parameter updated in gradient descent?","o":["w ← w − α·∂J/∂w","w ← w + α·∂J/∂w","w ← α·∂J/∂w","w ← w / α"],"a":0,"e":"The inverse of the gradient is loss decreasing."},
-   {"q":"What happens if the learning rate is too high?","o":["Loss increases by a factor (divergence)","The model immediately returns to the exact solution","The number of epochs decreases, the result stays the same","Nothing affects α"],"a":0,"e":"Each step goes beyond the minimum."},
-   {"q":"What does mini-batch gradient descent mean?","o":["A small set of samples (e.g., 64) is used for each update","Use the same template for each update","Use all templates for each update","Only one epoch executed"],"a":0,"e":"It's a balance between batch and stochastic GD."},
-   {"q":"Why do we need to standardize characters before gradient descent?","o":["The loss curve is more circular, and the convergence accelerates","To make the model linear","To make the MSE equal to zero","To remove the bias"],"a":0,"e":"The characters in different scales make the lattice surface a stretched ellipse."},
-   {"q":"<code>LinearRegression().fit(x, y)</code> da x bir o‘lchamli massiv bo‘lsa?","o":["ValueError X must be two-dimensional","Model runs automatically","Forecasts are zero","Only a warning is shown"],"a":0,"e":"x.reshape(-1, 1) yoki df[[\"maydon\"]] kerak."}]
+  [{"q":"Which problem is a regression problem?","o":["Predicting an apartment's price","Deciding whether a message is spam or not","Deciding whether an image shows a cat or a dog","Dividing customers into groups"],"a":0,"e":"The result is a continuous number — a price."},
+   {"q":"In the model <code>ŷ = 0.8x + 1</code>, if x increases by 10, by how much does ŷ increase?","o":["8 ga","0.8 ga","10 ga","9 ga"],"a":0,"e":"Each 1 unit is 0.8; 10 units make 8."},
+   {"q":"Actual values [2, 4], predictions [3, 2]. MSE = ?","o":["2.5","1.5","5","3"],"a":0,"e":"The residuals are −1 and 2; the squares 1 and 4; the average 2.5."},
+   {"q":"What is the advantage of MAE over MSE?","o":["Less sensitive to outliers and in the units of the target","It is always smaller","Its derivative exists everywhere","It works only in classification"],"a":0,"e":"The absolute value does not amplify large errors the way squaring does."},
+   {"q":"How is <code>b</code> found in the least squares method?","o":["b = ȳ − w·x̄","b = x̄ − w·ȳ","b = ȳ / x̄","b = Σy / n"],"a":0,"e":"The line passes through the point (x̄, ȳ)."},
+   {"q":"How is a parameter updated in gradient descent?","o":["w ← w − α·∂J/∂w","w ← w + α·∂J/∂w","w ← α·∂J/∂w","w ← w / α"],"a":0,"e":"Against the gradient — in the direction where the loss decreases."},
+   {"q":"What happens if the learning rate is too large?","o":["The loss oscillates and grows (divergence)","The model reaches the exact solution at once","The number of epochs drops, the result is unchanged","Nothing — α has no effect"],"a":0,"e":"Every step overshoots the minimum."},
+   {"q":"What does mini-batch gradient descent mean?","o":["Each update uses a small set of samples (for example, 64)","Each update uses a single sample","Each update uses all the samples","Only one epoch is performed"],"a":0,"e":"It is a balance between batch and stochastic GD."},
+   {"q":"Why standardize features before gradient descent?","o":["The loss surface becomes more circular and convergence speeds up","So that the model is linear","To make MSE equal to zero","To get rid of the bias"],"a":0,"e":"Features on different scales turn the loss surface into a stretched ellipse."},
+   {"q":"What if x in <code>LinearRegression().fit(x, y)</code> is a one-dimensional array?","o":["ValueError — X must be two-dimensional","The model works automatically","The predictions come out as zero","Only a warning is shown"],"a":0,"e":"You need x.reshape(-1, 1) or df[[\"maydon\"]]."}]
   </script></div>
 </section>
 
@@ -1241,18 +1241,18 @@ print(" ".join(str(round(v, 1)) for v in p))
   <h2>Independent work</h2>
   <p>Independent study topics from the course syllabus: <b>“Mathematical foundations of the Linear Regression algorithm”</b> (4 hours) and <b>“The Gradient Descent algorithm and its variants”</b> (4 hours). According to your variant: (1) compose a small dataset of 15–25 rows (real, or artificial but logically sound); (2) calculate w and b by hand (Excel or Python) with the least squares formula; (3) write gradient descent from scratch and compare the loss curves for at least 3 different learning rates (matplotlib, on your computer); (4) check the result with <code>LinearRegression</code>; (5) in the written part briefly compare batch, SGD, mini-batch and the Momentum/Adam variants.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Kvartira maydoni (m²) → narx (ming $): Andijon shahri e’lonlari asosida.",
-   "Distance travelled by taxi (km) → Price (soum): Based on Yandex Go checks.",
-   "Hours of study → test score (0100): based on your peers' requests.",
-   "Temperature (°C) → ice cream sales (unit): by summer days.",
-   "The age of the car (year) → price in OLX (million soums): per model.",
-   "The diagonal of the phone screen (inch) → price (million soums): by one brand.",
-   "Amount spent on advertising (million soums) → monthly sales (million soums): small shop.",
-   "Ish staji (yil) → oylik maosh (mln so‘m): hh.uz vakansiyalari asosida.",
-   "Running distance (km) → calories consumed: data from the fitness app.",
-   "Number of people in the household → monthly electricity bill (in soums).",
-   "Length of Telegram post (in words) → number of views (per channel).",
-   "Number of irrigation → cotton yield (s / g): farmers ' households in Andijan region (artificial data)."]
+  ["Apartment area (m²) → price (thousand $): based on listings in the city of Andijan.",
+   "Taxi ride distance (km) → price (soum): based on Yandex Go receipts.",
+   "Hours spent studying → test score (0–100): based on a survey of your groupmates.",
+   "Air temperature (°C) → ice cream sales (units): by summer days.",
+   "Car age (years) → price on OLX (million soum): for a single model.",
+   "Phone screen diagonal (inches) → price (million soum): for a single brand.",
+   "Advertising spend (million soum) → monthly sales (million soum): a small shop.",
+   "Work experience (years) → monthly salary (million soum): based on hh.uz vacancies.",
+   "Running distance (km) → calories burned: fitness app data.",
+   "Number of people in a home → monthly electricity bill (soum).",
+   "Telegram post length (words) → number of views (for one channel).",
+   "Number of irrigations → cotton yield (centners/ha): farms of Andijan region (synthetic data)."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1596,7 +1596,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

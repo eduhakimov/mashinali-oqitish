@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/1_Maruza_darslari/12_Dimensionality_Reduction.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/1_Maruza_darslari/12_Dimensionality_Reduction.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/1_Maruza_darslari/12_Dimensionality_Reduction.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/1_Maruza_darslari/12_Dimensionality_Reduction.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/1_Maruza_darslari/12_Dimensionality_Reduction.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "M12", "kind": "maruza", "num": 12, "prog": "ml", "title": "Dimensionality Reduction", "lead": "你手机里一张 1200 万像素的照片就是 3600 万个数。银行客户画像包含数百个特征。这样的数据无法用肉眼查看，模型也会变慢并容易过拟合。<b>降维</b>（Dimensionality reduction）就是在保留数据最重要“内容”的同时去掉多余的维度。本课你将学习主要方法 <b>PCA</b>（主成分分析）的思想、数学原理与实践，以及 LDA、Kernel PCA、t-SNE 等其他方法。", "duration": "2 个学时（80 分钟）", "goals": ["解释维度灾难（curse of dimensionality）以及降维的必要性", "区分特征选择（feature selection）与特征提取（feature extraction）两种方法", "从几何角度阐释 PCA 的思想（方差最大方向、正交坐标轴）", "手工及用 NumPy 完成 PCA 的各个步骤（中心化、协方差矩阵、特征向量、投影）", "根据解释方差比（explained variance ratio）有依据地选择主成分个数", "掌握 LDA、Kernel PCA、t-SNE、Truncated SVD 等方法的适用时机"], "plan": ["PCA 及其他降维方法"], "file": "12_Dimensionality_Reduction.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M12", "kind": "maruza", "num": 12, "prog": "ml", "title": "Dimensionality Reduction", "lead": "你手机里一张 1200 万像素的照片就是 3600 万个数。银行客户画像包含数百个特征。这样的数据无法用肉眼查看，模型也会变慢并容易过拟合。<b>降维</b>（Dimensionality reduction）就是在保留数据最重要“内容”的同时去掉多余的维度。本课你将学习主要方法 <b>PCA</b>（主成分分析）的思想、数学原理与实践，以及 LDA、Kernel PCA、t-SNE 等其他方法。", "duration": "2课时（80分钟）", "goals": ["解释维度灾难（curse of dimensionality）以及降维的必要性", "区分特征选择（feature selection）与特征提取（feature extraction）两种方法", "从几何角度阐释 PCA 的思想（方差最大方向、正交坐标轴）", "手工及用 NumPy 完成 PCA 的各个步骤（中心化、协方差矩阵、特征向量、投影）", "根据解释方差比（explained variance ratio）有依据地选择主成分个数", "掌握 LDA、Kernel PCA、t-SNE、Truncated SVD 等方法的适用时机"], "plan": ["PCA 及其他降维方法"], "file": "12_Dimensionality_Reduction.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>机器学习入门</span></a>
@@ -670,16 +670,16 @@ code{color:var(--accent)}
   <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"减小尺寸 （dimensionality reduction）","d":"标记数为 d 至 k &lt; 减少 d，保持数据中的核心信息."},
-   {"t":"维度的诅咒","d":"随着尺寸的增加，空间变大：点数变小，距离变得更相似，模型需要更多的数据."},
-   {"t":"Feature extraction","d":"从旧的字符组合中创建新的，数量较少的字符 （PCA，LDA）. 与特征选择不同的是，字符不被选择，而是被更改."},
-   {"t":"主要组件分析 （PCA）","d":"这是一个线性方法，它将数据投射到最分散的相互垂直方向."},
-   {"t":"主组件 （principal component）","d":"Yangi o‘q: PC1 — dispersiya eng katta yo‘nalish, PC2 — PC1 ga perpendikulyar yo‘nalishlar ichida eng kattasi va h.k."},
-   {"t":"Kovariatsiya matritsasi","d":"d×d 矩阵：在对角线上每个符号的分散，其余部分是符号对的共变."},
-   {"t":"固有向量和固有值","d":"<code>C·v = λ·v</code>. Kovariatsiya matritsasining xos vektorlari — bosh komponentalar yo‘nalishi, xos qiymatlari — shu yo‘nalishdagi dispersiya."},
-   {"t":"解释差异比率","d":"每个组件所解释的分散率： <code>λᵢ / Σλ</code>. 通常是从9095%的组件中取出."},
-   {"t":"Rekonstruksiya xatosi","d":"Ma’lumotni k komponentaga siqib, so‘ng qayta tiklaganda yo‘qolgan qism: <code>||x − x̂||²</code>."},
-   {"t":"t-SNE","d":"这种可视化方法试图在二维中保持近距离的点，而不是将它们应用到一个新的点上."}
+   {"t":"降维（dimensionality reduction）","d":"把特征数从 d 降到 k &lt; d，同时保留数据中的主要信息。"},
+   {"t":"维度灾难（curse of dimensionality）","d":"维度越高，空间越“空旷”：点变得稀疏，距离趋于相近，模型需要更多数据。"},
+   {"t":"Feature extraction","d":"用旧特征的组合生成数量更少的新特征（PCA、LDA）。与 feature selection 的区别在于：特征不是被挑选，而是被变换。"},
+   {"t":"PCA（Principal Component Analysis）","d":"把数据投影到方差最大且两两垂直方向上的线性方法。"},
+   {"t":"主成分（principal component）","d":"新坐标轴：PC1 是方差最大的方向，PC2 是与 PC1 垂直的方向中方差最大的，依此类推。"},
+   {"t":"Kovariatsiya matritsasi","d":"d×d 矩阵：对角线上是各特征的方差，其余位置是特征两两之间的协方差。"},
+   {"t":"特征向量与特征值（eigenvector、eigenvalue）","d":"<code>C·v = λ·v</code>。协方差矩阵的特征向量是主成分的方向，特征值是该方向上的方差。"},
+   {"t":"解释方差比（explained variance ratio）","d":"每个主成分所解释的方差占比：<code>λᵢ / Σλ</code>。通常取到累计达 90–95% 为止。"},
+   {"t":"重构误差","d":"把数据压缩到 k 个主成分再重构时丢失的部分：<code>||x − x̂||²</code>。"},
+   {"t":"t-SNE","d":"用于可视化的非线性方法：力求让邻近的点在二维中依然邻近。不能应用于新点，只用于观察。"}
   ]
   </script></div>
 </section>
@@ -772,17 +772,17 @@ for d in [2, 3, 10, 50, 100, 500, 1000]:
       g.strokeStyle='rgba(52,211,153,.35)';g.setLineDash([5,5]);g.lineWidth=1.5;g.beginPath();g.moveTo(X(4*u[1]),Y(-4*u[0]));g.lineTo(X(-4*u[1]),Y(4*u[0]));g.stroke();g.setLineDash([]);
       P.forEach(function(p){g.fillStyle='#E879F9';g.beginPath();g.arc(X(p[0]),Y(p[1]),4,0,7);g.fill();});
       P.forEach(function(p){var t=p[0]*u[0]+p[1]*u[1];g.fillStyle='#38BDF8';g.beginPath();g.arc(X(t*u[0]),Y(t*u[1]),2.6,0,7);g.fill();});
-      g.fillStyle='#34D399';g.font='13px 字体，无形';g.fillText('tanlangan o‘q',X(5.2*u[0])+6,Y(5.2*u[1]));
+      g.fillStyle='#34D399';g.font='13px Inter, sans-serif';g.fillText('所选轴',X(5.2*u[0])+6,Y(5.2*u[1]));
       var n=P.length,ratio=vu/tot,bt=best*Math.PI/180,bv=0;P.forEach(function(p){var t=p[0]*Math.cos(bt)+p[1]*Math.sin(bt);bv+=t*t;});var bratio=bv/tot;
       var b=w.querySelector('.m12-b'),h=b.getContext('2d'),BW=b.width,BH=b.height;h.clearRect(0,0,BW,BH);
       h.fillStyle='rgba(255,255,255,.06)';h.fillRect(30,30,60,BH-80);h.fillRect(110,30,60,BH-80);
       h.fillStyle='#34D399';h.fillRect(30,30+(BH-80)*(1-ratio),60,(BH-80)*ratio);
       h.fillStyle='#FBBF24';h.fillRect(110,30+(BH-80)*(1-bratio),60,(BH-80)*bratio);
-      h.fillStyle='#BDB6E2';h.font='12px 字体，无形';h.fillText('siz',48,BH-30);h.fillText('PC1',125,BH-30);
-      h.fillText((ratio*100).toFixed(1)+'%',32,22);h.fillText((bratio*100).toFixed(1)+'%',112,22);h.fillText('saqlangan dispersiya',22,BH-10);
+      h.fillStyle='#BDB6E2';h.font='12px Inter, sans-serif';h.fillText('siz',48,BH-30);h.fillText('PC1',125,BH-30);
+      h.fillText((ratio*100).toFixed(1)+'%',32,22);h.fillText((bratio*100).toFixed(1)+'%',112,22);h.fillText('保留方差',22,BH-10);
       var st=w.querySelector('.m12-st'),diff=Math.abs(((deg-best+90+180)%180)-90);
       st.className='m12-st'+(diff<3?' ok':'');
-      st.textContent='O‘q burchagi: '+deg+'°   (PC1 burchagi: '+best.toFixed(1)+'°)\nO‘qdagi dispersiya:  '+(vu/n).toFixed(3)+'   jami: '+(tot/n).toFixed(3)+'\nSaqlangan ulush:     '+(ratio*100).toFixed(1)+'%   proyeksiya xatosi: '+((tot-vu)/n).toFixed(3)+'\n'+(diff<3?'这就是PC1：最大分散，最小投影误差.':'线条长度的平方和丢失的信息.缩小它.');}
+      st.textContent='坐标轴角度： '+deg+'°   （PC1 角度： '+best.toFixed(1)+'°)\n轴上方差：  '+(vu/n).toFixed(3)+'   jami: '+(tot/n).toFixed(3)+'\n保留比例：     '+(ratio*100).toFixed(1)+'%   投影误差： '+((tot-vu)/n).toFixed(3)+'\n'+(diff<3?'找到了！这就是 PC1：方差最大，投影误差最小。':'粉色线段长度的平方和就是丢失的信息。请把它减小。');}
     w.querySelector('.m12-a').addEventListener('input',draw);
     w.querySelector('.m12-r').addEventListener('input',function(){gen();draw();});
     w.querySelector('.m12-pr').addEventListener('change',draw);
@@ -793,9 +793,9 @@ for d in [2, 3, 10, 50, 100, 500, 1000]:
   })();
   </script>
   <div class="w-trials" data-title="在模拟器中观察"><script type="application/json">
-  [{"t":"Kuchli korrelyatsiya","task":"<p>Korrelyatsiyani 0.95 ga qo‘yib, «PC1 ni ko‘rsat» tugmasini bosing.</p>","predict":{"q":"现在，我们来看一下PC1能保持多大的分散.","o":["Taxminan 50%","95% dan ko‘proq","10%","0%"],"a":1},"result":"通常是9598%：云几乎变成了一条线.","why":"当两个字符密切相关时，它们实际上是同一个\"隐藏\"的两种表现.只需一个箭头就足够了.","more":"例如，公寓的面积和房间数量是一个楼的组成部分."},
-   {"t":"Korrelyatsiya yo‘q","task":"<p>设置相关性为0并自动旋转箭头.</p>","predict":{"q":"储存的比例与角差有多大关系？","o":["非常依赖","几乎不相关 总是大约50%左右","Doim 100%","Doim 0%"],"a":1},"result":"他们的比例大约是4555%.","why":"云几乎是圆形的：没有方向.PCA在这个地方无益地缩小了尺寸.","more":"总结：PCA有效的是在症状相互关联的情况下."},
-   {"t":"Perpendikulyar o‘q","task":"<p>找到PC1，然后增加90°的角.</p>","predict":{"q":"这条轴上的分散是多少？","o":["Eng katta","最小的  是 PC2","同等于PC1","Nolga teng"],"a":1},"result":"这条航线的存量最小：  PC2.","why":"在2D中，PC1和PC2是垂直的，它们的分散数的总和等于散数的总和.","more":"因此，PC1+PC2总是百分之百."}]
+  [{"t":"强相关","task":"<p>把相关系数设为 0.95，点击“显示 PC1”。</p>","predict":{"q":"PC1 保留了多少方差？","o":["大约 50%","超过 95%","10%","0%"],"a":1},"result":"通常为 95–98%：点云几乎变成了一条线。","why":"如果两个特征高度相关，它们实际上是同一个“隐藏”特征的两种表现。一个轴就够了。","more":"例如房屋面积和房间数就构成一个“大小”主成分。"},
+   {"t":"没有相关性","task":"<p>把相关系数设为 0，让坐标轴自动旋转。</p>","predict":{"q":"保留比例在多大程度上取决于角度？","o":["依赖性很强","几乎无关——始终在 50% 左右","总是 100%","总是 0%"],"a":1},"result":"该比例在 45–55% 之间波动。","why":"点云几乎呈圆形：没有哪个方向占优。此时用 PCA 降维毫无益处。","more":"结论：当特征彼此相关时 PCA 才有效。"},
+   {"t":"垂直轴","task":"<p>先找到 PC1，然后把角度加 90°。</p>","predict":{"q":"这条轴上的方差如何？","o":["最大","最小——这就是 PC2","与 PC1 相等","等于零"],"a":1},"result":"保留比例最小：这个方向就是 PC2。","why":"在二维中 PC1 与 PC2 垂直，两者方差之和等于总方差。","more":"因此 PC1 + PC2 的占比总是 100%。"}]
   </script></div>
 
   <h3>逐步讲解 PCA 算法</h3>
@@ -927,10 +927,10 @@ print("Aylanalar, KernelPCA 3D: ", round(cross_val_score(lr, z2, y, cv=5).mean()
   </script></div>
   <div class="callout note"><span class="ct">关于 t-SNE 的警告</span><p>t-SNE 能画出漂亮的图，但是：簇的大小和簇间距离没有意义；结果取决于 <code>perplexity</code> 和随机性；无法放置新的点（没有 <code>transform</code>）。因此 t-SNE 不是给模型用的，只用于<b>观察</b>数据。</p></div>
   <div class="w-tf" data-title="快速检查"><script type="application/json">
-  [{"s":"LDA使用类标签来缩小大小.","a":true,"e":"LDA 监督方法：寻找最能分辨类别的路径."},
-   {"s":"对于一个有3个类的问题，LDA可以返回5个组件.","a":false,"e":"LDA komponentalari soni ≤ min(belgilar soni, sinflar soni − 1) = 2."},
-   {"s":"内核PCA可以分离多边结构 （如圆圈）.","a":true,"e":"核心函数将数据传输到一个高维空间，在这个空间中运行着线性PCA."},
-   {"s":"使用t-SNE作为逻辑回归的标记是常见的.","a":false,"e":"t-SNE da transform yo‘q va masofalar buzilgan; u vizualizatsiya vositasi."}]
+  [{"s":"LDA 在降维时利用类别标签。","a":true,"e":"LDA 是监督方法：寻找最能区分各类别的方向。"},
+   {"s":"在 3 类问题中，LDA 可以返回 5 个成分。","a":false,"e":"LDA 成分个数 ≤ min(特征数, 类别数 − 1) = 2。"},
+   {"s":"Kernel PCA 能够分开非线性结构（例如圆环）。","a":true,"e":"核函数把数据“抬升”到高维空间，在那里进行线性 PCA。"},
+   {"s":"把 t-SNE 的结果作为 Logistic Regression 的特征是常见做法。","a":false,"e":"t-SNE 没有 transform，距离也被扭曲；它是可视化工具。"}]
   </script></div>
 
   <h3>生活中的例子</h3>
@@ -1003,10 +1003,10 @@ print("Test aniqlik:", round(m.score(Z_te, y_te), 3))
     <li>LDA 是有监督的；Kernel PCA、t-SNE、UMAP 是非线性的；Truncated SVD 用于稀疏文本。</li>
   </ol></div>
   <div class="w-match" data-title="任务与方法"><script type="application/json">
-  [["压缩 10 000 个 TF-IDF 列的稀疏矩阵","Truncated SVD"],["有类标签，需要两箭头来分离它们","LDA"],["在一个轴上分离内圈","内核PCA （RBF）"],["在报告中显示 64 位数的 2D 地图","t-SNE"],["在模型前面压缩 30 个相互关联的符号以 95% 的分散","PCA"]]
+  [["压缩含 10 000 个 TF-IDF 列的稀疏矩阵","Truncated SVD"],["有类别标签，需要最能区分它们的 2 个轴","LDA"],["在一个轴上分开嵌套圆环","Kernel PCA（RBF）"],["在课堂上展示 64 维手写数字的漂亮二维图","t-SNE"],["在建模前把 30 个相关特征压缩并保留 95% 方差","PCA"]]
   </script></div>
   <div class="w-order" data-title="PCA 的步骤" data-desc="请按正确顺序排列。"><script type="application/json">
-  ["标志的集中和标准化","计算二进制矩阵","查找特征值和特征向量","选择k，将负值排序成下降的顺序","将数据投射到所选矢量"]
+  ["对特征做中心化和标准化","计算协方差矩阵","求特征值和特征向量","把特征值按降序排列并选取 k 个","把数据投影到选定的向量上"]
   </script></div>
 </section>
 
@@ -1106,16 +1106,16 @@ print("PC1 ulushi:", round(float(pca.explained_variance_ratio_[0]), 3))
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 12 结业测试"><script type="application/json">
-  [{"q":"PCA的第一个主要组成部分是什么？","o":["最多数据分散的方向","最好的分类方向","最小分散的方向","第一个符号轴"],"a":0,"e":"区分班级是LDA的目标."},
-   {"q":"为什么使用StandardScaler而不是PCA？","o":["如果符号的单位不同，那么一个大单元中的符号就不会占据差距.","由于PCA只处理整数","为了增加组件数量","设置负数值"],"a":0,"e":"差异取决于单位，即分数和百万分."},
-   {"q":"这就是PC1的解释差异比.","o":["0.6","0.3","6","0.1"],"a":0,"e":"6 / (6 + 3 + 1) = 0.6."},
-   {"q":"<code>PCA(n_components=0.95)</code> nimani anglatadi?","o":["保持95%差异的最小组件","95 ta komponenta","5% komponentalarni tashlash","Testga 95% ma’lumot"],"a":0,"e":"如果给出分数，是累积分的边界."},
-   {"q":"这些主要组件是如何排列的？","o":["Perpendikulyar (ortogonal)","Parallel","45° burchak ostida","Tasodifiy"],"a":0,"e":"这是一个对称的变矩阵，它的特征向量是直角的."},
-   {"q":"哪个方法使用了班级标签？","o":["LDA","PCA","t-SNE","Truncated SVD"],"a":0,"e":"LDA 监督缩小."},
-   {"q":"如何将两个内心圆形分成一个轴？","o":["内核PCA （RBF核心）","Oddiy PCA","Truncated SVD","Feature selection"],"a":0,"e":"线性PCA无法分辨出圆圈."},
-   {"q":"什么是t-SNE的主要应用？","o":["在 2D / 3D 中可视化高维度数据","压缩模型的字符","压缩稀有文本","Regressiya"],"a":0,"e":"在t-SNE中，不能转换新的点."},
-   {"q":"什么是尺寸性的诅咒？","o":["随着尺寸的增加 ，数据变小，距离差也会消失","模型总是会越多的符号越好","计算机内存不足","PCA ishlamaydi"],"a":0,"e":"因此，以距离为基础的方法会在更大的尺寸下变得糟糕."},
-   {"q":"在PCA中，投影的公式是什么？","o":["Z = (X − μ)·W","Z = X + W","Z = W / X","Z = Xᵀ·y"],"a":0,"e":"将集中数据乘以所选的特定向量矩阵."}]
+  [{"q":"PCA 的第一主成分是什么方向？","o":["数据方差最大的方向","最能区分类别的方向","方差最小的方向","第一个特征所在的轴"],"a":0,"e":"区分类别是 LDA 的目标。"},
+   {"q":"为什么在 PCA 之前要应用 StandardScaler？","o":["以免在量纲不同时，数值大的特征独占方差","因为 PCA 只能处理整数","为了增加主成分数量","为了让特征值变为负数"],"a":0,"e":"方差取决于单位：苏姆与百万苏姆。"},
+   {"q":"特征值为 6、3、1。PC1 的解释方差比是多少？","o":["0.6","0.3","6","0.1"],"a":0,"e":"6 / (6 + 3 + 1) = 0.6."},
+   {"q":"<code>PCA(n_components=0.95)</code> 是什么意思？","o":["保留 95% 方差所需的最少主成分","95 个主成分","丢弃 5% 的主成分","95% 的数据用于测试"],"a":0,"e":"若传入小数，它表示累计占比的阈值。"},
+   {"q":"各主成分之间的相对位置关系是什么？","o":["Perpendikulyar (ortogonal)","Parallel","呈 45° 角","Tasodifiy"],"a":0,"e":"协方差矩阵是对称的，其特征向量两两正交。"},
+   {"q":"哪种方法会利用类别标签？","o":["LDA","PCA","t-SNE","Truncated SVD"],"a":0,"e":"LDA 是监督降维方法。"},
+   {"q":"要在一个轴上分开两个嵌套圆环，适合用哪种方法？","o":["Kernel PCA（RBF 核）","普通 PCA","Truncated SVD","Feature selection"],"a":0,"e":"线性 PCA 无法分开圆环。"},
+   {"q":"t-SNE 的主要用途是什么？","o":["把高维数据在二维/三维中可视化","为模型压缩特征","压缩稀疏文本","Regressiya"],"a":0,"e":"t-SNE 无法对新点做 transform。"},
+   {"q":"维度灾难指的是什么？","o":["维度升高时数据变稀疏，距离差异消失","特征越多模型总是越好","计算机内存不够用","PCA 无法工作"],"a":0,"e":"因此基于距离的方法在高维中效果变差。"},
+   {"q":"PCA 中投影按什么公式计算？","o":["Z = (X − μ)·W","Z = X + W","Z = W / X","Z = Xᵀ·y"],"a":0,"e":"把中心化后的数据乘以所选特征向量组成的矩阵。"}]
   </script></div>
 </section>
 
@@ -1146,7 +1146,7 @@ print("PC1 ulushi:", round(float(pca.explained_variance_ratio_[0]), 3))
     <li>与变式中的第二种方法进行比较，并写出结论。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["load_iris：比较PCA和LDA （2D），kNN的精度","load_wine: PCA (95%) + LogisticRegression; 13 belgining hammasi bilan solishtiring.","load_digits：比较PCA 2D和t-SNE 2D （500张图像） 的可视化.","load_breast_cancer: 30 belgi; PCA (90%) dan keyin SVM aniqligi qanday o‘zgaradi?","make_circles: PCA va KernelPCA (rbf, gamma = 1, 5, 15) taqqoslang.","load_diabetes：PCA + 线性回归，R2表中的组件数为 1...10","make_swiss_roll (n=1000): PCA va Isomap 2D proyeksiyasini taqqoslang.","load_digits: PCA bilan siqish va inverse_transform orqali tiklash; k = 5, 10, 20, 40 da rekonstruksiya xatosi.","通过PCA，找到你自己编写的20名学生×6个学科成绩.","load_wine: PCA va NMF (MinMaxScaler bilan) 3 komponenta; komponentalarni talqin qiling.","load_breast_cancer：以图形形式比较PCA和LDA （1组件） 的分级.","make_classification(n_samples=500, n_features=50, n_informative=5): PCA (k = 2…50) + LogisticRegression, CV aniqlik grafigi."]
+  ["load_iris：PCA 与 LDA（二维），比较 kNN 准确率。","load_wine: PCA (95%) + LogisticRegression; 13 belgining hammasi bilan solishtiring.","load_digits：比较 PCA 二维与 t-SNE 二维（500 张图像）的可视化效果。","load_breast_cancer: 30 belgi; PCA (90%) dan keyin SVM aniqligi qanday o‘zgaradi?","make_circles：比较 PCA 与 KernelPCA（rbf，gamma = 1、5、15）。","load_diabetes：PCA + LinearRegression，列出主成分数 1…10 的 R² 表。","make_swiss_roll (n=1000)：比较 PCA 与 Isomap 的二维投影。","load_digits: PCA bilan siqish va inverse_transform orqali tiklash; k = 5, 10, 20, 40 da rekonstruksiya xatosi.","自行编制 20 名学生 × 6 门课的成绩：用 PCA 找出“理科”和“文科”因子。","load_wine: PCA va NMF (MinMaxScaler bilan) 3 komponenta; komponentalarni talqin qiling.","load_breast_cancer：用直方图比较 PCA 和 LDA（1 个成分）下的类别分离情况。","make_classification(n_samples=500, n_features=50, n_informative=5)：PCA（k = 2…50）+ LogisticRegression，绘制 CV 准确率图。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1344,7 +1344,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1358,7 +1358,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1379,7 +1379,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' 或 ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1490,7 +1490,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

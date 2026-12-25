@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"ML pipeline","d":"Последовательность всех шагов от исходных данных до прогноза. scikit-learn один <code>Pipeline</code> объект: <code>fit</code> и <code>predict</code> Он сам делает все шаги."},
-   {"t":"ColumnTransformer","d":"Различные столбцы обрабатываются по-разному: числовые - Imputer + Scaler, категории - Imputer + OneHotEncoder. Результаты объединяются бок о бок."},
-   {"t":"SimpleImputer","d":"Заполняет пустые значения (NaN): <code>mean</code>, <code>median</code>, <code>most_frequent</code>, <code>constant</code>. Полное значение изучается только из трэйна."},
-   {"t":"handle_unknown=\"ignore\"","d":"Параметр OneHotEncoder: при появлении категории, которая не была рассмотрена в обучении (например, новая область), делает все столбцы 0 без ошибок."},
-   {"t":"Утечка данных (data leakage)","d":"Это когда информация, которая отсутствует при прогнозировании, или информация о тесте, попадает в обучение."},
-   {"t":"Целевая утечка","d":"Между знаками должна быть информация, которая появляется после самого символа или после него (например, дата расторжения договора)."},
-   {"t":"Базовая модель (baseline)","d":"Eng sodda «model»: <code>DummyClassifier(strategy=\"most_frequent\")</code>. Haqiqiy model undan sezilarli yaxshi bo‘lmasa — foydasiz."},
-   {"t":"Модельная карта (model card)","d":"Краткий документ о модели: задачи, сведения, метрики, базовые сравнения, ограничения, справедливость и риски. Руководство для пользователей модели"}
+   {"t":"ML pipeline","d":"Последовательность всех шагов от сырых данных до прогноза. В scikit-learn — один объект <code>Pipeline</code>: <code>fit</code> и <code>predict</code> сами выполняют все шаги."},
+   {"t":"ColumnTransformer","d":"Разная обработка разных столбцов: для числовых Imputer + Scaler, для категориальных Imputer + OneHotEncoder. Результаты объединяются рядом."},
+   {"t":"SimpleImputer","d":"Заполняет пропуски (NaN): <code>mean</code>, <code>median</code>, <code>most_frequent</code>, <code>constant</code>. Значение для заполнения учится только по train."},
+   {"t":"handle_unknown=\"ignore\"","d":"Параметр OneHotEncoder: если приходит категория, не встречавшаяся при обучении (например, новая область), он не выдаёт ошибку и заполняет все столбцы нулями."},
+   {"t":"Утечка данных (data leakage)","d":"Попадание в обучение информации, которой не будет при прогнозе, или информации о тесте. Результат ложно высок, а в реальной жизни модель проваливается."},
+   {"t":"Утечка целевой переменной (target leakage)","d":"Среди признаков есть сама целевая переменная или информация, появляющаяся после неё (например, «дата расторжения договора»)."},
+   {"t":"Базовая модель (baseline)","d":"Самая простая «модель»: <code>DummyClassifier(strategy=\"most_frequent\")</code>. Если настоящая модель не заметно лучше неё — она бесполезна."},
+   {"t":"Карточка модели (model card)","d":"Краткий документ о модели: задача, данные, метрики, сравнение с базовой, ограничения, справедливость и риски. «Инструкция» для пользователей модели."}
   ]
   </script></div>
 </section>
@@ -719,10 +719,10 @@ code{color:var(--accent)}
     <tr><td>Сохранение и внедрение</td><td><code>joblib.dump</code>, <code>pickle</code></td><td>21</td><td>совместимость версий</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"<code>df.fillna(df.mean())</code> ni train_test_split’dan oldin bajarish — sizish emas, chunki o‘rtacha qiymat «nishon» emas.","a":false,"e":"Учитывая, что средние тестовые строки также участвуют в обучении, информация о тесте начинает учиться."},
-   {"s":"<code>Pipeline</code> В GridSearchCV повторяется препроцессинг в каждой папке, но только для учебной части этой папки.","a":true,"e":"Именно поэтому предварительная обработка должна быть в трубопроводе."},
-   {"s":"Базовая <code>DummyClassifier</code> может быть выше реальной модели по точности.","a":true,"e":"Если мы скажем, что в дисбалансном наборе данных все остается - это 70%."},
-   {"s":"Сохранив модель, вы сохраняете только модель, скалер и кодер должны храниться отдельно.","a":false,"e":"Весь трубопровод сохраняется как один объект, включая преобразование."}]
+  [{"s":"Выполнить <code>df.fillna(df.mean())</code> до train_test_split — не утечка, ведь среднее — не «целевая переменная».","a":false,"e":"Среднее посчитано с участием строк теста — информация о тесте попала в обучение. Заполнение должно быть внутри Pipeline и учиться только по train."},
+   {"s":"Внутри GridSearchCV <code>Pipeline</code> в каждом фолде заново обучает preprocessing только на обучающей части этого фолда.","a":true,"e":"Именно поэтому preprocessing должен быть внутри pipeline."},
+   {"s":"Базовый <code>DummyClassifier</code> по accuracy может оказаться выше настоящей модели.","a":true,"e":"На несбалансированном датасете ответ «все остаются» даёт 70%. Поэтому нужны ещё recall, f1, ROC-AUC — сегодня это увидим."},
+   {"s":"При сохранении сохраняется только модель, Scaler и Encoder нужно сохранять отдельно.","a":false,"e":"Весь Pipeline сохраняется как один объект — вместе с preprocessing. Это главное преимущество pipeline."}]
   </script></div>
 </section>
 
@@ -877,18 +877,18 @@ print(list(pre.get_feature_names_out()))
   (function(){
     var w=document.getElementById('a21-pb'); if(!w) return;
     var S={
-      load:{t:'Загрузка данных и EDA (info, describe, классный баланс)',k:'load'},
+      load:{t:'Загрузка данных и EDA (info, describe, баланс классов)',k:'load'},
       split:{t:'train_test_split(X, y, stratify=y, random_state=42)',k:'split'},
-      pre:{t:'Pipeline: ColumnTransformer (Imputer + Scaler + OneHot) подходит только для train',k:'prep_train'},
-      cv:{t:'Сравнение моделей с cross_validate (в поезде)',k:'cv'},
-      grid:{t:'GridSearchCV по всему трубопроводу (в поезде)',k:'tune_cv'},
-      fit:{t:'Обучение победившего трубопровода по всему трейну (refit)',k:'fit'},
-      test:{t:'Оценка в тестовом наборе ОДНАЖДЫ',k:'test'},
+      pre:{t:'Pipeline: ColumnTransformer (Imputer + Scaler + OneHot) — fit только на train',k:'prep_train'},
+      cv:{t:'Сравнение моделей через cross_validate (на train)',k:'cv'},
+      grid:{t:'GridSearchCV по всему pipeline (на train)',k:'tune_cv'},
+      fit:{t:'Обучение pipeline-победителя на всём train (refit)',k:'fit'},
+      test:{t:'Оценка на тестовой выборке ОДИН РАЗ',k:'test'},
       save:{t:'Model kartasi + joblib.dump(pipeline)',k:'save'},
-      x1:{t:'StandardScaler().fit(X) — butun ma’lumotda, split’dan oldin',k:'prep_all'},
+      x1:{t:'StandardScaler().fit(X) — на всех данных, до split',k:'prep_all'},
       x2:{t:'df.fillna(df.mean()) — butun datasetda',k:'prep_all'},
-      x3:{t:'Выбор лучшего C в зависимости от результатов теста',k:'tune_test'},
-      x4:{t:'Перепроверка теста и неправильная коррекция модели',k:'test'}
+      x3:{t:'Выбирать лучшее C по результату на тесте',k:'tune_test'},
+      x4:{t:'Ещё раз проверить на тесте и «слегка подправить» модель',k:'test'}
     };
     var ORDER=['load','split','pre','cv','grid','fit','test','save'];
     var pal=['grid','x2','test','load','x3','pre','save','x1','split','fit','x4','cv'], zone=[], drag=null;
@@ -901,8 +901,8 @@ print(list(pre.get_feature_names_out()))
     function render(){ P.innerHTML=''; Z.innerHTML='';
       pal.forEach(function(id){ P.appendChild(item(id,false)); });
       zone.forEach(function(id,i){ Z.appendChild(item(id,true,i)); });
-      if(!pal.length) P.innerHTML='<div class="a21-empty">Все шаги уже сделаны.</div>';
-      if(!zone.length) Z.innerHTML='<div class="a21-empty">Сделайте шаг сюда...</div>'; }
+      if(!pal.length) P.innerHTML='<div class="a21-empty">Все шаги использованы.</div>';
+      if(!zone.length) Z.innerHTML='<div class="a21-empty">Перетащите шаги сюда…</div>'; }
     function move(id,before){ pal=pal.filter(function(x){return x!==id;}); zone=zone.filter(function(x){return x!==id;});
       var i=before?zone.indexOf(before):-1; if(i<0) zone.push(id); else zone.splice(i,0,id); render(); }
     P.addEventListener('click',function(e){ var it=e.target.closest('.a21-it'); if(it) move(it.dataset.id,null); });
@@ -920,22 +920,22 @@ print(list(pre.get_feature_names_out()))
     function check(){
       var msg=[], bad={}, seen={}, first=null;
       zone.forEach(function(id,i){ var k=S[id].k, n=i+1;
-        if(k==='prep_all'){ msg.push(['no','Sizish ('+n+'-qadam): «'+S[id].t+'также получает статистику из тестовых рядов. сделайте это внутри Pipeline.']); bad[id]=1; }
-        if(k==='tune_test'){ msg.push(['no','Sizish ('+n+'-шаг): гиперпараметр выбирается по тесту тест больше не является новой информацией. Используйте GridSearchCV (CV).']); bad[id]=1; }
-        if(['prep_train','cv','tune_cv','fit','test'].indexOf(k)>=0 && !seen.split){ msg.push(['no','Tartib ('+n+'-qadam): «'+S[id].t+'предшествует сплиту.']); bad[id]=1; }
-        if(['cv','tune_cv','fit'].indexOf(k)>=0 && !seen.prep_train){ msg.push(['wr','Tartib ('+n+'-этап): перед моделью предпроцессирования трубопровода. сначала соберите трубопровод.']); bad[id]=1; }
-        if(k==='test' && seen.test){ msg.push(['no','Sizish ('+n+'-этап): тест повторно используется начинается адаптация к тесту.']); bad[id]=1; }
-        if(k==='test' && !seen.fit){ msg.push(['no','Tartib ('+n+'-шаг): оценивается неподготовленная модель сначала фит.']); bad[id]=1; }
-        if(k==='tune_cv' && seen.test){ msg.push(['no','Tartib ('+n+'-этап): после ночного теста приспособить к результату этого теста.']); bad[id]=1; }
-        if(k==='save' && !seen.test){ msg.push(['wr','Tartib ('+n+'-шаг): сохранение неоцененной модели нет номера для записи на карту.']); bad[id]=1; }
-        if(k==='load' && i>0){ msg.push(['wr','Порядок: первым шагом должна быть загрузка данных.']); bad[id]=1; }
+        if(k==='prep_all'){ msg.push(['no','Утечка (шаг'+n+'-й шаг): «'+S[id].t+'» — статистики берутся и из тестовых строк. Делайте это внутри Pipeline.']); bad[id]=1; }
+        if(k==='tune_test'){ msg.push(['no','Утечка (шаг'+n+'): гиперпараметр выбирается по тесту — тест уже не «новые данные». Используйте GridSearchCV (CV).']); bad[id]=1; }
+        if(['prep_train','cv','tune_cv','fit','test'].indexOf(k)>=0 && !seen.split){ msg.push(['no','Порядок ('+n+'-й шаг): «'+S[id].t+'» стоит до split.']); bad[id]=1; }
+        if(['cv','tune_cv','fit'].indexOf(k)>=0 && !seen.prep_train){ msg.push(['wr','Порядок ('+n+'): модель стоит раньше preprocessing pipeline. Сначала соберите Pipeline.']); bad[id]=1; }
+        if(k==='test' && seen.test){ msg.push(['no','Утечка (шаг'+n+'): тест используется повторно — начинается «подгонка под тест». Тест — один раз!']); bad[id]=1; }
+        if(k==='test' && !seen.fit){ msg.push(['no','Порядок ('+n+'): оценивается необученная модель — сначала fit.']); bad[id]=1; }
+        if(k==='tune_cv' && seen.test){ msg.push(['no','Порядок ('+n+'): tuning после теста — это подгонка под результат теста.']); bad[id]=1; }
+        if(k==='save' && !seen.test){ msg.push(['wr','Порядок ('+n+'): сохраняется неоценённая модель — в карточку нечего записать.']); bad[id]=1; }
+        if(k==='load' && i>0){ msg.push(['wr','Порядок: загрузка данных должна быть первым шагом.']); bad[id]=1; }
         seen[k]=1; });
       ['load','split','prep_train','fit','test'].forEach(function(k){ if(!seen[k]) msg.push(['no','Yetishmaydi: «'+S[ {load:'load',split:'split',prep_train:'pre',fit:'fit',test:'test'}[k] ].t+'»']); });
-      if(!seen.tune_cv && !seen.cv) msg.push(['wr','Рекомендация: выберите модель (cross_validate) или добавьте GridSearchCV в противном случае лучшая модель необоснованна.']);
-      if(!seen.save) msg.push(['wr','Рекомендация: этапы моделирования и хранения не завершаются без внедрения проекта.']);
+      if(!seen.tune_cv && !seen.cv) msg.push(['wr','Совет: добавьте выбор модели (cross_validate) или GridSearchCV — иначе «лучшая» модель ничем не обоснована.']);
+      if(!seen.save) msg.push(['wr','Совет: карточка модели и шаг сохранения — без внедрения проект не завершён.']);
       Z.querySelectorAll('.a21-it').forEach(function(d){ d.classList.toggle('bad',!!bad[d.dataset.id]); d.classList.toggle('good',!bad[d.dataset.id]); });
       var errs=msg.filter(function(m){return m[0]==='no';}).length;
-      var h=errs===0 ? '<div class="a21-ok">:ik-kubok: Pipeline sizishsiz va to‘g‘ri tartibda! '+(msg.length?'Kichik tavsiyalar:':'Отлично, это окончательный проект.')+'</div>' : '<div class="a21-no">:ik-ogoh: '+errs+' выявлены серьезные проблемы:</div>';
+      var h=errs===0 ? '<div class="a21-ok">:ik-kubok: Pipeline без утечек и в правильном порядке! '+(msg.length?'Небольшие советы:':'Отлично — это и есть скелет итогового проекта.')+'</div>' : '<div class="a21-no">:ik-ogoh: '+errs+' серьёзных проблем(ы) найдено:</div>';
       h+=msg.map(function(m){ return '<div class="a21-'+m[0]+'">'+(m[0]==='no'?'✗ ':'! ')+m[1]+'</div>'; }).join('');
       R.innerHTML=h; }
     w.querySelector('.a21-chk').addEventListener('click',check);
@@ -1096,10 +1096,10 @@ for i, p in enumerate(yuklangan.predict_proba(yangi)[:, 1], 1):
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"Yangi kategoriya","task":"<pre class=\"code\">ohe = OneHotEncoder()          # handle_unknown ko‘rsatilmagan\nmodel.fit(X_tr, y_tr)           # viloyatlar: 5 ta\nmodel.predict(yangi)            # viloyat = \"Navoiy\"</pre>","predict":{"q":"Nima bo‘ladi?","o":["ValueError: Найдены неизвестные категории ['Неполноценный']","Навои автоматически станет Ташкентом","Bashorat 0.5","Предупреждение и нормальный прогноз"],"a":0},"result":"<b>Ошибка значения</b>Найдено: неизвестные категории","why":"Standart <code>handle_unknown=\"error\"</code>. Real tizimda bu — ishlab turgan servisning to‘xtashi.","more":"<code>OneHotEncoder(handle_unknown=\"ignore\")</code> — noma’lum kategoriya uchun hamma ustun 0."},
-   {"t":"remainder и значок","task":"<pre class=\"code\">X = df                         # ketdi ham ichida!\npre = ColumnTransformer([...num..., ...kat...],\n                        remainder=\"passthrough\")\ncross_val_score(Pipeline([(\"pre\", pre), (\"clf\", LogisticRegression())]), X, y)</pre>","predict":{"q":"Сколько примерно стоит правильное резюме?","o":["≈ 1.000 (soxta)","≈ 0.77","≈ 0.70","Xato beradi"],"a":0},"result":"<b>≈ 1.000</b> — nishon sizishi","why":"<code>passthrough</code> остальные графы, в том числе <code>ketdi</code> Модель смотрит на ответ.","more":"Qoida: <code>X = df.drop(columns=\"ketdi\")</code> va shubhali «juda yaxshi» natijani doim tekshiring."},
-   {"t":"Думми и модель","task":"<p>Test: 105 ta «qoldi», 45 ta «ketdi». Model: TN=72, FP=33, FN=13, TP=32. Dummy hammasiga «qoldi» deydi.</p>","predict":{"q":"Какая из них более точна?","o":["Dummy (0.700 &gt; 0.693)","Model","Teng","Hisoblab bo‘lmaydi"],"a":0},"result":"Dummy: <b>0.700</b>, model: <b>0.693</b>","why":"Muvozanatsiz sinflarda accuracy aldaydi. Dummy recall = 0, model recall = 0.711.","more":"Так что на карте модели accuracy не будет записываться в одиночку."},
-   {"t":"Название параметра трубопровода","task":"<pre class=\"code\">pipe = Pipeline([(\"pre\", ColumnTransformer([\n    (\"num\", Pipeline([(\"imp\", SimpleImputer()), (\"sc\", StandardScaler())]), num), ...])),\n    (\"clf\", LogisticRegression())])</pre>","predict":{"q":"Какой ключ GridSearchCV для стратегии импульса с количеством столбцов?","o":["pre__num__imp__strategy","imp__strategy","num__strategy","pre__imp__strategy"],"a":0},"result":"<code>pre__num__imp__strategy</code>","why":"Имя каждого внутреннего уровня <code>__</code> цепляется с: шаг трубопровода → название трансформатора → внутренний шаг → параметр.","more":"Shubha bo‘lsa: <code>[k for k in pipe.get_params() if \"strategy\" in k]</code>."}]
+  [{"t":"Новая категория","task":"<pre class=\"code\">ohe = OneHotEncoder()          # handle_unknown не указан\nmodel.fit(X_tr, y_tr)           # областей: 5\nmodel.predict(yangi)            # viloyat = \"Navoiy\"</pre>","predict":{"q":"Что произойдёт?","o":["ValueError: Found unknown categories ['Navoiy']","Navoiy автоматически считается Toshkent","Bashorat 0.5","Предупреждение и обычный прогноз"],"a":0},"result":"<b>ValueError</b>: Found unknown categories","why":"По умолчанию <code>handle_unknown=\"error\"</code>. В реальной системе это остановка работающего сервиса.","more":"<code>OneHotEncoder(handle_unknown=\"ignore\")</code> — для неизвестной категории все столбцы равны 0."},
+   {"t":"remainder и целевая переменная","task":"<pre class=\"code\">X = df                         # ketdi тоже внутри!\npre = ColumnTransformer([...num..., ...kat...],\n                        remainder=\"passthrough\")\ncross_val_score(Pipeline([(\"pre\", pre), (\"clf\", LogisticRegression())]), X, y)</pre>","predict":{"q":"Какой примерно получится точность CV?","o":["≈ 1.000 (ложная)","≈ 0.77","≈ 0.70","Выдаст ошибку"],"a":0},"result":"<b>≈ 1.000</b> — nishon sizishi","why":"<code>passthrough</code> передаёт в модель остальные столбцы, в том числе <code>ketdi</code>. Модель «видит» ответ.","more":"Правило: <code>X = df.drop(columns=\"ketdi\")</code> и всегда проверяйте подозрительно «слишком хороший» результат."},
+   {"t":"Dummy и модель","task":"<p>Тест: 105 «остались», 45 «ушли». Модель: TN=72, FP=33, FN=13, TP=32. Dummy всем говорит «остался».</p>","predict":{"q":"У кого выше accuracy?","o":["Dummy (0.700 &gt; 0.693)","Model","Равны","Вычислить нельзя"],"a":0},"result":"Dummy: <b>0.700</b>, model: <b>0.693</b>","why":"При несбалансированных классах accuracy обманывает. Dummy recall = 0, recall модели = 0.711.","more":"Поэтому в карточке модели accuracy не пишут в одиночку."},
+   {"t":"Имя параметра Pipeline","task":"<pre class=\"code\">pipe = Pipeline([(\"pre\", ColumnTransformer([\n    (\"num\", Pipeline([(\"imp\", SimpleImputer()), (\"sc\", StandardScaler())]), num), ...])),\n    (\"clf\", LogisticRegression())])</pre>","predict":{"q":"Какой ключ GridSearchCV у стратегии imputer числовых столбцов?","o":["pre__num__imp__strategy","imp__strategy","num__strategy","pre__imp__strategy"],"a":0},"result":"<code>pre__num__imp__strategy</code>","why":"Имя каждого вложенного уровня соединяется через <code>__</code>: шаг pipeline → имя transformer → внутренний шаг → параметр.","more":"Если сомневаетесь: <code>[k for k in pipe.get_params() if \"strategy\" in k]</code>."}]
   </script></div>
 </section>
 
@@ -1820,11 +1820,11 @@ print(f"Bazaviy (Dummy) test accuracy: {dummy.score(X_te, y_te):.3f}")
     <p><b>Split</b> — до первого обучающего шага. <b>Pipeline</b> — Imputer, Scaler, Encoder и модель в одном объекте; fit только на train. <b>ColumnTransformer</b> — отдельные ветки для чисел и категорий, <code>handle_unknown="ignore"</code>. <b>Выбор и tuning</b> — на CV, по всему pipeline. <b>Тест</b> — один раз. <b>Базовая модель</b> и подходящая метрика. <b>Сохранение</b> — весь pipeline + версия + карта модели.</p></div>
   <div class="hayot"><b>В жизни:</b> банковский скоринг, отток у операторов, прогноз спроса в интернет-магазинах — нигде модель не строится один раз: по мере поступления новых данных pipeline переобучается, результаты отслеживаются и сравниваются со старой моделью (MLOps). Так как pipeline — один объект, этот процесс легко автоматизировать: <code>fit</code> → оценка → <code>joblib.dump</code> → сервер загружает новый файл.</div>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Какая ситуация считается утечкой данных?","o":["Масштабировать весь набор данных с помощью StandardScaler перед разделением","Использовать StandardScaler в трубопроводе","Оценка набора тестов один раз в конце","Определять random_state"],"a":0,"e":"Скалер также получает среднюю и std из тестовых рядов."},
-   {"q":"В ColumnTransformer <code>remainder</code> Что такое стандартное значение, и что это означает?","o":["\"drop\" — ro‘yxatda yo‘q ustunlar tashlanadi","\"passthrough\" — hammasi o‘tadi","\"error\" — xato beradi","\"mean\" — o‘rtacha bilan to‘ldiradi"],"a":0,"e":"Поэтому не указанные столбцы (включая случайный остаточный значок) не попадают в модель , но попадают на passthrough."},
-   {"q":"Новый абонент области Навои не был в обучении. Что нужно для того, чтобы сервис не прекращался?","o":["OneHotEncoder(handle_unknown=\"ignore\")","Ежедневное переобучение модели","Как Навои пишется как Ташкент","LabelEncoder ishlatish"],"a":0,"e":"Все один-горячие столбцы для неизвестной категории будут равны 0."},
-   {"q":"Test: model accuracy 0.693, Dummy 0.700. To‘g‘ri xulosa?","o":["В неуравновешенных классах accuracy недостаточно необходимо оценить по recall/precision/AUC","Модель бесполезна, нужно использовать Dummy","Ошибка счета теста","Accuracy всегда является наиболее важной метрикой"],"a":0,"e":"Думми не находит ни одного исчезающего абонента (recall 0), а модель находит 71%."},
-   {"q":"Что нужно сохранить при сдаче модели в производство?","o":["Целый трубопровод (предварительная обработка + модель), версии и карта модели","Только коэффициенты модели","Только набор тестов","Faqat notebook’ni"],"a":0,"e":"Именно та же преобразовательная обработка должна применяться к новым данным в этом трубопроводе."}]
+  [{"q":"Какая ситуация считается утечкой данных?","o":["Масштабировать весь датасет StandardScaler до split","Использовать StandardScaler внутри Pipeline","Один раз в конце оценить на тесте","Задать random_state"],"a":0,"e":"Scaler берёт среднее и std и из строк теста."},
+   {"q":"Какое значение по умолчанию у <code>remainder</code> в ColumnTransformer и что оно означает?","o":["\"drop\" — столбцы вне списка отбрасываются","\"passthrough\" — проходят все","\"error\" — выдаёт ошибку","\"mean\" — заполняет средним"],"a":0,"e":"Поэтому не указанные столбцы (в том числе случайно оставшаяся целевая) в модель не попадают — а при passthrough попадают."},
+   {"q":"Области нового абонента «Navoiy» не было при обучении. Что нужно, чтобы сервис не остановился?","o":["OneHotEncoder(handle_unknown=\"ignore\")","Переобучать модель каждый день","Записать Navoiy как Toshkent","Использовать LabelEncoder"],"a":0,"e":"Для неизвестной категории все one-hot-столбцы станут 0."},
+   {"q":"Тест: accuracy модели 0.693, Dummy 0.700. Верный вывод?","o":["При несбалансированных классах accuracy недостаточно — нужно оценивать по recall/precision/AUC","Модель бесполезна, нужно использовать Dummy","Тест посчитан неверно","Accuracy всегда самая важная метрика"],"a":0,"e":"Dummy не находит ни одного уходящего абонента (recall 0), а модель находит 71% из них."},
+   {"q":"Что нужно сохранить при передаче модели в эксплуатацию?","o":["Весь Pipeline (preprocessing + модель), версии и карточку модели","Только коэффициенты модели","Только тестовую выборку","Только notebook"],"a":0,"e":"К новым данным нужно применить ровно тот же preprocessing — он внутри pipeline."}]
   </script></div>
 </section>
 
@@ -1848,18 +1848,18 @@ print(f"Bazaviy (Dummy) test accuracy: {dummy.score(X_te, y_te):.3f}")
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Самостоятельный проект: разработка системы машинного обучения на основе реального датасета»</b> (4 часа).</p>
   <p>Для задачи своего варианта найдите в открытом источнике <b>реальный датасет</b> (Kaggle, UCI Machine Learning Repository, data.gov.uz, OpenML или встроенные датасеты scikit-learn) и полностью повторите скелет уровня босса: EDA, Pipeline + ColumnTransformer, базовая + 3 модели на CV, GridSearchCV, тест, сохранённая модель, карта модели, презентация из 7 слайдов. Защита — по критериям таблицы 21.3.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Telekom abonentlari ketishi (churn): klassifikatsiya; metrika — recall va f1; chegara tanlash tahlili.",
-   "Bank kredit arizalari (default xavfi): klassifikatsiya; muvozanatsizlik, class_weight; adolat bo‘limi majburiy.",
-   "Ko‘chmas mulk narxi (masalan, kvartira narxlari): regressiya; MAE, R²; log(narx) transformatsiyasi.",
-   "Talabalar o‘zlashtirishi (yakuniy baho yoki o‘qishni tashlash xavfi): klassifikatsiya yoki regressiya; kategoriyali belgilar ko‘p.",
+  ["Отток абонентов телекома (churn): классификация; метрики — recall и f1; анализ выбора порога.",
+   "Кредитные заявки в банке (риск дефолта): классификация; несбалансированность, class_weight; раздел о справедливости обязателен.",
+   "Цена недвижимости (например, квартир): регрессия; MAE, R²; преобразование log(цены).",
+   "Успеваемость студентов (итоговая оценка или риск отчисления): классификация или регрессия; много категориальных признаков.",
    "Yurak kasalligi xavfi (klinik ochiq dataset): klassifikatsiya; recall ustuvor; tibbiy etika cheklovlari kartada.",
-   "Vino sifati (UCI Wine Quality): regressiya yoki «yaxshi/yomon» klassifikatsiya; ikki yondashuvni solishtiring.",
-   "Onlayn do‘kon buyurtmalari qaytarilishi: klassifikatsiya; vaqt bo‘yicha split (o‘tmish → kelajak).",
-   "Avtomobil narxi (ikkinchi qo‘l bozor): regressiya; ko‘p kategoriyali belgilar, handle_unknown majburiy.",
-   "Elektr energiyasi iste’moli (soatlik): regressiya; vaqt belgilari (soat, hafta kuni), vaqt bo‘yicha CV (TimeSeriesSplit).",
-   "Spam SMS/xatlar: matn klassifikatsiyasi; TfidfVectorizer pipeline ichida; precision ustuvor.",
-   "Diabet rivoji (sklearn load_diabetes) yoki Pima diabet dataseti: regressiya/klassifikatsiya; bazaviy chiziqli model bilan solishtirish.",
-   "Taksi/yetkazib berish vaqti: regressiya; masofa va vaqt belgilari yaratish (feature engineering), outlierlar."]
+   "Качество вина (UCI Wine Quality): регрессия или классификация «хорошее/плохое»; сравните два подхода.",
+   "Возвраты заказов интернет-магазина: классификация; разбиение по времени (прошлое → будущее).",
+   "Цена автомобиля (вторичный рынок): регрессия; много категориальных признаков, handle_unknown обязателен.",
+   "Потребление электроэнергии (по часам): регрессия; временные признаки (час, день недели), CV по времени (TimeSeriesSplit).",
+   "Спам SMS/писем: классификация текста; TfidfVectorizer внутри pipeline; приоритет — precision.",
+   "Развитие диабета (sklearn load_diabetes) или датасет Pima diabetes: регрессия/классификация; сравнение с базовой линейной моделью.",
+   "Время такси/доставки: регрессия; создание признаков расстояния и времени (feature engineering), выбросы."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (самостоятельный проект)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -2094,7 +2094,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Запомните горячие клавиши');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' или ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -2205,7 +2205,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

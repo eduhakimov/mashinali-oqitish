@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Ensemble (ansambl)","d":"Способ объединения предсказаний нескольких моделей, чтобы сделать окончательный прогноз."},
-   {"t":"Bootstrap tanlanma","d":"n ta qatordan <b>qaytarib</b> (takrorlanishi mumkin) n ta tasodifiy qator olish. O‘rtacha 63.2% noyob qator tushadi."},
-   {"t":"Агрегация загрузки","d":"Каждая модель изучается в отдельной выборке загрузки, результаты объединяются с голосованием (классификация) или средним значением (регрессия)."},
-   {"t":"Случайный подпространство (max_features)","d":"Разделение в каждом узле дерева ищут только среди случайно выбранных символов, что делает деревья менее похожими друг на друга."},
-   {"t":"OOB (out-of-bag)","d":"Daraxtning bootstrap tanlanmasiga tushmagan (~36.8%) qatorlar. Ular bo‘yicha o‘rmonni alohida test to‘plamsiz baholash mumkin."},
-   {"t":"n_estimators","d":"O‘rmondagi daraxtlar soni. Ko‘paysa aniqlik barqarorlashadi, lekin hisoblash vaqti oshadi; overfittingga olib kelmaydi."},
-   {"t":"feature_importances_","d":"Средняя доля того, насколько каждый символ уменьшил уровень гинни-очистки во всех узлах деревьев."},
-   {"t":"Majority voting","d":"Голосование большинства: каждое дерево выбирает класс, и класс с наибольшим количеством голосов является окончательным ответом."}
+   {"t":"Ensemble (ansambl)","d":"Способ объединить прогнозы нескольких моделей в один итоговый прогноз."},
+   {"t":"Bootstrap tanlanma","d":"Выбор n случайных строк из n строк <b>с возвращением</b> (возможны повторы). В среднем попадает 63.2% уникальных строк."},
+   {"t":"Bagging (bootstrap aggregating)","d":"Каждая модель обучается на своей бутстрэп-выборке, результаты объединяются голосованием (классификация) или усреднением (регрессия)."},
+   {"t":"Random subspace (max_features)","d":"В каждом узле дерева разбиение ищется только среди случайно выбранных признаков. Это делает деревья менее похожими."},
+   {"t":"OOB (out-of-bag)","d":"Строки, не попавшие в бутстрэп-выборку дерева (~36.8%). По ним можно оценить лес без отдельной тестовой выборки."},
+   {"t":"n_estimators","d":"Число деревьев в лесу. С ростом точность стабилизируется, но растёт время вычислений; к переобучению не приводит."},
+   {"t":"feature_importances_","d":"Средняя доля, на которую каждый признак уменьшает нечистоту Джини в узлах всех деревьев."},
+   {"t":"Majority voting","d":"Голосование большинства: каждое дерево выбирает класс, итог — класс с наибольшим числом голосов. Но sklearn усредняет вероятности (soft voting)."}
   ]
   </script></div>
 </section>
@@ -717,10 +717,10 @@ code{color:var(--accent)}
     <tr><td><code>n_jobs</code>, <code>random_state</code></td><td>None</td><td>параллельные вычисления; воспроизводимость результата</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Разминка"><script type="application/json">
-  [{"s":"Увеличение n_estimators приводит к переутомлению Random Forest.","a":false,"e":"Daraxtlar ko‘paysa test xatosi barqarorlashadi; faqat hisoblash vaqti oshadi."},
-   {"s":"Некоторые строки могут встречаться несколько раз в выборе Bootstrap.","a":true,"e":"Выбор будет сделан обратно."},
-   {"s":"max_features = barcha belgilar bo‘lsa, Random Forest oddiy bagging’ga aylanadi.","a":true,"e":"В ней исчезает выбор случайных символов, остается только загрузка."},
-   {"s":"Для оценки OOB необходим отдельный набор тестов.","a":false,"e":"OOB Внутренняя оценка по рядам, которые не видели каждое дерево."}]
+  [{"s":"Увеличение n_estimators приводит Random Forest к переобучению.","a":false,"e":"С ростом числа деревьев ошибка на тесте стабилизируется; растёт лишь время вычислений."},
+   {"s":"В бутстрэп-выборке некоторые строки могут встречаться несколько раз.","a":true,"e":"Выбор производится с возвращением."},
+   {"s":"Если max_features = все признаки, Random Forest превращается в обычный бэггинг.","a":true,"e":"Тогда случайный выбор признаков исчезает, остаётся только bootstrap."},
+   {"s":"Для OOB-оценки обязательно нужна отдельная тестовая выборка.","a":false,"e":"OOB — внутренняя оценка по строкам, не виденным каждым деревом."}]
   </script></div>
 </section>
 
@@ -792,26 +792,26 @@ for nom, m in modellar.items():
       var r=rng(12345),xs=[1,3,5,9,15,25,41,61,81,101],acc=xs.map(function(n){return sim(p,rho,n,r);}),cur=sim(p,rho,N,rng(777)),ind=sim(p,0,N,rng(778));
       var cv=w.querySelector('.a12-c'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
       function X(n){return 50+(n-1)/100*(W-80);}function Y(a){return H-30-(a-0.4)/0.6*(H-50);}
-      g.strokeStyle='rgba(255,255,255,.12)';g.fillStyle='#BDB6E2';g.font='12px Интер, безсерифный';
+      g.strokeStyle='rgba(255,255,255,.12)';g.fillStyle='#BDB6E2';g.font='12px Inter, sans-serif';
       [0.5,0.6,0.7,0.8,0.9,1.0].forEach(function(a){g.beginPath();g.moveTo(45,Y(a));g.lineTo(W-20,Y(a));g.stroke();g.fillText(a.toFixed(1),12,Y(a)+4);});
       [1,25,51,75,101].forEach(function(n){g.fillText(n,X(n)-6,H-10);});
-      g.strokeStyle='#FBBF24';g.setLineDash([5,5]);g.beginPath();g.moveTo(45,Y(p));g.lineTo(W-20,Y(p));g.stroke();g.setLineDash([]);g.fillStyle='#FBBF24';g.fillText('bitta daraxt: '+p.toFixed(2),W-150,Y(p)-6);
+      g.strokeStyle='#FBBF24';g.setLineDash([5,5]);g.beginPath();g.moveTo(45,Y(p));g.lineTo(W-20,Y(p));g.stroke();g.setLineDash([]);g.fillStyle='#FBBF24';g.fillText('одно дерево: '+p.toFixed(2),W-150,Y(p)-6);
       g.strokeStyle='#34D399';g.lineWidth=3;g.beginPath();xs.forEach(function(n,i){i?g.lineTo(X(n),Y(acc[i])):g.moveTo(X(n),Y(acc[i]));});g.stroke();
       g.fillStyle='#E879F9';g.beginPath();g.arc(X(N),Y(cur),7,0,7);g.fill();
-      g.fillStyle='#BDB6E2';g.fillText('daraxtlar soni →',W-130,H-10);g.fillText('ansambl aniqligi',50,16);
-      var msg=p<=0.5?'p = 0.5: daraxtlar tanga tashlashdan yaxshi emas — ovoz berish ham yordam bermaydi.':rho>0.7?'Деревья очень похожи: многие ошибочно принимают их за одно дерево.':'Деревья разнообразны: голосование повышает точность гораздо выше, чем одно дерево.';
-      w.querySelector('.a12-st').textContent='Bitta daraxt:              '+p.toFixed(3)+'\n'+N+' ta daraxt, ρ = '+rho.toFixed(2)+':   '+cur.toFixed(3)+'\nAgar mustaqil bo‘lsa (ρ=0): '+ind.toFixed(3)+'\n'+msg;}
+      g.fillStyle='#BDB6E2';g.fillText('число деревьев →',W-130,H-10);g.fillText('точность ансамбля',50,16);
+      var msg=p<=0.5?'p = 0.5: деревья не лучше подбрасывания монеты — голосование тоже не поможет.':rho>0.7?'Деревья очень похожи: большинство ошибается так же, как одно дерево. Для этого и нужно уменьшать max_features.':'Деревья разнообразны: голосование поднимает точность намного выше, чем у одного дерева.';
+      w.querySelector('.a12-st').textContent='Одно дерево:              '+p.toFixed(3)+'\n'+N+' дер., ρ = '+rho.toFixed(2)+':   '+cur.toFixed(3)+'\nЕсли бы были независимы (ρ=0): '+ind.toFixed(3)+'\n'+msg;}
     ['.a12-p','.a12-r','.a12-n'].forEach(function(s){w.querySelector(s).addEventListener('input',draw);});
     w.querySelector('.a12-boot').addEventListener('click',function(){var c=new Array(20).fill(0),i;for(i=0;i<20;i++)c[Math.floor(Math.random()*20)]++;
       var box=w.querySelector('.a12-bs');box.innerHTML='';var oob=0;c.forEach(function(k,j){var s=document.createElement('span');if(k)s.className='in';else oob++;s.innerHTML='#'+(j+1)+'<small>'+(k?'×'+k:'OOB')+'</small>';box.appendChild(s);});
-      w.querySelector('.a12-bi').textContent='noyob qatorlar: '+(20-oob)+' / 20 · OOB: '+oob+' ('+(oob*5)+'%) — nazariy ≈ 36.8%';});
+      w.querySelector('.a12-bi').textContent='уникальных строк: '+(20-oob)+' / 20 · OOB: '+oob+' ('+(oob*5)+'%) — теоретически ≈ 36.8%';});
     draw();
   })();
   </script>
   <div class="w-trials" data-title="Сделайте прогноз в симуляторе"><script type="application/json">
-  [{"t":"Слабые, но независимые деревья","task":"<p>p = 0.60, ρ = 0, daraxtlar soni 101.</p>","predict":{"q":"Какова будет приблизительная точность набора?","o":["0.60","≈ 0.98","0.50","1.00 aniq"],"a":1},"result":"≈ 0.98 atrofida.","why":"Независимые ошибки в голосовании едят друг друга (теорема Кондорса).","more":"На практике деревья не являются полностью независимыми, поэтому реальный рост меньше."},
-   {"t":"O‘xshash daraxtlar","task":"<p>p = 0.65, ρ = 0.9, daraxtlar soni 101.</p>","predict":{"q":"Насколько улучшится ансамбль?","o":["Juda kuchli, ≈ 0.99","Очень мало, около одного дерева.","Yomonlashadi","0.5 ga tushadi"],"a":1},"result":"≈ 0.66–0.68 atrofida.","why":"Если все деревья делают одну и ту же ошибку, значит многие тоже.","more":"Random Forest уменьшает ρ с помощью max_features."},
-   {"t":"Bootstrap","task":"<p>Нажмите 5 раз на кнопку \"Выборка Bootstrap\" и запишите долю OOB.</p>","predict":{"q":"Какова средняя доля OOB?","o":["0%","≈ 37%","50%","≈ 63%"],"a":1},"result":"колеблется около 3045%, в среднем ≈ 37%.","why":"Bitta qatorning n ta urinishda bir marta ham tanlanmaslik ehtimoli (1 − 1/n)ⁿ → 1/e ≈ 0.368.","more":"Эти строки OOB являются бесплатным тестом для каждого дерева."}]
+  [{"t":"Слабые, но независимые деревья","task":"<p>p = 0.60, ρ = 0, число деревьев 101.</p>","predict":{"q":"Какой примерно будет точность ансамбля?","o":["0.60","≈ 0.98","0.50","Ровно 1.00"],"a":1},"result":"Около ≈ 0.98.","why":"Независимые ошибки при голосовании «гасят» друг друга (теорема Кондорсе).","more":"На практике деревья не бывают полностью независимыми, поэтому реальный прирост меньше."},
+   {"t":"Похожие деревья","task":"<p>p = 0.65, ρ = 0.9, число деревьев 101.</p>","predict":{"q":"Насколько улучшится ансамбль?","o":["Очень сильная, ≈ 0.99","Очень мало, близко к одному дереву","Yomonlashadi","Упадёт до 0.5"],"a":1},"result":"Около ≈ 0.66–0.68.","why":"Если деревья ошибаются одинаково, ошибается и большинство.","more":"Random Forest через max_features уменьшает именно ρ."},
+   {"t":"Bootstrap","task":"<p>Нажмите кнопку «Взять бутстрэп-выборку» 5 раз и записывайте долю OOB.</p>","predict":{"q":"Какова в среднем доля OOB?","o":["0%","≈ 37%","50%","≈ 63%"],"a":1},"result":"Колеблется примерно в пределах 30–45%, в среднем ≈ 37%.","why":"Вероятность, что строка ни разу не будет выбрана за n попыток: (1 − 1/n)ⁿ → 1/e ≈ 0.368.","more":"Эти OOB-строки служат для каждого дерева бесплатной «тестовой выборкой»."}]
   </script></div>
 
   <h3>Типовое задание 2. Число деревьев и OOB-оценка</h3>
@@ -1126,11 +1126,11 @@ print("Test:", round(m.score(X_te, y_te), 3))
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Какие два фактора отличают деревья в Рэндом Форесте?","o":["Набор случайных символов в выборке и узле Bootstrap","Различные алгоритмы и различные метрики","Классификация и нормализация","Различные наборы тестов"],"a":0,"e":"Багинг + случайный подпространство."},
-   {"q":"Сколько строк , приблизительно , не попадает в выборку Bootstrap ?","o":["≈ 36.8%","≈ 10%","≈ 50%","0%"],"a":0,"e":"(1 − 1/n)ⁿ → 1/e ≈ 0.368."},
-   {"q":"Что такое max_features в классификации по умолчанию","o":["√d (sqrt)","d (hamma belgilar)","log₂d","1"],"a":0,"e":"scikit-learn’da max_features=\"sqrt\"."},
-   {"q":"Что будет, если мы увеличим n_estimators от 100 до 1000?","o":["Результат немного стабилизируется, время увеличивается, не усиливается оверфитинг.","Kuchli overfitting","Точность всегда увеличивается в 10 раз","Модель не подходит"],"a":0,"e":"Основная стоимость количества деревьев время вычисления."},
-   {"q":"Какую ошибку в основном устраняет Random Forest?","o":["Variance","Bias","Shovqin σ²","Hech birini"],"a":0,"e":"Центровка уменьшает высокую дисперсию глубоких деревьев."}]
+  [{"q":"Какие два источника делают деревья Random Forest разными?","o":["Бутстрэп-выборка и случайный набор признаков в узле","Разные алгоритмы и разные метрики","Масштабирование и нормализация","Разные тестовые выборки"],"a":0,"e":"Бэггинг + random subspace."},
+   {"q":"Примерно сколько строк не попадает в бутстрэп-выборку (OOB)?","o":["≈ 36.8%","≈ 10%","≈ 50%","0%"],"a":0,"e":"(1 − 1/n)ⁿ → 1/e ≈ 0.368."},
+   {"q":"Чему по умолчанию равен max_features в классификации?","o":["√d (sqrt)","d (все признаки)","log₂d","1"],"a":0,"e":"В scikit-learn max_features=\"sqrt\"."},
+   {"q":"Что будет, если увеличить n_estimators со 100 до 1000?","o":["Результат чуть стабильнее, время растёт, переобучение не усиливается","Сильное переобучение","Точность всегда растёт в 10 раз","Модель будет недообучаться"],"a":0,"e":"Главная цена числа деревьев — время вычислений."},
+   {"q":"Какую составляющую ошибки в основном уменьшает Random Forest?","o":["Variance","Bias","Шум σ²","Ни то ни другое"],"a":0,"e":"Усреднение снижает высокий variance глубоких деревьев."}]
   </script></div>
 </section>
 
@@ -1166,7 +1166,7 @@ print("Test:", round(m.score(X_te, y_te), 3))
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Random Forest и ensemble learning»</b> (4 часа). На данных своего варианта постройте Random Forest, сравните его не менее чем с двумя другими моделями и исследуйте один из гиперпараметров.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["load_iris: RandomForest va DecisionTree; n_estimators = 1…200 bo‘yicha test aniqligi grafigi.","load_wine: RandomForest, max_features = 1…13; CV aniqlik jadvali.","load_breast_cancer: RandomForest va LogisticRegression; permutation_importance bilan top-5 belgi.","load_digits: RandomForest, n_estimators = 10, 50, 200; aniqlik va o‘qitish vaqti jadvali.","load_diabetes: RandomForestRegressor, min_samples_leaf = 1…30; R² va MAE.","make_moons(n_samples=600, noise=0.3): RandomForest, max_depth = 1…15; train/test grafigi.","make_classification(n_samples=1000, n_features=20, n_informative=5, weights=[0.9]): class_weight=\"balanced\" va oddiy o‘rmon; recall solishtirmasi.","Загрузка из Интернета: 40-строчная таблица студентов, составленная вами (курс, домашнее задание, промежуточный балл → сдал/не сдал экзамен).","load_wine: BaggingClassifier(DecisionTree) va RandomForest; OOB baholarini solishtiring.","load_breast_cancer: RandomForest, max_samples = 0.3, 0.5, 0.8, 1.0; OOB va test.","make_regression(n_samples=300, n_features=10, noise=20): RandomForestRegressor va LinearRegression; x oralig‘idan tashqaridagi nuqtalarda ekstrapolyatsiya muammosini ko‘rsating.","load_digits: ExtraTreesClassifier va RandomForest; aniqlik va vaqt."]
+  ["load_iris: RandomForest va DecisionTree; n_estimators = 1…200 bo‘yicha test aniqligi grafigi.","load_wine: RandomForest, max_features = 1…13; CV aniqlik jadvali.","load_breast_cancer: RandomForest va LogisticRegression; permutation_importance bilan top-5 belgi.","load_digits: RandomForest, n_estimators = 10, 50, 200; aniqlik va o‘qitish vaqti jadvali.","load_diabetes: RandomForestRegressor, min_samples_leaf = 1…30; R² va MAE.","make_moons(n_samples=600, noise=0.3): RandomForest, max_depth = 1…15; train/test grafigi.","make_classification(n_samples=1000, n_features=20, n_informative=5, weights=[0.9]): лес с class_weight=\"balanced\" и обычный; сравнение recall.","Без загрузки из интернета: составленная вами таблица из 40 строк о студентах (посещаемость, домашние задания, промежуточный балл → сдал экзамен или нет).","load_wine: BaggingClassifier(DecisionTree) va RandomForest; OOB baholarini solishtiring.","load_breast_cancer: RandomForest, max_samples = 0.3, 0.5, 0.8, 1.0; OOB va test.","make_regression(n_samples=300, n_features=10, noise=20): RandomForestRegressor и LinearRegression; покажите проблему экстраполяции в точках вне диапазона x.","load_digits: ExtraTreesClassifier va RandomForest; aniqlik va vaqt."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1510,7 +1510,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

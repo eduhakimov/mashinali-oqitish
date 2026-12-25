@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"DecisionTreeClassifier","d":"Sinf bashorat qiluvchi daraxt. Mezon: criterion=\"gini\" (sukut) yoki \"entropy\". Bargda — ko‘pchilik sinf."},
-   {"t":"DecisionTreeRegressor","d":"Son bashorat qiluvchi daraxt. Mezon: \"squared_error\" (MSE). Bargda — qiymatlar o‘rtachasi."},
-   {"t":"Bo‘linish (split)","d":"Вопрос xj ≤ t: разделяет множество на левую (да) и правую (нет) части."},
-   {"t":"Dispersiyaning kamayishi","d":"В регрессии: MSE_ota − (n_left/n·MSE_left + n_right/n·MSE _ right). Выбирается наиболее крупное."},
-   {"t":"export_text","d":"sklearn.tree funksiyasi: daraxtni «|--- belgi <= chegara» ko‘rinishidagi matnli qoidalar sifatida chiqaradi."},
-   {"t":"feature_importances_","d":"Сумма уменьшения смешанности, приводимая каждым знаком во всех подразделениях (нормализованная, сумма 1)."},
-   {"t":"min_samples_leaf","d":"Минимальное количество образцов на листе."},
-   {"t":"ccp_alpha","d":"Cost-complexity pruning: способность срубить ветви, которые приносят меньше пользы, чем затраты на растущее дерево."}
+   {"t":"DecisionTreeClassifier","d":"Дерево, предсказывающее класс. Критерий: criterion=\"gini\" (по умолчанию) или \"entropy\". В листе — класс большинства."},
+   {"t":"DecisionTreeRegressor","d":"Дерево, предсказывающее число. Критерий: \"squared_error\" (MSE). В листе — среднее значений."},
+   {"t":"Разбиение (split)","d":"Вопрос «xⱼ ≤ t»: делит множество на левую (да) и правую (нет) части. Кандидаты t — середины между соседними значениями."},
+   {"t":"Уменьшение дисперсии","d":"В регрессии: MSE_ota − (n_chap/n·MSE_chap + n_o‘ng/n·MSE_o‘ng). Выбирается наибольшее."},
+   {"t":"export_text","d":"Функция sklearn.tree: выводит дерево в виде текстовых правил «|--- признак <= порог»."},
+   {"t":"feature_importances_","d":"Сумма уменьшения неоднородности, внесённого каждым признаком во всех разбиениях (нормирована, сумма 1)."},
+   {"t":"min_samples_leaf","d":"Минимальное число образцов в листе. Запрещает маленькие «запоминающие» листья."},
+   {"t":"ccp_alpha","d":"Cost-complexity pruning: сила отсечения у выросшего дерева ветвей, польза которых меньше их «цены»."}
   ]
   </script></div>
 </section>
@@ -719,10 +719,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout info"><span class="ct">Дерево регрессии рисует «лестницу»</span><p>Каждый лист возвращает одно постоянное число, поэтому график предсказаний по одному признаку — <b>ступенчатая функция</b>. При глубине d ступеней не больше 2ᵈ. За пределами обучающего диапазона дерево тоже возвращает значение крайнего листа, то есть «не умеет экстраполировать».</p></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"В лепестке регрессионного дерева находится медиана значений (в разрезе).","a":false,"e":"среднее значение для критерия squared_error. медиана, если выбрать критерий absolute_error."},
-   {"s":"На дереве с глубиной 3 максимум 8 листьев.","a":true,"e":"Har bir daraja barglarni ko‘pi bilan ikki baravar oshiradi: 2³ = 8."},
-   {"s":"Если дерево обучалось в квартирах до 100 м2, то оно будет прогнозировать цену за 200 м2 по линейной линии.","a":false,"e":"Оригинальное дерево возвращает среднюю величину крайнего листа экстраполяции нет."},
-   {"s":"сумма feature_importances_ равна 1","a":true,"e":"Это нормированные доли."}]
+  [{"s":"В листе дерева регрессии (по умолчанию) стоит медиана значений.","a":false,"e":"При критерии squared_error — среднее. Если выбран absolute_error — медиана."},
+   {"s":"В дереве глубины 3 не более 8 листьев.","a":true,"e":"Каждый уровень максимум удваивает число листьев: 2³ = 8."},
+   {"s":"Если дерево обучено на квартирах до 100 м², то для 200 м² оно линейно продолжит цену.","a":false,"e":"Дерево возвращает среднее крайнего листа — экстраполяции нет."},
+   {"s":"Сумма feature_importances_ равна 1.","a":true,"e":"Это нормированные доли."}]
   </script></div>
 </section>
 
@@ -976,7 +976,7 @@ print("\n" + export_text(m, feature_names=list(X.columns)))
       var T=qur(TR,d,L), X=function(v){ return 50+(v-30)/(125-30)*570; }, Y=function(v){ return 270-(v-15)/(80-15)*240; }, g='';
       [20,40,60,80].forEach(function(v){ g+='<line x1="50" x2="620" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#8580B0" stroke-opacity=".2"/><text x="44" y="'+(Y(v)+4)+'" fill="#8580B0" font-size="11" text-anchor="end">'+v+'</text>'; });
       [40,60,80,100,120].forEach(function(v){ g+='<text x="'+X(v)+'" y="288" fill="#8580B0" font-size="11" text-anchor="middle">'+v+'</text>'; });
-      g+='<text x="600" y="22" fill="#8580B0" font-size="11" text-anchor="end">narx (ming $) ↔ maydon (m²)</text>';
+      g+='<text x="600" y="22" fill="#8580B0" font-size="11" text-anchor="end">цена (тыс. $) ↔ площадь (м²)</text>';
       var pth='', prev=null;
       for(var x=30;x<=125;x+=0.25){ var v=bash(T,x); if(prev===null) pth+='M'+X(x)+' '+Y(v)+' '; else if(v!==prev) pth+='L'+X(x)+' '+Y(prev)+' L'+X(x)+' '+Y(v)+' '; prev=v; }
       pth+='L'+X(125)+' '+Y(prev);
@@ -985,7 +985,7 @@ print("\n" + export_text(m, feature_names=list(X.columns)))
       g+='<path d="'+pth+'" fill="none" stroke="#E879F9" stroke-width="3"/>';
       w.querySelector('.a11-sv').innerHTML=g;
       var a=mse(T,TR), b=mse(T,TE);
-      w.querySelector('.a11-o').textContent='Barglar (pog‘onalar): '+barg(T)+'\nO‘quv RMSE = '+Math.sqrt(a).toFixed(2)+' ming $,  test RMSE = '+Math.sqrt(b).toFixed(2)+' ming $'+(d>=4&&L===1?'\nDiqqat: o‘quv xatosi deyarli nol — har bir barg 1–2 kvartirani «yodlagan».':'')+(d===0?'\nd = 0: daraxt hamma uchun bitta o‘rtacha narxni aytadi.':'');
+      w.querySelector('.a11-o').textContent='Листьев (ступеней): '+barg(T)+'\nRMSE на train = '+Math.sqrt(a).toFixed(2)+' ming $,  test RMSE = '+Math.sqrt(b).toFixed(2)+' тыс. $'+(d>=4&&L===1?'\nВнимание: ошибка на train почти нулевая — каждый лист «запомнил» 1–2 квартиры.':'')+(d===0?'\nd = 0: дерево называет всем одну среднюю цену.':'');
     }
     dS.addEventListener('input',draw); lS.addEventListener('input',draw); draw();
   })();
@@ -1012,9 +1012,9 @@ for a in alfalar:
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"Barg qiymati","task":"<p>Regressiya daraxtining bitta bargiga narxlari 40, 44, 52 (ming $) bo‘lgan uchta kvartira tushdi.</p>","predict":{"q":"Пророчество для новой квартиры, упавшей на этот лист?","o":["44","45.3","52","40"],"a":1},"result":"(40 + 44 + 52) / 3 ≈ <b>45.3</b>","why":"среднее значение страницы по критерию squared_error (константа , минимизирующая MSE).","more":"criterion=\"absolute_error\" bo‘lsa — mediana: 44."},
-   {"t":"Ekstrapolyatsiya","task":"<p>Дерево было обучено в квартирах площадью 38×120 м2.</p>","predict":{"q":"Каким будет результат?","o":["Продолжение очень большой линии","Средняя стоимость квартиры с самыми большими квартирами","Xato chiqadi","0"],"a":1},"result":"Средний край листа","why":"250 &gt; все границы запроса всегда проходят через правые ветви и опускаются на правый лист.","more":"Линейные и полиномиальные модели, наоборот, продолжают расти за пределами ."},
-   {"t":"Takroriy qatorlar","task":"<p>Дерево было выращено без ограничений.</p>","predict":{"q":"Будет ли точность чтения 100%?","o":["Да, всегда","Нет такие строки не могут быть выделены запросами","Только с энтропией","Только с Гвинеей"],"a":1},"result":"Yo‘q","why":"Belgilari bir xil obyektlar har doim bitta bargga tushadi; ulardan biri albatta noto‘g‘ri tasniflanadi.","more":"Это пример \"неустранимой ошибки\" (шума) в данных."}]
+  [{"t":"Значение листа","task":"<p>В один лист дерева регрессии попали три квартиры ценой 40, 44, 52 (тыс. $).</p>","predict":{"q":"Каков прогноз для новой квартиры, попавшей в этот лист?","o":["44","45.3","52","40"],"a":1},"result":"(40 + 44 + 52) / 3 ≈ <b>45.3</b>","why":"При критерии squared_error значение листа — среднее (константа, минимизирующая MSE).","more":"При criterion=\"absolute_error\" — медиана: 44."},
+   {"t":"Ekstrapolyatsiya","task":"<p>Дерево обучено на квартирах 38–120 м². Запросили прогноз для квартиры в 250 м².</p>","predict":{"q":"Каким будет результат?","o":["Очень большое — прямая продолжается","Средняя цена листа с самыми большими квартирами","Возникнет ошибка","0"],"a":1},"result":"Среднее крайнего листа","why":"250 &gt; всех порогов — запрос всегда идёт по «правым» ветвям и попадает в самый правый лист.","more":"Линейные и полиномиальные модели, наоборот, продолжают расти вне диапазона."},
+   {"t":"Повторяющиеся строки","task":"<p>В данных есть две строки с одинаковыми признаками, но разными классами. Дерево растили без ограничений.</p>","predict":{"q":"Будет ли точность на обучении 100%?","o":["Да, всегда","Нет — такие строки не разделит ни один вопрос","Только с энтропией","Только с Gini"],"a":1},"result":"Нет","why":"Объекты с одинаковыми признаками всегда попадают в один лист; один из них обязательно классифицируется неверно.","more":"Это пример «неустранимой ошибки» (шума) в данных."}]
   </script></div>
 </section>
 
@@ -1328,11 +1328,11 @@ print(f"O‘quv aniqligi: {togri / len(y):.3f}")
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"По какому критерию выбирается деление в регрессионном дереве (по шкале)?","o":["Минимальная весовая МСЭ","Gini indeksi","Accuracy","Минимальная величина R2"],"a":0,"e":"criterion=\"squared_error\" — dispersiyaning eng katta kamayishi."},
-   {"q":"Прогноз регрессии?","o":["34","30","38","102"],"a":0,"e":"O‘rtacha: 102 / 3 = 34."},
+  [{"q":"По какому критерию выбирается разбиение в дереве регрессии (по умолчанию)?","o":["Наименьшее взвешенное MSE","Gini indeksi","Accuracy","Наименьшее R²"],"a":0,"e":"criterion=\"squared_error\" — наибольшее уменьшение дисперсии."},
+   {"q":"В лист попали три объекта со значениями 30, 34, 38. Прогноз регрессии?","o":["34","30","38","102"],"a":0,"e":"Среднее: 102 / 3 = 34."},
    {"q":"[ha, ha, yo‘q, yo‘q, yo‘q] uchun Gini?","o":["0.48","0.5","0.4","0.6"],"a":0,"e":"1 − (0.4² + 0.6²) = 1 − 0.52 = 0.48."},
-   {"q":"min_samples_leaf = 5 nimani bildiradi?","o":["Каждый лист должен содержать не менее 5 образцов","Daraxt chuqurligi 5","Используется 5 символов","5 marta cross-validation"],"a":0,"e":"Он уменьшает переливы, запрещая маленькие листья."},
-   {"q":"Почему модели деревьев не могут экстраполировать за пределы учебного интервала?","o":["Har bir barg o‘zgarmas qiymat qaytaradi; chetdagi so‘rov chetki bargga tushadi","Дерево работает только с целыми числами","sklearn cheklovi","из-за индекса Джини"],"a":0,"e":"Прогноз ступенчатая функция."}]
+   {"q":"Что означает min_samples_leaf = 5?","o":["В каждом листе должно быть не менее 5 образцов","Глубина дерева 5","Используются 5 признаков","5-кратная кросс-валидация"],"a":0,"e":"Уменьшает overfitting, запрещая маленькие листья."},
+   {"q":"Почему древовидные модели не умеют экстраполировать вне обучающего диапазона?","o":["Каждый лист возвращает постоянное значение; крайний запрос попадает в крайний лист","Дерево работает только с целыми числами","sklearn cheklovi","Из-за индекса Джини"],"a":0,"e":"Прогноз — ступенчатая функция."}]
   </script></div>
 </section>
 
@@ -1354,17 +1354,17 @@ print(f"O‘quv aniqligi: {togri / len(y):.3f}")
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Принцип работы алгоритма Decision Tree»</b> (4 часа). Возьмите по своему варианту одну задачу классификации или регрессии: 1) посчитайте корневое разбиение вручную (не менее 2 признаков); 2) обучите дерево sklearn и сравните его правила со своим ручным расчётом; 3) подберите max_depth/min_samples_leaf кросс-валидацией; 4) покажите слабые стороны дерева (overfitting, экстраполяция, неустойчивость) на примере своих результатов.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Классификация: бросит ли студент курс? (продолжение, средний балл, работа 0/1).",
-   "Регрессия: Андижанский рынок Цена кавуна (вес, код сорта, месяц).",
+  ["Классификация: бросит ли студент курс? (посещаемость, средний балл, работает ли 0/1).",
+   "Регрессия: рынок Андижана — цена дыни (вес, код сорта, месяц).",
    "Klassifikatsiya: load_iris; ildiz savolini qo‘lda tekshiring.",
    "Regressiya: sklearn.datasets.load_diabetes; max_depth 1…8 jadvali.",
    "Klassifikatsiya: load_wine; Gini va entropiya mezonlarini taqqoslang.",
-   "Регрессия: стоимость такси (дальность км, время минуты, ночь 0/1) 25 строк, которые вы сами составили.",
-   "Классификация: спам в электронной почте (количество ссылок, бесплатно словосочетание, длина) 30 строк, созданных вами.",
+   "Регрессия: цена такси (расстояние км, время мин, ночь 0/1) — составленные вами 25 строк.",
+   "Классификация: спам в email (число ссылок, есть ли слово «бесплатно», длина) — составленные вами 30 строк.",
    "Регрессия: потребление электроэнергии (температура, час, выходной 0/1).",
    "Klassifikatsiya: load_breast_cancer; ccp_alpha bo‘yicha kesish yo‘lini tahlil qiling.",
-   "Регрессия: стоимость телефона (гигабайт памяти, МП камеры, год) 25 строк, созданных вами.",
-   "Классификация: результат футбольного матча (домашний/гостевой, разница рейтингов, очки за последние 5 игр).",
+   "Регрессия: цена телефона (память ГБ, камера МП, год) — составленные вами 25 строк.",
+   "Классификация: результат футбольного матча (дома/в гостях, разница рейтингов, очки за 5 последних матчей).",
    "Regressiya: make_regression(n_samples=200, n_features=3, noise=15, random_state=0); daraxt va LinearRegression ni taqqoslang."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
@@ -1708,7 +1708,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

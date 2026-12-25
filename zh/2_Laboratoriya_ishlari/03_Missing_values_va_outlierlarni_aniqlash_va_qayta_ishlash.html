@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/03_Missing_values_va_outlierlarni_aniqlash_va_qayta_ishlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/2_Laboratoriya_ishlari/03_Missing_values_va_outlierlarni_aniqlash_va_qayta_ishlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/2_Laboratoriya_ishlari/03_Missing_values_va_outlierlarni_aniqlash_va_qayta_ishlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/03_Missing_values_va_outlierlarni_aniqlash_va_qayta_ishlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/03_Missing_values_va_outlierlarni_aniqlash_va_qayta_ishlash.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "A03", "kind": "laboratoriya", "num": 3, "prog": "ml", "title": "识别并处理缺失值（missing values）和异常值（outliers）", "lead": "真实数据集中几乎总会有空单元格和“奇怪”的值：有人没填楼层，有人把 52 输成了 520，有人给价格多加了一个零。在本实验课中，你将在“脏”公寓数据集中查找并填补缺失值，用 IQR 和 z-score 规则识别异常值，尝试删除、截断或变换它们，最后编写完整的清洗流水线（pipeline）。", "duration": "2 个学时（80 分钟）", "goals": ["用 isna、isna().sum()、isna().mean() 按列和按行找出缺失值", "应用 dropna（整体删除和使用 subset）、fillna（mean、median、mode）以及分组填充", "只在 train 部分上 fit SimpleImputer，并正确应用到 test 部分", "用 IQR（带系数 k）和 z-score 规则识别异常值", "通过删除、clip（截断）和对数变换处理异常值，并用统计量评估结果", "把清洗步骤整合为一个可重复使用的函数（pipeline）"], "plan": ["识别并处理缺失值（missing values）和异常值（outliers）"], "file": "03_Missing_values_va_outlierlarni_aniqlash_va_qayta_ishlash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A03", "kind": "laboratoriya", "num": 3, "prog": "ml", "title": "识别并处理缺失值（missing values）和异常值（outliers）", "lead": "真实数据集中几乎总会有空单元格和“奇怪”的值：有人没填楼层，有人把 52 输成了 520，有人给价格多加了一个零。在本实验课中，你将在“脏”公寓数据集中查找并填补缺失值，用 IQR 和 z-score 规则识别异常值，尝试删除、截断或变换它们，最后编写完整的清洗流水线（pipeline）。", "duration": "2课时（80分钟）", "goals": ["用 isna、isna().sum()、isna().mean() 按列和按行找出缺失值", "应用 dropna（整体删除和使用 subset）、fillna（mean、median、mode）以及分组填充", "只在 train 部分上 fit SimpleImputer，并正确应用到 test 部分", "用 IQR（带系数 k）和 z-score 规则识别异常值", "通过删除、clip（截断）和对数变换处理异常值，并用统计量评估结果", "把清洗步骤整合为一个可重复使用的函数（pipeline）"], "plan": ["识别并处理缺失值（missing values）和异常值（outliers）"], "file": "03_Missing_values_va_outlierlarni_aniqlash_va_qayta_ishlash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>机器学习入门</span></a>
@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"NaN","d":"«Not a Number» — pandas/NumPy’da yo‘qolgan sonli qiymat belgisi. <code>NaN == NaN</code> har doim False, shuning uchun tekshirish faqat <code>isna()</code> bilan."},
-   {"t":"dropna(subset=…)","d":"Faqat ko‘rsatilgan ustunlarda bo‘shlig‘i bor qatorlarni o‘chiradi. Masalan, target bo‘sh qatorlar: <code>dropna(subset=[\"narx\"])</code>."},
-   {"t":"fillna","d":"Bo‘shliqlarni berilgan qiymat (son, o‘rtacha, mediana, moda) yoki boshqa Series bilan to‘ldiradi."},
-   {"t":"groupby + transform","d":"Har bir qatorga o‘z guruhining statistikasini qaytaradi (o‘lchami asl ustun bilan bir xil) — guruh bo‘yicha to‘ldirish uchun."},
-   {"t":"SimpleImputer","d":"scikit-learn to‘ldirgichi: <code>strategy=\"mean\" | \"median\" | \"most_frequent\" | \"constant\"</code>; fit — train’da, transform — train va test’da."},
-   {"t":"IQR koeffitsiyenti k","d":"Chegaralar Q1 − k·IQR va Q3 + k·IQR. k = 1.5 — klassik («ehtimoliy outlier»), k = 3 — faqat juda keskin qiymatlar («ekstremal»)."},
-   {"t":"clip (winsorizing)","d":"Chegaradan chiqqan qiymatni chegaraning o‘ziga tenglash: <code>s.clip(past, yuqori)</code>. Obyekt saqlanadi, ta’siri kamayadi."},
-   {"t":"log1p","d":"log(1 + x) transformatsiyasi: katta qiymatlarni «siqadi», o‘ngga qiyshiq taqsimotni simmetrikroq qiladi."}
+   {"t":"NaN","d":"“Not a Number”——pandas/NumPy 中表示数值缺失的标记。<code>NaN == NaN</code> 恒为 False，因此只能用 <code>isna()</code> 检查。"},
+   {"t":"dropna(subset=…)","d":"只删除在指定列中有缺失的行。例如目标值为空的行：<code>dropna(subset=[\"narx\"])</code>。"},
+   {"t":"fillna","d":"用给定值（某个数、均值、中位数、众数）或另一个 Series 填补缺失。"},
+   {"t":"groupby + transform","d":"为每一行返回其所在组的统计量（长度与原列相同）——用于按组填补。"},
+   {"t":"SimpleImputer","d":"scikit-learn 的填补器：<code>strategy=\"mean\" | \"median\" | \"most_frequent\" | \"constant\"</code>；在 train 上 fit，对 train 和 test 做 transform。"},
+   {"t":"IQR koeffitsiyenti k","d":"界限为 Q1 − k·IQR 和 Q3 + k·IQR。k = 1.5 是经典取法（“可能的异常值”），k = 3 只针对极端的值（“极端值”）。"},
+   {"t":"clip (winsorizing)","d":"把超出界限的值设为界限值：<code>s.clip(past, yuqori)</code>。对象保留下来，影响减小。"},
+   {"t":"log1p","d":"log(1 + x) 变换：“压缩”大数值，使右偏分布更对称。"}
   ]
   </script></div>
 </section>
@@ -723,10 +723,10 @@ code{color:var(--accent)}
     </ul></div>
   </div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"<code>df[\"narx\"] == np.nan</code> ifodasi bo‘sh kataklarni topadi.","a":false,"e":"NaN o‘ziga ham teng emas, natija har doim False. To‘g‘risi: <code>df[\"narx\"].isna()</code>."},
-   {"s":"O‘rtacha bilan to‘ldirish ustunning o‘rtachasini o‘zgartirmaydi.","a":true,"e":"Bo‘shliqlarga aynan o‘rtacha qo‘yilsa, yangi o‘rtacha eskisiga teng qoladi (lekin std kamayadi)."},
-   {"s":"IQR koeffitsiyenti k ni oshirsak, outlierlar soni ortadi.","a":false,"e":"k kattalashsa, chegaralar kengayadi va kamroq qiymat chegaradan chiqadi."},
-   {"s":"Bitta katta outlier z-score usulining o‘zini ham «buzishi» mumkin.","a":true,"e":"U o‘rtacha va standart chetlanishni oshiradi, natijada boshqa chetki qiymatlarning z si kichrayadi."}]
+  [{"s":"表达式 <code>df[\"narx\"] == np.nan</code> 可以找出空单元格。","a":false,"e":"NaN 连自身都不相等，结果恒为 False。正确写法是 <code>df[\"narx\"].isna()</code>。"},
+   {"s":"用均值填补不会改变该列的均值。","a":true,"e":"缺失处恰好填入均值时，新均值与原均值相等（但 std 会变小）。"},
+   {"s":"增大 IQR 系数 k，异常值的数量会增加。","a":false,"e":"k 越大，界限越宽，超出界限的值越少。"},
+   {"s":"一个很大的异常值也可能“破坏” z-score 方法本身。","a":true,"e":"它会抬高均值和标准差，使其他极端值的 z 变小。"}]
   </script></div>
 </section>
 
@@ -907,10 +907,10 @@ for c in ["maydon", "metro_m", "narx"]:
     print(f"{'':8s} z>3 : {s[z.abs() > 3].tolist()}   max|z| = {z.abs().max():.2f}")
   </script></div>
   <div class="w-trials" data-title="测试：请先预测"><script type="application/json">
-  [{"t":"dropna qancha qoldiradi?","task":"<p>17 qatorli datasetda 7 ta qatorda kamida bitta NaN bor.</p>","predict":{"q":"df.dropna() dan keyin nechta qator qoladi?","o":["10","15","7","17"],"a":0},"result":"<code>10</code>","why":"dropna() sukut bo‘yicha (how=\"any\") kamida bitta bo‘shlig‘i bor har qanday qatorni o‘chiradi: 17 − 7 = 10."},
-   {"t":"O‘rtacha bilan to‘ldirish","task":"<p>narx ustunida 15 ta qiymat (o‘rtacha 1344) va 2 ta NaN bor. Bo‘shliqlarni o‘rtacha bilan to‘ldiramiz.</p>","predict":{"q":"Yangi o‘rtacha qancha bo‘ladi?","o":["1344","Kamayadi","Ortadi","620"],"a":0},"result":"<code>1344.0</code> — o‘zgarmaydi","why":"Qo‘shilgan qiymatlar aynan o‘rtachaga teng. Lekin taqsimot «torayadi»: std kamayadi. Mediana bilan to‘ldirsak, o‘rtacha 1258.8 ga tushadi."},
-   {"t":"k ni o‘zgartirish","task":"<p>metro_m uchun k = 1.5 da 3 ta outlier (2500, 2800, 3000) topildi.</p>","predict":{"q":"k = 3.0 da nechta bo‘ladi?","o":["0","3","6","1"],"a":0},"result":"<code>0</code>","why":"Chegara 2418.75 dan 3487.50 gacha kengaydi — barcha qiymatlar ichkarida. «Outlier» tushunchasi tanlangan qoidaga bog‘liq."},
-   {"t":"clip","task":"<pre class=\"code\">s = pd.Series([10, 20, 30, 1000])\nprint(s.clip(0, 100).tolist())</pre>","predict":{"q":"Natija?","o":["[10, 20, 30, 100]","[10, 20, 30]","[0, 20, 30, 100]","[10, 20, 30, 1000]"],"a":0},"result":"<code>[10, 20, 30, 100]</code>","why":"Chegaradan chiqqan qiymat chegaraga tenglashtiriladi, qator o‘chirilmaydi."}]
+  [{"t":"dropna 会保留多少行？","task":"<p>在一个 17 行的数据集中，有 7 行至少含有一个 NaN。</p>","predict":{"q":"执行 df.dropna() 后还剩多少行？","o":["10","15","7","17"],"a":0},"result":"<code>10</code>","why":"dropna() 默认（how=\"any\"）删除任何至少含一个缺失值的行：17 − 7 = 10。"},
+   {"t":"用均值填充","task":"<p>narx 列有 15 个值（均值 1344）和 2 个 NaN。我们用均值填充缺失值。</p>","predict":{"q":"新的均值是多少？","o":["1344","反而缩短","Ortadi","620"],"a":0},"result":"<code>1344.0</code>——保持不变","why":"新增的值恰好等于均值。但分布会“变窄”：std 减小。如果用中位数填充，均值会降到 1258.8。"},
+   {"t":"改变 k","task":"<p>对于 metro_m，当 k = 1.5 时发现了 3 个异常值（2500、2800、3000）。</p>","predict":{"q":"当 k = 3.0 时会有几个？","o":["0","3","6","1"],"a":0},"result":"<code>0</code>","why":"边界从 2418.75 扩大到 3487.50，所有值都在范围内。“异常值”这一概念取决于所选的规则。"},
+   {"t":"clip","task":"<pre class=\"code\">s = pd.Series([10, 20, 30, 1000])\nprint(s.clip(0, 100).tolist())</pre>","predict":{"q":"Natija?","o":["[10, 20, 30, 100]","[10, 20, 30]","[0, 20, 30, 100]","[10, 20, 30, 1000]"],"a":0},"result":"<code>[10, 20, 30, 100]</code>","why":"超出边界的值被设为边界值，该行不会删除。"}]
   </script></div>
 
   <h3>互动：离群值检测器</h3>
@@ -949,10 +949,10 @@ for c in ["maydon", "metro_m", "narx"]:
   (function(){
     var w=document.getElementById('a03-od'); if(!w) return;
     var D=[
-      {n:'narx (mln so‘m) — 9800 kiritish xatosi',u:'mln',v:[620,1050,330,840,980,450,500,360,1480,560,520,1190,890,9800,590],x:'9800 — xato: boshqa e’lonlar bilan solishtirsak, bu 980 bo‘lishi kerak. To‘g‘ri yo‘l — tuzatish yoki NaN qilib to‘ldirish.'},
-      {n:'maydon (m²) — 520 kiritish xatosi',u:'m²',v:[54,78,38,72,58,520,40,35,105,82,50,70,80,64,96,61],x:'520 m² li 2 xonali kvartira bo‘lmaydi — ortiqcha 0. 105 va 96 esa haqiqiy katta kvartiralar: k ni kichraytirsangiz, ular ham «outlier» bo‘lib qoladi.'},
-      {n:'metro_m (m) — haqiqiy uzoq uylar',u:'m',v:[600,900,2500,700,400,500,3000,1200,650,1100,1500,2800,350,750,1000,1300],x:'2500–3000 m — Sergeli kvartiralari haqiqatan metrodan uzoq. Bular xato emas, muhim ma’lumot: o‘chirsak, model chekka tumanlarni «unutadi».'},
-      {n:'oylik daromad (mln so‘m) — o‘ngga qiyshiq',u:'mln',v:[3.2,4.1,2.8,5.5,3.9,4.4,3.0,6.1,2.5,4.8,3.6,48,5.0,3.3,4.0,2.9,7.5,3.8,12,4.6],x:'Daromad taqsimoti tabiiy ravishda o‘ngga qiyshiq: 48 va 12 — haqiqiy yuqori daromadlar bo‘lishi mumkin. Bunday ustunlar uchun log1p ko‘pincha eng yaxshi tanlov.'}
+      {n:'价格（百万苏姆）——9800 是录入错误',u:'mln',v:[620,1050,330,840,980,450,500,360,1480,560,520,1190,890,9800,590],x:'9800 是错误的：与其他房源对比，它应该是 980。正确做法是修正它，或设为 NaN 后再填充。'},
+      {n:'面积（m²）——520 是录入错误',u:'m²',v:[54,78,38,72,58,520,40,35,105,82,50,70,80,64,96,61],x:'不存在 520 m² 的两居室——多打了一个 0。而 105 和 96 确实是大户型：如果调小 k，它们也会变成“异常值”。'},
+      {n:'metro_m（米）——确实很远的住房',u:'m',v:[600,900,2500,700,400,500,3000,1200,650,1100,1500,2800,350,750,1000,1300],x:'2500–3000 米——Sergeli 的公寓确实离地铁很远。这些不是错误，而是重要信息：删掉它们，模型就会“忘记”偏远城区。'},
+      {n:'月收入（百万苏姆）——右偏',u:'mln',v:[3.2,4.1,2.8,5.5,3.9,4.4,3.0,6.1,2.5,4.8,3.6,48,5.0,3.3,4.0,2.9,7.5,3.8,12,4.6],x:'收入分布天然右偏：48 和 12 很可能是真实的高收入。对这类列，log1p 往往是最佳选择。'}
     ];
     var di=0, qo='iqr', act='none', sel=w.querySelector('.a03-d'), sl=w.querySelector('.a03-s'), sv=w.querySelector(':scope > svg');
     D.forEach(function(d,i){ var o=document.createElement('option'); o.value=i; o.textContent=d.n; sel.appendChild(o); });
@@ -964,7 +964,7 @@ for c in ["maydon", "metro_m", "narx"]:
     function bounds(a,t){ if(qo==='iqr'){ var q1=q(a,.25), q3=q(a,.75), i=q3-q1; return [q1-t*i,q3+t*i]; } var m=mean(a), s=sd(a); return [m-t*s,m+t*s]; }
     function row(nm,a){ return '<tr><th>'+nm+'</th><td>'+a.length+'</td><td>'+f(mean(a))+'</td><td>'+f(q(a,.5))+'</td><td>'+f(sd(a))+'</td><td>'+f(Math.min.apply(null,a))+'</td><td>'+f(Math.max.apply(null,a))+'</td></tr>'; }
     function draw(){
-      var d=D[di], a=d.v, t=+sl.value; w.querySelector('.a03-v').textContent=t.toFixed(1); w.querySelector('.a03-lb').textContent=qo==='iqr'?'k':'|z| chegarasi';
+      var d=D[di], a=d.v, t=+sl.value; w.querySelector('.a03-v').textContent=t.toFixed(1); w.querySelector('.a03-lb').textContent=qo==='iqr'?'k':'|z| 阈值';
       var b=bounds(a,t), out=a.filter(function(v){return v<b[0]||v>b[1];});
       var mn=Math.min.apply(null,a.concat([b[0]])), mx=Math.max.apply(null,a.concat([b[1]])), L=30, W=560; function X(v){ return L+(v-mn)/((mx-mn)||1)*W; }
       var s='<rect x="'+X(b[0])+'" y="18" width="'+Math.max(1,X(b[1])-X(b[0]))+'" height="104" fill="rgba(52,211,153,.10)" stroke="rgba(52,211,153,.5)" stroke-dasharray="4 3"/>';
@@ -975,16 +975,16 @@ for c in ["maydon", "metro_m", "narx"]:
       s+='<line x1="'+L+'" y1="164" x2="'+(L+W)+'" y2="164" stroke="rgba(255,255,255,.25)"/><text x="'+L+'" y="162" fill="#BDB6E2" font-size="10">'+f(mn)+'</text><text x="'+(L+W)+'" y="162" fill="#BDB6E2" font-size="10" text-anchor="end">'+f(mx)+'</text>';
       sv.innerHTML=s;
       var after, nm;
-      if(act==='del'){ after=a.filter(function(v){return v>=b[0]&&v<=b[1];}); nm='O‘chirilgandan keyin'; }
-      else if(act==='clip'){ after=a.map(function(v){ return Math.min(Math.max(v,b[0]),b[1]); }); nm='clip dan keyin'; }
-      else if(act==='log'){ after=a.map(function(v){ return Math.log(1+v); }); nm='log1p dan keyin'; }
-      var html=row('Asl ma’lumot',a); if(after&&after.length) html+=row(nm,after);
+      if(act==='del'){ after=a.filter(function(v){return v>=b[0]&&v<=b[1];}); nm='删除之后'; }
+      else if(act==='clip'){ after=a.map(function(v){ return Math.min(Math.max(v,b[0]),b[1]); }); nm='clip 之后'; }
+      else if(act==='log'){ after=a.map(function(v){ return Math.log(1+v); }); nm='log1p 之后'; }
+      var html=row('原始数据',a); if(after&&after.length) html+=row(nm,after);
       w.querySelector('.a03-t').innerHTML=html;
-      var msg='<b>'+out.length+' ta outlier</b>'+(out.length?': '+out.join(', ')+'. ':'. ')+d.x;
-      if(act==='del') msg+='<br>:ik-ogoh: O‘chirish '+(a.length-after.length)+' ta obyektni yo‘qotdi.';
-      if(act==='clip') msg+='<br>clip: obyektlar soni saqlandi, lekin chetki qiymatlar chegaraga «tortildi» — o‘rtacha va std keskin kamaydi.';
-      if(act==='log') msg+='<br>log1p: barcha qiymatlar «siqildi». Endi o‘rtacha va mediana bir-biriga ancha yaqin — taqsimot simmetrikroq. Natijani modeldan keyin teskari o‘zgartirish kerak: expm1.';
-      if(qo==='z') msg+='<br>Diqqat: z-score uchun o‘rtacha va std outlierning o‘zi bilan birga hisoblandi — shuning uchun kichik datasetda u «o‘zini yashirishi» mumkin.';
+      var msg='<b>'+out.length+' 个异常值</b>'+(out.length?': '+out.join(', ')+'. ':'. ')+d.x;
+      if(act==='del') msg+='<br>:ik-ogoh: 删除操作丢失了 '+(a.length-after.length)+' 个对象。';
+      if(act==='clip') msg+='<br>clip：对象数量保持不变，但极端值被“拉”到了边界上——均值和 std 大幅下降。';
+      if(act==='log') msg+='<br>log1p：所有值都被“压缩”了。现在均值和中位数接近得多——分布更对称。模型输出后需要做逆变换：expm1。';
+      if(qo==='z') msg+='<br>注意：z-score 的均值和 std 是连同异常值本身一起计算的，因此在小数据集中它可能“把自己藏起来”。';
       w.querySelector('.a03-m').innerHTML=msg;
     }
     sel.addEventListener('change',function(){ di=+sel.value; draw(); });
@@ -1675,11 +1675,11 @@ print("Eng ko‘p tuman:", t["tuman"].mode()[0])
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"Target (narx) ustuni bo‘sh bo‘lgan qatorlar bilan odatda nima qilinadi?","o":["O‘chiriladi","O‘rtacha bilan to‘ldiriladi","0 bilan to‘ldiriladi","Test qismiga o‘tkaziladi"],"a":0,"e":"Model to‘qib chiqarilgan javobni o‘rganmasligi uchun bunday qatorlar chiqariladi."},
+  [{"q":"对于目标（narx）列为空的行，通常怎么处理？","o":["删除","用均值填充","用 0 填充","移到测试集"],"a":0,"e":"剔除这类行，是为了不让模型学习编造出来的答案。"},
    {"q":"<code>s.quantile(0.25) = 52</code>, <code>s.quantile(0.75) = 80</code>, k = 1.5. Yuqori chegara:","o":["122","108","94","80"],"a":0,"e":"IQR = 28; 80 + 1.5 × 28 = 122."},
-   {"q":"Qaysi usul obyektni saqlab, faqat uning chetki qiymatini o‘zgartiradi?","o":["clip","dropna","drop_duplicates","SimpleImputer"],"a":0,"e":"clip qiymatni chegaraga tenglaydi."},
-   {"q":"Kategorial ustundagi NaN ni to‘ldirishning to‘g‘ri yozuvi:","o":["<code>s.fillna(s.mode()[0])</code>","<code>s.fillna(s.mean())</code>","<code>s.fillna(s.mode())</code>","<code>s.dropna(s.mode())</code>"],"a":0,"e":"mode() Series qaytaradi — birinchi elementni olamiz."},
-   {"q":"Nima uchun xato outlierlarni to‘ldirishdan OLDIN NaN qilish kerak?","o":["Aks holda mediana/o‘rtacha outlier ta’sirida hisoblanadi","pandas boshqacha ishlamaydi","NaN tezroq ishlaydi","Bu shart emas"],"a":0,"e":"To‘ldiruvchi statistika «toza» qiymatlardan olinishi kerak."}]
+   {"q":"哪种方法保留对象，只修改它的极端值？","o":["clip","dropna","drop_duplicates","SimpleImputer"],"a":0,"e":"clip 把数值设为边界值。"},
+   {"q":"在类别型列中填充 NaN 的正确写法是：","o":["<code>s.fillna(s.mode()[0])</code>","<code>s.fillna(s.mean())</code>","<code>s.fillna(s.mode())</code>","<code>s.dropna(s.mode())</code>"],"a":0,"e":"mode() 返回一个 Series——我们取第一个元素。"},
+   {"q":"为什么要在填充之前把错误的异常值设为 NaN？","o":["否则中位数/均值会受异常值影响","pandas 只能这样工作","NaN 运行更快","这并不是必须的"],"a":0,"e":"用于填充的统计量应从“干净”的值中计算。"}]
   </script></div>
 </section>
 
@@ -1708,7 +1708,7 @@ print("Eng ko‘p tuman:", t["tuman"].mode()[0])
     <li>仿照 Boss 关，为你自己的数据集编写 <code>tozala()</code> 函数，并为每一步写注释。</li>
   </ol>
   <div class="w-variant" data-title="个人任务（数据集）"><script type="application/json">
-  ["Talabalar: yosh, GPA, davomat %, haftalik o‘qish soati, fakultet","Bank mijozlari: yosh, oylik daromad, kredit summasi, staj, viloyat","Avtomobil e’lonlari: yil, probeg, dvigatel hajmi, narx, marka","Taksi safarlari: masofa, davomiylik, narx, choy puli, tuman","Onlayn do‘kon: narx, chegirma %, sotuvlar soni, reyting, toifa","Elektr iste’moli: maydon, aholi, oylik kVt·soat, to‘lov, mahalla","Ob-havo stansiyasi: harorat, namlik, bosim, shamol, oy","Fitnes ilovasi: qadamlar, kaloriya, uyqu soati, puls, hafta kuni","Mobil abonentlar: daqiqalar, GB, SMS, oylik to‘lov, tarif","Kafe buyurtmalari: summa, taomlar soni, kutish vaqti, choy puli, filial","Fermerlar: maydon (ga), hosil (s/ga), suv sarfi, o‘g‘it, ekin turi","Kutubxona: sahifalar, o‘qilgan marta, reyting, nashr yili, janr"]
+  ["学生：年龄、GPA、出勤率 %、每周学习时长、院系","银行客户：年龄、月收入、贷款金额、工龄、州","汽车广告：年份、里程、发动机排量、价格、品牌","出租车行程：距离、时长、车费、小费、城区","网店：价格、折扣 %、销量、评分、类别","用电量：面积、居住人数、每月千瓦时、电费、社区","气象站：温度、湿度、气压、风、月份","健身应用：步数、卡路里、睡眠时长、脉搏、星期几","手机用户：通话分钟、GB、短信、月费、套餐","咖啡馆订单：金额、菜品数、等待时间、小费、分店","农户：面积（公顷）、单产（公担/公顷）、用水量、肥料、作物类型","图书馆：页数、阅读次数、评分、出版年份、体裁"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1907,7 +1907,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1921,7 +1921,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -2053,7 +2053,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

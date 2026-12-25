@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/09_Logistic_Regression_binary_classification_modeli.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/2_Laboratoriya_ishlari/09_Logistic_Regression_binary_classification_modeli.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/2_Laboratoriya_ishlari/09_Logistic_Regression_binary_classification_modeli.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/09_Logistic_Regression_binary_classification_modeli.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/09_Logistic_Regression_binary_classification_modeli.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "A09", "kind": "laboratoriya", "num": 9, "prog": "ml", "title": "逻辑回归（Logistic Regression）：二分类（binary classification）模型", "lead": "“我能通过考试吗？”——这个问题的答案是“能”或“不能”。但聪明的模型不会只说“能”，而是说<b>“你通过的概率是 83%”</b>。今天我们将手动并用 scikit-learn 构建第 6 讲中的<b>逻辑回归</b>：sigmoid 函数、log-loss、梯度下降、系数解读（odds）、阈值选择和完整评估。Boss 关卡是一个小型银行评分系统。", "duration": "2 个学时（80 分钟）", "goals": ["通过 sigmoid 函数和 logit 计算概率", "手工计算 log-loss（binary cross-entropy）并解释其含义", "用梯度下降手工更新逻辑回归参数", "训练 LogisticRegression 模型，并通过优势比（odds ratio）解读 coef_ 和 intercept_", "借助 predict_proba 和阈值（threshold）做出二分类决策", "用 accuracy、precision、recall 和混淆矩阵评估模型"], "plan": ["逻辑回归（Logistic Regression）：二分类（binary classification）模型"], "file": "09_Logistic_Regression_binary_classification_modeli.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A09", "kind": "laboratoriya", "num": 9, "prog": "ml", "title": "逻辑回归（Logistic Regression）：二分类（binary classification）模型", "lead": "“我能通过考试吗？”——这个问题的答案是“能”或“不能”。但聪明的模型不会只说“能”，而是说<b>“你通过的概率是 83%”</b>。今天我们将手动并用 scikit-learn 构建第 6 讲中的<b>逻辑回归</b>：sigmoid 函数、log-loss、梯度下降、系数解读（odds）、阈值选择和完整评估。Boss 关卡是一个小型银行评分系统。", "duration": "2课时（80分钟）", "goals": ["通过 sigmoid 函数和 logit 计算概率", "手工计算 log-loss（binary cross-entropy）并解释其含义", "用梯度下降手工更新逻辑回归参数", "训练 LogisticRegression 模型，并通过优势比（odds ratio）解读 coef_ 和 intercept_", "借助 predict_proba 和阈值（threshold）做出二分类决策", "用 accuracy、precision、recall 和混淆矩阵评估模型"], "plan": ["逻辑回归（Logistic Regression）：二分类（binary classification）模型"], "file": "09_Logistic_Regression_binary_classification_modeli.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>机器学习入门</span></a>
@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Binary classification","d":"问题有两种类型： 1 （积极的，骗子，垃圾邮件） 或 0 （负面）."},
-   {"t":"符号 （物流函数）","d":"σ(z) = 1 / (1 + e⁻ᶻ). Istalgan sonni 0 va 1 oralig‘iga o‘tkazadi; σ(0) = 0.5."},
-   {"t":"Logit","d":"z = w·x + b = ln(p / (1 − p)) — ehtimolning «log-odds» ko‘rinishi. Sigmoidga teskari funksiya."},
-   {"t":"几率 （可能性比）","d":"p / (1 − p). p = 0.8 bo‘lsa odds = 4 («4 ga 1»). eʷ — belgi 1 ga oshganda odds necha marta o‘zgarishi."},
-   {"t":"记录损失 （二进制交叉）","d":"−[y·ln p + (1 − y)·ln(1 − p)] ning o‘rtachasi. Ishonch bilan aytilgan xato javobni qattiq jazolaydi."},
-   {"t":"predict_proba","d":"斯克劳恩方法：每一个类的概率. [：， 1] 是正等级的概率."},
-   {"t":"决策边界","d":"σ(z) = t bo‘ladigan nuqtalar. t = 0.5 da: w·x + b = 0 — to‘g‘ri chiziq (tekislik)."},
-   {"t":"C parametri","d":"sklearn’da regularizatsiya kuchiga teskari: kichik C — kuchli regularizatsiya, kichik og‘irliklar. Sukut bo‘yicha C = 1, L2."}
+   {"t":"Binary classification","d":"二分类问题：1（正类：通过、欺诈者、垃圾邮件）或 0（负类）。"},
+   {"t":"Sigmoid（逻辑函数）","d":"σ(z) = 1 / (1 + e⁻ᶻ)。把任意实数映射到 0 与 1 之间；σ(0) = 0.5。"},
+   {"t":"Logit","d":"z = w·x + b = ln(p / (1 − p))——概率的“对数几率”（log-odds）形式。sigmoid 的反函数。"},
+   {"t":"Odds（几率）","d":"p / (1 − p)。当 p = 0.8 时 odds = 4（“4 比 1”）。eʷ 表示特征增加 1 时 odds 变为原来的多少倍。"},
+   {"t":"Log-loss（二元交叉熵）","d":"−[y·ln p + (1 − y)·ln(1 − p)] 的平均值。对信心十足却答错的情况惩罚很重。"},
+   {"t":"predict_proba","d":"sklearn 方法：给出每个类别的概率。[:, 1] 是正类概率。"},
+   {"t":"决策边界（decision boundary）","d":"满足 σ(z) = t 的点。当 t = 0.5 时：w·x + b = 0——直线（平面）。"},
+   {"t":"C parametri","d":"在 sklearn 中与正则化强度成反比：C 越小，正则化越强、权重越小。默认 C = 1，L2。"}
   ]
   </script></div>
 </section>
@@ -721,9 +721,9 @@ Loss = −(1/n)·Σ [yᵢ·ln pᵢ + (1 − yᵢ)·ln(1 − pᵢ)]
   <div class="callout info"><span class="ct">优势（odds）的解读</span><p>若 w₁ = 0.8，则当 x₁ 增加一个单位时，对数优势增加 0.8，优势增大为原来的 e⁰·⁸ ≈ <b>2.23 倍</b>。如果特征经过缩放，“一个单位”=“一个标准差”。在缩放后的模型中，可以用系数的绝对值来比较特征的重要性。</p></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
   [{"s":"σ(0) = 0.5.","a":true,"e":"e⁰ = 1 → 1 / (1 + 1) = 0.5."},
-   {"s":"Logistik regressiyaning qaror chegarasi (t = 0.5) ikki belgida egri chiziq bo‘ladi.","a":false,"e":"w₁x₁ + w₂x₂ + b = 0 — to‘g‘ri chiziq. Egri chegara uchun polinom belgilar kerak."},
-   {"s":"最小的日志损失值是0.","a":true,"e":"Barcha obyektlar uchun to‘g‘ri sinfga p = 1 berilsa, ln 1 = 0."},
-   {"s":"如果我们增加了C，那么调节就会增加.","a":false,"e":"调节力C的反面：大C弱调节."}]
+   {"s":"在两个特征下，逻辑回归的决策边界（t = 0.5）是一条曲线。","a":false,"e":"w₁x₁ + w₂x₂ + b = 0 是一条直线。要得到弯曲边界，需要多项式特征。"},
+   {"s":"Log-loss 的最小值是 0。","a":true,"e":"如果所有对象的正确类别都得到 p = 1，则 ln 1 = 0。"},
+   {"s":"在 sklearn 中增大 C，正则化会增强。","a":false,"e":"C 与正则化强度成反比：C 大，则正则化弱。"}]
   </script></div>
 </section>
 
@@ -823,7 +823,7 @@ print(f"Chegaraviy soat (p = 0.5): {-b / w:.2f}")
       var PX=function(x){ return 50+x/11*570; }, PY=function(p){ return 250-p*210; }, g='';
       [0,0.5,1].forEach(function(p){ g+='<line x1="50" x2="620" y1="'+PY(p)+'" y2="'+PY(p)+'" stroke="#8580B0" stroke-opacity=".25"/><text x="44" y="'+(PY(p)+4)+'" fill="#8580B0" font-size="11" text-anchor="end" font-family="JetBrains Mono">'+p+'</text>'; });
       for(var k=0;k<=10;k+=2){ g+='<text x="'+PX(k)+'" y="272" fill="#8580B0" font-size="11" text-anchor="middle">'+k+'</text>'; }
-      g+='<text x="335" y="288" fill="#8580B0" font-size="11" text-anchor="middle">每周的学习时间</text>';
+      g+='<text x="335" y="288" fill="#8580B0" font-size="11" text-anchor="middle">每周学习时长</text>';
       var d=''; for(var i=0;i<=220;i++){ var x=i/20; d+=(i?'L':'M')+PX(x).toFixed(1)+' '+PY(s(h.W*x+h.B)).toFixed(1)+' '; }
       g+='<path d="'+d+'" fill="none" stroke="#E879F9" stroke-width="3"/>';
       var tog=0;
@@ -832,7 +832,7 @@ print(f"Chegaraviy soat (p = 0.5): {-b / w:.2f}")
       X.forEach(function(x,i){ var key=x+'_'+Yv[i]; sn[key]=(sn[key]||0)+1; var off=(sn[key]-1)*9; var p=s(h.W*x+h.B), yh=p>=t?1:0; if(yh===Yv[i]) tog++;
         g+='<circle cx="'+PX(x)+'" cy="'+(PY(Yv[i])+(Yv[i]?-off:off))+'" r="6" fill="'+(Yv[i]?'#34D399':'#FB7185')+'" stroke="'+(yh===Yv[i]?'none':'#fff')+'" stroke-width="2.5"/>'; });
       sv.innerHTML=g;
-      w.querySelector('.a09-o').innerHTML='Log-loss = <span class="a09-l">'+h.L.toFixed(4)+'</span>   Aniqlik (t = '+t.toFixed(2)+') = '+tog+' / '+X.length+'\nGradient: ∂L/∂w = '+h.gw.toFixed(4)+', ∂L/∂b = '+h.gb.toFixed(4)+'   Qadamlar: '+qadam+'\nOq halqali nuqtalar — noto‘g‘ri tasniflangan talabalar.';
+      w.querySelector('.a09-o').innerHTML='Log-loss = <span class="a09-l">'+h.L.toFixed(4)+'</span>   准确率（t = '+t.toFixed(2)+') = '+tog+' / '+X.length+'\nGradient: ∂L/∂w = '+h.gw.toFixed(4)+', ∂L/∂b = '+h.gb.toFixed(4)+'   步数： '+qadam+'\n带白色圆环的点是被错误分类的学生。';
     }
     function gd(n){ for(var i=0;i<n;i++){ var h=holat(); var W=h.W-0.15*h.gw, B=h.B-0.15*h.gb*3; wS.value=Math.max(-1,Math.min(3,W)); bS.value=Math.max(-15,Math.min(5,B)); qadam++; } draw(); }
     [wS,bS,tS].forEach(function(x){ x.addEventListener('input',draw); });
@@ -956,9 +956,9 @@ print("Eng ta’sirli belgilar:", [(data.feature_names[i], round(w[i], 2)) for i
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"Manfiy koeffitsient","task":"<p>Kredit modelida «joriy qarzlar» belgisining koeffitsienti w = −1.2 chiqdi (masshtablangan).</p>","predict":{"q":"这表示什么？","o":["Qarz bir standart og‘ishga oshsa, qaytarish odds i e⁻¹·² ≈ 0.30 marta (taxminan 3.3 baravar kamayadi)","Qarz ehtimolni 1.2% ga oshiradi","Belgi ahamiyatsiz","模型被错误训练"],"a":0},"result":"Odds ≈ 0.30 marta o‘zgaradi","why":"在逻辑回归中，ew 是赔率的乘数.每当负w 增加时，正等级的概率就会下降.","more":"如果这些标记是缩小的，那么1就是标准偏差."},
-   {"t":"Chegaraviy nuqta","task":"<p>Bir belgili model: w = 0.8, b = −4.</p>","predict":{"q":"Qaysi x da p = 0.5?","o":["x = 5","x = −5","x = 0.2","x = 3.2"],"a":0},"result":"x* = −b / w = 5","why":"p = 0.5 ⇔ z = 0 ⇔ 0.8x − 4 = 0.","more":"t = 0.8 uchun: z = ln(0.8/0.2) ≈ 1.386 → x ≈ 6.73."},
-   {"t":"Ajraladigan ma’lumot","task":"<p>所有通过者都读了5个小时以上，所有没有通过的人读了不到5个小时. 无调整的梯度下降工作了很长时间.</p>","predict":{"q":"现在，我们可以做些什么？","o":["无限地增长，变成了西格莫体","0 ga intiladi","Aniq 1 bo‘ladi","Manfiy bo‘ladi"],"a":0},"result":"w → ∞","why":"Toza ajraladigan ma’lumotda log-loss w oshgani sari kamayaveradi (0 ga intiladi, lekin yetmaydi). Shuning uchun sklearn sukut bo‘yicha L2 regularizatsiya (C = 1) qo‘shadi.","more":"规范化主题第10讲和第15实验室工作."}]
+  [{"t":"负系数","task":"<p>在一个信贷模型中，“当前债务”特征的系数为 w = −1.2（已缩放）。</p>","predict":{"q":"这表示什么？","o":["债务增加一个标准差时，还款 odds 变为原来的 e⁻¹·² ≈ 0.30 倍（约缩小到 1/3.3）","债务使概率提高 1.2%","该特征不重要","模型训练有误"],"a":0},"result":"Odds 变为原来的约 0.30 倍","why":"在逻辑回归中 eʷ 是 odds 的乘数。w 为负时，特征增大，正类概率下降。","more":"如果特征已缩放，这一解释对应“1 个标准差”。"},
+   {"t":"边界点","task":"<p>单特征模型：w = 0.8，b = −4。</p>","predict":{"q":"x 为多少时 p = 0.5？","o":["x = 5","x = −5","x = 0.2","x = 3.2"],"a":0},"result":"x* = −b / w = 5","why":"p = 0.5 ⇔ z = 0 ⇔ 0.8x − 4 = 0.","more":"当 t = 0.8 时：z = ln(0.8/0.2) ≈ 1.386 → x ≈ 6.73。"},
+   {"t":"可分数据","task":"<p>所有通过者学习时间都超过 5 小时，所有未通过者都少于 5 小时。无正则化的梯度下降运行了很久。</p>","predict":{"q":"w 会怎样？","o":["无限增大——sigmoid 变成“阶梯”","趋近于 0","恰好等于 1","变为负数"],"a":0},"result":"w → ∞","why":"在完全可分的数据上，w 越大 log-loss 越小（趋近 0 但达不到）。因此 sklearn 默认加入 L2 正则化（C = 1）。","more":"正则化专题见第10讲和实验课 15。"}]
   </script></div>
 </section>
 
@@ -1273,11 +1273,11 @@ print("Eng ta’sirli belgi:", belgilar[int(np.argmax(np.abs(w)))])
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"z = 0 bo‘lganda logistik regressiya qanday ehtimol beradi?","o":["0.5","0","1","0.25"],"a":0,"e":"σ(0) = 0.5 — qaror chegarasining o‘zi."},
-   {"q":"在物流回归中，哪些损失函数被最小化？","o":["记录损失 （二进制交叉）","MSE","MAE","Gini indeksi"],"a":0,"e":"登录丢失是很棘手的，并且会严厉地惩罚信任错误."},
-   {"q":"Gradient ∂L/∂w = (1/n)·Σ(pᵢ − yᵢ)·xᵢ. Barcha pᵢ = yᵢ bo‘lsa, gradient…","o":["0 — parametrlar o‘zgarmaydi","cheksiz","1","manfiy"],"a":0,"e":"没有错误，也没有更新."},
-   {"q":"w = 0.693 (masshtablanmagan, belgi — soat). Bu…","o":["每个额外的小时都会增加约2倍","每一个小时增加69%的可能性","Ehtimol 0.693 ga teng","Belgi ahamiyatsiz"],"a":0,"e":"e^0.693 ≈ 2."},
-   {"q":"在不相称的质量中增加回忆率的简单方法？","o":["Chegarani pasaytirish yoki class_weight=\"balanced\"","Chegarani 0.99 qilish","Belgilarni o‘chirish","缩小测试集"],"a":0,"e":"模型称正数类为ha."}]
+  [{"q":"当 z = 0 时，逻辑回归给出的概率是多少？","o":["0.5","0","1","0.25"],"a":0,"e":"σ(0) = 0.5——正是决策边界。"},
+   {"q":"逻辑回归最小化的是哪个损失函数？","o":["Log-loss（二元交叉熵）","MSE","MAE","Gini indeksi"],"a":0,"e":"Log-loss 是凸函数，对“自信的错误”惩罚很重。"},
+   {"q":"梯度 ∂L/∂w = (1/n)·Σ(pᵢ − yᵢ)·xᵢ。如果所有 pᵢ = yᵢ，则梯度……","o":["为 0——参数不变","cheksiz","1","manfiy"],"a":0,"e":"没有误差，也就没有更新。"},
+   {"q":"w = 0.693 (masshtablanmagan, belgi — soat). Bu…","o":["每多一小时，odds 约增大到 2 倍","每多一小时，概率提高 69%","概率为 0.693","该特征不重要"],"a":0,"e":"e^0.693 ≈ 2."},
+   {"q":"在类别不平衡问题中提高 recall 的简单办法是？","o":["降低阈值或使用 class_weight=\"balanced\"","把阈值设为 0.99","删除特征","缩小测试集"],"a":0,"e":"模型会更多地判为正类。"}]
   </script></div>
 </section>
 
@@ -1299,18 +1299,18 @@ print("Eng ta’sirli belgi:", belgilar[int(np.argmax(np.abs(w)))])
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习课题：<b>“逻辑回归与分类问题”</b>（4 学时）。按照你的题目变体提出一个二分类问题，准备至少 2 个特征的数据（20–40 行或现成数据集），建立逻辑回归模型，用优势（odds）解读系数，并用 accuracy、precision、recall、F1 以及至少 3 个阈值评估模型。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["学生是否获得了学费？ （DTM成绩，学校证书的平均分）",
-   "客户是否会在银行存款？ （年龄，月收入，之前打过的电话）",
-   "电报是垃圾邮件吗？ （链接数，大写的比例，消息长度）",
-   "在线订单是否会被取消？ （交付时间，价格，客户之前的取消情况）",
-   "足球队在主场赢得胜利吗？ （排名差异，过去5个赛季的积分）.",
-   "load_breast_cancer： 比较只有5个worst ...的模型和30个完整的模型.",
-   "订户是否会更换运营商？ （合同期限，月付费，投诉数量）.",
-   "患者有糖尿病的风险吗？ （血糖，体重指数，年龄） 数据.",
-   "移动应用程序用户是否可以订阅？ （免费期间每天使用的分钟，浏览的页面数量）",
-   "Kredit karta to‘lovi firibgarlikmi? (summa, tun vaqti (0/1), oxirgi soatdagi to‘lovlar soni); class_weight=\"balanced\" ni sinang.",
-   "make_classification(n_samples=300, n_features=4, random_state=0): C ∈ {0.01, 1, 100} ta’sirini tahlil qiling.",
-   "公共汽车迟到了吗？ （距离，时间 （雨/普通），天气 （降雨0/1）."]
+  ["学生能否获得助学金名额？（DTM 考试分数、中学毕业证平均成绩）。",
+   "客户会开定期存款吗？（年龄、月收入、此前通话次数）。",
+   "这条 Telegram 消息是垃圾信息吗？（链接数、大写字母占比、消息长度）。",
+   "网上订单会被取消吗？（配送时长、价格、客户以往取消记录）。",
+   "球队主场能赢吗？（评分差、最近 5 场的积分）。",
+   "load_breast_cancer：比较只用 5 个“worst ...”特征的模型与全部 30 个特征的模型。",
+   "用户会更换运营商吗？（合约期限、月费、投诉次数）。",
+   "患者有糖尿病风险吗？（血糖、体重指数、年龄）——模拟数据。",
+   "手机应用用户会订阅吗？（免费期内每日使用分钟数、打开过的版块数）。",
+   "这笔信用卡支付是欺诈吗？（金额、是否夜间（0/1）、最近一小时内的支付次数）；请试试 class_weight=\"balanced\"。",
+   "make_classification(n_samples=300, n_features=4, random_state=0)：分析 C ∈ {0.01, 1, 100} 的影响。",
+   "公交车会晚点吗？（距离、时段（高峰/平时）、天气（下雨 0/1））。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1507,7 +1507,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1521,7 +1521,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1653,7 +1653,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

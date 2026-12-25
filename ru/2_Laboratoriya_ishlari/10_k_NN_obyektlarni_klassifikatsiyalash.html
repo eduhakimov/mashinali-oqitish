@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"k-NN klassifikatori","d":"Новый объект классифицируется большинством голосов из k наиболее близких учебных примеров. sklearn: KNeighborsClassifier."},
-   {"t":"k-NN regressori","d":"Определяет весовую среднюю величину соседних значений. sklearn: KNeighborsRegressor"},
-   {"t":"Minkowski masofasi","d":"(Σ|aᵢ − bᵢ|ᵖ)^(1/p). p = 1 — Manxetten, p = 2 — Evklid, p → ∞ — Chebyshev."},
-   {"t":"MinMaxScaler","d":"x′ = (x − min) / (max − min). Har bir belgi [0, 1] oralig‘iga keladi."},
-   {"t":"StandardScaler","d":"z = (x − μ) / σ. O‘rtacha 0, standart og‘ish 1. Outlierlarga MinMax’dan chidamliroq."},
-   {"t":"Leave-one-out (LOO)","d":"Для k-NN это естественно и дешево - тестировать каждый объект по очереди, а затем обучать остальные."},
-   {"t":"Cross-validation","d":"Ma’lumotni K bo‘lakka bo‘lib, har birini navbat bilan test qilish; giperparametr (k) tanlashning ishonchli usuli."},
-   {"t":"weights=\"distance\"","d":"Голос соседа больше влияет на соседа, который находится вблизи пропорционально 1/d."}
+   {"t":"k-NN klassifikatori","d":"Присваивает новому объекту класс большинством голосов k ближайших обучающих примеров. sklearn: KNeighborsClassifier."},
+   {"t":"k-NN regressori","d":"Предсказывает (взвешенное) среднее значений соседей. sklearn: KNeighborsRegressor."},
+   {"t":"Расстояние Минковского","d":"(Σ|aᵢ − bᵢ|ᵖ)^(1/p). p = 1 — Manxetten, p = 2 — Evklid, p → ∞ — Chebyshev."},
+   {"t":"MinMaxScaler","d":"x′ = (x − min) / (max − min). Каждый признак приводится к диапазону [0, 1]."},
+   {"t":"StandardScaler","d":"z = (x − μ) / σ. Среднее 0, стандартное отклонение 1. Устойчивее к выбросам, чем MinMax."},
+   {"t":"Leave-one-out (LOO)","d":"Каждый объект по очереди становится тестовым, обучение — на остальных. Для k-NN очень естественно и дёшево."},
+   {"t":"Кросс-валидация","d":"Разбиение данных на K частей и поочерёдное тестирование на каждой — надёжный способ выбора гиперпараметра (k)."},
+   {"t":"weights=\"distance\"","d":"Голос соседа пропорционален 1/d — близкий сосед влияет сильнее."}
   ]
   </script></div>
 </section>
@@ -723,9 +723,9 @@ code{color:var(--accent)}
   <div class="callout warn"><span class="ct">Запомните</span><p>В k-NN <b>масштабирование — часть алгоритма</b>. Поместите его в Pipeline: <code>make_pipeline(StandardScaler(), KNeighborsClassifier())</code>. Тогда в каждом фолде cross-validation скейлер обучается только на обучающей части.</p></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
   [{"s":"Minkowski masofasi p = 1 da Manxetten masofasiga teng.","a":true,"e":"(Σ|d|¹)¹ = Σ|d|."},
-   {"s":"Все значения после MinMaxScaler будут в диапазоне [0, 1] (в учебном наборе).","a":true,"e":"В тесте значения, не соответствующие вычисленному минимуму/максимуму, могут быть меньше 0 или больше 1."},
-   {"s":"Выбор k-NN в k зависит от точности набора учебных материалов.","a":false,"e":"k = 1 o‘quvda doim 100% beradi. Validatsiya yoki cross-validation kerak."},
-   {"s":"KNeighborsRegressor возвращает среднее число соседей.","a":true,"e":"weights=\"distance\" bo‘lsa — vaznli o‘rtacha."}]
+   {"s":"После MinMaxScaler все значения лежат в [0, 1] (на обучающей выборке).","a":true,"e":"А на test значения вне min/max обучающей выборки могут быть меньше 0 или больше 1."},
+   {"s":"В k-NN правильно выбирать k по точности на обучающей выборке.","a":false,"e":"k = 1 на обучении всегда даёт 100%. Нужна валидация или кросс-валидация."},
+   {"s":"KNeighborsRegressor возвращает среднее значений соседей.","a":true,"e":"Если weights=\"distance\" — взвешенное среднее."}]
   </script></div>
 </section>
 
@@ -871,8 +871,8 @@ print("Bashorat:", Counter(s for d, s, _ in masofa[:5]).most_common(1)[0][0])
       function P(v){ return [20+(v[0]-O.x0)*sx, 360-(v[1]-O.y0)*sy]; }
       cx.clearRect(0,0,cv.width,cv.height);
       cx.strokeStyle='rgba(133,128,176,.35)'; cx.beginPath(); cx.moveTo(20,20); cx.lineTo(20,360); cx.lineTo(620,360); cx.stroke();
-      cx.fillStyle='#8580B0'; cx.font='12px Интер, безсерифный';
-      cx.fillText(md==='raw'?'og‘irlik (g)  →':'og‘irlik (masshtablangan) →',470,375); cx.fillText(md==='raw'?'↑ диаметр (см) одна и та же единица!':'↑ diametr (masshtablangan)',26,16);
+      cx.fillStyle='#8580B0'; cx.font='12px Inter, sans-serif';
+      cx.fillText(md==='raw'?'вес (г)  →':'вес (масштабированный) →',470,375); cx.fillText(md==='raw'?'↑ диаметр (см) — одна и та же единица!':'↑ diametr (masshtablangan)',26,16);
       var qt=tr(q), R=D.map(function(r){ return {d:dist(tr(r),qt),c:r[2],r:r}; }).sort(function(a,b){ return a.d-b.d; }), nb=R.slice(0,k), v=[0,0,0];
       nb.forEach(function(n){ v[n.c]++; }); var bc=v.indexOf(Math.max.apply(null,v));
       var rad=nb[nb.length-1].d, c0=P(qt), t=w.querySelector('.a10-d').value;
@@ -885,7 +885,7 @@ print("Bashorat:", Counter(s for d, s, _ in masofa[:5]).most_common(1)[0][0])
       nb.forEach(function(n){ var p=P(tr(n.r)); cx.beginPath(); cx.moveTo(c0[0],c0[1]); cx.lineTo(p[0],p[1]); cx.strokeStyle=COL[n.c]; cx.stroke(); });
       D.forEach(function(r){ var p=P(tr(r)); cx.beginPath(); cx.arc(p[0],p[1],6,0,7); cx.fillStyle=COL[r[2]]; cx.fill(); });
       cx.beginPath(); cx.arc(c0[0],c0[1],8,0,7); cx.fillStyle='#fff'; cx.fill(); cx.lineWidth=3; cx.strokeStyle=COL[bc]; cx.stroke(); cx.lineWidth=1;
-      w.querySelector('.a10-o').textContent='So‘rov: '+q[0].toFixed(0)+' g, '+q[1].toFixed(2)+' sm → bashorat: '+NOM[bc].toUpperCase()+'   (ovozlar: olma '+v[0]+', nok '+v[1]+', behi '+v[2]+')\nEng yaqin 3 tasi: '+nb.slice(0,3).map(function(n){ return NOM[n.c]+' ('+n.r[0]+' g, '+n.r[1]+' sm)'; }).join('; ')+(md==='raw'?'\nDiqqat: bu rejimda masofani deyarli faqat og‘irlik belgilaydi.':'');
+      w.querySelector('.a10-o').textContent='Запрос: '+q[0].toFixed(0)+' g, '+q[1].toFixed(2)+' sm → bashorat: '+NOM[bc].toUpperCase()+'   (голоса: яблоко '+v[0]+', nok '+v[1]+', behi '+v[2]+')\n3 ближайших: '+nb.slice(0,3).map(function(n){ return NOM[n.c]+' ('+n.r[0]+' g, '+n.r[1]+' sm)'; }).join('; ')+(md==='raw'?'\nВнимание: в этом режиме расстояние определяет почти только вес.':'');
     }
     cv.addEventListener('click',function(e){
       var b=cv.getBoundingClientRect(), px=(e.clientX-b.left)*cv.width/b.width, py=(e.clientY-b.top)*cv.height/b.height;
@@ -974,9 +974,9 @@ for k in (1, 3, 5):
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"Ortiqcha belgi","task":"<p>К данным о фруктах добавлен знак (1, 2, 3, ...) на конвейере и применен StandardScaler.</p>","predict":{"q":"Как обычно меняется точность k-NN?","o":["Oshadi","Похожие случайные знаки добавляют шум в расстояние","O‘zgarmaydi","Всегда 100%"],"a":1},"result":"Odatda <b>tushadi</b>","why":"k-NN barcha belgilarni teng og‘irlikda hisobga oladi; sinfga aloqasiz belgi «yaqinlik»ni buzadi.","more":"Поэтому выбор символов перед k-NN полезен (Урок 4)."},
-   {"t":"Фрукты нового размера в тесте","task":"<p>Тренировался в учебном комплекте MinMaxScaler (вес 140320 г).</p>","predict":{"q":"Какой у него вес по шкале?","o":["1.0","≈ 1.44","0","Xato chiqadi"],"a":1},"result":"(400 − 140) / 180 ≈ <b>1.44</b>","why":"Скалер не сокращает значение теста, он просто линейно заменяет чтение с min/max i.","more":"clip=True parametri bilan [0, 1] ga qirqish mumkin."},
-   {"t": "Teng ovoz", "task": "<p>3 sinfli masala, k = 4. Qo‘shnilar: olma, olma, nok, nok (eng yaqini — nok).</p>", "predict": {"q": "sklearn (weights=\"uniform\") nima qaytaradi?", "o": ["nok", "olma", "Tasodifiy sinf", "Xato chiqadi"], "a": 0}, "result": "<b>nok</b>", "why": "В таком же тоне, скольорн возвращает класс в списке классов_ (по алфавиту: бусинка, орешек, яблоко). На этот раз он совпал с ближайшим соседом, но это случайность!", "more": "Teng ovozlarga tayanmang: toq k (ikki sinfda) yoki weights=\"distance\" ishlating."}]
+  [{"t":"Лишний признак","task":"<p>В данные о фруктах добавили признак «порядковый номер на конвейере» (1, 2, 3, …) и применили StandardScaler.</p>","predict":{"q":"Как обычно изменится точность k-NN?","o":["Увеличится","Падает — случайный признак вносит шум в расстояние","Не меняется","Всегда становится 100%"],"a":1},"result":"Обычно <b>падает</b>","why":"k-NN учитывает все признаки с равным весом; не связанный с классом признак искажает «близость».","more":"Поэтому перед k-NN полезен отбор признаков (лекция 4)."},
+   {"t":"Фрукт нового размера в тесте","task":"<p>MinMaxScaler обучен на обучающей выборке (вес 140–320 г). В тесте появилась айва весом 400 г.</p>","predict":{"q":"Чему равен его масштабированный вес?","o":["1.0","≈ 1.44","0","Возникнет ошибка"],"a":1},"result":"(400 − 140) / 180 ≈ <b>1.44</b>","why":"Scaler не обрезает тестовое значение, а лишь линейно преобразует его по min/max обучающей выборки.","more":"Параметром clip=True можно обрезать значения до [0, 1]."},
+   {"t": "Равенство голосов", "task": "<p>Задача с 3 классами, k = 4. Соседи: яблоко, яблоко, груша, груша (ближайший — груша).</p>", "predict": {"q": "Что вернёт sklearn (weights=\"uniform\")?", "o": ["nok", "olma", "Случайный класс", "Возникнет ошибка"], "a": 0}, "result": "<b>nok</b>", "why": "При равенстве голосов sklearn возвращает класс, стоящий раньше в classes_ (по алфавиту: behi, nok, olma). В этот раз он совпал с ближайшим соседом, но это случайность!", "more": "Не полагайтесь на равные голоса: берите нечётное k (при двух классах) или weights=\"distance\"."}]
   </script></div>
 </section>
 
@@ -1260,11 +1260,11 @@ print("Bashoratlar bir xil:", bool((mine == skl).all()))
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Если масса (g) и диаметр (cm) не масштабируются, то что в основном определяет расстояние при k-NN?","o":["Og‘irlik","Diametr","Ikkalasi teng","Sinf nomi"],"a":0,"e":"Различия в массе десятки, а разница в диаметре меньше 1."},
-   {"q":"Какова формула MinMaxScaler?","o":["(x − min) / (max − min)","(x − μ) / σ","x / max","log(x)"],"a":0,"e":"Результат находится в учебном наборе [0, 1]."},
-   {"q":"(0, 0) va (3, 4) orasidagi Chebyshev masofasi?","o":["4","5","7","3"],"a":0,"e":"max(|3|, |4|) = 4."},
-   {"q":"KNeighborsClassifier(p=1) qaysi masofani ishlatadi?","o":["Manxetten","Evklid","Chebyshev","Kosinus"],"a":0,"e":"Minkowski p = 1."},
-   {"q":"Какой правильный способ выбрать k?","o":["Лучшая средняя точность по кросс-валидации","Максимальная точность чтения k","Har doim k = 1","Лучшее из тестового набора"],"a":0,"e":"O‘quv aniqligi k = 1 ni tanlaydi, test bo‘yicha tanlash — leakage."}]
+  [{"q":"Если вес (г) и диаметр (см) не масштабировать, что в основном определяет расстояние в k-NN?","o":["Вес","Diametr","Ikkalasi teng","Sinf nomi"],"a":0,"e":"Различия веса — десятки, а различия диаметра меньше 1."},
+   {"q":"Какая формула у MinMaxScaler?","o":["(x − min) / (max − min)","(x − μ) / σ","x / max","log(x)"],"a":0,"e":"Результат на обучающей выборке — в диапазоне [0, 1]."},
+   {"q":"Расстояние Чебышёва между (0, 0) и (3, 4)?","o":["4","5","7","3"],"a":0,"e":"max(|3|, |4|) = 4."},
+   {"q":"Какое расстояние использует KNeighborsClassifier(p=1)?","o":["Manxetten","Evklid","Chebyshev","Kosinus"],"a":0,"e":"Minkowski p = 1."},
+   {"q":"Как правильно выбирать k?","o":["Лучшая средняя точность по кросс-валидации","k с максимальной точностью на обучении","Всегда k = 1","Лучшее k на тестовой выборке"],"a":0,"e":"Точность на обучении выберет k = 1, а выбор по тесту — утечка (leakage)."}]
   </script></div>
 </section>
 
@@ -1287,17 +1287,17 @@ print("Bashoratlar bir xil:", bool((mine == skl).all()))
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Алгоритм k-NN и функции расстояния»</b> (4 часа). На данных своего варианта: 1) напишите k-NN без библиотек; 2) сравните расстояния: евклидово, манхэттенское и Чебышёва; 3) занесите в таблицу результаты без масштабирования, с MinMax и со Standard; 4) выберите k по кросс-валидации и приведите итоговую точность на тесте.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
   ["load_iris: barcha 4 belgi, k = 1…20, uch xil masofa.",
-   "load_wine: определите эффект масштабирования (по 3 метода) и оптимальное k .",
-   "load_breast_cancer: weights=\"uniform\" va \"distance\" ni taqqoslang.",
+   "load_wine: определите влияние масштабирования (3 способа) и лучшее k.",
+   "load_breast_cancer: сравните weights=\"uniform\" и \"distance\".",
    "load_digits: 1797 rasm, 64 belgi; k-NN aniqligi va bashorat vaqtini o‘lchang (time moduli).",
-   "30-строчная информация, которую вы создали: сегмент модели телефона (цена, ГБ памяти, МП камеры) → бюджет / средний / флагман.",
-   "Данные, которые вы создали: студенты (обучение в школе, средний балл, посещение библиотеки) → отлично / хорошо / удовлетворительно.",
-   "make_moons(n_samples=200, noise=0.3, random_state=0): k = 1, 15, 75 da aniqlik va chegara shaklini tahlil qiling.",
-   "KNeighborsRegressor: стоимость квартиры (площадь, комнаты, этаж) 25-строчная информация, созданная вами.",
-   "load_iris: k-NN и сравните логистическую регрессию с 5-fold CV.",
-   "Добавьте случайный знак (шум) к данным о плоде и покажите, как изменяется точность.",
-   "load_wine: kosinus masofasi (metric=\"cosine\") va Evklidni taqqoslang.",
-   "Данные, которые вы создали: автомобиль (размер двигателя, вес, цена) → седан / кроссовер / грузовик."]
+   "Составленные вами данные из 30 строк: сегмент модели телефона (цена, память ГБ, камера МП) → «бюджетный / средний / флагман».",
+   "Составленные вами данные: студенты (посещаемость, средний балл, визиты в библиотеку) → «отличник / хорошо / удовлетворительно».",
+   "make_moons(n_samples=200, noise=0.3, random_state=0): проанализируйте точность и форму границы при k = 1, 15, 75.",
+   "KNeighborsRegressor: цена квартиры (площадь, комнаты, этаж) — составленные вами данные из 25 строк.",
+   "load_iris: сравните k-NN и логистическую регрессию с помощью 5-fold CV.",
+   "Добавьте в данные о фруктах случайный (шумовой) признак и покажите, как изменится точность.",
+   "load_wine: сравните косинусное расстояние (metric=\"cosine\") и евклидово.",
+   "Составленные вами данные: автомобиль (объём двигателя, вес, цена) → «седан / кроссовер / грузовик»."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1640,7 +1640,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/05_Feature_scaling_StandardScaler_va_MinMaxScaler.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/2_Laboratoriya_ishlari/05_Feature_scaling_StandardScaler_va_MinMaxScaler.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/2_Laboratoriya_ishlari/05_Feature_scaling_StandardScaler_va_MinMaxScaler.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/05_Feature_scaling_StandardScaler_va_MinMaxScaler.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/05_Feature_scaling_StandardScaler_va_MinMaxScaler.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "A05", "kind": "laboratoriya", "num": 5, "prog": "ml", "title": "特征缩放（Feature scaling）：StandardScaler 与 MinMaxScaler", "lead": "年龄在 20 到 60 之间，月薪在 4 000 000 到 23 000 000 苏姆之间。对计算距离的模型来说，年龄差 1 岁和工资差 1 苏姆是“一样的”——结果工资压倒了一切。今天你将学习把特征统一到同一尺度——<b>feature scaling</b>：手算 <b>MinMaxScaler</b> 和 <b>StandardScaler</b> 的公式，在 sklearn 中应用，并亲眼看到 k-NN 的准确率如何从 72% 提升到 96%。", "duration": "2 个学时（80 分钟）", "goals": ["解释哪些算法必须进行特征缩放，哪些不需要", "手工运用 Min-Max 归一化和 z-score 标准化公式", "用 MinMaxScaler 和 StandardScaler 执行 fit、transform、fit_transform 和 inverse_transform 操作", "仅在训练集上拟合 scaler 再应用于测试集，从而防止数据泄漏", "在含有离群值的数据上选用 RobustScaler", "通过实验证明特征缩放对 k-NN 和逻辑回归结果的影响"], "plan": ["特征缩放（Feature scaling）：StandardScaler 与 MinMaxScaler"], "file": "05_Feature_scaling_StandardScaler_va_MinMaxScaler.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A05", "kind": "laboratoriya", "num": 5, "prog": "ml", "title": "特征缩放（Feature scaling）：StandardScaler 与 MinMaxScaler", "lead": "年龄在 20 到 60 之间，月薪在 4 000 000 到 23 000 000 苏姆之间。对计算距离的模型来说，年龄差 1 岁和工资差 1 苏姆是“一样的”——结果工资压倒了一切。今天你将学习把特征统一到同一尺度——<b>feature scaling</b>：手算 <b>MinMaxScaler</b> 和 <b>StandardScaler</b> 的公式，在 sklearn 中应用，并亲眼看到 k-NN 的准确率如何从 72% 提升到 96%。", "duration": "2课时（80分钟）", "goals": ["解释哪些算法必须进行特征缩放，哪些不需要", "手工运用 Min-Max 归一化和 z-score 标准化公式", "用 MinMaxScaler 和 StandardScaler 执行 fit、transform、fit_transform 和 inverse_transform 操作", "仅在训练集上拟合 scaler 再应用于测试集，从而防止数据泄漏", "在含有离群值的数据上选用 RobustScaler", "通过实验证明特征缩放对 k-NN 和逻辑回归结果的影响"], "plan": ["特征缩放（Feature scaling）：StandardScaler 与 MinMaxScaler"], "file": "05_Feature_scaling_StandardScaler_va_MinMaxScaler.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>机器学习入门</span></a>
@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Feature scaling","d":"将符号放在一个相同的尺寸范围内进行比较：让每个符号以大约相等的音进入模型."},
-   {"t":"Normalizatsiya (Min-Max)","d":"x′ = (x − min) / (max − min). Natija [0, 1] oralig‘ida (train ma’lumoti uchun)."},
-   {"t":"Standartlash (z-score)","d":"z = (x − μ) / σ. Natija o‘rtachasi 0, standart og‘ishi 1 bo‘lgan belgi."},
-   {"t":"MinMaxScaler","d":"sklearn’dagi Min-Max normalizator. data_min_, data_max_ ni eslab qoladi; feature_range bilan oraliqni o‘zgartirish mumkin."},
-   {"t":"StandardScaler","d":"标准化器的z-score记住了 mean_ （μ） 和 scale_ （σ，人口std）."},
-   {"t":"RobustScaler","d":"(x − median) / IQR. Outlierlarga chidamli: median va kvartillararo oraliqdan foydalanadi."},
-   {"t":"fit / transform","d":"fit — parametrlarni (min, max, μ, σ) hisoblash; transform — ularni qo‘llash. fit_transform — ikkalasi birdan (faqat train’da!)."},
-   {"t":"inverse_transform","d":"将排序值返回原始单位：以再次显示预测的分数或年份."}
+   {"t":"Feature scaling","d":"把各特征调整到可比较的同一尺度：让每个特征以大致相等的“话语权”进入模型。"},
+   {"t":"Normalizatsiya (Min-Max)","d":"x′ = (x − min) / (max − min)。结果落在 [0, 1] 区间（针对训练数据）。"},
+   {"t":"Standartlash (z-score)","d":"z = (x − μ) / σ。结果是均值为 0、标准差为 1 的特征。"},
+   {"t":"MinMaxScaler","d":"sklearn 中的 Min-Max 归一化器。它会记住 data_min_、data_max_；可用 feature_range 改变区间。"},
+   {"t":"StandardScaler","d":"sklearn 中的 z-score 标准化器。它会记住 mean_（μ）和 scale_（σ，总体 std）。"},
+   {"t":"RobustScaler","d":"(x − median) / IQR。对异常值稳健：使用中位数和四分位距。"},
+   {"t":"fit / transform","d":"fit 计算参数（min、max、μ、σ）；transform 应用这些参数。fit_transform 两步合一（只能用于训练集！）。"},
+   {"t":"inverse_transform","d":"把缩放后的值还原为原始单位：以便重新用苏姆或年来展示预测结果。"}
   ]
   </script></div>
 </section>
@@ -721,10 +721,10 @@ code{color:var(--accent)}
   </div>
   <div class="callout warn"><span class="ct">:ik-ogoh: 黄金法则：只在 train 上 fit</span><p>缩放器从数据中学习 <code>min</code>、<code>max</code>、<code>μ</code>、<code>σ</code>。如果在整个数据集上做 <code>fit</code>，测试集的统计量就会“渗入”训练集（数据泄漏），测试结果看起来比实际更好。正确的顺序是：<code>train_test_split</code> → <code>scaler.fit(X_train)</code> → <code>transform(X_train)</code> 和 <code>transform(X_test)</code>。测试集的值可能超出 [0, 1]，这是正常的。</p></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"每个符号在 StandardScaler 之后的平均值为 0 ，标准偏差为 1 （在列车数据中）.","a":true,"e":"z = (x − μ)/σ ta’rifining o‘zi shu."},
-   {"s":"对于Random Forest来说，扩展可以显著提高准确性.","a":false,"e":"树木与分区边界一起工作，单调的更改不会改变结果."},
-   {"s":"MinMaxScaler’dan keyin test to‘plamida 1.2 qiymati paydo bo‘lishi xato belgisi.","a":false,"e":"测试值可能大于列车的最大值，这是正常情况."},
-   {"s":"如果有很多异常值，RobustScaler通常会比MinMaxScaler更好.","a":true,"e":"选择一个最大异常值，将其余的数量压缩到0周围."}]
+  [{"s":"经过 StandardScaler 后，每个特征的均值为 0、标准差为 1（在训练数据上）。","a":true,"e":"这正是 z = (x − μ)/σ 的定义。"},
+   {"s":"对随机森林而言，缩放会明显提高准确率。","a":false,"e":"决策树依据划分阈值工作——单调变换不会改变结果。"},
+   {"s":"经过 MinMaxScaler 后测试集中出现 1.2，说明出错了。","a":false,"e":"测试值可能大于训练集的最大值——这是正常现象。"},
+   {"s":"当异常值很多时，RobustScaler 通常优于 MinMaxScaler。","a":true,"e":"一个很大的异常值会把 max“拉长”，让其余所有值挤在 0 附近。"}]
   </script></div>
 </section>
 
@@ -782,7 +782,7 @@ code{color:var(--accent)}
       return [r/ux*(W-L-R)/(64-18), r/uy*(H-T-B)/(25000-2000)]; }
     function draw(rr){
       var acc=css('--accent','#E879F9'), ok=css('--ok','#34D399'), bad=css('--bad','#FB7185'), tx=css('--text-2','#BDB6E2'), mu2=css('--muted','#8580B0');
-      cx.clearRect(0,0,W,H); cx.font='12px 字体，无形'; cx.fillStyle=tx; cx.strokeStyle=mu2; cx.lineWidth=1;
+      cx.clearRect(0,0,W,H); cx.font='12px Inter, sans-serif'; cx.fillStyle=tx; cx.strokeStyle=mu2; cx.lineWidth=1;
       for(var a=20;a<=60;a+=10){ cx.globalAlpha=.25; cx.beginPath(); cx.moveTo(X(a),T); cx.lineTo(X(a),H-B); cx.stroke(); cx.globalAlpha=1; cx.fillText(a,X(a)-7,H-B+16); }
       for(var m=4000;m<=24000;m+=4000){ cx.globalAlpha=.25; cx.beginPath(); cx.moveTo(L,Y(m)); cx.lineTo(W-R,Y(m)); cx.stroke(); cx.globalAlpha=1; cx.fillText(m/1000+'k',L-34,Y(m)+4); }
       cx.fillText('yosh',W-R-30,H-6); cx.fillText('工资，千苏姆',L+4,T+12);
@@ -801,12 +801,12 @@ code{color:var(--accent)}
       cancelAnimationFrame(anim);
       (function f(now){ var k=Math.min(1,(now-t0)/600), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2, lr=[Math.exp(Math.log(start[0])+(Math.log(tgt[0])-Math.log(start[0]))*e), Math.exp(Math.log(start[1])+(Math.log(tgt[1])-Math.log(start[1]))*e)]; draw(lr); if(k<1) anim=requestAnimationFrame(f); else prevR=tgt; })(t0);
       var box=w.querySelector('.a05-nb'), q=tr(Q,mode), unit=mode==='raw'?'':' (masshtablangan)';
-      box.innerHTML='<b>新客户端：</b> 26岁，9万苏姆 → '+(mode==='raw'?'xom':'['+q[0].toFixed(2)+', '+q[1].toFixed(2)+']')+'<br><b>最接近的3个'+unit+':</b>'+N.map(function(k,j){ var d=D[k.i]; return '<div>'+(j+1)+'. '+d[0]+' yosh, '+d[1]+' → '+(d[2]?'<span style="color:var(--ok)">qaytargan</span>':'<span style="color:var(--bad)">qaytarmagan</span>')+', masofa '+(mode==='raw'?k.d.toFixed(0):k.d.toFixed(3))+'</div>'; }).join('');
+      box.innerHTML='<b>新客户：</b>26 岁，9000 千苏姆 → '+(mode==='raw'?'xom':'['+q[0].toFixed(2)+', '+q[1].toFixed(2)+']')+'<br><b>最近的 3 个'+unit+':</b>'+N.map(function(k,j){ var d=D[k.i]; return '<div>'+(j+1)+'. '+d[0]+' yosh, '+d[1]+' → '+(d[2]?'<span style="color:var(--ok)">qaytargan</span>':'<span style="color:var(--bad)">qaytarmagan</span>')+'，距离 '+(mode==='raw'?k.d.toFixed(0):k.d.toFixed(3))+'</div>'; }).join('');
       var ay=0, am=0; N.forEach(function(k){ ay+=k.ay; am+=k.am; }); var py=ay/(ay+am)*100;
       w.querySelector('.a05-by').style.width=py+'%'; w.querySelector('.a05-bm').style.width=(100-py)+'%'; w.querySelector('.a05-py').textContent=py.toFixed(1)+'%'; w.querySelector('.a05-pm').textContent=(100-py).toFixed(1)+'%';
       var v=N.filter(function(k){ return D[k.i][2]; }).length, msg=w.querySelector('.a05-msg');
-      msg.innerHTML='预测 （3个邻居的多数）： <b>'+(v>=2?'<span style="color:var(--ok)">kreditni qaytaradi</span>':'<span style="color:var(--bad)">qaytarmaydi</span>')+'</b> ('+v+' / 3). '+
-        (mode==='raw'?':ik-ogoh: Masofaning deyarli 100% i maoshdan kelyapti! «Doira» aslida yotiq yo‘l-yo‘l chiziq: model faqat maoshi o‘xshashlarni qidiradi, yoshni umuman ko‘rmaydi.':':ik-ok: Endi ikkala belgi ham masofaga hissa qo‘shadi va «doira» haqiqatan doiraga o‘xshaydi. Qo‘shnilar — yoshi ham, maoshi ham yaqin mijozlar.');
+      msg.innerHTML='预测（3 个近邻多数表决）：<b>'+(v>=2?'<span style="color:var(--ok)">会偿还贷款</span>':'<span style="color:var(--bad)">qaytarmaydi</span>')+'</b> ('+v+' / 3). '+
+        (mode==='raw'?':ik-ogoh: 距离几乎 100% 来自工资！这个“圆”其实是一条水平带状区域：模型只找工资相近的人，完全看不到年龄。':':ik-ok: 现在两个特征都对距离有贡献，“圆”也真的像个圆了。近邻是年龄和工资都接近的客户。');
     }
     w.querySelector('.a05-bt').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; mode=b.dataset.m; w.querySelectorAll('.a05-bt button').forEach(function(x){ x.classList.toggle('on',x===b); }); upd(); });
     upd();
@@ -917,9 +917,9 @@ for nom, sc in [("masshtabsiz", None), ("MinMax", MinMaxScaler()), ("Standard", 
   </script></div>
 
   <div class="w-trials" data-title="试练题：先预测"><script type="application/json">
-  [{"t":"一样值的列","task":"<pre class=\"code\">X = np.array([[5], [5], [5]])\nprint(MinMaxScaler().fit_transform(X).ravel())</pre>","predict":{"q":"Nima chiqadi? (max − min = 0)","o":["[0. 0. 0.]","ZeroDivisionError","[nan nan nan]","[1. 1. 1.]"],"a":0},"result":"<code>[0. 0. 0.]</code>","why":"它被保证不会分为零：如果空间是0，它将其视为1.","more":"StandardScaler ham σ = 0 bo‘lsa scale_ ni 1 qiladi. Bunday ustunni baribir tashlash kerak (4-ma’ruza: VarianceThreshold)."},
-   {"t":"扩展和线性回归","task":"<p><code>LinearRegression</code> 我们先用原始的X，然后再用标准Scaler经过的X.</p>","predict":{"q":"测试R2是如何变化的？","o":["Aynan o‘zgarmaydi","Albatta oshadi","Albatta kamayadi","模型将会失效"],"a":0},"result":"只有R2是相同的. <code>coef_</code> 改变","why":"Chiziqli o‘zgartirish koeffitsientlarga «singib» ketadi: w′ = w·σ. Bashoratlar aynan bir xil.","more":"但是对于Ridge/Lasso （调节） 和梯度下降，这将影响结果的缩放！"},
-   {"t":"feature_range","task":"<pre class=\"code\">sc = MinMaxScaler(feature_range=(-1, 1))\nprint(sc.fit_transform([[0], [5], [10]]).ravel())</pre>","predict":{"q":"Natija?","o":["[-1.  0.  1.]","[0.  0.5 1. ]","[-1. -0.5 0. ]","[0. 5. 10.]"],"a":0},"result":"<code>[-1.  0.  1.]</code>","why":"Avval [0, 1] ga, keyin [a, b] ga chiziqli cho‘ziladi: x′ = a + (x − min)(b − a)/(max − min).","more":"[-1, 1] oralig‘i ba’zi neyron tarmoq aktivatsiyalari (tanh) uchun qulay."}]
+  [{"t":"取值全部相同的列","task":"<pre class=\"code\">X = np.array([[5], [5], [5]])\nprint(MinMaxScaler().fit_transform(X).ravel())</pre>","predict":{"q":"结果会是什么？（max − min = 0）","o":["[0. 0. 0.]","ZeroDivisionError","[nan nan nan]","[1. 1. 1.]"],"a":0},"result":"<code>[0. 0. 0.]</code>","why":"sklearn 有防除零保护：如果极差为 0，就把它当作 1。","more":"当 σ = 0 时，StandardScaler 也会把 scale_ 设为 1。这样的列无论如何都应删除（第4讲：VarianceThreshold）。"},
+   {"t":"缩放与 LinearRegression","task":"<p><code>我们先用原始的 X 训练 </code>LinearRegression，再用经过 StandardScaler 的 X 训练。</p>","predict":{"q":"测试 R² 会如何变化？","o":["完全不变","一定会提高","一定会降低","模型会失效"],"a":0},"result":"R² 相同，只有 <code>coef_</code> 改变","why":"线性变换被系数“吸收”了：w′ = w·σ。预测结果完全相同。","more":"但对 Ridge/Lasso（正则化）和梯度下降来说，尺度会影响结果！"},
+   {"t":"feature_range","task":"<pre class=\"code\">sc = MinMaxScaler(feature_range=(-1, 1))\nprint(sc.fit_transform([[0], [5], [10]]).ravel())</pre>","predict":{"q":"Natija?","o":["[-1.  0.  1.]","[0.  0.5 1. ]","[-1. -0.5 0. ]","[0. 5. 10.]"],"a":0},"result":"<code>[-1.  0.  1.]</code>","why":"先映射到 [0, 1]，再线性拉伸到 [a, b]：x′ = a + (x − min)(b − a)/(max − min)。","more":"[-1, 1] oralig‘i ba’zi neyron tarmoq aktivatsiyalari (tanh) uchun qulay."}]
   </script></div>
 </section>
 
@@ -1137,11 +1137,11 @@ print("G‘olib:", eng_nom)
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"值是10，20，30的. 20在最小-最大方面变成了什么？","o":["0.5","0.2","1.0","0.67"],"a":0,"e":"(20 − 10)/(30 − 10) = 0.5."},
-   {"q":"μ = 50, σ = 10. x = 70 ning z-score i?","o":["2","0.7","20","−2"],"a":0,"e":"(70 − 50)/10 = 2 — o‘rtachadan 2 σ yuqori."},
-   {"q":"哪个模型最容易扩展？","o":["k-NN","Decision Tree","Random Forest","Gradient Boosting"],"a":0,"e":"k-NN 是直接依赖于距离的."},
-   {"q":"如何正确地调整测试集？","o":["scaler.transform(X_test) (scaler train’da fit qilingan)","scaler.fit_transform(X_test)","Test’ni masshtablamaslik","组合火车和测试"],"a":0,"e":"参数只能从列车中获取."},
-   {"q":"薪水之间有一个非常大的异常.","o":["RobustScaler","MinMaxScaler","Hech qaysi","feature_range=(0, 100) bilan MinMaxScaler"],"a":0,"e":"中位数和智商可以承受异常."}]
+  [{"q":"数值为 10、20、30。经 Min-Max 后 20 变成多少？","o":["0.5","0.2","1.0","0.67"],"a":0,"e":"(20 − 10)/(30 − 10) = 0.5."},
+   {"q":"μ = 50，σ = 10。x = 70 的 z-score 是多少？","o":["2","0.7","20","−2"],"a":0,"e":"(70 − 50)/10 = 2——比均值高 2 σ。"},
+   {"q":"哪个模型对缩放最敏感？","o":["k-NN","Decision Tree","Random Forest","Gradient Boosting"],"a":0,"e":"k-NN 直接依赖距离。"},
+   {"q":"测试集的正确缩放方式是什么？","o":["scaler.transform(X_test)（scaler 在训练集上 fit）","scaler.fit_transform(X_test)","不对测试集做缩放","把训练集和测试集合并后 fit"],"a":0,"e":"参数只从训练集中获取。"},
+   {"q":"工资中有一个非常大的异常值。哪个缩放器合适？","o":["RobustScaler","MinMaxScaler","都不是","feature_range=(0, 100) 的 MinMaxScaler"],"a":0,"e":"中位数和 IQR 对异常值稳健。"}]
   </script></div>
 </section>
 
@@ -1164,18 +1164,18 @@ print("G‘olib:", eng_nom)
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习课题：<b>“归一化与标准化方法的比较”</b>（4 学时）。针对你题目变体的数据集（sklearn 内置的或自己构造的 30 行以上表格）：(1) 用表格列出每个特征的最小值、最大值、均值、标准差以及是否存在离群值；(2) 应用 MinMax、Standard 和 Robust 缩放；(3) 用至少两个模型（一个基于距离，一个树模型）比较交叉验证结果；(4) 解释哪种方法效果好以及原因。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["sklearn load_breast_cancer: k-NN va logistik regressiya; 30 ta belgi orasidagi masshtab farqini tahlil qiling.",
-   "sklearn load_diabetes: Ridge regressiya va Decision Tree regressor; R² bo‘yicha solishtiring.",
-   "sklearn load_iris: k-NN (k = 1, 5, 15) — masshtabning ta’siri k ga bog‘liqmi?",
-   "sklearn load_wine: SVM (SVC) va Random Forest; StandardScaler va RobustScaler’ni solishtiring.",
-   "sklearn load_digits: piksel qiymatlari 0–16; MinMaxScaler kerakmi? k-NN bilan isbotlang.",
-   "你自己写的：银行客户 （年龄，工资，贷款金额）  k-NN.",
-   "您自己创建的：公寓 （面积，楼层，地铁距离 m）  k-NN回归价格.",
-   "您编写的：学生 （成绩百分比，GPA，图书馆时间） 有否获得奖学金 k-NN.",
-   "您自己创建的汽车 （年，行驶里程和发动机量） RobustScaler实验与外向式探针.",
-   "make_classification(n_samples=300, random_state=0) natijasining bir ustunini 1000 ga ko‘paytirib, masshtab ta’sirini o‘rganing.",
-   "你自己构建的：智能手机 （价格，GB RAM，摄像头MP）  K-Means集群无扩展和扩展.",
-   "下载 load_breast_cancer： SGDClassifier 的接近速度 （n_iter_） 进行了比较，包括尺度和非尺度."]
+  ["sklearn load_breast_cancer：k-NN 与逻辑回归；分析 30 个特征之间的尺度差异。",
+   "sklearn load_diabetes：Ridge 回归与 Decision Tree 回归器；按 R² 比较。",
+   "sklearn load_iris：k-NN（k = 1、5、15）——缩放的影响与 k 有关吗？",
+   "sklearn load_wine：SVM（SVC）与 Random Forest；比较 StandardScaler 和 RobustScaler。",
+   "sklearn load_digits：像素值 0–16；需要 MinMaxScaler 吗？用 k-NN 证明。",
+   "自建数据：银行客户（年龄、工资、贷款金额）——用 k-NN 预测是否还款。",
+   "自建数据：公寓（面积、楼层、到地铁的距离，米）——用 k-NN 回归器预测价格。",
+   "自建数据：学生（出勤率 %、GPA、图书馆时长）——用 k-NN 预测能否获得奖学金。",
+   "自建数据：汽车（年份、里程 km、发动机排量）——针对含异常里程的数据做 RobustScaler 实验。",
+   "把 make_classification(n_samples=300, random_state=0) 结果中的一列乘以 1000，研究尺度的影响。",
+   "自建数据：智能手机（价格/苏姆、RAM GB、相机像素 MP）——比较不缩放与缩放时的 K-Means 聚类。",
+   "sklearn load_breast_cancer：比较缩放与不缩放时 SGDClassifier 的收敛速度（n_iter_）。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1373,7 +1373,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1387,7 +1387,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1519,7 +1519,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

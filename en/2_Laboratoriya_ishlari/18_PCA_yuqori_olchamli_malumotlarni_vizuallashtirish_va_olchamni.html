@@ -670,14 +670,14 @@ code{color:var(--accent)}
   <p class="lead-p">Before clicking the card, try to recall the definition yourself.</p>
   <div class="w-flip" data-title="8 key terms"><script type="application/json">
   [
-   {"t":"Dimensionality reduction","d":"k data with d characters &lt; Representing as little information as possible with d new characters."},
-   {"t":"The main component","d":"Ma’lumot dispersiyasi eng katta bo‘lgan yo‘nalish (PC1); keyingilari oldingilariga perpendikulyar va qolgan dispersiyaning eng kattasini oladi."},
-   {"t":"Markazlash (centering)","d":"Subtract the mean from each column. The compulsory step before PCA is to subtract the mean, which the PCA will do by itself."},
-   {"t":"Kovariatsiya matritsasi","d":"d × d is a symmetric matrix: the dispersion of each character on the diagonal, and the covariance of the pairs of characters in the remaining cells."},
-   {"t":"Property vector and property value","d":"Cv = λv. Kovariatsiya matritsasining xos vektorlari — bosh komponentalar yo‘nalishi, xos qiymatlari — shu yo‘nalishdagi dispersiya."},
-   {"t":"Explained proportion of dispersion","d":"explained_variance_ratio_: how much of the total variance is maintained by each component. λi / Σλ"},
-   {"t":"Rekonstruksiya xatosi","d":"The difference from the original value (mean squared error) when compressing data to k components and returning it with inverse_transform."},
-   {"t":"Scree plot","d":"Columns of component-wise dispersion ratios and the cumulative line to choose how many components to take."}
+   {"t":"Dimensionality reduction","d":"Representing data with d features by k &lt; d new features with as little information loss as possible."},
+   {"t":"Principal component","d":"The direction of largest data variance (PC1); the following ones are perpendicular to the previous and take the largest remaining variance."},
+   {"t":"Markazlash (centering)","d":"Subtracting each column's mean from it. A mandatory step before PCA; sklearn's PCA does it itself."},
+   {"t":"Kovariatsiya matritsasi","d":"A d × d symmetric matrix: feature variances on the diagonal, covariances of feature pairs elsewhere."},
+   {"t":"Eigenvector and eigenvalue","d":"Cv = λv. The eigenvectors of the covariance matrix are the principal component directions; the eigenvalues are the variance along them."},
+   {"t":"Explained variance ratio","d":"explained_variance_ratio_: what share of the total variance each component keeps. Equals λᵢ / Σλ."},
+   {"t":"Reconstruction error","d":"The difference from the original values (mean squared error) after compressing data to k components and restoring it with inverse_transform."},
+   {"t":"Scree plot","d":"Bars of variance shares by component and a cumulative line, used to choose how many components to take."}
   ]
   </script></div>
 </section>
@@ -730,10 +730,10 @@ Qaytarish:            X̂ = Z · [v₁ … v_k]ᵀ + o‘rtacha  — inverse_tra
     <tr><td>The sign of a component is arbitrary</td><td>v and −v are both eigenvectors</td><td>It is normal for PC signs to be reversed in different libraries</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"The first component after PCA is one of the original characters itself (e.g., math ball).","a":false,"e":"PC1 — barcha belgilarning chiziqli kombinatsiyasi, masalan 0.70·matematika + 0.71·fizika."},
-   {"s":"The sum of the explained_variance_ratio_of all components is 1.","a":true,"e":"k = d bo‘lsa, ma’lumot to‘liq saqlanadi — ulushlar yig‘indisi 1."},
-   {"s":"The PCA uses class labels (y) to find the best separator of classes.","a":false,"e":"This is the LDA's job. PCA without teacher looks only at X dispersion."},
-   {"s":"Yo‘nalish bo‘yicha proyeksiya dispersiyasi + proyeksiya xatosi (perpendikulyar masofalar) = umumiy dispersiya.","a":true,"e":"Pythagorean theorem: so maximizing dispersion is the same as minimizing error."}]
+  [{"s":"The first component after PCA is one of the original features itself (for example, “maths score”).","a":false,"e":"PC1 is a linear combination of all features, for example 0.70·maths + 0.71·physics."},
+   {"s":"The explained_variance_ratio_ of all components sums to 1.","a":true,"e":"If k = d the data is fully preserved: the shares sum to 1."},
+   {"s":"PCA uses the class labels (y) to find the axis that best separates the classes.","a":false,"e":"That is LDA's job. PCA is unsupervised: it looks only at the variance of X."},
+   {"s":"Variance of the projection onto a direction + projection error (perpendicular distances) = total variance.","a":true,"e":"Pythagoras' theorem: that is why maximising variance is the same as minimising error."}]
   </script></div>
 </section>
 
@@ -794,7 +794,7 @@ Qaytarish:            X̂ = Z · [v₁ … v_k]ᵀ + o‘rtacha  — inverse_tra
       $('.a18-v').textContent=deg+'°';
       var cv=$('.a18-cv'), cx=cv.getContext('2d'); cx.clearRect(0,0,W,H); cx.font='11px JetBrains Mono, monospace'; cx.fillStyle='#8580B0'; cx.strokeStyle='rgba(255,255,255,.08)';
       for(var g=30;g<=100;g+=10){ cx.beginPath(); cx.moveTo(X(g),Y(25)); cx.lineTo(X(g),Y(105)); cx.stroke(); cx.beginPath(); cx.moveTo(X(25),Y(g)); cx.lineTo(X(105),Y(g)); cx.stroke(); cx.fillText(g,X(g)-8,H-14); cx.fillText(g,4,Y(g)+4); }
-      cx.fillText('matematika →',W-110,H-2); cx.fillText('fizika ↑',8,14);
+      cx.fillText('math →',W-110,H-2); cx.fillText('physics ↑',8,14);
       cx.strokeStyle='#38BDF8'; cx.lineWidth=2; cx.beginPath(); cx.moveTo(X(mx-60*c),Y(my-60*s)); cx.lineTo(X(mx+60*c),Y(my+60*s)); cx.stroke(); cx.lineWidth=1;
       P.forEach(function(p){ var t=(p[0]-mx)*c+(p[1]-my)*s, qx=mx+t*c, qy=my+t*s;
         if($('.a18-ln').checked){ cx.strokeStyle='rgba(251,113,133,.7)'; cx.beginPath(); cx.moveTo(X(p[0]),Y(p[1])); cx.lineTo(X(qx),Y(qy)); cx.stroke(); }
@@ -805,17 +805,17 @@ Qaytarish:            X̂ = Z · [v₁ … v_k]ᵀ + o‘rtacha  — inverse_tra
       var mxv=Math.max(A,Cc,proj(th1()))*1.05; ux.strokeStyle='#E879F9'; ux.lineWidth=2; ux.beginPath();
       for(var d=0;d<=180;d+=2){ var vx=24+d/180*(Wc-34), vy=Hc-22-proj(d*Math.PI/180)/mxv*(Hc-40); if(!d) ux.moveTo(vx,vy); else ux.lineTo(vx,vy); } ux.stroke();
       ux.strokeStyle='#FB7185'; ux.beginPath(); for(d=0;d<=180;d+=2){ vx=24+d/180*(Wc-34); vy=Hc-22-(tot-proj(d*Math.PI/180))/mxv*(Hc-40); if(!d) ux.moveTo(vx,vy); else ux.lineTo(vx,vy); } ux.stroke(); ux.lineWidth=1;
-      ux.fillStyle='#8580B0'; ux.fillText('0°',18,Hc-6); ux.fillText('90°',Wc/2-6,Hc-6); ux.fillText('180°',Wc-34,Hc-6); ux.fillText('dispersion (pushti) and error (red) to the angle',6,12);
+      ux.fillStyle='#8580B0'; ux.fillText('0°',18,Hc-6); ux.fillText('90°',Wc/2-6,Hc-6); ux.fillText('180°',Wc-34,Hc-6); ux.fillText('variance (pink) and error (red) depending on the angle',6,12);
       var px=24+deg/180*(Wc-34); ux.strokeStyle='#FBBF24'; ux.setLineDash([4,3]); ux.beginPath(); ux.moveTo(px,18); ux.lineTo(px,Hc-22); ux.stroke(); ux.setLineDash([]);
       var v=proj(th), e=tot-v, best=proj(th1());
       $('.a18-b1').style.width=(100*v/tot)+'%'; $('.a18-b2').style.width=(100*e/tot)+'%';
-      $('.a18-st').textContent='Proyeksiya dispersiyasi: '+v.toFixed(1)+'\nProyeksiya xatosi:      '+e.toFixed(1)+'\nUmumiy dispersiya:      '+tot.toFixed(1)+' (= '+A.toFixed(1)+' + '+Cc.toFixed(1)+')\nSaqlangan ulush: '+(100*v/tot).toFixed(1)+'%  (PC1 da: '+(100*best/tot).toFixed(1)+'%)';
+      $('.a18-st').textContent='Proyeksiya dispersiyasi: '+v.toFixed(1)+'\nProjection error:      '+e.toFixed(1)+'\nUmumiy dispersiya:      '+tot.toFixed(1)+' (= '+A.toFixed(1)+' + '+Cc.toFixed(1)+')\nRetained share: '+(100*v/tot).toFixed(1)+'%  (PC1 da: '+(100*best/tot).toFixed(1)+'%)';
     }
     var tm=null;
     $('.a18-a').addEventListener('input',draw); $('.a18-ln').addEventListener('change',draw);
     $('.a18-ds').addEventListener('change',function(){ data(); draw(); });
     $('.a18-pc1').addEventListener('click',function(){ var d=Math.round(th1()*180/Math.PI)%180; $('.a18-a').value=d; draw();
-      $('.a18-st').textContent+='\nPC1: θ = '+(th1()*180/Math.PI).toFixed(1)+'° (formula: ½·atan2(2b, a − c)). Bu yo‘nalishda dispersiya maksimal, xato minimal.'; });
+      $('.a18-st').textContent+='\nPC1: θ = '+(th1()*180/Math.PI).toFixed(1)+'° (formula: ½·atan2(2b, a − c)). In this direction variance is maximal and error minimal.'; });
     $('.a18-an').addEventListener('click',function(){ if(tm) return; var d=0; tm=setInterval(function(){ $('.a18-a').value=d; draw(); d+=3; if(d>179){ clearInterval(tm); tm=null; } },60); });
     data(); draw();
   })();
@@ -918,8 +918,8 @@ for k, tur in enumerate(iris.target_names):
       for(var i=0;i<N;i++){ cx.fillStyle=i<k?'#E879F9':'rgba(232,121,249,.25)'; var h=R[i]/0.15*(H-44)*0.3; cx.fillRect(40+i*bw+1,H-24-h,bw-2,h); if(i%5===4) { cx.fillStyle='#8580B0'; cx.fillText(i+1,40+i*bw,H-10); } }
       cx.strokeStyle='#38BDF8'; cx.lineWidth=2; cx.beginPath(); for(i=0;i<N;i++){ var x=40+i*bw+bw/2; if(!i) cx.moveTo(x,Y(cum[i])); else cx.lineTo(x,Y(cum[i])); } cx.stroke(); cx.lineWidth=1;
       cx.setLineDash([5,4]); cx.strokeStyle='#FBBF24'; cx.beginPath(); cx.moveTo(40,Y(t)); cx.lineTo(W-10,Y(t)); cx.stroke(); cx.beginPath(); cx.moveTo(40+(k-0.5)*bw,Y(0)); cx.lineTo(40+(k-0.5)*bw,Y(1)); cx.stroke(); cx.setLineDash([]);
-      cx.fillStyle='#F1EEFF'; cx.fillText('ustunlar — har komponenta ulushi (masshtab ×3); ko‘k chiziq — yig‘indi',44,14);
-      w.querySelector('.a18-st').textContent='Kerakli komponentalar: k = '+k+' (yig‘indi '+(100*cum[k-1]).toFixed(1)+'%)\nSiqish: 64 → '+k+' belgi, ya’ni '+(64/k).toFixed(1)+' marta kamroq son saqlanadi\nPC1 + PC2: '+(100*cum[1]).toFixed(1)+'% Numbers are only partially separated in a 2D graph';
+      cx.fillStyle='#F1EEFF'; cx.fillText('bars: each component\'s share (scale ×3); blue line: cumulative sum',44,14);
+      w.querySelector('.a18-st').textContent='Components needed: k = '+k+' (total '+(100*cum[k-1]).toFixed(1)+'%)\nCompression: 64 → '+k+' features, i.e. '+(64/k).toFixed(1)+' times fewer numbers are stored\nPC1 + PC2: '+(100*cum[1]).toFixed(1)+'%: on a 2D plot the digits are only partly separated';
     }
     w.querySelector('.a18-t').addEventListener('input',draw);
     w.querySelectorAll('.a18-q').forEach(function(b){ b.addEventListener('click',function(){ w.querySelector('.a18-t').value=b.dataset.t; draw(); }); });
@@ -951,10 +951,10 @@ print("PCA dan tiklangan:"); chiz(Xr[0])
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"Masshtabsiz PCA","task":"<p>Ikki belgi: yillik daromad (so‘mda, millionlab) va yosh (yilda). Masshtablashsiz <code>PCA(n_components=1)</code> o‘qitildi.</p>","predict":{"q":"Which character is PC1 approximately equal to?","o":["Yoshga","Daromadga","Ikkalasining yarmiga","Hech biriga"],"a":1},"result":"PC1 ≈ daromad (yo‘nalish ≈ (1, 0)), ulush ≈ 1.0.","why":"The dispersion is dependent on the units: the dispersion in ounces is billions of times larger than that in youth.","more":"You can see this in the wine information of your boss task."},
-   {"t":"k = d bo‘lsa","task":"<p>iris (4 belgi) uchun <code>PCA(n_components=4)</code>, so‘ng <code>inverse_transform(transform(X))</code>.</p>","predict":{"q":"What is the reconstruction error?","o":["Katta","Practically zero (at the level of the optimization error)","Aynan 1","Xato beradi"],"a":1},"result":"≈ 1e-30 around is effectively zero.","why":"If all the components are preserved, it's just a rotation of the coordinate system no data is lost.","more":"Compress only k &lt; This happens when d is zero."},
-   {"t":"Ishora","task":"<p>Bir xil ma’lumotda numpy <code>eigh</code> va sklearn <code>PCA</code> bilan PC1 vektori olindi: (0.52, −0.27, 0.58, 0.56) va (−0.52, 0.27, −0.58, −0.56).</p>","predict":{"q":"Which one is wrong?","o":["numpy","sklearn","Both are true","Both are wrong"],"a":2},"result":"Both are true.","why":"If v is a characteristic vector, then −v is also a characteristic vector.","more":"Shuning uchun testlarda komponentalarni emas, ulushlar yoki |hissa| ni solishtiramiz."},
-   {"t":"Komponentalar soni","task":"<p><code>PCA(n_components=0.9).fit(X)</code> — butun son emas, 0 va 1 orasidagi son berildi.</p>","predict":{"q":"Nima bo‘ladi?","o":["Error: the number of components must be an integer","The smallest k that preserves 90% dispersion is automatically selected","9 components are obtained","Receive only PC1"],"a":1},"result":"k avtomatik tanlanadi; uni <code>pca.n_components_</code> dan o‘qiysiz.","why":"0 in the column &lt; n_components &lt; 1 is defined as the conserved dispersion fraction.","more":"digits uchun 0.9 → 21 ta komponenta."}]
+  [{"t":"PCA without scaling","task":"<p>Two features: annual income (in soum, millions) and age (in years). <code>PCA(n_components=1)</code> was trained without scaling.</p>","predict":{"q":"Which feature will PC1 be almost equal to?","o":["Yoshga","Daromadga","Half of each","To none of them"],"a":1},"result":"PC1 ≈ income (direction ≈ (1, 0)), share ≈ 1.0.","why":"Variance depends on units: variance in soum is billions of times larger than that of age. PCA seeks the “largest variance” and finds it.","more":"In the boss task you will see this yourself on the wine data."},
+   {"t":"If k = d","task":"<p><code>PCA(n_components=4)</code> for iris (4 features), then <code>inverse_transform(transform(X))</code>.</p>","predict":{"q":"What is the reconstruction error?","o":["Large","Practically zero (at rounding-error level)","Exactly 1","It raises an error"],"a":1},"result":"About ≈ 1e-30: practically zero.","why":"If all components are kept, it is just a rotation of the coordinate system: no information is lost.","more":"Compression happens only when k &lt; d."},
+   {"t":"Ishora","task":"<p>On the same data, the PC1 vector was obtained with numpy <code>eigh</code> and sklearn <code>PCA</code>: (0.52, −0.27, 0.58, 0.56) and (−0.52, 0.27, −0.58, −0.56).</p>","predict":{"q":"Which one is wrong?","o":["numpy","sklearn","Both are correct","Both are wrong"],"a":2},"result":"Both are correct.","why":"If v is an eigenvector, −v is one too. The direction (axis) is the same, only the arrow is reversed.","more":"That is why in tests we compare not the components but the shares or |contributions|."},
+   {"t":"Number of components","task":"<p><code>PCA(n_components=0.9).fit(X)</code>: not an integer but a number between 0 and 1 is given.</p>","predict":{"q":"What happens?","o":["Error: the number of components must be an integer","The smallest k that keeps 90% of the variance is chosen automatically","9 components are taken","Only PC1 is taken"],"a":1},"result":"k is chosen automatically; you read it from <code>pca.n_components_</code>.","why":"In sklearn, 0 &lt; n_components &lt; 1 is interpreted as the share of variance to keep.","more":"For digits 0.9 → 21 components."}]
   </script></div>
 </section>
 
@@ -1234,11 +1234,11 @@ for sarlavha, M in [("Masshtabsiz", X), ("Masshtabli", StandardScaler().fit_tran
     <div><span class="e">:ik-tarmoq:</span><b>Sensors</b>Compressing the signals of hundreds of sensors in a factory into a few components to detect faults early.</div>
   </div>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"What is the direction of the first parent component in PCA?","o":["The direction with the largest projection dispersion","Maximum character column","The direction that best separates the classes","Direction with minimum dispersion"],"a":0,"e":"Sinflarni ajratuvchi yo‘nalish — LDA; PCA yorliqlarga qaramaydi."},
-   {"q":"If the quotients are 6, 3, 1, how much dispersion do PC1 and PC2 have together?","o":["90%","60%","30%","100%"],"a":0,"e":"(6 + 3) / (6 + 3 + 1) = 0.9."},
-   {"q":"When is StandardScaler especially needed before PCA?","o":["If the characters are in different units and scales","If the number of characters is less than 2","If the data contains class labels","Always harmful"],"a":0,"e":"Otherwise, the large-scale sign occupies the dispersion."},
-   {"q":"What method returns the compressed data to its original state?","o":["inverse_transform","fit_transform","predict","components_"],"a":0,"e":"X̂ = Z · Vᵀ + o‘rtacha."},
-   {"q":"What happens when you combine a PCA with test data?","o":["Data leakage The estimate is overly optimistic","The model accelerates, no other effects","Decreases the number of components","Xato beradi"],"a":0,"e":"The test data should not affect the training of the model Use a pipeline."}]
+  [{"q":"Which direction is the first principal component in PCA?","o":["The direction with the largest projection variance","The largest feature column","The direction separating the classes best","The direction with the smallest variance"],"a":0,"e":"A class-separating direction is LDA; PCA does not look at labels."},
+   {"q":"If the eigenvalues are 6, 3, 1, how much variance do PC1 and PC2 keep together?","o":["90%","60%","30%","100%"],"a":0,"e":"(6 + 3) / (6 + 3 + 1) = 0.9."},
+   {"q":"When is StandardScaler especially necessary before PCA?","o":["When features have different units and scales","When there are fewer than 2 features","When the data has class labels","It is always harmful"],"a":0,"e":"Otherwise a large-scale feature takes over the variance."},
+   {"q":"Which method returns compressed data to the original space?","o":["inverse_transform","fit_transform","predict","components_"],"a":0,"e":"X̂ = Z · Vᵀ + mean."},
+   {"q":"What does fitting PCA with the test data included lead to?","o":["Data leakage: the evaluation is overly optimistic","The model gets faster, with no other effect","The number of components decreases","It raises an error"],"a":0,"e":"Test data must not affect model training: use a Pipeline."}]
   </script></div>
 </section>
 
@@ -1260,18 +1260,18 @@ for sarlavha, M in [("Masshtabsiz", X), ("Masshtabli", StandardScaler().fit_tran
   <h2>Independent work</h2>
   <p>Independent study topic from the course syllabus: <b>“PCA and dimensionality reduction”</b> (4 hours). Perform PCA on the data of your variant: standardize it, draw a scree plot, find the number of components for 90% and 95%, plot the 2D projection and interpret PC1 and PC2 through the original features. In addition: compare it with the 2D picture obtained with <code>sklearn.manifold.TSNE</code>.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["load_iris: 4 characters, 3 types PC1, PC2 annotation and separation of species.",
-   "load_wine: 13 characters compare with and without standardization.",
-   "load_breast_cancer: 30 characters 95% of the number of components and PCA + LogisticRegression accuracy.",
-   "load_digits: 64 pixels 2, 10, 30 components of the reconstructed digits.",
-   "load_diabetes: 10 characters PCA + LinearRegression, R2 varies with the number of components.",
-   "Do you have a component of Absolute Acquisition in your 30 students' grades across 6 subjects?",
-   "What you've created: 8 specifications of 25 smartphones price segments in a 2D plane.",
-   "Here's what you created: 12 month average temperature (conditional) climate types for 20 cities.",
+  ["load_iris: 4 features, 3 species: interpret PC1 and PC2 and how the species separate.",
+   "load_wine: 13 features: compare with and without standardisation.",
+   "load_breast_cancer: 30 features: the number of components for 95% and the accuracy of PCA + LogisticRegression.",
+   "load_digits: 64 pixels: images of digits reconstructed with 2, 10, 30 components.",
+   "load_diabetes: 10 features: PCA + LinearRegression, how R² changes with the number of components.",
+   "Your own data: grades of 30 students in 6 subjects: is there an “overall achievement” component?",
+   "Your own data: 8 technical figures of 25 smartphones: price segments on a 2D plane.",
+   "Your own data: 12 monthly average temperatures for 20 cities (illustrative): climate types.",
    "make_classification(n_features=20, n_informative=4, random_state=0) — nechta komponenta «foydali»?",
-   "load_digits: only the numbers 0 and 1 How far apart are they in terms of PC1?",
-   "make_blobs(n_features=10, centers=4, random_state=1) — PCA 2D va K-Means klasterlari solishtirish.",
-   "load_breast_cancer: PCA dan keyin K-Means (k = 2) va haqiqiy sinflar mosligi (adjusted_rand_score)."]
+   "load_digits: only the digits 0 and 1: how well are they separated on PC1?",
+   "make_blobs(n_features=10, centers=4, random_state=1): compare PCA 2D and K-Means clusters.",
+   "load_breast_cancer: K-Means (k = 2) after PCA and agreement with the true classes (adjusted_rand_score)."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1504,7 +1504,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Memorize the keyboard shortcuts');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' or ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1615,7 +1615,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

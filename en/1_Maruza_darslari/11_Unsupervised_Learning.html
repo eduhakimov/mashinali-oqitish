@@ -670,16 +670,16 @@ code{color:var(--accent)}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Unsupervised learning","d":"Finding structure from unlabeled data: clustering, downsizing, and finding anomalies."},
-   {"t":"Klaster (cluster)","d":"A cluster is a group of objects that are similar to each other, but different from the others."},
-   {"t":"Centroid","d":"The center of the cluster is the average of its points (for each character)."},
-   {"t":"Inertia (WCSS)","d":"Within-Cluster Sum of Squares: The sum of the squares of the distances from each point to its center."},
-   {"t":"Elbow usuli","d":"k = 1, 2, 3… uchun inertia grafigini chizib, egri «tirsak» hosil qilgan nuqtani k sifatida tanlash."},
-   {"t":"Silhouette koeffitsienti","d":"<code>s = (b − a) / max(a, b)</code>: a — o‘z klasteridagi o‘rtacha masofa, b — eng yaqin boshqa klastergacha. −1…1; 1 ga yaqin — yaxshi."},
-   {"t":"Dendrogramma","d":"A tree diagram showing how closely clusters are connected in hierarchical clustering."},
-   {"t":"Linkage","d":"A rule for measuring the distance between two clusters: single (nearest), complete (farthest), average (mean), Ward (dispersive growth)."},
-   {"t":"eps (ε)","d":"Neighborhood radius in DBSCAN: the points ε away from a point are its neighbors."},
-   {"t":"Core / border / noise","d":"Core — ε-qo‘shnilari soni ≥ min_samples; border — o‘zi core emas, lekin core’ning qo‘shnisi; noise — hech biri (−1 yorlig‘i)."}
+   {"t":"Unsupervised learning","d":"Finding structure in unlabeled data: clustering, dimensionality reduction, anomaly detection."},
+   {"t":"Klaster (cluster)","d":"A group of objects similar to one another and different from those in other groups."},
+   {"t":"Centroid","d":"The cluster center — the arithmetic mean of its points (for each feature)."},
+   {"t":"Inertia (WCSS)","d":"Within-Cluster Sum of Squares: the sum of squared distances from each point to its center. This is exactly what K-Means minimizes."},
+   {"t":"Elbow method","d":"Plotting inertia for k = 1, 2, 3… and choosing as k the point where the curve forms an “elbow”."},
+   {"t":"Silhouette koeffitsienti","d":"<code>s = (b − a) / max(a, b)</code>: a — the mean distance within its own cluster, b — to the nearest other cluster. −1…1; close to 1 is good."},
+   {"t":"Dendrogramma","d":"A tree-like diagram in hierarchical clustering showing at what distance the clusters merged."},
+   {"t":"Linkage","d":"The rule for measuring the distance between two clusters: single (nearest), complete (farthest), average (mean), Ward (increase in variance)."},
+   {"t":"eps (ε)","d":"The neighborhood radius in DBSCAN: points within distance ε of a point count as its neighbors."},
+   {"t":"Core / border / noise","d":"Core — number of ε-neighbors ≥ min_samples; border — not core itself but a neighbor of a core; noise — neither (label −1)."}
   ]
   </script></div>
 </section>
@@ -763,12 +763,12 @@ code{color:var(--accent)}
     function update(c,l){return c.map(function(q,j){var sx=0,sy=0,n=0;P.forEach(function(p,i){if(l[i]===j){sx+=p[0];sy+=p[1];n++;}});return n?[sx/n,sy/n]:q.slice();});}
     function wcss(c,l){var s=0;P.forEach(function(p,i){s+=d2(p,c[l[i]]);});return s;}
     function full(k,s){var c=init(k,s),l=assign(c);for(var t=0;t<100;t++){c=update(c,l);var l2=assign(c);if(l2.join()===l.join())break;l=l2;}return wcss(c,l);}
-    function reset(){var k=+w.querySelector('.m11-k').value;w.querySelector('.m11-kv').textContent=k;seed=Math.floor(Math.random()*1e9);C=init(k,seed);lab=[];phase=0;it=0;done=false;draw('Primary centers are selected. Click Step');}
+    function reset(){var k=+w.querySelector('.m11-k').value;w.querySelector('.m11-kv').textContent=k;seed=Math.floor(Math.random()*1e9);C=init(k,seed);lab=[];phase=0;it=0;done=false;draw('Initial centers have been chosen. Press “Step”.');}
     function step(){if(done)return;
       if(phase===0){var l=assign(C);var ch=lab.length?l.filter(function(v,i){return v!==lab[i];}).length:P.length;lab=l;phase=1;it++;
-        if(ch===0&&it>1){done=true;draw('The assignment is unchanged the algorithm approaches! '+(it-1));return;}
-        draw(it+'-iteration. TEST: Each point is attached to the nearest center ('+ch+' changed the dot group).');}
-      else{C=update(C,lab);phase=0;draw(it+'BREAK: the centers have moved to their midpoints.');}}
+        if(ch===0&&it>1){done=true;draw('The assignment did not change — the algorithm has converged! Iterations: '+(it-1));return;}
+        draw(it+'(iteration). ASSIGNMENT: each point was attached to the nearest center ('+ch+' points changed group).');}
+      else{C=update(C,lab);phase=0;draw(it+'(iteration). UPDATE: the centers moved to the mean of their points.');}}
     function draw(msg){var cv=w.querySelector('.m11-c'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
       function X(v){return 15+v*(W-30);}function Y(v){return H-15-v*(H-30);}
       P.forEach(function(p,i){g.fillStyle=lab.length?CL[lab[i]%7]:'#8580B0';g.globalAlpha=lab.length?.85:.6;g.beginPath();g.arc(X(p[0]),Y(p[1]),4,0,7);g.fill();});g.globalAlpha=1;
@@ -776,8 +776,8 @@ code{color:var(--accent)}
       C.forEach(function(c,j){g.fillStyle=CL[j%7];g.strokeStyle='#fff';g.lineWidth=2.5;g.beginPath();g.moveTo(X(c[0])-9,Y(c[1])-9);g.lineTo(X(c[0])+9,Y(c[1])+9);g.moveTo(X(c[0])+9,Y(c[1])-9);g.lineTo(X(c[0])-9,Y(c[1])+9);g.stroke();g.beginPath();g.arc(X(c[0]),Y(c[1]),7,0,7);g.fill();});
       var info=lab.length?'\nInertia (WCSS) = '+wcss(C,lab).toFixed(3):'';
       w.querySelector('.m11-st').textContent=msg+info;drawE();}
-    function drawE(){var cv=w.querySelector('.m11-e'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);g.fillStyle=getComputedStyle(w).getPropertyValue('--text-2')||'#bbb';g.font='13px Inter, without serif';
-      if(!el){g.fillText('Click the Elbow chart button:',20,40);g.fillText('k = 1…7 uchun K-Means 5 martadan',20,62);g.fillText('is run, the best inertia',20,84);g.fillText('chiziladi.',20,106);return;}
+    function drawE(){var cv=w.querySelector('.m11-e'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);g.fillStyle=getComputedStyle(w).getPropertyValue('--text-2')||'#bbb';g.font='13px Inter, sans-serif';
+      if(!el){g.fillText('Press the “Elbow plot” button:',20,40);g.fillText('for k = 1…7, K-Means is run 5 times',20,62);g.fillText('each, the best inertia is taken',20,84);g.fillText('chiziladi.',20,106);return;}
       var mx=el[0];function X(k){return 45+(k-1)*(W-70)/6;}function Y(v){return H-40-v/mx*(H-80);}
       g.strokeStyle='rgba(255,255,255,.2)';g.beginPath();g.moveTo(40,H-40);g.lineTo(W-15,H-40);g.moveTo(40,20);g.lineTo(40,H-40);g.stroke();
       for(var k=1;k<=7;k++)g.fillText(k,X(k)-4,H-20);g.fillText('k',W-30,H-20);g.fillText('inertia',48,30);
@@ -794,9 +794,9 @@ code{color:var(--accent)}
   })();
   </script>
   <div class="w-trials" data-title="Experiment in the K-Means simulator"><script type="application/json">
-  [{"t":"Yomon boshlanish","task":"<p>«4 ta to‘da», k = 4, «tasodifiy nuqtalar». «Qayta boshlash» → «Oxirigacha» ni 5–6 marta takrorlang va har safar inertia’ni yozib boring.</p>","predict":{"q":"Does inertia come out the same every time?","o":["Yes, always the same","No: sometimes two clusters merge into a single cluster with greater inertia","Inertia is always 0","Algoritm to‘xtamaydi"],"a":1},"result":"Often four clusters are found, but occasionally two centers remain in one cluster and the other two clusters merge.","why":"K-Means can be reduced to a local minimum: the result depends on the initial centers.","more":"scikit-learn is therefore <code>n_init</code> It takes the smallest inertial result and uses k-means++ implicitly."},
-   {"t":"Tekis ma’lumot","task":"<p>«Tekis tarqalgan» ma’lumotni tanlang, k = 4 va «Oxirigacha».</p>","predict":{"q":"What does K-Means do?","o":["Reporting cluster not present","Divide the plane into 4 equal clusters","Places all points in one cluster","Xato beradi"],"a":1},"result":"The plane is divided into 4 cells even though there are no groups in the data.","why":"K-Means always returns exactly k clusters.","more":"Therefore, it is necessary to check the result for silhouette and content."},
-   {"t":"Cho‘ziq to‘dalar","task":"<p>«Cho‘ziq to‘dalar» (ikkita vertikal chiziq), k = 2, k-means++.</p>","predict":{"q":"Does K-Means correctly separate the two lines?","o":["Yes, always","Not often it can also cross the plane horizontally","Faqat k = 1 da","Algoritm ishlamaydi"],"a":1},"result":"Sometimes it's straight, and sometimes each line is divided into upper and lower halves.","why":"K-Means assumes that the clusters are spherical and similar in size, which is violated by linear shapes.","more":"DBSCAN, Gaussian Mixture or Hierarchical (single linkage) is better in these cases."}]
+  [{"t":"A bad start","task":"<p>“4 blobs”, k = 4, “random points”. Repeat “Restart” → “To the end” 5–6 times and write down the inertia each time.</p>","predict":{"q":"Does the inertia come out the same every time?","o":["Yes, always the same","No: sometimes two blobs merge into one cluster and the inertia is larger","The inertia is always 0","The algorithm never stops"],"a":1},"result":"Usually the four blobs are found correctly, but sometimes two centers get “stuck” in one blob while two other blobs merge.","why":"K-Means can get stuck in a local minimum: the result depends on the initial centers.","more":"That is why scikit-learn runs it <code>n_init</code> times (for example, 10), takes the result with the smallest inertia and uses k-means++ by default."},
+   {"t":"Uniform data","task":"<p>Choose the “uniformly scattered” data, k = 4 and “To the end”.</p>","predict":{"q":"What does K-Means do?","o":["It reports that there are no clusters","It “makes” 4 clusters anyway — it cuts the plane into pieces","It puts all points into one cluster","It raises an error"],"a":1},"result":"The plane is split into 4 cells — even though there are no groups in the data at all.","why":"K-Means always returns exactly k clusters. It cannot say “there is no structure”.","more":"So you must check the result by silhouette and by meaning."},
+   {"t":"Elongated blobs","task":"<p>“Elongated blobs” (two vertical lines), k = 2, k-means++.</p>","predict":{"q":"Does K-Means separate the two lines correctly?","o":["Yes, always","Often not — it may even cut the plane horizontally","Only at k = 1","The algorithm does not work"],"a":1},"result":"Sometimes correctly, but sometimes it splits each line into upper and lower halves.","why":"K-Means assumes clusters are round (spherical) and similar in size. Elongated shapes break this assumption.","more":"In such cases DBSCAN, Gaussian Mixture or Hierarchical (single linkage) are better."}]
   </script></div>
   <p>We trace the logic of K-Means on a small example: k = 2 clusters of 8 customers by age (one-dimensional). Watch in the visualiser, step by step, how the centres move.</p>
   <div class="w-trace" data-title="One-dimensional K-Means (k = 2)">
@@ -911,19 +911,19 @@ print("Klaster o‘lchamlari:", np.bincount(km.labels_))
       (function mark(n){if(!n.a||n.h<=cut){n.m.forEach(function(i){lab[i]=k;});k++;}else{mark(n.a);mark(n.b);}})(root);
       var cv=w.querySelector('.m11h-p'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
       function X(v){return 25+v/10*(W-50);}function Y(v){return H-25-v/10*(H-50);}
-      g.font='12px Inter, without serif';
+      g.font='12px Inter, sans-serif';
       P.forEach(function(p,i){g.fillStyle=CL[lab[i]%8];g.beginPath();g.arc(X(p[0]),Y(p[1]),8,0,7);g.fill();g.fillStyle='#0B1020';g.fillText(NM[i],X(p[0])-4,Y(p[1])+4);});
       var o=order(root,[]),pos={};o.forEach(function(id,i){pos[id]=i;});
       var c2=w.querySelector('.m11h-d'),h=c2.getContext('2d'),W2=c2.width,H2=c2.height;h.clearRect(0,0,W2,H2);
       function XX(i){return 30+i*(W2-50)/(P.length-1);}function YY(v){return H2-30-v/(hmax*1.05)*(H2-50);}
-      h.font='12px Inter, without serif';
+      h.font='12px Inter, sans-serif';
       function dr(n){if(!n.a){return [XX(pos[n.id]),YY(0)];}var a=dr(n.a),b=dr(n.b),y=YY(n.h);h.strokeStyle=n.h<=cut?CL[lab[n.m[0]]%8]:'#8580B0';h.lineWidth=2;h.beginPath();h.moveTo(a[0],a[1]);h.lineTo(a[0],y);h.lineTo(b[0],y);h.lineTo(b[0],b[1]);h.stroke();return [(a[0]+b[0])/2,y];}
       dr(root);
       o.forEach(function(id,i){h.fillStyle=CL[lab[id]%8];h.fillText(NM[id],XX(i)-4,H2-12);});
       h.strokeStyle='#FBBF24';h.setLineDash([6,4]);h.lineWidth=2;h.beginPath();h.moveTo(20,YY(cut));h.lineTo(W2-10,YY(cut));h.stroke();h.setLineDash([]);
-      h.fillStyle='#FBBF24';h.fillText('kesish: '+cut.toFixed(2),W2-110,YY(cut)-6);
+      h.fillStyle='#FBBF24';h.fillText('cut: '+cut.toFixed(2),W2-110,YY(cut)-6);
       var last=M.slice(-3).map(function(m){return m.h.toFixed(2);}).reverse().join(', ');
-      w.querySelector('.m11h-st').textContent='Klasterlar soni: '+k+'\nKesish balandligi: '+cut.toFixed(2)+'\nOxirgi 3 ta birlashish masofasi: '+last+'\nMaslahat: kesishni dendrogrammadagi eng uzun vertikal «bo‘shliq» o‘rtasidan o‘tkazing.';}
+      w.querySelector('.m11h-st').textContent='Number of clusters: '+k+'\nCut height: '+cut.toFixed(2)+'\nDistances of the last 3 merges: '+last+'\nTip: make the cut through the middle of the longest vertical “gap” in the dendrogram.';}
     w.querySelector('.m11h-l').addEventListener('change',draw);
     w.querySelector('.m11h-cut').addEventListener('input',draw);
     draw();
@@ -993,14 +993,14 @@ print("sklearn yorliqlari:", agg.fit_predict(X))
       var cv=w.querySelector('.m11d-c'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
       function X(v){return 20+v*(W-40);}function Y(v){return H-20-v*(H-40);}
       if(kmMode){var l=kmeans();P.forEach(function(p,i2){g.fillStyle=CL[l[i2]];g.beginPath();g.arc(X(p[0]),Y(p[1]),5,0,7);g.fill();});
-        w.querySelector('.m11d-st').textContent='K-Means (k = 2): «oy»lar to‘g‘ri chiziq bilan kesildi — har bir klasterga ikkala oyning bo‘lagi tushdi, shovqin nuqtalar ham majburan klasterga qo‘shildi.\nYana bir bosing — DBSCAN ga qaytish.';return;}
+        w.querySelector('.m11d-st').textContent='K-Means (k = 2): the “moons” were cut by a straight line — each cluster got a piece of both moons, and noise points were also forced into clusters.\nPress once more to return to DBSCAN.';return;}
       var R=dbscan(eps,ms),nn=0,nc=0,nb=0;
       g.strokeStyle='rgba(255,255,255,.08)';
       P.forEach(function(p,i2){var L=R.lab[i2];if(L<0){nn++;g.fillStyle='#8580B0';g.beginPath();g.arc(X(p[0]),Y(p[1]),3.5,0,7);g.fill();return;}
         g.fillStyle=CL[L%7];g.beginPath();g.arc(X(p[0]),Y(p[1]),R.core[i2]?5.5:3.5,0,7);g.fill();if(R.core[i2])nc++;else{nb++;g.strokeStyle=CL[L%7];g.lineWidth=1.5;g.beginPath();g.arc(X(p[0]),Y(p[1]),6,0,7);g.stroke();}});
-      g.strokeStyle='#FBBF24';g.setLineDash([4,4]);g.beginPath();g.arc(X(.92),Y(.92),eps*(W-40),0,7);g.stroke();g.setLineDash([]);g.fillStyle='#FBBF24';g.font='12px Inter, without serif';g.fillText('eps radiusi',X(.92)-90,Y(.92)+4);
-      var msg=R.k===2&&nn<=30?'Great, both oy were found separately and the noise was isolated.':R.k>2?'There are too many clusters: eps small or min_samples large density is missing.':R.k<2?'The clusters were merged: eps was too large and the space between months was considered zich.':'Too much noise: turn up the eps a little bit.';
-      w.querySelector('.m11d-st').textContent='Klasterlar: '+R.k+'   core: '+nc+'   border: '+nb+'   noise: '+nn+'\n'+msg+'\n(katta nuqta — core, halqali — border, kulrang — noise)';}
+      g.strokeStyle='#FBBF24';g.setLineDash([4,4]);g.beginPath();g.arc(X(.92),Y(.92),eps*(W-40),0,7);g.stroke();g.setLineDash([]);g.fillStyle='#FBBF24';g.font='12px Inter, sans-serif';g.fillText('eps radiusi',X(.92)-90,Y(.92)+4);
+      var msg=R.k===2&&nn<=30?'Excellent: both “moons” were found separately and the noise was set apart.':R.k>2?'Too many clusters: eps is small or min_samples is large — the density keeps “breaking”.':R.k<2?'The clusters merged: eps is too large — even the gap between the moons was treated as “dense”.':'Too much noise: increase eps a little.';
+      w.querySelector('.m11d-st').textContent='Clusters: '+R.k+'   core: '+nc+'   border: '+nb+'   noise: '+nn+'\n'+msg+'\n(large dot — core, ringed — border, gray — noise)';}
     w.querySelector('.m11d-e').addEventListener('input',function(){kmMode=false;draw();});
     w.querySelector('.m11d-m').addEventListener('input',function(){kmMode=false;draw();});
     w.querySelector('.m11d-km').addEventListener('click',function(){kmMode=!kmMode;draw();});
@@ -1102,16 +1102,16 @@ print("Inertia:", round(km.inertia_, 2))
     <li>DBSCAN: eps, min_samples; core, border, noise (−1); finds the number of clusters itself, shape does not matter.</li>
   </ol></div>
   <div class="w-match" data-title="Situation and algorithm"><script type="application/json">
-  [["Divide a million customers into exactly 5 segments quickly","K-Means (MiniBatchKMeans)"],["Clusters are curved, data is noisy","DBSCAN"],["150 ta hujjat; qaysilari «oila» bo‘lishini daraxt ko‘rinishida ko‘rish kerak","Hierarchical clustering and dendrogram"],["Indicator for estimating the number of clusters","Silhouette koeffitsienti"],["Distance between the closest points of two clusters","Single linkage"]]
+  [["A million customers must be quickly split into exactly 5 segments","K-Means (MiniBatchKMeans)"],["Clusters are curved and the data has a lot of noise","DBSCAN"],["150 documents; you need to see as a tree which of them form a “family”","Hierarchical clustering + dendrogram"],["A measure for assessing the number of clusters","Silhouette koeffitsienti"],["The distance between the nearest points of two clusters","Single linkage"]]
   </script></div>
   <div class="w-order" data-title="K-Means steps" data-desc="Put the steps of the algorithm in the correct order."><script type="application/json">
-  ["Standard Scaler for the characters","Select k starting centers (k-means++)","Assign each point to the nearest center","Move each center to the midpoint of its points","Repeat steps 34 until the assignment remains unchanged"]
+  ["Standardizing the features (StandardScaler)","Choosing k initial centers (k-means++)","Assigning each point to the nearest center","Moving each center to the mean of its points","Repeating steps 3–4 until the assignment stops changing"]
   </script></div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"In K-Means , the inertia never increases as k increases (for optimal solutions).","a":true,"e":"The more center the points are closer to the center, so we can't choose k as our minimum inertia."},
-   {"s":"In DBSCAN, you must specify the number of clusters in advance.","a":false,"e":"DBSCAN automatically determines the number of clusters in eps and min_samples."},
-   {"s":"A point where the silhouette is negative may be in the wrong cluster.","a":true,"e":"and s &lt; 0 The neighboring cluster is closer than the parent cluster."},
-   {"s":"Single linkage The distance between the two clusters' longest points.","a":false,"e":"Single is closest, and full is farthest."}]
+  [{"s":"In K-Means, inertia never increases as k grows (for the best solutions).","a":true,"e":"More centers means points are closer to a center. So k cannot be chosen by the smallest inertia."},
+   {"s":"In DBSCAN the number of clusters must be given in advance.","a":false,"e":"DBSCAN finds the number of clusters itself from eps and min_samples."},
+   {"s":"A point with a negative silhouette value has probably fallen into the wrong cluster.","a":true,"e":"s &lt; 0 — a neighboring cluster is closer than its own."},
+   {"s":"Single linkage is the distance between the farthest points of two clusters.","a":false,"e":"Single is the nearest, complete is the farthest."}]
   </script></div>
 </section>
 
@@ -1218,16 +1218,16 @@ print("Silhouette:", round(float(eng_s), 3))
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 11"><script type="application/json">
-  [{"q":"What's the main difference between unsupervised learning and supervised learning?","o":["No answers (labels) in the training data","Use numeric characters only","Model o‘qitilmaydi","Neural networks only"],"a":0,"e":"Unsupervised’da faqat X bor; algoritm tuzilmani o‘zi topadi."},
-   {"q":"What is the magnitude that K-Means minimizes?","o":["Sum of squares of distances within a cluster (WCSS)","Klasterlar sonini","Distance between clusters","Accuracy’ni"],"a":0,"e":"Inertia = Σ ||x − μ||²."},
-   {"q":"What happens in the \"Upgrade\" step of K-Means?","o":["Moves the center to the midpoint of its points","The points are attached to the nearest center","k bittaga oshadi","Noise points are deleted"],"a":0,"e":"Assign connect the dots, update move the center to the mean."},
-   {"q":"How do we choose k in the Elbow method?","o":["The moment of inertia decreases sharply","Minimum inertia of k","Maximum inertia of k","k = n"],"a":0,"e":"The inertia always decreases as k increases, so we're looking for t."},
-   {"q":"Nuqta uchun a = 2, b = 6. Silhouette qiymati?","o":["0.667","0.333","−0.667","4"],"a":0,"e":"(6 − 2) / max(2, 6) = 4/6 ≈ 0.667."},
-   {"q":"How does agglomerative clustering start?","o":["Cluster each point separately","All points in one cluster","from k random centers","From the densest point"],"a":0,"e":"Bu «pastdan yuqoriga» yondashuv; divisive esa bitta klasterdan boshlaydi."},
-   {"q":"In a complete linkage, the distance between two clusters is...","o":["the distance between two longest points","distance between the nearest two points","distance between centers","mean of all pairs"],"a":0,"e":"Single min, complete max, and average mean."},
-   {"q":"What does a dot labeled −1 in DBSCAN mean?","o":["Shovqin (noise)","Birinchi klaster","Core point","Error"],"a":0,"e":"A point that doesn't belong to any cluster."},
-   {"q":"Which algorithm best separates clusters of the curve, oy?","o":["DBSCAN","K-Means","Ward-linked agglomerative","All the same"],"a":0,"e":"DBSCAN is density-based and form-independent."},
-   {"q":"Why use StandardScaler before clustering?","o":["So that all characters contribute equally to the distance","To determine the number of clusters","To turn off the noise","To make the algorithm run faster"],"a":0,"e":"Otherwise, the character in a larger unit would take up all of the distance."}]
+  [{"q":"What is the main difference between unsupervised and supervised learning?","o":["The training data has no answers (labels)","Only numeric features are used","The model is not trained","Only neural networks are used"],"a":0,"e":"In unsupervised learning there is only X; the algorithm finds the structure itself."},
+   {"q":"Which quantity does K-Means minimize?","o":["The within-cluster sum of squared distances (WCSS)","The number of clusters","The distance between clusters","Accuracy"],"a":0,"e":"Inertia = Σ ||x − μ||²."},
+   {"q":"What happens in the “update” step of K-Means?","o":["The center moves to the mean of its points","Points are attached to the nearest center","k increases by one","Noise points are deleted"],"a":0,"e":"Assignment attaches the points, update moves the center to the mean."},
+   {"q":"How is k chosen in the elbow method?","o":["At the point where the decrease of inertia slows sharply","The k with the smallest inertia","The k with the largest inertia","k = n"],"a":0,"e":"Inertia always decreases as k grows, so an “elbow” is sought."},
+   {"q":"For a point, a = 2, b = 6. What is the silhouette value?","o":["0.667","0.333","−0.667","4"],"a":0,"e":"(6 − 2) / max(2, 6) = 4/6 ≈ 0.667."},
+   {"q":"How does agglomerative clustering start?","o":["Each point is a separate cluster","All points are in one cluster","From k random centers","From the densest point"],"a":0,"e":"This is a “bottom-up” approach; divisive starts from a single cluster."},
+   {"q":"In complete linkage, the distance between two clusters is…","o":["the distance between the two farthest points","the distance between the two nearest points","the distance between the centers","the average over all pairs"],"a":0,"e":"Single — min, complete — max, average — mean."},
+   {"q":"What does a point with label −1 mean in DBSCAN?","o":["Noise","First cluster","Core point","Error"],"a":0,"e":"A point that belongs to no cluster."},
+   {"q":"Which algorithm best separates curved, moon-shaped clusters?","o":["DBSCAN","K-Means","Agglomerative with Ward linkage","They are all the same"],"a":0,"e":"DBSCAN works by density and does not depend on shape."},
+   {"q":"Why is StandardScaler applied before clustering?","o":["So that all features contribute equally to the distance","To determine the number of clusters","To remove noise","So that the algorithm runs faster"],"a":0,"e":"Otherwise a feature in large units takes over the distance completely."}]
   </script></div>
 </section>
 
@@ -1258,7 +1258,7 @@ print("Silhouette:", round(float(eng_s), 3))
     <li>Compare the results and give each cluster a meaningful name.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["load_iris: 4 characters (without labels), then compare the clusters with the actual species via ARI.","load_wine: 13 ta belgi, StandardScaler bilan; 3 ta navni topish mumkinmi?","make_blobs(n_samples=500, centers=6, cluster_std=[0.5, 1, 1.5, 0.8, 1.2, 2.0]): turli zichlikdagi to‘dalar.","make_moons(n_samples=400, noise=0.08) + 30 ta tasodifiy shovqin nuqta.","make_circles(n_samples=400, noise=0.05, factor=0.4): ichma-ich aylanalar.","O‘zingiz tuzgan 30 ta mijoz (yosh, oylik xarajat, oylik xaridlar soni) CSV jadvali (io.StringIO).","load_digits: reduce to 2 components with PCA, then cluster (a bridge to Lecture 12).","load_breast_cancer: 30 ta belgi, StandardScaler; 2 klaster tashxis bilan qanchalik mos?","Districts of Andijan region: population, area, number of schools (estimated, choose your own) group districts.","make_blobs(n_samples=300, centers=3) va uni [[0.6, −0.6], [−0.4, 0.8]] matritsaga ko‘paytirib cho‘zilgan to‘dalar.","Student ratings: 25 students × 5 subjects (do it yourself) Find similar mastery groups.","make_classification(n_samples=300, n_features=2, n_redundant=0, n_clusters_per_class=2, random_state=5): 4 ta yashirin to‘da."]
+  ["load_iris: 4 features (without labels), then compare the clusters with the true species using ARI.","load_wine: 13 ta belgi, StandardScaler bilan; 3 ta navni topish mumkinmi?","make_blobs(n_samples=500, centers=6, cluster_std=[0.5, 1, 1.5, 0.8, 1.2, 2.0]): blobs of different densities.","make_moons(n_samples=400, noise=0.08) + 30 random noise points.","make_circles(n_samples=400, noise=0.05, factor=0.4): nested circles.","A CSV table of 30 customers you make yourself (age, monthly spending, purchases per month) (io.StringIO).","load_digits: reduce to 2 components with PCA, then cluster (a bridge to Lecture 12).","load_breast_cancer: 30 ta belgi, StandardScaler; 2 klaster tashxis bilan qanchalik mos?","Districts of Andijan region: population, area, number of schools (approximate, collect them yourself) — group the districts.","make_blobs(n_samples=300, centers=3), then stretch the blobs by multiplying by the matrix [[0.6, −0.6], [−0.4, 0.8]].","Student grades: 25 students × 5 subjects (make your own) — find groups with similar performance.","make_classification(n_samples=300, n_features=2, n_redundant=0, n_clusters_per_class=2, random_state=5): 4 hidden blobs."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1602,7 +1602,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

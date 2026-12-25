@@ -670,14 +670,14 @@ code{color:var(--accent)}
   <p class="lead-p">Before clicking the card, try to recall the definition yourself.</p>
   <div class="w-flip" data-title="8 key terms"><script type="application/json">
   [
-   {"t":"Hierarchical clustering","d":"Divide the objects into a tree of interlocking groups, resulting in not just one subdivision but a sequence of subdivisions at all levels."},
-   {"t":"Agglomerative method (bottom-up)","d":"Har bir obyekt alohida klasterdan boshlanadi; har qadamda eng yaqin ikki klaster birlashtiriladi, oxirida bitta klaster qoladi. Amalda eng ko‘p ishlatiladi."},
-   {"t":"Divide by top-down","d":"The opposite direction: all objects in one cluster, each step dividing the cluster into two."},
-   {"t":"Dendrogramma","d":"Connections tree: leaves objects, each bridge connections, bridge height distance of connections."},
-   {"t":"Linking method (linkage)","d":"How to measure the distance between two clusters: single (nearest pair), complete (longest pair), average (mean), ward (growth of inertia)."},
-   {"t":"Distance matrix","d":"Table n × n: distance between objects i and j in the i-line, j-column. Symmetrical, diagonal zero."},
-   {"t":"Cut height","d":"A horizontal line that intersects the dendrogram, and each branch below it is a cluster."},
-   {"t":"Kofenetik korrelyatsiya","d":"A correlation showing how well the bridge distances in a dendrogram match the original distances (about 1 is good)."}
+   {"t":"Hierarchical clustering","d":"Dividing objects into a tree of nested groups. The result is not one partition but a sequence of partitions at every level."},
+   {"t":"Agglomerative method (bottom-up)","d":"Each object starts as its own cluster; at each step the two closest clusters are merged, until one remains. The most used in practice."},
+   {"t":"Divisive method (top-down)","d":"The opposite direction: all objects are in one cluster, and at each step a cluster is split in two. Computationally more expensive."},
+   {"t":"Dendrogramma","d":"A tree of merges: leaves are objects, each “bridge” is a merge, and the bridge height is the merge distance."},
+   {"t":"Linkage method","d":"The rule for measuring the distance between two clusters: single (closest pair), complete (farthest pair), average (mean), ward (increase in inertia)."},
+   {"t":"Distance matrix","d":"An n × n table: row i, column j holds the distance between objects i and j. Symmetric, zero diagonal."},
+   {"t":"Cut height","d":"A horizontal line cutting the dendrogram. Each branch left below it is one cluster."},
+   {"t":"Kofenetik korrelyatsiya","d":"A correlation showing how well the “bridge” distances in the dendrogram match the original distances (close to 1 is good)."}
   ]
   </script></div>
 </section>
@@ -737,10 +737,10 @@ code{color:var(--accent)}
     <tr><td>predict() for a new object</td><td>Present</td><td>No (the tree has to be rebuilt)</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"In an agglomerative clustering, exactly n − 1 combinations are made for n objects.","a":true,"e":"Each merge reduces the number of clusters by one: n to 1 n − 1 steps."},
-   {"s":"In a dendrogram, when two leaves are drawn side by side, they're obviously the most similar pair.","a":false,"e":"The horizontal order is for drawing purposes only, and the similarity is shown by the height of the bridge that connects them."},
-   {"s":"Hierarchical clustering with the same data and the same linkage produces the same tree every time.","a":true,"e":"There is no random initial state The algorithm is deterministic (the order rule rules if the distances are equal)."},
-   {"s":"The Ward method can be used for any distance (e.g., Manhattan).","a":false,"e":"Ward is based on the sum of squares, so it only works with Euclidean distances."}]
+  [{"s":"Agglomerative clustering performs exactly n − 1 merges for n objects.","a":true,"e":"Each merge reduces the number of clusters by one: from n to 1 takes n − 1 steps."},
+   {"s":"If two leaves are drawn side by side in a dendrogram, they are surely the most similar pair.","a":false,"e":"Horizontal order is only for drawing. Similarity is shown by the height of the bridge that joins them."},
+   {"s":"Hierarchical clustering with the same data and the same linkage gives the same tree every time.","a":true,"e":"There is no random initial state: the algorithm is deterministic (ties in distance are settled by an ordering rule)."},
+   {"s":"The Ward method can be used with any distance (for example, Manhattan).","a":false,"e":"Ward is based on the sum of squares, so it works correctly only with Euclidean distance."}]
   </script></div>
 </section>
 
@@ -821,7 +821,7 @@ code{color:var(--accent)}
       $('.a17-v').textContent=h.toFixed(2);
       var gr=[]; for(var q=0;q<c.k;q++) gr.push(''); c.lab.forEach(function(l,i){ gr[l]+=L[i]; });
       var hs=M.map(function(m){return m.h;}), gap=0, gi=0; for(q=0;q+1<hs.length;q++){ if(hs[q+1]-hs[q]>gap){gap=hs[q+1]-hs[q];gi=q;} }
-      $('.a17-st').textContent='Klasterlar soni: '+c.k+'   →   '+gr.join(' | ')+'\nBirlashtirish balandliklari: '+hs.map(function(v){return v.toFixed(2);}).join(', ')+'\nEng katta sakrash: '+hs[gi].toFixed(2)+' → '+hs[gi+1].toFixed(2)+' (shu oraliqda kesilsa — '+(N-gi-1)+' ta klaster)';
+      $('.a17-st').textContent='Number of clusters: '+c.k+'   →   '+gr.join(' | ')+'\nMerge heights: '+hs.map(function(v){return v.toFixed(2);}).join(', ')+'\nLargest jump: '+hs[gi].toFixed(2)+' → '+hs[gi+1].toFixed(2)+' (if cut within this interval — '+(N-gi-1)+' clusters)';
     }
     function setK(k){ var hs=M.map(function(m){return m.h;}); var i=N-k-1, lo=i>=0?hs[i]:0, hi=hs[N-k]; $('.a17-h').value=Math.round((lo+hi)/2/(H*1.05)*1000); draw(); }
     $('.a17-h').addEventListener('input',draw);
@@ -926,10 +926,10 @@ print("sklearn, 3 klaster:", lab)
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"Z matritsasi o‘lchami","task":"<p>12 ta do‘kon uchun <code>Z = linkage(X, \"ward\")</code> bajarildi.</p>","predict":{"q":"Z.shape nimaga teng?","o":["(12, 4)","(11, 4)","(12, 12)","(66,)"],"a":1},"result":"<code>(11, 4)</code>","why":"For n objects, there are n − 1 combinations, each with 4 numbers: two cluster numbers, height, number of members.","more":"<code>pdist(X)</code> esa n(n−1)/2 = 66 ta juft masofani qaytaradi."},
-   {"t":"Balandliklar tartibi","task":"<p>single, complete, average or ward whichever you choose <code>Z[:, 2]</code> You can also view the column \"How to Prepare for Marriage\".</p>","predict":{"q":"What is the order of this pillar?","o":["O‘smaydigan (kamayuvchi)","Kamaymaydigan (o‘suvchi)","Tasodifiy","Always equal"],"a":1},"result":"Order that does not decrease (monotone).","why":"In these four ways, the next join is never lower than the previous one so the dendrogram does not chalk.","more":"In centroid and median methods , this property can be violated (inversions)."},
-   {"t":"fcluster yorliqlari","task":"<p><code>fcluster(Z, t=3, criterion=\"maxclust\")</code> natijasini chop etdingiz.</p>","predict":{"q":"Where do the labels start?","o":["0","1","−1","Different every time"],"a":1},"result":"1, 2, 3","why":"SciPy’da klaster raqamlari 1 dan boshlanadi; sklearn’da esa 0 dan. Ikkalasini solishtirganda buni unutmang.","more":"The numbers might be different if the division is just name ."},
-   {"t":"Zanjir effekti","task":"<p>Bir chiziq bo‘ylab har 1.1 km da joylashgan 9 ta do‘kon va ulardan uzoqdagi ikki kichik guruh. <code>linkage(X, \"single\")</code> bilan 3 ta klaster olindi.</p>","predict":{"q":"How do the 9 stores in a row differ?","o":["All fall into one cluster","Divided by 4 to 2","Each as a separate cluster","Mixed into two groups"],"a":0},"result":"It's one long cluster.","why":"Single-linkage looks only at the closest pair: a small distance between neighbors links the chain sequentially.","more":"See this in the widget's Chain + 2 groups collection and compare it to ward."}]
+  [{"t":"Size of the Z matrix","task":"<p><code>Z = linkage(X, \"ward\")</code> was run for 12 stores.</p>","predict":{"q":"What is Z.shape equal to?","o":["(12, 4)","(11, 4)","(12, 12)","(66,)"],"a":1},"result":"<code>(11, 4)</code>","why":"n − 1 merges for n objects, each with 4 numbers: two cluster numbers, height, number of members.","more":"<code>pdist(X)</code>, meanwhile, returns n(n−1)/2 = 66 pairwise distances."},
+   {"t":"Order of heights","task":"<p>Whichever method you take (single, complete, average or ward), look at the column <code>Z[:, 2]</code>.</p>","predict":{"q":"In what order is this column?","o":["Non-increasing (decreasing)","Non-decreasing (increasing)","Tasodifiy","Always equal"],"a":1},"result":"Non-decreasing order (monotonic).","why":"In these four methods a later merge is never lower than an earlier one, so the dendrogram does not get “tangled”.","more":"With the centroid and median methods this property may be violated (inversions)."},
+   {"t":"fcluster labels","task":"<p><code>fcluster(Z, t=3, criterion=\"maxclust\")</code> natijasini chop etdingiz.</p>","predict":{"q":"From which number do the labels start?","o":["0","1","−1","Different every time"],"a":1},"result":"1, 2, 3","why":"In SciPy cluster numbers start from 1, while in sklearn from 0. Remember this when comparing the two.","more":"Numbers are just names: the same partition may get different numbers."},
+   {"t":"Chain effect","task":"<p>9 stores placed every 1.1 km along a line, plus two small groups far from them. 3 clusters were obtained with <code>linkage(X, \"single\")</code>.</p>","predict":{"q":"How are the 9 stores on the line split?","o":["All fall into one cluster","They split into two groups of 4","Each is a separate cluster","They get mixed into two groups"],"a":0},"result":"One long cluster.","why":"Single-linkage looks only at the closest pair: the small gaps between neighbours link the chain one by one.","more":"See this on the “Chain + 2 groups” set in the widget and compare with ward."}]
   </script></div>
 </section>
 
@@ -1240,11 +1240,11 @@ print("Hajmlar:", *sorted(np.bincount(lab)[1:], reverse=True))
     <div><span class="e">:ik-hujjat:</span><b>Texts</b>Grouping news in a nested way: topic → subtopic.</div>
   </div>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"How do you determine the distance between two clusters in single-linkage?","o":["Distance between two nearest members","Distance between two longest members","Distance between centers","Average of all pairs"],"a":0,"e":"single = min; complete = max; average = o‘rtacha."},
-   {"q":"How many rows does the SciPy linkage matrix have for 20 objects?","o":["19","20","190","400"],"a":0,"e":"n − 1 ta birlashtirish."},
-   {"q":"What is the SciPy function that cuts a dendrogram by height?","o":["fcluster(Z, t, criterion=\"distance\")","linkage(Z, t)","pdist(Z)","cophenet(Z)"],"a":0,"e":"fcluster — daraxtdan yorliqlar oladi; maxclust mezoni esa klasterlar sonini cheklaydi."},
-   {"q":"Chain effect What kind of link is it?","o":["single","complete","ward","average"],"a":0,"e":"Because it looks at the closest pair, a chain of nearby neighbors becomes one cluster."},
-   {"q":"Kofenetik korrelyatsiya 0.95 bo‘lsa, bu nimani bildiradi?","o":["The dendrogram better reflects the original distances","Number of clusters 95","The model has a 95% accuracy","The data has a 5% outlier"],"a":0,"e":"It's a correlation between the bridge distances and the original distances."}]
+  [{"q":"How is the distance between two clusters defined in single-linkage?","o":["The distance between the two closest members","The distance between the two farthest members","The distance between the centres","The average of all pairs"],"a":0,"e":"single = min; complete = max; average = mean."},
+   {"q":"How many rows does the SciPy linkage matrix have for 20 objects?","o":["19","20","190","400"],"a":0,"e":"n − 1 merges."},
+   {"q":"Which SciPy function cuts the dendrogram by height?","o":["fcluster(Z, t, criterion=\"distance\")","linkage(Z, t)","pdist(Z)","cophenet(Z)"],"a":0,"e":"fcluster gets labels from the tree; the maxclust criterion limits the number of clusters."},
+   {"q":"The “chaining effect” is typical of which linkage method?","o":["single","complete","ward","average"],"a":0,"e":"Because it looks at the closest pair, a chain of close neighbours turns into one cluster."},
+   {"q":"What does a cophenetic correlation of 0.95 mean?","o":["The dendrogram reflects the original distances well","There are 95 clusters","The model has 95% accuracy","The data has 5% outliers"],"a":0,"e":"It is the correlation between the bridge distances and the original distances."}]
   </script></div>
 </section>
 
@@ -1266,18 +1266,18 @@ print("Hajmlar:", *sorted(np.bincount(lab)[1:], reverse=True))
   <h2>Independent work</h2>
   <p>Independent study topic from the course syllabus: <b>“DBSCAN and Hierarchical clustering”</b> (4 hours). According to your variant, compose a training dataset of 15–40 objects, build dendrograms with the four linkage methods (a figure with matplotlib on a computer), compare the cophenetic correlations and cut the tree with justification. In addition: cluster the same data with <code>sklearn.cluster.DBSCAN</code> and compare the results (describe how you chose <code>eps</code> and <code>min_samples</code>).</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Identify the coordinates of 20 pharmacies in the city night duty areas.",
-   "The grades of 30 students in 4 subjects Formation of study groups.",
-   "The price, screen, battery and camera specifications of 15 smartphones model families.",
-   "25 fruits with sugar, acid and vitamin C content (conditional) food groups.",
-   "Goals, saves and ball control Playing styles of 20 football teams.",
-   "Number of students and average test results (conditional) in 18 schools in the region .",
-   "Price, sales volume and rating indicators of 24 products assortment groups.",
-   "The 16 computers have CPU speeds, RAM and SSD capacity configuration classes.",
-   "The tempo (BPM), duration, and energy levels of 20 songs playlist categories.",
-   "Number of daily passengers and coordinates route zone of 30 bus stops.",
-   "The 15 books are numbered by page count, rating and year of publication library sections.",
-   "The number of subscribers, daily posts and average views for 20 Telegram channels (conditional)."]
+  ["Coordinates of 20 pharmacies in a city: find night-duty areas.",
+   "Grades of 30 students in 4 subjects: form study groups.",
+   "Price, screen, battery and camera figures of 15 smartphones: model families.",
+   "Sugar, acid and vitamin C content of 25 fruits (illustrative): taste groups.",
+   "Goals, goals conceded and ball possession of 20 football teams: playing styles.",
+   "Number of pupils and average test result of 18 schools in a region (illustrative).",
+   "Price, sales and rating figures of 24 products: assortment groups.",
+   "Processor frequency, RAM and SSD size of 16 computers: configuration classes.",
+   "Tempo (BPM), duration and energy level of 20 songs: playlist categories.",
+   "Daily passengers and coordinates of 30 bus stops: route zones.",
+   "Page count, rating and publication year of 15 books: library sections.",
+   "Subscribers, daily posts and average views of 20 Telegram channels (illustrative)."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1621,7 +1621,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Boosting","d":"Weak models <b>sequentially</b> It's an ensemble approach to training and coaching each one of them to correct the mistakes of their predecessors. <b>biased</b> It reduces the number of errors."},
-   {"t":"Bagging","d":"Models in the bootstrap samples <b>parallel to</b> And then we can combine it with random forests and independent learning. <b>variance of</b> It's going to reduce the number of people."},
-   {"t":"Weak learner","d":"Tasodifiy taxmindan biroz yaxshi model. Odatda <b>stump</b> — bitta bo‘linishli daraxt (<code>max_depth=1</code>)."},
-   {"t":"Sample weight","d":"In AdaBoost, the weight of each point is importance. Points that are misclassified gain weight with every round."},
-   {"t":"Alfa (α)","d":"AdaBoost’da har bir zaif modelning ovoz kuchi: <code>α = ½·ln((1−ε)/ε)</code>. Xatosi kichik model ko‘proq ovozga ega."},
-   {"t":"Qoldiq (residual)","d":"Haqiqiy qiymat va joriy bashorat farqi: <code>r = y − F(x)</code>. Gradient Boosting har raundda yangi daraxtni qoldiqlarga (umumiy holda — yo‘qotish gradientiga) o‘qitadi."},
-   {"t":"Learning rate (shrinkage)","d":"Har bir yangi daraxt hissasini kichraytiruvchi ko‘paytuvchi (0.01–0.3). Kichik lr — ko‘proq daraxt kerak, lekin umumlashtirish odatda yaxshiroq."},
-   {"t":"Early stopping","d":"The result of the validation <code>n_iter_no_change</code> If it doesn't improve during the round, stop training."}
+   {"t":"Boosting","d":"An ensemble method that trains weak models <b>sequentially</b>, directing each to correct the errors of the previous ones. It mainly reduces <b>bias</b> (systematic error)."},
+   {"t":"Bagging","d":"Training models <b>in parallel</b> and independently on bootstrap samples and combining them by voting/averaging (Random Forest). It mainly reduces <b>variance</b>."},
+   {"t":"Weak learner","d":"A model slightly better than random guessing. Usually a <b>stump</b>, a tree with one split (<code>max_depth=1</code>)."},
+   {"t":"Sample weight","d":"The “importance” of each point in AdaBoost. The weight of misclassified points increases each round."},
+   {"t":"Alfa (α)","d":"The voting power of each weak model in AdaBoost: <code>α = ½·ln((1−ε)/ε)</code>. A model with small error gets more votes."},
+   {"t":"Qoldiq (residual)","d":"The difference between the true value and the current prediction: <code>r = y − F(x)</code>. Each round Gradient Boosting trains a new tree on the residuals (in general, on the loss gradient)."},
+   {"t":"Learning rate (shrinkage)","d":"A multiplier that shrinks each new tree's contribution (0.01–0.3). Small lr needs more trees but usually generalises better."},
+   {"t":"Early stopping","d":"Stopping training if the validation score does not improve for <code>n_iter_no_change</code> rounds. It chooses the number of trees automatically."}
   ]
   </script></div>
 </section>
@@ -724,10 +724,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout note"><b>Version note.</b> In scikit-learn 1.4 in the browser, <code>AdaBoostClassifier</code> warns that the default algorithm “SAMME.R” is deprecated, so we write <code>algorithm="SAMME"</code> everywhere. In newer versions (1.6+) this parameter is marked as deprecated, and in the latest versions it has been removed entirely — if you get a warning or <code>TypeError: unexpected keyword argument 'algorithm'</code> on your computer, remove <code>algorithm="SAMME"</code> (the result does not change). The base model parameter was also renamed: the old <code>base_estimator=</code> → the new <code>estimator=</code>. sklearn’s SAMME formula is written without the factor ½ (<code>α = ln((1−ε)/ε)</code>) — all α values are doubled, but the vote and the normalized weights are exactly the same.</div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"Boosting allows you to train trees in parallel, just like with Random Forest.","a":false,"e":"Each subsequent model is a training sequence that depends on the outcome of the preceding ones. (You can parallelize calculations within one tree, but not rounds.)"},
-   {"s":"AdaBoost’da og‘irlikli xatosi ε = 0.5 bo‘lgan stump ovozi α = 0 bo‘ladi.","a":true,"e":"ln(0.5/0.5) = ln 1 = 0. Tanga tashlashdek model ansamblga hech narsa qo‘shmaydi."},
-   {"s":"If you reduce the learning_rate in Gradient Boosting, you'll typically need more n_estimators.","a":true,"e":"Each tree takes a smaller step requires more steps to cover the same distance."},
-   {"s":"Boosting is always more accurate than Linear Regression.","a":false,"e":"If the link is almost linear and there's little data (e.g., load_diabetes), the linear model might win We'll see that today."}]
+  [{"s":"In boosting, trees can be trained in parallel (at the same time), just as in Random Forest.","a":false,"e":"Each next model depends on the results of the previous ones, so training is sequential. (Computations inside one tree can be parallelised, but not the rounds.)"},
+   {"s":"In AdaBoost a stump with weighted error ε = 0.5 gets vote α = 0.","a":true,"e":"ln(0.5/0.5) = ln 1 = 0. A coin-toss model adds nothing to the ensemble."},
+   {"s":"In Gradient Boosting, if you reduce learning_rate you usually need more n_estimators.","a":true,"e":"Each tree takes a smaller step, so covering the same distance needs more steps."},
+   {"s":"Boosting is always more accurate than Linear Regression.","a":false,"e":"If the relationship is almost linear and data is scarce (for example, load_diabetes), a linear model may win: we will see this today."}]
   </script></div>
 </section>
 
@@ -852,10 +852,10 @@ code{color:var(--accent)}
         s+= st.d===0 ? '<line x1="'+c+'" y1="0" x2="'+c+'" y2="300" stroke="#FBBF24" stroke-width="2" stroke-dasharray="6 4"/>' : '<line x1="0" y1="'+(300-c)+'" x2="300" y2="'+(300-c)+'" stroke="#FBBF24" stroke-width="2" stroke-dasharray="6 4"/>'; }
       P.forEach(function(p,i){ var rr=2.5+22*Math.sqrt(Wt[i]), bad=k>0&&((adaF(p,k)>=0?1:-1)!==p[2]);
         s+='<circle cx="'+(p[0]*30).toFixed(1)+'" cy="'+(300-p[1]*30).toFixed(1)+'" r="'+rr.toFixed(1)+'" fill="'+(p[2]>0?'#E879F9':'#38BDF8')+'" fill-opacity=".9" stroke="'+(bad?'#FBBF24':'#13112E')+'" stroke-width="'+(bad?2.5:1)+'"/>'; });
-      svg.setAttribute('viewBox','0 0 300 300'); svg.innerHTML=s; chart(AERR,k,'assembly train error',Math.max.apply(null,AERR)||1);
-      if(k===0) info.textContent='Raund 0: barcha og‘irliklar teng (1/40 = 0.025).\nHali birorta stump yo‘q. «Keyingi raund» ni bosing.';
+      svg.setAttribute('viewBox','0 0 300 300'); svg.innerHTML=s; chart(AERR,k,'ensemble train error',Math.max.apply(null,AERR)||1);
+      if(k===0) info.textContent='Round 0: all weights are equal (1/40 = 0.025).\nThere is no stump yet. Press “Next round”.';
       else { var st=AS[k-1], ax=st.d===0?'x':'y', mis=0; P.forEach(function(p){ if(stumpPred(st,p)!==p[2]) mis++; });
-        info.textContent='Raund '+k+': stump  '+ax+' ≤ '+st.t.toFixed(2)+' → '+(st.pol>0?'+1':'−1')+', aks holda '+(st.pol>0?'−1':'+1')+'\nog‘irlikli xato ε = '+st.err.toFixed(3)+'   (yakka o‘zi '+mis+' ta nuqtada xato)\novoz kuchi α = ½·ln((1−ε)/ε) = '+st.alpha.toFixed(3)+'\nansambl train aniqligi: '+((1-AERR[k-1])*100).toFixed(1)+'%\nSariq hoshiyali nuqtalar — ansambl hali xato qilayotganlar.'; }
+        info.textContent='Raund '+k+': stump  '+ax+' ≤ '+st.t.toFixed(2)+' → '+(st.pol>0?'+1':'−1')+', otherwise '+(st.pol>0?'−1':'+1')+'\nweighted error ε = '+st.err.toFixed(3)+'   (on its own wrong on '+mis+' points)\nvote power α = ½·ln((1−ε)/ε) = '+st.alpha.toFixed(3)+'\nensemble train accuracy: '+((1-AERR[k-1])*100).toFixed(1)+'%\nPoints with a yellow border are those the ensemble still gets wrong.'; }
       var h='<table><tr><th>m</th><th>stump</th><th>ε</th><th>α</th></tr>';
       for(var j=Math.max(0,k-5);j<k;j++){ var q=AS[j]; h+='<tr><td>'+(j+1)+'</td><td>'+(q.d===0?'x':'y')+'≤'+q.t.toFixed(2)+'</td><td>'+q.err.toFixed(3)+'</td><td>'+q.alpha.toFixed(3)+'</td></tr>'; }
       tbl.innerHTML=h+'</table>'; }
@@ -869,9 +869,9 @@ code{color:var(--accent)}
       s+='<text x="24" y="14" fill="#34D399" font-size="10" font-family="monospace">F(x)</text><text x="60" y="14" fill="#FBBF24" font-size="10" font-family="monospace">qoldiq r = y − F(x)</text>';
       svg.setAttribute('viewBox','0 0 '+W0+' '+H0); svg.innerHTML=s; chart(GERR,k,'train MSE',MSE0);
       var lr=+lrIn.value;
-      if(k===0) info.textContent='Raund 0: F₀(x) = mean(y) = '+F0.toFixed(3)+' (gorizontal chiziq)\nMSE = '+MSE0.toFixed(3)+'\nSariq chiziqlar — qoldiqlar. Har raundda yangi stump aynan shularni o‘rganadi.';
-      else { var g=GH[k-1]; info.textContent='Raund '+k+': stump qoldiqlarga o‘qitildi:\n  x ≤ '+g.t.toFixed(2)+' → '+(g.a>=0?'+':'')+g.a.toFixed(3)+',  aks holda '+(g.b>=0?'+':'')+g.b.toFixed(3)+'\nF ← F + '+lr.toFixed(2)+' × stump\nMSE = '+GERR[k-1].toFixed(3)+'  (boshida '+MSE0.toFixed(3)+')'+(lr>=0.8&&k>=30?'\nlr katta: egri chiziq shovqinni ham quvib, «zinapoya» bo‘lib qoldi — overfit belgisi.':''); }
-      var h='<table><tr><th>and m</th><th>boundary</th><th>left</th><th>right</th><th>MSE</th></tr>';
+      if(k===0) info.textContent='Raund 0: F₀(x) = mean(y) = '+F0.toFixed(3)+' (gorizontal chiziq)\nMSE = '+MSE0.toFixed(3)+'\nThe yellow lines are residuals. Each round a new stump learns exactly these.';
+      else { var g=GH[k-1]; info.textContent='Raund '+k+': a stump was trained on the residuals:\n  x ≤ '+g.t.toFixed(2)+' → '+(g.a>=0?'+':'')+g.a.toFixed(3)+',  otherwise '+(g.b>=0?'+':'')+g.b.toFixed(3)+'\nF ← F + '+lr.toFixed(2)+' × stump\nMSE = '+GERR[k-1].toFixed(3)+'  (initially '+MSE0.toFixed(3)+')'+(lr>=0.8&&k>=30?'\nlr is large: the curve chases the noise too and became a “staircase”, a sign of overfitting.':''); }
+      var h='<table><tr><th>m</th><th>threshold</th><th>left</th><th>right</th><th>MSE</th></tr>';
       for(var j=Math.max(0,k-5);j<k;j++){ var q=GH[j]; h+='<tr><td>'+(j+1)+'</td><td>'+q.t.toFixed(2)+'</td><td>'+q.a.toFixed(2)+'</td><td>'+q.b.toFixed(2)+'</td><td>'+GERR[j].toFixed(3)+'</td></tr>'; }
       tbl.innerHTML=h+'</table>'; }
     function draw(){ mEl.textContent=m; if(mode==='ada') drawAda(); else drawGb(); }
@@ -999,10 +999,10 @@ for nom, m in modellar.items():
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"Where do the weights go?","task":"<p>10 ta nuqta, og‘irliklar teng (0.1). Birinchi stump 3 ta nuqtada xato qildi (ε = 0.3).</p>","predict":{"q":"What is the weight of each point after normalization?","o":["≈ 0.167","0.1 (o‘zgarmaydi)","≈ 0.071","0.3"],"a":0},"result":"<b>≈ 0.167</b> (to‘g‘rilari ≈ 0.071)","why":"AdaBoost’dan keyin xato nuqtalarning umumiy og‘irligi har doim 0.5 ga teng bo‘ladi: 0.5 / 3 ≈ 0.167; to‘g‘rilari: 0.5 / 7 ≈ 0.071.","more":"That is, for the next stump, old errors and old truths are equally strong."},
-   {"t":"Eskirgan parametr","task":"<pre class=\"code\">AdaBoostClassifier(base_estimator=DecisionTreeClassifier(max_depth=1))</pre>","predict":{"q":"scikit-learn 1.4 da nima bo‘ladi?","o":["TypeError: unexpected keyword argument ' base_estimator ' is not supported","Ishlaydi, ogohlantirishsiz","Faqat ogohlantirish","base_estimator is ignored"],"a":0},"result":"<b>TypeError</b>","why":"Parametr 1.2 versiyada <code>estimator</code> ga qayta nomlangan va 1.4 da eski nom butunlay olib tashlangan.","more":"Internetdagi eski darsliklardan kod ko‘chirganda versiyaga e’tibor bering: <code>import sklearn; print(sklearn.__version__)</code>."},
-   {"t":"GB first round","task":"<pre class=\"code\">gb = GradientBoostingClassifier(learning_rate=0.1).fit(X_tr, y_tr)\np1 = next(gb.staged_predict(X_te))</pre>","predict":{"q":"In an unbalanced dataset (63%/37%), what does the model predict after round one?","o":["Often a classroom for everyone","Allaqachon 95% aniqlik","Tasodifiy javoblar","Xato beradi"],"a":0},"result":"In most cases <b>one class for all points</b>","why":"F₀ — ko‘pchilik sinf tomoniga og‘gan log-odds. lr = 0.1 bilan bitta kichik daraxt uni nol chegaradan oshira olmaydi.","more":"load_breast_cancer’da 1-raund aniqligi aynan 0.629 — bu ko‘pchilik sinf ulushi."},
-   {"t":"A learning rate that is too large","task":"<pre class=\"code\">GradientBoostingClassifier(learning_rate=50, n_estimators=100)</pre>","predict":{"q":"Nima kutiladi?","o":["The model sakrab could be worse than random.","Best result","Xato (ValueError)","lr is automatically reduced by 1"],"a":0},"result":"Hastie’da test ≈ <b>0.446</b>","why":"Each step oscillates around the over-large optimum, with no decrease in loss. sklearn lr &gt; 0 is accepted, not restricted.","more":"Amalda lr 0.01–0.3 oralig‘ida tanlanadi va n_estimators bilan birga sozlanadi (19-laboratoriya)."}]
+  [{"t":"Where do the weights go?","task":"<p>10 points with equal weights (0.1). The first stump got 3 points wrong (ε = 0.3).</p>","predict":{"q":"After normalisation, what is the weight of each misclassified point?","o":["≈ 0.167","0.1 (unchanged)","≈ 0.071","0.3"],"a":0},"result":"<b>≈ 0.167</b> (correct ones ≈ 0.071)","why":"After AdaBoost the total weight of the misclassified points always equals 0.5: 0.5 / 3 ≈ 0.167; correct ones: 0.5 / 7 ≈ 0.071.","more":"That is, for the next stump the old errors and old correct points become “equally strong”."},
+   {"t":"Deprecated parameter","task":"<pre class=\"code\">AdaBoostClassifier(base_estimator=DecisionTreeClassifier(max_depth=1))</pre>","predict":{"q":"What happens in scikit-learn 1.4?","o":["TypeError: unexpected keyword argument 'base_estimator'","It works, without warnings","Only a warning","base_estimator is ignored"],"a":0},"result":"<b>TypeError</b>","why":"The parameter was renamed to <code>estimator</code> in version 1.2, and in 1.4 the old name was removed completely.","more":"When copying code from old online tutorials, mind the version: <code>import sklearn; print(sklearn.__version__)</code>."},
+   {"t":"First round of GB","task":"<pre class=\"code\">gb = GradientBoostingClassifier(learning_rate=0.1).fit(X_tr, y_tr)\np1 = next(gb.staged_predict(X_te))</pre>","predict":{"q":"On an imbalanced dataset (63% / 37%), what does the model predict after the first round?","o":["Often the majority class for everything","Already 95% accuracy","Random answers","It raises an error"],"a":0},"result":"In many cases <b>one class for all points</b>","why":"F₀ is the log-odds leaning towards the majority class. With lr = 0.1 one small tree cannot push it past zero.","more":"On load_breast_cancer the round-1 accuracy is exactly 0.629, the share of the majority class."},
+   {"t":"A learning rate that is too large","task":"<pre class=\"code\">GradientBoostingClassifier(learning_rate=50, n_estimators=100)</pre>","predict":{"q":"What is to be expected?","o":["The model may “jump” and become worse than random","Best result","Error (ValueError)","lr is automatically reduced to 1"],"a":0},"result":"On Hastie test ≈ <b>0.446</b>","why":"Each step is far too large: it oscillates around the optimum and the loss does not fall. sklearn accepts lr &gt; 0 without limiting it.","more":"In practice lr is chosen in the 0.01–0.3 range and tuned together with n_estimators (Lab work 19)."}]
   </script></div>
 </section>
 
@@ -1347,11 +1347,11 @@ print("G‘olib:", natija[0][2], "| farq:", f"{farq:.3f}", "| ishonchli" if farq
     <p><b>AdaBoost</b> — weights: errors are enlarged, α = ½·ln((1−ε)/ε), stumps. <b>Gradient Boosting</b> — residuals: each tree learns r = y − F, F += lr·daraxt. <b>lr ↓ ⇒ n_estimators ↑</b>, and early stopping chooses the number of trees itself. Compare with the same CV, mean ± std, and always against a plain baseline model too.</p></div>
   <div class="hayot"><b>In real life:</b> bank scoring systems (whether to grant a loan), churn prediction at telecom operators, “you may also like” rankings in online stores — on tabular data gradient boosting (XGBoost/LightGBM/CatBoost) is one of the most widespread workhorses. AdaBoost, historically, was used in the famous Viola–Jones (2001) face detector: the first generations of the face-framing feature in digital cameras relied on this idea.</div>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"In AdaBoost, which points gain weight when you move on to the next round?","o":["The current stump misclassification points","The number of correctly classified points","The number of randomly selected","All points are the same"],"a":0,"e":"The error points are × e^α, the correct ones are × e^(−α), then normalize."},
-   {"q":"What does the tree in Gradient Boosting ' s m-round read (in square loss)?","o":["Qoldiqlarga: y − F_{m−1}(x)","Asl y ga","Og‘irlikli nuqtalarga","Bootstrap tanlanmaga"],"a":0,"e":"The negative gradient of quadratic loss is the same thing as the residual."},
-   {"q":"learning_rate 0.1 dan 0.01 ga tushirildi. Sifatni saqlash uchun odatda nima qilinadi?","o":["Increasing n_estimators by about 10 times (or early stopping)","decrease the n_estimators","max_depth to 0","Hech narsa"],"a":0,"e":"Each step is 10 times smaller more steps."},
-   {"q":"Which error component does bugging and boosting reduce most?","o":["Bagging variance, boosting bias","Both only bias","Bagging bias, boosting variance","Both of these are just noise"],"a":0,"e":"Bagging ko‘p beqaror modelni o‘rtachalaydi; boosting sodda modellardan murakkab funksiya quradi."},
-   {"q":"Ikki model CV natijasi: 0.841 ± 0.030 va 0.836 ± 0.028. To‘g‘ri xulosa?","o":["The difference std within is virtually equal, so we need to look at additional criteria (speed, simplicity)","The first one is definitely better","Ikkinchisi yaxshiroq","CV unreliable, should be selected by test"],"a":0,"e":"0.005 farq fold’lar tebranishidan ancha kichik."}]
+  [{"q":"In AdaBoost, which points' weights increase when moving to the next round?","o":["Those the current stump misclassified","Those classified correctly","Randomly chosen points","All points equally"],"a":0,"e":"Wrong points × e^α, correct ones × e^(−α), then normalisation."},
+   {"q":"What is the tree of round m in Gradient Boosting trained on (with squared loss)?","o":["Qoldiqlarga: y − F_{m−1}(x)","Asl y ga","On weighted points","Bootstrap tanlanmaga"],"a":0,"e":"The negative gradient of the squared loss is exactly the residual."},
+   {"q":"learning_rate was lowered from 0.1 to 0.01. What is usually done to keep the quality?","o":["Increase n_estimators about 10-fold (or use early stopping)","Decrease n_estimators","Set max_depth to 0","Nothing"],"a":0,"e":"Each step is 10 times smaller, so more steps are needed."},
+   {"q":"Which error component do bagging and boosting mainly reduce?","o":["Bagging: variance, boosting: bias","Both reduce only bias","Bagging: bias, boosting: variance","Both reduce only noise"],"a":0,"e":"Bagging averages many unstable models; boosting builds a complex function from simple models."},
+   {"q":"CV results of two models: 0.841 ± 0.030 and 0.836 ± 0.028. The right conclusion?","o":["The difference is within the std: practically equal, so look at other criteria (speed, simplicity)","The first is definitely better","The second one is better","CV is unreliable; choose by the test set"],"a":0,"e":"A 0.005 difference is far smaller than the fold-to-fold variation."}]
   </script></div>
 </section>
 
@@ -1380,13 +1380,13 @@ print("G‘olib:", natija[0][2], "| farq:", f"{farq:.3f}", "| ishonchli" if farq
    "load_wine: 3 sinfli klassifikatsiya; GB va AdaBoost feature_importances_ taqqoslamasi.",
    "load_digits: 10 sinf; HistGradientBoostingClassifier ni ham qo‘shing va vaqtni solishtiring.",
    "load_diabetes: regressiya (R², MAE); LinearRegression bazaviy model sifatida majburiy.",
-   "make_moons(n_samples=1000, noise=0.3): klassifikatsiya; qaror chegaralarini matplotlib’da chizing.",
-   "make_classification(n_samples=1500, n_features=20, n_informative=6, flip_y=0.1): shovqinli yorliqlar tajribasi.",
-   "make_regression(n_samples=800, n_features=10, noise=20): regressiya; GB loss=\"huber\" va \"squared_error\".",
-   "make_friedman1(n_samples=1000, noise=1.0): nochiziqli regressiya; staged egri chiziq va early stopping.",
+   "make_moons(n_samples=1000, noise=0.3): classification; draw the decision boundaries in matplotlib.",
+   "make_classification(n_samples=1500, n_features=20, n_informative=6, flip_y=0.1): an experiment with noisy labels.",
+   "make_regression(n_samples=800, n_features=10, noise=20): regression; GB loss=\"huber\" and \"squared_error\".",
+   "make_friedman1(n_samples=1000, noise=1.0): nonlinear regression; staged curve and early stopping.",
    "load_iris: kichik dataset; boosting bu yerda foyda beradimi? std bilan asoslang.",
-   "make_circles(n_samples=800, noise=0.15, factor=0.5): AdaBoost stump’lar soni 10/50/200 bo‘lganda chegara qanday o‘zgaradi.",
-   "load_breast_cancer: muvozanatsizlik (y==0 ni 1 qiling): class_weight / sample_weight bilan boosting va bagging."]
+   "make_circles(n_samples=800, noise=0.15, factor=0.5): how the boundary changes with 10/50/200 AdaBoost stumps.",
+   "load_breast_cancer: imbalance (make y==0 equal to 1): boosting and bagging with class_weight / sample_weight."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1620,7 +1620,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Memorize the keyboard shortcuts');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' or ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1731,7 +1731,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

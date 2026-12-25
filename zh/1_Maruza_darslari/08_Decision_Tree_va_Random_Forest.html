@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/1_Maruza_darslari/08_Decision_Tree_va_Random_Forest.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/1_Maruza_darslari/08_Decision_Tree_va_Random_Forest.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/1_Maruza_darslari/08_Decision_Tree_va_Random_Forest.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/1_Maruza_darslari/08_Decision_Tree_va_Random_Forest.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/1_Maruza_darslari/08_Decision_Tree_va_Random_Forest.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "M08", "kind": "maruza", "num": 8, "prog": "ml", "title": "决策树（Decision Tree）与随机森林（Random Forest）", "lead": "回想一下“Akinator”游戏：它通过几个“是/否”问题就能猜出你心里想的角色。<b>决策树（Decision Tree）</b>正是这样工作的——最先提出最有用的问题。单棵树可能出错，但数百棵不同的树“投票”就可靠得多。这就是 <b>Random Forest</b> 乃至整个 <b>ensemble learning</b> 的思想。今天你将亲手对树进行划分，计算 Gini 指数，并证明为什么“森林”比单棵树更强。", "duration": "2 个学时（80 分钟）", "goals": ["画图解释决策树的结构（根节点、内部节点、分支、叶节点、深度）", "计算基尼指数和熵，并选出最佳划分（split）", "阐述决策树的过拟合倾向以及限制它的参数（max_depth、min_samples_leaf、ccp_alpha）", "用概率论证集成学习（ensemble learning）的思想——“群体智慧”", "解释 bagging、自助（bootstrap）抽样以及 Random Forest 的两个随机性来源", "在 scikit-learn 中训练 DecisionTreeClassifier 和 RandomForestClassifier，并分析特征重要性"], "plan": ["树模型的结构与集成学习基础"], "file": "08_Decision_Tree_va_Random_Forest.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M08", "kind": "maruza", "num": 8, "prog": "ml", "title": "决策树（Decision Tree）与随机森林（Random Forest）", "lead": "回想一下“Akinator”游戏：它通过几个“是/否”问题就能猜出你心里想的角色。<b>决策树（Decision Tree）</b>正是这样工作的——最先提出最有用的问题。单棵树可能出错，但数百棵不同的树“投票”就可靠得多。这就是 <b>Random Forest</b> 乃至整个 <b>ensemble learning</b> 的思想。今天你将亲手对树进行划分，计算 Gini 指数，并证明为什么“森林”比单棵树更强。", "duration": "2课时（80分钟）", "goals": ["画图解释决策树的结构（根节点、内部节点、分支、叶节点、深度）", "计算基尼指数和熵，并选出最佳划分（split）", "阐述决策树的过拟合倾向以及限制它的参数（max_depth、min_samples_leaf、ccp_alpha）", "用概率论证集成学习（ensemble learning）的思想——“群体智慧”", "解释 bagging、自助（bootstrap）抽样以及 Random Forest 的两个随机性来源", "在 scikit-learn 中训练 DecisionTreeClassifier 和 RandomForestClassifier，并分析特征重要性"], "plan": ["树模型的结构与集成学习基础"], "file": "08_Decision_Tree_va_Random_Forest.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>机器学习入门</span></a>
@@ -670,16 +670,16 @@ code{color:var(--accent)}
   <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"决策树（Decision Tree）","d":"这是一个数据分序模型，它可以通过以下形式的查询： 标志 ≤边界？. 它适用于分类和回归."},
-   {"t":"Ildiz (root)","d":"树的顶点是整个学习组，从这里开始，问第一个 （最有用的问题）."},
-   {"t":"Barg (leaf)","d":"最后一个没有被问及的结，它提供了一个预测：多数类或 （回归中） 平均值."},
-   {"t":"Chuqurlik (depth)","d":"从根到最长的叶子的问题数. sklearn： max_depth"},
-   {"t":"吉尼指数 （吉尼杂质）","d":"G = 1 − Σ pᵢ². Tugundan tasodifan olingan ikki obyekt turli sinfda bo‘lish ehtimoli. Toza tugunda 0."},
-   {"t":"Entropiya (entropy)","d":"H = −Σ pᵢ·log₂pᵢ — tugundagi «noaniqlik» o‘lchovi. Ikki sinf teng bo‘lsa 1 bit, toza tugunda 0."},
-   {"t":"信息增益（Information Gain）","d":"分割前和分离后的混合率差异. 最大的IG被选中."},
-   {"t":"Ensemble learning","d":"结合多个模型的预测，以获得比单一模型更准确的结果：包，增强和堆叠."},
-   {"t":"包装 （Bootstrap AGGregatING）","d":"每个模型都会从训练集中随机读取 （bootstrap），然后进行投票/平均."},
-   {"t":"Random Forest","d":"Ko‘plab qaror daraxtidan iborat bagging ansambli; har bir tugunda belgilarning ham tasodifiy qismi ko‘riladi (max_features)."}
+   {"t":"决策树（Decision Tree）","d":"用“特征 ≤ 阈值？”形式的问题逐步划分数据的模型。可用于分类和回归。"},
+   {"t":"根（root）","d":"树的最顶层节点——整个训练集从这里出发，并提出第一个（最有用的）问题。"},
+   {"t":"Barg (leaf)","d":"不再提问的末端节点。这里存放预测结果：多数类别，或（在回归中）平均值。"},
+   {"t":"深度（depth）","d":"从根到最远叶节点所经过的问题数。sklearn：max_depth。"},
+   {"t":"基尼指数（Gini impurity）","d":"G = 1 − Σ pᵢ²。从节点中随机抽取的两个对象属于不同类别的概率。纯节点中为 0。"},
+   {"t":"熵（entropy）","d":"H = −Σ pᵢ·log₂pᵢ——节点中“不确定性”的度量。两类各半时为 1 比特，纯节点为 0。"},
+   {"t":"信息增益（Information Gain）","d":"划分前后（加权）混杂度之差。选择 IG 最大的问题。"},
+   {"t":"集成学习（ensemble learning）","d":"把多个模型的预测结合起来、获得比单一模型更准确结果的方法：bagging、boosting、stacking。"},
+   {"t":"Bagging（Bootstrap AGGregatING）","d":"每个模型在从训练集中有放回抽样（bootstrap）得到的随机副本上训练，然后投票或取平均。"},
+   {"t":"Random Forest","d":"由大量决策树组成的 bagging 集成；每个节点还只考察随机的一部分特征（max_features）。"}
   ]
   </script></div>
 </section>
@@ -849,20 +849,20 @@ for nom, chap, ong in [("A: muddat <= 3 oy", [4, 1], [1, 4]), ("B: yosh <= 30", 
       else { var t2=Math.max(l.y0,Math.min(l.y1,t)); cx.moveTo(X(l.x0),Y(t2)); cx.lineTo(X(l.x1),Y(t2)); }
       cx.stroke(); cx.setLineDash([]); cx.lineWidth=1;
       var h=hisob(l,f,t), nom=f?'y':'x';
-      w.querySelector('.m08-now').innerHTML='Tanlangan barg: '+l.yol+'\nn = '+h.n+'  [ketadi '+h.sa[0]+', qoladi '+h.sa[1]+']  Gini = '+h.g.toFixed(3)+
+      w.querySelector('.m08-now').innerHTML='选中的叶子： '+l.yol+'\nn = '+h.n+'  [ketadi '+h.sa[0]+'，留下 '+h.sa[1]+']  Gini = '+h.g.toFixed(3)+
         '\n\nSavol: '+nom+' ≤ '+t+' ?\n  ha  → '+h.ch+' ta ['+h.sc[0]+', '+h.sc[1]+']  Gini = '+gini(h.sc).toFixed(3)+
-        '\n  yo‘q → '+h.on+' ta ['+h.so[0]+', '+h.so[1]+']  Gini = '+gini(h.so).toFixed(3)+
-        '\nVaznli Gini = '+h.gw.toFixed(3)+'\nOrtish (gain) = <span class="m08-big">'+h.gain.toFixed(3)+'</span>';
-      var tr=L.map(function(b){ var s=san(P.filter(function(p){ return ichida(p,b); })); return (b===l?'▸ ':'  ')+b.yol+'  ['+s[0]+', '+s[1]+']  Gini '+gini(s).toFixed(2)+(s[0]>=s[1]?'  → KETADI':'  → QOLADI'); });
+        '\n  否 → '+h.on+' ta ['+h.so[0]+', '+h.so[1]+']  Gini = '+gini(h.so).toFixed(3)+
+        '\nVaznli Gini = '+h.gw.toFixed(3)+'\n增益（gain）= <span class="m08-big">'+h.gain.toFixed(3)+'</span>';
+      var tr=L.map(function(b){ var s=san(P.filter(function(p){ return ichida(p,b); })); return (b===l?'▸ ':'  ')+b.yol+'  ['+s[0]+', '+s[1]+']  Gini '+gini(s).toFixed(2)+(s[0]>=s[1]?'  → 流失':'  → 留下'); });
       var tot=0; L.forEach(function(b){ var s=san(P.filter(function(p){ return ichida(p,b); })); tot+=Math.min(s[0],s[1]); });
-      w.querySelector('.m08-tree').textContent='Barglar ('+L.length+' ta):\n'+tr.join('\n')+'\n\nO‘quv xatolari: '+tot+' / '+P.length+'  (aniqlik '+((P.length-tot)/P.length*100).toFixed(0)+'%)';
+      w.querySelector('.m08-tree').textContent='叶节点（'+L.length+' ta):\n'+tr.join('\n')+'\n\n训练错误数： '+tot+' / '+P.length+'  （准确率 '+((P.length-tot)/P.length*100).toFixed(0)+'%)';
     }
     function sozla(){ var l=L[sel], f=+fS.value; tS.min=f?l.y0:l.x0; tS.max=f?l.y1:l.x1; var m=(+tS.min + +tS.max)/2; tS.value=m; draw(); }
     fS.addEventListener('change',sozla); tS.addEventListener('input',draw);
-    w.querySelector('.m08-best').addEventListener('click',function(){ var b=eng(L[sel]); if(b.gain<0){ w.querySelector('.m08-now').textContent='这一页是不可用的 （它已经干净或太小）.'; return; } fS.value=b.f; sozla(); tS.value=b.t; draw(); });
+    w.querySelector('.m08-best').addEventListener('click',function(){ var b=eng(L[sel]); if(b.gain<0){ w.querySelector('.m08-now').textContent='这个叶节点无法再做有用的划分（它已经是纯节点或样本太少）。'; return; } fS.value=b.f; sozla(); tS.value=b.t; draw(); });
     w.querySelector('.m08-do').addEventListener('click',function(){
       var l=L[sel], f=+fS.value, t=+tS.value, h=hisob(l,f,t); if(!h.ch||!h.on) return;
-      if(l.d>=4){ w.querySelector('.m08-now').textContent='Chuqurlik 4 ga yetdi (max_depth = 4). Chuqurroq daraxt — overfitting xavfi!'; return; }
+      if(l.d>=4){ w.querySelector('.m08-now').textContent='深度已达 4（max_depth = 4）。更深的树有过拟合风险！'; return; }
       var nom=(f?'y':'x'), a=JSON.parse(JSON.stringify(l)), b=JSON.parse(JSON.stringify(l));
       if(f){ a.y1=t; b.y0=t; } else { a.x1=t; b.x0=t; }
       a.d=b.d=l.d+1; a.yol=(l.yol==='ildiz'?'':l.yol+' & ')+nom+'≤'+t; b.yol=(l.yol==='ildiz'?'':l.yol+' & ')+nom+'>'+t;
@@ -886,7 +886,7 @@ for nom, chap, ong in [("A: muddat <= 3 oy", [4, 1], [1, 4]), ("B: yosh <= 30", 
     <li><div class="st-title">递归</div><p>对左、右子节点从第 1 步重复。</p></li>
   </ol>
   <div class="w-order" data-title="数值特征最佳阈值的查找步骤" data-desc="请将步骤按正确顺序排列。"><script type="application/json">
-  ["逐渐排序符号值","取两个相邻值的中位数作为候选边界","为每个候选人计算左边和右边的基尼指数","计算基尼，然后选择最小的","按此边界将节点分成两部分"]
+  ["把特征值按升序排序","取相邻两个值的中点作为候选阈值","对每个候选阈值计算左右两部分的 Gini 指数","计算加权 Gini 并选最小者","按此阈值把节点一分为二"]
   </script></div>
 
   <h3>5. sklearn 中的决策树</h3>
@@ -979,10 +979,10 @@ for d in [1, 2, 3, 5, 8, None]:
       for(var m=1;m<=101;m+=2){ d+=(m===1?'M':'L')+X(m).toFixed(1)+' '+Y(ans(m,p,rho)).toFixed(1)+' '; }
       h+='<path d="'+d+'" fill="none" stroke="#E879F9" stroke-width="3"/>';
       h+='<circle cx="'+X(n)+'" cy="'+Y(ans(n,p,rho))+'" r="6" fill="#38BDF8"/>';
-      h+='<text x="335" y="214" fill="#8580B0" font-size="11" text-anchor="middle">modellar soni →</text>';
+      h+='<text x="335" y="214" fill="#8580B0" font-size="11" text-anchor="middle">模型数量 →</text>';
       sv.innerHTML=h;
       var a=ans(n,p,rho);
-      w.querySelector('.m08-res').innerHTML='Ansambl aniqligi: <span style="color:var(--accent)">'+(a*100).toFixed(1)+'%</span>  (yakka model: '+(p*100).toFixed(0)+'%) '+(p<0.5?'<br><span style="color:var(--bad)">p &lt; 0.5: zaif modellar ko‘paysa, ansambl yomonlashadi!</span>':(rho>0.9?'<br><span style="color:var(--warn)">模型都会犯同样的错误.</span>':''));
+      w.querySelector('.m08-res').innerHTML='集成模型准确率：<span style="color:var(--accent)">'+(a*100).toFixed(1)+'%</span>  （单一模型： '+(p*100).toFixed(0)+'%) '+(p<0.5?'<br><span style="color:var(--bad)">p &lt; 0.5：弱模型越多，集成反而越差！</span>':(rho>0.9?'<br><span style="color:var(--warn)">各模型犯同样的错误——集成没有任何益处。</span>':''));
     }
     [nS,pS,rS].forEach(function(s){ s.addEventListener('input',draw); }); draw();
   })();
@@ -1080,11 +1080,11 @@ for imp, nom in top:
   </div>
 
   <div class="w-tf" data-title="快速检测：树与森林"><script type="application/json">
-  [{"s":"一个清洁的节点 （所有对象在一个类） 的基尼指数为0.","a":true,"e":"p = 1 → 1 − 1² = 0."},
-   {"s":"必须在决策树之前使用StandardScaler.","a":false,"e":"如果问题是x ≤ t，那么的比例不会影响结果."},
-   {"s":"随机森林的树木数量增加会导致过度伐木.","a":false,"e":"树木越多，平均值就会更稳定."},
-   {"s":"引导副本包含大约63%的原始行.","a":true,"e":"1 − (1 − 1/n)ⁿ → 1 − 1/e ≈ 0.632."},
-   {"s":"在增强中，模型可以并行或独立地被训练.","a":false,"e":"这很典型.增强序列：每一个模型都注重前者的错误."}]
+  [{"s":"纯节点（所有对象同属一类）的 Gini 指数为 0。","a":true,"e":"p = 1 → 1 − 1² = 0."},
+   {"s":"在决策树之前必须应用 StandardScaler。","a":false,"e":"问题的形式是“x ≤ t”——尺度不影响结果。"},
+   {"s":"在 Random Forest 中增加树的数量会加剧过拟合。","a":false,"e":"树越多，平均结果越稳定。只是计算时间增加。"},
+   {"s":"bootstrap 样本大约包含原始行的 63%。","a":true,"e":"1 − (1 − 1/n)ⁿ → 1 − 1/e ≈ 0.632."},
+   {"s":"在 boosting 中，各模型并行且彼此独立地训练。","a":false,"e":"那是 bagging 的特点。Boosting 是串行的：每个模型关注前面模型的错误。"}]
   </script></div>
 </section>
 
@@ -1124,12 +1124,12 @@ print(f"{g:.3f}")
     <li>随机森林 = bagging（bootstrap）+ 每个节点随机选 max_features 个特征。</li>
   </ol></div>
   <div class="w-match" data-title="概念及其含义"><script type="application/json">
-  [["Barg","预测的最后一个节点"],["Gini = 0.5","两个类均混合"],["max_depth","限制树深度"],["Bootstrap","随机重复选择"],["OOB","在未看到树的行中进行评估"],["max_features","结果显示的字符数"]]
+  [["Barg","存放预测结果的末端节点"],["Gini = 0.5","两个类别各占一半"],["max_depth","限制树的深度"],["Bootstrap","有放回随机抽样"],["OOB","在树未见过的行上进行评估"],["max_features","节点处考察的特征数"]]
   </script></div>
   <div class="w-trials" data-title="先预测，再检查"><script type="application/json">
-  [{"t":"三级节点","task":"<p>总共有3个类：[10， 10， 10].</p>","predict":{"q":"吉尼指数是多少？","o":["0.5","0.667","1.0","0.333"],"a":1},"result":"<b>0.667</b>","why":"1 − 3·(1/3)² = 1 − 1/3 = 2/3. k sinf teng bo‘lsa, Gini = 1 − 1/k.","more":"Ikki sinfda maksimum 0.5, uch sinfda 0.667."},
-   {"t":"Daraxtlar ko‘paysa","task":"<p>在 随机森林 <code>n_estimators</code> 我们把100的数字增加到1000.</p>","predict":{"q":"测试的准确性通常会如何变化？","o":["Keskin tushadi","略微增加或几乎没有变化","增加一倍","始终是100%"],"a":1},"result":"稍微增加或不变","why":"在某个平均水平之后，树木会稳定下来. 更多的树木不会产生过量，只是增加了计算时间.","more":"实际上，100500棵树通常是足够的."},
-   {"t":"Masshtab","task":"<p>树被训练了. 然后我们把\"收入\"的符号从一个分数转换为百万分数，再教它一次.</p>","predict":{"q":"预言是如何改变的？","o":["Butunlay o‘zgaradi","没有变化 ，只有边值小了106倍","Aniqlik tushadi","Xato chiqadi"],"a":1},"result":"Bashoratlar o‘zgarmaydi","why":"单调的交换保持了对象的顺序，也就是说发现相同的分类.","more":"因此树不需要扩展."}]
+  [{"t":"含三个类别的节点","task":"<p>节点中有 3 个类别：[10, 10, 10]。</p>","predict":{"q":"Gini 指数等于多少？","o":["0.5","0.667","1.0","0.333"],"a":1},"result":"<b>0.667</b>","why":"1 − 3·(1/3)² = 1 − 1/3 = 2/3。当 k 个类别数量相等时，Gini = 1 − 1/k。","more":"两类时最大值为 0.5，三类时为 0.667。"},
+   {"t":"当树的数量增多时","task":"<p>在 Random Forest 中把 <code>n_estimators</code> 从 100 增加到 1000。</p>","predict":{"q":"测试准确率通常如何变化？","o":["急剧下降","略有上升或几乎不变","增加一倍","总是达到 100%"],"a":1},"result":"略有上升或保持不变","why":"平均值在达到一定程度后趋于稳定。树多不会导致过拟合，只是计算时间增加。","more":"实践中 100–500 棵树通常就够了。"},
+   {"t":"比例","task":"<p>训练了一棵树。然后把“收入”特征从苏姆换算为百万苏姆（除以 1 000 000），重新训练。</p>","predict":{"q":"预测结果会如何变化？","o":["彻底改变","不会变化——只是阈值数字缩小为原来的 10⁶ 分之一","准确率下降","会报错"],"a":1},"result":"预测结果不变","why":"单调变换保持对象的顺序，因此会找到同样的划分。","more":"因此决策树不需要缩放。"}]
   </script></div>
 </section>
 
@@ -1229,16 +1229,16 @@ print(f"{s:.3f}")
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 8 结业测试"><script type="application/json">
-  [{"q":"预言的位置在哪里？","o":["Bargda","Ildizda","在每个内节点上","Shoxlarda"],"a":0,"e":"Barg — savol berilmaydigan so‘nggi tugun; unda ko‘pchilik sinf yoki o‘rtacha qiymat."},
+  [{"q":"决策树中的预测结果位于哪里？","o":["Bargda","Ildizda","在每个内部节点","Shoxlarda"],"a":0,"e":"叶节点是不再提问的末端节点；其中是多数类别或平均值。"},
    {"q":"[6, 4] taqsimotli tugunning Gini indeksi nechaga teng?","o":["0.48","0.40","0.24","0.52"],"a":0,"e":"1 − (0.36 + 0.16) = 0.48."},
-   {"q":"树如何选择最好的分裂？","o":["选择最能减少重量混合的问题","Tasodifiy savolni","最多值的符号","按字母顺序排列第一个符号"],"a":0,"e":"最大的收益是最小的基尼/."},
-   {"q":"哪个参数不会减少树的过拟合？","o":["random_state","max_depth","min_samples_leaf","ccp_alpha"],"a":0,"e":"random_state faqat tasodifiylikni qayd etadi; qolganlari daraxtni cheklaydi."},
-   {"q":"为什么决策树不需要缩放符号？","o":["问题是这样的： x ≤ t ，并不会改变排序","只有类别字符可以使用树","自动缩放sclearn","这棵树不计算距离，但它仍然需要"],"a":0,"e":"单调的替换可以保存分区."},
-   {"q":"什么是团队学习成功的关键？","o":["模型比随机更准确 ，并且错误不相关","让所有模型都相同","设置模型数为2个","确保每个模型都是100%准确的"],"a":0,"e":"Aniqlik + xilma-xillik."},
-   {"q":"这是一个bootstrap选项...","o":["从n个行中反复选择n次随机","将数据分成两部分","随机删除标签","将测试套件添加到训练中"],"a":0,"e":"With replacement — ba’zi qatorlar takrorlanadi, ~36.8% i tushmaydi."},
-   {"q":"随机森林有什么不同于普通园林？","o":["在每个节点中 ，从随机的符号中查找一个问题","连续读取树木","仅使用一个树","Bootstrap ishlatilmaydi"],"a":0,"e":"max_features 是第二次随机的源头，使树木变得多样化."},
-   {"q":"什么是包外评估？","o":["检查每个树在未出现在其启动副本的行","在测试套件中进行双重评估","计算读数精度","删除最糟糕的树"],"a":0,"e":"没有特殊的测试套件的免费价格."},
-   {"q":"五个独立模型中的每个都准确70%. 大多数选票的精度大概是多少？","o":["83.7%","70%","35%","100%"],"a":0,"e":"Σ_{k=3..5} C(5,k)·0.7ᵏ·0.3⁵⁻ᵏ ≈ 0.837."}]
+   {"q":"决策树如何选择最佳划分？","o":["选使加权混杂度下降最多的问题","随机的问题","选取值最多的特征","选字母顺序排第一的特征"],"a":0,"e":"增益最大即加权 Gini/熵最小。"},
+   {"q":"哪个参数不能减轻树的过拟合？","o":["random_state","max_depth","min_samples_leaf","ccp_alpha"],"a":0,"e":"random_state 只是固定随机性；其余参数会限制树的生长。"},
+   {"q":"为什么决策树不需要对特征做缩放？","o":["问题形如“x ≤ t”，缩放不改变大小顺序","决策树只能处理类别特征","sklearn 会自动做缩放","树不计算距离，但缩放仍然必需"],"a":0,"e":"单调变换保持划分结果不变。"},
+   {"q":"集成学习要见效，主要条件是什么？","o":["各模型优于随机猜测，且错误互不相关","所有模型完全相同","模型数量恰好为 2 个","每个模型都 100% 准确"],"a":0,"e":"准确性 + 多样性。"},
+   {"q":"bootstrap 样本是……","o":["从 n 行中有放回地随机抽取 n 次","把数据平分为两半","随机删除特征","把测试集加入训练"],"a":0,"e":"有放回抽样——有些行重复出现，约 36.8% 未被抽中。"},
+   {"q":"Random Forest 与普通 bagging 有何不同？","o":["每个节点只在随机的一部分特征中寻找问题","各棵树按顺序依次训练","只使用一棵树","不使用 Bootstrap"],"a":0,"e":"max_features 是第二个随机性来源，使各棵树彼此不同。"},
+   {"q":"什么是 OOB（out-of-bag）评估？","o":["每棵树在未进入其 bootstrap 样本的行上接受检验","在测试集上评估两次","计算训练准确率","删除表现最差的树"],"a":0,"e":"无需单独测试集的“免费”评估。"},
+   {"q":"5 个独立模型各自准确率为 70%，多数表决的准确率约为多少？","o":["83.7%","70%","35%","100%"],"a":0,"e":"Σ_{k=3..5} C(5,k)·0.7ᵏ·0.3⁵⁻ᵏ ≈ 0.837."}]
   </script></div>
 </section>
 
@@ -1268,18 +1268,18 @@ print(f"{s:.3f}")
     <li>与 <code>RandomForestClassifier</code>（n_estimators = 10、50、200）比较；给出 OOB 得分和最重要的 3 个特征。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["移动运营商：用户会离开吗？ （合同期限，月付费用，互联网质量，访问次数）.",
-   "银行：有没有贷款？ （收入，工作经验，其他债务，年龄）",
-   "学生：有没有获得奖学金？ （平均成绩，学习时间，参加奥运会，社会活动）.",
-   "在线商店：订单退货吗？ （产品类别，价格，交付时间，客户评分）.",
-   "足球：球队是否能在主场获胜？ （对手排名，最近5场比赛，受伤人数，天气）.",
+  ["移动运营商：用户会流失吗？（合约期限、月费、网络质量、咨询次数）。",
+   "银行：是否发放贷款？（收入、工龄、其他债务、年龄）。",
+   "学生：能否获得奖学金名额？（平均分、出勤、竞赛参与、社会活动）。",
+   "网店：订单会被退货吗？（商品类别、价格、配送时长、顾客评分）。",
+   "足球：球队主场能赢吗？（对手评分、近 5 场比赛、伤病人数、天气）。",
    "load_iris: 3 sinfli daraxt; ildiz savolini qo‘lda tekshiring.",
    "load_wine: daraxt va o‘rmonni taqqoslang; eng muhim 3 kimyoviy belgi.",
-   "load_breast_cancer：max_depth和min_samples_leaf的组合影响 （表4×4）",
-   "出租车：是否会取消订单？ （等待时间，价格，时间 （日/夜），距离）.",
-   "图书馆：本书是否会在预定的时间内退回？ （类型，学生课程，所收到的书数，以前的延误）.",
-   "make_moons(n_samples=300, noise=0.3): daraxt, bagging va Random Forest aniqliklarini solishtiring.",
-   "电网：是否会发生故障？ （温度，负载百分比，设备年龄，最近维修几个月）."]
+   "load_breast_cancer：max_depth 与 min_samples_leaf 的联合影响（4×4 表格）。",
+   "出租车：订单会被取消吗？（等待时间、价格、时段（白天/夜间）、距离）。",
+   "图书馆：图书会按期归还吗？（图书类型、读者年级、借书数量、以往逾期情况）。",
+   "make_moons(n_samples=300, noise=0.3)：比较决策树、bagging 和 Random Forest 的准确率。",
+   "电网：会发生故障吗？（气温、负载 %、设备使用年限、距上次检修的月数）。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1477,7 +1477,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1491,7 +1491,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1512,7 +1512,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' 或 ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1623,7 +1623,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/17_Hierarchical_clustering_va_dendrogramma_qurish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/2_Laboratoriya_ishlari/17_Hierarchical_clustering_va_dendrogramma_qurish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/2_Laboratoriya_ishlari/17_Hierarchical_clustering_va_dendrogramma_qurish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/17_Hierarchical_clustering_va_dendrogramma_qurish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/17_Hierarchical_clustering_va_dendrogramma_qurish.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "A17", "kind": "laboratoriya", "num": 17, "prog": "ml", "title": "层次聚类（Hierarchical clustering）与树状图（dendrogram）绘制", "lead": "一家配送服务要为市内 12 家合作商店开设几个仓库：2 个、4 个还是 5 个？与 K-Means 不同，层次聚类给出的答案不是一个数字，而是一整棵<b>“家族树”</b>——树状图：在任意高度切开它，就能得到任意数量的组。今天你先用交互式“剪刀”切割树状图，再手动并用纯 Python 完成合并，然后用 SciPy 和 scikit-learn 做真正的分析。", "duration": "2 个学时（80 分钟）", "goals": ["手工执行凝聚层次聚类算法的各个步骤", "计算距离矩阵并找出距离最近的一对", "区分 single、complete、average 和 ward 连接（linkage）方法", "使用 SciPy 的 linkage、fcluster 和 dendrogram 函数", "按切割高度或簇的数量切割树状图", "将结果与 sklearn AgglomerativeClustering 进行对比", "用共表型相关系数评价连接方法"], "plan": ["层次聚类（Hierarchical clustering）与树状图（dendrogram）绘制"], "file": "17_Hierarchical_clustering_va_dendrogramma_qurish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A17", "kind": "laboratoriya", "num": 17, "prog": "ml", "title": "层次聚类（Hierarchical clustering）与树状图（dendrogram）绘制", "lead": "一家配送服务要为市内 12 家合作商店开设几个仓库：2 个、4 个还是 5 个？与 K-Means 不同，层次聚类给出的答案不是一个数字，而是一整棵<b>“家族树”</b>——树状图：在任意高度切开它，就能得到任意数量的组。今天你先用交互式“剪刀”切割树状图，再手动并用纯 Python 完成合并，然后用 SciPy 和 scikit-learn 做真正的分析。", "duration": "2课时（80分钟）", "goals": ["手工执行凝聚层次聚类算法的各个步骤", "计算距离矩阵并找出距离最近的一对", "区分 single、complete、average 和 ward 连接（linkage）方法", "使用 SciPy 的 linkage、fcluster 和 dendrogram 函数", "按切割高度或簇的数量切割树状图", "将结果与 sklearn AgglomerativeClustering 进行对比", "用共表型相关系数评价连接方法"], "plan": ["层次聚类（Hierarchical clustering）与树状图（dendrogram）绘制"], "file": "17_Hierarchical_clustering_va_dendrogramma_qurish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>机器学习入门</span></a>
@@ -670,14 +670,14 @@ code{color:var(--accent)}
   <p class="lead-p">点击卡片之前，请先自己回忆定义。</p>
   <div class="w-flip" data-title="8 个基本术语"><script type="application/json">
   [
-   {"t":"层次聚类 （hierarchical clustering）","d":"将对象分为内置组的树. 结果不是单个划分，而是所有级别的连续划分."},
-   {"t":"聚合方法 （bottom-up）","d":"Har bir obyekt alohida klasterdan boshlanadi; har qadamda eng yaqin ikki klaster birlashtiriladi, oxirida bitta klaster qoladi. Amalda eng ko‘p ishlatiladi."},
-   {"t":"划分方法 （上下）","d":"反之，所有物体都在一个集群中，每个步骤将集群分为两部分."},
-   {"t":"Dendrogramma","d":"结合树：叶子物体，每个桥结合，桥的高度结合距离."},
-   {"t":"连接方式 （linkage）","d":"如何测量两个集群之间的距离：单 （最近的对），完整 （最远的对），平均 ， ward （惯性增长）."},
-   {"t":"距离矩阵","d":"图表 n × n：i 行， j 列上的 i 和 j 物体之间的距离. 对称，对角线为零."},
-   {"t":"切断高度","d":"一个横线穿过树枝图，每一个下面的分支都是一个集群."},
-   {"t":"Kofenetik korrelyatsiya","d":"这是一个关联，它显示了树枝图中的桥距离与实际距离的关系 （大约1是好的）."}
+   {"t":"层次聚类（hierarchical clustering）","d":"把对象划分成层层嵌套的群组树。结果不是单一划分，而是各层级的一系列划分。"},
+   {"t":"凝聚法（bottom-up，自底向上）","d":"每个对象起初自成一簇；每一步合并最近的两簇，最后只剩一簇。实践中最常用。"},
+   {"t":"分裂法（top-down，自顶向下）","d":"方向相反：所有对象先在一簇中，每一步把一个簇一分为二。计算代价更高。"},
+   {"t":"Dendrogramma","d":"合并过程的树：叶子是对象，每个“横梁”是一次合并，横梁高度为合并距离。"},
+   {"t":"连接方法（linkage）","d":"度量两簇间距离的规则：single（最近点对）、complete（最远点对）、average（平均）、ward（惯性增量）。"},
+   {"t":"距离矩阵","d":"n × n 表：第 i 行第 j 列是对象 i 与 j 的距离。对称，对角线为零。"},
+   {"t":"切割高度（cut height）","d":"切开树状图的水平线。线以下的每个分支是一个簇。"},
+   {"t":"Kofenetik korrelyatsiya","d":"表示树状图中“横梁”距离与原始距离吻合程度的相关系数（接近 1 为好）。"}
   ]
   </script></div>
 </section>
@@ -737,10 +737,10 @@ code{color:var(--accent)}
     <tr><td>对新对象使用 predict()</td><td>有</td><td>没有（需要重新构树）</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"在聚合集群中，对于n个对象，我们会得到正是n-1个结合.","a":true,"e":"每个合并都会将集群数量减少一个：从n到1n-1步."},
-   {"s":"树叶图上，如果两张叶子是并排画出来的，那么它们肯定是最相似的一对.","a":false,"e":"横向排列只是为了绘图，相似之处在于它们之间的桥梁的高度."},
-   {"s":"每次使用相同的数据和链接，分层聚类都会产生相同的树.","a":true,"e":"没有随机的初始状态算法是决定性的 （如果距离相同 ，则有序规律）."},
-   {"s":"沃德的方法可以用于任何距离 （例如，曼哈顿）.","a":false,"e":"沃德是以平方和为基础的，所以只能用欧几里得距离来计算."}]
+  [{"s":"凝聚聚类对 n 个对象恰好做 n − 1 次合并。","a":true,"e":"每次合并使簇数减一：从 n 到 1 共 n − 1 步。"},
+   {"s":"如果树状图中两片叶子相邻，它们一定是最相似的一对。","a":false,"e":"水平顺序只为绘图。相似度由合并它们的横梁高度表示。"},
+   {"s":"数据和 linkage 相同，层次聚类每次都得到同一棵树。","a":true,"e":"没有随机初始状态——算法是确定性的（距离相等时由顺序规则决定）。"},
+   {"s":"Ward 方法可以搭配任意距离（如曼哈顿距离）。","a":false,"e":"Ward 基于平方和，因此只有配合欧几里得距离才正确。"}]
   </script></div>
 </section>
 
@@ -806,12 +806,12 @@ code{color:var(--accent)}
       var h=hcur(), c=cut(h), L='ABCDEFGHIJKLMNO';
       var mc=$('.a17-map'), mx=mc.getContext('2d'), Wm=340, Hm=320; mx.clearRect(0,0,Wm,Hm);
       mx.strokeStyle='rgba(255,255,255,.08)'; for(var g=0;g<=10;g+=2){ var gx=20+g/10*300, gy=Hm-20-g/10*280; mx.beginPath(); mx.moveTo(gx,Hm-20); mx.lineTo(gx,20); mx.stroke(); mx.beginPath(); mx.moveTo(20,gy); mx.lineTo(320,gy); mx.stroke(); }
-      mx.font='标签 12px JetBrains Mono，单空间';
+      mx.font='bold 12px JetBrains Mono, monospace';
       P.forEach(function(p,i){ var x=20+p[0]/10*300, y=Hm-20-p[1]/10*280; mx.fillStyle=COL[c.lab[i]%COL.length]; mx.beginPath(); mx.arc(x,y,7,0,7); mx.fill(); mx.fillStyle='#F1EEFF'; mx.fillText(L[i],x+9,y-7); });
       var tc=$('.a17-tr'), tx=tc.getContext('2d'), Wt=440, Ht=320, T=24, B=Ht-26; tx.clearRect(0,0,Wt,Ht);
       function yy(v){ return B-v/(H*1.05)*(B-T); } var xs={}, ys={};
       order.forEach(function(id,q){ xs[id]=40+q*(Wt-60)/(N-1); ys[id]=B; });
-      tx.font='标签 12px JetBrains Mono，单空间'; order.forEach(function(id){ tx.fillStyle=COL[c.lab[id]%COL.length]; tx.fillText(L[id],xs[id]-4,B+16); });
+      tx.font='bold 12px JetBrains Mono, monospace'; order.forEach(function(id){ tx.fillStyle=COL[c.lab[id]%COL.length]; tx.fillText(L[id],xs[id]-4,B+16); });
       tx.font='10px JetBrains Mono, monospace'; tx.fillStyle='#8580B0'; tx.strokeStyle='rgba(255,255,255,.08)';
       for(g=0;g<=4;g++){ var v=H*1.05*g/4; tx.beginPath(); tx.moveTo(30,yy(v)); tx.lineTo(Wt-8,yy(v)); tx.stroke(); tx.fillText(v.toFixed(1),2,yy(v)+3); }
       M.forEach(function(m){ var a=m.l, b=m.r; xs[m.id]=(xs[a]+xs[b])/2; ys[m.id]=yy(m.h);
@@ -821,7 +821,7 @@ code{color:var(--accent)}
       $('.a17-v').textContent=h.toFixed(2);
       var gr=[]; for(var q=0;q<c.k;q++) gr.push(''); c.lab.forEach(function(l,i){ gr[l]+=L[i]; });
       var hs=M.map(function(m){return m.h;}), gap=0, gi=0; for(q=0;q+1<hs.length;q++){ if(hs[q+1]-hs[q]>gap){gap=hs[q+1]-hs[q];gi=q;} }
-      $('.a17-st').textContent='Klasterlar soni: '+c.k+'   →   '+gr.join(' | ')+'\nBirlashtirish balandliklari: '+hs.map(function(v){return v.toFixed(2);}).join(', ')+'\nEng katta sakrash: '+hs[gi].toFixed(2)+' → '+hs[gi+1].toFixed(2)+' (shu oraliqda kesilsa — '+(N-gi-1)+' ta klaster)';
+      $('.a17-st').textContent='簇的数量： '+c.k+'   →   '+gr.join(' | ')+'\n合并高度： '+hs.map(function(v){return v.toFixed(2);}).join(', ')+'\n最大跳跃： '+hs[gi].toFixed(2)+' → '+hs[gi+1].toFixed(2)+' （若在此区间内切割—— '+(N-gi-1)+' 个簇）';
     }
     function setK(k){ var hs=M.map(function(m){return m.h;}); var i=N-k-1, lo=i>=0?hs[i]:0, hi=hs[N-k]; $('.a17-h').value=Math.round((lo+hi)/2/(H*1.05)*1000); draw(); }
     $('.a17-h').addEventListener('input',draw);
@@ -926,10 +926,10 @@ print("sklearn, 3 klaster:", lab)
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"Z matritsasi o‘lchami","task":"<p>12 ta do‘kon uchun <code>Z = linkage(X, \"ward\")</code> bajarildi.</p>","predict":{"q":"Z.shape nimaga teng?","o":["(12, 4)","(11, 4)","(12, 12)","(66,)"],"a":1},"result":"<code>(11, 4)</code>","why":"对于n个物体，每一个有4个数字：两个集群号码，高度和成员数.","more":"<code>pdist(X)</code> esa n(n−1)/2 = 66 ta juft masofani qaytaradi."},
-   {"t":"Balandliklar tartibi","task":"<p>单，完整的，平均或病房. <code>Z[:, 2]</code> 让我们来看一下这篇文章.</p>","predict":{"q":"这一柱子的排列是什么？","o":["O‘smaydigan (kamayuvchi)","Kamaymaydigan (o‘suvchi)","Tasodifiy","始终等于"],"a":1},"result":"没有减少的顺序 （单调）.","why":"在这四种方法中，下一个连接永远不会比前一个小，因此树突图不会.","more":"在中心子和中位数方法中 ，这个属性可能会被扭曲 （反转）."},
-   {"t":"fcluster yorliqlari","task":"<p><code>fcluster(Z, t=3, criterion=\"maxclust\")</code> natijasini chop etdingiz.</p>","predict":{"q":"标签从哪个端开始？","o":["0","1","−1","每次都不同"],"a":1},"result":"1, 2, 3","why":"SciPy’da klaster raqamlari 1 dan boshlanadi; sklearn’da esa 0 dan. Ikkalasini solishtirganda buni unutmang.","more":"数字可能不同，而名词的分布是相同的."},
-   {"t":"Zanjir effekti","task":"<p>Bir chiziq bo‘ylab har 1.1 km da joylashgan 9 ta do‘kon va ulardan uzoqdagi ikki kichik guruh. <code>linkage(X, \"single\")</code> bilan 3 ta klaster olindi.</p>","predict":{"q":"这条线上的9家商店是如何分开的？","o":["一个集群","4 分为 2","每一个单独的集群","两个群体之间混在一起"],"a":0},"result":"一个很长的集群.","why":"单一链接只关注最近的对：邻居之间的小距离连接链接.","more":"在小程序中的\"链+2组\"集合中，请查看并与 ward 进行比较."}]
+  [{"t":"Z 矩阵的大小","task":"<p>对 12 家商店执行了 <code>Z = linkage(X, \"ward\")</code>。</p>","predict":{"q":"Z.shape 等于什么？","o":["(12, 4)","(11, 4)","(12, 12)","(66,)"],"a":1},"result":"<code>(11, 4)</code>","why":"n 个对象做 n − 1 次合并，每次含 4 个数：两个簇编号、高度、成员数。","more":"而 <code>pdist(X)</code> 返回 n(n−1)/2 = 66 个两两距离。"},
+   {"t":"高度的顺序","task":"<p>无论用哪种方法（single、complete、average 或 ward），请查看 <code>Z[:, 2]</code> 列。</p>","predict":{"q":"这一列按什么顺序排列？","o":["非递增（递减）","非递减（递增）","Tasodifiy","总是相等"],"a":1},"result":"非递减顺序（单调）。","why":"这四种方法中，后一次合并绝不会低于前一次——所以树状图不会“缠乱”。","more":"centroid 和 median 方法可能破坏这一性质（倒置）。"},
+   {"t":"fcluster 标签","task":"<p><code>fcluster(Z, t=3, criterion=\"maxclust\")</code> natijasini chop etdingiz.</p>","predict":{"q":"标签从几开始编号？","o":["0","1","−1","每次都不同"],"a":1},"result":"1, 2, 3","why":"SciPy 中簇编号从 1 开始，sklearn 中从 0 开始。比较两者时别忘了这一点。","more":"编号只是名称——划分相同，编号也可能不同。"},
+   {"t":"链式效应","task":"<p>一条直线上每隔 1.1 公里有一家店，共 9 家，远处还有两个小组。用 <code>linkage(X, \"single\")</code> 得到 3 个簇。</p>","predict":{"q":"直线上的 9 家店会怎样划分？","o":["全部归入一个簇","分成两组，每组 4 家","每家单独成簇","混入另外两个组"],"a":0},"result":"一个长条形的簇。","why":"single-linkage 只看最近点对：相邻店之间的小距离把链条一环环连起来。","more":"在组件的“链 + 2 组”数据集上观察，并与 ward 比较。"}]
   </script></div>
 </section>
 
@@ -1240,11 +1240,11 @@ print("Hajmlar:", *sorted(np.bincount(lab)[1:], reverse=True))
     <div><span class="e">:ik-hujjat:</span><b>文本</b>按“主题 → 子主题”对新闻进行层层嵌套分组。</div>
   </div>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"在单一链接中，如何确定两个集群之间的距离？","o":["最近的两个成员之间的距离","两个长项之间的最大距离","中心间距离","所有对的平均值"],"a":0,"e":"single = min; complete = max; average = o‘rtacha."},
-   {"q":"20个对象的SciPy链接矩阵有多少行？","o":["19","20","190","400"],"a":0,"e":"n − 1 ta birlashtirish."},
-   {"q":"什么是SciPy函数，它可以切出树枝图的高度？","o":["fcluster(Z, t, criterion=\"distance\")","linkage(Z, t)","pdist(Z)","cophenet(Z)"],"a":0,"e":"fcluster — daraxtdan yorliqlar oladi; maxclust mezoni esa klasterlar sonini cheklaydi."},
-   {"q":"链式效应是哪一种连接方式的特征？","o":["single","complete","ward","average"],"a":0,"e":"由于它只关注最近的对，所以近邻链变成了一个集群."},
-   {"q":"Kofenetik korrelyatsiya 0.95 bo‘lsa, bu nimani bildiradi?","o":["树枝图可以更好地显示实际距离","集群数量95个","模型具有95%的精度","数据包含 5% 的异常值"],"a":0,"e":"它是桥梁距离与实际距离之间的相关性."}]
+  [{"q":"single-linkage 中两簇间距离如何定义？","o":["最近两个成员间的距离","最远两个成员间的距离","两个中心间的距离","所有点对的平均值"],"a":0,"e":"single = 最小值；complete = 最大值；average = 平均值。"},
+   {"q":"20 个对象的 SciPy linkage 矩阵有多少行？","o":["19","20","190","400"],"a":0,"e":"n − 1 次合并。"},
+   {"q":"SciPy 中按高度切割树状图的函数是哪个？","o":["fcluster(Z, t, criterion=\"distance\")","linkage(Z, t)","pdist(Z)","cophenet(Z)"],"a":0,"e":"fcluster 从树中提取标签；maxclust 准则则限制簇数。"},
+   {"q":"“链式效应”是哪种连接方法的特点？","o":["single","complete","ward","average"],"a":0,"e":"由于只看最近点对，一串相邻的点会变成一个簇。"},
+   {"q":"共表型相关系数为 0.95 说明什么？","o":["树状图很好地反映了原始距离","簇数为 95","模型准确率为 95%","数据中有 5% 异常值"],"a":0,"e":"它是横梁距离与原始距离之间的相关系数。"}]
   </script></div>
 </section>
 
@@ -1266,18 +1266,18 @@ print("Hajmlar:", *sorted(np.bincount(lab)[1:], reverse=True))
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习主题：<b>“DBSCAN and Hierarchical clustering”</b>（4 学时）。按照你的变式编制一个包含 15–40 个对象的教学数据集，用四种 linkage 方法构建树状图（在计算机上用 matplotlib 绘图），比较共表型相关系数，并有理有据地切割树。另外：用 <code>sklearn.cluster.DBSCAN</code> 对同一数据聚类并比较结果（写出选择 <code>eps</code> 和 <code>min_samples</code> 的过程）。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["确定该市20家药店的夜间值班区域.",
-   "30名学生在4个科目中分别获得成绩，形成学习小组.",
-   "这15款智能手机的价格，屏幕，电池和摄像头等指标是型号家族.",
-   "25种水果的糖分，酸和维生素C含量 （有条件） 口味组.",
-   "20个足球队的进球，丢球和控球技巧.",
-   "该地区18所学校的学生数量和平均测试成绩 （有条件）.",
-   "24种产品的价格，销量和排名指标分组.",
-   "16台计算机的处理器频率，RAM和SSD容量配置类.",
-   "20首歌曲的节奏 （BPM），持续时间和能量水平播放列表.",
-   "30个巴士站的每日乘客数量和坐标航线区域.",
-   "15本书的页面数，排名和出版年份图书馆分类.",
-   "20个Telegram频道的订阅人数，每日帖子和平均浏览量 （有条件）."]
+  ["城市中 20 家药店的坐标——划定夜间值班区域。",
+   "30 名学生 4 门课的成绩——组建学习小组。",
+   "15 款智能手机的价格、屏幕、电池和摄像头指标——机型系列。",
+   "25 种水果的糖、酸和维生素 C 含量（虚构）——口味分组。",
+   "20 支球队的进球、失球和控球率——比赛风格。",
+   "某州 18 所学校的学生数和平均测试成绩（虚构）。",
+   "24 种商品的价格、销量和评分——品类分组。",
+   "16 台电脑的处理器频率、RAM 和 SSD 容量——配置等级。",
+   "20 首歌的节奏（BPM）、时长和能量水平——歌单类别。",
+   "30 个公交站的日均客流与坐标——线路分区。",
+   "15 本书的页数、评分和出版年份——图书馆分区。",
+   "20 个 Telegram 频道的订阅数、每日发帖数和平均浏览量（虚构）。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1475,7 +1475,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1489,7 +1489,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1621,7 +1621,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

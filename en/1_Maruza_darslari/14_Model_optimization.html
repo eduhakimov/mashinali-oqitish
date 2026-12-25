@@ -670,16 +670,16 @@ code{color:var(--accent)}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Parameter of the model","d":"The model learns from the data what it's learning: linear regression coefficients, partition boundaries in a tree."},
-   {"t":"Giperparametr (hyperparameter)","d":"Settings that a human (or search algorithm) chooses before training: max_depth, n_neighbors, C, learning_rate."},
-   {"t":"Validatsiya to‘plami","d":"A non-training part used to select hyperparameters. is for configuration, unlike a test suite."},
-   {"t":"Hold-out","d":"Divide the data into train/validation (or train/test) once. It's simple, but it subtracts depending on how you divide the result."},
-   {"t":"K-fold cross-validation","d":"Ma’lumot k ta teng qismga (fold) bo‘linadi; har bir qism navbat bilan validatsiya, qolganlari train. k ta baho o‘rtachasi olinadi."},
-   {"t":"Stratified k-fold","d":"The k-fold, where the ratio of classes in each fold is maintained as it would be for the entire data set."},
-   {"t":"Grid search","d":"Test all predefined combinations of hyperparameters (networks) with cross-validation to select the best one."},
-   {"t":"Random search","d":"Testing hyperparameters randomly n_times from distributions is often more efficient than grid testing on the same budget."},
-   {"t":"Leakage of data","d":"This is where information about validation or test data gets sucked into training, and the result is overly optimistic evaluations."},
-   {"t":"Nested cross-validation","d":"Internal CV selection of hyperparameters, external CV honest evaluation of the whole process of identification + training."}
+   {"t":"Model parameter","d":"Values the model learns from data by itself during training: linear regression coefficients, split thresholds in a tree."},
+   {"t":"Giperparametr (hyperparameter)","d":"Settings chosen by a human (or a search algorithm) before training: max_depth, n_neighbors, C, learning_rate."},
+   {"t":"Validation set","d":"A part not used in training, used for choosing hyperparameters. Unlike the test set, it is for “tuning”."},
+   {"t":"Hold-out","d":"Splitting the data into train/validation (or train/test) once. Simple, but the result “jumps” depending on the split."},
+   {"t":"K-fold cross-validation","d":"The data is divided into k equal parts (folds); each part in turn is validation, the rest train. The mean of k scores is taken."},
+   {"t":"Stratified k-fold","d":"A k-fold in which each fold keeps the class proportions of the whole data. The standard choice in classification (especially with imbalanced classes)."},
+   {"t":"Grid search","d":"Trying all predefined combinations of hyperparameters (a grid) with cross-validation and picking the best."},
+   {"t":"Random search","d":"Trying hyperparameters drawn randomly from distributions n_iter times. Often more efficient than grid on the same budget."},
+   {"t":"Data leakage","d":"Information about validation or test data “leaking” into training. Result: an overly optimistic estimate."},
+   {"t":"Nested cross-validation","d":"Inner CV — choosing hyperparameters; outer CV — honest evaluation of the whole “selection + training” process."}
   ]
   </script></div>
 </section>
@@ -787,9 +787,9 @@ print(f"Eng kichik: {min(natija):.3f}, eng katta: {max(natija):.3f}")
         var one=(mode!=='lo')&&(a===0||b===0); if(one) bad++;
         h+='<span class="'+(one?'m14-bad':'')+'">val A:'+a+' B:'+b+'</span></div>'; }
       g.innerHTML=h;
-      var t={kf:'KFold (shuffle=False): foldlar ketma-ket bo‘laklar. ',ks:'KFold(shuffle=True, random_state=7): avval aralashtirib, keyin bo‘ladi. ',sk:'StratifiedKFold: har foldda A:B nisbati ≈ 12:8 saqlanadi. ',ts:'TimeSeriesSplit: train does not always GET validation learn from the future. ',lo:'Leave-One-Out: k = n = 20; har safar bitta obyekt validatsiyada. Juda qimmat, katta n uchun noqulay. '}[mode];
-      t+=bad?('\n'+bad+' only BITTA class was validated in each fold this value of the fold is unreliable (class balance is broken).'):'\nHar bir foldda ikkala sinf ham bor.';
-      if(mode==='ts') t+='\nDiqqat: boshidagi obyektlar hech qachon validatsiyada emas, oxirgilari hech qachon train’da emas — vaqt qatorlari uchun bu to‘g‘ri.';
+      var t={kf:'KFold (shuffle=False): folds are consecutive chunks. ',ks:'KFold(shuffle=True, random_state=7): shuffles first, then splits. ',sk:'StratifiedKFold: each fold keeps the A:B ratio ≈ 12:8. ',ts:'TimeSeriesSplit: train always comes BEFORE validation — no learning “from the future”. ',lo:'Leave-One-Out: k = n = 20; one object in validation each time. Very expensive, inconvenient for large n. '}[mode];
+      t+=bad?('\n'+bad+' fold(s) got only ONE class in validation — the score on such a fold is unreliable (class balance is broken).'):'\nEvery fold contains both classes.';
+      if(mode==='ts') t+='\nNote: the first objects are never in validation and the last never in train — this is correct for time series.';
       w.querySelector('.m14-st').textContent=t; }
     w.querySelectorAll('.m14-tab').forEach(function(b){ b.addEventListener('click',function(){ mode=b.dataset.m; w.querySelectorAll('.m14-tab').forEach(function(x){ x.classList.toggle('on',x===b); }); draw(); }); });
     w.querySelector('.m14-k').addEventListener('input',draw); draw();
@@ -913,7 +913,7 @@ print(jad.round(3))
     function X(c){ return P+c*(W-P-8); } function Y(g){ return H-P-g*(H-P-8); }
     function base(cx){ var img=cx.createImageData(W,H); for(var py=0;py<H;py++) for(var px=0;px<W;px++){ var c=(px-P)/(W-P-8), g=(H-P-py)/(H-P-8), o=(py*W+px)*4;
         if(c<0||c>1||g<0||g>1){ img.data[o+3]=0; continue; } var v=f(c,g), t=Math.max(0,Math.min(1,(v-0.58)/0.4)); img.data[o]=20+t*212; img.data[o+1]=17+t*104; img.data[o+2]=46+t*203; img.data[o+3]=255; }
-      cx.putImageData(img,0,0); cx.fillStyle='#8580B0'; cx.font='10px JetBrains Mono, monospace'; cx.fillText('C (log) → muhim',W-120,H-10); cx.save(); cx.translate(12,Y(0.15)); cx.rotate(-Math.PI/2); cx.fillText('gamma (log) → virtually unaffected',0,0); cx.restore(); }
+      cx.putImageData(img,0,0); cx.fillStyle='#8580B0'; cx.font='10px JetBrains Mono, monospace'; cx.fillText('C (log) → important',W-120,H-10); cx.save(); cx.translate(12,Y(0.15)); cx.rotate(-Math.PI/2); cx.fillText('gamma (log) → almost no effect',0,0); cx.restore(); }
     function gridPts(m){ var a=[]; for(var i=0;i<m;i++) for(var j=0;j<m;j++) a.push([m===1?0.5:i/(m-1), m===1?0.5:j/(m-1)]); return a; }
     function best(A){ var b=A[0]; A.forEach(function(p){ if(f(p[0],p[1])>f(b[0],b[1])) b=p; }); return b; }
     function pts(cx,A,sq){ var b=best(A); A.forEach(function(p){ cx.fillStyle=(p===b)?'#FBBF24':'#F1EEFF'; cx.strokeStyle='#0B1020'; cx.lineWidth=2; cx.beginPath(); if(sq) cx.rect(X(p[0])-5,Y(p[1])-5,10,10); else cx.arc(X(p[0]),Y(p[1]),5.5,0,7); cx.stroke(); cx.fill(); });
@@ -922,13 +922,13 @@ print(jad.round(3))
     function draw(extra){ var m=+w.querySelector('.m14-b').value, G=gridPts(m);
       var c1=w.querySelector('.m14-c1').getContext('2d'), c2=w.querySelector('.m14-c2').getContext('2d'); base(c1); base(c2);
       var bg=pts(c1,G,true), br=pts(c2,RP,false), mx=f(0.71,0.35);
-      var t='Haqiqiy maksimum: '+mx.toFixed(3)+'\nGrid ('+m+'×'+m+'): eng yaxshi '+f(bg[0],bg[1]).toFixed(3)+' — C ning faqat '+m+' ta turli qiymati sinaldi (pastdagi qizil chiziqchalar)\nRandom ('+(m*m)+' point): the best '+f(br[0],br[1]).toFixed(3)+' — C ning '+(m*m)+' different values of ta were tested';
+      var t='True maximum: '+mx.toFixed(3)+'\nGrid ('+m+'×'+m+'): eng yaxshi '+f(bg[0],bg[1]).toFixed(3)+' — for C only '+m+' different values were tried (the red ticks below)\nRandom ('+(m*m)+' points): best '+f(br[0],br[1]).toFixed(3)+' — for C '+(m*m)+' different values were tried';
       w.querySelector('.m14-st').textContent=t+(extra||''); }
     w.querySelector('.m14-b').addEventListener('change',function(){ newR(); draw(); });
     w.querySelector('.m14-new').addEventListener('click',function(){ newR(); draw(); });
     w.querySelector('.m14-rep').addEventListener('click',function(){ var m=+w.querySelector('.m14-b').value, G=gridPts(m), gb=f.apply(null,best(G)), s=0, win=0, T=500;
       for(var r=0;r<T;r++){ var A=[]; for(var i=0;i<m*m;i++) A.push([rnd(),rnd()]); var v=f.apply(null,best(A)); s+=v; if(v>gb) win++; }
-      draw('\n\n'+T+' random search average best in each iteration: '+(s/T).toFixed(3)+'; grid natijasi: '+gb.toFixed(3)+'.\nRandom search '+Math.round(100*win/T)+'% of the time, it was better than grid.'); });
+      draw('\n\n'+T+' repetitions, the average best of random search: '+(s/T).toFixed(3)+'; grid natijasi: '+gb.toFixed(3)+'.\nRandom search '+Math.round(100*win/T)+'% of cases it found a better result than grid.'); });
     newR(); draw();
   })();
   </script>
@@ -988,13 +988,13 @@ for d, a, b in zip(chuq, tr.mean(axis=1), va.mean(axis=1)):
 
   <h3>9. Practical workflow</h3>
   <div class="w-order" data-title="The correct order for tuning a model" data-desc="Put the steps in the correct order."><script type="application/json">
-  ["Ma’lumotni train va test ga bo‘lish (stratify=y, random_state) — test seyfga","Gather all pre-processing steps and model into a Pipeline","Obtaining a simple base model estimate for comparison with cross-validation","Specify the grid or distribution of hyperparameters","Running GridSearchCV or RandomizedSearchCV on a train","Analyzing the best_params_ , cv_results_ and validation curve","Evaluate and report the selected model once in a test set"]
+  ["Splitting the data into train and test (stratify=y, random_state) — the test goes into a safe","Assembling all preprocessing steps and the model into a Pipeline","Getting a simple baseline model's score with cross-validation for comparison","Defining the grid or distributions of hyperparameters","Running GridSearchCV / RandomizedSearchCV on train","Analyzing best_params_, cv_results_ and the validation curve","Evaluating the chosen model once on the test set and writing a report"]
   </script></div>
   <div class="w-tf" data-title="Quick check: Topic 14.1"><script type="application/json">
-  [{"s":"It is normal practice to select hyperparameters based on the result in a test set.","a":false,"e":"So the test scores are optimistic. Selection is in validation/CV, and Test only at the end."},
-   {"s":"In a 5-fold CV, each object is validated exactly once.","a":true,"e":"Folders are divided into sections that don't intersect the data."},
-   {"s":"With 4 C and 5 gamma values, the 10-fold GridSearchCV trains 20 models.","a":false,"e":"4 · 5 = 20 kombinatsiya, har biri 10 marta: 200 ta (+1 refit)."},
-   {"s":"Vaqt qatorlari uchun shuffle=True bilan KFold ishlatish to‘g‘ri.","a":false,"e":"The model learns from the future."}]
+  [{"s":"Choosing hyperparameters by the result on the test set is normal practice.","a":false,"e":"Then the test estimate becomes optimistic. Selection is on validation/CV, the test only at the end."},
+   {"s":"In 5-fold CV each object takes part in validation exactly once.","a":true,"e":"Folds split the data into non-overlapping parts."},
+   {"s":"10-fold GridSearchCV with 4 values of C and 5 of gamma trains 20 models.","a":false,"e":"4 · 5 = 20 combinations, each 10 times: 200 (+1 refit)."},
+   {"s":"For time series it is correct to use KFold with shuffle=True.","a":false,"e":"The model learns “from the future”. TimeSeriesSplit is needed."}]
   </script></div>
 </section>
 
@@ -1145,23 +1145,23 @@ print(f"CV: {rs.best_score_:.4f}")
     <div><span class="e">:ik-yurak:</span><b>Medicine</b>GroupKFold is used so that several tests of the same patient do not end up in different folds; otherwise the model “recognizes” the patient.</div>
   </div>
   <div class="w-match" data-title="The situation and the correct CV method"><script type="application/json">
-  [["Credit fraud: 1% is fraudulent, 99% is honest.","StratifiedKFold"],["Forecasting the exchange rate for tomorrow","TimeSeriesSplit"],["20 x-rays of one patient","GroupKFold"],["Experimental data for only 25 objects","Leave-One-Out"],["Housing prices in the mixed order (regression)","KFold(shuffle=True)"]]
+  [["Credit fraud: 1% fraudsters, 99% honest","StratifiedKFold"],["Predicting tomorrow's exchange rate","TimeSeriesSplit"],["20 X-ray images of one patient","GroupKFold"],["Experimental data with only 25 objects","Leave-One-Out"],["House prices in random order (regression)","KFold(shuffle=True)"]]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 14"><script type="application/json">
-  [{"q":"Which of the following is a hyperparameter?","o":["n_neighbors in k-NN","Linear regression coefficient","Tree partition boundary (found fit)","SVM base vectors"],"a":0,"e":"Giperparametr o‘qitishdan oldin tanlanadi; qolganlari fit() natijasi."},
-   {"q":"In 5-fold CV, how many times is the model trained?","o":["5","1","4","10"],"a":0,"e":"Each fold is validated once."},
-   {"q":"If there is an imbalance in grades, which CV is recommended?","o":["StratifiedKFold","KFold(shuffle=False)","TimeSeriesSplit","Hold-out 50/50"],"a":0,"e":"In each column, the ratio of classes is preserved."},
-   {"q":"Grid: C — 5 qiymat, gamma — 4 qiymat, kernel — 2 qiymat, cv = 3. Nechta CV o‘qitish?","o":["120","11","40","60"],"a":0,"e":"5·4·2 = 40 kombinatsiya × 3 = 120."},
-   {"q":"What's the main advantage of random search over grid search?","o":["Tests multiple values of an important parameter in the same budget","Always finds the global optimum","Does not require cross-validation","Works only with integer parameters"],"a":0,"e":"An overview is provided by Bergstra and Bengio (2012)."},
-   {"q":"What's the best way to prevent data leakage?","o":["Pre-processing in the pipeline","Enlarge the test set","random_state is set","Ko‘proq fold"],"a":0,"e":"The pipeline only fits the scaler/selector on each fold in the train."},
-   {"q":"What is the best_estimator_ in GridSearchCV?","o":["Re-trained model in the whole train with best parameters","Model of the first fold","The best CV price","Parametrlar lug‘ati"],"a":0,"e":"refit=True bo‘lsa avtomatik qayta o‘qitiladi."},
-   {"q":"Why is KFold wrong with simple shuffle on time series?","o":["The model learns from future data to make optimistic judgments","Hisoblash sekinlashadi","Decreases the number of folders","sklearn gives an error"],"a":0,"e":"There's no real way to know the future."},
-   {"q":"Which grid is better for parameter C?","o":["[0.01, 0.1, 1, 10, 100]","[1, 2, 3, 4, 5]","[0.5, 0.6, 0.7]","[100]"],"a":0,"e":"The effect of C is ordered (logarithmic scale)."},
-   {"q":"What is a Nested CV for?","o":["For a fair valuation that also takes into account the hyperparameter selection process","To clean the data","More options to test","To speed up the model"],"a":0,"e":"Internal CV selection, external CV evaluation. This is the most important part of your job description."}]
+  [{"q":"Which of the following is a hyperparameter?","o":["n_neighbors in k-NN","A linear regression coefficient","A split threshold in a tree (found by fit)","SVM support vectors"],"a":0,"e":"A hyperparameter is chosen before training; the others are results of fit()."},
+   {"q":"In 5-fold CV, how many times is the model trained?","o":["5","1","4","10"],"a":0,"e":"Each fold is validation once."},
+   {"q":"Which CV is recommended in classification with imbalanced classes?","o":["StratifiedKFold","KFold(shuffle=False)","TimeSeriesSplit","Hold-out 50/50"],"a":0,"e":"The class proportions are preserved in every fold."},
+   {"q":"Grid: C — 5 values, gamma — 4 values, kernel — 2 values, cv = 3. How many CV fits?","o":["120","11","40","60"],"a":0,"e":"5·4·2 = 40 kombinatsiya × 3 = 120."},
+   {"q":"What is the main advantage of random search over grid search?","o":["On the same budget it tries more distinct values of the important parameter","It always finds the global optimum","It requires no cross-validation","It works only with integer parameters"],"a":0,"e":"The observation of Bergstra and Bengio (2012)."},
+   {"q":"What is the main tool for preventing data leakage?","o":["Preprocessing inside a Pipeline","Enlarging the test set","Setting random_state","More folds"],"a":0,"e":"A Pipeline fits the scaler/selector in each fold on train only."},
+   {"q":"What is best_estimator_ in GridSearchCV?","o":["The model retrained on the whole train with the best parameters","The model of the first fold","The best CV score","A dictionary of parameters"],"a":0,"e":"With refit=True it is retrained automatically."},
+   {"q":"Why is ordinary KFold with shuffle wrong for time series?","o":["The model learns from future data and gets an optimistic score","Computation slows down","The number of folds decreases","sklearn raises an error"],"a":0,"e":"In reality future data is not available."},
+   {"q":"Which grid is better for the C parameter?","o":["[0.01, 0.1, 1, 10, 100]","[1, 2, 3, 4, 5]","[0.5, 0.6, 0.7]","[100]"],"a":0,"e":"The effect of C depends on the order of magnitude (logarithmic scale)."},
+   {"q":"Why is nested CV needed?","o":["For an honest estimate that also accounts for the hyperparameter selection process","For cleaning the data","For trying more parameters","For speeding up the model"],"a":0,"e":"Inner CV for selection, outer CV for evaluation."}]
   </script></div>
 </section>
 
@@ -1185,18 +1185,18 @@ print(f"CV: {rs.best_score_:.4f}")
   <h2>Independent work</h2>
   <p>Independent work topic from the course syllabus: <b>“Cross-validation and hyperparameter optimization”</b> (4 hours). For your variant: (1) split into train/test; (2) build a Pipeline; (3) compare GridSearchCV and RandomizedSearchCV with an equal budget; (4) draw a validation curve; (5) evaluate the final model on the test set once. In the report every result should be given as “mean ± std”.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["load_breast_cancer + SVC: C va gamma, scoring=\"roc_auc\".",
-   "load_wine + KNeighborsClassifier: n_neighbors, weights, p (Manhattan/Euklid)  most commonly-used names.",
+  ["load_breast_cancer + SVC: C and gamma, scoring=\"roc_auc\".",
+   "load_wine + KNeighborsClassifier: n_neighbors, weights, p (Manhattan/Euclidean).",
    "load_digits + RandomForestClassifier: n_estimators, max_depth, max_features (RandomizedSearchCV, n_iter=20).",
-   "load_diabetes + Ridge: alpha (logarifmik to‘r), scoring=\"neg_mean_absolute_error\".",
+   "load_diabetes + Ridge: alpha (logarithmic grid), scoring=\"neg_mean_absolute_error\".",
    "load_iris + DecisionTreeClassifier: max_depth, min_samples_leaf, criterion; nested CV bahosi.",
    "load_breast_cancer + LogisticRegression: C, penalty (l1/l2, solver=\"liblinear\"), scoring=\"f1\".",
-   "load_digits + Pipeline(PCA, SVC): n_components va C birgalikda.",
-   "load_wine + GradientBoostingClassifier: learning_rate, n_estimators, and max_depth.",
-   "make_classification(weights=[0.9, 0.1]) + LogisticRegression: accuracy va balanced_accuracy bilan sozlash farqi.",
-   "O‘zingiz tuzgan sotuvlar vaqt qatori (24 oy, shartli) + Ridge: TimeSeriesSplit va KFold(shuffle) natijalari farqi.",
-   "load_breast_cancer + AdaBoostClassifier: n_estimators and learning_rate, the validation curve.",
-   "load_digits + KNeighborsClassifier: experience of leakage (inside and outside the scaling pipeline)."]
+   "load_digits + Pipeline(PCA, SVC): n_components and C together.",
+   "load_wine + GradientBoostingClassifier: learning_rate, n_estimators, max_depth.",
+   "make_classification(weights=[0.9, 0.1]) + LogisticRegression: the difference between tuning on accuracy and on balanced_accuracy.",
+   "A sales time series you make yourself (24 months, hypothetical) + Ridge: the difference between TimeSeriesSplit and KFold(shuffle) results.",
+   "load_breast_cancer + AdaBoostClassifier: n_estimators and learning_rate, validation curve.",
+   "load_digits + KNeighborsClassifier: a leakage experiment (scaling inside and outside the Pipeline)."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1429,7 +1429,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Memorize the keyboard shortcuts');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' or ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1540,7 +1540,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -670,16 +670,16 @@ code{color:var(--accent)}
   <p class="lead-p">Сначала попробуйте сами вспомнить значение термина, а затем нажмите на карточку и проверьте себя.</p>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
-   {"t":"Матрица путаницы","d":"Таблица реальных и прогнозируемых классов. 4 ячейки в каждом классе: TP, FP, FN, TN."},
-   {"t":"TP / TN","d":"True Positive — ijobiy holat to‘g‘ri topildi; True Negative — salbiy holat to‘g‘ri rad etildi."},
-   {"t":"FP (ошибка I типа)","d":"False Positive ложный сигнал: модель сказала \"да\", когда на самом деле это было не так."},
-   {"t":"ФН (ошибка II типа)","d":"False Negative Пропущенный: модель сказала \"нет\", а на самом деле это было \"да\"."},
-   {"t":"Accuracy (aniqlik)","d":"(TP + TN) / hammasi — to‘g‘ri javoblar ulushi. Nomutanosib sinflarda aldamchi."},
-   {"t":"Precision (уровень точности)","d":"Сколько из тех, кто говорит TP / (TP + FP) модель ha действительно ha."},
-   {"t":"Recall (полнота, чувствительность, TPR)","d":"TP / (TP + FN) Сколько реальных ha модель нашла."},
-   {"t":"F1-score","d":"Гармоническая средняя для точности и отзыва: 2·P·R / (P + R)."},
-   {"t":"Threshold (chegara)","d":"Ehtimol shu qiymatdan katta bo‘lsa «ha» deyiladi. Sukut bo‘yicha 0.5; o‘zgartirib precision va recall muvozanati boshqariladi."},
-   {"t":"ROC-AUC","d":"ROC — barcha chegaralar uchun (FPR, TPR) nuqtalari egri chizig‘i. AUC — uning ostidagi yuza: 0.5 — tasodifiy, 1 — ideal."}
+   {"t":"Confusion matrix (матрица путаницы)","d":"Таблица настоящих и предсказанных классов. Для двух классов 4 ячейки: TP, FP, FN, TN. Обычное название: матрица ошибок."},
+   {"t":"TP / TN","d":"True Positive — положительный случай найден верно; True Negative — отрицательный случай верно отклонён."},
+   {"t":"FP (ошибка I рода)","d":"False Positive — «ложная тревога»: модель сказала «да», а на самом деле «нет». Например, обычное письмо признано спамом."},
+   {"t":"FN (ошибка II рода)","d":"False Negative — «пропуск»: модель сказала «нет», а на самом деле «да». Например, мошеннический платёж прошёл."},
+   {"t":"Accuracy (доля верных ответов)","d":"(TP + TN) / все — доля правильных ответов. Обманчива при несбалансированных классах."},
+   {"t":"Precision (точность)","d":"TP / (TP + FP) — сколько из ответов «да» модели действительно «да»."},
+   {"t":"Recall (полнота, sensitivity, TPR)","d":"TP / (TP + FN) — сколько настоящих «да» нашла модель."},
+   {"t":"F1-score","d":"Гармоническое среднее precision и recall: 2·P·R / (P + R). Высоко, только если высоки оба."},
+   {"t":"Threshold (chegara)","d":"Если вероятность больше этого значения, ответ «да». По умолчанию 0.5; меняя порог, управляют балансом precision и recall."},
+   {"t":"ROC-AUC","d":"ROC — кривая точек (FPR, TPR) для всех порогов. AUC — площадь под ней: 0.5 — случайно, 1 — идеально."}
   ]
   </script></div>
 </section>
@@ -831,7 +831,7 @@ print(f"F1-score:    {f1:.3f}")
       h+='<line x1="20" y1="200" x2="400" y2="200" stroke="#8580B0"/>';
       h+='<line x1="'+X(t)+'" y1="18" x2="'+X(t)+'" y2="205" stroke="#FBBF24" stroke-width="2.5"/>';
       h+='<text x="'+(X(t)+5)+'" y="28" fill="#FBBF24" font-size="11" font-family="JetBrains Mono">t</text>';
-      h+='<text x="24" y="222" fill="#8580B0" font-size="11">0</text><text x="396" y="222" fill="#8580B0" font-size="11" text-anchor="end">1  (model bali)</text>';
+      h+='<text x="24" y="222" fill="#8580B0" font-size="11">0</text><text x="396" y="222" fill="#8580B0" font-size="11" text-anchor="end">1  (оценка модели)</text>';
       h+='<text x="24" y="16" fill="#FB7185" font-size="11">• ijobiy ('+d.P.length+')</text><text x="150" y="16" fill="#38BDF8" font-size="11">• salbiy ('+d.N.length+')</text>';
       w.querySelector('.m09-h').innerHTML=h;
       var R=function(fpr,tpr){ return [25+fpr*190, 205-tpr*190]; }, path='', pts=[];
@@ -841,12 +841,12 @@ print(f"F1-score:    {f1:.3f}")
       r+='<line x1="25" y1="205" x2="215" y2="15" stroke="#8580B0" stroke-dasharray="5 4"/>';
       r+='<path d="'+path+'" fill="none" stroke="#E879F9" stroke-width="3"/>';
       r+='<circle cx="'+q0[0]+'" cy="'+q0[1]+'" r="6" fill="#FBBF24"/>';
-      r+='<text x="120" y="225" fill="#8580B0" font-size="10" text-anchor="middle">FPR</text><text x="12" y="110" fill="#8580B0" font-size="10" transform="rotate(-90 12 110)" text-anchor="middle">TPR (отзыв)</text>';
+      r+='<text x="120" y="225" fill="#8580B0" font-size="10" text-anchor="middle">FPR</text><text x="12" y="110" fill="#8580B0" font-size="10" transform="rotate(-90 12 110)" text-anchor="middle">TPR (recall)</text>';
       r+='<text x="205" y="195" fill="#E879F9" font-size="12" text-anchor="end" font-family="JetBrains Mono">AUC = '+A.toFixed(3)+'</text>';
       w.querySelector('.m09-r').innerHTML=r;
-      w.querySelector('.m09-cm').innerHTML='<div class="h"></div><div class="h">прогноз +</div><div class="h">прогноз -</div><div class="h">действительность +</div><div class="tp">TP '+c0.tp+'</div><div class="fn">FN '+c0.fn+'</div><div class="h">haqiqat −</div><div class="fp">FP '+c0.fp+'</div><div class="tn">TN '+c0.tn+'</div>';
+      w.querySelector('.m09-cm').innerHTML='<div class="h"></div><div class="h">прогноз +</div><div class="h">прогноз −</div><div class="h">факт +</div><div class="tp">TP '+c0.tp+'</div><div class="fn">FN '+c0.fn+'</div><div class="h">факт −</div><div class="fp">FP '+c0.fp+'</div><div class="tn">TN '+c0.tn+'</div>';
       var acc=(c0.tp+c0.tn)/N, pr=c0.tp+c0.fp?c0.tp/(c0.tp+c0.fp):0, rc=tpr0, f1=pr+rc?2*pr*rc/(pr+rc):0;
-      w.querySelector('.m09-m').textContent='Accuracy  = '+acc.toFixed(3)+'\nPrecision = '+(c0.tp+c0.fp?pr.toFixed(3):'(никто не является +)')+'\nRecall    = '+rc.toFixed(3)+'\nF1-score  = '+f1.toFixed(3)+'\nFPR       = '+fpr0.toFixed(3);
+      w.querySelector('.m09-m').textContent='Accuracy  = '+acc.toFixed(3)+'\nPrecision = '+(c0.tp+c0.fp?pr.toFixed(3):'— (никто не «+»)')+'\nRecall    = '+rc.toFixed(3)+'\nF1-score  = '+f1.toFixed(3)+'\nFPR       = '+fpr0.toFixed(3);
     }
     [tS,sS].forEach(function(s){ s.addEventListener('input',draw); }); uS.addEventListener('change',draw); draw();
   })();
@@ -928,10 +928,10 @@ print(f"t = {t}: precision = {precision_score(y_te, y_t):.3f}, recall = {recall_
 
   <div class="w-tf" data-title="Быстрая проверка: метрики"><script type="application/json">
   [{"s":"Recall = TP / (TP + FP).","a":false,"e":"Bu precision formulasi. Recall = TP / (TP + FN)."},
-   {"s":"Когда порог снижается, вызов обычно увеличивается или не меняется.","a":true,"e":"Модель говорит да большему объекту, не меньше положительных отзывов."},
-   {"s":"AUC = 0.5 bo‘lgan model tasodifiy taxmin bilan teng.","a":true,"e":"Кривая ROC пересекается с диагональю."},
-   {"s":"Высокая точность в неравномерных данных гарантирует хорошую модель.","a":false,"e":"Парадокс точности: модель, описывающая класс большинства, также получает высокую точность."},
-   {"s":"F1-score - простая арифметическая средняя точности и рекал.","a":false,"e":"Гармоническая средняя: 2PR / (P + R)."}]
+   {"s":"При снижении порога (threshold) recall обычно растёт или не меняется.","a":true,"e":"Модель говорит «да» большему числу объектов — найденных положительных не становится меньше."},
+   {"s":"Модель с AUC = 0.5 равносильна случайному угадыванию.","a":true,"e":"ROC-кривая совпадает с диагональю."},
+   {"s":"На несбалансированных данных высокая accuracy гарантирует, что модель хороша.","a":false,"e":"Парадокс accuracy: модель, всегда называющая класс большинства, тоже получает высокую accuracy."},
+   {"s":"F1-score — это обычное среднее арифметическое precision и recall.","a":false,"e":"Гармоническое среднее: 2PR / (P + R)."}]
   </script></div>
 </section>
 
@@ -978,12 +978,12 @@ print(f"F1: {f1:.3f}")
     <li>ROC: кривая (FPR, TPR); AUC — вероятность, что положительный получит оценку выше отрицательного; 0.5 — случайность.</li>
   </ol></div>
   <div class="w-match" data-title="Ситуация и приоритетная метрика"><script type="application/json">
-  [["Скрининг заболеваний Не пропустить никого","Recall"],["Предотвратить спам важных сообщений","Precision"],["Баланс precision и recall","F1-score"],["Насколько модель разделяет независимо от границы","ROC-AUC"],["Сколько обычных писем попало в спам","FPR"],["Средний отзыв каждого класса","Balanced accuracy"]]
+  [["Скрининг болезни — никого не пропустить","Recall"],["Важное письмо не должно попасть в спам","Precision"],["Баланс precision и recall","F1-score"],["Насколько модель разделяет классы независимо от порога","ROC-AUC"],["Какая доля обычных писем попала в спам","FPR"],["Среднее recall по всем классам","Balanced accuracy"]]
   </script></div>
   <div class="w-trials" data-title="Сделайте прогноз, затем проверьте"><script type="application/json">
-  [{"t":"Hammaga «ha»","task":"<p>Модель называет все объекты \"положительными\".</p>","predict":{"q":"Какова точность вызова?","o":["Recall = 1, precision = 0.1","Recall = 0.1, precision = 1","Ikkalasi 0.5","Ikkalasi 1"],"a":0},"result":"Recall = 1.0, precision = 0.1","why":"Hech bir ijobiy o‘tkazib yuborilmaydi (FN = 0), lekin «ha» deganlarning faqat 10% i rost.","more":"Так что показывать только отзыв обманчиво."},
-   {"t":"Teskari model","task":"<p>Modelning ROC-AUC qiymati 0.2 chiqdi.</p>","predict":{"q":"Что нужно делать?","o":["Оставить модель","Bashoratlarni teskari qilish — AUC 0.8 bo‘ladi","Chegarani 0.5 qilish","Ничего это хороший результат"],"a":1},"result":"Teskari qilsa AUC = 1 − 0.2 = 0.8","why":"Модель отличает положительное от отрицательного, но в обратном направлении.","more":"Сначала проверьте данные и pos_label ."},
-   {"t":"Chegara ko‘tarildi","task":"<p>Chegara 0.5 dan 0.9 ga ko‘tarildi.</p>","predict":{"q":"Как изменится число FP?","o":["Не уменьшается или не меняется","Oshadi","Всегда равно нулю","Равны вызову"],"a":0},"result":"FP уменьшается (или не меняется)","why":"Модель говорит да только в очень вероятных случаях. ложные сигналы уменьшаются, но FN увеличивается.","more":"Точность обычно повышается, а отзыв снижается."}]
+  [{"t":"Hammaga «ha»","task":"<p>Модель всем объектам говорит «положительный». Положительных в данных 10%.</p>","predict":{"q":"Чему равны recall и precision?","o":["Recall = 1, precision = 0.1","Recall = 0.1, precision = 1","Обе 0.5","Обе 1"],"a":0},"result":"Recall = 1.0, precision = 0.1","why":"Ни один положительный не пропущен (FN = 0), но из ответов «да» верны только 10%.","more":"Поэтому показывать один только recall тоже обманчиво."},
+   {"t":"Перевёрнутая модель","task":"<p>ROC-AUC модели получился 0.2.</p>","predict":{"q":"Что нужно делать?","o":["Выбросить модель","Инвертировать предсказания — AUC станет 0.8","Поставить порог 0.5","Ничего — это хороший результат"],"a":1},"result":"Teskari qilsa AUC = 1 − 0.2 = 0.8","why":"Модель хорошо разделяет положительные и отрицательные, но в обратную сторону. Часто это признак того, что перепутаны метки (0/1).","more":"Сначала проверьте данные и pos_label."},
+   {"t":"Порог повысили","task":"<p>Порог подняли с 0.5 до 0.9.</p>","predict":{"q":"Как изменится число FP?","o":["Уменьшается или не меняется","Увеличится","Всегда падает до нуля","Становится равным recall"],"a":0},"result":"FP уменьшается (или не меняется)","why":"Модель говорит «да» только при высокой уверенности — ложных тревог меньше, но FN растёт.","more":"Precision обычно растёт, recall падает."}]
   </script></div>
 </section>
 
@@ -1093,16 +1093,16 @@ print(f"{sum(f1lar) / len(f1lar):.3f}")
 <section class="sec" data-toc="Итоговый тест" data-sub="Контроль">
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 9"><script type="application/json">
-  [{"q":"Модель сказала \"спам\", но это не был спам.","o":["FP","FN","TP","TN"],"a":0,"e":"Модель говорит \" положительно \" и ошибается (False)."},
-   {"q":"TP = 40, FP = 10, FN = 20 bo‘lsa, precision nechaga teng?","o":["0.8","0.667","0.5","0.4"],"a":0,"e":"40 / (40 + 10) = 0.8."},
+  [{"q":"Модель сказала «спам», а письмо на самом деле не спам. Какая это ячейка?","o":["FP","FN","TP","TN"],"a":0,"e":"Модель сказала «положительный» (Positive) и ошиблась (False)."},
+   {"q":"Чему равна precision, если TP = 40, FP = 10, FN = 20?","o":["0.8","0.667","0.5","0.4"],"a":0,"e":"40 / (40 + 10) = 0.8."},
    {"q":"Shu holatda (TP = 40, FN = 20) recall nechaga teng?","o":["0.667","0.8","0.333","0.5"],"a":0,"e":"40 / (40 + 20) ≈ 0.667."},
-   {"q":"Precision = 0.5, recall = 1.0 bo‘lsa, F1 = ?","o":["0.667","0.75","0.5","1.0"],"a":0,"e":"2·0.5·1 / 1.5 ≈ 0.667."},
-   {"q":"Точная точность модели, которая говорит \"все отрицательно\" при 1% положительных?","o":["0.99","0.01","0.5","0"],"a":0,"e":"Парадокс точности: рекол - это 0."},
-   {"q":"Какой из этих показателей должен быть приоритетным при скрининге?","o":["Recall","Precision","Accuracy","Specificity"],"a":0,"e":"Пропуск заболевания (FN) — самая дорогая ошибка."},
-   {"q":"В каком порядке произносится confusion_matrix sklearn в двух классах (0/1)?","o":["[[TN, FP], [FN, TP]]","[[TP, FP], [FN, TN]]","[[TP, FN], [FP, TN]]","[[FP, TN], [TP, FN]]"],"a":0,"e":"Qatorlar — haqiqiy 0, 1; ustunlar — bashorat 0, 1."},
-   {"q":"Что представляют собой оси кривой ROC?","o":["X — FPR, Y — TPR","X — precision, Y — recall","X — threshold, Y — accuracy","X — TPR, Y — FPR"],"a":0,"e":"ROC: (FPR, TPR) точки для всех границ."},
-   {"q":"AUC = 0.9 ning ehtimollik ma’nosi qaysi?","o":["Случайный положительный объект получает более высокий балл в 90% случаев , чем случайный отрицательный","Модель правильная в 90% случаев","Precision 0.9 ga teng","90% obyektlar ijobiy"],"a":0,"e":"AUC вероятность правильного сортировки по парам."},
-   {"q":"Что мы получим от функции roc_auc_score?","o":["Положительные вероятности класса (predict_proba[:, 1])","Только прогнозный результат (0/1)","Confusion matrix","Accuracy qiymati"],"a":0,"e":"AUC рассчитывается по всем границам непрерывный балл."}]
+   {"q":"Чему равна F1 при precision = 0.5 и recall = 1.0?","o":["0.667","0.75","0.5","1.0"],"a":0,"e":"2·0.5·1 / 1.5 ≈ 0.667."},
+   {"q":"Какова accuracy модели, говорящей «всё отрицательно», на данных с 1% положительных?","o":["0.99","0.01","0.5","0"],"a":0,"e":"Парадокс accuracy: а recall при этом 0."},
+   {"q":"Какая метрика должна быть приоритетной при скрининге болезни?","o":["Recall","Precision","Accuracy","Specificity"],"a":0,"e":"Пропуск заболевания (FN) — самая дорогая ошибка."},
+   {"q":"В каком порядке sklearn confusion_matrix возвращает значения для двух классов (0/1)?","o":["[[TN, FP], [FN, TP]]","[[TP, FP], [FN, TN]]","[[TP, FN], [FP, TN]]","[[FP, TN], [TP, FN]]"],"a":0,"e":"Строки — настоящие 0, 1; столбцы — предсказанные 0, 1."},
+   {"q":"Что отложено по осям ROC-кривой?","o":["X — FPR, Y — TPR","X — precision, Y — recall","X — threshold, Y — accuracy","X — TPR, Y — FPR"],"a":0,"e":"ROC: точки (FPR, TPR) для всех порогов."},
+   {"q":"Каков вероятностный смысл AUC = 0.9?","o":["Случайный положительный объект получает балл выше случайного отрицательного в 90% случаев","Модель отвечает верно в 90% случаев","Precision равен 0.9","90% объектов положительные"],"a":0,"e":"AUC — вероятность правильного упорядочения пар."},
+   {"q":"Что нужно передавать в функцию roc_auc_score?","o":["Вероятности положительного класса (predict_proba[:, 1])","Только результат predict (0/1)","Confusion matrix","Значение accuracy"],"a":0,"e":"AUC считается по всем порогам — нужен непрерывный балл."}]
   </script></div>
 </section>
 
@@ -1132,17 +1132,17 @@ print(f"{sum(f1lar) / len(f1lar):.3f}")
     <li>Постройте ROC-кривую (в Jupyter через <code>RocCurveDisplay</code> или вручную) и истолкуйте AUC.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Bank kartasi firibgarligi: 10 000 to‘lov, 50 firibgarlik; model: TP = 35, FP = 120. Metrikalar va chegara tavsiyasi.",
-   "Telegram spam filtri: 2000 xat, 300 spam; model: TP = 270, FP = 60. Precision ustuvor bo‘lsa, nima o‘zgartirasiz?",
-   "Tibbiy skrining: 500 bemor, 40 kasal; model: TP = 36, FP = 70. F2-score bilan baholang.",
-   "load_breast_cancer + LogisticRegression: таблица границ и ROC-AUC.",
-   "load_breast_cancer + RandomForestClassifier: Сравните ROC-AUC и PR-AUC.",
-   "make_classification(n_samples=2000, weights=[0.95, 0.05], random_state=0): accuracy paradoksini ko‘rsating.",
-   "load_iris + DecisionTreeClassifier: проанализируйте classification_report (макро и взвешенный).",
-   "load_wine + KNeighborsClassifier: 3-классная матрица путаницы и каждый класс рекал.",
-   "Онлайн-магазин: прогнозирование возврата заказов (возвращения 8%).",
-   "Aeroport nazorati: xavfli buyum 0.1%. Recall = 0.99 talabida precision qanday bo‘lishi mumkinligini hisoblang (FPR = 2% deb oling).",
-   "Экзамен: успеваемость студентов (неудачи 15%). Создайте 20-строчный список данных и подсчитайте метрики вручную с помощью шлерана.",
+  ["Мошенничество с банковскими картами: 10 000 платежей, 50 мошеннических; модель: TP = 35, FP = 120. Метрики и рекомендация по порогу.",
+   "Спам-фильтр Telegram: 2000 писем, 300 спама; модель: TP = 270, FP = 60. Если приоритет — precision, что вы измените?",
+   "Медицинский скрининг: 500 пациентов, 40 больных; модель: TP = 36, FP = 70. Оцените по F2-score.",
+   "load_breast_cancer + LogisticRegression: таблица порогов и ROC-AUC.",
+   "load_breast_cancer + RandomForestClassifier: сравните ROC-AUC и PR-AUC.",
+   "make_classification(n_samples=2000, weights=[0.95, 0.05], random_state=0): покажите парадокс accuracy.",
+   "load_iris + DecisionTreeClassifier: проанализируйте classification_report (macro и weighted).",
+   "load_wine + KNeighborsClassifier: confusion matrix на 3 класса и recall каждого класса.",
+   "Интернет-магазин: предсказание возврата заказа (возвратов 8%). Какая метрика и почему?",
+   "Контроль в аэропорту: опасный предмет — 0.1%. Рассчитайте, какой может быть precision при требовании recall = 0.99 (примите FPR = 2%).",
+   "Экзамен: сдаст ли студент (не сдают 15%). Составьте свои данные из 20 строк и вычислите метрики вручную и в sklearn.",
    "load_digits: «raqam 9 mi?» ikki sinfli masala; ROC-AUC va accuracy ni solishtiring."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
@@ -1376,7 +1376,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Запомните горячие клавиши');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' или ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1487,7 +1487,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

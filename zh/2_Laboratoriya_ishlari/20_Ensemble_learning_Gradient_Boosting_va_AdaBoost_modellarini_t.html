@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/20_Ensemble_learning_Gradient_Boosting_va_AdaBoost_modellarini_t.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/2_Laboratoriya_ishlari/20_Ensemble_learning_Gradient_Boosting_va_AdaBoost_modellarini_t.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/2_Laboratoriya_ishlari/20_Ensemble_learning_Gradient_Boosting_va_AdaBoost_modellarini_t.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/20_Ensemble_learning_Gradient_Boosting_va_AdaBoost_modellarini_t.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/20_Ensemble_learning_Gradient_Boosting_va_AdaBoost_modellarini_t.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "A20", "kind": "laboratoriya", "num": 20, "prog": "ml", "title": "集成学习（Ensemble learning）：比较 Gradient Boosting 与 AdaBoost 模型", "lead": "单独一棵“笨”小树（stump）比抛硬币强不了多少：52.6%。可如果把 200 棵这样的树<b>串联起来</b>，让每一棵都从前一棵的错误中学习，就能达到 87%。今天我们逐轮观察 <b>AdaBoost</b>（给分错的点加权）和 <b>Gradient Boosting</b>（依次修正残差）算法，手动计算，并在 scikit-learn 中公平比较：准确率、速度、learning rate、early stopping 以及抗噪声能力。", "duration": "2 个学时（80 分钟）", "goals": ["解释 bagging 与 boosting 的区别（并行集成与串行集成）", "手工计算 AdaBoost 的一轮迭代：误差（ε）、话语权（α）和新权重", "手工并以可视化方式展示 Gradient Boosting 如何逐步修正残差（residuals）", "训练 AdaBoostClassifier 和 GradientBoostingClassifier/Regressor，并用 staged_predict 绘制学习曲线", "在实践中运用 learning_rate 与 n_estimators 之间的关系以及早停（early stopping）", "用相同的交叉验证公平地比较模型，并结合 std 解读结果", "用实例论证 boosting 并非总是胜出（例如在线性关系中）"], "plan": ["集成学习（Ensemble learning）：比较 Gradient Boosting 与 AdaBoost 模型"], "file": "20_Ensemble_learning_Gradient_Boosting_va_AdaBoost_modellarini_t.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A20", "kind": "laboratoriya", "num": 20, "prog": "ml", "title": "集成学习（Ensemble learning）：比较 Gradient Boosting 与 AdaBoost 模型", "lead": "单独一棵“笨”小树（stump）比抛硬币强不了多少：52.6%。可如果把 200 棵这样的树<b>串联起来</b>，让每一棵都从前一棵的错误中学习，就能达到 87%。今天我们逐轮观察 <b>AdaBoost</b>（给分错的点加权）和 <b>Gradient Boosting</b>（依次修正残差）算法，手动计算，并在 scikit-learn 中公平比较：准确率、速度、learning rate、early stopping 以及抗噪声能力。", "duration": "2课时（80分钟）", "goals": ["解释 bagging 与 boosting 的区别（并行集成与串行集成）", "手工计算 AdaBoost 的一轮迭代：误差（ε）、话语权（α）和新权重", "手工并以可视化方式展示 Gradient Boosting 如何逐步修正残差（residuals）", "训练 AdaBoostClassifier 和 GradientBoostingClassifier/Regressor，并用 staged_predict 绘制学习曲线", "在实践中运用 learning_rate 与 n_estimators 之间的关系以及早停（early stopping）", "用相同的交叉验证公平地比较模型，并结合 std 解读结果", "用实例论证 boosting 并非总是胜出（例如在线性关系中）"], "plan": ["集成学习（Ensemble learning）：比较 Gradient Boosting 与 AdaBoost 模型"], "file": "20_Ensemble_learning_Gradient_Boosting_va_AdaBoost_modellarini_t.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>机器学习入门</span></a>
@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Boosting","d":"发现弱模型 <b>连续使用</b> 这是一个集体的方式，让每一个人都能纠正他们之前的错误. <b>没有 bias</b> 这样做可以减少系统性错误."},
-   {"t":"Bagging","d":"在引导样本中的模型 <b>平行 的</b> 通过独立的学习，与声音/平均值结合. <b>变量</b> 这样做可以减少死亡率."},
-   {"t":"弱学习者","d":"Tasodifiy taxmindan biroz yaxshi model. Odatda <b>stump</b> — bitta bo‘linishli daraxt (<code>max_depth=1</code>)."},
-   {"t":"样本重量 （sample weight）","d":"在AdaBoost中，每个点的\"重量\". 错误分类的点在每一轮都会增加."},
-   {"t":"Alfa (α)","d":"AdaBoost’da har bir zaif modelning ovoz kuchi: <code>α = ½·ln((1−ε)/ε)</code>. Xatosi kichik model ko‘proq ovozga ega."},
-   {"t":"Qoldiq (residual)","d":"Haqiqiy qiymat va joriy bashorat farqi: <code>r = y − F(x)</code>. Gradient Boosting har raundda yangi daraxtni qoldiqlarga (umumiy holda — yo‘qotish gradientiga) o‘qitadi."},
-   {"t":"学习率 （收缩）","d":"Har bir yangi daraxt hissasini kichraytiruvchi ko‘paytuvchi (0.01–0.3). Kichik lr — ko‘proq daraxt kerak, lekin umumlashtirish odatda yaxshiroq."},
-   {"t":"Early stopping","d":"验证结果 <code>n_iter_no_change</code> 如果在一轮中没有改善，则停止训练.它会自动选择树数量."}
+   {"t":"Boosting","d":"一种集成方法：<b>顺序地</b>训练弱模型，让每个模型去纠正之前模型的错误。主要降低 <b>bias</b>（偏差，即系统误差）。"},
+   {"t":"Bagging","d":"在自助样本上<b>并行</b>且独立地训练模型，再用投票/平均组合（随机森林）。主要降低 <b>variance</b>（方差）。"},
+   {"t":"弱学习器（weak learner）","d":"比随机猜测略好的模型。通常是 <b>stump</b>（决策树桩）——只有一次划分的树（<code>max_depth=1</code>）。"},
+   {"t":"样本权重（sample weight）","d":"AdaBoost 中每个点的“重要程度”。被分错的点权重在每一轮增大。"},
+   {"t":"Alfa (α)","d":"AdaBoost 中每个弱模型的投票权：<code>α = ½·ln((1−ε)/ε)</code>。误差小的模型票数更大。"},
+   {"t":"Qoldiq (residual)","d":"真实值与当前预测之差：<code>r = y − F(x)</code>。Gradient Boosting 每轮用残差（一般情形下是损失梯度）训练一棵新树。"},
+   {"t":"学习率（learning rate / shrinkage）","d":"缩小每棵新树贡献的乘数（0.01–0.3）。lr 小需要更多的树，但泛化通常更好。"},
+   {"t":"早停","d":"若验证得分连续 <code>n_iter_no_change</code> 轮没有改善就停止训练。自动确定树的数量。"}
   ]
   </script></div>
 </section>
@@ -724,10 +724,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout note"><b>版本说明。</b>浏览器中的 scikit-learn 1.4 会提示 <code>AdaBoostClassifier</code> 的默认算法“SAMME.R”已过时，因此我们处处写 <code>algorithm="SAMME"</code>。在较新的版本（1.6+）中该参数已标记为弃用，最新版本中则完全移除——如果你的计算机上出现警告或 <code>TypeError: unexpected keyword argument 'algorithm'</code>，请删掉 <code>algorithm="SAMME"</code>（结果不变）。基模型参数也改了名：旧的 <code>base_estimator=</code> → 新的 <code>estimator=</code>。sklearn 的 SAMME 公式不带系数 ½（<code>α = ln((1−ε)/ε)</code>）——所有 α 都变为两倍，但投票结果和归一化后的权重完全相同。</div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"在增强中，我们可以同时培养树木，就像随机森林一样.","a":false,"e":"每一个后来的模型都取决于前者的结果. 训练序列 （你可以平行化树内的计算，但不能将轮子并行）."},
-   {"s":"AdaBoost’da og‘irlikli xatosi ε = 0.5 bo‘lgan stump ovozi α = 0 bo‘ladi.","a":true,"e":"ln(0.5/0.5) = ln 1 = 0. Tanga tashlashdek model ansamblga hech narsa qo‘shmaydi."},
-   {"s":"在渐变增强中，如果降低学习率，通常需要更多的n_estimators.","a":true,"e":"每棵树都会做出更小的步骤，需要更多的步骤来完成相同的距离."},
-   {"s":"提升总是比线性回归更准确.","a":false,"e":"如果连接几乎是线性的，而且数据很少 （例如 load_diabetes），那么线性模型可能会赢."}]
+  [{"s":"boosting 中的树可以像随机森林那样并行（同时）训练。","a":false,"e":"每个后续模型都依赖之前的结果——训练是顺序的。（单棵树内部的计算可以并行，但各轮不能。）"},
+   {"s":"AdaBoost 中加权误差 ε = 0.5 的 stump 票数为 α = 0。","a":true,"e":"ln(0.5/0.5) = ln 1 = 0。像抛硬币一样的模型对集成毫无贡献。"},
+   {"s":"在 Gradient Boosting 中减小 learning_rate，通常需要更多的 n_estimators。","a":true,"e":"每棵树迈的步子更小——走同样的距离需要更多步。"},
+   {"s":"boosting 总比 Linear Regression 更准确。","a":false,"e":"如果关系近似线性且数据少（如 load_diabetes），线性模型可能胜出——今天我们就会看到。"}]
   </script></div>
 </section>
 
@@ -852,10 +852,10 @@ code{color:var(--accent)}
         s+= st.d===0 ? '<line x1="'+c+'" y1="0" x2="'+c+'" y2="300" stroke="#FBBF24" stroke-width="2" stroke-dasharray="6 4"/>' : '<line x1="0" y1="'+(300-c)+'" x2="300" y2="'+(300-c)+'" stroke="#FBBF24" stroke-width="2" stroke-dasharray="6 4"/>'; }
       P.forEach(function(p,i){ var rr=2.5+22*Math.sqrt(Wt[i]), bad=k>0&&((adaF(p,k)>=0?1:-1)!==p[2]);
         s+='<circle cx="'+(p[0]*30).toFixed(1)+'" cy="'+(300-p[1]*30).toFixed(1)+'" r="'+rr.toFixed(1)+'" fill="'+(p[2]>0?'#E879F9':'#38BDF8')+'" fill-opacity=".9" stroke="'+(bad?'#FBBF24':'#13112E')+'" stroke-width="'+(bad?2.5:1)+'"/>'; });
-      svg.setAttribute('viewBox','0 0 300 300'); svg.innerHTML=s; chart(AERR,k,'集合列车错误',Math.max.apply(null,AERR)||1);
-      if(k===0) info.textContent='Raund 0: barcha og‘irliklar teng (1/40 = 0.025).\nHali birorta stump yo‘q. «Keyingi raund» ni bosing.';
+      svg.setAttribute('viewBox','0 0 300 300'); svg.innerHTML=s; chart(AERR,k,'集成的训练误差',Math.max.apply(null,AERR)||1);
+      if(k===0) info.textContent='第 0 轮：所有权重相等（1/40 = 0.025）。\n还没有任何 stump。请点击“下一轮”。';
       else { var st=AS[k-1], ax=st.d===0?'x':'y', mis=0; P.forEach(function(p){ if(stumpPred(st,p)!==p[2]) mis++; });
-        info.textContent='Raund '+k+': stump  '+ax+' ≤ '+st.t.toFixed(2)+' → '+(st.pol>0?'+1':'−1')+', aks holda '+(st.pol>0?'−1':'+1')+'\nog‘irlikli xato ε = '+st.err.toFixed(3)+'   (yakka o‘zi '+mis+' ta nuqtada xato)\novoz kuchi α = ½·ln((1−ε)/ε) = '+st.alpha.toFixed(3)+'\nansambl train aniqligi: '+((1-AERR[k-1])*100).toFixed(1)+'%\nSariq hoshiyali nuqtalar — ansambl hali xato qilayotganlar.'; }
+        info.textContent='Raund '+k+'：stump  '+ax+' ≤ '+st.t.toFixed(2)+' → '+(st.pol>0?'+1':'−1')+'，否则 '+(st.pol>0?'−1':'+1')+'\n加权误差 ε = '+st.err.toFixed(3)+'   （单独使用时分错 '+mis+' 个点）\n投票权 α = ½·ln((1−ε)/ε) = '+st.alpha.toFixed(3)+'\n集成模型训练准确率： '+((1-AERR[k-1])*100).toFixed(1)+'%\n带黄色边框的点是集成目前仍分错的点。'; }
       var h='<table><tr><th>m</th><th>stump</th><th>ε</th><th>α</th></tr>';
       for(var j=Math.max(0,k-5);j<k;j++){ var q=AS[j]; h+='<tr><td>'+(j+1)+'</td><td>'+(q.d===0?'x':'y')+'≤'+q.t.toFixed(2)+'</td><td>'+q.err.toFixed(3)+'</td><td>'+q.alpha.toFixed(3)+'</td></tr>'; }
       tbl.innerHTML=h+'</table>'; }
@@ -869,9 +869,9 @@ code{color:var(--accent)}
       s+='<text x="24" y="14" fill="#34D399" font-size="10" font-family="monospace">F(x)</text><text x="60" y="14" fill="#FBBF24" font-size="10" font-family="monospace">qoldiq r = y − F(x)</text>';
       svg.setAttribute('viewBox','0 0 '+W0+' '+H0); svg.innerHTML=s; chart(GERR,k,'train MSE',MSE0);
       var lr=+lrIn.value;
-      if(k===0) info.textContent='Raund 0: F₀(x) = mean(y) = '+F0.toFixed(3)+' (gorizontal chiziq)\nMSE = '+MSE0.toFixed(3)+'\nSariq chiziqlar — qoldiqlar. Har raundda yangi stump aynan shularni o‘rganadi.';
-      else { var g=GH[k-1]; info.textContent='Raund '+k+': stump qoldiqlarga o‘qitildi:\n  x ≤ '+g.t.toFixed(2)+' → '+(g.a>=0?'+':'')+g.a.toFixed(3)+',  aks holda '+(g.b>=0?'+':'')+g.b.toFixed(3)+'\nF ← F + '+lr.toFixed(2)+' × stump\nMSE = '+GERR[k-1].toFixed(3)+'  (boshida '+MSE0.toFixed(3)+')'+(lr>=0.8&&k>=30?'\nlr katta: egri chiziq shovqinni ham quvib, «zinapoya» bo‘lib qoldi — overfit belgisi.':''); }
-      var h='<table><tr><th>m 在</th><th>边界</th><th>左边的</th><th>右侧</th><th>MSE</th></tr>';
+      if(k===0) info.textContent='Raund 0: F₀(x) = mean(y) = '+F0.toFixed(3)+' (gorizontal chiziq)\nMSE = '+MSE0.toFixed(3)+'\n黄线是残差。每一轮新的 stump 学的正是它们。';
+      else { var g=GH[k-1]; info.textContent='Raund '+k+'：stump 已在残差上训练：\n  x ≤ '+g.t.toFixed(2)+' → '+(g.a>=0?'+':'')+g.a.toFixed(3)+'，  否则 '+(g.b>=0?'+':'')+g.b.toFixed(3)+'\nF ← F + '+lr.toFixed(2)+' × stump\nMSE = '+GERR[k-1].toFixed(3)+'  （初始 '+MSE0.toFixed(3)+')'+(lr>=0.8&&k>=30?'\nlr 过大：曲线连噪声也追着拟合，变成了“阶梯”——过拟合的迹象。':''); }
+      var h='<table><tr><th>m</th><th>阈值</th><th>左</th><th>右</th><th>MSE</th></tr>';
       for(var j=Math.max(0,k-5);j<k;j++){ var q=GH[j]; h+='<tr><td>'+(j+1)+'</td><td>'+q.t.toFixed(2)+'</td><td>'+q.a.toFixed(2)+'</td><td>'+q.b.toFixed(2)+'</td><td>'+GERR[j].toFixed(3)+'</td></tr>'; }
       tbl.innerHTML=h+'</table>'; }
     function draw(){ mEl.textContent=m; if(mode==='ada') drawAda(); else drawGb(); }
@@ -928,7 +928,7 @@ print("Birinchi 3 stump: xato =", np.round(ada.estimator_errors_[:3], 3), " alfa
     <li><div class="st-title">默认设置</div><p><code>n_estimators=100</code>、<code>learning_rate=0.1</code>、<code>max_depth=3</code>（与 AdaBoost 不同——用的不是 stump，而是 3 层的小树：它们还能捕捉特征间的交互）。</p></li>
     <li><div class="st-title">lr = 0.01</div><p>100 轮太少：模型还“在半路上”——欠拟合（测试 ≈ 0.75）。</p></li>
     <li><div class="st-title">lr = 1.0</div><p>训练集 1.000——开始死记硬背；测试结果并不比 lr = 0.1 时好。</p></li>
-    <li><div class="st-title">Early stopping</div><p><code>n_iter_no_change=10, validation_fraction=0.1</code>：从训练集中分出 10% 作内部验证，连续 10 轮没有提升就停止。<code>n_estimators_</code> 是实际构建的树的数量。</p></li>
+    <li><div class="st-title">早停</div><p><code>n_iter_no_change=10, validation_fraction=0.1</code>：从训练集中分出 10% 作内部验证，连续 10 轮没有提升就停止。<code>n_estimators_</code> 是实际构建的树的数量。</p></li>
   </ol>
   <div class="w-py" id="py-2" data-title="示例 2：lr × n_estimators 与 early stopping" data-tez>
   <script type="text/plain" class="kod">
@@ -999,10 +999,10 @@ for nom, m in modellar.items():
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"它们会去哪里呢？","task":"<p>10 ta nuqta, og‘irliklar teng (0.1). Birinchi stump 3 ta nuqtada xato qildi (ε = 0.3).</p>","predict":{"q":"在正常化后，每个误差点的重量是多少？","o":["≈ 0.167","0.1 (o‘zgarmaydi)","≈ 0.071","0.3"],"a":0},"result":"<b>≈ 0.167</b> (to‘g‘rilari ≈ 0.071)","why":"AdaBoost’dan keyin xato nuqtalarning umumiy og‘irligi har doim 0.5 ga teng bo‘ladi: 0.5 / 3 ≈ 0.167; to‘g‘rilari: 0.5 / 7 ≈ 0.071.","more":"这意味着旧的错误和旧的正确对于下一个stump来说都是强."},
-   {"t":"Eskirgan parametr","task":"<pre class=\"code\">AdaBoostClassifier(base_estimator=DecisionTreeClassifier(max_depth=1))</pre>","predict":{"q":"scikit-learn 1.4 da nima bo‘ladi?","o":["错误类型： 不预期的关键字参数 ' base_estimator '","Ishlaydi, ogohlantirishsiz","Faqat ogohlantirish","忽略了 base_estimator"],"a":0},"result":"<b>TypeError</b>","why":"Parametr 1.2 versiyada <code>estimator</code> ga qayta nomlangan va 1.4 da eski nom butunlay olib tashlangan.","more":"Internetdagi eski darsliklardan kod ko‘chirganda versiyaga e’tibor bering: <code>import sklearn; print(sklearn.__version__)</code>."},
-   {"t":"GB第一轮","task":"<pre class=\"code\">gb = GradientBoostingClassifier(learning_rate=0.1).fit(X_tr, y_tr)\np1 = next(gb.staged_predict(X_te))</pre>","predict":{"q":"在一个不平衡的数据组 （63%/37%） 中，模型在第一轮之后预测了什么？","o":["通常为所有人提供多元类","Allaqachon 95% aniqlik","Tasodifiy javoblar","Xato beradi"],"a":0},"result":"在大多数情况下 <b>所有点都使用一个类</b>","why":"F₀ — ko‘pchilik sinf tomoniga og‘gan log-odds. lr = 0.1 bilan bitta kichik daraxt uni nol chegaradan oshira olmaydi.","more":"load_breast_cancer’da 1-raund aniqligi aynan 0.629 — bu ko‘pchilik sinf ulushi."},
-   {"t":"学习率过大","task":"<pre class=\"code\">GradientBoostingClassifier(learning_rate=50, n_estimators=100)</pre>","predict":{"q":"Nima kutiladi?","o":["模型\"\"，可能比偶然更糟糕.","最佳结果","Xato (ValueError)","lr自动缩小为 1"],"a":0},"result":"Hastie’da test ≈ <b>0.446</b>","why":"每一步都在超大的最佳值周围波动，损失不会减少. &gt; 它不限制，它只接受0.","more":"Amalda lr 0.01–0.3 oralig‘ida tanlanadi va n_estimators bilan birga sozlanadi (19-laboratoriya)."}]
+  [{"t":"权重流向何处？","task":"<p>10 个点，权重相等（0.1）。第一个 stump 分错了 3 个点（ε = 0.3）。</p>","predict":{"q":"归一化之后，每个分错点的权重是多少？","o":["≈ 0.167","0.1（不变）","≈ 0.071","0.3"],"a":0},"result":"<b>≈ 0.167</b>（分对的 ≈ 0.071）","why":"经过 AdaBoost 调整后，分错点的总权重恒为 0.5：0.5 / 3 ≈ 0.167；分对的：0.5 / 7 ≈ 0.071。","more":"也就是说，对下一个 stump 而言，原先分错和分对的点变得“势均力敌”。"},
+   {"t":"过时的参数","task":"<pre class=\"code\">AdaBoostClassifier(base_estimator=DecisionTreeClassifier(max_depth=1))</pre>","predict":{"q":"在 scikit-learn 1.4 中会发生什么？","o":["TypeError: unexpected keyword argument 'base_estimator'","正常运行，没有警告","只给出警告","base_estimator 被忽略"],"a":0},"result":"<b>TypeError</b>","why":"该参数在 1.2 版改名为 <code>estimator</code>，1.4 版中旧名称已彻底移除。","more":"从网上旧教程复制代码时要注意版本：<code>import sklearn; print(sklearn.__version__)</code>。"},
+   {"t":"GB 的第一轮","task":"<pre class=\"code\">gb = GradientBoostingClassifier(learning_rate=0.1).fit(X_tr, y_tr)\np1 = next(gb.staged_predict(X_te))</pre>","predict":{"q":"在类别不平衡（63% / 37%）的数据集上，第一轮之后模型预测什么？","o":["往往对所有样本都预测多数类","已经达到 95% 准确率","随机的答案","报错"],"a":0},"result":"多数情况下<b>所有点都是同一类别</b>","why":"F₀ 是偏向多数类的对数几率。lr = 0.1 时，一棵小树无法把它推过零点。","more":"在 load_breast_cancer 上第 1 轮准确率恰为 0.629——即多数类占比。"},
+   {"t":"学习率过大","task":"<pre class=\"code\">GradientBoostingClassifier(learning_rate=50, n_estimators=100)</pre>","predict":{"q":"预计会发生什么？","o":["模型可能“跳来跳去”，比随机还差","最佳结果","错误（ValueError）","lr 会自动缩减为 1"],"a":0},"result":"在 Hastie 数据上测试 ≈ <b>0.446</b>","why":"每一步都过大——在最优点附近来回振荡，损失降不下来。sklearn 接受 lr &gt; 0 的任意值，不加限制。","more":"实践中 lr 在 0.01–0.3 之间选取，并与 n_estimators 一起调节（实验课 19）。"}]
   </script></div>
 </section>
 
@@ -1347,11 +1347,11 @@ print("G‘olib:", natija[0][2], "| farq:", f"{farq:.3f}", "| ishonchli" if farq
     <p><b>AdaBoost</b>——权重：错误样本被放大，α = ½·ln((1−ε)/ε)，使用 stump。<b>Gradient Boosting</b>——残差：每棵树学习 r = y − F，F += lr·daraxt。<b>lr ↓ ⇒ n_estimators ↑</b>，early stopping 自动选择树的数量。比较时使用相同的 CV、均值 ± std，并且一定要与简单的基线模型对比。</p></div>
   <div class="hayot"><b>现实中：</b>银行信用评分系统（是否放贷）、电信运营商的用户流失（churn）预测、网店的“猜你喜欢”排序——在表格数据上，gradient boosting（XGBoost/LightGBM/CatBoost）是应用最广的“主力”之一。而 AdaBoost 在历史上曾用于著名的 Viola–Jones（2001）人脸检测器：数码相机最早几代的人脸框选功能就依靠这一思想。</div>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"在AdaBoost中，哪些积分在进入下一轮时会增加权重？","o":["当前的stump错误分类点","在正确分类的点","随机选择的点","所有的点都是一样的"],"a":0,"e":"错误点 × e^α，正确点 × e^（−α），然后正常化."},
-   {"q":"在渐变增强的 m 轮树上 ，我们将读取什么 （二次减值）？","o":["Qoldiqlarga: y − F_{m−1}(x)","Asl y ga","Og‘irlikli nuqtalarga","Bootstrap tanlanmaga"],"a":0,"e":"这就是负梯度的余数."},
-   {"q":"learning_rate 0.1 dan 0.01 ga tushirildi. Sifatni saqlash uchun odatda nima qilinadi?","o":["增加n_estimators的10倍左右 （或提前停止）","减少 n_estimators","将max_depth设为0","Hech narsa"],"a":0,"e":"每一步都需要更多的步骤， 小10倍."},
-   {"q":"包装和增强主要减少了哪个错误组件？","o":["包差异，提升偏差","这两者都仅限于bias","包 bias，提升差异","这两种方法都只能"],"a":0,"e":"Bagging ko‘p beqaror modelni o‘rtachalaydi; boosting sodda modellardan murakkab funksiya quradi."},
-   {"q":"Ikki model CV natijasi: 0.841 ± 0.030 va 0.836 ± 0.028. To‘g‘ri xulosa?","o":["差异std内实际上等于，需要考虑额外的标准 （速度，简单）","第一个更好.","Ikkinchisi yaxshiroq","简历是不可靠的，必须根据测试进行选择"],"a":0,"e":"0.005 farq fold’lar tebranishidan ancha kichik."}]
+  [{"q":"AdaBoost 进入下一轮时，哪些点的权重增大？","o":["当前 stump 分错的点","分类正确的点","随机选取的点","所有点同等增大"],"a":0,"e":"分错的点 × e^α，分对的 × e^(−α)，然后归一化。"},
+   {"q":"Gradient Boosting 第 m 轮的树（平方损失下）用什么训练？","o":["Qoldiqlarga: y − F_{m−1}(x)","Asl y ga","加权后的样本点","Bootstrap tanlanmaga"],"a":0,"e":"平方损失的负梯度正是残差。"},
+   {"q":"learning_rate 从 0.1 降到 0.01。通常怎么做以保持质量？","o":["把 n_estimators 增大约 10 倍（或使用 early stopping）","减小 n_estimators","把 max_depth 设为 0","什么都没有"],"a":0,"e":"每一步小 10 倍——需要更多步数。"},
+   {"q":"bagging 与 boosting 主要分别减小误差的哪个部分？","o":["Bagging 减小方差，boosting 减小偏差","两者都只减小偏差","Bagging 减小偏差，boosting 减小方差","两者都只减小噪声"],"a":0,"e":"bagging 对许多不稳定模型取平均；boosting 用简单模型构造复杂函数。"},
+   {"q":"两个模型的交叉验证结果：0.841 ± 0.030 和 0.836 ± 0.028。正确结论是什么？","o":["差距在标准差范围内——实际相当，应看其他标准（速度、简单性）","第一个明显更好","第二个更好","交叉验证不可靠，应按测试集选择"],"a":0,"e":"0.005 的差距远小于各折之间的波动。"}]
   </script></div>
 </section>
 
@@ -1380,13 +1380,13 @@ print("G‘olib:", natija[0][2], "| farq:", f"{farq:.3f}", "| ishonchli" if farq
    "load_wine: 3 sinfli klassifikatsiya; GB va AdaBoost feature_importances_ taqqoslamasi.",
    "load_digits: 10 sinf; HistGradientBoostingClassifier ni ham qo‘shing va vaqtni solishtiring.",
    "load_diabetes: regressiya (R², MAE); LinearRegression bazaviy model sifatida majburiy.",
-   "make_moons(n_samples=1000, noise=0.3): klassifikatsiya; qaror chegaralarini matplotlib’da chizing.",
-   "make_classification(n_samples=1500, n_features=20, n_informative=6, flip_y=0.1): shovqinli yorliqlar tajribasi.",
-   "make_regression(n_samples=800, n_features=10, noise=20): regressiya; GB loss=\"huber\" va \"squared_error\".",
-   "make_friedman1(n_samples=1000, noise=1.0): nochiziqli regressiya; staged egri chiziq va early stopping.",
+   "make_moons(n_samples=1000, noise=0.3)：分类；用 matplotlib 画出决策边界。",
+   "make_classification(n_samples=1500, n_features=20, n_informative=6, flip_y=0.1)：带噪声标签的实验。",
+   "make_regression(n_samples=800, n_features=10, noise=20)：回归；GB 的 loss=\"huber\" 与 \"squared_error\"。",
+   "make_friedman1(n_samples=1000, noise=1.0)：非线性回归；staged 曲线与 early stopping。",
    "load_iris: kichik dataset; boosting bu yerda foyda beradimi? std bilan asoslang.",
-   "make_circles(n_samples=800, noise=0.15, factor=0.5): AdaBoost stump’lar soni 10/50/200 bo‘lganda chegara qanday o‘zgaradi.",
-   "load_breast_cancer: muvozanatsizlik (y==0 ni 1 qiling): class_weight / sample_weight bilan boosting va bagging."]
+   "make_circles(n_samples=800, noise=0.15, factor=0.5)：AdaBoost 的 stump 数为 10/50/200 时边界如何变化。",
+   "load_breast_cancer：类别不平衡（把 y==0 设为 1）：使用 class_weight / sample_weight 的 boosting 与 bagging。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1585,7 +1585,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1599,7 +1599,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1620,7 +1620,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' 或 ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1731,7 +1731,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

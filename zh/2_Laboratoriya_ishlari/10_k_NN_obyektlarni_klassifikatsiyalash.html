@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/10_k_NN_obyektlarni_klassifikatsiyalash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/2_Laboratoriya_ishlari/10_k_NN_obyektlarni_klassifikatsiyalash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/2_Laboratoriya_ishlari/10_k_NN_obyektlarni_klassifikatsiyalash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/10_k_NN_obyektlarni_klassifikatsiyalash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/10_k_NN_obyektlarni_klassifikatsiyalash.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "A10", "kind": "laboratoriya", "num": 10, "prog": "ml", "title": "k-NN：对对象进行分类", "lead": "费尔干纳盆地的一个水果分拣车间：苹果、梨和榅桲在传送带上经过，摄像头测量每个水果的<b>重量</b>和<b>直径</b>。该把它放进哪个箱子？今天你将用 <b>k-NN</b> 解决这个问题：先不借助任何库编写算法，再在交互式实验室中看到缩放为何起决定作用，最后用 scikit-learn 通过交叉验证选出最佳的 k。", "duration": "2 个学时（80 分钟）", "goals": ["编写计算欧几里得、曼哈顿、切比雪夫和闵可夫斯基距离的函数", "不借助库从零编写 k-NN 分类器，并将结果与 sklearn 对比", "手工及用 sklearn 应用 MinMaxScaler 和 StandardScaler，并展示它们对 k-NN 的影响", "在 Pipeline 中训练 KNeighborsClassifier，并用 accuracy 和混淆矩阵进行评估", "利用交叉验证选择 k 值和距离函数", "将 k-NN 思想应用于回归问题（取邻居平均值）"], "plan": ["k-NN：对对象进行分类"], "file": "10_k_NN_obyektlarni_klassifikatsiyalash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A10", "kind": "laboratoriya", "num": 10, "prog": "ml", "title": "k-NN：对对象进行分类", "lead": "费尔干纳盆地的一个水果分拣车间：苹果、梨和榅桲在传送带上经过，摄像头测量每个水果的<b>重量</b>和<b>直径</b>。该把它放进哪个箱子？今天你将用 <b>k-NN</b> 解决这个问题：先不借助任何库编写算法，再在交互式实验室中看到缩放为何起决定作用，最后用 scikit-learn 通过交叉验证选出最佳的 k。", "duration": "2课时（80分钟）", "goals": ["编写计算欧几里得、曼哈顿、切比雪夫和闵可夫斯基距离的函数", "不借助库从零编写 k-NN 分类器，并将结果与 sklearn 对比", "手工及用 sklearn 应用 MinMaxScaler 和 StandardScaler，并展示它们对 k-NN 的影响", "在 Pipeline 中训练 KNeighborsClassifier，并用 accuracy 和混淆矩阵进行评估", "利用交叉验证选择 k 值和距离函数", "将 k-NN 思想应用于回归问题（取邻居平均值）"], "plan": ["k-NN：对对象进行分类"], "file": "10_k_NN_obyektlarni_klassifikatsiyalash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>机器学习入门</span></a>
@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"k-NN klassifikatori","d":"通过最接近k个实例的多数投票给新对象一个分类. sklearn：KNeighborsClassifier"},
-   {"t":"k-NN regressori","d":"预测邻居数值的权重平均. 这是一个可靠的方法，可以通过 KNeighborsRegressor 来计算邻居数值的平均值."},
-   {"t":"Minkowski masofasi","d":"(Σ|aᵢ − bᵢ|ᵖ)^(1/p). p = 1 — Manxetten, p = 2 — Evklid, p → ∞ — Chebyshev."},
-   {"t":"MinMaxScaler","d":"x′ = (x − min) / (max − min). Har bir belgi [0, 1] oralig‘iga keladi."},
-   {"t":"StandardScaler","d":"z = (x − μ) / σ. O‘rtacha 0, standart og‘ish 1. Outlierlarga MinMax’dan chidamliroq."},
-   {"t":"Leave-one-out (LOO)","d":"测试每一个项目，然后在其他项目上进行训练. 这对k-NN来说是非常自然和廉价的."},
-   {"t":"Cross-validation","d":"Ma’lumotni K bo‘lakka bo‘lib, har birini navbat bilan test qilish; giperparametr (k) tanlashning ishonchli usuli."},
-   {"t":"weights=\"distance\"","d":"一个邻居的声音会受到1 / d相对近邻人的影响."}
+   {"t":"k-NN klassifikatori","d":"由最近的 k 个训练样本多数表决，给新对象分类。sklearn：KNeighborsClassifier。"},
+   {"t":"k-NN regressori","d":"预测近邻取值的（加权）平均。sklearn：KNeighborsRegressor。"},
+   {"t":"闵可夫斯基距离","d":"(Σ|aᵢ − bᵢ|ᵖ)^(1/p). p = 1 — Manxetten, p = 2 — Evklid, p → ∞ — Chebyshev."},
+   {"t":"MinMaxScaler","d":"x′ = (x − min) / (max − min)。每个特征都落到 [0, 1] 区间。"},
+   {"t":"StandardScaler","d":"z = (x − μ) / σ。均值 0，标准差 1。比 MinMax 对异常值更稳健。"},
+   {"t":"Leave-one-out (LOO)","d":"每次轮流用一个对象做测试、其余做训练。对 k-NN 来说非常自然且开销小。"},
+   {"t":"交叉验证","d":"把数据分成 K 份，轮流用每一份做测试——选择超参数（k）的可靠方法。"},
+   {"t":"weights=\"distance\"","d":"近邻的票数与 1/d 成正比——越近的邻居影响越大。"}
   ]
   </script></div>
 </section>
@@ -723,9 +723,9 @@ code{color:var(--accent)}
   <div class="callout warn"><span class="ct">请记住</span><p>在 k-NN 中，<b>缩放是算法的一部分</b>。请把它放进 Pipeline：<code>make_pipeline(StandardScaler(), KNeighborsClassifier())</code>。这样在交叉验证的每一折中，缩放器只在训练部分上拟合。</p></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
   [{"s":"Minkowski masofasi p = 1 da Manxetten masofasiga teng.","a":true,"e":"(Σ|d|¹)¹ = Σ|d|."},
-   {"s":"在 MinMaxScaler 之后的所有值都在 [0， 1] 范围内 （在学习组中）.","a":true,"e":"在测试中，除了学习的最小值/最大值之外的值可能小于0或大于1."},
-   {"s":"选择 k-NN da k 是根据学习组中的精度.","a":false,"e":"k = 1 o‘quvda doim 100% beradi. Validatsiya yoki cross-validation kerak."},
-   {"s":"返回KNeighborsRegressor 的邻居数值的平均值.","a":true,"e":"weights=\"distance\" bo‘lsa — vaznli o‘rtacha."}]
+   {"s":"经过 MinMaxScaler 后，所有值都在 [0, 1] 区间内（在训练集上）。","a":true,"e":"而在测试集上，超出训练 min/max 的值可能小于 0 或大于 1。"},
+   {"s":"在 k-NN 中按训练集准确率选择 k 是正确的。","a":false,"e":"k = 1 在训练集上总是 100%。需要验证集或交叉验证。"},
+   {"s":"KNeighborsRegressor 返回近邻取值的平均值。","a":true,"e":"若 weights=\"distance\"，则为加权平均。"}]
   </script></div>
 </section>
 
@@ -871,8 +871,8 @@ print("Bashorat:", Counter(s for d, s, _ in masofa[:5]).most_common(1)[0][0])
       function P(v){ return [20+(v[0]-O.x0)*sx, 360-(v[1]-O.y0)*sy]; }
       cx.clearRect(0,0,cv.width,cv.height);
       cx.strokeStyle='rgba(133,128,176,.35)'; cx.beginPath(); cx.moveTo(20,20); cx.lineTo(20,360); cx.lineTo(620,360); cx.stroke();
-      cx.fillStyle='#8580B0'; cx.font='12px 字体，无形';
-      cx.fillText(md==='raw'?'og‘irlik (g)  →':'og‘irlik (masshtablangan) →',470,375); cx.fillText(md==='raw'?'↑直径 （cm） 相同的单位！':'↑ diametr (masshtablangan)',26,16);
+      cx.fillStyle='#8580B0'; cx.font='12px Inter, sans-serif';
+      cx.fillText(md==='raw'?'重量 (g)  →':'重量（已缩放）→',470,375); cx.fillText(md==='raw'?'↑ 直径 (cm)——单位一致！':'↑ diametr (masshtablangan)',26,16);
       var qt=tr(q), R=D.map(function(r){ return {d:dist(tr(r),qt),c:r[2],r:r}; }).sort(function(a,b){ return a.d-b.d; }), nb=R.slice(0,k), v=[0,0,0];
       nb.forEach(function(n){ v[n.c]++; }); var bc=v.indexOf(Math.max.apply(null,v));
       var rad=nb[nb.length-1].d, c0=P(qt), t=w.querySelector('.a10-d').value;
@@ -885,7 +885,7 @@ print("Bashorat:", Counter(s for d, s, _ in masofa[:5]).most_common(1)[0][0])
       nb.forEach(function(n){ var p=P(tr(n.r)); cx.beginPath(); cx.moveTo(c0[0],c0[1]); cx.lineTo(p[0],p[1]); cx.strokeStyle=COL[n.c]; cx.stroke(); });
       D.forEach(function(r){ var p=P(tr(r)); cx.beginPath(); cx.arc(p[0],p[1],6,0,7); cx.fillStyle=COL[r[2]]; cx.fill(); });
       cx.beginPath(); cx.arc(c0[0],c0[1],8,0,7); cx.fillStyle='#fff'; cx.fill(); cx.lineWidth=3; cx.strokeStyle=COL[bc]; cx.stroke(); cx.lineWidth=1;
-      w.querySelector('.a10-o').textContent='So‘rov: '+q[0].toFixed(0)+' g, '+q[1].toFixed(2)+' sm → bashorat: '+NOM[bc].toUpperCase()+'   (ovozlar: olma '+v[0]+', nok '+v[1]+', behi '+v[2]+')\nEng yaqin 3 tasi: '+nb.slice(0,3).map(function(n){ return NOM[n.c]+' ('+n.r[0]+' g, '+n.r[1]+' sm)'; }).join('; ')+(md==='raw'?'\nDiqqat: bu rejimda masofani deyarli faqat og‘irlik belgilaydi.':'');
+      w.querySelector('.a10-o').textContent='查询点： '+q[0].toFixed(0)+' g, '+q[1].toFixed(2)+' sm → bashorat: '+NOM[bc].toUpperCase()+'   （票数：苹果 '+v[0]+', nok '+v[1]+', behi '+v[2]+')\n最近的 3 个： '+nb.slice(0,3).map(function(n){ return NOM[n.c]+' ('+n.r[0]+' g, '+n.r[1]+' sm)'; }).join('; ')+(md==='raw'?'\n注意：在此模式下，距离几乎只由重量决定。':'');
     }
     cv.addEventListener('click',function(e){
       var b=cv.getBoundingClientRect(), px=(e.clientX-b.left)*cv.width/b.width, py=(e.clientY-b.top)*cv.height/b.height;
@@ -974,9 +974,9 @@ for k in (1, 3, 5):
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"Ortiqcha belgi","task":"<p>果实数据添加了输送器序号的符号 （1， 2， 3， ...） 并使用StandardScaler.</p>","predict":{"q":"那么，k-NN的精度通常会如何变化呢？","o":["Oshadi","标记： 随机符号增加距离噪音","O‘zgarmaydi","始终是100%"],"a":1},"result":"Odatda <b>tushadi</b>","why":"k-NN barcha belgilarni teng og‘irlikda hisobga oladi; sinfga aloqasiz belgi «yaqinlik»ni buzadi.","more":"因此，在k-NN之前选择符号 （第4讲） 是有用的."},
-   {"t":"测试新尺寸的水果","task":"<p>在 MinMaxScaler 训练套件中 （重量为 140320 g） 进行了训练.测试结果显示，400克的小牛被测试.</p>","predict":{"q":"现在我们来看一下它有多重.","o":["1.0","≈ 1.44","0","Xato chiqadi"],"a":1},"result":"(400 − 140) / 180 ≈ <b>1.44</b>","why":"调量器不会切割测试值，只会将线条替换为 min/max i.","more":"clip=True parametri bilan [0, 1] ga qirqish mumkin."},
-   {"t": "Teng ovoz", "task": "<p>3 sinfli masala, k = 4. Qo‘shnilar: olma, olma, nok, nok (eng yaqini — nok).</p>", "predict": {"q": "sklearn (weights=\"uniform\") nima qaytaradi?", "o": ["nok", "olma", "Tasodifiy sinf", "Xato chiqadi"], "a": 0}, "result": "<b>nok</b>", "why": "在等音符中，sclearn返回列表中的前一个类 （按字母顺序：豆，子，果）. 这次它与最近的邻居匹配了，但这是 随机！", "more": "Teng ovozlarga tayanmang: toq k (ikki sinfda) yoki weights=\"distance\" ishlating."}]
+  [{"t":"冗余特征","task":"<p>在水果数据中加入了“传送带上的序号”特征（1、2、3……），并应用了 StandardScaler。</p>","predict":{"q":"k-NN 的准确率通常会怎样变化？","o":["反而增加","下降——随机特征给距离引入噪声","保持不变","总是达到 100%"],"a":1},"result":"通常会<b>下降</b>","why":"k-NN 对所有特征一视同仁；与类别无关的特征会破坏“邻近性”。","more":"因此在 k-NN 之前做特征选择很有用（第4讲）。"},
+   {"t":"测试集中出现新尺寸的水果","task":"<p>MinMaxScaler 在训练集上拟合（重量 140–320 g）。测试集中出现了一个 400 克的榅桲。</p>","predict":{"q":"它缩放后的重量是多少？","o":["1.0","≈ 1.44","0","会报错"],"a":1},"result":"(400 − 140) / 180 ≈ <b>1.44</b>","why":"缩放器不会截断测试值，只按训练集的 min/max 做线性变换。","more":"可用 clip=True 参数把值截断到 [0, 1]。"},
+   {"t": "票数相同", "task": "<p>3 类问题，k = 4。近邻：苹果、苹果、梨、梨（最近的是梨）。</p>", "predict": {"q": "sklearn（weights=\"uniform\"）会返回什么？", "o": ["nok", "olma", "随机类别", "会报错"], "a": 0}, "result": "<b>nok</b>", "why": "平票时 sklearn 返回在 classes_ 中排在前面的类别（按字母顺序：behi、nok、olma）。这次恰好与最近邻一致，但这只是巧合！", "more": "不要依赖平票规则：使用奇数 k（二分类时）或 weights=\"distance\"。"}]
   </script></div>
 </section>
 
@@ -1260,11 +1260,11 @@ print("Bashoratlar bir xil:", bool((mine == skl).all()))
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"如果重量 （g） 和直径 （cm） 没有缩放，那么在k-NN中距离的基本定义是什么？","o":["Og‘irlik","Diametr","Ikkalasi teng","Sinf nomi"],"a":0,"e":"它们的重量差异是几十个，而直径差异小于1."},
-   {"q":"什么是minmaxscaler的公式？","o":["(x − min) / (max − min)","(x − μ) / σ","x / max","log(x)"],"a":0,"e":"结果在[0，1]的学习集中."},
-   {"q":"(0, 0) va (3, 4) orasidagi Chebyshev masofasi?","o":["4","5","7","3"],"a":0,"e":"max(|3|, |4|) = 4."},
-   {"q":"KNeighborsClassifier(p=1) qaysi masofani ishlatadi?","o":["Manxetten","Evklid","Chebyshev","Kosinus"],"a":0,"e":"Minkowski p = 1."},
-   {"q":"选择k的正确方法是？","o":["通过交叉验证获得最佳平均精度","读取精度最大的 k","Har doim k = 1","在测试套件中最好的k"],"a":0,"e":"O‘quv aniqligi k = 1 ni tanlaydi, test bo‘yicha tanlash — leakage."}]
+  [{"q":"如果重量 (g) 和直径 (cm) 不缩放，k-NN 中距离主要由什么决定？","o":["重量","Diametr","Ikkalasi teng","Sinf nomi"],"a":0,"e":"重量差以十计，直径差则小于 1。"},
+   {"q":"MinMaxScaler 的公式是哪个？","o":["(x − min) / (max − min)","(x − μ) / σ","x / max","log(x)"],"a":0,"e":"在训练集上结果位于 [0, 1] 区间。"},
+   {"q":"(0, 0) 与 (3, 4) 之间的切比雪夫距离是多少？","o":["4","5","7","3"],"a":0,"e":"max(|3|, |4|) = 4."},
+   {"q":"KNeighborsClassifier(p=1) 使用哪种距离？","o":["Manxetten","Evklid","Chebyshev","Kosinus"],"a":0,"e":"Minkowski p = 1."},
+   {"q":"选择 k 的正确方法是什么？","o":["交叉验证平均准确率最高","训练准确率最高的 k","永远取 k = 1","测试集上最好的 k"],"a":0,"e":"按训练准确率会选 k = 1，而按测试集选择属于数据泄漏。"}]
   </script></div>
 </section>
 
@@ -1287,17 +1287,17 @@ print("Bashoratlar bir xil:", bool((mine == skl).all()))
   <p>课程大纲中的自主学习题目：<b>“k-NN 算法与距离函数”</b>（4 学时）。在你所分配题号的数据上：1）不借助库编写 k-NN；2）比较欧氏、曼哈顿和切比雪夫距离；3）把不缩放、MinMax 和 Standard 的结果填入表格；4）用交叉验证选择 k，并给出最终测试准确率。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["load_iris: barcha 4 belgi, k = 1…20, uch xil masofa.",
-   "load_wine：确定缩放效应 （3 种方法） 和最佳k .",
-   "load_breast_cancer: weights=\"uniform\" va \"distance\" ni taqqoslang.",
+   "load_wine：确定缩放（3 种方法）的影响以及最佳 k。",
+   "load_breast_cancer：比较 weights=\"uniform\" 与 \"distance\"。",
    "load_digits: 1797 rasm, 64 belgi; k-NN aniqligi va bashorat vaqtini o‘lchang (time moduli).",
-   "您所创建的30行数据：手机型号部分 （价格，GB内存，摄像头MP） → 预算/中等/旗舰.",
-   "您所创建的数据：学生 （成绩，平均分数，图书馆访问） → 优秀/好/满意.",
-   "make_moons(n_samples=200, noise=0.3, random_state=0): k = 1, 15, 75 da aniqlik va chegara shaklini tahlil qiling.",
-   "KNeighborsRegressor：公寓价格 （面积，房间，楼层） 是你自己创建的25行数据.",
-   "load_iris：k-NN和逻辑回归与5倍CV进行比较.",
-   "添加一个随机 （噪音） 符号到结果数据中，并说明精度如何变化.",
-   "load_wine: kosinus masofasi (metric=\"cosine\") va Evklidni taqqoslang.",
-   "您创建的数据：汽车 （发动机尺寸，重量，价格） →  Sedan / 跨越者 / 卡车."]
+   "自建 30 行数据：手机型号档次（价格、存储 GB、相机像素 MP）→ “入门 / 中端 / 旗舰”。",
+   "自建数据：学生（出勤、平均分、去图书馆次数）→ “优秀 / 良好 / 及格”。",
+   "make_moons(n_samples=200, noise=0.3, random_state=0)：分析 k = 1、15、75 时的准确率和边界形状。",
+   "KNeighborsRegressor：公寓价格（面积、房间数、楼层）——自建 25 行数据。",
+   "load_iris：用 5 折交叉验证比较 k-NN 与逻辑回归。",
+   "在水果数据中加入一个随机（噪声）特征，展示准确率如何变化。",
+   "load_wine：比较余弦距离（metric=\"cosine\"）与欧几里得距离。",
+   "自建数据：汽车（发动机排量、重量、价格）→ “轿车 / 跨界车 / 卡车”。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1494,7 +1494,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1508,7 +1508,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1640,7 +1640,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

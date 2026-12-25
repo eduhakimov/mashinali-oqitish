@@ -670,16 +670,16 @@ code{color:var(--accent)}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Decision tree (Decision Tree)","d":"A model that sequentially divides the data into questions of the form sign ≤ bound?. Works in classification and regression."},
-   {"t":"Ildiz (root)","d":"The top of the tree This is where the entire learning set begins, and the first (most useful) question is asked."},
-   {"t":"Barg (leaf)","d":"The last node that isn't questioned is the prediction: the majority class or (in regression) the mean."},
-   {"t":"Chuqurlik (depth)","d":"Number of questions from root to longest leaf. sklearn: max_depth."},
-   {"t":"The Gini index (Gini impurity)","d":"G = 1 − Σ pᵢ². Tugundan tasodifan olingan ikki obyekt turli sinfda bo‘lish ehtimoli. Toza tugunda 0."},
-   {"t":"Entropiya (entropy)","d":"H = −Σ pᵢ·log₂pᵢ — tugundagi «noaniqlik» o‘lchovi. Ikki sinf teng bo‘lsa 1 bit, toza tugunda 0."},
-   {"t":"Information Gain","d":"The difference between the pre- and post-split mixing weights."},
-   {"t":"Ensemble learning","d":"Ways to combine the predictions of multiple models to get a more accurate result than a single model: bagging, boosting, stacking."},
-   {"t":"This is called the Bootstrap AGGregatING","d":"Each model is read in a randomized bootstrap from the training set, followed by voting/averaging."},
-   {"t":"Random Forest","d":"Ko‘plab qaror daraxtidan iborat bagging ansambli; har bir tugunda belgilarning ham tasodifiy qismi ko‘riladi (max_features)."}
+   {"t":"Decision tree (Decision Tree)","d":"A model that splits the data step by step with questions of the form “feature ≤ threshold?”. Works for classification and regression."},
+   {"t":"Root","d":"The topmost node of the tree — the whole training set starts here and the first (most useful) question is asked."},
+   {"t":"Barg (leaf)","d":"A terminal node where no question is asked. It holds the prediction: the majority class or (in regression) the average value."},
+   {"t":"Depth","d":"The number of questions from the root to the farthest leaf. sklearn: max_depth."},
+   {"t":"Gini impurity","d":"G = 1 − Σ pᵢ². The probability that two objects picked at random from a node belong to different classes. 0 in a pure node."},
+   {"t":"Entropy","d":"H = −Σ pᵢ·log₂pᵢ — a measure of “uncertainty” in a node. 1 bit if two classes are equal, 0 in a pure node."},
+   {"t":"Information Gain","d":"The difference in impurity before and after a split (weighted). The question with the largest IG is chosen."},
+   {"t":"Ensemble learning","d":"Methods that combine the predictions of several models to get a more accurate result than a single model: bagging, boosting, stacking."},
+   {"t":"Bagging (Bootstrap AGGregatING)","d":"Each model is trained on a random copy drawn with replacement (bootstrap) from the training set, then voting/averaging."},
+   {"t":"Random Forest","d":"A bagging ensemble of many decision trees; at each node only a random part of the features is also considered (max_features)."}
   ]
   </script></div>
 </section>
@@ -849,20 +849,20 @@ for nom, chap, ong in [("A: muddat <= 3 oy", [4, 1], [1, 4]), ("B: yosh <= 30", 
       else { var t2=Math.max(l.y0,Math.min(l.y1,t)); cx.moveTo(X(l.x0),Y(t2)); cx.lineTo(X(l.x1),Y(t2)); }
       cx.stroke(); cx.setLineDash([]); cx.lineWidth=1;
       var h=hisob(l,f,t), nom=f?'y':'x';
-      w.querySelector('.m08-now').innerHTML='Tanlangan barg: '+l.yol+'\nn = '+h.n+'  [ketadi '+h.sa[0]+', qoladi '+h.sa[1]+']  Gini = '+h.g.toFixed(3)+
+      w.querySelector('.m08-now').innerHTML='Selected leaf: '+l.yol+'\nn = '+h.n+'  [ketadi '+h.sa[0]+', stays '+h.sa[1]+']  Gini = '+h.g.toFixed(3)+
         '\n\nSavol: '+nom+' ≤ '+t+' ?\n  ha  → '+h.ch+' ta ['+h.sc[0]+', '+h.sc[1]+']  Gini = '+gini(h.sc).toFixed(3)+
-        '\n  yo‘q → '+h.on+' ta ['+h.so[0]+', '+h.so[1]+']  Gini = '+gini(h.so).toFixed(3)+
-        '\nVaznli Gini = '+h.gw.toFixed(3)+'\nOrtish (gain) = <span class="m08-big">'+h.gain.toFixed(3)+'</span>';
-      var tr=L.map(function(b){ var s=san(P.filter(function(p){ return ichida(p,b); })); return (b===l?'▸ ':'  ')+b.yol+'  ['+s[0]+', '+s[1]+']  Gini '+gini(s).toFixed(2)+(s[0]>=s[1]?'  → KETADI':'  → QOLADI'); });
+        '\n  no → '+h.on+' ta ['+h.so[0]+', '+h.so[1]+']  Gini = '+gini(h.so).toFixed(3)+
+        '\nVaznli Gini = '+h.gw.toFixed(3)+'\nGain = <span class="m08-big">'+h.gain.toFixed(3)+'</span>';
+      var tr=L.map(function(b){ var s=san(P.filter(function(p){ return ichida(p,b); })); return (b===l?'▸ ':'  ')+b.yol+'  ['+s[0]+', '+s[1]+']  Gini '+gini(s).toFixed(2)+(s[0]>=s[1]?'  → LEAVES':'  → STAYS'); });
       var tot=0; L.forEach(function(b){ var s=san(P.filter(function(p){ return ichida(p,b); })); tot+=Math.min(s[0],s[1]); });
-      w.querySelector('.m08-tree').textContent='Barglar ('+L.length+' ta):\n'+tr.join('\n')+'\n\nO‘quv xatolari: '+tot+' / '+P.length+'  (aniqlik '+((P.length-tot)/P.length*100).toFixed(0)+'%)';
+      w.querySelector('.m08-tree').textContent='Leaves ('+L.length+' ta):\n'+tr.join('\n')+'\n\nTraining errors: '+tot+' / '+P.length+'  (accuracy '+((P.length-tot)/P.length*100).toFixed(0)+'%)';
     }
     function sozla(){ var l=L[sel], f=+fS.value; tS.min=f?l.y0:l.x0; tS.max=f?l.y1:l.x1; var m=(+tS.min + +tS.max)/2; tS.value=m; draw(); }
     fS.addEventListener('change',sozla); tS.addEventListener('input',draw);
-    w.querySelector('.m08-best').addEventListener('click',function(){ var b=eng(L[sel]); if(b.gain<0){ w.querySelector('.m08-now').textContent='This leaf cannot be useful (it is already clean or too small).'; return; } fS.value=b.f; sozla(); tS.value=b.t; draw(); });
+    w.querySelector('.m08-best').addEventListener('click',function(){ var b=eng(L[sel]); if(b.gain<0){ w.querySelector('.m08-now').textContent='This leaf cannot be split usefully (it is already pure or too small).'; return; } fS.value=b.f; sozla(); tS.value=b.t; draw(); });
     w.querySelector('.m08-do').addEventListener('click',function(){
       var l=L[sel], f=+fS.value, t=+tS.value, h=hisob(l,f,t); if(!h.ch||!h.on) return;
-      if(l.d>=4){ w.querySelector('.m08-now').textContent='Chuqurlik 4 ga yetdi (max_depth = 4). Chuqurroq daraxt — overfitting xavfi!'; return; }
+      if(l.d>=4){ w.querySelector('.m08-now').textContent='The depth reached 4 (max_depth = 4). A deeper tree risks overfitting!'; return; }
       var nom=(f?'y':'x'), a=JSON.parse(JSON.stringify(l)), b=JSON.parse(JSON.stringify(l));
       if(f){ a.y1=t; b.y0=t; } else { a.x1=t; b.x0=t; }
       a.d=b.d=l.d+1; a.yol=(l.yol==='ildiz'?'':l.yol+' & ')+nom+'≤'+t; b.yol=(l.yol==='ildiz'?'':l.yol+' & ')+nom+'>'+t;
@@ -886,7 +886,7 @@ for nom, chap, ong in [("A: muddat <= 3 oy", [4, 1], [1, 4]), ("B: yosh <= 30", 
     <li><div class="st-title">Recursion</div><p>Repeat from step 1 for the left and right child.</p></li>
   </ol>
   <div class="w-order" data-title="How to find the best threshold for a numeric feature" data-desc="Put the steps in the correct order."><script type="application/json">
-  ["Sort the character values in ascending order","Taking the middle of two adjacent values as a candidate boundary","Calculate the Gini index of left and right for each candidate","Calculate the weighted Gini and choose the smallest","Divide the node by this boundary"]
+  ["Sorting the feature values in ascending order","Taking the midpoint of two adjacent values as a candidate threshold","Computing the Gini index of the left and right parts for each candidate","Computing the weighted Gini and choosing the smallest","Splitting the node in two at this threshold"]
   </script></div>
 
   <h3>5. A decision tree in sklearn</h3>
@@ -979,10 +979,10 @@ for d in [1, 2, 3, 5, 8, None]:
       for(var m=1;m<=101;m+=2){ d+=(m===1?'M':'L')+X(m).toFixed(1)+' '+Y(ans(m,p,rho)).toFixed(1)+' '; }
       h+='<path d="'+d+'" fill="none" stroke="#E879F9" stroke-width="3"/>';
       h+='<circle cx="'+X(n)+'" cy="'+Y(ans(n,p,rho))+'" r="6" fill="#38BDF8"/>';
-      h+='<text x="335" y="214" fill="#8580B0" font-size="11" text-anchor="middle">modellar soni →</text>';
+      h+='<text x="335" y="214" fill="#8580B0" font-size="11" text-anchor="middle">number of models →</text>';
       sv.innerHTML=h;
       var a=ans(n,p,rho);
-      w.querySelector('.m08-res').innerHTML='Ansambl aniqligi: <span style="color:var(--accent)">'+(a*100).toFixed(1)+'%</span>  (yakka model: '+(p*100).toFixed(0)+'%) '+(p<0.5?'<br><span style="color:var(--bad)">p &lt; 0.5: zaif modellar ko‘paysa, ansambl yomonlashadi!</span>':(rho>0.9?'<br><span style="color:var(--warn)">Models make the same mistakes No use of an ensemble.</span>':''));
+      w.querySelector('.m08-res').innerHTML='Ensemble accuracy: <span style="color:var(--accent)">'+(a*100).toFixed(1)+'%</span>  (single model: '+(p*100).toFixed(0)+'%) '+(p<0.5?'<br><span style="color:var(--bad)">p &lt; 0.5: the more weak models, the worse the ensemble gets!</span>':(rho>0.9?'<br><span style="color:var(--warn)">The models make the same errors — the ensemble brings no benefit.</span>':''));
     }
     [nS,pS,rS].forEach(function(s){ s.addEventListener('input',draw); }); draw();
   })();
@@ -1080,11 +1080,11 @@ for imp, nom in top:
   </div>
 
   <div class="w-tf" data-title="Quick check: tree and forest"><script type="application/json">
-  [{"s":"The Gini index of a clean node (all objects in the same class) is 0.","a":true,"e":"p = 1 → 1 − 1² = 0."},
-   {"s":"It is mandatory to use StandardScaler before a decision tree.","a":false,"e":"The scale does not affect the outcome if the questions are in the form x ≤ t."},
-   {"s":"Increasing the number of trees in Random Forest increases overfitting.","a":false,"e":"More trees is a more stable average."},
-   {"s":"The bootstrap copy contains about 63% of the original rows.","a":true,"e":"1 − (1 − 1/n)ⁿ → 1 − 1/e ≈ 0.632."},
-   {"s":"In boosting, models are taught in parallel and independently of each other.","a":false,"e":"Boosting sequence: each model focuses on the mistake of its predecessor."}]
+  [{"s":"The Gini index of a pure node (all objects in one class) equals 0.","a":true,"e":"p = 1 → 1 − 1² = 0."},
+   {"s":"It is mandatory to apply StandardScaler before a decision tree.","a":false,"e":"The questions have the form “x ≤ t” — scale does not affect the result."},
+   {"s":"In Random Forest, increasing the number of trees makes overfitting worse.","a":false,"e":"More trees mean a more stable average. Only the computation time grows."},
+   {"s":"A bootstrap sample contains about 63% of the original rows.","a":true,"e":"1 − (1 − 1/n)ⁿ → 1 − 1/e ≈ 0.632."},
+   {"s":"In boosting, models are trained in parallel and independently of each other.","a":false,"e":"That is typical of bagging. Boosting is sequential: each model pays attention to the errors of the previous ones."}]
   </script></div>
 </section>
 
@@ -1124,12 +1124,12 @@ print(f"{g:.3f}")
     <li>Random Forest = bagging (bootstrap) + random max_features features at each node.</li>
   </ol></div>
   <div class="w-match" data-title="Concept and its meaning"><script type="application/json">
-  [["Barg","Last node to be predicted"],["Gini = 0.5","Mix two classes equally"],["max_depth","Limits tree depth"],["Bootstrap","Randomly select again"],["OOB","Evaluate rows without trees"],["max_features","Number of characters to be displayed at the end"]]
+  [["Barg","A terminal node holding the prediction"],["Gini = 0.5","Two classes mixed equally"],["max_depth","Limits the depth of the tree"],["Bootstrap","Random sampling with replacement"],["OOB","Evaluating on rows the tree did not see"],["max_features","The number of features examined at a node"]]
   </script></div>
   <div class="w-trials" data-title="Predict, then check"><script type="application/json">
-  [{"t":"Three-class knot","task":"<p>There are 3 classes in total: [10, 10, 10].</p>","predict":{"q":"What is the Gini index?","o":["0.5","0.667","1.0","0.333"],"a":1},"result":"<b>0.667</b>","why":"1 − 3·(1/3)² = 1 − 1/3 = 2/3. k sinf teng bo‘lsa, Gini = 1 − 1/k.","more":"Ikki sinfda maksimum 0.5, uch sinfda 0.667."},
-   {"t":"Daraxtlar ko‘paysa","task":"<p>at Random Forest <code>n_estimators</code> We went from 100 to 1,000.</p>","predict":{"q":"How does the test's accuracy typically vary?","o":["Keskin tushadi","Slightly increased or almost unchanged","Doubles","It will always be 100%"],"a":1},"result":"Increases slightly or does not change","why":"The more trees that don't overfitting, the longer it takes to calculate.","more":"In practice, 100 to 500 trees is often enough."},
-   {"t":"Masshtab","task":"<p>The tree was taught, and then we changed the \"income\" sign from a dollar to a million dollars (divided by 1,000,000) and taught it again.</p>","predict":{"q":"How do the prophecies change?","o":["Butunlay o‘zgaradi","Does not change only the boundary numbers get 106 times smaller","Aniqlik tushadi","Xato chiqadi"],"a":1},"result":"Bashoratlar o‘zgarmaydi","why":"Monotonic substitution preserves the order of objects, so identical subdivisions are found.","more":"So trees don't have to scale."}]
+  [{"t":"A node with three classes","task":"<p>A node has 3 classes: [10, 10, 10].</p>","predict":{"q":"What is the Gini index?","o":["0.5","0.667","1.0","0.333"],"a":1},"result":"<b>0.667</b>","why":"1 − 3·(1/3)² = 1 − 1/3 = 2/3. With k equal classes, Gini = 1 − 1/k.","more":"The maximum is 0.5 with two classes, 0.667 with three."},
+   {"t":"When there are more trees","task":"<p>In Random Forest we raised <code>n_estimators</code> from 100 to 1000.</p>","predict":{"q":"How does test accuracy usually change?","o":["It drops sharply","It rises slightly or barely changes","Doubles","It is always 100%"],"a":1},"result":"It rises slightly or stays the same","why":"After a certain point the average stabilizes. More trees do not cause overfitting, only the computation time grows.","more":"In practice 100–500 trees are often enough."},
+   {"t":"Scale","task":"<p>A tree was trained. Then we converted the “income” feature from soum to millions of soum (divided by 1,000,000) and retrained.</p>","predict":{"q":"How do the predictions change?","o":["It changes completely","They do not change — only the threshold numbers become 10⁶ times smaller","Accuracy drops","An error occurs"],"a":1},"result":"The predictions do not change","why":"A monotonic transform preserves the order of objects, so the same splits are found.","more":"That is why trees do not require scaling."}]
   </script></div>
 </section>
 
@@ -1229,16 +1229,16 @@ print(f"{s:.3f}")
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 8"><script type="application/json">
-  [{"q":"Where does the prophecy stand on the decision tree?","o":["Bargda","Ildizda","On each internal node","Shoxlarda"],"a":0,"e":"Barg — savol berilmaydigan so‘nggi tugun; unda ko‘pchilik sinf yoki o‘rtacha qiymat."},
+  [{"q":"Where is the prediction located in a decision tree?","o":["Bargda","Ildizda","In every internal node","Shoxlarda"],"a":0,"e":"A leaf is a terminal node where no question is asked; it holds the majority class or the average value."},
    {"q":"[6, 4] taqsimotli tugunning Gini indeksi nechaga teng?","o":["0.48","0.40","0.24","0.52"],"a":0,"e":"1 − (0.36 + 0.16) = 0.48."},
-   {"q":"How does a tree choose the best division?","o":["Choose the question that minimizes weighted mixing","Tasodifiy savolni","The character with the maximum value","The first character in alphabetical order"],"a":0,"e":"Maximum gain minimum weight Gini/entropy."},
-   {"q":"Which parameter does not reduce tree overfitting?","o":["random_state","max_depth","min_samples_leaf","ccp_alpha"],"a":0,"e":"random_state faqat tasodifiylikni qayd etadi; qolganlari daraxtni cheklaydi."},
-   {"q":"Why don't we scale the characters for a decision tree?","o":["The questions are in the form x ≤ t and do not change the order of scale","Tree works only with category characters","the store automatically scales","The tree doesn't count distances, but it does"],"a":0,"e":"Monotone swapping preserves the partitions."},
-   {"q":"What is the key to ensembled learning?","o":["Models are more accurate than random and their errors are not correlated","Make all models the same","Set the number of models to 2","Make each model 100% accurate"],"a":0,"e":"Aniqlik + xilma-xillik."},
-   {"q":"The bootstrap sample is...","o":["Select n times randomly from n rows","Divide the data by equal parts","Randomly delete the bookmarks","Add a test suite to the training"],"a":0,"e":"With replacement — ba’zi qatorlar takrorlanadi, ~36.8% i tushmaydi."},
-   {"q":"How does Random Forest differ from regular gardening?","o":["Searches for a question in each node from among the random portion of characters","Read trees sequentially","Use only one tree","Bootstrap ishlatilmaydi"],"a":0,"e":"max_features A second source of randomness that makes trees diverse."},
-   {"q":"What is an out-of-bag evaluation?","o":["Checks each tree for rows that are not part of its bootstrap copy","Repeated evaluation in a test suite","Calculation of reading accuracy","Delete the worst tree"],"a":0,"e":"free price without a separate test set."},
-   {"q":"What is the approximate accuracy of the majority vote for each of the 5 independent models, which are 70% correct?","o":["83.7%","70%","35%","100%"],"a":0,"e":"Σ_{k=3..5} C(5,k)·0.7ᵏ·0.3⁵⁻ᵏ ≈ 0.837."}]
+   {"q":"How does a tree choose the best split?","o":["The question that reduces weighted impurity the most","A random question","The feature with the most values","The first feature in alphabetical order"],"a":0,"e":"The largest gain — the smallest weighted Gini/entropy."},
+   {"q":"Which parameter does not reduce a tree's overfitting?","o":["random_state","max_depth","min_samples_leaf","ccp_alpha"],"a":0,"e":"random_state only fixes the randomness; the others restrict the tree."},
+   {"q":"Why is feature scaling not required for a decision tree?","o":["The questions are “x ≤ t” and scaling does not change the order","A tree works only with categorical features","sklearn scales them automatically","A tree computes no distances, but it is still required"],"a":0,"e":"A monotonic transform preserves the splits."},
+   {"q":"What is the main condition for ensemble learning to be effective?","o":["The models are better than random and their errors are uncorrelated","All the models are identical","There are exactly 2 models","Every model is 100% accurate"],"a":0,"e":"Accuracy + diversity."},
+   {"q":"A bootstrap sample is…","o":["drawing randomly n times with replacement from n rows","splitting the data into two equal parts","randomly removing features","adding the test set to training"],"a":0,"e":"With replacement — some rows repeat, ~36.8% are left out."},
+   {"q":"How does Random Forest differ from ordinary bagging?","o":["At each node the question is sought among a random part of the features","The trees are trained sequentially","Only one tree is used","Bootstrap is not used"],"a":0,"e":"max_features is the second source of randomness; it makes the trees diverse."},
+   {"q":"What is OOB (out-of-bag) evaluation?","o":["Each tree is checked on the rows that did not get into its bootstrap sample","Evaluating twice on the test set","Computing the training accuracy","Deleting the worst tree"],"a":0,"e":"A “free” estimate without a separate test set."},
+   {"q":"What is approximately the accuracy of the majority vote of 5 independent models, each 70% accurate?","o":["83.7%","70%","35%","100%"],"a":0,"e":"Σ_{k=3..5} C(5,k)·0.7ᵏ·0.3⁵⁻ᵏ ≈ 0.837."}]
   </script></div>
 </section>
 
@@ -1268,18 +1268,18 @@ print(f"{s:.3f}")
     <li>Compare with <code>RandomForestClassifier</code> (n_estimators = 10, 50, 200); report the OOB score and the 3 most important features.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Mobile operator: will the subscriber leave? (contractual term, monthly payment, quality of Internet, number of requests).",
-   "Bank: Will you get a loan? (income, work experience, other debts, age).",
-   "Student: Did you apply for a grant? (grade point average, attendance, participation in the Olympics, social activity).",
-   "Online store: is the order refunded? (product category, price, delivery time, customer rating)",
-   "Football: Will the team win at home? (opponent ranking, last 5 games, number of injuries, weather).",
+  ["Mobile operator: will a subscriber leave? (contract term, monthly fee, internet quality, number of inquiries).",
+   "Bank: will a loan be granted? (income, work experience, other debts, age).",
+   "Student: will they win a grant place? (average score, attendance, olympiad participation, social activity).",
+   "Online store: will an order be returned? (product category, price, delivery time, customer rating).",
+   "Football: will the team win at home? (opponent rating, last 5 games, number of injuries, weather).",
    "load_iris: 3 sinfli daraxt; ildiz savolini qo‘lda tekshiring.",
    "load_wine: daraxt va o‘rmonni taqqoslang; eng muhim 3 kimyoviy belgi.",
-   "load_breast_cancer: the combined effect of max_depth and min_samples_leaf (table 4×4)",
-   "Taxi: will the order be canceled? (waiting time, price, time (day/night), distance)",
-   "Library: Will the book be returned on time? (book genre, student course, number of books borrowed, previous delays).",
-   "make_moons(n_samples=300, noise=0.3): daraxt, bagging va Random Forest aniqliklarini solishtiring.",
-   "Power supply: Will there be a failure? (temperature, % load, age of equipment, months since last repair)."]
+   "load_breast_cancer: the joint effect of max_depth and min_samples_leaf (a 4×4 table).",
+   "Taxi: will an order be cancelled? (waiting time, price, time of day (day/night), distance).",
+   "Library: will a book be returned on time? (genre, reader's year of study, number of books borrowed, past delays).",
+   "make_moons(n_samples=300, noise=0.3): compare the accuracies of a tree, bagging and Random Forest.",
+   "Power grid: will there be a breakdown? (temperature, load %, equipment age, months since the last repair)."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1512,7 +1512,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Memorize the keyboard shortcuts');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' or ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1623,7 +1623,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

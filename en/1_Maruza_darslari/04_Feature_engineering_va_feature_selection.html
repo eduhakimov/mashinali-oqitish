@@ -670,16 +670,16 @@ code{color:var(--accent)}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Belgi (feature)","d":"A single measurable property that describes the object a single column in the table: area, number of rooms, district."},
-   {"t":"Feature engineering","d":"The art of creating new characters that are useful to the model from raw data and modifying existing ones."},
-   {"t":"Feature selection","d":"Selecting the most useful characters from available ones and discarding the rest (the columns do not change, only decrease in number)."},
-   {"t":"Feature extraction","d":"To generate entirely new, fewer characters from multiple characters (e.g., PCA components)."},
-   {"t":"O‘lchamlar la’nati","d":"Curse of dimensionality: as the number of characters increases, information becomes narrower in space, distances become less meaningful, and overfitting increases."},
-   {"t":"Binning (diskretlash)","d":"Dividing a continuous number by the intervals: age → 1824, 2534, ... reduces noise, traps inactivity."},
-   {"t":"Interaction belgisi","d":"The product or ratio of two signs: area × floor, price / number."},
-   {"t":"Filter usuli","d":"It's a non-model, statistical way of assessing the signs: dispersion, correlation, F-test, mutual information."},
-   {"t":"Wrapper usuli","d":"Selecting a set of characters based on the model outcome: RFE, forward/backward selection."},
-   {"t":"Embedded usul","d":"The selection occurs during the training of the model itself: Lasso (L1) resets the coefficients to zero, and trees give priority."}
+   {"t":"Belgi (feature)","d":"A single measurable property describing an object — one column of the table: area, number of rooms, district."},
+   {"t":"Feature engineering","d":"The art of creating useful new features for a model from raw data and transforming existing ones."},
+   {"t":"Feature selection","d":"Choosing the most useful of the existing features and dropping the rest (columns do not change, only their number decreases)."},
+   {"t":"Feature extraction","d":"Building an entirely new, smaller set of features from several features (for example, PCA components)."},
+   {"t":"Curse of dimensionality","d":"Curse of dimensionality: as the number of features grows, the data becomes “sparse” in space, distances lose meaning and overfitting gets stronger."},
+   {"t":"Binning (discretization)","d":"Splitting a continuous number into intervals: age → “18–24”, “25–34”, … Reduces noise and captures nonlinearity."},
+   {"t":"Interaction feature","d":"The product or ratio of two features: area × floor, price / quantity. Expresses their joint effect."},
+   {"t":"Filter method","d":"Evaluating features without a model, by a statistical measure: variance, correlation, F-test, mutual information."},
+   {"t":"Wrapper method","d":"Selecting a set of features based on the model's results: RFE, forward/backward selection. Accurate but slow."},
+   {"t":"Embedded method","d":"Selection happens during model training itself: Lasso (L1) drives coefficients to zero, trees give importances."}
   ]
   </script></div>
 </section>
@@ -741,7 +741,7 @@ code{color:var(--accent)}
     <tr><td>Date and time parts</td><td><code>"2026-03-08 19:40"</code> → month=3, weekday=7, hour=19, weekend=1</td><td>When there is seasonality or a weekly and daily rhythm (Uzum, taxi, Click)</td></tr>
     <tr><td>Features from text</td><td>review text → length, number of “!”, whether it contains the words “zo‘r”, “yomon”</td><td>Reviews, SMS, Telegram messages</td></tr>
     <tr><td>Group aggregate</td><td>customer → average bill, number of orders in the last 30 days</td><td>When one object has many records (transactions)</td></tr>
-    <tr><td>Binning (diskretlash)</td><td>age 19 → group “18–24”</td><td>When the relationship is step-like, to reduce noise</td></tr>
+    <tr><td>Binning (discretization)</td><td>age 19 → group “18–24”</td><td>When the relationship is step-like, to reduce noise</td></tr>
     <tr><td>Interaction / polynomial</td><td><code>maydon × qavat</code>, <code>maydon²</code></td><td>When two features act together or the relationship is curved</td></tr>
     <tr><td>Mathematical transformation</td><td><code>log(daromad)</code>, <code>√masofa</code></td><td>When the distribution is very skewed (income, price, followers)</td></tr>
     <tr><td>Encoding categories</td><td>district → one-hot columns</td><td>Text categories (in detail in Lab work 4)</td></tr>
@@ -806,10 +806,10 @@ print(X2)
   <div class="callout tip"><span class="ct">:ik-miya: Domain knowledge is the strongest weapon</span><p>The best features are usually born not from a formula but from a <b>question</b>. For a taxi fare it is “rush hour”, for a loan “the payment-to-income ratio”, for the result of a football match “points in the last 5 games”. Before building a model in any field, talk to a specialist in it for 15 minutes.</p></div>
 
   <div class="w-tf" data-title="Quick check: creating features"><script type="application/json">
-  [{"s":"Sanani <code>\"2026-03-08\"</code> satri ko‘rinishida qoldirsak, chiziqli model undan mavsumiylikni o‘zi topadi.","a":false,"e":"The model cannot see the row, so we have to create numeric characters from a date, month, day of the week, or holiday."},
-   {"s":"<code>maydon / xonalar</code> is an example of an engineered character.","a":true,"e":"A new, meaningful relationship has been created from the two existing columns."},
-   {"s":"<code>PolynomialFeatures(degree=2)</code> 2 ta belgidan (bias’siz) 5 ta belgi yasaydi.","a":true,"e":"a, b, a2, ab, b2 is 5."},
-   {"s":"Changing logs for characters with a very narrow distribution (income, subscribers) is often useful.","a":true,"e":"The logarithm compresses the larger values, bringing the distribution closer to the normal and aiding in a linear model."}]
+  [{"s":"If we leave a date as the string <code>\"2026-03-08\"</code>, a linear model will find seasonality in it by itself.","a":false,"e":"The model cannot see inside a string. We have to build numeric features such as month, day of week and day-off flag from the date ourselves."},
+   {"s":"<code>area / rooms</code> is an example of an engineered feature.","a":true,"e":"A new, meaningful ratio was formed from two existing columns."},
+   {"s":"<code>PolynomialFeatures(degree=2)</code> makes 5 features from 2 features (without bias).","a":true,"e":"a, b, a², ab, b² — 5 in total."},
+   {"s":"For features with highly skewed distributions (income, subscribers), a log transform is often useful.","a":true,"e":"log compresses large values, brings the distribution closer to normal and helps a linear model."}]
   </script></div>
 
   <h3>:ik-qidiruv: Part 2. Selecting features</h3>
@@ -842,7 +842,7 @@ print("Tanlandi:", list(X.columns[tanlov.get_support()]))
   <h4>Wrapper: RFE, step-by-step backward elimination</h4>
   <p><b>RFE</b> (Recursive Feature Elimination) works like this: it trains the model with all the features → drops the least important one (the smallest coefficient) → retrains with the rest → … until the required number is reached. It is like the “50:50” in “Who Wants to Be a Millionaire?”, except that it removes one option at a time.</p>
   <div class="w-order" data-title="Put the RFE steps in order" data-desc="Put the steps in the correct order (drag, or press ↑ ↓)."><script type="application/json">
-  ["Training the model with all characters","Har bir belgining ahamiyatini (|koeffitsient| yoki muhimlik) hisoblash","Remove least significant tag from the collection","Retrain the model with remaining characters","Pause when the required number of characters is reached"]
+  ["Training the model with all features","Computing the significance of each feature (|coefficient| or importance)","Removing the least significant feature from the set","Retraining the model with the remaining features","Stopping when the number of features reaches the desired number"]
   </script></div>
   <div class="w-py" id="py-5" data-tez data-title="RFE and Lasso: two different routes" data-desc="In Lasso, as alpha grows, more coefficients drop exactly to 0, and those features are “thrown out” automatically. Change the alpha values and watch.">
   <script type="text/plain" class="kod">
@@ -969,11 +969,11 @@ for nom, m in sorted(zip(X.columns, rf.feature_importances_), key=lambda t: -t[1
       w.querySelector('.m04-trv').textContent=a.toFixed(3); w.querySelector('.m04-tev').textContent=c.toFixed(3);
       w.querySelector('.m04-mae').textContent=mae.toFixed(1);
       var msg=w.querySelector('.m04-msg'), nz=+w.querySelector('.m04-noise').value;
-      if(p>=tr.length) msg.innerHTML=':ik-ogoh: Belgilar soni ('+p+') from the number of training samples ('+tr.length+'The model has "recorded" every apartment: train R2 ≈ 1, but it\'s unreliable in new apartments.';
-      else if(nz>=5 && a-c>0.08) msg.innerHTML=':ik-ogoh: Shovqin qo‘shildi: train R² o‘sdi, test R² esa tushdi. Model tasodifiy sonlardagi «qonuniyatni» eslab qoldi — bu overfitting.';
-      else if(c>0.95) msg.innerHTML=':ik-kubok: Ajoyib! Test R² = '+c.toFixed(3)+'. Siz kuchli belgilar to‘plamini topdingiz.';
-      else if(c>0.85) msg.innerHTML=':ik-ok: Yaxshi natija. Yana qaysi belgi narxga ta’sir qiladi? Tumanni ham sinab ko‘ring.';
-      else msg.innerHTML=':ik-info: Narxga eng ko‘p nima ta’sir qiladi? Belgilarni birma-bir qo‘shib, test R² qanday o‘zgarishini kuzating.';
+      if(p>=tr.length) msg.innerHTML=':ik-ogoh: The number of features ('+p+') is not less than the number of training samples ('+tr.length+')! The model “memorized” every apartment: train R² ≈ 1, but on new apartments it is unreliable. This is the clearest form of the curse of dimensionality.';
+      else if(nz>=5 && a-c>0.08) msg.innerHTML=':ik-ogoh: Noise was added: train R² went up, but test R² went down. The model memorized a “pattern” in random numbers — this is overfitting.';
+      else if(c>0.95) msg.innerHTML=':ik-kubok: Ajoyib! Test R² = '+c.toFixed(3)+'. You have found a strong set of features.';
+      else if(c>0.85) msg.innerHTML=':ik-ok: A good result. Which other feature affects the price? Try the district too.';
+      else msg.innerHTML=':ik-info: What affects the price most? Add features one by one and watch how test R² changes.';
     }
     w.addEventListener('change',run); w.querySelector('.m04-noise').addEventListener('input',run);
     w.querySelector('.m04-best').addEventListener('click',function(){ w.querySelectorAll('input[type=checkbox]').forEach(function(c){ c.checked=['maydon','xonalar','yosh','tuman'].indexOf(c.dataset.f)>=0; }); w.querySelector('.m04-noise').value=0; run(); });
@@ -1020,11 +1020,11 @@ for nom, m in sorted(zip(X.columns, rf.feature_importances_), key=lambda t: -t[1
       var W=cv.width,H=cv.height,B=40,h=new Array(B).fill(0); ds.forEach(function(v){ h[Math.min(B-1,Math.floor(v/mx*B))]++; });
       var hm=Math.max.apply(null,h); cx.clearRect(0,0,W,H);
       for(i=0;i<B;i++){ var bh=(H-30)*h[i]/hm; cx.fillStyle=css('--accent-2'); cx.globalAlpha=.85; cx.fillRect(10+i*(W-20)/B,H-20-bh,(W-20)/B-2,bh); }
-      cx.globalAlpha=1; cx.fillStyle=css('--muted'); cx.font='12px Inter, without serif'; cx.fillText('0',10,H-5); cx.fillText('maximum distance',W-110,H-5); cx.fillText('masofalar taqsimoti',10,14);
+      cx.globalAlpha=1; cx.fillStyle=css('--muted'); cx.font='12px Inter, sans-serif'; cx.fillText('0',10,H-5); cx.fillText('the farthest distance',W-110,H-5); cx.fillText('distribution of distances',10,14);
       var tx=w.querySelector('.m04-tx');
-      tx.innerHTML = d<=3 ? 'In a small dimension, the distances from 0 to max are widely distributed: near and far neighbors differ significantly.'
-        : d<=50 ? 'The distances are gathering to the right: the nearest point is also getting farther away.'
-        : ':ik-ogoh: Deyarli barcha nuqtalar bir xil masofada! Bu holatda «eng yaqin qo‘shni» tushunchasi deyarli ma’nosiz — shuning uchun yuqori o‘lchamli ma’lumotda o‘lcham kamaytiriladi.';
+      tx.innerHTML = d<=3 ? 'In low dimensions the distances are spread widely from 0 to the maximum: near and far neighbors differ clearly.'
+        : d<=50 ? 'The distances are “bunching up” towards the right: even the nearest point has moved quite far away.'
+        : ':ik-ogoh: Almost all points are at the same distance! In this case the notion of a “nearest neighbor” is almost meaningless — that is why dimensionality is reduced for high-dimensional data.';
     }
     sl.addEventListener('input',run); run();
   })();
@@ -1080,7 +1080,7 @@ for k in [0, 20, 50, 80]:
   <div class="callout warn"><span class="ct">:ik-ogoh: Caution: data leakage</span><p>If you select features using the <b>whole dataset</b> and then split into train/test, the test set has had a “vote” in the selection and the result looks better than it really is. The right way: selection (as well as scaling and PCA) is <code>fit</code> <b>on the training part only</b>, and test is only <code>transform</code>ed. The tool that automates this is <code>Pipeline</code> (Lecture 15).</p></div>
 
   <div class="w-match" data-title="Method and its family"><script type="application/json">
-  [["<code>VarianceThreshold</code>","Filter"],["<code>RFE</code>","Wrapper"],["<code>Lasso</code> (L1)","Embedded"],["<code>PCA</code>","Feature extraction"],["<code>pd.cut</code>","Creating a sign (from the inside)"],["<code>PolynomialFeatures</code>","Creating a sign (interaction)"]]
+  [["<code>VarianceThreshold</code>","Filter"],["<code>RFE</code>","Wrapper"],["<code>Lasso</code> (L1)","Embedded"],["<code>PCA</code>","Feature extraction"],["<code>pd.cut</code>","Feature creation (binning)"],["<code>PolynomialFeatures</code>","Feature creation (interaction)"]]
   </script></div>
 </section>
 
@@ -1147,11 +1147,11 @@ print(df.to_string(index=False))
     <div><span class="e">:ik-mashina:</span><b>Yandex Go</b>Hour, day of week, weather and traffic are some of the features of the price-calculating model.</div>
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"Filter methods re-train the model many times to evaluate a character set.","a":false,"e":"That's the thing about wrapper methods, that filter doesn't have a model, it has statistics."},
-   {"s":"The Lasso regression does the character selection itself by taking some of the coefficients down to zero.","a":true,"e":"Because of the L1 penalty, is therefore an embedded Lasso method."},
-   {"s":"The components in the resulting PCA are identical to one of the original columns.","a":false,"e":"The component is the linear combination of all original columns."},
-   {"s":"Linear regression can give a near-perfect result on the train if there are more than one sample.","a":true,"e":"The model overrides each sample, which is overfitting, and that's a bad test."},
-   {"s":"It's safe to make a marker from information that is not available at the time of prediction.","a":false,"e":"It's a data leakage: the model only looks good in training."}]
+  [{"s":"Filter methods retrain the model many times to evaluate a set of features.","a":false,"e":"That is a property of wrapper methods. Filter methods work without a model, using statistical measures."},
+   {"s":"Lasso regression drives some coefficients exactly to zero and thus selects features itself.","a":true,"e":"Because of the L1 penalty — that is why Lasso counts as an embedded method."},
+   {"s":"A component produced by PCA is identical to one of the original columns.","a":false,"e":"A component is a linear combination of all the original columns."},
+   {"s":"If the number of features exceeds the number of samples, linear regression can show an almost perfect result on train.","a":true,"e":"The model “memorizes” every sample — this is overfitting, and the test result will be poor."},
+   {"s":"Creating a feature from information that will not be available at prediction time is safe.","a":false,"e":"This is data leakage: the model only looks “good” during training."}]
   </script></div>
 </section>
 
@@ -1243,16 +1243,16 @@ print("Yig‘indi:", round(float(np.sum(s.scores_[mask])), 1))
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 4"><script type="application/json">
-  [{"q":"What is feature engineering?","o":["Create, modify and select useful attributes for the model from raw data","Select hyperparameters of the model","Split the dataset into train and test","Placing the model on a server"],"a":0,"e":"Bu — belgilar bilan ishlash san’ati; giperparametrlar 14-ma’ruza mavzusi."},
-   {"q":"Which one <b>created</b> (engineered) character?","o":["maydon / xonalar","maydon","xonalar","narx"],"a":0,"e":"A new ratio is created from the two existing columns."},
-   {"q":"What is the RFE family?","o":["Wrapper","Filter","Embedded","Feature extraction"],"a":0,"e":"RFE trains the model over and over again, reducing the character set to match the model's output."},
-   {"q":"Why is the lasso used to select a character?","o":["The L1 penalty drops some coefficients to exactly 0","It makes all the coefficients equal .","It creates new characters","U ma’lumotni masshtablaydi"],"a":0,"e":"A character with a coefficient of 0 does not participate in the model."},
-   {"q":"<code>VarianceThreshold(threshold=0)</code> qaysi ustunlarni olib tashlaydi?","o":["Columns with the same value (constant) in all rows","Columns below the correlation with Target","Columns with empty values","Matnli ustunlarni"],"a":0,"e":"The dispersion doesn't give any information beyond column 0."},
-   {"q":"What is the consequence of the curse of size?","o":["As distances get closer together, \"nearest neighbor\" loses its meaning.","The model is always read faster","Automatically decreases the number of characters","Test accuracy is bound to increase"],"a":0,"e":"At higher dimensions, space is narrowed, distances are concentrated, overfitting increases."},
-   {"q":"Difference between feature selection and feature extraction?","o":["Selection leaves some of the original columns, extraction creates new ones","Both are the same","Extraction for text only","Selection can only be performed with PCA"],"a":0,"e":"PCA — extraction; SelectKBest, RFE — selection."},
-   {"q":"2 ta belgiga <code>PolynomialFeatures(degree=2, include_bias=False)</code> qo‘llansa, nechta belgi hosil bo‘ladi?","o":["5","4","3","6"],"a":0,"e":"a, b, a², ab, b²."},
-   {"q":"What is the best way to prevent data leakage?","o":["Fit selection and scaling to train only, apply transforms only to test","Perform selection on the entire dataset","Enlarge the test set","Belgilarni ko‘paytirish"],"a":0,"e":"The test data should not be part of any study."},
-   {"q":"What is a typically useful change to the sign with an extremely narrow distribution (number of subscribers)?","o":["log1p","kvadratga oshirish","getting the reverse sign","not required to change"],"a":0,"e":"The logarithm squeezes out the larger values and smooths out the distribution."}]
+  [{"q":"What is feature engineering?","o":["Creating, transforming and selecting useful features for a model from raw data","Choosing the model's hyperparameters","Splitting the dataset into train and test","Deploying the model to a server"],"a":0,"e":"It is the art of working with features; hyperparameters are the topic of Lecture 14."},
+   {"q":"Which one is an <b>engineered</b> feature?","o":["area / rooms","maydon","xonalar","narx"],"a":0,"e":"A new ratio was formed from two existing columns."},
+   {"q":"Which family does RFE belong to?","o":["Wrapper","Filter","Embedded","Feature extraction"],"a":0,"e":"RFE trains the model again and again and shrinks the feature set based on the model's results."},
+   {"q":"Why is Lasso used for feature selection?","o":["The L1 penalty drives some coefficients exactly to 0","It makes all coefficients the same","It creates new features","It scales the data"],"a":0,"e":"A feature with coefficient 0 takes no part in the model."},
+   {"q":"Which columns does <code>VarianceThreshold(threshold=0)</code> remove?","o":["Columns with the same (constant) value in all rows","Columns with a low correlation with the target","Columns with empty values","Text columns"],"a":0,"e":"Variance 0 means the column gives no information."},
+   {"q":"What is a consequence of the curse of dimensionality?","o":["Distances become alike and the “nearest neighbor” loses its meaning","The model always trains faster","The number of features decreases automatically","Test accuracy is bound to increase"],"a":0,"e":"In high dimensions the space is sparse, distances concentrate and overfitting gets stronger."},
+   {"q":"What is the difference between feature selection and feature extraction?","o":["Selection keeps some of the original columns, extraction builds new columns from them","Both are the same","Extraction is only for text","Selection is done only with PCA"],"a":0,"e":"PCA — extraction; SelectKBest, RFE — selection."},
+   {"q":"If <code>PolynomialFeatures(degree=2, include_bias=False)</code> is applied to 2 features, how many features result?","o":["5","4","3","6"],"a":0,"e":"a, b, a², ab, b²."},
+   {"q":"What is the correct way to prevent data leakage?","o":["Fit selection and scaling on train only and just apply transform to the test","Doing the selection on the whole dataset","Making the test set larger","Increasing the number of features"],"a":0,"e":"Test data must not take part in any “learning” stage."},
+   {"q":"Which transform is usually useful for a feature with a highly skewed distribution (number of subscribers)?","o":["log1p","squaring it","flipping its sign","no transform is needed"],"a":0,"e":"The logarithm compresses large values and evens out the distribution."}]
   </script></div>
 </section>
 
@@ -1276,18 +1276,18 @@ print("Yig‘indi:", round(float(np.sum(s.scores_[mask])), 1))
   <h2>Independent work</h2>
   <p>Independent study topics from the course syllabus: <b>“Feature engineering methods”</b> (4 hours) and <b>“Feature selection algorithms”</b> (4 hours). For the problem in your variant: (1) list the raw columns; (2) think up at least <b>5 new features</b> and justify in one sentence why each is useful; (3) create a small artificial table (15–30 rows) and calculate these features in pandas; (4) compare the results of at least two different selection methods (for example, a correlation filter and RFE or Lasso).</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Grape Market: predict the delivery time (hour) of an order. Raw columns: date and time of order, city, warehouse distance, quantity of products, weight.",
-   "Yandex Go: predict the price of a taxi ride. Raw columns: coordinates of departure and arrival, date-time, weather, fare.",
-   "Bank: predicting the timely repayment of a loan by a customer. Raw columns: age, monthly income, amount of loan, term, work experience, number of previous loans.",
-   "University: predict the GPA of a student's semester. Raw columns are attendance, homework scores, library visits, living in dormitories, working hours.",
-   "Telegram channel: predict the number of views a post will get. Raw columns: time of posting, text, presence of image/video, number of subscribers, links.",
-   "Soccer: Predict the number of goals in a game of Paxtakor. Grey columns: date, opponent, home/away, results of recent games, number of injuries.",
-   "Electrical grid: predict hourly electricity consumption for the city of Andijan. raw columns: date-time, temperature, humidity, holiday day.",
-   "OLX: predicting the price of a car ad. Raw columns: brand, model, year of manufacture, sample, color, ad text.",
-   "Restaurant: predict the number of customers per day. Raw columns: date, weather, whether there's a promotion, nearby events.",
-   "Online course: predicting how long a student will take to complete the course. Raw columns: registration date, videos viewed, tests taken, forum posts.",
-   "Pay/Click: detecting whether the transaction is fraudulent.",
-   "Agriculture: Predicting cotton yields in the Ferghana Valley. raw columns: crop area, amount of irrigation, amount of fertilizer, temperature, rainfall."]
+  ["Uzum Market: predict order delivery time (hours). Raw columns: order date and time, city, warehouse distance, number of items, weight.",
+   "Yandex Go: predict the price of a taxi ride. Raw columns: pickup and drop-off coordinates, date-time, weather, tariff.",
+   "Bank: predict whether a customer will repay a loan on time. Raw columns: age, monthly income, loan amount, term, work experience, number of previous loans.",
+   "University: predict a student's semester GPA. Raw columns: attendance, homework scores, library visits, living in a dormitory, having a job.",
+   "Telegram channel: predict the number of views of a post. Raw columns: posting time, text, presence of an image/video, number of subscribers, links.",
+   "Football: predict the number of goals in a “Paxtakor” match. Raw columns: date, opponent, home/away, recent match results, number of injured players.",
+   "Power grid: predict hourly electricity consumption in the city of Andijan. Raw columns: date-time, temperature, humidity, holiday.",
+   "OLX: predict the price in a car listing. Raw columns: make, model, year of manufacture, mileage, color, listing text.",
+   "Restaurant: predict the daily number of customers. Raw columns: date, weather, whether there is a promotion, nearby events.",
+   "Online course: predict whether a student will finish the course. Raw columns: registration date, videos watched, tests submitted, forum messages.",
+   "Payme/Click: detect whether a transaction is fraudulent. Raw columns: amount, time, device, city, previous transactions.",
+   "Agriculture: predict cotton yield in the Fergana Valley. Raw columns: sown area, number of irrigations, amount of fertilizer, temperature, precipitation."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1631,7 +1631,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

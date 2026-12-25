@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Polinomial regressiya","d":"y = w₀ + w₁x + w₂x² + … + w_d·xᵈ ko‘rinishidagi model. Parametrlarga nisbatan chiziqli, x ga nisbatan — egri."},
-   {"t":"Degree of a polynomial","d":"Modeldagi x ning eng yuqori darajasi d. d = 1 — to‘g‘ri chiziq, d = 2 — parabola. Asosiy giperparametr."},
-   {"t":"PolynomialFeatures","d":"The transform of a sequence is [x] → [1, x, x2, ..., xd]. If there are multiple characters, add their multiples (x1·x2)."},
-   {"t":"Pipeline","d":"Ketma-ket qadamlarni (masshtablash → kengaytirish → model) bitta obyektga birlashtirish: make_pipeline(...)."},
-   {"t":"Underfitting","d":"The model is very simple: both the learning and testing errors are large."},
-   {"t":"Overfitting","d":"The model memorizes the noise: the reading error is very small, the test error is large."},
-   {"t":"R² (determinatsiya koeffitsienti)","d":"1 − SS_res / SS_tot. 1 is ideal, 0 at the mean value level, and negative is worse than average."},
-   {"t":"RMSE","d":"√MSE — o‘rtacha kvadratik xatoning ildizi; y bilan bir xil birlikda (masalan, litr/100 km)."}
+   {"t":"Polynomial regression","d":"A model of the form y = w₀ + w₁x + w₂x² + … + w_d·xᵈ. Linear in the parameters, curved in x."},
+   {"t":"Polynomial degree (degree)","d":"The highest power d of x in the model. d = 1 is a straight line, d = 2 a parabola. The main hyperparameter."},
+   {"t":"PolynomialFeatures","d":"An sklearn transformer: [x] → [1, x, x², …, xᵈ]. With several features it also adds their products (x₁·x₂)."},
+   {"t":"Pipeline","d":"Combining consecutive steps (scaling → expansion → model) into one object: make_pipeline(...)."},
+   {"t":"Underfitting","d":"The model is too simple: both training and test errors are large. For example, a straight line for a U shape."},
+   {"t":"Overfitting","d":"The model memorises noise: training error is very small, test error large. For example, an 11th-degree polynomial for 12 points."},
+   {"t":"R² (determinatsiya koeffitsienti)","d":"1 − SS_res / SS_tot. 1 is ideal, 0 is at the level of the mean, negative is worse than the mean."},
+   {"t":"RMSE","d":"√MSE, the root of the mean squared error; in the same units as y (for example, litres/100 km)."}
   ]
   </script></div>
 </section>
@@ -728,14 +728,14 @@ code{color:var(--accent)}
     <tr><td>R2 is</td><td>1 − Σ(yᵢ − ŷᵢ)² / Σ(yᵢ − ȳ)²</td><td>birliksiz</td><td>“what share of the variance has been explained”</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"A special class PolynomialRegression is needed to teach polynomial regression.","a":false,"e":"PolynomialFeatures + simple LinearRegression is linear enough with respect to the model parameters."},
-   {"s":"The error in the learning set decreases or stays the same as you go up.","a":true,"e":"A higher-order model contains lower orders (excess coefficients can be 0)."},
-   {"s":"The test error also always decreases with the degree.","a":false,"e":"After a certain level, the test error starts to grow overfitting."},
-   {"s":"R² can be negative.","a":true,"e":"If the model predicts worse than just the mean (for example, in a test), R2 &lt; 0."}]
+  [{"s":"Training polynomial regression requires a special “PolynomialRegression” class.","a":false,"e":"PolynomialFeatures + plain LinearRegression is enough: the model is linear in the parameters."},
+   {"s":"As the degree grows, the error on the training set decreases or stays the same.","a":true,"e":"A higher-degree model contains the lower-degree ones (the extra coefficients can be 0)."},
+   {"s":"The test error also always decreases with the degree.","a":false,"e":"Beyond a certain degree the test error starts to grow: overfitting."},
+   {"s":"R² can be negative.","a":true,"e":"If the model predicts even worse than simply the mean (for example, on the test set), then R² &lt; 0."}]
   </script></div>
 </section>
 
-<section class="sec" data-toc="Polinomial regressiya" data-sub="Topic 8.1">
+<section class="sec" data-toc="Polynomial regression" data-sub="Topic 8.1">
   <h2>Polynomial Regression: modeling a nonlinear relationship</h2>
   <p class="lead-p">We will do five worked tasks step by step. Run the code, change the numbers and record the results in your report. On the first run scikit-learn is loaded (10–30 seconds).</p>
 
@@ -917,7 +917,7 @@ for d in range(1, 9):
       TE.forEach(function(p){ h+='<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="4" fill="none" stroke="#38BDF8" stroke-width="1.5"/>'; });
       TR.forEach(function(p){ h+='<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="5" fill="#FB7185"/>'; });
       h+='<path d="'+pth+'" fill="none" stroke="#E879F9" stroke-width="3"/>';
-      h+='<text x="24" y="250" fill="#34D399" font-size="11">- - actual connection</text><text x="190" y="250" fill="#FB7185" font-size="11">• education</text><text x="260" y="250" fill="#38BDF8" font-size="11">ring test</text>';
+      h+='<text x="24" y="250" fill="#34D399" font-size="11">- - true relationship</text><text x="190" y="250" fill="#FB7185" font-size="11">• training</text><text x="260" y="250" fill="#38BDF8" font-size="11">ring: test</text>';
       w.querySelector('.a08-f').innerHTML=h;
       var tr=[], te=[], mx=0;
       for(var k=0;k<=dmax;k++){ var wk=fit(TR,k); tr.push(mse(wk,TR)); te.push(mse(wk,TE)); }
@@ -928,11 +928,11 @@ for d in range(1, 9):
       for(var k2=0;k2<=dmax;k2++){ p1+=(k2?'L':'M')+E(k2)+' '+V(tr[k2])+' '; p2+=(k2?'L':'M')+E(k2)+' '+V(te[k2])+' '; }
       e+='<path d="'+p1+'" fill="none" stroke="#FB7185" stroke-width="2.5"/><path d="'+p2+'" fill="none" stroke="#38BDF8" stroke-width="2.5"/>';
       e+='<line x1="'+E(Math.min(d,dmax))+'" x2="'+E(Math.min(d,dmax))+'" y1="25" y2="225" stroke="#FBBF24" stroke-dasharray="4 4"/>';
-      e+='<text x="140" y="245" fill="#8580B0" font-size="11" text-anchor="middle">degree d (011)</text><text x="40" y="20" fill="#FB7185" font-size="11">educational MSE</text><text x="140" y="20" fill="#38BDF8" font-size="11">test MSE</text>';
+      e+='<text x="140" y="245" fill="#8580B0" font-size="11" text-anchor="middle">degree d (0–11)</text><text x="40" y="20" fill="#FB7185" font-size="11">training MSE</text><text x="140" y="20" fill="#38BDF8" font-size="11">test MSE</text>';
       w.querySelector('.a08-e').innerHTML=e;
       var best=0; te.forEach(function(v,i){ if(v<te[best]) best=i; });
-      var dd=Math.min(d,dmax), holat = dd<best-1&&te[dd]>te[best]*1.3 ? 'UNDERFITTING: the model is very simple, both are big mistakes.' : (dd>best+2&&te[dd]>te[best]*1.3 ? 'OVERFITTING: the reading error is small, the test error is increasing the model is memorizing noise.' : 'The zone of equilibrium: the test error is close to a minimum.');
-      w.querySelector('.a08-o').textContent='d = '+dd+': o‘quv MSE = '+tr[dd].toFixed(4)+', test MSE = '+te[dd].toFixed(4)+'\nTest bo‘yicha eng yaxshi daraja: d = '+best+'\n'+holat;
+      var dd=Math.min(d,dmax), holat = dd<best-1&&te[dd]>te[best]*1.3 ? 'UNDERFITTING: the model is too simple, both errors are large.' : (dd>best+2&&te[dd]>te[best]*1.3 ? 'OVERFITTING: training error is small and test error is rising, so the model is memorising noise.' : 'Balance zone: the test error is close to its minimum.');
+      w.querySelector('.a08-o').textContent='d = '+dd+': training MSE = '+tr[dd].toFixed(4)+', test MSE = '+te[dd].toFixed(4)+'\nBest degree by test: d = '+best+'\n'+holat;
     }
     sl.addEventListener('input',draw);
     kb.addEventListener('change',function(){ yarat(); draw(); });
@@ -970,9 +970,9 @@ print("Tanlangan daraja:", eng)
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"n nuqta, n − 1 daraja","task":"<p>A polynomial of degree 9 was taught to 10 training points (various xli).</p>","predict":{"q":"How much is a training MSE?","o":["A line approximately 0 passes through all points","Juda katta","Equal to test MSE","Hisoblab bo‘lmaydi"],"a":0},"result":"O‘quv MSE ≈ 0","why":"There is exactly one polynomial of degree 9 that passes through the 10 points (interpolation). Overfitting is an extreme case: the test error is typically very large.","more":"So a learning error is not good for grading."},
-   {"t":"Two characters, level 3","task":"<p><code>PolynomialFeatures(degree=3, include_bias=False)</code> ikki belgili [x₁, x₂] ga qo‘llandi.</p>","predict":{"q":"How many characters are there?","o":["6","9","10","5"],"a":1},"result":"<b>9</b>","why":"Bias bilan C(2+3, 3) = 10 ta; include_bias=False birlikni olib tashlaydi → 9: x₁, x₂, x₁², x₁x₂, x₂², x₁³, x₁²x₂, x₁x₂², x₂³.","more":"In the 2nd task below, you can do it yourself."},
-   {"t":"Ekstrapolyatsiya","task":"<p>Yoqilg‘i modeli 20–130 km/soat oralig‘ida o‘qitilgan (d = 6). Undan 200 km/soat uchun bashorat so‘raldi.</p>","predict":{"q":"Can You Trust Prophecy?","o":["Well, the polynomial is obvious everywhere.","No Outside of the training range , a high-level polynomial is abruptly dropped","Faqat d = 6 bo‘lgani uchun ha","Yes if R2 is high"],"a":1},"result":"Ishonib bo‘lmaydi","why":"A polynomial increases or decreases exponentially at the edges of its interval and beyond xd. any model is valid only in the interval it sees.","more":"Extrapolation is the most dangerous use of regression."}]
+  [{"t":"n points, degree n − 1","task":"<p>A 9th-degree polynomial was trained on 10 training points (with different x).</p>","predict":{"q":"What will the training MSE be?","o":["About 0: the curve passes through all the points","Very large","Equal to the test MSE","It cannot be computed"],"a":0},"result":"Training MSE ≈ 0","why":"Exactly one 9th-degree polynomial passes through 10 points (interpolation). This is the extreme case of overfitting: the test error is usually very large.","more":"That is why the training error is no good for choosing the degree."},
+   {"t":"Two features, degree 3","task":"<p><code></code>PolynomialFeatures(degree=3, include_bias=False)</p> was applied to two features [x₁, x₂].","predict":{"q":"How many features are produced?","o":["6","9","10","5"],"a":1},"result":"<b>9</b>","why":"With bias there are C(2+3, 3) = 10; include_bias=False removes the constant → 9: x₁, x₂, x₁², x₁x₂, x₂², x₁³, x₁²x₂, x₁x₂², x₂³.","more":"In task 2 below you will calculate the number yourself."},
+   {"t":"Ekstrapolyatsiya","task":"<p>A fuel model was trained on the 20–130 km/h range (d = 6). A prediction for 200 km/h was requested from it.</p>","predict":{"q":"Can the prediction be trusted?","o":["Yes, a polynomial is accurate everywhere","No: outside the training range a high-degree polynomial “shoots off” sharply","Yes, only because d = 6","Yes, if R² is high"],"a":1},"result":"It cannot be trusted","why":"At the edges of the range and beyond it, a polynomial rises or falls quickly because of the xᵈ term. Any model is reliable only within the range it has seen.","more":"Extrapolation is the most dangerous use of regression."}]
   </script></div>
 </section>
 
@@ -1235,10 +1235,10 @@ print(f"15:30 harorat: {m.predict(pd.DataFrame({'soat': [15.5]}))[0]:.1f}")
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"Why is polynomial regression read as LinearRegression?","o":["The model is linear with respect to w parameters","linear to x","There are no other models in the store","A polynomial is actually a straight line"],"a":0,"e":"When the new characters x2, x3 ... are inserted, ŷ is their linear combination."},
-   {"q":"PolynomialFeatures(degree=2) bir belgili [x] ga qo‘llansa (include_bias=True)?","o":["[1, x, x²]","[x, x²]","[x²]","[1, x]"],"a":0,"e":"Add a column of units by silence."},
-   {"q":"The learning MSE is very small, the testing MSE is large.","o":["Overfitting","Underfitting","Ideal model","Ma’lumot yetarli"],"a":0,"e":"The model memorized the noise of learning."},
-   {"q":"What's the most reliable way to choose a degree of a polynomial?","o":["Minimum of cross-validation error","Maximum of training R2","Har doim d = 2","Maximum level"],"a":0,"e":"CV Average test error across several sections."},
+  [{"q":"Why is polynomial regression trained with LinearRegression?","o":["The model is linear in the parameters w","It is linear in x","sklearn has no other model","A polynomial is really a straight line"],"a":0,"e":"Once the new features x², x³ … are introduced, ŷ is their linear combination."},
+   {"q":"PolynomialFeatures(degree=2) applied to a single feature [x] (include_bias=True)?","o":["[1, x, x²]","[x, x²]","[x²]","[1, x]"],"a":0,"e":"By default a column of ones is also added."},
+   {"q":"Training MSE is very small and test MSE is large. This is…","o":["Overfitting","Underfitting","Ideal model","There is enough data"],"a":0,"e":"The model has memorised the noise in the training data."},
+   {"q":"What is the most reliable way to choose the polynomial degree?","o":["The minimum of the cross-validation error","The maximum of the training R²","Always d = 2","The largest degree"],"a":0,"e":"CV is the average test error over several parts."},
    {"q":"np.polyfit(x, y, 2) natijasi [0.5, −3, 7]. Parabola uchi x* = ?","o":["3","−3","7","0.5"],"a":0,"e":"x* = −b/(2a) = 3/1 = 3."}]
   </script></div>
 </section>
@@ -1261,18 +1261,18 @@ print(f"15:30 harorat: {m.predict(pd.DataFrame({'soat': [15.5]}))[0]:.1f}")
   <h2>Independent work</h2>
   <p>Independent work topic from the course syllabus: <b>“Metrics for evaluating a regression model”</b> (4 hours). Following your variant, build (or find) data with 15–30 points, build a polynomial regression model and evaluate it with MAE, MSE, RMSE and R². Make a table of training/test metrics for d = 1…6 and choose the degree with cross-validation.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Ice cream sales and temperature (−5...40 °C): Sales decrease in both cold and hot weather.",
-   "Phone battery: screen brightness (%) and time on a single charge.",
-   "Cotton yields and irrigation standards: too much water is bad.",
-   "Age and playing rating of the footballer (1838 years old): peak middle-aged.",
-   "The cyclist's speed and heart rate.",
-   "The age of the car (in years) and its market price: it's getting cheaper quickly, then slowly.",
-   "Number of metro passengers during the day (per hour, two peaks).",
-   "The CPU frequency (GGs) and power consumption.",
-   "Study hours and exam scores: effects of fatigue on overtraining.",
-   "Price and demand: The number of sales when the price of a product rises (linear curve).",
-   "The order of Uzum Market: distance (km) and delivery time (minutes).",
-   "Quyosh panelining quvvati va kun soati (6:00–20:00)."]
+  ["Ice cream sales and air temperature (−5…40 °C): sales fall both in the cold and in the sweltering heat.",
+   "Phone battery: screen brightness (%) and running time on one charge.",
+   "Cotton yield and irrigation rate: too much water is harmful too.",
+   "A footballer's age and match rating (18–38 years): the peak is in middle age.",
+   "A cyclist's speed and heart rate.",
+   "Car age (years) and market price: it loses value quickly at first, then slowly.",
+   "Number of metro passengers over a day (by hour, two peaks).",
+   "Computer processor frequency (GHz) and power consumption.",
+   "Study hours and exam result: the effect of fatigue with excessive preparation.",
+   "Price and demand: number of sales as the product price rises (a nonlinear curve).",
+   "Uzum Market order: distance (km) and delivery time (minutes).",
+   "Solar panel output and hour of the day (6:00–20:00)."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1504,7 +1504,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Memorize the keyboard shortcuts');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' or ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1615,7 +1615,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

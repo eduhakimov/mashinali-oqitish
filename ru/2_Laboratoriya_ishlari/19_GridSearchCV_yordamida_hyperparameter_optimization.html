@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Giperparametr (hyperparameter)","d":"О обучении <b>перед этим</b> выбранная вами настройка: <code>C</code>, <code>gamma</code>, <code>max_depth</code>, <code>n_neighbors</code>Модель не учится этому из данных."},
-   {"t":"Parametr (parameter)","d":"Model <code>fit()</code> paytida ma’lumotdan o‘rganadigan qiymatlar: chiziqli modelda <code>coef_</code>, <code>intercept_</code>; daraxtda bo‘linish chegaralari."},
-   {"t":"Сетка параметров","d":"Sinaladigan qiymatlar lug‘ati: <code>{\"C\": [0.1, 1, 10], \"gamma\": [0.01, 0.1]}</code> → 3 × 2 = 6 ta kombinatsiya."},
-   {"t":"GridSearchCV","d":"В решетке <b>каждый</b> инструмент, который оценивает комбинацию с помощью k-fold cross-validation, выбирает лучшую и переучивает (refit) в течение всего трэйна."},
-   {"t":"RandomizedSearchCV","d":"Заменить все комбинации <code>n_iter</code> В больших решётках это значительно сокращает время."},
-   {"t":"best_params_ / лучший результат","d":"Лучшая комбинация и ее <b>средний результат CV</b> (не результат теста!)."},
-   {"t":"cv_results_","d":"Har bir kombinatsiya bo‘yicha batafsil hisobot: <code>mean_test_score</code>, <code>std_test_score</code>, <code>rank_test_score</code>, vaqtlar. <code>pd.DataFrame</code> ga aylantirib tahlil qilinadi."},
-   {"t":"Утечка данных (data leakage)","d":"Это когда информация о тестировании или валидации переходит в обучение, и вы получаете поддельные высокие результаты, а реальная модель падает."}
+   {"t":"Giperparametr (hyperparameter)","d":"Настройка, которую вы выбираете <b>до</b> обучения: <code>C</code>, <code>gamma</code>, <code>max_depth</code>, <code>n_neighbors</code>. Модель не учит её по данным."},
+   {"t":"Параметр (parameter)","d":"Значения, которые модель учит по данным во время <code>fit()</code>: в линейной модели <code>coef_</code>, <code>intercept_</code>; в дереве — пороги разбиения."},
+   {"t":"Сетка (param_grid)","d":"Словарь проверяемых значений: <code>{\"C\": [0.1, 1, 10], \"gamma\": [0.01, 0.1]}</code> → 3 × 2 = 6 комбинаций."},
+   {"t":"GridSearchCV","d":"Инструмент, оценивающий <b>каждую</b> комбинацию из сетки k-fold кросс-валидацией, выбирающий лучшую и заново обучающий её на всём train (refit)."},
+   {"t":"RandomizedSearchCV","d":"Вместо всех комбинаций пробует <code>n_iter</code> случайно выбранных. На большой сетке резко экономит время."},
+   {"t":"best_params_ / best_score_","d":"Лучшая комбинация и её <b>средний результат CV</b> (не результат на тесте!)."},
+   {"t":"cv_results_","d":"Подробный отчёт по каждой комбинации: <code>mean_test_score</code>, <code>std_test_score</code>, <code>rank_test_score</code>, времена. Для анализа преобразуют в <code>pd.DataFrame</code>."},
+   {"t":"Утечка данных (data leakage)","d":"«Просачивание» информации о тестовых или валидационных данных в обучение. Результат получается ложно высоким, а в реальной жизни модель проваливается."}
   ]
   </script></div>
 </section>
@@ -716,10 +716,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout tip"><b>Правило логарифмической шкалы.</b> Гиперпараметры вроде <code>C</code>, <code>gamma</code>, <code>alpha</code>, <code>learning_rate</code> перебирайте не как 0.1, 0.2, 0.3 …, а <b>с шагом в 10 раз</b>: 0.001, 0.01, 0.1, 1, 10. Сначала широкая «грубая» сетка, затем «мелкая» сетка вокруг победителя.</div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"<code>LogisticRegression</code> ning <code>coef_</code> значения гиперпараметр.","a":false,"e":"coef_ — model fit() paytida o‘rganadigan parametr. Giperparametr — masalan, C, penalty."},
-   {"s":"3 × 4 panjara va <code>cv=5</code> bo‘lsa, GridSearchCV jami 60 marta CV o‘qitishini bajaradi (refit’dan tashqari).","a":true,"e":"12 kombinatsiya × 5 fold = 60. refit=True bo‘lsa, yana 1 marta butun train’da: 61."},
-   {"s":"<code>best_score_</code> точность лучшей модели в тестовом наборе.","a":false,"e":"best_score_ — train ichidagi cross-validation o‘rtachasi. Test natijasi uchun grid.score(X_test, y_test)."},
-   {"s":"Если мы выбираем гиперпараметр в зависимости от результата набора тестов, то результат теста будет оптимистичным (ложным высоким).","a":true,"e":"Тест будет \"показанным\", потому что мы выбираем  ним, поэтому выбор находится в резюме, а тест - в конце."}]
+  [{"s":"Значения <code>coef_</code> у <code>LogisticRegression</code> — гиперпараметры.","a":false,"e":"coef_ — параметр, который модель учит во время fit(). Гиперпараметры — например, C, penalty."},
+   {"s":"При сетке 3 × 4 и <code>cv=5</code> GridSearchCV выполняет всего 60 обучений CV (не считая refit).","a":true,"e":"12 комбинаций × 5 фолдов = 60. При refit=True ещё 1 раз на всём train: 61."},
+   {"s":"<code>best_score_</code> — точность лучшей модели на тестовой выборке.","a":false,"e":"best_score_ — среднее кросс-валидации внутри train. Для результата на тесте — grid.score(X_test, y_test)."},
+   {"s":"Если выбирать гиперпараметр по результату на тесте, оценка на тесте становится оптимистичной (ложно высокой).","a":true,"e":"Тест становится «увиденным»: мы подбирали под него. Поэтому выбор — по CV, а тест — один раз в конце."}]
   </script></div>
 </section>
 
@@ -860,9 +860,9 @@ print(f"Test (bir marta): {grid.score(X_te, y_te):.3f}")
       return 'rgb('+Math.round(a[0]+(b[0]-a[0])*f)+','+Math.round(a[1]+(b[1]-a[1])*f)+','+Math.round(a[2]+(b[2]-a[2])*f)+')'; }
     function gcol(d){ var t=Math.max(0,Math.min(1,d/0.4)); return 'rgb('+Math.round(40+215*t)+','+Math.round(110-60*t)+','+Math.round(90+20*t)+')'; }
     function diag(i,j){ var c=CV[i][j], t=TR[i][j];
-      if(t<0.9 && c<0.9) return 'UNDERFIT: train, как и CV низкая модель очень проста (сильная регуляризация).';
-      if(t-c>0.05) return 'OVERFIT: train '+t.toFixed(3)+' и резюме '+c.toFixed(3)+' выучила модель train.';
-      return 'ПОЛЬЗНАЯ ЗОНА: train и CV близки, а выше хорошо обобщать.'; }
+      if(t<0.9 && c<0.9) return 'UNDERFIT: и train, и CV низкие — модель слишком проста (сильная регуляризация).';
+      if(t-c>0.05) return 'OVERFIT: train '+t.toFixed(3)+' или близко к этому, а CV — '+c.toFixed(3)+' — модель заучила train.';
+      return 'ХОРОШАЯ ЗОНА: train и CV близки и высоки — обобщение хорошее.'; }
     var best=[0,0]; for(var i=0;i<6;i++) for(var j=0;j<6;j++) if(CV[i][j]>CV[best[0]][best[1]]) best=[i,j];
     function build(){
       var h='<tr><th>C \\ gamma</th>'+Gs.map(function(g){return '<th>'+g+'</th>';}).join('')+'</tr>';
@@ -884,35 +884,35 @@ print(f"Test (bir marta): {grid.score(X_te, y_te):.3f}")
     tab.addEventListener('click',function(e){ var td=e.target.closest('td'); if(!td||busy) return; var i=+td.dataset.i, j=+td.dataset.j;
       if(mode==='game'){
         if(td.classList.contains('op')) return;
-        if(opened>=6){ info.textContent='Завершено редактирование. Нажмите на кнопку " Играть " снова, чтобы начать заново.'; return; }
+        if(opened>=6){ info.textContent='Попытки кончились. Нажмите кнопку «Игра» ещё раз, чтобы начать заново.'; return; }
         td.classList.add('op'); opened++; if(found<0||CV[i][j]>CV[found[0]][found[1]]) found=[i,j]; paint();
-        cnt.textContent='Ochilgan: '+opened+' / 6 · fit sarfi: '+(opened*(+kS.value))+' (grid search 36 tasini ochardi)';
+        cnt.textContent='Открыто: '+opened+' / 6 · fit sarfi: '+(opened*(+kS.value))+' (grid search 36 tasini ochardi)';
         if(opened===6){ var fv=CV[found[0]][found[1]], bv=CV[best[0]][best[1]];
-          info.innerHTML=(fv>=bv?':ik-kubok: Ajoyib! Siz global eng yaxshi katakni topdingiz: ':':ik-info: Sizning eng yaxshingiz: ')+'C='+Cs[found[0]]+', gamma='+Gs[found[1]]+' → '+fv.toFixed(3)+'\nGrid search g‘olibi: C='+Cs[best[0]]+', gamma='+Gs[best[1]]+' → '+bv.toFixed(3)+'\nFarq: '+(bv-fv).toFixed(3)+'. Bilimli «taxmin» (log shkala, o‘rta zona) random search’dan ham tezroq topishi mumkin!';
+          info.innerHTML=(fv>=bv?':ik-kubok: Отлично! Вы нашли глобально лучшую ячейку: ':':ik-info: Ваш лучший результат: ')+'C='+Cs[found[0]]+', gamma='+Gs[found[1]]+' → '+fv.toFixed(3)+'\nПобедитель grid search: C='+Cs[best[0]]+', gamma='+Gs[best[1]]+' → '+bv.toFixed(3)+'\nFarq: '+(bv-fv).toFixed(3)+'. Осознанная «догадка» (лог-шкала, средняя зона) может найти это даже быстрее random search!';
           cell(best[0],best[1]).classList.add('best'); }
-        else info.textContent='C='+Cs[i]+', gamma='+Gs[j]+' → CV '+CV[i][j].toFixed(3)+'. Yana '+(6-opened)+' ta urinish.';
+        else info.textContent='C='+Cs[i]+', gamma='+Gs[j]+' → CV '+CV[i][j].toFixed(3)+'. Ещё '+(6-opened)+' попыт(ок/ки).';
         return; }
       clear(); td.classList.add('sel');
       info.textContent='C = '+Cs[i]+', gamma = '+Gs[j]+'\nCV: '+CV[i][j].toFixed(3)+' ± '+SD[i][j].toFixed(3)+'   train: '+TR[i][j].toFixed(3)+'\n'+diag(i,j);
     });
     w.querySelectorAll('.a19-top .btn').forEach(function(b){ b.addEventListener('click',function(){ if(busy) return;
       w.querySelectorAll('.a19-top .btn').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); mode=b.dataset.m; clear();
-      if(mode==='game'){ opened=0; found=-1; tab.querySelectorAll('td').forEach(function(td){ td.classList.remove('op'); }); info.textContent='Ячейки закрыты. Откройте 6 ячеек и выберите наивысший результат CV.'; cnt.textContent='Ochilgan: 0 / 6'; }
-      else if(mode==='gap') info.textContent='Зеленый отличие небольшое (хорошее обобщение). Красный значительно выше CV поезда: зона перегрузки (большая гамма).';
-      else if(mode==='tr') info.textContent='Train aniqligi o‘ng-pastga qarab 1.000 ga intiladi — lekin bu yaxshilik belgisi emas! CV bilan solishtiring.';
+      if(mode==='game'){ opened=0; found=-1; tab.querySelectorAll('td').forEach(function(td){ td.classList.remove('op'); }); info.textContent='Ячейки закрыты. Выберите и откройте 6 ячеек — найдите самый высокий результат CV.'; cnt.textContent='Открыто: 0 / 6'; }
+      else if(mode==='gap') info.textContent='Зелёный — разница мала (хорошее обобщение). Красноватый — train намного выше CV: зона переобучения (большое gamma).';
+      else if(mode==='tr') info.textContent='Точность на train вправо-вниз стремится к 1.000 — но это не признак качества! Сравните с CV.';
       else info.textContent='Нажмите на ячейку…';
       if(mode!=='game') cnt.textContent='Счётчик fit: —';
       paint(); }); });
-    kS.addEventListener('input',function(){ w.querySelector('.a19-kv').textContent=kS.value; cnt.textContent='Цена поиска сетки: '+fits(36)+'.  Random search: '+fits(8)+'.'; });
+    kS.addEventListener('input',function(){ w.querySelector('.a19-kv').textContent=kS.value; cnt.textContent='Цена grid search: '+fits(36)+'.  Random search: '+fits(8)+'.'; });
     function runSeq(list,label){ if(busy) return; if(mode==='game'){ w.querySelector('.a19-top .btn[data-m="cv"]').click(); }
       busy=true; clear(); var k=0, bi=-1, bj=-1, k5=+kS.value;
       (function step(){ if(k>0){ var p=list[k-1]; cell(p[0],p[1]).classList.remove('scan'); }
         if(k>=list.length){ busy=false; cell(bi,bj).classList.add('best');
           var gb=CV[best[0]][best[1]], fb=CV[bi][bj];
-          info.textContent=label+' tugadi.\nG‘olib: C='+Cs[bi]+', gamma='+Gs[bj]+' → CV '+fb.toFixed(3)+(label==='Random search'?('\nGlobal eng yaxshi (grid): '+gb.toFixed(3)+' · farq '+(gb-fb).toFixed(3)+' · fit tejaldi: '+((36-list.length)*k5)):'\nbest_params_ = {"svc__C": '+Cs[bi]+', "svc__gamma": '+Gs[bj]+'}\nKeyin refit: g‘olib butun train’da yana 1 marta o‘qitiladi.');
+          info.textContent=label+' завершено.\nПобедитель: C='+Cs[bi]+', gamma='+Gs[bj]+' → CV '+fb.toFixed(3)+(label==='Random search'?('\nGlobal eng yaxshi (grid): '+gb.toFixed(3)+' · разница '+(gb-fb).toFixed(3)+' · fit tejaldi: '+((36-list.length)*k5)):'\nbest_params_ = {"svc__C": '+Cs[bi]+', "svc__gamma": '+Gs[bj]+'}\nЗатем refit: победитель обучается ещё 1 раз на всём train.');
           return; }
         var q=list[k]; cell(q[0],q[1]).classList.add('scan'); if(bi<0||CV[q[0]][q[1]]>CV[bi][bj]){ bi=q[0]; bj=q[1]; }
-        k++; cnt.textContent=label+': '+k+' / '+list.length+' kombinatsiya · '+(k*k5)+' fit bajarildi'; setTimeout(step,list.length>10?70:220); })();
+        k++; cnt.textContent=label+': '+k+' / '+list.length+' kombinatsiya · '+(k*k5)+' fit выполнено'; setTimeout(step,list.length>10?70:220); })();
     }
     w.querySelector('.a19-grid').addEventListener('click',function(){ var L=[]; for(var i=0;i<6;i++) for(var j=0;j<6;j++) L.push([i,j]); runSeq(L,'Grid search'); });
     w.querySelector('.a19-rnd').addEventListener('click',function(){ var all=[]; for(var i=0;i<6;i++) for(var j=0;j<6;j++) all.push([i,j]);
@@ -1005,10 +1005,10 @@ print("Random g‘olibi:", r.best_params_)
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"Fit soni","task":"<pre class=\"code\">param_grid = {\"max_depth\": [2, 4, 6, None],\n              \"min_samples_leaf\": [1, 5, 10]}\nGridSearchCV(tree, param_grid, cv=5).fit(X, y)</pre>","predict":{"q":"Jami nechta fit bajariladi (refit=True)?","o":["61","12","60","17"],"a":0,"e":""},"result":"<b>61</b> = 4 × 3 × 5 + 1","why":"Каждая из 12 комбинаций прочитывается в 5 фолдов (60), затем победитель еще раз (рефит) по всей информации .","more":"refit=False bersangiz, 60 bo‘ladi, lekin grid.predict() ishlamaydi."},
-   {"t":"Prefikssiz kalit","task":"<pre class=\"code\">pipe = Pipeline([(\"sc\", StandardScaler()), (\"svc\", SVC())])\nGridSearchCV(pipe, {\"C\": [1, 10]}, cv=5).fit(X, y)</pre>","predict":{"q":"Nima bo‘ladi?","o":["Ishlaydi, C sozlanadi","ValueError: Недействительный параметр \" C \"","Настройка C StandardScaler","Предупреждение и C по умолчанию"],"a":1},"result":"<b>Ошибка значения</b>Параметр недействительный: ' C ' for estimator Pipeline","why":"Pipeline’da parametr nomi <code>qadam__parametr</code> shaklida: <code>\"svc__C\"</code>.","more":"Mavjud nomlarni ko‘rish: <code>pipe.get_params().keys()</code>."},
-   {"t":"Что такое best_score_?","task":"<pre class=\"code\">grid.fit(X_train, y_train)\nprint(grid.best_score_)   # 0.977\nprint(grid.score(X_test, y_test))</pre>","predict":{"q":"На основании чего рассчитывается best_score_ ?","o":["в папках валидации CV внутри train (в среднем)","test to‘plamida","в целом поезде (модель рефита)","train + test совместно"],"a":0},"result":"<b>Центр папок валидации CV</b>","why":"GridSearchCV не будет рассматривать тест вообще. best_score_ - средний из 5 оценок проверки выигрышной комбинации.","more":"Shuning uchun hisobotda ikkala raqamni ham alohida yozing: «CV: 0.977, test: 0.979»."},
-   {"t":"Линейное ядро и гамма","task":"<pre class=\"code\">param_grid = {\"svc__kernel\": [\"linear\"],\n              \"svc__C\": [0.1, 1, 10],\n              \"svc__gamma\": [0.001, 0.01, 0.1, 1]}</pre>","predict":{"q":"Что не так с этой решеткой?","o":["не используется в гамма-линейном ядре 9 из 12 комбинаций бесполезны","Ничего, все верно","не может быть списком ядра","C должно быть отрицательным"],"a":0},"result":"<b>Счет пустой</b>: результаты повторяются 4 раза для каждой C","why":"Гамма имеет значение только в ядрах rbf, poly, sigmoid.","more":"Yechim — lug‘atlar ro‘yxati: <code>[{\"svc__kernel\": [\"linear\"], \"svc__C\": [...]}, {\"svc__kernel\": [\"rbf\"], \"svc__C\": [...], \"svc__gamma\": [...]}]</code>."}]
+  [{"t":"Fit soni","task":"<pre class=\"code\">param_grid = {\"max_depth\": [2, 4, 6, None],\n              \"min_samples_leaf\": [1, 5, 10]}\nGridSearchCV(tree, param_grid, cv=5).fit(X, y)</pre>","predict":{"q":"Сколько всего выполняется fit (refit=True)?","o":["61","12","60","17"],"a":0,"e":""},"result":"<b>61</b> = 4 × 3 × 5 + 1","why":"Каждая из 12 комбинаций обучается на 5 фолдах (60), затем победитель ещё раз на всех данных (refit).","more":"С refit=False будет 60, но grid.predict() работать не будет."},
+   {"t":"Ключ без префикса","task":"<pre class=\"code\">pipe = Pipeline([(\"sc\", StandardScaler()), (\"svc\", SVC())])\nGridSearchCV(pipe, {\"C\": [1, 10]}, cv=5).fit(X, y)</pre>","predict":{"q":"Что произойдёт?","o":["Работает, C настраивается","ValueError: Invalid parameter 'C'","Настраивается C у StandardScaler","Предупреждение и C по умолчанию"],"a":1},"result":"<b>ValueError</b>: Invalid parameter 'C' for estimator Pipeline","why":"В Pipeline имя параметра имеет вид <code>шаг__параметр</code>: <code>\"svc__C\"</code>.","more":"Посмотреть доступные имена: <code>pipe.get_params().keys()</code>."},
+   {"t":"Что такое best_score_?","task":"<pre class=\"code\">grid.fit(X_train, y_train)\nprint(grid.best_score_)   # 0.977\nprint(grid.score(X_test, y_test))</pre>","predict":{"q":"На каких данных вычислен best_score_?","o":["на валидационных фолдах CV внутри train (среднее)","на тестовой выборке","на всём train (модель после refit)","на train + test вместе"],"a":0},"result":"<b>Среднее по валидационным фолдам CV</b>","why":"GridSearchCV вообще не видит тест. best_score_ — среднее 5 валидационных оценок комбинации-победителя.","more":"Поэтому в отчёте указывайте оба числа отдельно: «CV: 0.977, test: 0.979»."},
+   {"t":"Линейное ядро и gamma","task":"<pre class=\"code\">param_grid = {\"svc__kernel\": [\"linear\"],\n              \"svc__C\": [0.1, 1, 10],\n              \"svc__gamma\": [0.001, 0.01, 0.1, 1]}</pre>","predict":{"q":"Что не так в этой сетке?","o":["gamma не используется в linear-ядре — 9 из 12 комбинаций впустую","Ничего, всё правильно","kernel не должен быть списком","C должно быть отрицательным"],"a":0},"result":"<b>Лишние вычисления</b>: для каждого C результаты повторяются 4 раза","why":"gamma имеет смысл только для ядер rbf, poly, sigmoid.","more":"Решение — список словарей: <code>[{\"svc__kernel\": [\"linear\"], \"svc__C\": [...]}, {\"svc__kernel\": [\"rbf\"], \"svc__C\": [...], \"svc__gamma\": [...]}]</code>."}]
   </script></div>
 </section>
 
@@ -1352,11 +1352,11 @@ print(f"Bazaviy test: {base.score(X_te, y_te):.3f}")
     <p><b>Поиск</b> — внутри train с CV. <b>Сетка</b> — в логарифмической шкале, сначала широкая, затем мелкая. <b>Pipeline</b> — scaler и другие шаги предобработки внутри, ключи <code>qadam__param</code>. <b>Отчёт</b> — CV и тест отдельно. Если <b>бюджет</b> ограничен — RandomizedSearchCV.</p></div>
   <div class="hayot"><b>В жизни:</b> в компаниях вроде Uzum Market или Payme модели рекомендаций и выявления мошенничества каждый месяц переобучаются на новых данных. Поиск гиперпараметров запускается не вручную, а ночью в автоматическом «конвейере» (MLOps): GridSearchCV или байесовская оптимизация находит лучшие настройки, и результат запускают в работу после сравнения с предыдущей моделью.</div>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Pipeline qadami <code>(\"knn\", KNeighborsClassifier())</code> deb nomlangan. Panjarada qo‘shnilar soni qanday yoziladi?","o":["<code>\"knn__n_neighbors\"</code>","<code>\"n_neighbors\"</code>","<code>\"knn.n_neighbors\"</code>","<code>\"KNeighborsClassifier__n_neighbors\"</code>"],"a":0,"e":"Название шага + два нижних строка + имя параметра."},
-   {"q":"<code>{\"C\": [0.1, 1, 10, 100], \"gamma\": [0.01, 0.1]}</code>, <code>cv=10</code>. CV o‘qitishlari soni?","o":["80","8","18","40"],"a":0,"e":"4 × 2 = 8 kombinatsiya × 10 fold = 80 (refit bilan 81)."},
-   {"q":"GridSearchCV natijasida g‘olib <code>C=100</code> — panjaradagi eng katta qiymat. Nima qilish kerak?","o":["Расширять решетку на 1000, 10000 сторон и искать снова","Ничего, результат готов.","Вернуть C на 1","Выбрать C в тестовом наборе"],"a":0,"e":"Если оптимальное значение находится за пределами, то истинное лучшее значение может быть вне решетки."},
-   {"q":"В каких случаях RandomizedSearchCV особенно полезен?","o":["Если гиперпараметров много , и только некоторые из них важны","Если только один гиперпараметр и 3 значения","Если нет набора тестов","Model o‘qitilmasa"],"a":0,"e":"Немногие случайные попытки тестируют различные значения вдоль каждой важной стрелки."},
-   {"q":"Почему ? <code>StandardScaler</code> Должен быть в трубопроводе, который будет передаваться GridSearchCV?","o":["Скалировать каждую папку только для обучения этой папки (предотвращение пробегов)","Иначе SVC не будет работать","Tezlik uchun","Поскольку гиперпараметр скалера"],"a":0,"e":"Масштабирование за пределами трубопровода позволяет обучать статистике поля валидации."}]
+  [{"q":"Шаг Pipeline назван <code>(\"knn\", KNeighborsClassifier())</code>. Как в сетке записывается число соседей?","o":["<code>\"knn__n_neighbors\"</code>","<code>\"n_neighbors\"</code>","<code>\"knn.n_neighbors\"</code>","<code>\"KNeighborsClassifier__n_neighbors\"</code>"],"a":0,"e":"Имя шага + два подчёркивания + имя параметра."},
+   {"q":"<code>{\"C\": [0.1, 1, 10, 100], \"gamma\": [0.01, 0.1]}</code>, <code>cv=10</code>. Сколько обучений CV?","o":["80","8","18","40"],"a":0,"e":"4 × 2 = 8 комбинаций × 10 фолдов = 80 (с refit 81)."},
+   {"q":"В результате GridSearchCV победило <code>C=100</code> — самое большое значение в сетке. Что делать?","o":["Расширить сетку в сторону 1000, 10000 и искать снова","Ничего, результат готов","Вернуть C к 1","Выбирать C по тестовой выборке"],"a":0,"e":"Если оптимум на границе, настоящее лучшее значение может быть за пределами сетки."},
+   {"q":"В каком случае RandomizedSearchCV особенно полезен?","o":["Когда гиперпараметров много, а важны лишь некоторые","Когда один гиперпараметр и 3 значения","Когда нет тестовой выборки","Когда модель не обучается"],"a":0,"e":"Небольшое число случайных попыток проверяет много разных значений по каждой важной оси."},
+   {"q":"Почему <code>StandardScaler</code> должен быть внутри pipeline, передаваемого в GridSearchCV?","o":["Чтобы в каждом фолде scaler обучался только на его обучающей части (защита от утечки)","Потому что иначе SVC не работает","Ради скорости","Потому что scaler — гиперпараметр"],"a":0,"e":"Масштабирование вне Pipeline «просачивает» статистику валидационного фолда в обучение."}]
   </script></div>
 </section>
 
@@ -1380,17 +1380,17 @@ print(f"Bazaviy test: {base.score(X_te, y_te):.3f}")
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Cross-validation и hyperparameter optimization»</b> (4 часа).</p>
   <p>По своему варианту: (1) базовая модель и её результат 5-fold CV; (2) GridSearchCV (не менее 2 гиперпараметров и не менее 12 комбинаций) и RandomizedSearchCV (<code>n_iter</code> — примерно 1/3 числа комбинаций grid); (3) heatmap или таблица top-5 из <code>cv_results_</code>; (4) результат на тесте и выводы. Везде <code>random_state=42</code>.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["load_breast_cancer, SVC (rbf): C va gamma; scoring=\"recall\" (xavfli sinf uchun y==0 ni 1 qiling).",
+  ["load_breast_cancer, SVC (rbf): C и gamma; scoring=\"recall\" (для опасного класса сделайте y==0 равным 1).",
    "load_wine, KNeighborsClassifier: n_neighbors (1–31), weights, p; Pipeline + StandardScaler.",
-   "load_iris, DecisionTreeClassifier: max_depth, min_samples_leaf, criterion; daraxt chuqurligi va CV grafigi.",
-   "load_digits (8×8 raqamlar), SVC: C va gamma; data-tez bilan, panjara 4×4 dan oshmasin.",
-   "load_breast_cancer, LogisticRegression: C, penalty (l1/l2, solver=\"liblinear\"); nolga tenglashgan koeffitsiyentlar soni.",
-   "load_wine, RandomForestClassifier: n_estimators (50, 100, 200), max_depth, max_features; RandomizedSearchCV bilan.",
-   "load_diabetes (regressiya), Ridge: alpha (log shkala 0.001–1000); scoring=\"r2\" va \"neg_mean_absolute_error\".",
+   "load_iris, DecisionTreeClassifier: max_depth, min_samples_leaf, criterion; график глубины дерева и CV.",
+   "load_digits (цифры 8×8), SVC: C и gamma; на быстрых данных, сетка не больше 4×4.",
+   "load_breast_cancer, LogisticRegression: C, penalty (l1/l2, solver=\"liblinear\"); число обнулившихся коэффициентов.",
+   "load_wine, RandomForestClassifier: n_estimators (50, 100, 200), max_depth, max_features; с RandomizedSearchCV.",
+   "load_diabetes (регрессия), Ridge: alpha (лог-шкала 0.001–1000); scoring=\"r2\" и \"neg_mean_absolute_error\".",
    "load_diabetes, KNeighborsRegressor: n_neighbors, weights; Pipeline + StandardScaler; MAE.",
-   "make_classification(n_samples=600, n_features=20, n_informative=5, random_state=42), SVC: kernel ro‘yxatli panjara (linear | rbf+gamma).",
-   "make_moons(n_samples=400, noise=0.3, random_state=42), SVC: C va gamma; heatmap va «yaxshi zona» diagonali.",
-   "load_breast_cancer, DecisionTreeClassifier: max_depth va ccp_alpha; «bir standart xato» qoidasi bilan sodda daraxtni tanlang.",
+   "make_classification(n_samples=600, n_features=20, n_informative=5, random_state=42), SVC: сетка со списком по ядрам (linear | rbf+gamma).",
+   "make_moons(n_samples=400, noise=0.3, random_state=42), SVC: C и gamma; heatmap и диагональ «хорошей зоны».",
+   "load_breast_cancer, DecisionTreeClassifier: max_depth и ccp_alpha; выберите простое дерево по правилу «одной стандартной ошибки».",
    "load_iris, турнир моделей: LogisticRegression, SVC, KNN в одном GridSearchCV (замена шага модели)."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
@@ -1625,7 +1625,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Запомните горячие клавиши');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' или ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1736,7 +1736,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

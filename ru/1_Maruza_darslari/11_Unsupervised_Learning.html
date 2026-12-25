@@ -670,16 +670,16 @@ code{color:var(--accent)}
   <p class="lead-p">Сначала попробуйте сами вспомнить значение термина, а затем нажмите на карточку и проверьте себя.</p>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
-   {"t":"Unsupervised learning","d":"Поиск структуры в неопределенной информации: кластеризация, уменьшение размера, выявление аномалий."},
-   {"t":"Klaster (cluster)","d":"Группа объектов, похожих друг на друга и отличающихся от других."},
-   {"t":"Centroid","d":"Центр кластера средняя арифметика его точек (по каждому знаку)."},
-   {"t":"Inertia (WCSS)","d":"Within-Cluster Sum of Squares: сумма квадратов расстояний от каждой точки до ее центра."},
-   {"t":"Elbow usuli","d":"k = 1, 2, 3… uchun inertia grafigini chizib, egri «tirsak» hosil qilgan nuqtani k sifatida tanlash."},
-   {"t":"Silhouette koeffitsienti","d":"<code>s = (b − a) / max(a, b)</code>: a — o‘z klasteridagi o‘rtacha masofa, b — eng yaqin boshqa klastergacha. −1…1; 1 ga yaqin — yaxshi."},
-   {"t":"Dendrogramma","d":"Деревянная диаграмма, показывающая расстояние между кластерами в иерархическом кластеризации."},
-   {"t":"Linkage","d":"Правило измерения расстояния между двумя кластерами: single (наиболее близкий), complete (самый дальний), average (средний), Ward (рассеянный рост)."},
-   {"t":"eps (ε)","d":"Радиус соседства в DBSCAN: точки на расстоянии ε от точки являются ее соседями."},
-   {"t":"Кор / границы / шум","d":"Core — ε-qo‘shnilari soni ≥ min_samples; border — o‘zi core emas, lekin core’ning qo‘shnisi; noise — hech biri (−1 yorlig‘i)."}
+   {"t":"Unsupervised learning","d":"Поиск структуры в неразмеченных данных (без label): кластеризация, уменьшение размерности, обнаружение аномалий."},
+   {"t":"Klaster (cluster)","d":"Группа объектов, похожих друг на друга и отличающихся от объектов других групп."},
+   {"t":"Centroid","d":"Центр кластера — среднее арифметическое его точек (по каждому признаку)."},
+   {"t":"Inertia (WCSS)","d":"Within-Cluster Sum of Squares: сумма квадратов расстояний от каждой точки до своего центра. Именно её минимизирует K-Means."},
+   {"t":"Метод локтя (elbow)","d":"Построить график inertia для k = 1, 2, 3… и выбрать в качестве k точку, где кривая образует «локоть»."},
+   {"t":"Silhouette koeffitsienti","d":"<code>s = (b − a) / max(a, b)</code>: a — среднее расстояние внутри своего кластера, b — до ближайшего чужого. −1…1; чем ближе к 1, тем лучше."},
+   {"t":"Dendrogramma","d":"Древовидная диаграмма в иерархической кластеризации, показывающая, на каком расстоянии объединились кластеры."},
+   {"t":"Linkage","d":"Правило измерения расстояния между двумя кластерами: single (ближайшее), complete (дальнее), average (среднее), Ward (рост дисперсии)."},
+   {"t":"eps (ε)","d":"Радиус соседства в DBSCAN: точки на расстоянии ε от точки считаются её соседями."},
+   {"t":"Core / border / noise","d":"Core — число ε-соседей ≥ min_samples; border — сама не core, но сосед core; noise — ни то, ни другое (метка −1)."}
   ]
   </script></div>
 </section>
@@ -763,12 +763,12 @@ code{color:var(--accent)}
     function update(c,l){return c.map(function(q,j){var sx=0,sy=0,n=0;P.forEach(function(p,i){if(l[i]===j){sx+=p[0];sy+=p[1];n++;}});return n?[sx/n,sy/n]:q.slice();});}
     function wcss(c,l){var s=0;P.forEach(function(p,i){s+=d2(p,c[l[i]]);});return s;}
     function full(k,s){var c=init(k,s),l=assign(c);for(var t=0;t<100;t++){c=update(c,l);var l2=assign(c);if(l2.join()===l.join())break;l=l2;}return wcss(c,l);}
-    function reset(){var k=+w.querySelector('.m11-k').value;w.querySelector('.m11-kv').textContent=k;seed=Math.floor(Math.random()*1e9);C=init(k,seed);lab=[];phase=0;it=0;done=false;draw('Выбраны первичные центры. Нажмите Шаг');}
+    function reset(){var k=+w.querySelector('.m11-k').value;w.querySelector('.m11-kv').textContent=k;seed=Math.floor(Math.random()*1e9);C=init(k,seed);lab=[];phase=0;it=0;done=false;draw('Начальные центры выбраны. Нажмите «Шаг».');}
     function step(){if(done)return;
       if(phase===0){var l=assign(C);var ch=lab.length?l.filter(function(v,i){return v!==lab[i];}).length:P.length;lab=l;phase=1;it++;
-        if(ch===0&&it>1){done=true;draw('Назначение неизменное алгоритм приближается! Итерации: '+(it-1));return;}
-        draw(it+'-итерация. ПРЕДСТАВКА: каждая точка прикреплена к ближайшему центру ('+ch+' изменила точечную группу).');}
-      else{C=update(C,lab);phase=0;draw(it+'-итерация. ПРЕВОБНЕНИЕ: центры переместились к середине своих точек.');}}
+        if(ch===0&&it>1){done=true;draw('Назначение не изменилось — алгоритм сошёлся! Итераций: '+(it-1));return;}
+        draw(it+'-я итерация. НАЗНАЧЕНИЕ: каждая точка отнесена к ближайшему центру ('+ch+' шт. точек сменили группу).');}
+      else{C=update(C,lab);phase=0;draw(it+'-я итерация. ОБНОВЛЕНИЕ: центры переместились в среднее своих точек.');}}
     function draw(msg){var cv=w.querySelector('.m11-c'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
       function X(v){return 15+v*(W-30);}function Y(v){return H-15-v*(H-30);}
       P.forEach(function(p,i){g.fillStyle=lab.length?CL[lab[i]%7]:'#8580B0';g.globalAlpha=lab.length?.85:.6;g.beginPath();g.arc(X(p[0]),Y(p[1]),4,0,7);g.fill();});g.globalAlpha=1;
@@ -776,8 +776,8 @@ code{color:var(--accent)}
       C.forEach(function(c,j){g.fillStyle=CL[j%7];g.strokeStyle='#fff';g.lineWidth=2.5;g.beginPath();g.moveTo(X(c[0])-9,Y(c[1])-9);g.lineTo(X(c[0])+9,Y(c[1])+9);g.moveTo(X(c[0])+9,Y(c[1])-9);g.lineTo(X(c[0])-9,Y(c[1])+9);g.stroke();g.beginPath();g.arc(X(c[0]),Y(c[1]),7,0,7);g.fill();});
       var info=lab.length?'\nInertia (WCSS) = '+wcss(C,lab).toFixed(3):'';
       w.querySelector('.m11-st').textContent=msg+info;drawE();}
-    function drawE(){var cv=w.querySelector('.m11-e'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);g.fillStyle=getComputedStyle(w).getPropertyValue('--text-2')||'#bbb';g.font='13px Интер, безсерифный';
-      if(!el){g.fillText('Нажмите на кнопку " График локтя ":',20,40);g.fillText('k = 1…7 uchun K-Means 5 martadan',20,62);g.fillText('лучшая инерция',20,84);g.fillText('chiziladi.',20,106);return;}
+    function drawE(){var cv=w.querySelector('.m11-e'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);g.fillStyle=getComputedStyle(w).getPropertyValue('--text-2')||'#bbb';g.font='13px Inter, sans-serif';
+      if(!el){g.fillText('Нажмите кнопку «График локтя»:',20,40);g.fillText('для k = 1…7 K-Means запускается по 5 раз,',20,62);g.fillText('берётся лучшая inertia',20,84);g.fillText('chiziladi.',20,106);return;}
       var mx=el[0];function X(k){return 45+(k-1)*(W-70)/6;}function Y(v){return H-40-v/mx*(H-80);}
       g.strokeStyle='rgba(255,255,255,.2)';g.beginPath();g.moveTo(40,H-40);g.lineTo(W-15,H-40);g.moveTo(40,20);g.lineTo(40,H-40);g.stroke();
       for(var k=1;k<=7;k++)g.fillText(k,X(k)-4,H-20);g.fillText('k',W-30,H-20);g.fillText('inertia',48,30);
@@ -794,9 +794,9 @@ code{color:var(--accent)}
   })();
   </script>
   <div class="w-trials" data-title="Эксперимент в симуляторе K-Means"><script type="application/json">
-  [{"t":"Yomon boshlanish","task":"<p>«4 ta to‘da», k = 4, «tasodifiy nuqtalar». «Qayta boshlash» → «Oxirigacha» ni 5–6 marta takrorlang va har safar inertia’ni yozib boring.</p>","predict":{"q":"Инерция всегда одинаковая?","o":["Да, всегда одинаково","Нет: иногда две группы объединяются в один кластер, что приводит к большей инерции","Инерция всегда 0","Algoritm to‘xtamaydi"],"a":1},"result":"Чаще всего четыре группы оказываются верными, но иногда два центра остаются в одной группе, а две другие объединяются.","why":"K-Means может упасть до локального минимума: результат зависит от первичных центров.","more":"scikit-learn поэтому <code>n_init</code> Он получает наименьшую инерцию, используя k-means++ по умолчанию."},
-   {"t":"Tekis ma’lumot","task":"<p>«Tekis tarqalgan» ma’lumotni tanlang, k = 4 va «Oxirigacha».</p>","predict":{"q":"Что делает K-Means?","o":["Сообщает , что кластер отсутствует","Разделяет все 4 кластера плоскость на части","Помещает все точки в один кластер","Xato beradi"],"a":1},"result":"Строка делится на 4 ячейки, хотя в данных нет никаких групп.","why":"K-Means всегда возвращает точно k кластеров.","more":"Поэтому необходимо проверить результат по силуэту и содержанию."},
-   {"t":"Cho‘ziq to‘dalar","task":"<p>«Cho‘ziq to‘dalar» (ikkita vertikal chiziq), k = 2, k-means++.</p>","predict":{"q":"Правильно ли K-Means разделяет две линии?","o":["Да, всегда","Чаще всего нет она может пересекать горизонтальную плоскость","Faqat k = 1 da","Algoritm ishlamaydi"],"a":1},"result":"Иногда это прямая, а иногда каждая линия делится на верхнюю и нижнюю половины.","why":"K-Means предполагает, что кластеры являются сферическими и имеют одинаковый размер.","more":"В таких случаях лучше использовать DBSCAN, Gaussian Mixture или Hierarchical (single linkage)."}]
+  [{"t":"Неудачный старт","task":"<p>«4 сгустка», k = 4, «случайные точки». Повторите «Начать заново» → «До конца» 5–6 раз и каждый раз записывайте inertia.</p>","predict":{"q":"Получается ли inertia каждый раз одинаковой?","o":["Да, всегда одинаково","Нет: иногда два сгустка сливаются в один кластер и inertia больше","Inertia всегда равна 0","Алгоритм не останавливается"],"a":1},"result":"Обычно четыре сгустка находятся верно, но иногда два центра «застревают» в одном сгустке, а два других сгустка сливаются.","why":"K-Means может застрять в локальном минимуме: результат зависит от начальных центров.","more":"Поэтому scikit-learn запускает его <code>n_init</code> раз (например, 10), берёт результат с наименьшей inertia и по умолчанию использует k-means++."},
+   {"t":"Равномерные данные","task":"<p>Выберите «равномерно разбросанные» данные, k = 4 и «До конца».</p>","predict":{"q":"Что делает K-Means?","o":["Сообщает, что кластеров нет","Всё равно «лепит» 4 кластера — делит плоскость на части","Помещает все точки в один кластер","Выдаст ошибку"],"a":1},"result":"Плоскость делится на 4 ячейки — хотя в данных нет никаких групп.","why":"K-Means всегда возвращает ровно k кластеров. Он не может сказать «структуры нет».","more":"Поэтому результат обязательно проверяют по silhouette и по смыслу."},
+   {"t":"Вытянутые сгустки","task":"<p>«Вытянутые сгустки» (две вертикальные полосы), k = 2, k-means++.</p>","predict":{"q":"Разделит ли K-Means две полосы правильно?","o":["Да, всегда","Часто нет — может даже разрезать плоскость по горизонтали","Только при k = 1","Алгоритм не работает"],"a":1},"result":"Иногда верно, а иногда делит каждую полосу на верхнюю и нижнюю половины.","why":"K-Means предполагает, что кластеры круглые (сферические) и похожи по размеру. На вытянутых формах это предположение нарушается.","more":"В таких случаях лучше DBSCAN, Gaussian Mixture или Hierarchical (single linkage)."}]
   </script></div>
   <p>Проследим логику K-Means на маленьком примере: k = 2 кластера для 8 клиентов по возрасту (одномерный случай). Посмотрите в визуализаторе шаг за шагом, как смещаются центры.</p>
   <div class="w-trace" data-title="Одномерный K-Means (k = 2)">
@@ -911,19 +911,19 @@ print("Klaster o‘lchamlari:", np.bincount(km.labels_))
       (function mark(n){if(!n.a||n.h<=cut){n.m.forEach(function(i){lab[i]=k;});k++;}else{mark(n.a);mark(n.b);}})(root);
       var cv=w.querySelector('.m11h-p'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
       function X(v){return 25+v/10*(W-50);}function Y(v){return H-25-v/10*(H-50);}
-      g.font='12px Интер, безсерифный';
+      g.font='12px Inter, sans-serif';
       P.forEach(function(p,i){g.fillStyle=CL[lab[i]%8];g.beginPath();g.arc(X(p[0]),Y(p[1]),8,0,7);g.fill();g.fillStyle='#0B1020';g.fillText(NM[i],X(p[0])-4,Y(p[1])+4);});
       var o=order(root,[]),pos={};o.forEach(function(id,i){pos[id]=i;});
       var c2=w.querySelector('.m11h-d'),h=c2.getContext('2d'),W2=c2.width,H2=c2.height;h.clearRect(0,0,W2,H2);
       function XX(i){return 30+i*(W2-50)/(P.length-1);}function YY(v){return H2-30-v/(hmax*1.05)*(H2-50);}
-      h.font='12px Интер, безсерифный';
+      h.font='12px Inter, sans-serif';
       function dr(n){if(!n.a){return [XX(pos[n.id]),YY(0)];}var a=dr(n.a),b=dr(n.b),y=YY(n.h);h.strokeStyle=n.h<=cut?CL[lab[n.m[0]]%8]:'#8580B0';h.lineWidth=2;h.beginPath();h.moveTo(a[0],a[1]);h.lineTo(a[0],y);h.lineTo(b[0],y);h.lineTo(b[0],b[1]);h.stroke();return [(a[0]+b[0])/2,y];}
       dr(root);
       o.forEach(function(id,i){h.fillStyle=CL[lab[id]%8];h.fillText(NM[id],XX(i)-4,H2-12);});
       h.strokeStyle='#FBBF24';h.setLineDash([6,4]);h.lineWidth=2;h.beginPath();h.moveTo(20,YY(cut));h.lineTo(W2-10,YY(cut));h.stroke();h.setLineDash([]);
-      h.fillStyle='#FBBF24';h.fillText('kesish: '+cut.toFixed(2),W2-110,YY(cut)-6);
+      h.fillStyle='#FBBF24';h.fillText('разрез: '+cut.toFixed(2),W2-110,YY(cut)-6);
       var last=M.slice(-3).map(function(m){return m.h.toFixed(2);}).reverse().join(', ');
-      w.querySelector('.m11h-st').textContent='Klasterlar soni: '+k+'\nKesish balandligi: '+cut.toFixed(2)+'\nOxirgi 3 ta birlashish masofasi: '+last+'\nMaslahat: kesishni dendrogrammadagi eng uzun vertikal «bo‘shliq» o‘rtasidan o‘tkazing.';}
+      w.querySelector('.m11h-st').textContent='Число кластеров: '+k+'\nВысота разреза: '+cut.toFixed(2)+'\nРасстояния последних 3 объединений: '+last+'\nСовет: проводите разрез посередине самого длинного вертикального «просвета» на дендрограмме.';}
     w.querySelector('.m11h-l').addEventListener('change',draw);
     w.querySelector('.m11h-cut').addEventListener('input',draw);
     draw();
@@ -993,14 +993,14 @@ print("sklearn yorliqlari:", agg.fit_predict(X))
       var cv=w.querySelector('.m11d-c'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
       function X(v){return 20+v*(W-40);}function Y(v){return H-20-v*(H-40);}
       if(kmMode){var l=kmeans();P.forEach(function(p,i2){g.fillStyle=CL[l[i2]];g.beginPath();g.arc(X(p[0]),Y(p[1]),5,0,7);g.fill();});
-        w.querySelector('.m11d-st').textContent='K-Means (k = 2): «oy»lar to‘g‘ri chiziq bilan kesildi — har bir klasterga ikkala oyning bo‘lagi tushdi, shovqin nuqtalar ham majburan klasterga qo‘shildi.\nYana bir bosing — DBSCAN ga qaytish.';return;}
+        w.querySelector('.m11d-st').textContent='K-Means (k = 2): «полумесяцы» разрезаны прямой — в каждый кластер попали части обоих, шумовые точки тоже насильно отнесены к кластерам.\nНажмите ещё раз — возврат к DBSCAN.';return;}
       var R=dbscan(eps,ms),nn=0,nc=0,nb=0;
       g.strokeStyle='rgba(255,255,255,.08)';
       P.forEach(function(p,i2){var L=R.lab[i2];if(L<0){nn++;g.fillStyle='#8580B0';g.beginPath();g.arc(X(p[0]),Y(p[1]),3.5,0,7);g.fill();return;}
         g.fillStyle=CL[L%7];g.beginPath();g.arc(X(p[0]),Y(p[1]),R.core[i2]?5.5:3.5,0,7);g.fill();if(R.core[i2])nc++;else{nb++;g.strokeStyle=CL[L%7];g.lineWidth=1.5;g.beginPath();g.arc(X(p[0]),Y(p[1]),6,0,7);g.stroke();}});
-      g.strokeStyle='#FBBF24';g.setLineDash([4,4]);g.beginPath();g.arc(X(.92),Y(.92),eps*(W-40),0,7);g.stroke();g.setLineDash([]);g.fillStyle='#FBBF24';g.font='12px Интер, безсерифный';g.fillText('eps radiusi',X(.92)-90,Y(.92)+4);
-      var msg=R.k===2&&nn<=30?'Отлично: оба оя были обнаружены отдельно, и шум был выделен.':R.k>2?'Кластеров слишком много: eps меньше или min_samples больше плотность выпадает.':R.k<2?'Кластеры объединились: eps был слишком большим, промежуток между месяцами также считался меньшим.':'Слишком много шума: повысите эпс.';
-      w.querySelector('.m11d-st').textContent='Klasterlar: '+R.k+'   core: '+nc+'   border: '+nb+'   noise: '+nn+'\n'+msg+'\n(katta nuqta — core, halqali — border, kulrang — noise)';}
+      g.strokeStyle='#FBBF24';g.setLineDash([4,4]);g.beginPath();g.arc(X(.92),Y(.92),eps*(W-40),0,7);g.stroke();g.setLineDash([]);g.fillStyle='#FBBF24';g.font='12px Inter, sans-serif';g.fillText('eps radiusi',X(.92)-90,Y(.92)+4);
+      var msg=R.k===2&&nn<=30?'Отлично: оба «полумесяца» найдены по отдельности, а шум отделён.':R.k>2?'Кластеров слишком много: eps мал или min_samples велик — плотность «разрывается».':R.k<2?'Кластеры слились: eps слишком велик — даже просвет между полумесяцами принят за «плотный».':'Слишком много шума: немного увеличьте eps.';
+      w.querySelector('.m11d-st').textContent='Кластеры: '+R.k+'   core: '+nc+'   border: '+nb+'   noise: '+nn+'\n'+msg+'\n(крупная точка — core, с кольцом — border, серая — noise)';}
     w.querySelector('.m11d-e').addEventListener('input',function(){kmMode=false;draw();});
     w.querySelector('.m11d-m').addEventListener('input',function(){kmMode=false;draw();});
     w.querySelector('.m11d-km').addEventListener('click',function(){kmMode=!kmMode;draw();});
@@ -1102,16 +1102,16 @@ print("Inertia:", round(km.inertia_, 2))
     <li>DBSCAN: eps, min_samples; core, border, noise (−1); сам находит число кластеров, форма не важна.</li>
   </ol></div>
   <div class="w-match" data-title="Ситуация и алгоритм"><script type="application/json">
-  [["Поделить миллион клиентов на 5 сегментов","K-Means (MiniBatchKMeans)"],["Кластеры криволинейны, данные слишком шумные","DBSCAN"],["150 ta hujjat; qaysilari «oila» bo‘lishini daraxt ko‘rinishida ko‘rish kerak","Иерархическое кластерирование + дендрограмма"],["Показатель для оценки количества кластеров","Silhouette koeffitsienti"],["Расстояние между ближайшими точками двух кластеров","Single linkage"]]
+  [["Нужно быстро разделить миллион клиентов ровно на 5 сегментов","K-Means (MiniBatchKMeans)"],["Кластеры изогнутой формы, в данных много шума","DBSCAN"],["150 документов; нужно увидеть в виде дерева, какие образуют «семьи»","Hierarchical clustering + дендрограмма"],["Показатель для оценки числа кластеров","Silhouette koeffitsienti"],["Расстояние между ближайшими точками двух кластеров","Single linkage"]]
   </script></div>
   <div class="w-order" data-title="Шаги K-Means" data-desc="Расставьте шаги алгоритма в правильном порядке."><script type="application/json">
-  ["Стандартизация символов (StandardScaler)","выбор k исходных центров (k-means++)","Определять каждую точку к ближайшему центру","Передвинуть каждый центр к середине своих точек","Повторить шаги 34 до тех пор , пока задание не изменится"]
+  ["Стандартизовать признаки (StandardScaler)","Выбрать k начальных центров (k-means++)","Отнести каждую точку к ближайшему центру","Переместить каждый центр в среднее его точек","Повторять шаги 3–4, пока назначение не перестанет меняться"]
   </script></div>
   <div class="w-tf" data-title="Верно или неверно?"><script type="application/json">
-  [{"s":"Инерция никогда не увеличивается в K-Means с увеличением k (для наилучших решений).","a":true,"e":"Больше центра точек ближе к центру, поэтому нельзя выбрать k по наименьшей инерции."},
-   {"s":"В DBSCAN необходимо предоставить количество кластеров.","a":false,"e":"DBSCAN автоматически определяет количество кластеров по eps и min_samples."},
-   {"s":"Точка с отрицательным значением силуэта, вероятно, попала в неправильный кластер.","a":true,"e":"с &lt; 0 соседний кластер ближе, чем собственный."},
-   {"s":"Single linkage расстояние между самыми отдаленными точками двух кластеров.","a":false,"e":"Одно ближе всего, полное дальше всего."}]
+  [{"s":"В K-Means с ростом k inertia никогда не растёт (для лучших решений).","a":true,"e":"Чем больше центров, тем ближе точки к центру. Поэтому выбирать k по наименьшей inertia нельзя."},
+   {"s":"В DBSCAN число кластеров обязательно задавать заранее.","a":false,"e":"DBSCAN сам находит число кластеров по eps и min_samples."},
+   {"s":"Точка с отрицательным значением silhouette, вероятно, попала не в свой кластер.","a":true,"e":"s &lt; 0 — соседний кластер ближе, чем свой."},
+   {"s":"Single linkage — расстояние между самыми дальними точками двух кластеров.","a":false,"e":"Single — ближайшие, complete — самые дальние."}]
   </script></div>
 </section>
 
@@ -1218,16 +1218,16 @@ print("Silhouette:", round(float(eng_s), 3))
 <section class="sec" data-toc="Итоговый тест" data-sub="Контроль">
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 11"><script type="application/json">
-  [{"q":"В чем главная разница между неконтролируемым и контролируемым обучением?","o":["Ответы в учебном пакете отсутствуют","Использовать только числовые символы","Model o‘qitilmaydi","Используются только нейронные сети"],"a":0,"e":"Unsupervised’da faqat X bor; algoritm tuzilmani o‘zi topadi."},
-   {"q":"Какую величину минимизирует K-Means?","o":["Сумма квадратов расстояний внутри кластера (WCSS)","Klasterlar sonini","Расстояние между кластерами","Accuracy’ni"],"a":0,"e":"Inertia = Σ ||x − μ||²."},
-   {"q":"Что произойдет во время обновления K-Means?","o":["Центр перемещается к середине своих точек","Точки прикрепляются к ближайшему центру","k bittaga oshadi","Удалить шумные точки"],"a":0,"e":"Назначение соединение точек, обновление перемещение центра в середину."},
-   {"q":"Как выбираем k в методе локтевого удара?","o":["В точке резкого замедления снижения инерции","Наименьшая инерция k","Наибольшая инерция k","k = n"],"a":0,"e":"Инерция всегда уменьшается по мере увеличения k, поэтому ищут к."},
-   {"q":"Nuqta uchun a = 2, b = 6. Silhouette qiymati?","o":["0.667","0.333","−0.667","4"],"a":0,"e":"(6 − 2) / max(2, 6) = 4/6 ≈ 0.667."},
-   {"q":"Как начинается агломеративное кластерирование?","o":["Отдельный кластер для каждой точки","Все точки в одном кластере","из k случайных центров","От наибольшей плотности"],"a":0,"e":"Bu «pastdan yuqoriga» yondashuv; divisive esa bitta klasterdan boshlaydi."},
-   {"q":"Расстояние между двумя кластерами в полной ссылке это...","o":["расстояние между двумя самыми длинными точками","расстояние между двумя ближайшими точками","расстояние между центрами","средняя величина всех пар"],"a":0,"e":"Single min, complete max, average среднее значение."},
-   {"q":"Что обозначает точка в DBSCAN с маркировкой -1?","o":["Shovqin (noise)","Birinchi klaster","Core-точка","Ошибка"],"a":0,"e":"Точка, не принадлежащая к какому-либо кластеру."},
-   {"q":"Какой алгоритм наилучшим образом выделяет кривые кластеры в виде о?","o":["DBSCAN","K-Means","Агломеративный район","Все одинаковые"],"a":0,"e":"DBSCAN работает по плотности и независимо от формы."},
-   {"q":"Почему перед кластеризацией используется StandardScaler?","o":["Для того , чтобы все символы в равной степени влияли на расстояние","Для определения количества кластеров","Для отключения шума","Для более быстрой работы алгоритма"],"a":0,"e":"В противном случае знак в большей единице будет занимать все расстояние."}]
+  [{"q":"В чём главное отличие unsupervised learning от supervised?","o":["В обучающих данных нет ответов (label)","Используются только числовые признаки","Модель не обучается","Используются только нейронные сети"],"a":0,"e":"В unsupervised есть только X; алгоритм сам находит структуру."},
+   {"q":"Какую величину минимизирует K-Means?","o":["Сумму квадратов расстояний внутри кластеров (WCSS)","Число кластеров","Расстояние между кластерами","Accuracy"],"a":0,"e":"Inertia = Σ ||x − μ||²."},
+   {"q":"Что происходит на шаге «обновления» в K-Means?","o":["Центр переносится в среднее своих точек","Точки относятся к ближайшему центру","k увеличивается на единицу","Шумовые точки удаляются"],"a":0,"e":"Назначение — распределение точек, обновление — перенос центра в среднее."},
+   {"q":"Как выбирают k по методу локтя?","o":["В точке, где убывание inertia резко замедляется","То k, при котором inertia наименьшая","То k, при котором inertia наибольшая","k = n"],"a":0,"e":"Inertia всегда убывает с ростом k, поэтому ищут «локоть»."},
+   {"q":"Для точки a = 2, b = 6. Каково значение silhouette?","o":["0.667","0.333","−0.667","4"],"a":0,"e":"(6 − 2) / max(2, 6) = 4/6 ≈ 0.667."},
+   {"q":"С чего начинается agglomerative clustering?","o":["Каждая точка — отдельный кластер","Все точки в одном кластере","С k случайных центров","С самой плотной точки"],"a":0,"e":"Это подход «снизу вверх»; divisive же начинает с одного кластера."},
+   {"q":"В complete linkage расстояние между двумя кластерами — это…","o":["расстояние между двумя самыми дальними точками","расстояние между двумя ближайшими точками","расстояние между центрами","среднее по всем парам"],"a":0,"e":"Single — min, complete — max, average — среднее."},
+   {"q":"Что означает в DBSCAN точка с меткой −1?","o":["Шум (noise)","Первый кластер","Core-точка","Ошибка"],"a":0,"e":"Точка, не входящая ни в один кластер."},
+   {"q":"Какой алгоритм лучше всего разделяет изогнутые кластеры-«полумесяцы»?","o":["DBSCAN","K-Means","Agglomerative с Ward linkage","Все одинаково"],"a":0,"e":"DBSCAN работает по плотности и не зависит от формы."},
+   {"q":"Зачем перед кластеризацией применяют StandardScaler?","o":["Чтобы все признаки вносили равный вклад в расстояние","Чтобы определить число кластеров","Чтобы удалить шум","Чтобы алгоритм работал быстрее"],"a":0,"e":"Иначе признак с крупными значениями полностью захватит расстояние."}]
   </script></div>
 </section>
 
@@ -1258,7 +1258,7 @@ print("Silhouette:", round(float(eng_s), 3))
     <li>Сравните результаты и дайте каждому кластеру осмысленное название.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["load_iris: 4 символа (без надписей), затем сравните кластеры с реальными видами через ARI.","load_wine: 13 ta belgi, StandardScaler bilan; 3 ta navni topish mumkinmi?","make_blobs(n_samples=500, centers=6, cluster_std=[0.5, 1, 1.5, 0.8, 1.2, 2.0]): turli zichlikdagi to‘dalar.","make_moons(n_samples=400, noise=0.08) + 30 ta tasodifiy shovqin nuqta.","make_circles(n_samples=400, noise=0.05, factor=0.4): ichma-ich aylanalar.","O‘zingiz tuzgan 30 ta mijoz (yosh, oylik xarajat, oylik xaridlar soni) CSV jadvali (io.StringIO).","load_digits: снизьте размерность до 2 компонент с помощью PCA, затем кластеризуйте (мостик к лекции 12).","load_breast_cancer: 30 ta belgi, StandardScaler; 2 klaster tashxis bilan qanchalik mos?","Районы Андижанской области: численность населения, площадь, количество школ (приблизительное, подобрать самостоятельно) группируйте районы.","make_blobs(n_samples=300, centers=3) va uni [[0.6, −0.6], [−0.4, 0.8]] matritsaga ko‘paytirib cho‘zilgan to‘dalar.","Студенческие оценки: 25 студентов × 5 предметов (сделайте сами) Найдите группы с одинаковым уровнем успеваемости.","make_classification(n_samples=300, n_features=2, n_redundant=0, n_clusters_per_class=2, random_state=5): 4 ta yashirin to‘da."]
+  ["load_iris: 4 признака (без меток), затем сравните кластеры с настоящими видами по ARI.","load_wine: 13 ta belgi, StandardScaler bilan; 3 ta navni topish mumkinmi?","make_blobs(n_samples=500, centers=6, cluster_std=[0.5, 1, 1.5, 0.8, 1.2, 2.0]): сгустки разной плотности.","make_moons(n_samples=400, noise=0.08) + 30 случайных шумовых точек.","make_circles(n_samples=400, noise=0.05, factor=0.4): вложенные окружности.","Составленная вами CSV-таблица из 30 клиентов (возраст, расходы в месяц, число покупок в месяц) (io.StringIO).","load_digits: снизьте размерность до 2 компонент с помощью PCA, затем кластеризуйте (мостик к лекции 12).","load_breast_cancer: 30 ta belgi, StandardScaler; 2 klaster tashxis bilan qanchalik mos?","Районы Андижанской области: население, площадь, число школ (приблизительно, соберите сами) — сгруппируйте районы.","make_blobs(n_samples=300, centers=3) и вытянутые сгустки умножением на матрицу [[0.6, −0.6], [−0.4, 0.8]].","Оценки студентов: 25 студентов × 5 предметов (составьте сами) — найдите группы с похожей успеваемостью.","make_classification(n_samples=300, n_features=2, n_redundant=0, n_clusters_per_class=2, random_state=5): 4 скрытых сгустка."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1602,7 +1602,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

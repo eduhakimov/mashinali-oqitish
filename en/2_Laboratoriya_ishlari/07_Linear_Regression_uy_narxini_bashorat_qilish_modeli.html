@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"EDA","d":"Exploratory Data Analysis — ma’lumotni modeldan oldin o‘rganish: describe(), korrelyatsiya, taqsimotlar, g‘ayrioddiy qiymatlar."},
-   {"t":"Korrelyatsiya (r)","d":"Ikki son orasidagi chiziqli bog‘liqlik kuchi: −1 dan +1 gacha. narx va maydon uchun r ≈ 0.91 — juda kuchli."},
-   {"t":"coef_","d":"LinearRegression Coefficients: How much the price changes when each character increases by 1 (the others don't change)."},
-   {"t":"intercept_","d":"Free boundary b: prediction where all characters are 0 (often without practical meaning, but necessary for the model)."},
-   {"t":"MAE","d":"Average absolute error: the model is wrong on average by a few thousand dollars."},
-   {"t":"RMSE","d":"O‘rtacha kvadratik xatoning ildizi: katta xatolarni kuchliroq hisobga oladi; target birligida."},
-   {"t":"R²","d":"Coefficient of determination: how much of the price volatility is explained by the model. 1 perfect, 0 mean, and negative worse."},
-   {"t":"Qoldiq tahlili","d":"Studying the real-forecast differences: maximum errors, systematic deviations (e.g., always low forecasts for expensive houses)."}
+   {"t":"EDA","d":"Exploratory Data Analysis: studying the data before modelling with describe(), correlation, distributions and unusual values."},
+   {"t":"Korrelyatsiya (r)","d":"The strength of the linear relationship between two numbers: from −1 to +1. For price and area r ≈ 0.91, which is very strong."},
+   {"t":"coef_","d":"LinearRegression coefficients: how much the price changes when each feature increases by 1 unit (others unchanged)."},
+   {"t":"intercept_","d":"The intercept b: the prediction when all features are 0 (often with no practical meaning, but the model needs it)."},
+   {"t":"MAE","d":"Mean absolute error: “by how many thousand dollars the model is wrong on average”."},
+   {"t":"RMSE","d":"Root of the mean squared error: it weighs large errors more heavily; in the units of the target."},
+   {"t":"R²","d":"Coefficient of determination: what share of the price variation the model explains. 1 is perfect, 0 is like guessing the mean, negative is even worse."},
+   {"t":"Residual analysis","d":"Studying the differences between actual and predicted values: the largest errors, systematic bias (for example, expensive homes always predicted too low)."}
   ]
   </script></div>
 </section>
@@ -722,10 +722,10 @@ code{color:var(--accent)}
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-ogoh: Be careful</h4><p style="margin:0">If features are strongly correlated with each other (area and number of rooms), their coefficients become unstable and may even get a “nonsensical” sign. A coefficient shows an <b>association</b>, not cause and effect. On a small dataset (30 rows) any conclusion is tentative.</p></div>
   </div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"R² = 0.95 bo‘lsa, model har bir kvartira narxini 95% aniqlikda aytadi.","a":false,"e":"R2 is the explained dispersion fraction, not the accuracy of each prediction."},
-   {"s":"RMSE is always greater than or equal to MAE.","a":true,"e":"Kvadratik o‘rtacha ≥ arifmetik o‘rtacha; tenglik faqat barcha xatolar bir xil bo‘lsa."},
-   {"s":"Test R2 can be negative.","a":true,"e":"Worse than just telling the mean in a model test R2 &lt; 0."},
-   {"s":"intercept_ is always interpreted as meaning 0 m2 apartment price.","a":false,"e":"There is no such thing as an object whose sign 0 exists. The intercept is only needed to place the line."}]
+  [{"s":"If R² = 0.95, the model tells the price of every flat with 95% accuracy.","a":false,"e":"R² is the share of explained variance, not the accuracy of each prediction. For individual flats the error may be large."},
+   {"s":"RMSE is always greater than or equal to MAE.","a":true,"e":"The quadratic mean ≥ the arithmetic mean; they are equal only if all errors are the same."},
+   {"s":"Test R² can be negative.","a":true,"e":"If on the test set the model is worse than simply guessing the mean, then R² &lt; 0."},
+   {"s":"intercept_ can always be meaningfully read as “the price of a 0 m² flat”.","a":false,"e":"No object with features equal to 0 exists in real life; the intercept is only needed to position the line."}]
   </script></div>
 </section>
 
@@ -999,18 +999,18 @@ print(f"\nMAE = {mean_absolute_error(yte, p):.2f}  RMSE = {mean_squared_error(yt
       var t=g('t').value, m=+g('m').value, x=+g('x').value, q=+g('q').value, y=+g('y').value;
       g('mv').textContent=m; g('xv').textContent=x; g('qv').textContent=q; g('yv').textContent=y;
       var P=parts(t,m,x,q,y), s=P.reduce(function(a,p){ return a+p[1]; },0);
-      g('price').textContent=s.toFixed(1)+' ming $';
+      g('price').textContent=s.toFixed(1)+' thousand $';
       var mx=Math.max.apply(null,P.map(function(p){ return Math.abs(p[1]); }));
-      g('ct').innerHTML=P.map(function(p){ var v=p[1], wd=Math.abs(v)/mx*50; return '<div class="a07-cr"><span>'+p[0]+'</span><span class="a07-bb"><i style="left:'+(v>=0?50:50-wd)+'%;width:'+wd+'%;background:'+(v>=0?'var(--ok)':'var(--bad)')+'"></i></span><b style="text-align:right">'+(v>=0?'+':'')+v.toFixed(1)+'</b></div>'; }).join('')+'<div style="margin-top:4px;color:var(--muted)">Chilonzor is the base district (thrown in one-half), so its sum is 0.</div>';
+      g('ct').innerHTML=P.map(function(p){ var v=p[1], wd=Math.abs(v)/mx*50; return '<div class="a07-cr"><span>'+p[0]+'</span><span class="a07-bb"><i style="left:'+(v>=0?50:50-wd)+'%;width:'+wd+'%;background:'+(v>=0?'var(--ok)':'var(--bad)')+'"></i></span><b style="text-align:right">'+(v>=0?'+':'')+v.toFixed(1)+'</b></div>'; }).join('')+'<div style="margin-top:4px;color:var(--muted)">Chilonzor is the base district (dropped in one-hot), so its add-on is 0.</div>';
       draw();
     }
     var L=46,R=12,T=12,Bt=36, W=cv.width, H=cv.height, lo=10, hi=115;
     function px(v){ return L+(v-lo)/(hi-lo)*(W-L-R); } function py(v){ return H-Bt-(v-lo)/(hi-lo)*(H-T-Bt); }
     function draw(){
       var tx=css('--text-2','#BDB6E2'), mu=css('--muted','#8580B0');
-      cx.clearRect(0,0,W,H); cx.font='12px Inter, without serif'; cx.fillStyle=tx; cx.strokeStyle=mu;
+      cx.clearRect(0,0,W,H); cx.font='12px Inter, sans-serif'; cx.fillStyle=tx; cx.strokeStyle=mu;
       for(var v=20; v<=110; v+=20){ cx.globalAlpha=.25; cx.beginPath(); cx.moveTo(px(v),T); cx.lineTo(px(v),H-Bt); cx.moveTo(L,py(v)); cx.lineTo(W-R,py(v)); cx.stroke(); cx.globalAlpha=1; cx.fillText(v,px(v)-8,H-Bt+15); cx.fillText(v,L-24,py(v)+4); }
-      cx.fillText('haqiqiy narx',W-R-80,H-6); cx.fillText('bashorat',L+4,T+10);
+      cx.fillText('actual price',W-R-80,H-6); cx.fillText('bashorat',L+4,T+10);
       cx.strokeStyle=css('--accent','#E879F9'); cx.setLineDash([6,5]); cx.lineWidth=1.5; cx.beginPath(); cx.moveTo(px(lo),py(lo)); cx.lineTo(px(hi),py(hi)); cx.stroke(); cx.setLineDash([]);
       D.forEach(function(r,i){ var p=pred(r), te=TEST.indexOf(i)>=0; cx.fillStyle=te?css('--warn','#FBBF24'):css('--accent-2','#38BDF8'); cx.beginPath(); cx.arc(px(r[5]),py(p),i===sel?8:5,0,7); cx.fill(); if(i===sel){ cx.strokeStyle='#fff'; cx.lineWidth=2; cx.stroke(); } });
       cx.fillStyle=css('--accent-2','#38BDF8'); cx.fillRect(L+8,T+22,10,10); cx.fillStyle=tx; cx.fillText('train',L+22,T+31); cx.fillStyle=css('--warn','#FBBF24'); cx.fillRect(L+64,T+22,10,10); cx.fillStyle=tx; cx.fillText('test',L+78,T+31);
@@ -1021,7 +1021,7 @@ print(f"\nMAE = {mean_absolute_error(yte, p):.2f}  RMSE = {mean_squared_error(yt
       if(bd>25) return; sel=best; var d=D[best];
       g('t').value=d[0]; g('m').value=d[1]; g('x').value=d[2]; g('q').value=d[3]; g('y').value=d[4]; calc();
       var p=pred(d), e2=d[5]-p;
-      w.querySelector('.a07-msg').innerHTML=(TEST.indexOf(best)>=0?'Test':'Train')+' kvartira №'+(best+1)+': '+d[0]+', '+d[1]+' m², '+d[2]+' xona, '+d[4]+' year. actual price <b>'+d[5]+'</b>, bashorat <b>'+p.toFixed(1)+'</b>, qoldiq <b style="color:'+(Math.abs(e2)>5?'var(--bad)':'var(--ok)')+'">'+(e2>=0?'+':'')+e2.toFixed(1)+'</b> ming $'+(Math.abs(e2)>5?' — :ik-ogoh: katta xato! Bu kvartirada model hisobga olmagan nima bo‘lishi mumkin (ta’mir, manzara, metroga masofa)?':'.');
+      w.querySelector('.a07-msg').innerHTML=(TEST.indexOf(best)>=0?'Test':'Train')+' kvartira №'+(best+1)+': '+d[0]+', '+d[1]+' m², '+d[2]+' xona, '+d[4]+' years old. Actual price <b>'+d[5]+'</b>, bashorat <b>'+p.toFixed(1)+'</b>, qoldiq <b style="color:'+(Math.abs(e2)>5?'var(--bad)':'var(--ok)')+'">'+(e2>=0?'+':'')+e2.toFixed(1)+'</b> thousand $'+(Math.abs(e2)>5?' — :ik-ogoh: a big error! What could there be in this flat that the model did not take into account (renovation, view, distance to the metro)?':'.');
     });
     w.addEventListener('input',function(){ sel=-1; calc(); }); w.addEventListener('change',function(){ calc(); });
     calc();
@@ -1150,9 +1150,9 @@ for q, p in zip(yangi.values, model.predict(yangi)):
   </script></div>
 
   <div class="w-trials" data-title="Trial exercises: predict first"><script type="application/json">
-  [{"t":"Translate the area from m2 to cm2","task":"<p>Multiply the column area by 10 000 (m2 → cm2), <code>LinearRegression</code> And then we re-educated him.</p>","predict":{"q":"Nima o‘zgaradi?","o":["the area coefficient is reduced by 10,000 times, and the predictions and R2 remain unchanged.","R² oshadi","Prophecies are 10,000 times bigger","The model will fail"],"a":0},"result":"The coefficient is 10,000 times smaller than R2.","why":"Chiziqli model birlik o‘zgarishini koeffitsientga «yutadi»: w·x = (w/10000)·(10000·x).","more":"Shuning uchun oddiy LinearRegression masshtabga sezgir emas; Ridge/Lasso va GD esa sezgir."},
-   {"t":"drop_firstless for the region","task":"<p><code>get_dummies(..., drop_first=False)</code> — 4 ta tuman ustuni va intercept birga.</p>","predict":{"q":"What will the prophecies be like?","o":["It's the same squared solution, but it makes interpreting the coefficients difficult.","The model returns an error","R² 0 ga tushadi","Forecasts double"],"a":0},"result":"The predictions are ~stable, the coefficients not unique","why":"4 ta dummy yig‘indisi doim 1 = intercept ustuni. Yechimlar cheksiz ko‘p; sklearn ulardan birini (minimal normli) qaytaradi.","more":"For the talk, drop_first means that it's specific to the base region."},
-   {"t":"One 400 m2 field courtyard","task":"<p>Datasetga 400 m², narxi 150 ming $ bo‘lgan hovli qo‘shildi (kvartiralardan farqli bozor).</p>","predict":{"q":"What's the model?","o":["The field coefficient changes significantly One point crosses the line","Nothing changes","Only the intercept changes","The model automatically ignores this point"],"a":0},"result":"The line is widened, the forecast for apartments is worse","why":"MSE punishes large errors with a square, so one point in the distance has a strong leverage effect on the entire line.","more":"Solution: isolate objects from other populations or process outliers (lab 3)."}]
+  [{"t":"If we convert area from m² to cm²","task":"<p>We multiplied the area column by 10 000 (m² → cm²) and retrained <code>LinearRegression</code>.</p>","predict":{"q":"What changes?","o":["the area coefficient shrinks 10 000 times; predictions and R² do not change","R² increases","Predictions become 10 000 times larger","The model stops working"],"a":0},"result":"coef is 10 000 times smaller, R² is exactly the same","why":"A linear model “absorbs” a change of units into the coefficient: w·x = (w/10000)·(10000·x).","more":"That is why plain LinearRegression is not sensitive to scale, while Ridge/Lasso and GD are."},
+   {"t":"District without drop_first","task":"<p><code></code>get_dummies(..., drop_first=False)</p>: 4 district columns together with the intercept.","predict":{"q":"What will the predictions be?","o":["Almost the same: sklearn finds a solution, but the coefficients become harder to interpret","The model raises an error","R² drops to 0","The predictions double"],"a":0},"result":"Predictions are ~unchanged; the coefficients are “not unique”","why":"The sum of the 4 dummies is always 1 = the intercept column. There are infinitely many solutions; sklearn returns one of them (minimum norm).","more":"For interpretation, drop_first gives a clear meaning: “relative to the base district”."},
+   {"t":"One 400 m² country house","task":"<p>A house of 400 m² priced at $150 thousand (a different market from flats) was added to the dataset.</p>","predict":{"q":"What happens to the model?","o":["The area coefficient changes noticeably: one point “pulls” the line","Nothing changes","Only the intercept changes","The model automatically ignores this point"],"a":0},"result":"The line tilts and predictions for flats get worse","why":"MSE penalises large errors quadratically, so a single distant point strongly influences the whole line (leverage).","more":"Solution: separate objects from a different population, or process the outliers (Lab work 3)."}]
   </script></div>
 </section>
 
@@ -1770,11 +1770,11 @@ else:
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"Modelda <code>yosh</code> koeffitsienti −0.477 (ming $). Bu nimani anglatadi?","o":["Boshqa belgilar teng bo‘lsa, bino 1 yil eskirsa narx ~477 $ ga tushadi","Bino 1 yil eskirsa narx 47.7% ga tushadi","Age does not affect price","New buildings are cheaper"],"a":0,"e":"The coefficient is at the target unit when the sign changes by 1 unit."},
-   {"q":"Test’da MAE = 2.85, RMSE = 3.56. Bu nima haqida darak beradi?","o":["Among the errors , a few are significantly larger than others","Model mukammal","The model did not give an error in the test","RMSE calculated incorrectly"],"a":0,"e":"RMSE &gt; MAE — xatolar notekis; eng kattasi ~7.1."},
-   {"q":"Nega tumanni one-hot qilganda drop_first=True ishlatildi?","o":["To avoid a dummy trap in linear regression and interpret the coefficients relative to base area","To increase column count","To make the model run faster","To remove the template from the dataset"],"a":0,"e":"Tashlangan kategoriya — bazaviy; boshqalari unga nisbatan ustama."},
-   {"q":"Faqat maydon bilan test R² = 0.922, to‘rt belgi bilan 0.758, lekin CV da mos ravishda 0.682 va 0.849. Qaysi xulosa to‘g‘ri?","o":["The four-digit model is better: the result of 6 test samples is random","Only the square model is better","Both models are identical","CV not working properly"],"a":0,"e":"Kichik test — katta tasodif; CV barcha namunalardan foydalanadi."},
-   {"q":"Should the model predict for a 15 sq. ft. apartment?","o":["Caution should be exercised outside of this training data range (36120 m2) (extrapolation)","Yes, the linear model is accurate at any value.","No, because 15 is not even.","Yes, you just need to change the district"],"a":0,"e":"The linkage may be different in a space that the model doesn't see."}]
+  [{"q":"The model's coefficient for <code>yosh</code> is −0.477 (thousand $). What does this mean?","o":["Other features being equal, a building 1 year older costs ~$477 less","A building 1 year older loses 47.7% of its price","Age does not affect the price","New buildings are cheaper"],"a":0,"e":"A coefficient is in the units of the target, per 1-unit change of the feature."},
+   {"q":"On the test set MAE = 2.85 and RMSE = 3.56. What does this suggest?","o":["A few of the errors are noticeably larger than the rest","Model mukammal","The model made no errors on the test set","RMSE was computed incorrectly"],"a":0,"e":"RMSE &gt; MAE: the errors are uneven; the largest is ~7.1."},
+   {"q":"Nega tumanni one-hot qilganda drop_first=True ishlatildi?","o":["To avoid the dummy trap in linear regression and interpret coefficients “relative to the base district”","To increase the number of columns","To make the model run faster","To remove Chilonzor from the dataset"],"a":0,"e":"Tashlangan kategoriya — bazaviy; boshqalari unga nisbatan ustama."},
+   {"q":"With area alone test R² = 0.922, with four features 0.758, but in CV 0.682 and 0.849 respectively. Which conclusion is correct?","o":["The four-feature model is better: the result on 6 test samples is random","The area-only model is better","Both models are the same","CV worked incorrectly"],"a":0,"e":"A small test set means a lot of chance; CV uses all the samples."},
+   {"q":"Should the model make a prediction for a 15 m² flat?","o":["Caution is needed: this is outside the range of the training data (36–120 m²) (extrapolation)","Yes, a linear model is accurate at any value","No, because 15 is not an even number","Yes, you only need to change the district"],"a":0,"e":"In a range the model has not seen, the relationship may be different."}]
   </script></div>
 </section>
 
@@ -1797,18 +1797,18 @@ else:
   <h2>Independent work</h2>
   <p>Independent work topic from the course syllabus: <b>“Metrics for evaluating a regression model”</b> (4 hours). Following your variant, collect or build a dataset of 40–80 rows (at least 3 numeric features and 1 categorical). Build a linear regression model and: (1) compute MAE, MSE, RMSE, R² and MAPE (mean percentage error) and compare them; (2) give the 5-fold CV result as “mean ± std”; (3) analyse the 3 largest residuals; (4) justify which metric matters most for your problem (for example, for a mortgage bank large errors are costly → RMSE).</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Andijon shahri kvartiralari: maydon, xonalar, qavat, mahalla → narx (ming $).",
-   "OLX cars (single model): year, weight, gearbox, color → price (million soums).",
-   "Yandex Go trips: distance, time (hours), fare → price (soum) are shown.",
-   "Students: attendance, midterm review, independent work, faculty → final score.",
-   "Smartphones: RAM, memory, camera MP, brand → price (million soums)  most expensive smartphones.",
-   "Delivery of grapes: distance, number of products, weight, city → delivery time (hours).",
-   "Power consumption: temperature, day of the week, hour, holiday → kVt·hour.",
-   "Coffee: day of the week, weather, availability of stocks → daily income (million soums).",
-   "Laptops: processor generation, RAM, SSD size, brand → price (million soums) The most popular laptops in the world are those that have a high-speed internet connection.",
-   "Hovli-joylar: yer maydoni (sotix), xonalar, shahar markazigacha masofa, tuman → narx (ming $).",
-   "Fitness: minutes of exercise, heart rate, type of activity → calories expended.",
-   "Rent: space, whether there is furniture, distance to the metro, district → monthly rent (million soums)."]
+  ["Flats in Andijan city: area, rooms, floor, neighbourhood → price (thousand $).",
+   "OLX cars (one model): year, mileage, transmission, colour → price (mln soum).",
+   "Yandex Go rides: distance, time (hour), fare class → price (soum).",
+   "Students: attendance, midterm, independent work, faculty → final score.",
+   "Smartphones: RAM, storage, camera MP, brand → price (mln soum).",
+   "Uzum delivery: distance, number of items, weight, city → delivery time (hours).",
+   "Electricity use: temperature, day of week, hour, holiday → kWh.",
+   "Café: day of week, weather, whether there is a promotion → daily revenue (mln soum).",
+   "Laptops: processor generation, RAM, SSD size, brand → price (mln soum).",
+   "Houses with yards: land area (sotkas), rooms, distance to the city centre, district → price (thousand $).",
+   "Fitness: workout minutes, pulse, workout type → calories burned.",
+   "Rent: area, whether furnished, distance to metro, district → monthly rent (mln soum)."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -2041,7 +2041,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Memorize the keyboard shortcuts');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' or ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -2152,7 +2152,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

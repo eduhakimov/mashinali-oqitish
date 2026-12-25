@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/04_Categorical_malumotlarni_encoding_qilish_Label_Encoding_va_On.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/2_Laboratoriya_ishlari/04_Categorical_malumotlarni_encoding_qilish_Label_Encoding_va_On.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/2_Laboratoriya_ishlari/04_Categorical_malumotlarni_encoding_qilish_Label_Encoding_va_On.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/04_Categorical_malumotlarni_encoding_qilish_Label_Encoding_va_On.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/04_Categorical_malumotlarni_encoding_qilish_Label_Encoding_va_On.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "A04", "kind": "laboratoriya", "num": 4, "prog": "ml", "title": "对类别型（categorical）数据进行编码。Label Encoding 与 One-Hot Encoding", "lead": "模型只懂数字，而表格里却是“Andijon”、“Payme”、“oltin”这样的词。今天你将学习把它们转换成数字——<b>encoding</b>：什么时候给一个简单编号即可（Label/Ordinal），什么时候要为每个类别单开一列（One-Hot），并分别手动、用 pandas 和 scikit-learn 实现。最后你将基于 Uzum 订单，采用完整的编码构建一个“客户会不会退货？”的模型。", "duration": "2 个学时（80 分钟）", "goals": ["将类别特征分为名义型、有序型和二元型，并为每类选择合适的编码方法", "手工及用 LabelEncoder、OrdinalEncoder 完成 Label Encoding 和 Ordinal Encoding", "手动、用 pd.get_dummies 和 OneHotEncoder 完成 One-Hot Encoding", "解决虚拟变量陷阱（dummy variable trap）、新（未知）类别和高基数等问题", "借助 ColumnTransformer 对不同列采用不同编码，构建完整模型"], "plan": ["类别数据编码", "Label Encoding 与 One-Hot Encoding"], "file": "04_Categorical_malumotlarni_encoding_qilish_Label_Encoding_va_On.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A04", "kind": "laboratoriya", "num": 4, "prog": "ml", "title": "对类别型（categorical）数据进行编码。Label Encoding 与 One-Hot Encoding", "lead": "模型只懂数字，而表格里却是“Andijon”、“Payme”、“oltin”这样的词。今天你将学习把它们转换成数字——<b>encoding</b>：什么时候给一个简单编号即可（Label/Ordinal），什么时候要为每个类别单开一列（One-Hot），并分别手动、用 pandas 和 scikit-learn 实现。最后你将基于 Uzum 订单，采用完整的编码构建一个“客户会不会退货？”的模型。", "duration": "2课时（80分钟）", "goals": ["将类别特征分为名义型、有序型和二元型，并为每类选择合适的编码方法", "手工及用 LabelEncoder、OrdinalEncoder 完成 Label Encoding 和 Ordinal Encoding", "手动、用 pd.get_dummies 和 OneHotEncoder 完成 One-Hot Encoding", "解决虚拟变量陷阱（dummy variable trap）、新（未知）类别和高基数等问题", "借助 ColumnTransformer 对不同列采用不同编码，构建完整模型"], "plan": ["类别数据编码", "Label Encoding 与 One-Hot Encoding"], "file": "04_Categorical_malumotlarni_encoding_qilish_Label_Encoding_va_On.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>机器学习入门</span></a>
@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Kategoriyali belgi","d":"价值不是数字，而是类别：城市，支付方式，肤色，教育程度."},
-   {"t":"Nominal","d":"Tartibi yo‘q kategoriyalar: Andijon, Toshkent, Namangan; Payme, Click, Naqd."},
-   {"t":"Ordinal","d":"Tabiiy tartibi bor kategoriyalar: bronza &lt; kumush &lt; oltin; S &lt; M &lt; L &lt; XL; bakalavr &lt; magistr."},
-   {"t":"Encoding","d":"将类别转换为模型可以理解的数字."},
-   {"t":"Label Encoding","d":"每个类别一个整数：点击 → 0，现金 → 1，付款 → 2 （按字母顺序）.主要是针对目标."},
-   {"t":"One-Hot Encoding","d":"每个类别都有一个单独的0/1列：城市_安迪，城市_塔什干特，...每行都有一条1."},
-   {"t":"虚拟变量陷","d":"一热列的总和永远是1 ，它们彼此相继.在线性模型中，一个列被抛弃 （drop_first）."},
-   {"t":"Kardinallik","d":"在上面的不同类别数量. 较高的核心值 （例如5000个社区） 会使一个城市变得非常复杂."}
+   {"t":"Kategoriyali belgi","d":"取值不是数字而是类别的列：城市、支付方式、颜色、学历。"},
+   {"t":"Nominal","d":"没有顺序的类别：安集延、塔什干、纳曼干；Payme、Click、现金。"},
+   {"t":"Ordinal","d":"具有天然顺序的类别：铜 &lt; 银 &lt; 金；S &lt; M &lt; L &lt; XL；本科 &lt; 硕士。"},
+   {"t":"Encoding","d":"把类别转换成模型能理解的数字。"},
+   {"t":"Label Encoding","d":"每个类别对应一个整数：Click → 0，Naqd → 1，Payme → 2（按字母顺序）。主要用于目标变量。"},
+   {"t":"独热编码（One-Hot Encoding）","d":"每个类别单独一个 0/1 列：shahar_Andijon、shahar_Toshkent……每行恰好有一个 1。"},
+   {"t":"虚拟变量陷阱","d":"独热编码各列之和恒为 1——它们彼此线性相关。在线性模型中要删掉一列（drop_first）。"},
+   {"t":"Kardinallik","d":"列中不同类别的数量。高基数（例如 5000 个社区）会让独热编码变得非常“宽”。"}
   ]
   </script></div>
 </section>
@@ -718,10 +718,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout info"><span class="ct">:ik-info: 树模型是例外</span><p>Decision Tree 和 Random Forest（实验课 11–12）不对数字做乘法，只按“x &lt; c？”进行划分。因此，即使名义特征用 Label/Ordinal 编码，它们通常也能很好地工作。而对线性模型和基于距离的模型，名义特征必须使用 One-Hot。</p></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"服装尺寸 （S，M，L，XL） 是一个顺序符号.","a":true,"e":"时间： &lt; M &lt; L &lt; XL  有一个自然的顺序."},
-   {"s":"支付方式 （Payme，Click，现金） 的代码为0，1，2与线性模型相符.","a":false,"e":"一个名字符：0，1，2 产生虚假的顺序和距离.需要一个热门."},
-   {"s":"在一热编码中，每行只有一个1.","a":true,"e":"该对象只属于一个类别 （除了未知类别 ， 所有列为 0）."},
-   {"s":"如果将 4 个城市 one-hot （drop_first），则会产生 4 个列.","a":false,"e":"drop_first 丢弃了一个列：剩下3个"}]
+  [{"s":"服装尺码（S、M、L、XL）是有序特征。","a":true,"e":"S &lt; M &lt; L &lt; XL——存在天然顺序。"},
+   {"s":"对支付方式（Payme、Click、Naqd），用 0、1、2 编码适合线性模型。","a":false,"e":"这是名义特征：0、1、2 会制造虚假的顺序和距离。需要独热编码。"},
+   {"s":"独热编码中每一行恰好有一个 1。","a":true,"e":"一个对象只属于一个类别（未知类别除外——此时所有列都是 0）。"},
+   {"s":"对 4 个城市做独热编码（带 drop_first）会得到 4 列。","a":false,"e":"drop_first 删掉一列：剩下 3 列。"}]
   </script></div>
 </section>
 
@@ -787,7 +787,7 @@ print("\nTo'lov usullari:\n", df["tolov"].value_counts())
   <script>
   (function(){
     var w=document.getElementById('a04-enc'); if(!w) return;
-    var R=[["Andijon","Payme","oltin"],["Toshkent","Click","bronza"],["Farg‘ona","Naqd","kumush"],["Namangan","Payme","bronza"],["Toshkent","Naqd","oltin"],["Andijon","Click","kumush"]];
+    var R=[["Andijon","Payme","oltin"],["Toshkent","Click","bronza"],["费尔干纳","Naqd","kumush"],["Namangan","Payme","bronza"],["Toshkent","Naqd","oltin"],["Andijon","Click","kumush"]];
     var COL=["shahar","tolov","daraja"], ORD={bronza:0,kumush:1,oltin:2}, mode="xom", sel=[];
     function cats(j){ var s={}; R.forEach(function(r){ s[r[j]]=1; }); return Object.keys(s).sort(function(a,b){ return a.localeCompare(b,'uz'); }); }
     function enc(){
@@ -805,18 +805,18 @@ print("\nTo'lov usullari:\n", df["tolov"].value_counts())
       var e=enc(), th=w.querySelector('thead'), tb=w.querySelector('tbody');
       th.innerHTML='<tr><th>#</th>'+e.H.map(function(h){ return '<th>'+h+'</th>'; }).join('')+'</tr>';
       tb.innerHTML=e.M.map(function(r,i){ return '<tr data-i="'+i+'" class="'+(sel.indexOf(i)>=0?'sel':'')+'"><td>'+(i+1)+'</td>'+r.map(function(v){ return '<td class="'+((mode==="oh"||mode==="ohd")&&v===1?'one':'')+'">'+v+'</td>'; }).join('')+'</tr>'; }).join('');
-      var inf=w.querySelector('.a04-info'), txt='Ustunlar soni: <b>'+e.H.length+'</b>. ';
-      if(mode==="xom") txt+='无法直接将文本表给模型. 请选择方法.';
-      else if(mode==="label") txt+='Har kategoriya alifbo bo‘yicha raqam oldi: Andijon=0, Farg‘ona=1, Namangan=2, Toshkent=3. Diqqat: «daraja» da ham bronza=0, kumush=1, oltin=2 chiqdi — bu tasodifan to‘g‘ri tartib!';
-      else if(mode==="ord") txt+='daraja — ordinal: tartibni o‘zimiz berdik (bronza=0 &lt; kumush=1 &lt; oltin=2). shahar va tolov hali ham Label — soxta tartib saqlanmoqda.';
-      else if(mode==="oh") txt+='每个类别都是一个单独的列.每一根原始列都在排列中只有一个1. 增加了更多的列，但虚拟顺序消失了.';
-      else txt+='Har guruhdan birinchi ustun tashlandi (Andijon, Click, bronza — «bazaviy» kategoriya). Barcha nollar = bazaviy kategoriya. Chiziqli modellarda dummy trap’dan qutqaradi.';
+      var inf=w.querySelector('.a04-info'), txt='列数：<b>'+e.H.length+'</b>. ';
+      if(mode==="xom") txt+='文本表格——不能直接输入模型。请选择一种方法。';
+      else if(mode==="label") txt+='每个类别按字母顺序编号：Andijon=0、Farg‘ona=1、Namangan=2、Toshkent=3。注意：“daraja”中也得到了 bronza=0、kumush=1、oltin=2——这只是碰巧顺序正确！';
+      else if(mode==="ord") txt+='daraja 是有序特征：顺序由我们自己指定（bronza=0 &lt; kumush=1 &lt; oltin=2）。shahar 和 tolov 仍是 Label 编码——虚假顺序依然存在。';
+      else if(mode==="oh") txt+='每个类别单独一列。对每个原始列，每行恰好有一个 1。列变多了，但虚假顺序消失了。';
+      else txt+='每组的第一列已删掉（Andijon、Click、bronza——“基准”类别）。全为 0 即基准类别。在线性模型中可避开虚拟变量陷阱。';
       if(sel.length===2 && mode!=="xom"){
         var a=e.M[sel[0]], b=e.M[sel[1]], d=0; for(var k=0;k<a.length;k++){ d+=(a[k]-b[k])*(a[k]-b[k]); }
-        txt+='<br>:ik-kompas: '+(sel[0]+1)+' va '+(sel[1]+1)+'- 行间距离： <b>'+Math.sqrt(d).toFixed(3)+'</b>';
-        if(mode==="label"||mode==="ord"){ var sa=R[sel[0]][0], sb=R[sel[1]][0]; if(sa!==sb) txt+=' (shaharlar «'+sa+'» va «'+sb+'的假区别： '+Math.abs(cats(0).indexOf(sa)-cats(0).indexOf(sb))+')'; }
-        else txt+=' 任何两个不同的城市都在相同的距离 （√2分数）：没有一个比另一个更近.';
-      } else if(mode!=="xom") txt+='<br>点击两行以查看距离.';
+        txt+='<br>:ik-kompas: '+(sel[0]+1)+' va '+(sel[1]+1)+'行之间的距离：<b>'+Math.sqrt(d).toFixed(3)+'</b>';
+        if(mode==="label"||mode==="ord"){ var sa=R[sel[0]][0], sb=R[sel[1]][0]; if(sa!==sb) txt+=' （城市“'+sa+'”和“'+sb+'”之间的虚假差异： '+Math.abs(cats(0).indexOf(sa)-cats(0).indexOf(sb))+')'; }
+        else txt+=' ——在独热编码中，任意两个不同城市之间的距离都相同（贡献 √2）：没有谁比谁“更近”。';
+      } else if(mode!=="xom") txt+='<br>点击两行即可查看距离。';
       inf.innerHTML=txt;
     }
     w.querySelector('.a04-bt').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; mode=b.dataset.m; w.querySelectorAll('.a04-bt button').forEach(function(x){ x.classList.toggle('on',x===b); }); draw(); });
@@ -849,9 +849,9 @@ print(df.to_string(index=False))
   </script></div>
 
   <div class="w-trials" data-title="试练题：先预测"><script type="application/json">
-  [{"t":"LabelEncoder tartibi","task":"<pre class=\"code\">from sklearn.preprocessing import LabelEncoder\nle = LabelEncoder().fit([\"Payme\", \"Naqd\", \"Click\", \"Payme\"])\nprint(le.transform([\"Payme\"]))</pre>","predict":{"q":"Nima chiqadi?","o":["[0]","[1]","[2]","[3]"],"a":2},"result":"<code>[2]</code>","why":"LabelEncoder kategoriyalarni alifbo bo‘yicha saralaydi: Click=0, Naqd=1, Payme=2. Birinchi uchrash tartibi emas!","more":"<code>le.classes_</code> — kodlar tartibini ko‘rsatadi."},
-   {"t":"Noma’lum kategoriya","task":"<p>OrdinalEncoder Andijon, Namangan, Toshkent bilan o‘qitildi. Keyin <code>transform([[\"Xiva\"]])</code> chaqirildi (sukut sozlamalar).</p>","predict":{"q":"Nima bo‘ladi?","o":["值错误： 未知类别","Xiva = 3 deb kodlanadi","Xiva = 0","Xiva = -1"],"a":0},"result":"<b>错误值</b>找到了未知类别：","why":"Sukut bo‘yicha <code>handle_unknown=\"error\"</code>. Real tizimda yangi shahar har doim paydo bo‘lishi mumkin!","more":"<code>OrdinalEncoder(handle_unknown=\"use_encoded_value\", unknown_value=-1)</code> yoki OneHotEncoder’da <code>handle_unknown=\"ignore\"</code>."},
-   {"t":"文件和没有密钥","task":"<pre class=\"code\">s = pd.Series([\"S\", \"M\", \"XXL\"])\nprint(s.map({\"S\": 0, \"M\": 1, \"L\": 2}).tolist())</pre>","predict":{"q":"Natija?","o":["[0, 1, 2]","[0, 1, nan]","KeyError","[0, 1, -1]"],"a":1},"result":"<code>[0.0, 1.0, nan]</code>","why":"词典中没有值 <code>NaN</code> 没有错误，但是模型会从NaN中落.","more":"map’dan keyin <code>isna().sum()</code> bilan tekshirish odat bo‘lsin."}]
+  [{"t":"LabelEncoder 的顺序","task":"<pre class=\"code\">from sklearn.preprocessing import LabelEncoder\nle = LabelEncoder().fit([\"Payme\", \"Naqd\", \"Click\", \"Payme\"])\nprint(le.transform([\"Payme\"]))</pre>","predict":{"q":"输出什么？","o":["[0]","[1]","[2]","[3]"],"a":2},"result":"<code>[2]</code>","why":"LabelEncoder 按字母顺序排列类别：Click=0、Naqd=1、Payme=2。不是按首次出现的顺序！","more":"<code>le.classes_</code>——显示编码的顺序。"},
+   {"t":"未知类别","task":"<p>OrdinalEncoder 用 Andijon、Namangan、Toshkent 训练。随后调用了 <code>transform([[\"Xiva\"]])</code>（默认设置）。</p>","predict":{"q":"会发生什么？","o":["ValueError：未知类别","编码为 Xiva = 3","Xiva = 0","Xiva = -1"],"a":0},"result":"<b>ValueError</b>: Found unknown categories ['Xiva']","why":"默认是 <code>handle_unknown=\"error\"</code>。在真实系统中随时可能出现新城市！","more":"<code>OrdinalEncoder(handle_unknown=\"use_encoded_value\", unknown_value=-1)</code>，或在 OneHotEncoder 中使用 <code>handle_unknown=\"ignore\"</code>。"},
+   {"t":"map 与缺失的键","task":"<pre class=\"code\">s = pd.Series([\"S\", \"M\", \"XXL\"])\nprint(s.map({\"S\": 0, \"M\": 1, \"L\": 2}).tolist())</pre>","predict":{"q":"Natija?","o":["[0, 1, 2]","[0, 1, nan]","KeyError","[0, 1, -1]"],"a":1},"result":"<code>[0.0, 1.0, nan]</code>","why":"字典中没有的值会变成 <code>NaN</code>——不会报错，但之后模型会因 NaN 而“崩溃”。","more":"养成在 map 之后用 <code>isna().sum()</code> 检查的习惯。"}]
   </script></div>
 </section>
 
@@ -1303,11 +1303,11 @@ for p in pipe.predict_proba(yangi)[:, 1]:
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"学历：本科，士，博士学位是如何编码的？","o":["编码器 （顺序）","一热 （无关序）","不需要编码","Frequency encoding"],"a":0,"e":"有一个自然的顺序：本科 &lt; 大专 &lt; 我是一名博士生."},
-   {"q":"如果将 5 个品牌打成 One-Hot （没有 drop_first），会产生多少列？","o":["5","4","1","25"],"a":0,"e":"每个类别一个列."},
-   {"q":"<code>OneHotEncoder(handle_unknown=\"ignore\")</code> noma’lum kategoriyani qanday kodlaydi?","o":["Barcha ustunlar 0","Xato beradi","打开一个新列","最常见的类别"],"a":0,"e":"不属于任何特定类别 总数为 0."},
-   {"q":"什么是LabelEncoder的主要功能？","o":["用于编码目标类","用于准备线型模型的标志","为了调整数值","将文本分成单词"],"a":0,"e":"U bitta ustun (y) uchun; belgilar uchun OrdinalEncoder/OneHotEncoder."},
-   {"q":"Nega train va test’ni alohida <code>pd.get_dummies</code> qilish xavfli?","o":["列数和顺序可能不匹配","U juda sekin","U NaN qaytaradi","它只对数字进行编码"],"a":0,"e":"测试是否包含新的类别，则列的集合不同."}]
+  [{"q":"“学历：本科、硕士、博士生”应用哪种方法编码？","o":["OrdinalEncoder（指定顺序）","独热编码（顺序不重要）","不需要编码","Frequency encoding"],"a":0,"e":"存在天然顺序：本科 &lt; 硕士 &lt; 博士生。"},
+   {"q":"对 5 个品牌做独热编码（不带 drop_first），会生成多少列？","o":["5","4","1","25"],"a":0,"e":"每个类别一列。"},
+   {"q":"<code>OneHotEncoder(handle_unknown=\"ignore\")</code> 如何编码未知类别？","o":["所有列都为 0","报错","新增一列","当作最常见的类别"],"a":0,"e":"它不属于任何已知类别——全部为 0。"},
+   {"q":"LabelEncoder 主要用于什么？","o":["对目标（y）类别进行编码","为线性模型准备名义特征","对数值做缩放","把文本切分成单词"],"a":0,"e":"它用于单独一列（y）；特征请用 OrdinalEncoder/OneHotEncoder。"},
+   {"q":"为什么对训练集和测试集分别做 <code>pd.get_dummies</code> 有风险？","o":["列的数量和顺序可能不一致","它非常慢","它会返回 NaN","它只能编码数字"],"a":0,"e":"如果测试集中出现新类别或缺少某些类别，列集合就会不同。"}]
   </script></div>
 </section>
 
@@ -1330,18 +1330,18 @@ for p in pipe.predict_proba(yangi)[:, 1]:
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习课题：<b>“特征工程方法”</b>（4 学时）。按照你的题目变体构造一个 20–40 行的表格（至少 2 个名义列、1 个有序列、1 个数值列，外加目标列）。说明每个类别列的类型依据，用合适的方法编码（手动和用 sklearn 各做一次），然后用 <code>ColumnTransformer + Pipeline</code> 建模，并把交叉验证结果与“全部用 Label 编码”的方案进行比较。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["学生：学科，宿舍 （是/不是），课程 （14），语言水平 （A1C1） → 学期GPA.",
-   "汽车广告 （OLX）：品牌，颜色，变速箱，状态 （坏/中等/好/不错） →价格.",
-   "餐厅订单：食物类型，付款方式，苦味程度 （低/中/高） →是否有茶叶.",
-   "移动票价：运营商，票价类型，客户身份 （普通/银/黄金） →转换到其他运营商.",
-   "服装商店：类别，颜色，尺寸 （XSXXL），季节 →是否返回.",
-   "银行卡：卡类型 （Uzcard/Humo/Visa），城市，客户类别 （标准/溢价/VIP） → 月度周转.",
-   "天气：风向 （南，南，西，东），多云 （明亮/部分/完全），温度 → 降雨.",
-   "公寓：地区，维修状况 （无维修/化品/欧元），房屋类型 （瓦/面板/单立体），面积 → 价格.",
-   "在线课程：平台，主题，难度 （初级/中等/高级） → 完成课程.",
-   "足球比赛：队伍，对手，场地 （主/客），锦标赛阶段 （组/1/8/四分之一/半决赛） →进球数.",
-   "咖啡馆的顾客：年龄 （1824/2534/35+），访问时间 （早晨/下午/晚上），支付方式 → 支票金额.",
-   "书店：类型，语言 （乌兹别克/俄语/英语），封面类型，出版年份 → 销量."]
+  ["学生：院系、是否住宿舍（是/否）、年级（1–4）、语言水平（A1–C1）→ 学期 GPA。",
+   "汽车广告（OLX）：品牌、颜色、变速箱、车况（差/中/良/优）→ 价格。",
+   "餐厅订单：菜品类型、支付方式、辣度（低/中/高）→ 是否有小费。",
+   "手机套餐：运营商、套餐类型、客户等级（普通/silver/gold）→ 是否转网。",
+   "服装店：类别、颜色、尺码（XS–XXL）、季节 → 是否退货。",
+   "银行卡：卡类型（Uzcard/Humo/Visa）、城市、客户级别（标准/高级/VIP）→ 月流水。",
+   "天气：风向（北、南、西、东）、云量（晴/多云/阴）、温度 → 是否下雨。",
+   "公寓：城区、装修状况（毛坯/简装/欧式精装）、楼房类型（砖混/板楼/整体浇筑）、面积 → 价格。",
+   "在线课程：平台、主题、难度（初级/中级/高级）→ 是否完成课程。",
+   "足球比赛：球队、对手、场地（主场/客场）、赛事阶段（小组赛/八分之一决赛/四分之一决赛/半决赛/决赛）→ 进球数。",
+   "咖啡馆顾客：年龄段（18–24/25–34/35+）、到店时间（早上/中午/晚上）、支付方式 → 账单金额。",
+   "书店：体裁、语言（乌兹别克语/俄语/英语）、装帧类型、出版年份 → 销售册数。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1539,7 +1539,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1553,7 +1553,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1574,7 +1574,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' 或 ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1685,7 +1685,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

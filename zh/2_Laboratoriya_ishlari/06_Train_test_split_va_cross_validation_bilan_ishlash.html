@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/06_Train_test_split_va_cross_validation_bilan_ishlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/2_Laboratoriya_ishlari/06_Train_test_split_va_cross_validation_bilan_ishlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/2_Laboratoriya_ishlari/06_Train_test_split_va_cross_validation_bilan_ishlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/06_Train_test_split_va_cross_validation_bilan_ishlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/06_Train_test_split_va_cross_validation_bilan_ishlash.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "A06", "kind": "laboratoriya", "num": 6, "prog": "ml", "title": "训练—测试划分与交叉验证", "lead": "提前看过考题的学生能拿 100 分——但这并不能反映他的知识水平。模型同样会这样“作弊”。今天你将学习<b>诚实地</b>评估模型：正确地把数据划分为 <b>train/test</b>（<code>train_test_split</code>、<code>stratify</code>、<code>random_state</code>），用 <b>k 折交叉验证</b>消除单次划分的运气成分，以及认识最危险的陷阱——<b>data leakage</b>。", "duration": "2 个学时（80 分钟）", "goals": ["解释训练集、验证集和测试集的作用", "正确使用 train_test_split 的 test_size、random_state、shuffle 和 stratify 参数", "手工及用代码演示 KFold 和 StratifiedKFold 的工作方式", "用 cross_val_score 和 cross_validate 评估模型，并以“均值 ± std”的形式给出结果", "通过实验说明单次划分的结果对 random_state 的依赖程度", "借助 Pipeline 防止交叉验证内部的数据泄漏"], "plan": ["训练—测试划分与交叉验证"], "file": "06_Train_test_split_va_cross_validation_bilan_ishlash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A06", "kind": "laboratoriya", "num": 6, "prog": "ml", "title": "训练—测试划分与交叉验证", "lead": "提前看过考题的学生能拿 100 分——但这并不能反映他的知识水平。模型同样会这样“作弊”。今天你将学习<b>诚实地</b>评估模型：正确地把数据划分为 <b>train/test</b>（<code>train_test_split</code>、<code>stratify</code>、<code>random_state</code>），用 <b>k 折交叉验证</b>消除单次划分的运气成分，以及认识最危险的陷阱——<b>data leakage</b>。", "duration": "2课时（80分钟）", "goals": ["解释训练集、验证集和测试集的作用", "正确使用 train_test_split 的 test_size、random_state、shuffle 和 stratify 参数", "手工及用代码演示 KFold 和 StratifiedKFold 的工作方式", "用 cross_val_score 和 cross_validate 评估模型，并以“均值 ± std”的形式给出结果", "通过实验说明单次划分的结果对 random_state 的依赖程度", "借助 Pipeline 防止交叉验证内部的数据泄漏"], "plan": ["训练—测试划分与交叉验证"], "file": "06_Train_test_split_va_cross_validation_bilan_ishlash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>机器学习入门</span></a>
@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Train to‘plami","d":"分析模型参数 （w，b，树分类） 的数据部分通常为6080%."},
-   {"t":"Validation to‘plami","d":"在交叉验证中，模板可以作为模型和超参数的选择."},
-   {"t":"Test to‘plami","d":"只有最后一个是\"封闭的信封\"，它可以评估模型在新数据中的真实质量."},
-   {"t":"Hold-out","d":"测试数据一次，分为训练/测试. 这很快，但取决于结果."},
-   {"t":"K-fold cross-validation","d":"Ma’lumot k bo‘lakka bo‘linadi; har safar bittasi test, qolgan k−1 tasi train. k ta natijaning o‘rtachasi olinadi."},
-   {"t":"Stratifikatsiya","d":"保持每个类的分区份额：在数据集中有40%是垃圾邮件，而每一个测试部分也只有~40%."},
-   {"t":"random_state","d":"种子 （seed） 是一个重复的随机性."},
-   {"t":"Data leakage","d":"测试 （或未来的） 数据被入了教学过程中，使得模型在现实生活中不起作用."}
+   {"t":"训练集","d":"用来学习模型参数（w、b、树的划分）的那部分数据——通常占 60–80%。"},
+   {"t":"验证集","d":"用于选择模型和超参数的单独部分。在交叉验证中，由各折承担它的作用。"},
+   {"t":"测试集","d":"只在最后使用一次的“密封信封”：评估模型在新数据上的真实质量。"},
+   {"t":"Hold-out","d":"把数据一次性划分为训练/测试集进行评估。速度快，但结果取决于划分方式（靠运气）。"},
+   {"t":"K-fold cross-validation","d":"数据分成 k 份；每次用其中一份做测试，其余 k−1 份做训练。取 k 个结果的平均值。"},
+   {"t":"Stratifikatsiya","d":"划分时保持各类别的比例：如果数据集中有 40% 是“垃圾邮件”，每个测试部分里也约为 40%。"},
+   {"t":"random_state","d":"使随机划分可复现的“种子”（seed）。同样的数字，同样的划分。"},
+   {"t":"Data leakage","d":"测试（或未来）数据渗入训练过程。结果虚假地好，但模型在现实中行不通。"}
   ]
   </script></div>
 </section>
@@ -740,10 +740,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout info"><span class="ct">:ik-info: sklearn 中的约定</span><p><code>cross_val_score(model, X, y, cv=5)</code> 对分类器自动使用 <b>StratifiedKFold</b>，对回归器使用普通的 <b>KFold</b>，两者都<b>不打乱数据</b>（shuffle=False）。如果数据是排好序的（例如类别依次排列），请明确指定 <code>KFold(5, shuffle=True, random_state=0)</code>。而 <code>train_test_split</code> 默认会打乱数据，并取 <code>test_size=0.25</code>。</p></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"检查模型的教训数据本身可以证明它的真实质量.","a":false,"e":"Model train’ni «yodlab» olishi mumkin; yangi ma’lumotdagi sifatni faqat ko‘rilmagan ma’lumot ko‘rsatadi."},
-   {"s":"在5折简历中，每个样本只能被测试一次.","a":true,"e":"文件不会交叉，它们会覆盖整个数据库."},
-   {"s":"random_state=42 modelni aniqroq qiladi.","a":false,"e":"42 只是一个传统."},
-   {"s":"stratify=y bo‘lishda sinflar nisbatini saqlaydi.","a":true,"e":"特别是在小或不均衡的数据集中."}]
+  [{"s":"在训练模型所用的数据上直接测试，可以反映它的真实质量。","a":false,"e":"模型可能把训练集“背下来”；只有未见过的数据才能反映它在新数据上的质量。"},
+   {"s":"在 5 折交叉验证中，每个样本恰好进入测试部分一次。","a":true,"e":"各折互不重叠，合起来覆盖整个数据集。"},
+   {"s":"random_state=42 会让模型更准确。","a":false,"e":"它只是让随机性可复现。42 只是一个惯例（出自一本书里的玩笑）。"},
+   {"s":"stratify=y 在划分时保持类别比例。","a":true,"e":"在小数据集或类别不平衡的数据集上尤其重要。"}]
   </script></div>
 </section>
 
@@ -801,15 +801,15 @@ code{color:var(--accent)}
       d.F.forEach(function(f,fi){
         var set={}; f.forEach(function(i){ set[i]=1; }); var c1=f.filter(function(i){return d.y[i]===1;}).length;
         if(c1===0||c1===f.length) bad++;
-        html+='<div class="a06-row'+(fi===cur?' cur':'')+'"><span class="a06-fs">Fold '+(fi+1)+'</span><div class="a06-cells">'+d.y.map(function(c,i){ return '<span class="a06-c '+(set[i]?'te':'tr')+'"><i class="k'+c+'"></i></span>'; }).join('')+'</div><span class="a06-fs">test: '+f.length+' ('+Math.round(c1/f.length*100)+'% yashil)</span></div>';
+        html+='<div class="a06-row'+(fi===cur?' cur':'')+'"><span class="a06-fs">Fold '+(fi+1)+'</span><div class="a06-cells">'+d.y.map(function(c,i){ return '<span class="a06-c '+(set[i]?'te':'tr')+'"><i class="k'+c+'"></i></span>'; }).join('')+'</div><span class="a06-fs">test: '+f.length+' ('+Math.round(c1/f.length*100)+'% 绿色)</span></div>';
       });
       g.innerHTML=html;
       var msg=q('.a06-msg'), share=Math.round(d.y.filter(function(c){return c;}).length/d.n*100);
-      if(bad>0) msg.innerHTML=':ik-ogoh: '+bad+' 只有在每个文件的测试部分 <b>一个类</b> 模型在这个子里训练时，几乎没有看到那个类型.结果很糟糕或毫无意义.请打开Shuffle或者Stratify.';
-      else if(!d.st) msg.innerHTML=':ik-info: Aralashtirildi: endi har fold’da ikkala sinf bor, lekin ulushlar har xil (datasetda '+share+'在小的数据集中，它会忽略这个结果.';
-      else msg.innerHTML=':ik-ok: StratifiedKFold: har fold’da yashil ulushi taxminan datasetdagidek ('+share+'%）. 最可靠的分类选择是  cross_val_score 用于分类器.';
+      if(bad>0) msg.innerHTML=':ik-ogoh: '+bad+' 个折的测试部分只有<b>一个类别</b>！在这样的折上训练时，模型几乎没见过该类别——结果会很差或毫无意义。请开启 shuffle 或 stratify。';
+      else if(!d.st) msg.innerHTML=':ik-info: 已打乱：现在每一折都包含两个类别，但比例各不相同（数据集中 '+share+'% 为绿色）。在小数据集上这会让结果“上下跳动”。';
+      else msg.innerHTML=':ik-ok: StratifiedKFold：每一折中绿色的比例与数据集大致相同（'+share+'%）。这是分类任务最可靠的选择——cross_val_score 对分类器用的正是它。';
     }
-    q('.a06-go').addEventListener('click',function(){ if(timer){ clearInterval(timer); timer=null; cur=-1; draw(); this.textContent='▶ 依次播放各折'; return; } var b=this; b.textContent='To‘xtatish'; cur=0; draw(); timer=setInterval(function(){ cur++; if(cur>=+q('.a06-k').value){ clearInterval(timer); timer=null; cur=-1; b.textContent='▶ 依次播放各折'; } draw(); },900); });
+    q('.a06-go').addEventListener('click',function(){ if(timer){ clearInterval(timer); timer=null; cur=-1; draw(); this.textContent='▶ 依次播放各折'; return; } var b=this; b.textContent='停止'; cur=0; draw(); timer=setInterval(function(){ cur++; if(cur>=+q('.a06-k').value){ clearInterval(timer); timer=null; cur=-1; b.textContent='▶ 依次播放各折'; } draw(); },900); });
     w.addEventListener('input',draw); w.addEventListener('change',draw); draw();
   })();
   </script>
@@ -932,9 +932,9 @@ print(f"5-fold CV: {cv.mean():.3f} ± {cv.std():.3f}")
   </script></div>
 
   <div class="w-trials" data-title="试练题：先预测"><script type="application/json">
-  [{"t":"Tartiblangan Iris va KFold(3)","task":"<pre class=\"code\">X, y = load_iris(return_X_y=True)   # y: 50 ta 0, 50 ta 1, 50 ta 2\ncross_val_score(LogisticRegression(max_iter=1000), X, y, cv=KFold(3))</pre>","predict":{"q":"如何获得折叠分数？","o":["[0.0, 0.0, 0.0]","[0.97, 0.97, 0.97]","[0.33, 0.33, 0.33]","Xato beradi"],"a":0},"result":"<code>[0. 0. 0.]</code>","why":"每个的测试部分只有一个类型 （例如，只有一种setosa），而 train 则没有这种类型.模型无法预测它从未见过的类！","more":"<code>cv=5</code> (StratifiedKFold) yoki <code>KFold(3, shuffle=True, random_state=0)</code> bilan ~0.97."},
-   {"t":"测试_大小和圆形","task":"<p>101 ta namunali datasetda <code>train_test_split(X, y, test_size=0.2)</code>.</p>","predict":{"q":"测试有多少样本？","o":["21","20","20.2","81"],"a":0},"result":"<b>21</b> ta (train — 80)","why":"sklearn test hajmini yuqoriga yaxlitlaydi: ceil(101 × 0.2) = ceil(20.2) = 21.","more":"Aniq son kerak bo‘lsa, butun son bering: <code>test_size=20</code>."},
-   {"t":"LOOCV narxi","task":"<p>在1000个样本数据集中进行交叉验证.</p>","predict":{"q":"模型可以读取多少次？","o":["1000","10","1","999"],"a":0},"result":"<b>1000</b> marta","why":"每个样本都是一个测试样本.","more":"Shuning uchun amalda k = 5 yoki 10 tanlanadi."}]
+  [{"t":"已排序的 Iris 与 KFold(3)","task":"<pre class=\"code\">X, y = load_iris(return_X_y=True)   # y: 50 个 0、50 个 1、50 个 2\ncross_val_score(LogisticRegression(max_iter=1000), X, y, cv=KFold(3))</pre>","predict":{"q":"各折得分会是多少？","o":["[0.0, 0.0, 0.0]","[0.97, 0.97, 0.97]","[0.33, 0.33, 0.33]","报错"],"a":0},"result":"<code>[0. 0. 0.]</code>","why":"每一折的测试部分都是同一个品种（例如只有 setosa），而训练集中完全没有这个品种。模型无法预测从未见过的类别！","more":"用 <code>cv=5</code>（StratifiedKFold）或 <code>KFold(3, shuffle=True, random_state=0)</code> 可得约 0.97。"},
+   {"t":"test_size 与取整","task":"<p>对含 101 个样本的数据集执行 <code>train_test_split(X, y, test_size=0.2)</code>。</p>","predict":{"q":"测试集中有多少个样本？","o":["21","20","20.2","81"],"a":0},"result":"<b>21</b> 个（训练集 80 个）","why":"sklearn test hajmini yuqoriga yaxlitlaydi: ceil(101 × 0.2) = ceil(20.2) = 21.","more":"如果需要确切的数量，请给整数：<code>test_size=20</code>。"},
+   {"t":"LOOCV 的代价","task":"<p>对含 1000 个样本的数据集做 Leave-One-Out 交叉验证。</p>","predict":{"q":"模型要训练多少次？","o":["1000","10","1","999"],"a":0},"result":"<b>1000</b> 次","why":"每个样本轮流充当唯一的测试样本。","more":"因此实践中通常选 k = 5 或 10。"}]
   </script></div>
 </section>
 
@@ -1152,11 +1152,11 @@ print("Farq:", round(a - b, 3))
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"为什么需要验证套件？","o":["为了选择模型和超值参数，请保持测试器干净","训练模型的基本信息","测试套件的副本","为了缩放数据"],"a":0,"e":"如果选择是测试，那么测试就不再独立了."},
-   {"q":"200个样本，四折简历. 每一卷的测试部分有多少样本？","o":["50","40","150","4"],"a":0,"e":"200 / 4 = 50; train — 150."},
-   {"q":"Klassifikatsiyada <code>cross_val_score(model, X, y, cv=5)</code> qaysi bo‘lishni ishlatadi?","o":["StratifiedKFold (shuffle’siz)","KFold （带混合）","ShuffleSplit","LeaveOneOut"],"a":0,"e":"选择一个分类器的层次文件."},
-   {"q":"如何在报告中写出简历的结果？","o":["o‘rtacha ± standart og‘ish, masalan 0.927 ± 0.051","最好的折叠分","第一个折叠数","只有最差的折叠分"],"a":0,"e":"平均值是指期望的质量，std则表示它的稳定性."},
-   {"q":"如何将StandardScaler在CV之前对整数X进行匹配？","o":["Data leakage","Stratifikatsiya","Regularization","Augmentatsiya"],"a":0,"e":"Test fold’lari statistikasi o‘qitishga sizib kirdi; to‘g‘risi — Pipeline."}]
+  [{"q":"验证集有什么用？","o":["用于选择模型和超参数，同时保持测试集“干净”","用于训练模型的主要数据","测试集的副本","用于数据缩放"],"a":0,"e":"如果依据测试集做选择，测试集就不再独立。"},
+   {"q":"对 200 个样本做 4 折交叉验证。每一折的测试部分有多少个样本？","o":["50","40","150","4"],"a":0,"e":"200 / 4 = 50; train — 150."},
+   {"q":"在分类任务中，<code>cross_val_score(model, X, y, cv=5)</code> 使用哪种划分？","o":["StratifiedKFold（不打乱）","KFold（打乱）","ShuffleSplit","LeaveOneOut"],"a":0,"e":"对分类器，sklearn 会选用分层折。"},
+   {"q":"在报告中应如何书写交叉验证结果？","o":["均值 ± 标准差，例如 0.927 ± 0.051","最好一折的得分","第一折的得分","仅最差一折的得分"],"a":0,"e":"均值是预期质量，std 是它的稳定性。"},
+   {"q":"在交叉验证之前对整个 X 做 StandardScaler 的 fit，属于什么问题？","o":["Data leakage","Stratifikatsiya","Regularization","Augmentatsiya"],"a":0,"e":"测试折的统计量渗入了训练；正确做法是用 Pipeline。"}]
   </script></div>
 </section>
 
@@ -1181,12 +1181,12 @@ print("Farq:", round(a - b, 3))
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["load_iris + KNeighborsClassifier: n_neighbors = 1, 3, 5, 9, 15.",
    "load_wine + DecisionTreeClassifier: max_depth = 1, 2, 3, 5, None.",
-   "load_breast_cancer + LogisticRegression (StandardScaler bilan): C = 0.01, 0.1, 1, 10, 100.",
+   "load_breast_cancer + LogisticRegression（配合 StandardScaler）：C = 0.01、0.1、1、10、100。",
    "load_digits + KNeighborsClassifier: n_neighbors = 1, 3, 5, 7, 11.",
    "load_diabetes + Ridge regressiya: alpha = 0.01, 0.1, 1, 10, 100 (scoring=\"r2\").",
-   "load_wine + KNeighborsClassifier (StandardScaler bilan): weights = \"uniform\" va \"distance\", k = 3, 7.",
+   "load_wine + KNeighborsClassifier（配合 StandardScaler）：weights = \"uniform\" 和 \"distance\"，k = 3、7。",
    "load_breast_cancer + DecisionTreeClassifier: min_samples_leaf = 1, 2, 5, 10, 20.",
-   "load_iris + DecisionTreeClassifier: max_depth = 1–5; StratifiedKFold va oddiy KFold (shuffle’siz) natijalarini ham solishtiring.",
+   "load_iris + DecisionTreeClassifier：max_depth = 1–5；同时比较 StratifiedKFold 与普通 KFold（不打乱）的结果。",
    "load_diabetes + KNeighborsRegressor: n_neighbors = 3, 5, 10, 20, 40 (scoring=\"neg_mean_absolute_error\").",
    "make_classification(n_samples=200, random_state=0) + LogisticRegression: C = 0.001 … 100.",
    "load_digits + LogisticRegression(max_iter=2000): C = 0.01, 0.1, 1, 10.",
@@ -1388,7 +1388,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1402,7 +1402,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1423,7 +1423,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' 或 ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1534,7 +1534,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

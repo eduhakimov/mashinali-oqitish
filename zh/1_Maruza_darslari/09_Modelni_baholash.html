@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/1_Maruza_darslari/09_Modelni_baholash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/1_Maruza_darslari/09_Modelni_baholash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/1_Maruza_darslari/09_Modelni_baholash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/1_Maruza_darslari/09_Modelni_baholash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/1_Maruza_darslari/09_Modelni_baholash.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "M09", "kind": "maruza", "num": 9, "prog": "ml", "title": "模型评估", "lead": "模型的准确率达到 99%——要庆祝吗？如果这是一个欺诈检测模型，而欺诈支付只占 1%，那么一个永远回答“没有人欺诈”的偷懒模型同样能拿到 99%！本课你将学习如何<b>正确地</b>评估模型：<b>confusion matrix</b>、<b>accuracy</b>、<b>precision</b>、<b>recall</b>、<b>F1-score</b> 和 <b>ROC-AUC</b>。你将手算每个指标，拖动阈值（threshold）滑块，观察它们如何相互“拉扯”。", "duration": "2 个学时（80 分钟）", "goals": ["针对具体例子填写混淆矩阵的四个单元格（TP、FP、FN、TN）", "按公式计算 accuracy、precision、recall、specificity 和 F1-score", "解释在不平衡（imbalanced）数据上 accuracy 为何会造成误导", "根据问题的实际含义论证应优先 precision 还是 recall", "阐释分类阈值（threshold）变化时各指标如何变化，以及 ROC 曲线和 AUC 的含义", "在 scikit-learn 中使用 confusion_matrix、classification_report 和 roc_auc_score"], "plan": ["混淆矩阵、accuracy、precision、recall、F1-score、ROC-AUC"], "file": "09_Modelni_baholash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M09", "kind": "maruza", "num": 9, "prog": "ml", "title": "模型评估", "lead": "模型的准确率达到 99%——要庆祝吗？如果这是一个欺诈检测模型，而欺诈支付只占 1%，那么一个永远回答“没有人欺诈”的偷懒模型同样能拿到 99%！本课你将学习如何<b>正确地</b>评估模型：<b>confusion matrix</b>、<b>accuracy</b>、<b>precision</b>、<b>recall</b>、<b>F1-score</b> 和 <b>ROC-AUC</b>。你将手算每个指标，拖动阈值（threshold）滑块，观察它们如何相互“拉扯”。", "duration": "2课时（80分钟）", "goals": ["针对具体例子填写混淆矩阵的四个单元格（TP、FP、FN、TN）", "按公式计算 accuracy、precision、recall、specificity 和 F1-score", "解释在不平衡（imbalanced）数据上 accuracy 为何会造成误导", "根据问题的实际含义论证应优先 precision 还是 recall", "阐释分类阈值（threshold）变化时各指标如何变化，以及 ROC 曲线和 AUC 的含义", "在 scikit-learn 中使用 confusion_matrix、classification_report 和 roc_auc_score"], "plan": ["混淆矩阵、accuracy、precision、recall、F1-score、ROC-AUC"], "file": "09_Modelni_baholash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>机器学习入门</span></a>
@@ -670,16 +670,16 @@ code{color:var(--accent)}
   <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"混矩阵","d":"实际和预测的分类表.每两个分类有4个单元格：TP，FP，FN，TN."},
-   {"t":"TP / TN","d":"True Positive — ijobiy holat to‘g‘ri topildi; True Negative — salbiy holat to‘g‘ri rad etildi."},
-   {"t":"FP （第一类错误）","d":"假阳性 虚假信号：模型说是，实际上不是.例如，普通邮件被认为是垃圾邮件."},
-   {"t":"FN （第二类错误）","d":"错误负面的：模型说没有，实际上是有."},
-   {"t":"Accuracy (aniqlik)","d":"(TP + TN) / hammasi — to‘g‘ri javoblar ulushi. Nomutanosib sinflarda aldamchi."},
-   {"t":"精确度 （准确度）","d":"实际上有多少人说TP/ （TP + FP） 模型是真实的."},
-   {"t":"召回 （完全性，灵敏度，TPR）","d":"模型发现了 TP / （TP + FN）  的真实数值."},
-   {"t":"F1-score","d":"精度和召回的平均值是2·P·R / （P + R）.只有两者都高，才会更高."},
-   {"t":"Threshold (chegara)","d":"Ehtimol shu qiymatdan katta bo‘lsa «ha» deyiladi. Sukut bo‘yicha 0.5; o‘zgartirib precision va recall muvozanati boshqariladi."},
-   {"t":"ROC-AUC","d":"ROC — barcha chegaralar uchun (FPR, TPR) nuqtalari egri chizig‘i. AUC — uning ostidagi yuza: 0.5 — tasodifiy, 1 — ideal."}
+   {"t":"混淆矩阵（confusion matrix）","d":"真实类别与预测类别的对照表。二分类有 4 个格子：TP、FP、FN、TN。俄语称：матрица ошибок。"},
+   {"t":"TP / TN","d":"True Positive——正例被正确找出；True Negative——负例被正确排除。"},
+   {"t":"FP（第一类错误）","d":"False Positive——“误报”：模型说“是”，实际上“否”。例如普通邮件被判为垃圾邮件。"},
+   {"t":"FN（第二类错误）","d":"False Negative——“漏报”：模型说“否”，实际上“是”。例如欺诈付款被放过。"},
+   {"t":"准确率（accuracy）","d":"(TP + TN) / 总数——正确答案的占比。类别不平衡时具有欺骗性。"},
+   {"t":"精确率（precision）","d":"TP / (TP + FP)——模型判为“是”的结果中有多少确实为“是”。"},
+   {"t":"召回率（recall，灵敏度，TPR）","d":"TP / (TP + FN)——实际为“是”的样本中模型找出了多少。"},
+   {"t":"F1-score","d":"精确率与召回率的调和平均：2·P·R / (P + R)。只有两者都高时它才高。"},
+   {"t":"Threshold (chegara)","d":"概率超过该值时判为“是”。默认 0.5；调整它可控制精确率与召回率的平衡。"},
+   {"t":"ROC-AUC","d":"ROC——所有阈值下 (FPR, TPR) 点构成的曲线。AUC——曲线下面积：0.5 为随机，1 为理想。"}
   ]
   </script></div>
 </section>
@@ -831,7 +831,7 @@ print(f"F1-score:    {f1:.3f}")
       h+='<line x1="20" y1="200" x2="400" y2="200" stroke="#8580B0"/>';
       h+='<line x1="'+X(t)+'" y1="18" x2="'+X(t)+'" y2="205" stroke="#FBBF24" stroke-width="2.5"/>';
       h+='<text x="'+(X(t)+5)+'" y="28" fill="#FBBF24" font-size="11" font-family="JetBrains Mono">t</text>';
-      h+='<text x="24" y="222" fill="#8580B0" font-size="11">0</text><text x="396" y="222" fill="#8580B0" font-size="11" text-anchor="end">1  (model bali)</text>';
+      h+='<text x="24" y="222" fill="#8580B0" font-size="11">0</text><text x="396" y="222" fill="#8580B0" font-size="11" text-anchor="end">1  （模型得分）</text>';
       h+='<text x="24" y="16" fill="#FB7185" font-size="11">• ijobiy ('+d.P.length+')</text><text x="150" y="16" fill="#38BDF8" font-size="11">• salbiy ('+d.N.length+')</text>';
       w.querySelector('.m09-h').innerHTML=h;
       var R=function(fpr,tpr){ return [25+fpr*190, 205-tpr*190]; }, path='', pts=[];
@@ -841,12 +841,12 @@ print(f"F1-score:    {f1:.3f}")
       r+='<line x1="25" y1="205" x2="215" y2="15" stroke="#8580B0" stroke-dasharray="5 4"/>';
       r+='<path d="'+path+'" fill="none" stroke="#E879F9" stroke-width="3"/>';
       r+='<circle cx="'+q0[0]+'" cy="'+q0[1]+'" r="6" fill="#FBBF24"/>';
-      r+='<text x="120" y="225" fill="#8580B0" font-size="10" text-anchor="middle">FPR</text><text x="12" y="110" fill="#8580B0" font-size="10" transform="rotate(-90 12 110)" text-anchor="middle">没有 TPR （回忆）</text>';
+      r+='<text x="120" y="225" fill="#8580B0" font-size="10" text-anchor="middle">FPR</text><text x="12" y="110" fill="#8580B0" font-size="10" transform="rotate(-90 12 110)" text-anchor="middle">TPR (recall)</text>';
       r+='<text x="205" y="195" fill="#E879F9" font-size="12" text-anchor="end" font-family="JetBrains Mono">AUC = '+A.toFixed(3)+'</text>';
       w.querySelector('.m09-r').innerHTML=r;
-      w.querySelector('.m09-cm').innerHTML='<div class="h"></div><div class="h">预测时间 +</div><div class="h">预测 -</div><div class="h">这是真实的</div><div class="tp">TP '+c0.tp+'</div><div class="fn">FN '+c0.fn+'</div><div class="h">haqiqat −</div><div class="fp">FP '+c0.fp+'</div><div class="tn">TN '+c0.tn+'</div>';
+      w.querySelector('.m09-cm').innerHTML='<div class="h"></div><div class="h">预测 +</div><div class="h">预测 −</div><div class="h">实际 +</div><div class="tp">TP '+c0.tp+'</div><div class="fn">FN '+c0.fn+'</div><div class="h">实际 −</div><div class="fp">FP '+c0.fp+'</div><div class="tn">TN '+c0.tn+'</div>';
       var acc=(c0.tp+c0.tn)/N, pr=c0.tp+c0.fp?c0.tp/(c0.tp+c0.fp):0, rc=tpr0, f1=pr+rc?2*pr*rc/(pr+rc):0;
-      w.querySelector('.m09-m').textContent='Accuracy  = '+acc.toFixed(3)+'\nPrecision = '+(c0.tp+c0.fp?pr.toFixed(3):'（没有人）')+'\nRecall    = '+rc.toFixed(3)+'\nF1-score  = '+f1.toFixed(3)+'\nFPR       = '+fpr0.toFixed(3);
+      w.querySelector('.m09-m').textContent='Accuracy  = '+acc.toFixed(3)+'\nPrecision = '+(c0.tp+c0.fp?pr.toFixed(3):'—（没有任何“+”）')+'\nRecall    = '+rc.toFixed(3)+'\nF1-score  = '+f1.toFixed(3)+'\nFPR       = '+fpr0.toFixed(3);
     }
     [tS,sS].forEach(function(s){ s.addEventListener('input',draw); }); uS.addEventListener('change',draw); draw();
   })();
@@ -928,10 +928,10 @@ print(f"t = {t}: precision = {precision_score(y_te, y_t):.3f}, recall = {recall_
 
   <div class="w-tf" data-title="快速检测：指标"><script type="application/json">
   [{"s":"Recall = TP / (TP + FP).","a":false,"e":"Bu precision formulasi. Recall = TP / (TP + FN)."},
-   {"s":"当门被降低时，召回通常会增加或保持不变.","a":true,"e":"模型会对一个物体说\"是的\"，并不会减少它的正数."},
-   {"s":"AUC = 0.5 bo‘lgan model tasodifiy taxmin bilan teng.","a":true,"e":"这条ROC曲线与斜相交."},
-   {"s":"在不均衡的数据中，更高的准确性保证了模型是好的.","a":false,"e":"准确性悖论：大多数人说的模型也会得到更高的准确性."},
-   {"s":"F1分数是精度和召回的简单算术平均值.","a":false,"e":"和平均： 2PR / （P + R）."}]
+   {"s":"降低阈值（threshold）后，召回率通常上升或保持不变。","a":true,"e":"模型对更多对象判“是”——找出的正例不会减少。"},
+   {"s":"AUC = 0.5 的模型等同于随机猜测。","a":true,"e":"ROC 曲线与对角线重合。"},
+   {"s":"在不平衡数据上，准确率高就能保证模型好。","a":false,"e":"准确率悖论：总是回答多数类的模型也能获得很高的准确率。"},
+   {"s":"F1-score 是精确率和召回率的简单算术平均。","a":false,"e":"调和平均：2PR / (P + R)。"}]
   </script></div>
 </section>
 
@@ -978,12 +978,12 @@ print(f"F1: {f1:.3f}")
     <li>ROC：(FPR, TPR) 曲线；AUC 是正类得分高于负类的概率；0.5 表示随机。</li>
   </ol></div>
   <div class="w-match" data-title="情境与优先指标"><script type="application/json">
-  [["疾病查 不让任何人错过","Recall"],["避免重要邮件被垃圾发送","精确率"],["精确率与召回率的平衡","F1-score"],["不管模型的边界有多大","ROC-AUC"],["多少普通邮件被垃圾发送","FPR"],["每个类的回调平均值","Balanced accuracy"]]
+  [["疾病筛查——不漏掉任何人","Recall"],["重要邮件不能进垃圾箱","精确率"],["精确率与召回率的平衡","F1-score"],["与阈值无关的模型区分能力","ROC-AUC"],["普通邮件中有多少进了垃圾箱","FPR"],["各类别召回率的平均值","Balanced accuracy"]]
   </script></div>
   <div class="w-trials" data-title="先预测，再检查"><script type="application/json">
-  [{"t":"Hammaga «ha»","task":"<p>模型将所有对象视为负数，数据中的正值占10%.</p>","predict":{"q":"召回和精度是多少？","o":["Recall = 1, precision = 0.1","Recall = 0.1, precision = 1","Ikkalasi 0.5","Ikkalasi 1"],"a":0},"result":"Recall = 1.0, precision = 0.1","why":"Hech bir ijobiy o‘tkazib yuborilmaydi (FN = 0), lekin «ha» deganlarning faqat 10% i rost.","more":"因此，单独显示召回也很容易被误导."},
-   {"t":"Teskari model","task":"<p>Modelning ROC-AUC qiymati 0.2 chiqdi.</p>","predict":{"q":"该怎么做？","o":["抛弃模型","Bashoratlarni teskari qilish — AUC 0.8 bo‘ladi","Chegarani 0.5 qilish","什么都没有 ，这很好."],"a":1},"result":"Teskari qilsa AUC = 1 − 0.2 = 0.8","why":"模型很好地分辨出正和负，但反过来.这通常是标签 （0/1） 的混的迹象.","more":"首先检查数据和pos_label."},
-   {"t":"Chegara ko‘tarildi","task":"<p>Chegara 0.5 dan 0.9 ga ko‘tarildi.</p>","predict":{"q":"如何改变FP的数量？","o":["不变或不变","Oshadi","始终为零","相当于召回"],"a":0},"result":"降低FP （或保持不变）","why":"模型只在非常可靠的情况下说\"是的\"，假信号减少，但FN增加.","more":"准确性通常会提高，召回率则会下降."}]
+  [{"t":"Hammaga «ha»","task":"<p>模型把所有对象都判为“正例”。数据中正例占 10%。</p>","predict":{"q":"召回率和精确率各是多少？","o":["Recall = 1, precision = 0.1","Recall = 0.1, precision = 1","两者都是 0.5","两者都是 1"],"a":0},"result":"Recall = 1.0, precision = 0.1","why":"没有遗漏任何正例（FN = 0），但判为“是”的只有 10% 是对的。","more":"因此只单独展示召回率同样会误导人。"},
+   {"t":"反向模型","task":"<p>模型的 ROC-AUC 值为 0.2。</p>","predict":{"q":"该怎么做？","o":["丢弃这个模型","把预测结果反过来——AUC 变为 0.8","把阈值设为 0.5","什么都不做——这是好结果"],"a":1},"result":"Teskari qilsa AUC = 1 − 0.2 = 0.8","why":"模型能很好地区分正负例，只是方向反了。这往往说明标签（0/1）弄反了。","more":"请先检查数据和 pos_label。"},
+   {"t":"阈值提高了","task":"<p>阈值从 0.5 提高到 0.9。</p>","predict":{"q":"FP 的数量会如何变化？","o":["减少或保持不变","反而增加","总是降为零","变得与召回率相等"],"a":0},"result":"FP 减少（或保持不变）","why":"模型只在非常确信时判“是”——误报减少，但 FN 增加。","more":"精确率通常上升，召回率下降。"}]
   </script></div>
 </section>
 
@@ -1093,16 +1093,16 @@ print(f"{sum(f1lar) / len(f1lar):.3f}")
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 9 结业测试"><script type="application/json">
-  [{"q":"模型说\"垃圾邮件\"，但这不是垃圾邮件.","o":["FP","FN","TP","TN"],"a":0,"e":"模型表示正，错误."},
-   {"q":"TP = 40, FP = 10, FN = 20 bo‘lsa, precision nechaga teng?","o":["0.8","0.667","0.5","0.4"],"a":0,"e":"40 / (40 + 10) = 0.8."},
+  [{"q":"模型判为“垃圾邮件”，但实际上并不是。这属于哪个格子？","o":["FP","FN","TP","TN"],"a":0,"e":"模型判为“正例”（Positive）且判错了（False）。"},
+   {"q":"若 TP = 40、FP = 10、FN = 20，精确率是多少？","o":["0.8","0.667","0.5","0.4"],"a":0,"e":"40 / (40 + 10) = 0.8."},
    {"q":"Shu holatda (TP = 40, FN = 20) recall nechaga teng?","o":["0.667","0.8","0.333","0.5"],"a":0,"e":"40 / (40 + 20) ≈ 0.667."},
-   {"q":"Precision = 0.5, recall = 1.0 bo‘lsa, F1 = ?","o":["0.667","0.75","0.5","1.0"],"a":0,"e":"2·0.5·1 / 1.5 ≈ 0.667."},
-   {"q":"那么这个模型的准确率是多少，在所有正值都为负数的 1% 里？","o":["0.99","0.01","0.5","0"],"a":0,"e":"准确性悖论：回忆是0."},
-   {"q":"什么是疾病查的首要指标？","o":["Recall","精确率","准确率","Specificity"],"a":0,"e":"漏诊（FN）是代价最高的错误。"},
-   {"q":"在两个类 （0/1） 中，slearn confusion_matrix 返回的顺序是什么？","o":["[[TN, FP], [FN, TP]]","[[TP, FP], [FN, TN]]","[[TP, FN], [FP, TN]]","[[FP, TN], [TP, FN]]"],"a":0,"e":"Qatorlar — haqiqiy 0, 1; ustunlar — bashorat 0, 1."},
-   {"q":"什么是ROC曲线的轴？","o":["X — FPR, Y — TPR","X — precision, Y — recall","X — threshold, Y — accuracy","X — TPR, Y — FPR"],"a":0,"e":"ROC： （FPR，TPR） 是所有边界的点."},
-   {"q":"AUC = 0.9 ning ehtimollik ma’nosi qaysi?","o":["随机的正对象比随机的负对象得分高90%","模型 90% 的答案是正确的","Precision 0.9 ga teng","90% obyektlar ijobiy"],"a":0,"e":"AUC 对的正确排序概率."},
-   {"q":"我们应该给roc_auc_score函数什么？","o":["负类概率 （预测_可能[：， 1]）","只有预测结果 （0/1）","Confusion matrix","Accuracy qiymati"],"a":0,"e":"需要在所有边界上计算 AUC 的连续分数."}]
+   {"q":"若精确率 = 0.5、召回率 = 1.0，则 F1 = ?","o":["0.667","0.75","0.5","1.0"],"a":0,"e":"2·0.5·1 / 1.5 ≈ 0.667."},
+   {"q":"在正例占 1% 的数据上，“全部判负”的模型准确率是多少？","o":["0.99","0.01","0.5","0"],"a":0,"e":"准确率悖论：而召回率为 0。"},
+   {"q":"疾病筛查中应优先看哪个指标？","o":["Recall","精确率","准确率","Specificity"],"a":0,"e":"漏诊（FN）是代价最高的错误。"},
+   {"q":"二分类（0/1）时 sklearn confusion_matrix 按什么顺序返回？","o":["[[TN, FP], [FN, TP]]","[[TP, FP], [FN, TN]]","[[TP, FN], [FP, TN]]","[[FP, TN], [TP, FN]]"],"a":0,"e":"行为真实的 0、1；列为预测的 0、1。"},
+   {"q":"ROC 曲线的两个坐标轴是什么？","o":["X — FPR, Y — TPR","X — precision, Y — recall","X — threshold, Y — accuracy","X — TPR, Y — FPR"],"a":0,"e":"ROC：所有阈值下的 (FPR, TPR) 点。"},
+   {"q":"AUC = 0.9 在概率上的含义是什么？","o":["随机正例的得分高于随机负例的概率为 90%","模型在 90% 的情况下回答正确","Precision 等于 0.9","90% 的对象是正例"],"a":0,"e":"AUC 是对样本对正确排序的概率。"},
+   {"q":"应向 roc_auc_score 函数传入什么？","o":["正类的概率（predict_proba[:, 1]）","只传 predict 的结果（0/1）","Confusion matrix","Accuracy 的值"],"a":0,"e":"AUC 要遍历所有阈值计算——需要连续的得分。"}]
   </script></div>
 </section>
 
@@ -1132,17 +1132,17 @@ print(f"{sum(f1lar) / len(f1lar):.3f}")
     <li>绘制 ROC 曲线（在 Jupyter 中用 <code>RocCurveDisplay</code> 或手工绘制）并解读 AUC。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["Bank kartasi firibgarligi: 10 000 to‘lov, 50 firibgarlik; model: TP = 35, FP = 120. Metrikalar va chegara tavsiyasi.",
-   "Telegram spam filtri: 2000 xat, 300 spam; model: TP = 270, FP = 60. Precision ustuvor bo‘lsa, nima o‘zgartirasiz?",
-   "Tibbiy skrining: 500 bemor, 40 kasal; model: TP = 36, FP = 70. F2-score bilan baholang.",
-   "load_breast_cancer + LogisticRegression： 边界图表和ROC-AUC. 这里可以看到",
-   "load_breast_cancer + RandomForestClassifier：比较ROC-AUC和PR-AUC. 这是一个非常好的方法，可以让你更好地理解这两个问题.",
-   "make_classification(n_samples=2000, weights=[0.95, 0.05], random_state=0): accuracy paradoksini ko‘rsating.",
-   "load_iris + DecisionTreeClassifier：分析分类报告 （宏和加权）",
-   "load_wine + KNeighborsClassifier： 3 个类的混矩阵和每个类的回忆.",
-   "网上购物：预测订单回报率 （回报率为8%）.",
-   "Aeroport nazorati: xavfli buyum 0.1%. Recall = 0.99 talabida precision qanday bo‘lishi mumkinligini hisoblang (FPR = 2% deb oling).",
-   "考试：学生的成绩 （不合格率为15%）.自己创建20行数据，用手写并使用单元计算.",
+  ["银行卡欺诈：10 000 笔支付，其中 50 笔欺诈；模型：TP = 35，FP = 120。给出指标和阈值建议。",
+   "Telegram 垃圾过滤器：2000 条消息，300 条垃圾；模型：TP = 270，FP = 60。若优先保证精确率，你会改变什么？",
+   "医学筛查：500 名患者，40 人患病；模型：TP = 36，FP = 70。用 F2-score 评价。",
+   "load_breast_cancer + LogisticRegression：阈值表和 ROC-AUC。",
+   "load_breast_cancer + RandomForestClassifier：比较 ROC-AUC 与 PR-AUC。",
+   "make_classification(n_samples=2000, weights=[0.95, 0.05], random_state=0)：演示准确率悖论。",
+   "load_iris + DecisionTreeClassifier：分析 classification_report（macro 和 weighted）。",
+   "load_wine + KNeighborsClassifier：三分类混淆矩阵以及每个类别的召回率。",
+   "网店：预测订单退货（退货率 8%）。用哪个指标，为什么？",
+   "机场安检：危险物品占 0.1%。在要求召回率 = 0.99 时，计算精确率可能是多少（取 FPR = 2%）。",
+   "考试：学生能否通过（不及格者占 15%）。自行编制 20 行数据，手工和用 sklearn 分别计算指标。",
    "load_digits: «raqam 9 mi?» ikki sinfli masala; ROC-AUC va accuracy ni solishtiring."]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
@@ -1341,7 +1341,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1355,7 +1355,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1376,7 +1376,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' 或 ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1487,7 +1487,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

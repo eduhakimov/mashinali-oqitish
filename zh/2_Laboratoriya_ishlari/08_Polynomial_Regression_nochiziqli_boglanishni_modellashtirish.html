@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/08_Polynomial_Regression_nochiziqli_boglanishni_modellashtirish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/2_Laboratoriya_ishlari/08_Polynomial_Regression_nochiziqli_boglanishni_modellashtirish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/2_Laboratoriya_ishlari/08_Polynomial_Regression_nochiziqli_boglanishni_modellashtirish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/08_Polynomial_Regression_nochiziqli_boglanishni_modellashtirish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/08_Polynomial_Regression_nochiziqli_boglanishni_modellashtirish.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "A08", "kind": "laboratoriya", "num": 8, "prog": "ml", "title": "多项式回归（Polynomial Regression）：非线性关系建模", "lead": "为什么在城际公路上以 130 公里/小时行驶时汽油耗得快，在 20 公里/小时的拥堵中也一样，而在 60–70 公里/小时时油耗最低？这种关系不是直线——而是一条<b>抛物线</b>。今天你将把第 7 个实验的线性回归扩展为<b>多项式回归</b>：用 PolynomialFeatures 构造新特征、选择阶数，并亲眼观察<b>欠拟合</b>和<b>过拟合</b>。", "duration": "2 个学时（80 分钟）", "goals": ["解释为什么多项式回归仍属于“线性模型”", "用 PolynomialFeatures 将特征扩展到高次项，并用 Pipeline 构建模型", "手工及用 sklearn 计算 MSE、RMSE、MAE 和 R² 指标", "比较训练误差和测试误差，判断欠拟合与过拟合", "利用测试集和交叉验证有依据地选择多项式次数", "用建好的模型进行预测，并解读结果（例如最佳速度）"], "plan": ["多项式回归（Polynomial Regression）：非线性关系建模"], "file": "08_Polynomial_Regression_nochiziqli_boglanishni_modellashtirish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A08", "kind": "laboratoriya", "num": 8, "prog": "ml", "title": "多项式回归（Polynomial Regression）：非线性关系建模", "lead": "为什么在城际公路上以 130 公里/小时行驶时汽油耗得快，在 20 公里/小时的拥堵中也一样，而在 60–70 公里/小时时油耗最低？这种关系不是直线——而是一条<b>抛物线</b>。今天你将把第 7 个实验的线性回归扩展为<b>多项式回归</b>：用 PolynomialFeatures 构造新特征、选择阶数，并亲眼观察<b>欠拟合</b>和<b>过拟合</b>。", "duration": "2课时（80分钟）", "goals": ["解释为什么多项式回归仍属于“线性模型”", "用 PolynomialFeatures 将特征扩展到高次项，并用 Pipeline 构建模型", "手工及用 sklearn 计算 MSE、RMSE、MAE 和 R² 指标", "比较训练误差和测试误差，判断欠拟合与过拟合", "利用测试集和交叉验证有依据地选择多项式次数", "用建好的模型进行预测，并解读结果（例如最佳速度）"], "plan": ["多项式回归（Polynomial Regression）：非线性关系建模"], "file": "08_Polynomial_Regression_nochiziqli_boglanishni_modellashtirish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>机器学习入门</span></a>
@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Polinomial regressiya","d":"y = w₀ + w₁x + w₂x² + … + w_d·xᵈ ko‘rinishidagi model. Parametrlarga nisbatan chiziqli, x ga nisbatan — egri."},
-   {"t":"多项式的度数","d":"Modeldagi x ning eng yuqori darajasi d. d = 1 — to‘g‘ri chiziq, d = 2 — parabola. Asosiy giperparametr."},
-   {"t":"PolynomialFeatures","d":"转换器：[x] → [1， x， x2， ...， xd]. 如果有多个符号，它会加上它们的乘法 （x1·x2）."},
-   {"t":"Pipeline","d":"Ketma-ket qadamlarni (masshtablash → kengaytirish → model) bitta obyektga birlashtirish: make_pipeline(...)."},
-   {"t":"Underfitting","d":"模型非常简单：学习误差和测试误差都很大.例如，U是一个直线."},
-   {"t":"Overfitting","d":"模型会记住噪音：读错误很小，测试错误很大.比如12点的11倍数."},
-   {"t":"R² (determinatsiya koeffitsienti)","d":"1 − SS_res / SS_tot. 1 是理想的， 0 在平均值水平上，负数比平均值更差."},
-   {"t":"RMSE","d":"√MSE — o‘rtacha kvadratik xatoning ildizi; y bilan bir xil birlikda (masalan, litr/100 km)."}
+   {"t":"多项式回归","d":"形如 y = w₀ + w₁x + w₂x² + … + w_d·xᵈ 的模型。对参数是线性的，对 x 是曲线。"},
+   {"t":"多项式次数（degree）","d":"模型中 x 的最高次数 d。d = 1 是直线，d = 2 是抛物线。主要超参数。"},
+   {"t":"PolynomialFeatures","d":"sklearn 的转换器：[x] → [1, x, x², …, xᵈ]。有多个特征时还会加入它们的乘积（x₁·x₂）。"},
+   {"t":"Pipeline","d":"把连续步骤（缩放 → 扩展 → 模型）合并为一个对象：make_pipeline(...)。"},
+   {"t":"Underfitting","d":"模型过于简单：训练误差和测试误差都很大。例如用直线拟合 U 形。"},
+   {"t":"Overfitting","d":"模型记住了噪声：训练误差很小，测试误差很大。例如用 11 次多项式拟合 12 个点。"},
+   {"t":"R² (determinatsiya koeffitsienti)","d":"1 − SS_res / SS_tot。1 为理想，0 相当于均值水平，负数比均值还差。"},
+   {"t":"RMSE","d":"√MSE——均方误差的平方根；单位与 y 相同（例如升/100 公里）。"}
   ]
   </script></div>
 </section>
@@ -728,14 +728,14 @@ code{color:var(--accent)}
     <tr><td>在R2</td><td>1 − Σ(yᵢ − ŷᵢ)² / Σ(yᵢ − ȳ)²</td><td>birliksiz</td><td>“解释了多大比例的方差”</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"为了学习多项式回归，我们需要一个特殊的类型PolynomialRegression.","a":false,"e":"多项式Features + 简单的LinearRegression 对模型参数来说足够线性."},
-   {"s":"随着水平的提高，学习组中的误差会减少或保持不变.","a":true,"e":"高级模型包含低级 （可能有多余的系数为0）."},
-   {"s":"测试错误也随着时间的推移而减少.","a":false,"e":"测试错误会在一定程度上增加."},
-   {"s":"R² 可以为负。","a":true,"e":"如果模型仅仅预测比平均值更差 （例如，在测试中），R2 &lt; 0."}]
+  [{"s":"训练多项式回归需要专门的“PolynomialRegression”类。","a":false,"e":"PolynomialFeatures + 普通 LinearRegression 就够了——模型对参数是线性的。"},
+   {"s":"随着次数增大，训练集误差减小或保持不变。","a":true,"e":"高次模型包含低次模型（多余的系数可以为 0）。"},
+   {"s":"测试误差也总是随次数增大而减小。","a":false,"e":"超过某个次数后测试误差开始上升——过拟合。"},
+   {"s":"R² 可以为负。","a":true,"e":"如果模型的预测还不如直接用均值（例如在测试集上），则 R² &lt; 0。"}]
   </script></div>
 </section>
 
-<section class="sec" data-toc="Polinomial regressiya" data-sub="主题 8.1">
+<section class="sec" data-toc="多项式回归" data-sub="主题 8.1">
   <h2>多项式回归（Polynomial Regression）：非线性关系建模</h2>
   <p class="lead-p">我们逐步完成五个示范任务。运行代码、修改数字，并把结果记入报告。首次运行时会加载 scikit-learn（10–30 秒）。</p>
 
@@ -917,7 +917,7 @@ for d in range(1, 9):
       TE.forEach(function(p){ h+='<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="4" fill="none" stroke="#38BDF8" stroke-width="1.5"/>'; });
       TR.forEach(function(p){ h+='<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="5" fill="#FB7185"/>'; });
       h+='<path d="'+pth+'" fill="none" stroke="#E879F9" stroke-width="3"/>';
-      h+='<text x="24" y="250" fill="#34D399" font-size="11">- - 实际连接</text><text x="190" y="250" fill="#FB7185" font-size="11">• 学习</text><text x="260" y="250" fill="#38BDF8" font-size="11">测试</text>';
+      h+='<text x="24" y="250" fill="#34D399" font-size="11">- - 真实关系</text><text x="190" y="250" fill="#FB7185" font-size="11">• 训练点</text><text x="260" y="250" fill="#38BDF8" font-size="11">圆环——测试点</text>';
       w.querySelector('.a08-f').innerHTML=h;
       var tr=[], te=[], mx=0;
       for(var k=0;k<=dmax;k++){ var wk=fit(TR,k); tr.push(mse(wk,TR)); te.push(mse(wk,TE)); }
@@ -928,11 +928,11 @@ for d in range(1, 9):
       for(var k2=0;k2<=dmax;k2++){ p1+=(k2?'L':'M')+E(k2)+' '+V(tr[k2])+' '; p2+=(k2?'L':'M')+E(k2)+' '+V(te[k2])+' '; }
       e+='<path d="'+p1+'" fill="none" stroke="#FB7185" stroke-width="2.5"/><path d="'+p2+'" fill="none" stroke="#38BDF8" stroke-width="2.5"/>';
       e+='<line x1="'+E(Math.min(d,dmax))+'" x2="'+E(Math.min(d,dmax))+'" y1="25" y2="225" stroke="#FBBF24" stroke-dasharray="4 4"/>';
-      e+='<text x="140" y="245" fill="#8580B0" font-size="11" text-anchor="middle">级别d （011）</text><text x="40" y="20" fill="#FB7185" font-size="11">学习 MSE</text><text x="140" y="20" fill="#38BDF8" font-size="11">测试 MSE</text>';
+      e+='<text x="140" y="245" fill="#8580B0" font-size="11" text-anchor="middle">次数 d (0–11)</text><text x="40" y="20" fill="#FB7185" font-size="11">训练 MSE</text><text x="140" y="20" fill="#38BDF8" font-size="11">测试 MSE</text>';
       w.querySelector('.a08-e').innerHTML=e;
       var best=0; te.forEach(function(v,i){ if(v<te[best]) best=i; });
-      var dd=Math.min(d,dmax), holat = dd<best-1&&te[dd]>te[best]*1.3 ? '模板是非常简单的，这两个错误都很大.' : (dd>best+2&&te[dd]>te[best]*1.3 ? '超拟合：学习误差小，测试误差大.' : '一个平衡区域：测试误差接近最小.');
-      w.querySelector('.a08-o').textContent='d = '+dd+': o‘quv MSE = '+tr[dd].toFixed(4)+', test MSE = '+te[dd].toFixed(4)+'\nTest bo‘yicha eng yaxshi daraja: d = '+best+'\n'+holat;
+      var dd=Math.min(d,dmax), holat = dd<best-1&&te[dd]>te[best]*1.3 ? 'UNDERFITTING（欠拟合）：模型过于简单，两种误差都很大。' : (dd>best+2&&te[dd]>te[best]*1.3 ? 'OVERFITTING（过拟合）：训练误差小，测试误差在上升——模型在死记噪声。' : '平衡区：测试误差接近最小值。');
+      w.querySelector('.a08-o').textContent='d = '+dd+'：训练 MSE = '+tr[dd].toFixed(4)+', test MSE = '+te[dd].toFixed(4)+'\n按测试集最佳次数：d = '+best+'\n'+holat;
     }
     sl.addEventListener('input',draw);
     kb.addEventListener('change',function(){ yarat(); draw(); });
@@ -970,9 +970,9 @@ print("Tanlangan daraja:", eng)
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"n nuqta, n − 1 daraja","task":"<p>10个训练点 （xli不同） 进行了9级多项式的训练.</p>","predict":{"q":"什么是学习MSE？","o":["线经过所有点大约0","Juda katta","测试等于 MSE","Hisoblab bo‘lmaydi"],"a":0},"result":"O‘quv MSE ≈ 0","why":"只有一个9的多项数能穿过10个点，这就是过拟合的边缘：测试误差通常很大.","more":"所以学习错误是不好的选择."},
-   {"t":"两个符号，级别为3","task":"<p><code>PolynomialFeatures(degree=3, include_bias=False)</code> ikki belgili [x₁, x₂] ga qo‘llandi.</p>","predict":{"q":"这样可以产生多少个符号？","o":["6","9","10","5"],"a":1},"result":"<b>9</b>","why":"Bias bilan C(2+3, 3) = 10 ta; include_bias=False birlikni olib tashlaydi → 9: x₁, x₂, x₁², x₁x₂, x₂², x₁³, x₁²x₂, x₁x₂², x₂³.","more":"下面的第二个表格，你可以自行计算."},
-   {"t":"Ekstrapolyatsiya","task":"<p>Yoqilg‘i modeli 20–130 km/soat oralig‘ida o‘qitilgan (d = 6). Undan 200 km/soat uchun bashorat so‘raldi.</p>","predict":{"q":"你能相信预言吗？","o":["现在，我们来看一下多项式.","没有  在学习区间之外，高级多项式会急剧飞","Faqat d = 6 bo‘lgani uchun ha","是 ，如果R2高"],"a":1},"result":"Ishonib bo‘lmaydi","why":"在多项数区间的边缘和外面，它会快速上升或下降到 xd 的值. 任何模型只能在所看到的区间内是可靠的.","more":"推断是回归的最危险的一种应用."}]
+  [{"t":"n 个点，n − 1 次","task":"<p>用 10 个训练点（x 各不相同）训练了一个 9 次多项式。</p>","predict":{"q":"训练 MSE 会是多少？","o":["约为 0——曲线穿过所有点","非常大","与测试 MSE 相等","无法计算"],"a":0},"result":"训练 MSE ≈ 0","why":"过 10 个点恰有一个 9 次多项式（插值）。这是过拟合的极端情形：测试误差通常很大。","more":"因此训练误差不能用来选择次数。"},
+   {"t":"两个特征，次数 3","task":"<p><code>对两个特征 [x₁, x₂] 应用 </code>PolynomialFeatures(degree=3, include_bias=False)</p>。","predict":{"q":"会生成多少个特征？","o":["6","9","10","5"],"a":1},"result":"<b>9</b>","why":"含偏置项共 C(2+3, 3) = 10 个；include_bias=False 去掉常数 1 → 9 个：x₁、x₂、x₁²、x₁x₂、x₂²、x₁³、x₁²x₂、x₁x₂²、x₂³。","more":"在下面的任务 2 中，你将自己计算这个数量。"},
+   {"t":"Ekstrapolyatsiya","task":"<p>一个油耗模型在 20–130 km/h 范围内训练（d = 6）。现在要它预测 200 km/h 时的值。</p>","predict":{"q":"这个预测可信吗？","o":["可信，多项式处处准确","不可信——在训练范围之外，高次多项式会急剧“飞走”","可信，仅仅因为 d = 6","可信，只要 R² 高"],"a":1},"result":"不能相信","why":"在区间两端及以外，多项式因 xᵈ 项而迅速上升或下降。任何模型只在它见过的范围内可靠。","more":"外推是回归最危险的用法。"}]
   </script></div>
 </section>
 
@@ -1235,10 +1235,10 @@ print(f"15:30 harorat: {m.predict(pd.DataFrame({'soat': [15.5]}))[0]:.1f}")
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"为什么多项式回归可以用线性回归来读？","o":["模型对参数 w 是线性的","与 x 相对线性","没有其他模板","多边数实际上是直线"],"a":0,"e":"当我们输入新的符号x2，x3......时，ŷ 就是它们的线性组合."},
-   {"q":"PolynomialFeatures(degree=2) bir belgili [x] ga qo‘llansa (include_bias=True)?","o":["[1, x, x²]","[x, x²]","[x²]","[1, x]"],"a":0,"e":"我们也添加了静度的单位列."},
-   {"q":"测试的MCE很大，学习的MCE太小.","o":["Overfitting","Underfitting","Ideal model","Ma’lumot yetarli"],"a":0,"e":"模特已经记住了学习的声音."},
-   {"q":"选择多项式的最可靠方法是什么？","o":["交叉验证错误的最小值","学习R2的最大值","Har doim d = 2","最大的级别"],"a":0,"e":"简历  多个部分的平均测试错误."},
+  [{"q":"为什么多项式回归用 LinearRegression 训练？","o":["模型对参数 w 是线性的","它对 x 是线性的","sklearn 中没有别的模型","多项式其实就是直线"],"a":0,"e":"引入新特征 x²、x³……之后，ŷ 就是它们的线性组合。"},
+   {"q":"对单个特征 [x] 应用 PolynomialFeatures(degree=2)（include_bias=True）得到什么？","o":["[1, x, x²]","[x, x²]","[x²]","[1, x]"],"a":0,"e":"默认还会加入一列常数 1。"},
+   {"q":"训练 MSE 很小，测试 MSE 很大。这是……","o":["Overfitting","Underfitting","Ideal model","数据充足"],"a":0,"e":"模型记住了训练数据中的噪声。"},
+   {"q":"选择多项式次数最可靠的方法是什么？","o":["交叉验证误差最小","训练 R² 最大","永远取 d = 2","取最高次数"],"a":0,"e":"交叉验证是多个划分上测试误差的平均值。"},
    {"q":"np.polyfit(x, y, 2) natijasi [0.5, −3, 7]. Parabola uchi x* = ?","o":["3","−3","7","0.5"],"a":0,"e":"x* = −b/(2a) = 3/1 = 3."}]
   </script></div>
 </section>
@@ -1261,18 +1261,18 @@ print(f"15:30 harorat: {m.predict(pd.DataFrame({'soat': [15.5]}))[0]:.1f}")
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习课题：<b>“回归模型的评估指标”</b>（4 学时）。按照你的题目变体构造（或查找）含 15–30 个点的数据，建立多项式回归模型，并用 MAE、MSE、RMSE、R² 评估。列出 d = 1…6 的训练/测试指标表，并用交叉验证选择次数。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["冰淋的销售和气温 （-5...40°C）：无论是冷还是热，都会导致销售下降.",
-   "手机电池：屏幕亮度 （%） 和单次充电时间.",
-   "棉花产量和灌标准：过多的水也会造成损害.",
-   "球员的年龄和比赛评分 （1838岁）：中高.",
-   "骑自行车的速度和心率.",
-   "汽车的年龄和市场价格：开始快速下降，然后慢慢下降.",
-   "每天的地铁乘客数量 （每小时，两个峰值）.",
-   "计算机的处理器频率 （GGs） 和功耗.",
-   "学习时间和考试成绩：疲劳对训练过度的影响.",
-   "价格与需求：产品价格上时的销售数量 （曲线曲线）.",
-   "葡萄市场订单：距离 （公里） 和交付时间 （分钟）.",
-   "Quyosh panelining quvvati va kun soati (6:00–20:00)."]
+  ["冰淇淋销量与气温（−5…40 °C）：严寒和酷暑时销量都会下降。",
+   "手机电池：屏幕亮度（%）与单次充电续航时间。",
+   "棉花产量与灌溉量：水过多同样有害。",
+   "球员年龄与比赛评分（18–38 岁）：巅峰在中间年龄段。",
+   "自行车手的速度与心率。",
+   "车龄（年）与市场价格：起初贬值快，之后变慢。",
+   "一天中地铁客流量（按小时，有两个高峰）。",
+   "电脑处理器频率（GHz）与功耗。",
+   "学习时长与考试成绩：过度备考带来的疲劳效应。",
+   "价格与需求：商品涨价时的销量（非线性曲线）。",
+   "Uzum Market 订单：距离（公里）与送达时间（分钟）。",
+   "太阳能板功率与一天中的时刻（6:00–20:00）。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1469,7 +1469,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1483,7 +1483,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1504,7 +1504,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' 或 ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1615,7 +1615,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

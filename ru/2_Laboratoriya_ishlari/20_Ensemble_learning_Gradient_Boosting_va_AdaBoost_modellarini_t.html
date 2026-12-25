@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Boosting","d":"Слабые модели <b>последовательно</b> Это ансамбль, который обучает и подталкивает каждого из них исправлять ошибки своего предшественника. <b>bias (показатель)</b> (систематическая ошибка)."},
-   {"t":"Bagging","d":"Загрузка моделей в загрузочных выборках <b>параллельный</b> И в основном, это обучение с помощью голоса и среднего. <b>вариант</b> Это уменьшает вероятность смерти."},
-   {"t":"Слабый ученик (weak learner)","d":"Tasodifiy taxmindan biroz yaxshi model. Odatda <b>stump</b> — bitta bo‘linishli daraxt (<code>max_depth=1</code>)."},
-   {"t":"Вес образца (sample weight)","d":"В AdaBoost значение каждой точки увеличивается с каждым раундом."},
-   {"t":"Alfa (α)","d":"AdaBoost’da har bir zaif modelning ovoz kuchi: <code>α = ½·ln((1−ε)/ε)</code>. Xatosi kichik model ko‘proq ovozga ega."},
-   {"t":"Qoldiq (residual)","d":"Haqiqiy qiymat va joriy bashorat farqi: <code>r = y − F(x)</code>. Gradient Boosting har raundda yangi daraxtni qoldiqlarga (umumiy holda — yo‘qotish gradientiga) o‘qitadi."},
-   {"t":"Скорость обучения (сокращение)","d":"Har bir yangi daraxt hissasini kichraytiruvchi ko‘paytuvchi (0.01–0.3). Kichik lr — ko‘proq daraxt kerak, lekin umumlashtirish odatda yaxshiroq."},
-   {"t":"Early stopping","d":"Результат валидации <code>n_iter_no_change</code> Если он не улучшится в течение раунда, то перестанет тренироваться."}
+   {"t":"Boosting","d":"Ансамблевый метод, обучающий слабые модели <b>последовательно</b> и направляющий каждую на исправление ошибок предыдущих. В основном уменьшает <b>bias</b> (систематическую ошибку)."},
+   {"t":"Bagging","d":"Обучение моделей на бутстрэп-выборках <b>параллельно</b> и независимо с объединением голосованием/усреднением (Random Forest). В основном уменьшает <b>variance</b>."},
+   {"t":"Слабый ученик (weak learner)","d":"Модель чуть лучше случайного угадывания. Обычно <b>stump</b> — дерево с одним разбиением (<code>max_depth=1</code>)."},
+   {"t":"Вес образца (sample weight)","d":"«Важность» каждой точки в AdaBoost. Вес неверно классифицированных точек растёт в каждом раунде."},
+   {"t":"Alfa (α)","d":"Сила голоса каждой слабой модели в AdaBoost: <code>α = ½·ln((1−ε)/ε)</code>. Модель с меньшей ошибкой имеет больший голос."},
+   {"t":"Qoldiq (residual)","d":"Разность между истинным значением и текущим прогнозом: <code>r = y − F(x)</code>. Gradient Boosting в каждом раунде обучает новое дерево на остатках (в общем случае — на градиенте функции потерь)."},
+   {"t":"Learning rate (shrinkage)","d":"Множитель, уменьшающий вклад каждого нового дерева (0.01–0.3). Малый lr требует больше деревьев, но обобщает обычно лучше."},
+   {"t":"Early stopping","d":"Остановка обучения, если результат на валидации не улучшается <code>n_iter_no_change</code> раундов. Число деревьев выбирается автоматически."}
   ]
   </script></div>
 </section>
@@ -724,10 +724,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout note"><b>Замечание о версиях.</b> В scikit-learn 1.4 в браузере <code>AdaBoostClassifier</code> предупреждает, что алгоритм по умолчанию «SAMME.R» устарел, поэтому мы везде пишем <code>algorithm="SAMME"</code>. В новых версиях (1.6+) этот параметр помечен как устаревший, а в самых последних удалён совсем — если на вашем компьютере появится предупреждение или <code>TypeError: unexpected keyword argument 'algorithm'</code>, уберите <code>algorithm="SAMME"</code> (результат не изменится). Параметр базовой модели тоже переименован: старый <code>base_estimator=</code> → новый <code>estimator=</code>. Формула SAMME в sklearn записана без множителя ½ (<code>α = ln((1−ε)/ε)</code>) — все α вдвое больше, но результат голосования и нормированные веса в точности те же.</div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"В Boosting можно одновременно обучать деревья, как в Random Forest.","a":false,"e":"Каждая последующая модель зависит от результатов предыдущих последовательности обучения (вы можете параллелизировать вычисления в одном дереве, но не раунды)."},
-   {"s":"AdaBoost’da og‘irlikli xatosi ε = 0.5 bo‘lgan stump ovozi α = 0 bo‘ladi.","a":true,"e":"ln(0.5/0.5) = ln 1 = 0. Tanga tashlashdek model ansamblga hech narsa qo‘shmaydi."},
-   {"s":"Если вы уменьшаете learning_rate в Gradient Boosting, вам обычно нужно больше n_estimators.","a":true,"e":"Каждое дерево делает меньше шагов требуется больше шагов, чтобы пройти одинаковое расстояние."},
-   {"s":"Бустинг всегда более точен, чем линейная регрессия.","a":false,"e":"Если связь почти линейная, а данных мало (например, load_diabetes), то линейная модель может выиграть это мы увидим сегодня."}]
+  [{"s":"В бустинге деревья можно обучать параллельно (одновременно), как в Random Forest.","a":false,"e":"Каждая следующая модель зависит от результата предыдущих — обучение последовательное. (Вычисления внутри одного дерева распараллелить можно, а раунды — нет.)"},
+   {"s":"В AdaBoost голос stump со взвешенной ошибкой ε = 0.5 равен α = 0.","a":true,"e":"ln(0.5/0.5) = ln 1 = 0. Модель уровня монетки ничего не добавляет ансамблю."},
+   {"s":"Если в Gradient Boosting уменьшить learning_rate, обычно нужно больше n_estimators.","a":true,"e":"Каждое дерево делает меньший шаг — чтобы пройти то же расстояние, нужно больше шагов."},
+   {"s":"Бустинг всегда точнее Linear Regression.","a":false,"e":"Если зависимость почти линейна и данных мало (например, load_diabetes), линейная модель может выиграть — сегодня это увидим."}]
   </script></div>
 </section>
 
@@ -852,10 +852,10 @@ code{color:var(--accent)}
         s+= st.d===0 ? '<line x1="'+c+'" y1="0" x2="'+c+'" y2="300" stroke="#FBBF24" stroke-width="2" stroke-dasharray="6 4"/>' : '<line x1="0" y1="'+(300-c)+'" x2="300" y2="'+(300-c)+'" stroke="#FBBF24" stroke-width="2" stroke-dasharray="6 4"/>'; }
       P.forEach(function(p,i){ var rr=2.5+22*Math.sqrt(Wt[i]), bad=k>0&&((adaF(p,k)>=0?1:-1)!==p[2]);
         s+='<circle cx="'+(p[0]*30).toFixed(1)+'" cy="'+(300-p[1]*30).toFixed(1)+'" r="'+rr.toFixed(1)+'" fill="'+(p[2]>0?'#E879F9':'#38BDF8')+'" fill-opacity=".9" stroke="'+(bad?'#FBBF24':'#13112E')+'" stroke-width="'+(bad?2.5:1)+'"/>'; });
-      svg.setAttribute('viewBox','0 0 300 300'); svg.innerHTML=s; chart(AERR,k,'ошибка ансамбля train',Math.max.apply(null,AERR)||1);
-      if(k===0) info.textContent='Raund 0: barcha og‘irliklar teng (1/40 = 0.025).\nHali birorta stump yo‘q. «Keyingi raund» ni bosing.';
+      svg.setAttribute('viewBox','0 0 300 300'); svg.innerHTML=s; chart(AERR,k,'ошибка ансамбля на train',Math.max.apply(null,AERR)||1);
+      if(k===0) info.textContent='Раунд 0: все веса равны (1/40 = 0.025).\nПока нет ни одного stump. Нажмите «Следующий раунд».';
       else { var st=AS[k-1], ax=st.d===0?'x':'y', mis=0; P.forEach(function(p){ if(stumpPred(st,p)!==p[2]) mis++; });
-        info.textContent='Raund '+k+': stump  '+ax+' ≤ '+st.t.toFixed(2)+' → '+(st.pol>0?'+1':'−1')+', aks holda '+(st.pol>0?'−1':'+1')+'\nog‘irlikli xato ε = '+st.err.toFixed(3)+'   (yakka o‘zi '+mis+' ta nuqtada xato)\novoz kuchi α = ½·ln((1−ε)/ε) = '+st.alpha.toFixed(3)+'\nansambl train aniqligi: '+((1-AERR[k-1])*100).toFixed(1)+'%\nSariq hoshiyali nuqtalar — ansambl hali xato qilayotganlar.'; }
+        info.textContent='Raund '+k+': stump  '+ax+' ≤ '+st.t.toFixed(2)+' → '+(st.pol>0?'+1':'−1')+', иначе '+(st.pol>0?'−1':'+1')+'\nвзвешенная ошибка ε = '+st.err.toFixed(3)+'   (сам по себе ошибается в '+mis+' точках)\nсила голоса α = ½·ln((1−ε)/ε) = '+st.alpha.toFixed(3)+'\ntrain-точность ансамбля: '+((1-AERR[k-1])*100).toFixed(1)+'%\nТочки с жёлтой каймой — те, где ансамбль пока ошибается.'; }
       var h='<table><tr><th>m</th><th>stump</th><th>ε</th><th>α</th></tr>';
       for(var j=Math.max(0,k-5);j<k;j++){ var q=AS[j]; h+='<tr><td>'+(j+1)+'</td><td>'+(q.d===0?'x':'y')+'≤'+q.t.toFixed(2)+'</td><td>'+q.err.toFixed(3)+'</td><td>'+q.alpha.toFixed(3)+'</td></tr>'; }
       tbl.innerHTML=h+'</table>'; }
@@ -869,9 +869,9 @@ code{color:var(--accent)}
       s+='<text x="24" y="14" fill="#34D399" font-size="10" font-family="monospace">F(x)</text><text x="60" y="14" fill="#FBBF24" font-size="10" font-family="monospace">qoldiq r = y − F(x)</text>';
       svg.setAttribute('viewBox','0 0 '+W0+' '+H0); svg.innerHTML=s; chart(GERR,k,'train MSE',MSE0);
       var lr=+lrIn.value;
-      if(k===0) info.textContent='Raund 0: F₀(x) = mean(y) = '+F0.toFixed(3)+' (gorizontal chiziq)\nMSE = '+MSE0.toFixed(3)+'\nSariq chiziqlar — qoldiqlar. Har raundda yangi stump aynan shularni o‘rganadi.';
-      else { var g=GH[k-1]; info.textContent='Raund '+k+': stump qoldiqlarga o‘qitildi:\n  x ≤ '+g.t.toFixed(2)+' → '+(g.a>=0?'+':'')+g.a.toFixed(3)+',  aks holda '+(g.b>=0?'+':'')+g.b.toFixed(3)+'\nF ← F + '+lr.toFixed(2)+' × stump\nMSE = '+GERR[k-1].toFixed(3)+'  (boshida '+MSE0.toFixed(3)+')'+(lr>=0.8&&k>=30?'\nlr katta: egri chiziq shovqinni ham quvib, «zinapoya» bo‘lib qoldi — overfit belgisi.':''); }
-      var h='<table><tr><th>м . 1</th><th>предел</th><th>левый</th><th>правое</th><th>MSE</th></tr>';
+      if(k===0) info.textContent='Raund 0: F₀(x) = mean(y) = '+F0.toFixed(3)+' (gorizontal chiziq)\nMSE = '+MSE0.toFixed(3)+'\nЖёлтые линии — остатки. В каждом раунде новый stump учит именно их.';
+      else { var g=GH[k-1]; info.textContent='Raund '+k+': stump обучен на остатках:\n  x ≤ '+g.t.toFixed(2)+' → '+(g.a>=0?'+':'')+g.a.toFixed(3)+',  иначе '+(g.b>=0?'+':'')+g.b.toFixed(3)+'\nF ← F + '+lr.toFixed(2)+' × stump\nMSE = '+GERR[k-1].toFixed(3)+'  (в начале '+MSE0.toFixed(3)+')'+(lr>=0.8&&k>=30?'\nlr большой: кривая гонится и за шумом и стала «лестницей» — признак переобучения.':''); }
+      var h='<table><tr><th>m</th><th>порог</th><th>слева</th><th>справа</th><th>MSE</th></tr>';
       for(var j=Math.max(0,k-5);j<k;j++){ var q=GH[j]; h+='<tr><td>'+(j+1)+'</td><td>'+q.t.toFixed(2)+'</td><td>'+q.a.toFixed(2)+'</td><td>'+q.b.toFixed(2)+'</td><td>'+GERR[j].toFixed(3)+'</td></tr>'; }
       tbl.innerHTML=h+'</table>'; }
     function draw(){ mEl.textContent=m; if(mode==='ada') drawAda(); else drawGb(); }
@@ -999,10 +999,10 @@ for nom, m in modellar.items():
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"Куда деваются тяготы?","task":"<p>10 ta nuqta, og‘irliklar teng (0.1). Birinchi stump 3 ta nuqtada xato qildi (ε = 0.3).</p>","predict":{"q":"Какова масса каждой точки погрешности после нормализации?","o":["≈ 0.167","0.1 (o‘zgarmaydi)","≈ 0.071","0.3"],"a":0},"result":"<b>≈ 0.167</b> (to‘g‘rilari ≈ 0.071)","why":"AdaBoost’dan keyin xato nuqtalarning umumiy og‘irligi har doim 0.5 ga teng bo‘ladi: 0.5 / 3 ≈ 0.167; to‘g‘rilari: 0.5 / 7 ≈ 0.071.","more":"Это означает, что старые ошибки и старые верные будут столь же сильными для следующего стумпа."},
-   {"t":"Eskirgan parametr","task":"<pre class=\"code\">AdaBoostClassifier(base_estimator=DecisionTreeClassifier(max_depth=1))</pre>","predict":{"q":"scikit-learn 1.4 da nima bo‘ladi?","o":["TypeError: unexpected keyword аргумент ' base_estimator ' (неожиданное ключевое слово)","Ishlaydi, ogohlantirishsiz","Faqat ogohlantirish","base_estimator будет проигнорирован"],"a":0},"result":"<b>TypeError</b>","why":"Parametr 1.2 versiyada <code>estimator</code> ga qayta nomlangan va 1.4 da eski nom butunlay olib tashlangan.","more":"Internetdagi eski darsliklardan kod ko‘chirganda versiyaga e’tibor bering: <code>import sklearn; print(sklearn.__version__)</code>."},
-   {"t":"GB первый раунд","task":"<pre class=\"code\">gb = GradientBoostingClassifier(learning_rate=0.1).fit(X_tr, y_tr)\np1 = next(gb.staged_predict(X_te))</pre>","predict":{"q":"Что прогнозирует модель после первого раунда в неуравновешенном наборе данных (63% / 37%)?","o":["Обычно для всех - групповой класс","Allaqachon 95% aniqlik","Tasodifiy javoblar","Xato beradi"],"a":0},"result":"Чаще всего <b>один класс для всех точек</b>","why":"F₀ — ko‘pchilik sinf tomoniga og‘gan log-odds. lr = 0.1 bilan bitta kichik daraxt uni nol chegaradan oshira olmaydi.","more":"load_breast_cancer’da 1-raund aniqligi aynan 0.629 — bu ko‘pchilik sinf ulushi."},
-   {"t":"Слишком большой learning rate","task":"<pre class=\"code\">GradientBoostingClassifier(learning_rate=50, n_estimators=100)</pre>","predict":{"q":"Nima kutiladi?","o":["Модель сакраб может быть хуже, чем случайность.","Лучший результат","Xato (ValueError)","lr автоматически уменьшается на 1"],"a":0},"result":"Hastie’da test ≈ <b>0.446</b>","why":"Каждый шаг колеблется вокруг слишком большого оптимального, и потеря не уменьшается. &gt; Принимает 0, не ограничивает.","more":"Amalda lr 0.01–0.3 oralig‘ida tanlanadi va n_estimators bilan birga sozlanadi (19-laboratoriya)."}]
+  [{"t":"Куда уходят веса?","task":"<p>10 точек с равными весами (0.1). Первый stump ошибся на 3 точках (ε = 0.3).</p>","predict":{"q":"Какой вес у каждой ошибочной точки после нормировки?","o":["≈ 0.167","0.1 (не меняется)","≈ 0.071","0.3"],"a":0},"result":"<b>≈ 0.167</b> (верные ≈ 0.071)","why":"После AdaBoost суммарный вес ошибочных точек всегда равен 0.5: 0.5 / 3 ≈ 0.167; верные: 0.5 / 7 ≈ 0.071.","more":"То есть для следующего stump старые ошибки и старые верные точки становятся «равносильными»."},
+   {"t":"Устаревший параметр","task":"<pre class=\"code\">AdaBoostClassifier(base_estimator=DecisionTreeClassifier(max_depth=1))</pre>","predict":{"q":"Что произойдёт в scikit-learn 1.4?","o":["TypeError: unexpected keyword argument 'base_estimator'","Работает без предупреждений","Только предупреждение","base_estimator игнорируется"],"a":0},"result":"<b>TypeError</b>","why":"В версии 1.2 параметр переименовали в <code>estimator</code>, а в 1.4 старое имя окончательно удалили.","more":"Копируя код из старых учебников в интернете, следите за версией: <code>import sklearn; print(sklearn.__version__)</code>."},
+   {"t":"Первый раунд GB","task":"<pre class=\"code\">gb = GradientBoostingClassifier(learning_rate=0.1).fit(X_tr, y_tr)\np1 = next(gb.staged_predict(X_te))</pre>","predict":{"q":"Что предсказывает модель после первого раунда на несбалансированном датасете (63% / 37%)?","o":["Часто для всех — класс большинства","Уже 95% точности","Случайные ответы","Выдаст ошибку"],"a":0},"result":"Во многих случаях <b>один класс для всех точек</b>","why":"F₀ — log-odds, смещённые в сторону класса большинства. При lr = 0.1 одно маленькое дерево не может перевести их через ноль.","more":"На load_breast_cancer точность в 1-м раунде ровно 0.629 — это доля класса большинства."},
+   {"t":"Слишком большой learning rate","task":"<pre class=\"code\">GradientBoostingClassifier(learning_rate=50, n_estimators=100)</pre>","predict":{"q":"Чего ожидать?","o":["Модель может «скакать» и стать хуже случайной","Лучший результат","Ошибка (ValueError)","lr автоматически урежется до 1"],"a":0},"result":"На Hastie тест ≈ <b>0.446</b>","why":"Каждый шаг слишком велик — колебания вокруг оптимума, потери не уменьшаются. sklearn принимает lr &gt; 0 и не ограничивает его.","more":"На практике lr выбирают в диапазоне 0.01–0.3 и настраивают вместе с n_estimators (лабораторная работа 19)."}]
   </script></div>
 </section>
 
@@ -1347,11 +1347,11 @@ print("G‘olib:", natija[0][2], "| farq:", f"{farq:.3f}", "| ishonchli" if farq
     <p><b>AdaBoost</b> — веса: ошибки увеличиваются, α = ½·ln((1−ε)/ε), stump. <b>Gradient Boosting</b> — остатки: каждое дерево учит r = y − F, F += lr·daraxt. <b>lr ↓ ⇒ n_estimators ↑</b>, early stopping сам выбирает число деревьев. Сравнение — одинаковый CV, среднее ± std и обязательно с простой базовой моделью.</p></div>
   <div class="hayot"><b>В жизни:</b> банковские скоринговые системы (выдавать ли кредит), прогноз оттока абонентов (churn) у операторов связи, рейтинги «вам может понравиться» в интернет-магазинах — на табличных данных gradient boosting (XGBoost/LightGBM/CatBoost) одна из самых распространённых «рабочих лошадок». А AdaBoost исторически применялся в знаменитом детекторе лиц Viola–Jones (2001): первые поколения функции обведения лица рамкой в цифровых фотоаппаратах опирались на эту идею.</div>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Какие очки на AdaBoost становятся более важными при переходе в следующий раунд?","o":["Показатели текущей ошибки классификации стержней","Показатели правильно классифицированных точек","Показать выделенные точки","Все точки одинаковые"],"a":0,"e":"Ошибки х e^α, верные х e^(−α), затем нормализация."},
-   {"q":"На что будет учиться дерево в m-раунде Gradient Boosting (квадратная убыль)?","o":["Qoldiqlarga: y − F_{m−1}(x)","Asl y ga","Og‘irlikli nuqtalarga","Bootstrap tanlanmaga"],"a":0,"e":"Отрицательный градиент квадратического убывания - это остаток."},
-   {"q":"learning_rate 0.1 dan 0.01 ga tushirildi. Sifatni saqlash uchun odatda nima qilinadi?","o":["увеличение n_estimators примерно в 10 раз (или early stopping)","Уменьшить n_estimators","Онулить max_depth","Hech narsa"],"a":0,"e":"Каждый шаг должен быть в 10 раз меньше больше."},
-   {"q":"Какой компонент ошибок снижает багирование и повышение?","o":["Багинг variance, повышение bias","Оба только bias","Багинг bias, boosting variance (отклонение)","Они оба не могут контролировать только"],"a":0,"e":"Bagging ko‘p beqaror modelni o‘rtachalaydi; boosting sodda modellardan murakkab funksiya quradi."},
-   {"q":"Ikki model CV natijasi: 0.841 ± 0.030 va 0.836 ± 0.028. To‘g‘ri xulosa?","o":["Разница в std фактически равна, нужно смотреть на дополнительные критерии (скорость, простота)","Первое - явно лучше","Ikkinchisi yaxshiroq","CV не достоверно, выбор должен зависеть от теста"],"a":0,"e":"0.005 farq fold’lar tebranishidan ancha kichik."}]
+  [{"q":"Веса каких точек растут в AdaBoost при переходе к следующему раунду?","o":["Тех, что текущий stump классифицировал неверно","Тех, что классифицированы верно","Случайно выбранных точек","Всех точек одинаково"],"a":0,"e":"Ошибочные × e^α, верные × e^(−α), затем нормировка."},
+   {"q":"На чём обучается дерево m-го раунда Gradient Boosting (при квадратичной функции потерь)?","o":["Qoldiqlarga: y − F_{m−1}(x)","Asl y ga","На взвешенных точках","Bootstrap tanlanmaga"],"a":0,"e":"Антиградиент квадратичной функции потерь — это и есть остаток."},
+   {"q":"learning_rate снизили с 0.1 до 0.01. Что обычно делают, чтобы сохранить качество?","o":["Увеличить n_estimators примерно в 10 раз (или early stopping)","Уменьшить n_estimators","Сделать max_depth равным 0","Ничего"],"a":0,"e":"Каждый шаг в 10 раз меньше — нужно больше шагов."},
+   {"q":"Какую составляющую ошибки в основном уменьшают bagging и boosting?","o":["Bagging — variance, boosting — bias","Оба только bias","Bagging — bias, boosting — variance","Оба только шум"],"a":0,"e":"Bagging усредняет много неустойчивых моделей; boosting строит сложную функцию из простых моделей."},
+   {"q":"Результаты CV двух моделей: 0.841 ± 0.030 и 0.836 ± 0.028. Верный вывод?","o":["Разница в пределах std — практически равны, нужно смотреть на другие критерии (скорость, простота)","Первая однозначно лучше","Второй лучше","CV ненадёжна, выбирать надо по тесту"],"a":0,"e":"Разница 0.005 намного меньше колебаний между фолдами."}]
   </script></div>
 </section>
 
@@ -1380,13 +1380,13 @@ print("G‘olib:", natija[0][2], "| farq:", f"{farq:.3f}", "| ishonchli" if farq
    "load_wine: 3 sinfli klassifikatsiya; GB va AdaBoost feature_importances_ taqqoslamasi.",
    "load_digits: 10 sinf; HistGradientBoostingClassifier ni ham qo‘shing va vaqtni solishtiring.",
    "load_diabetes: regressiya (R², MAE); LinearRegression bazaviy model sifatida majburiy.",
-   "make_moons(n_samples=1000, noise=0.3): klassifikatsiya; qaror chegaralarini matplotlib’da chizing.",
-   "make_classification(n_samples=1500, n_features=20, n_informative=6, flip_y=0.1): shovqinli yorliqlar tajribasi.",
-   "make_regression(n_samples=800, n_features=10, noise=20): regressiya; GB loss=\"huber\" va \"squared_error\".",
-   "make_friedman1(n_samples=1000, noise=1.0): nochiziqli regressiya; staged egri chiziq va early stopping.",
+   "make_moons(n_samples=1000, noise=0.3): классификация; постройте границы решения в matplotlib.",
+   "make_classification(n_samples=1500, n_features=20, n_informative=6, flip_y=0.1): эксперимент с зашумлёнными метками.",
+   "make_regression(n_samples=800, n_features=10, noise=20): регрессия; GB loss=\"huber\" и \"squared_error\".",
+   "make_friedman1(n_samples=1000, noise=1.0): нелинейная регрессия; staged-кривая и early stopping.",
    "load_iris: kichik dataset; boosting bu yerda foyda beradimi? std bilan asoslang.",
-   "make_circles(n_samples=800, noise=0.15, factor=0.5): AdaBoost stump’lar soni 10/50/200 bo‘lganda chegara qanday o‘zgaradi.",
-   "load_breast_cancer: muvozanatsizlik (y==0 ni 1 qiling): class_weight / sample_weight bilan boosting va bagging."]
+   "make_circles(n_samples=800, noise=0.15, factor=0.5): как меняется граница при 10/50/200 stump в AdaBoost.",
+   "load_breast_cancer: несбалансированность (сделайте y==0 равным 1): boosting и bagging с class_weight / sample_weight."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1620,7 +1620,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Запомните горячие клавиши');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' или ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1731,7 +1731,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/1_Maruza_darslari/14_Model_optimization.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/1_Maruza_darslari/14_Model_optimization.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/1_Maruza_darslari/14_Model_optimization.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/1_Maruza_darslari/14_Model_optimization.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/1_Maruza_darslari/14_Model_optimization.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "M14", "kind": "maruza", "num": 14, "prog": "ml", "title": "模型优化（Model optimization）", "lead": "模型建好了，但它的“旋钮”——树的深度、邻居数量、C 和 gamma——该怎么调？如果随意挑选并总在测试集上检验，最终你连测试集也会“背下来”。本课你将学习诚实评估模型的方法（hold-out、k 折、分层以及时间序列交叉验证）和系统化搜索超参数的方法（grid search、random search），并亲眼看到 data leakage 这个陷阱。", "duration": "2 个学时（80 分钟）", "goals": ["区分模型参数与超参数", "解释训练集、验证集和测试集的作用，以及为何不能用测试集调参", "运用 k-fold、stratified k-fold、leave-one-out 和 TimeSeriesSplit 方法", "解读 cross_val_score 和 cross_validate 的结果（均值 ± std）", "借助 Pipeline 防止交叉验证内部的数据泄漏", "用 GridSearchCV 和 RandomizedSearchCV 选择超参数并读懂结果", "解释为什么 random search 往往比 grid search 更高效"], "plan": ["交叉验证、网格搜索、随机搜索与超参数调优"], "file": "14_Model_optimization.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M14", "kind": "maruza", "num": 14, "prog": "ml", "title": "模型优化（Model optimization）", "lead": "模型建好了，但它的“旋钮”——树的深度、邻居数量、C 和 gamma——该怎么调？如果随意挑选并总在测试集上检验，最终你连测试集也会“背下来”。本课你将学习诚实评估模型的方法（hold-out、k 折、分层以及时间序列交叉验证）和系统化搜索超参数的方法（grid search、random search），并亲眼看到 data leakage 这个陷阱。", "duration": "2课时（80分钟）", "goals": ["区分模型参数与超参数", "解释训练集、验证集和测试集的作用，以及为何不能用测试集调参", "运用 k-fold、stratified k-fold、leave-one-out 和 TimeSeriesSplit 方法", "解读 cross_val_score 和 cross_validate 的结果（均值 ± std）", "借助 Pipeline 防止交叉验证内部的数据泄漏", "用 GridSearchCV 和 RandomizedSearchCV 选择超参数并读懂结果", "解释为什么 random search 往往比 grid search 更高效"], "plan": ["交叉验证、网格搜索、随机搜索与超参数调优"], "file": "14_Model_optimization.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>机器学习入门</span></a>
@@ -670,16 +670,16 @@ code{color:var(--accent)}
   <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"参数 （模型参数）","d":"模型从数据中学习的值：线性回归率，树上的分数边界."},
-   {"t":"Giperparametr (hyperparameter)","d":"在训练之前，人类 （或搜索算法） 选择的设置是：max_depth，n_neighbors，C，learning_rate."},
-   {"t":"Validatsiya to‘plami","d":"这是一个不参与训练的部分，用于选择超级参数. 与测试集不同的是，它是用来\"设置\"."},
-   {"t":"Hold-out","d":"通过 train/validation （或 train/test） 将数据分成一个单元.这很简单，但根据结果的分割情况会有所变化."},
-   {"t":"K-fold cross-validation","d":"Ma’lumot k ta teng qismga (fold) bo‘linadi; har bir qism navbat bilan validatsiya, qolganlari train. k ta baho o‘rtachasi olinadi."},
-   {"t":"Stratified k-fold","d":"每个文件中的k-fold是保持整个数据中类比的标准选择，在分类中 （特别是不均衡的类）."},
-   {"t":"网格搜索","d":"通过交叉验证测试所有预先给定的 （网状） 的超参数组合，然后选择最好的."},
-   {"t":"随机搜索（Random search）","d":"从分布中随机选择n_iter次测试超参数. 在相同的预算下，通常比网格更有效."},
-   {"t":"数据泄露","d":"验证或测试数据的信息被入到教学中，结果是评估过度乐观."},
-   {"t":"Nested cross-validation","d":"内部简历选择超级参数，外部简历对整个\"识别+培训\"过程进行诚实的评估."}
+   {"t":"参数（model parameter）","d":"模型在训练中自行从数据里学到的值：线性回归系数、决策树的划分阈值。"},
+   {"t":"Giperparametr (hyperparameter)","d":"训练前由人（或搜索算法）选定的设置：max_depth、n_neighbors、C、learning_rate。"},
+   {"t":"验证集","d":"不参与训练、用于选择超参数的部分。与测试集不同，它用于“调参”。"},
+   {"t":"Hold-out","d":"把数据一次性划分为 train/validation（或 train/test）。简单，但结果会随划分方式“跳动”。"},
+   {"t":"K-fold cross-validation","d":"数据分为 k 个等份（fold）；每份轮流作验证集，其余作训练集。取 k 次评分的平均值。"},
+   {"t":"Stratified k-fold","d":"每个 fold 都保持与整体数据相同类别比例的 k-fold。分类任务（尤其类别不平衡时）的标准选择。"},
+   {"t":"网格搜索","d":"用交叉验证尝试预先给定的全部超参数组合（网格），选出最优者。"},
+   {"t":"随机搜索（Random search）","d":"从分布中随机抽取超参数尝试 n_iter 次。在相同预算下往往比网格搜索更高效。"},
+   {"t":"数据泄漏（data leakage）","d":"验证或测试数据的信息“泄漏”进训练过程。结果是评价过于乐观。"},
+   {"t":"Nested cross-validation","d":"内层 CV 用于选择超参数，外层 CV 用于对整个“选择 + 训练”过程做公正评估。"}
   ]
   </script></div>
 </section>
@@ -787,9 +787,9 @@ print(f"Eng kichik: {min(natija):.3f}, eng katta: {max(natija):.3f}")
         var one=(mode!=='lo')&&(a===0||b===0); if(one) bad++;
         h+='<span class="'+(one?'m14-bad':'')+'">val A:'+a+' B:'+b+'</span></div>'; }
       g.innerHTML=h;
-      var t={kf:'KFold (shuffle=False): foldlar ketma-ket bo‘laklar. ',ks:'KFold(shuffle=True, random_state=7): avval aralashtirib, keyin bo‘ladi. ',sk:'StratifiedKFold: har foldda A:B nisbati ≈ 12:8 saqlanadi. ',ts:'时间序列分割：火车总是从验证中获取，而不是从未来学习. ',lo:'Leave-One-Out: k = n = 20; har safar bitta obyekt validatsiyada. Juda qimmat, katta n uchun noqulay. '}[mode];
-      t+=bad?('\n'+bad+' 只有 BITTA 的类在每个中被验证 ， 这个的值是不确定的 （类平衡失效）.'):'\nHar bir foldda ikkala sinf ham bor.';
-      if(mode==='ts') t+='\nDiqqat: boshidagi obyektlar hech qachon validatsiyada emas, oxirgilari hech qachon train’da emas — vaqt qatorlari uchun bu to‘g‘ri.';
+      var t={kf:'KFold（shuffle=False）：各 fold 是连续的片段。 ',ks:'KFold(shuffle=True, random_state=7)：先打乱，再划分。 ',sk:'StratifiedKFold：每个 fold 保持 A:B ≈ 12:8 的比例。 ',ts:'TimeSeriesSplit：训练集总在验证集之前——不会“从未来”学习。 ',lo:'Leave-One-Out：k = n = 20；每次只留一个对象做验证。代价很高，n 大时不实用。 '}[mode];
+      t+=bad?('\n'+bad+' 个 fold 的验证部分只有一个类别——该 fold 的评分不可靠（类别平衡被破坏）。'):'\n每个 fold 中两个类别都有。';
+      if(mode==='ts') t+='\n注意：开头的对象从不进入验证集，末尾的对象从不进入训练集——对时间序列来说这是正确的。';
       w.querySelector('.m14-st').textContent=t; }
     w.querySelectorAll('.m14-tab').forEach(function(b){ b.addEventListener('click',function(){ mode=b.dataset.m; w.querySelectorAll('.m14-tab').forEach(function(x){ x.classList.toggle('on',x===b); }); draw(); }); });
     w.querySelector('.m14-k').addEventListener('input',draw); draw();
@@ -913,7 +913,7 @@ print(jad.round(3))
     function X(c){ return P+c*(W-P-8); } function Y(g){ return H-P-g*(H-P-8); }
     function base(cx){ var img=cx.createImageData(W,H); for(var py=0;py<H;py++) for(var px=0;px<W;px++){ var c=(px-P)/(W-P-8), g=(H-P-py)/(H-P-8), o=(py*W+px)*4;
         if(c<0||c>1||g<0||g>1){ img.data[o+3]=0; continue; } var v=f(c,g), t=Math.max(0,Math.min(1,(v-0.58)/0.4)); img.data[o]=20+t*212; img.data[o+1]=17+t*104; img.data[o+2]=46+t*203; img.data[o+3]=255; }
-      cx.putImageData(img,0,0); cx.fillStyle='#8580B0'; cx.font='10px JetBrains Mono, monospace'; cx.fillText('C (log) → muhim',W-120,H-10); cx.save(); cx.translate(12,Y(0.15)); cx.rotate(-Math.PI/2); cx.fillText('玛 （日志） →几乎没有影响',0,0); cx.restore(); }
+      cx.putImageData(img,0,0); cx.fillStyle='#8580B0'; cx.font='10px JetBrains Mono, monospace'; cx.fillText('C（log）→ 重要',W-120,H-10); cx.save(); cx.translate(12,Y(0.15)); cx.rotate(-Math.PI/2); cx.fillText('gamma（对数）→ 几乎无影响',0,0); cx.restore(); }
     function gridPts(m){ var a=[]; for(var i=0;i<m;i++) for(var j=0;j<m;j++) a.push([m===1?0.5:i/(m-1), m===1?0.5:j/(m-1)]); return a; }
     function best(A){ var b=A[0]; A.forEach(function(p){ if(f(p[0],p[1])>f(b[0],b[1])) b=p; }); return b; }
     function pts(cx,A,sq){ var b=best(A); A.forEach(function(p){ cx.fillStyle=(p===b)?'#FBBF24':'#F1EEFF'; cx.strokeStyle='#0B1020'; cx.lineWidth=2; cx.beginPath(); if(sq) cx.rect(X(p[0])-5,Y(p[1])-5,10,10); else cx.arc(X(p[0]),Y(p[1]),5.5,0,7); cx.stroke(); cx.fill(); });
@@ -922,13 +922,13 @@ print(jad.round(3))
     function draw(extra){ var m=+w.querySelector('.m14-b').value, G=gridPts(m);
       var c1=w.querySelector('.m14-c1').getContext('2d'), c2=w.querySelector('.m14-c2').getContext('2d'); base(c1); base(c2);
       var bg=pts(c1,G,true), br=pts(c2,RP,false), mx=f(0.71,0.35);
-      var t='Haqiqiy maksimum: '+mx.toFixed(3)+'\nGrid ('+m+'×'+m+'): eng yaxshi '+f(bg[0],bg[1]).toFixed(3)+' — C ning faqat '+m+' ta turli qiymati sinaldi (pastdagi qizil chiziqchalar)\nRandom ('+(m*m)+' 点）： 最好的 '+f(br[0],br[1]).toFixed(3)+' — C ning '+(m*m)+' 测试了不同的值';
+      var t='真实最大值： '+mx.toFixed(3)+'\nGrid ('+m+'×'+m+'): eng yaxshi '+f(bg[0],bg[1]).toFixed(3)+' ——C 只尝试了 '+m+' 个不同的值（下方红色短线）\nRandom（'+(m*m)+' 个点）：最优 '+f(br[0],br[1]).toFixed(3)+' ——C 尝试了 '+(m*m)+' 个不同的值';
       w.querySelector('.m14-st').textContent=t+(extra||''); }
     w.querySelector('.m14-b').addEventListener('change',function(){ newR(); draw(); });
     w.querySelector('.m14-new').addEventListener('click',function(){ newR(); draw(); });
     w.querySelector('.m14-rep').addEventListener('click',function(){ var m=+w.querySelector('.m14-b').value, G=gridPts(m), gb=f.apply(null,best(G)), s=0, win=0, T=500;
       for(var r=0;r<T;r++){ var A=[]; for(var i=0;i<m*m;i++) A.push([rnd(),rnd()]); var v=f.apply(null,best(A)); s+=v; if(v>gb) win++; }
-      draw('\n\n'+T+' 随机搜索在每次重复中平均最佳： '+(s/T).toFixed(3)+'; grid natijasi: '+gb.toFixed(3)+'.\nRandom search '+Math.round(100*win/T)+'在百分之十的情況下，它超越了網格.'); });
+      draw('\n\n'+T+' 次重复中，random search 最优结果的平均值： '+(s/T).toFixed(3)+'; grid natijasi: '+gb.toFixed(3)+'.\nRandom search '+Math.round(100*win/T)+'% 的情况下找到了比网格搜索更好的结果。'); });
     newR(); draw();
   })();
   </script>
@@ -988,13 +988,13 @@ for d, a, b in zip(chuq, tr.mean(axis=1), va.mean(axis=1)):
 
   <h3>9. 实际工作流程</h3>
   <div class="w-order" data-title="模型调参的正确顺序" data-desc="请将步骤按正确顺序排列。"><script type="application/json">
-  ["Ma’lumotni train va test ga bo‘lish (stratify=y, random_state) — test seyfga","将所有预处理步骤和模型汇集到Pipeline","通过交叉验证来获得简单的基准模型评估","设置超参数网或分布","在火车上运行 GridSearchCV / RandomizedSearchCV","分析 best_params_ ，cv_results_ 和验证曲线","在测试套件中一次性评估和报告所选模型"]
+  ["把数据分为 train 和 test（stratify=y、random_state）——测试集锁进保险箱","把所有预处理步骤和模型组装进 Pipeline","用交叉验证得到一个简单基线模型的评分以供比较","设定超参数的网格或分布","在 train 上运行 GridSearchCV / RandomizedSearchCV","分析 best_params_、cv_results_ 和验证曲线","在测试集上对选定模型评估一次并撰写报告"]
   </script></div>
   <div class="w-tf" data-title="快速检测：主题 14.1"><script type="application/json">
-  [{"s":"根据测试结果选择超参数是正常的.","a":false,"e":"这样，测试结果就会更乐观. 选择在验证/简历中，而测试只能在最后."},
-   {"s":"在5倍CV中，每个对象只能被验证一次.","a":true,"e":"文件会被分成不切断数据的部分."},
-   {"s":"10fold GridSearchCV提供20个模型，其中4个是C值和5个是马值.","a":false,"e":"4 · 5 = 20 kombinatsiya, har biri 10 marta: 200 ta (+1 refit)."},
-   {"s":"Vaqt qatorlari uchun shuffle=True bilan KFold ishlatish to‘g‘ri.","a":false,"e":"模型会对\"未来\"进行学习.需要TimeSeriesSplit."}]
+  [{"s":"根据测试集结果来选超参数是正常做法。","a":false,"e":"那样测试评价会偏乐观。选择应在验证集/CV 上进行，测试集只在最后使用。"},
+   {"s":"在 5-fold CV 中，每个对象恰好参与验证一次。","a":true,"e":"各 fold 把数据划分为互不重叠的部分。"},
+   {"s":"用 4 个 C 值和 5 个 gamma 值做 10-fold GridSearchCV，会训练 20 个模型。","a":false,"e":"4 · 5 = 20 种组合，每种 10 次：共 200 个（+1 次 refit）。"},
+   {"s":"对时间序列使用 shuffle=True 的 KFold 是正确的。","a":false,"e":"模型会“从未来”学习。应使用 TimeSeriesSplit。"}]
   </script></div>
 </section>
 
@@ -1145,23 +1145,23 @@ print(f"CV: {rs.best_score_:.4f}")
     <div><span class="e">:ik-yurak:</span><b>医学</b>为了避免同一患者的多份化验分到不同的折中，需使用 GroupKFold——否则模型会“认出”患者。</div>
   </div>
   <div class="w-match" data-title="情形与正确的 CV 方法"><script type="application/json">
-  [["信用欺诈：1%是骗人的，99%是诚实的.","StratifiedKFold"],["明天的汇率预测","TimeSeriesSplit"],["一个病人的20张X光照片","GroupKFold"],["只有25个对象的实验数据","Leave-One-Out"],["混合式的房价 （回归）","KFold(shuffle=True)"]]
+  [["信贷欺诈：1% 欺诈者，99% 守信者","StratifiedKFold"],["预测明天的汇率","TimeSeriesSplit"],["同一患者的 20 张 X 光片","GroupKFold"],["只有 25 个对象的实验数据","Leave-One-Out"],["顺序随机的房价数据（回归）","KFold(shuffle=True)"]]
   </script></div>
 </section>
 
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 14 结业测试"><script type="application/json">
-  [{"q":"下面哪一个是超级参数？","o":["在 k-NN 中的 n_neighbors","线性回归系数","树上的分界线 （合）","SVM 的基向量"],"a":0,"e":"Giperparametr o‘qitishdan oldin tanlanadi; qolganlari fit() natijasi."},
-   {"q":"在 5-fold CV 中模型要训练多少次？","o":["5","1","4","10"],"a":0,"e":"每个只能验证一次."},
-   {"q":"如果分类不平衡，推哪个简历？","o":["StratifiedKFold","KFold(shuffle=False)","TimeSeriesSplit","Hold-out 50/50"],"a":0,"e":"每个子都保持了分类的比例."},
-   {"q":"Grid: C — 5 qiymat, gamma — 4 qiymat, kernel — 2 qiymat, cv = 3. Nechta CV o‘qitish?","o":["120","11","40","60"],"a":0,"e":"5·4·2 = 40 kombinatsiya × 3 = 120."},
-   {"q":"什么是随机搜索与网格搜索的主要优势？","o":["在相同的预算中测试多个不同的重要参数值","始终找到全局最佳值","不需要交叉验证","仅适用于整数设置"],"a":0,"e":"伯格斯特拉和班吉奥 （2012） 的观察结果."},
-   {"q":"什么是防止数据泄露的主要手段？","o":["在管道中预处理","放大测试集","添加随机状态","Ko‘proq fold"],"a":0,"e":"管道只能在列车上放入每个折叠的扩展器/选择器."},
-   {"q":"在 GridSearchCV 中的 best_estimator_ 是什么？","o":["在全列车中重新训练的模型","第一个文件模型","最好的简历价格","Parametrlar lug‘ati"],"a":0,"e":"refit=True bo‘lsa avtomatik qayta o‘qitiladi."},
-   {"q":"为什么 KFold 错误？","o":["模型可以从未来的数据中学习，从而获得乐观的预测.","Hisoblash sekinlashadi","减少文件的数量","这里给出了错误"],"a":0,"e":"实际上，我们无法预知未来."},
-   {"q":"对于参数C，哪个网更好？","o":["[0.01, 0.1, 1, 10, 100]","[1, 2, 3, 4, 5]","[0.5, 0.6, 0.7]","[100]"],"a":0,"e":"C 的作用与顺序有关."},
-   {"q":"为什么我们需要嵌入式简历？","o":["为了合理的估价 ，同时考虑了超级参数选择过程","清除数据","测试更多选项","用于加快模型"],"a":0,"e":"选择内部简历，评估外部简历."}]
+  [{"q":"下列哪个是超参数？","o":["k-NN 中的 n_neighbors","线性回归的系数","树中的划分阈值（由 fit 找到）","SVM 的支持向量"],"a":0,"e":"超参数在训练前选定；其余都是 fit() 的结果。"},
+   {"q":"在 5-fold CV 中模型要训练多少次？","o":["5","1","4","10"],"a":0,"e":"每个 fold 做一次验证集。"},
+   {"q":"分类中类别不平衡时推荐哪种 CV？","o":["StratifiedKFold","KFold(shuffle=False)","TimeSeriesSplit","Hold-out 50/50"],"a":0,"e":"每个 fold 中都保持类别比例。"},
+   {"q":"网格：C 取 5 个值，gamma 取 4 个值，kernel 取 2 个值，cv = 3。CV 中要训练多少次？","o":["120","11","40","60"],"a":0,"e":"5·4·2 = 40 kombinatsiya × 3 = 120."},
+   {"q":"random search 相比 grid search 的主要优势是什么？","o":["相同预算下能尝试重要参数的更多不同取值","总能找到全局最优","不需要交叉验证","只适用于整数型参数"],"a":0,"e":"这是 Bergstra 和 Bengio（2012）的发现。"},
+   {"q":"防止数据泄漏的主要手段是什么？","o":["在 Pipeline 内做预处理","扩大测试集","设置 random_state","更多的 fold"],"a":0,"e":"Pipeline 在每个 fold 中只在训练部分上 fit scaler/selector。"},
+   {"q":"GridSearchCV 中的 best_estimator_ 是什么？","o":["用最优参数在全部训练集上重新训练的模型","第一个 fold 的模型","最优 CV 评分","参数字典"],"a":0,"e":"当 refit=True 时会自动重新训练。"},
+   {"q":"为什么对时间序列用带 shuffle 的普通 KFold 是错误的？","o":["模型从未来数据中学习，评分偏乐观","计算变慢","fold 数量减少","sklearn 会报错"],"a":0,"e":"现实中并没有未来的数据。"},
+   {"q":"对参数 C，哪种网格更好？","o":["[0.01, 0.1, 1, 10, 100]","[1, 2, 3, 4, 5]","[0.5, 0.6, 0.7]","[100]"],"a":0,"e":"C 的影响取决于数量级（对数刻度）。"},
+   {"q":"为什么需要嵌套 CV（nested CV）？","o":["为了得到把超参数选择过程也计入的公正评价","为了清洗数据","为了尝试更多参数","为了让模型更快"],"a":0,"e":"内层 CV 做选择，外层 CV 做评估。"}]
   </script></div>
 </section>
 
@@ -1185,18 +1185,18 @@ print(f"CV: {rs.best_score_:.4f}")
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习主题：<b>“交叉验证与超参数优化”</b>（4 学时）。按你所在的变式：（1）划分 train/test；（2）构建 Pipeline；（3）在相同预算下比较 GridSearchCV 和 RandomizedSearchCV；（4）绘制 validation curve；（5）在 test 上对最终模型评估一次。报告中每个结果都写成“均值 ± std”的形式。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["load_breast_cancer + SVC: C va gamma, scoring=\"roc_auc\".",
-   "load_wine + KNeighborsClassifier： n_neighbors， weights， p （曼哈顿/欧克利德） 在线查看",
+  ["load_breast_cancer + SVC：C 和 gamma，scoring=\"roc_auc\"。",
+   "load_wine + KNeighborsClassifier：n_neighbors、weights、p（曼哈顿/欧几里得）。",
    "load_digits + RandomForestClassifier: n_estimators, max_depth, max_features (RandomizedSearchCV, n_iter=20).",
-   "load_diabetes + Ridge: alpha (logarifmik to‘r), scoring=\"neg_mean_absolute_error\".",
+   "load_diabetes + Ridge：alpha（对数网格），scoring=\"neg_mean_absolute_error\"。",
    "load_iris + DecisionTreeClassifier: max_depth, min_samples_leaf, criterion; nested CV bahosi.",
    "load_breast_cancer + LogisticRegression: C, penalty (l1/l2, solver=\"liblinear\"), scoring=\"f1\".",
-   "load_digits + Pipeline(PCA, SVC): n_components va C birgalikda.",
-   "load_wine + GradientBoostingClassifier：学习率，估计数和最大深度",
-   "make_classification(weights=[0.9, 0.1]) + LogisticRegression: accuracy va balanced_accuracy bilan sozlash farqi.",
-   "O‘zingiz tuzgan sotuvlar vaqt qatori (24 oy, shartli) + Ridge: TimeSeriesSplit va KFold(shuffle) natijalari farqi.",
-   "load_breast_cancer + AdaBoostClassifier： n_estimators 和 learning_rate， 验证曲线. 这是一个非常好的方法.",
-   "load_digits + KNeighborsClassifier： 泄漏经验 （在扩展管道内和外部）."]
+   "load_digits + Pipeline(PCA, SVC)：n_components 与 C 联合调优。",
+   "load_wine + GradientBoostingClassifier：learning_rate、n_estimators、max_depth。",
+   "make_classification(weights=[0.9, 0.1]) + LogisticRegression：按 accuracy 与按 balanced_accuracy 调参的差异。",
+   "自行编制的销售时间序列（24 个月，虚构数据）+ Ridge：TimeSeriesSplit 与 KFold(shuffle) 的结果差异。",
+   "load_breast_cancer + AdaBoostClassifier：n_estimators 与 learning_rate，验证曲线。",
+   "load_digits + KNeighborsClassifier：数据泄漏实验（在 Pipeline 内与外做缩放）。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1394,7 +1394,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1408,7 +1408,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1429,7 +1429,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' 或 ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1540,7 +1540,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

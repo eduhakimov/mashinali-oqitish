@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Confusion matrix","d":"A table of the number of objects in actual classes (rows) and predicted classes (columns). Diagonal Correct answers."},
-   {"t":"TP, FP, FN, and TN","d":"True Positive — to‘g‘ri «ha»; False Positive — noto‘g‘ri «ha» (I tur xato, «yolg‘on signal»); False Negative — noto‘g‘ri «yo‘q» (II tur xato, «o‘tkazib yuborish»); True Negative — to‘g‘ri «yo‘q»."},
-   {"t":"Precision (aniqlik)","d":"<code>TP / (TP + FP)</code> How many people who say \" model ha\" are actually ha?"},
-   {"t":"Recall (fullness, sensitivity)","d":"<code>TP / (TP + FN)</code> How many of the real ha are found."},
-   {"t":"Specificity","d":"<code>TN / (TN + FP)</code> How many of the real notes were not called correctly notes."},
-   {"t":"F1-score","d":"Harmonic mean of precision and recall: <code>2·P·R / (P + R)</code>The lower one, the lower F1."},
-   {"t":"Classification report","d":"A table of precision, recall, F1, and support for each class (the number of objects in that class), as well as accuracy, macro avg, weighted avg."},
-   {"t":"Resolution threshold","d":"Ehtimollik shu qiymatdan katta bo‘lsa «ha» deyiladi (sukut bo‘yicha 0.5). Uni o‘zgartirib precision va recall muvozanati boshqariladi."}
+   {"t":"Confusion matrix","d":"A table counting objects by true classes (rows) and predicted classes (columns). The diagonal holds the correct answers."},
+   {"t":"TP, FP, FN, and TN","d":"True Positive: a correct “yes”; False Positive: a wrong “yes” (Type I error, “false alarm”); False Negative: a wrong “no” (Type II error, “miss”); True Negative: a correct “no”."},
+   {"t":"Precision","d":"<code>TP / (TP + FP)</code>: what share of the model's “yes” answers are really “yes”."},
+   {"t":"Recall (completeness, sensitivity)","d":"<code>TP / (TP + FN)</code>: what share of the real “yes” cases were found."},
+   {"t":"Specificity","d":"<code>TN / (TN + FP)</code>: what share of the real “no” cases were correctly answered “no”."},
+   {"t":"F1-score","d":"The harmonic mean of precision and recall: <code>2·P·R / (P + R)</code>. If one is low, F1 is low too."},
+   {"t":"Classification report","d":"A table of precision, recall, F1 and support (number of objects of that class) per class, plus accuracy, macro avg and weighted avg."},
+   {"t":"Decision threshold","d":"If the probability is greater than this value, the answer is “yes” (0.5 by default). Changing it controls the balance of precision and recall."}
   ]
   </script></div>
 </section>
@@ -727,10 +727,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout def"><span class="ct">Multiclass: averages</span><p>Each class is taken in turn as “positive” and P, R, F1 are computed. Then: <b>macro avg</b> is the simple mean over classes (each class has equal weight, so small classes count too); <b>weighted avg</b> is the mean weighted by support (large classes dominate). A big gap between them means the small classes are predicted badly.</p></div>
   <div class="w-tf" data-title="Warm-up"><script type="application/json">
-  [{"s":"When recall is increased, the accuracy usually decreases.","a":true,"e":"To find more ha, the threshold is lowered false signals (FP) are increased."},
-   {"s":"F1 = (P + R) / 2.","a":false,"e":"F1 Harmonic Mean: 2PR/(P + R) It's closer to the minor value."},
-   {"s":"The result of the binary confusion_matrix is [TN, FP], [FN, TP].","a":true,"e":"Classes are in order 0, 1: row truth, column prophecy."},
-   {"s":"Accuracy is the most reliable metric in unbalanced data.","a":false,"e":"The accuracy paradox: guessing the majority of a class also yields high accuracy."}]
+  [{"s":"When recall is raised, precision usually falls.","a":true,"e":"To find more “yes” cases the threshold is lowered, and false alarms (FP) increase."},
+   {"s":"F1 = (P + R) / 2.","a":false,"e":"F1 is the harmonic mean: 2PR/(P + R). It is closer to the smaller value."},
+   {"s":"sklearn's binary confusion_matrix has the form [[TN, FP], [FN, TP]].","a":true,"e":"Classes in order 0, 1: rows are truth, columns are predictions."},
+   {"s":"On imbalanced data accuracy is the most reliable metric.","a":false,"e":"The accuracy paradox: always guessing the majority class also gives high accuracy."}]
   </script></div>
 </section>
 
@@ -840,14 +840,14 @@ print(classification_report(y_true, y_pred, target_names=["oddiy", "spam"], digi
       function X(v){return 25+v*(W-50);}
       g.fillStyle='rgba(232,121,249,.08)';g.fillRect(X(t),10,W-25-X(t),H-40);
       g.strokeStyle='rgba(255,255,255,.25)';g.beginPath();g.moveTo(X(0),H-30);g.lineTo(X(1),H-30);g.stroke();
-      g.fillStyle='#BDB6E2';g.font='12px Inter, without serif';[0,0.25,0.5,0.75,1].forEach(function(v){g.fillText(v.toFixed(2),X(v)-12,H-10);});
+      g.fillStyle='#BDB6E2';g.font='12px Inter, sans-serif';[0,0.25,0.5,0.75,1].forEach(function(v){g.fillText(v.toFixed(2),X(v)-12,H-10);});
       D.forEach(function(d,i){var x=X(d[0]),y=d[1]?45:90,p=d[0]>=t;g.fillStyle=d[1]?'#E879F9':'#38BDF8';g.beginPath();g.arc(x,y,9,0,7);g.fill();
         if(p!==!!d[1]){g.strokeStyle=p?'#FBBF24':'#FB7185';g.lineWidth=3;g.beginPath();g.arc(x,y,13,0,7);g.stroke();}});
       g.fillStyle='#E879F9';g.fillText('spam',W-60,30);g.fillStyle='#38BDF8';g.fillText('oddiy',W-60,118);
       g.strokeStyle='#FBBF24';g.lineWidth=3;g.beginPath();g.moveTo(X(t),5);g.lineTo(X(t),H-25);g.stroke();
-      g.fillStyle='#FBBF24';g.fillText('← oddiy | spam →',X(t)-55,H-34);
+      g.fillStyle='#FBBF24';g.fillText('← normal | spam →',X(t)-55,H-34);
       var cost=r.FN*cfn+r.FP*cfp;
-      el('.a14-me').innerHTML='';var txt='Accuracy    '+m.A.toFixed(3)+'\nPrecision   '+m.P.toFixed(3)+'\nRecall      '+m.R.toFixed(3)+'\nSpecificity '+m.S.toFixed(3)+'\nF1          '+m.F.toFixed(3)+'\n\nXatolar narxi = '+r.FN+'×'+cfn+' + '+r.FP+'×'+cfp+' = '+cost+'\n(sariq halqa — FP, qizil halqa — FN)';
+      el('.a14-me').innerHTML='';var txt='Accuracy    '+m.A.toFixed(3)+'\nPrecision   '+m.P.toFixed(3)+'\nRecall      '+m.R.toFixed(3)+'\nSpecificity '+m.S.toFixed(3)+'\nF1          '+m.F.toFixed(3)+'\n\nCost of errors = '+r.FN+'×'+cfn+' + '+r.FP+'×'+cfp+' = '+cost+'\n(sariq halqa — FP, qizil halqa — FN)';
       el('.a14-me').textContent=txt;}
     function scan(f){var b=0,bv=null;for(var k=0;k<=100;k++){var v=f(k/100);if(bv===null||v<bv){bv=v;b=k;}}el('.a14-t').value=b;draw();}
     ['.a14-t','.a14-cfn','.a14-cfp'].forEach(function(s){el(s).addEventListener('input',draw);});
@@ -857,9 +857,9 @@ print(classification_report(y_true, y_pred, target_names=["oddiy", "spam"], digi
   })();
   </script>
   <div class="w-trials" data-title="Make a prediction in the simulator"><script type="application/json">
-  [{"t":"Chegara 0","task":"<p>Chegarani 0.00 ga qo‘ying.</p>","predict":{"q":"What are recall and precision?","o":["Recall = 1, precision = spam ulushi (0.4)","Ikkalasi ham 1","Recall = 0, precision = 1","Ikkalasi ham 0"],"a":0},"result":"Recall = 1.000, precision = 0.400.","why":"All messages are \"spam\": no spam was skipped, but all normal messages were also sent to the spam folder.","more":"Saying yes to everything artificially increases recall so recall alone is not enough."},
-   {"t":"Chegara 0.9","task":"<p>Chegarani 0.90 ga qo‘ying.</p>","predict":{"q":"Nima bo‘ladi?","o":["Precision high, recall low","Recall high, precision low","Ikkalasi ham 1","Accuracy 0"],"a":0},"result":"Precision = 1.000, recall ≈ 0.25.","why":"Only the top 3 most trusted messages were called \"spam\" -- they were indeed spam, but all other spam passed.","more":"This isn't bad for a spam filter: it's better to skip one spam email than to send an important one."},
-   {"t":"FN qimmat","task":"<p>FN narxi = 20, FP narxi = 1 qilib, «Eng arzon chegarani top» ni bosing.</p>","predict":{"q":"Where does the boundary shift?","o":["Pastga (0.3 atrofi va undan past)","Yuqoriga (0.9 atrofi)","0.5 da qoladi","1.0 ga"],"a":0},"result":"The threshold drops: almost all spam is detected, FP increases.","why":"One miss is equal to 20 false positives model cautious.","more":"It's the same with medical screening: skipping a disease is much more expensive than doing additional testing."}]
+  [{"t":"Chegara 0","task":"<p>Set the threshold to 0.00.</p>","predict":{"q":"What will recall and precision be?","o":["Recall = 1, precision = spam ulushi (0.4)","Both are 1","Recall = 0, precision = 1","Both are 0"],"a":0},"result":"Recall = 1.000, precision = 0.400.","why":"Every message is “spam”: not a single spam is missed, but all normal messages also landed in the spam folder.","more":"“Say yes to everything” inflates recall artificially, so recall alone is not enough."},
+   {"t":"Chegara 0.9","task":"<p>Set the threshold to 0.90.</p>","predict":{"q":"What happens?","o":["Precision high, recall low","Recall high, precision low","Both are 1","Accuracy 0"],"a":0},"result":"Precision = 1.000, recall ≈ 0.25.","why":"Only the 3 most certain messages were marked “spam”: they really are spam, but the remaining spam got through.","more":"For a spam filter this is not bad: it is better to miss one spam than to send an important letter to spam."},
+   {"t":"FN qimmat","task":"<p>Set FN cost = 20 and FP cost = 1, then press “Find the cheapest threshold”.</p>","predict":{"q":"Where does the threshold move?","o":["Down (to around 0.3 or below)","High (around 0.9)","It stays at 0.5","1.0 ga"],"a":0},"result":"The threshold drops: almost all spam is found, FP increases.","why":"One miss equals 20 false alarms, so the model becomes “cautious”.","more":"It is the same in medical screening: missing a disease costs far more than an extra examination."}]
   </script></div>
 
   <h3>Sample task 3. A real model: breast cancer diagnosis</h3>
@@ -1247,11 +1247,11 @@ print(f"Test FN={fn} FP={fp}")
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"TP = 30, FP = 10, FN = 20. Precision va recall?","o":["P = 0.75, R = 0.6","P = 0.6, R = 0.75","P = 0.75, R = 0.75","P = 0.5, R = 0.6"],"a":0,"e":"P = 30/40, R = 30/50."},
-   {"q":"In cancer screening, which metric matters most?","o":["Recall (sensitivity)","Precision","Accuracy","Specificity"],"a":0,"e":"Missing out on an illness is the most costly mistake."},
-   {"q":"Qaror chegarasi 0.5 dan 0.3 ga tushirilsa, odatda…","o":["recall increases, precision decreases","precision increases, recall decreases","both increase","nothing changes"],"a":0,"e":"More objects are found as ha."},
-   {"q":"What does it mean when the macro avg and weighted avg differ significantly in a classification report?","o":["Lower classes predicted worse than upper classes","Model ideal","Accuracy calculated incorrectly","Support noto‘g‘ri"],"a":0,"e":"A macro assigns equal weight to each class, with a weighted for the larger classes."},
-   {"q":"sklearn’da binar confusion_matrix(y_true, y_pred).ravel() qaysi tartibda qaytadi?","o":["tn, fp, fn and tp","tp, fp, fn, tn","tp, fn, fp, tn","fp, tp, tn, and fn"],"a":0,"e":"The matrix is [TN, FP], [FN, TP]]."}]
+  [{"q":"TP = 30, FP = 10, FN = 20. Precision and recall?","o":["P = 0.75, R = 0.6","P = 0.6, R = 0.75","P = 0.75, R = 0.75","P = 0.5, R = 0.6"],"a":0,"e":"P = 30/40, R = 30/50."},
+   {"q":"In cancer screening, which metric matters most?","o":["Recall (sensitivity)","Precision","Accuracy","Specificity"],"a":0,"e":"Missing a disease (FN) is the most costly error."},
+   {"q":"If the decision threshold is lowered from 0.5 to 0.3, usually…","o":["recall rises, precision falls","precision rises, recall falls","both rise","nothing changes"],"a":0,"e":"More objects are classed as “yes”."},
+   {"q":"What does it mean if macro avg and weighted avg differ greatly in a classification report?","o":["Small classes are predicted worse than large ones","Model ideal","Accuracy is computed incorrectly","Support is wrong"],"a":0,"e":"Macro gives each class equal weight; weighted favours large classes."},
+   {"q":"In what order does binary confusion_matrix(y_true, y_pred).ravel() return in sklearn?","o":["tn, fp, fn and tp","tp, fp, fn, tn","tp, fn, fp, tn","fp, tp, tn, and fn"],"a":0,"e":"The matrix is [[TN, FP], [FN, TP]]."}]
   </script></div>
 </section>
 
@@ -1286,7 +1286,7 @@ print(f"Test FN={fn} FP={fp}")
   <h2>Independent work</h2>
   <p>Independent work topic from the course syllabus: <b>“Evaluation metrics for a classification model”</b> (4 hours). Train a model according to your variant and prepare a full evaluation report: confusion matrix, classification report, at least one threshold analysis and a conclusion.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["load_breast_cancer + RandomForest: malignant uchun recall ≥ 0.98 beradigan chegara.","load_iris + LogisticRegression: 3×3 matrix, macro and weighted F1.","load_wine + SVC: Compare the matrix with and without scaling.","load_digits + KNN: the 3 most confusing pairs of numbers and their images.","make_classification(weights=[0.97]): Dummy, LogReg, LogReg(class_weight=\"balanced\") — accuracy paradoksi.","make_classification(weights=[0.9]): precision–recall egri chizig‘i (precision_recall_curve) va eng yaxshi F1 chegarasi.","load_breast_cancer: boundary with FN value 5 and FP value 1 (select in validation).","40 text messages that you've created and a simple keyword rule: hand-held matrices and metrics.","load_digits: a balance of precision and recall for finding (binary) 8 numbers only.","load_wine + DecisionTree: max_depth = 1…6 bo‘yicha macro F1 jadvali.","make_moons + LogisticRegression va SVC(rbf): ROC-AUC va F1 solishtirmasi.","load_breast_cancer: 5-fold matrix with cross_val_predict and a classification report."]
+  ["load_breast_cancer + RandomForest: the threshold giving recall ≥ 0.98 for malignant.","load_iris + LogisticRegression: 3×3 matrix, macro and weighted F1.","load_wine + SVC: compare the matrices without and with scaling.","load_digits + KNN: the 3 most confused digit pairs and their images.","make_classification(weights=[0.97]): Dummy, LogReg, LogReg(class_weight=\"balanced\") — accuracy paradoksi.","make_classification(weights=[0.9]): the precision–recall curve (precision_recall_curve) and the best F1 threshold.","load_breast_cancer: threshold for FN cost 5 and FP cost 1 (choose on validation).","Your own 40 SMS messages (spam/normal) and a simple keyword rule: matrix and metrics by hand.","load_digits: find only the digit “8” (binary), balancing precision and recall.","load_wine + DecisionTree: a macro F1 table for max_depth = 1…6.","make_moons + LogisticRegression and SVC(rbf): compare ROC-AUC and F1.","load_breast_cancer: a 5-fold matrix and classification report with cross_val_predict."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1519,7 +1519,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Memorize the keyboard shortcuts');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' or ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1630,7 +1630,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

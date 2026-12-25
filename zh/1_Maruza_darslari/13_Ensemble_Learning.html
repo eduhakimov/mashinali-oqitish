@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/1_Maruza_darslari/13_Ensemble_Learning.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/1_Maruza_darslari/13_Ensemble_Learning.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/1_Maruza_darslari/13_Ensemble_Learning.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/1_Maruza_darslari/13_Ensemble_Learning.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/1_Maruza_darslari/13_Ensemble_Learning.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "M13", "kind": "maruza", "num": 13, "prog": "ml", "title": "集成学习（Ensemble Learning）", "lead": "一位医生可能出错，但三位独立医生的会诊很少出错。机器学习中也是如此：把几个“水平一般”的模型恰当地组合起来，就能得到比其中任何一个都强的模型。本课你将借助公式、手算和交互式可视化器学习集成方法的两大家族——并行工作的 <b>bagging</b>（Random Forest）和依次纠正错误的 <b>boosting</b>（AdaBoost、Gradient Boosting）。", "duration": "2 个学时（80 分钟）", "goals": ["从“群体智慧”和偏差—方差的角度解释集成方法为何有效", "掌握硬投票（hard voting）与软投票（soft voting）的区别，并借助 VotingClassifier 工具加以运用", "解释自助抽样、bagging 和 OOB 评估的实质", "说出 Random Forest 与 bagging 的区别及其主要超参数", "手工计算 AdaBoost 中的误差 ε、模型权重 α 和样本权重", "解释 Gradient Boosting 对残差（residual）进行拟合的原理以及 learning_rate 的作用", "比较 bagging、boosting 和 stacking，并针对问题选择合适的方法"], "plan": ["Bagging、boosting、Random Forest、AdaBoost 与 Gradient Boosting"], "file": "13_Ensemble_Learning.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M13", "kind": "maruza", "num": 13, "prog": "ml", "title": "集成学习（Ensemble Learning）", "lead": "一位医生可能出错，但三位独立医生的会诊很少出错。机器学习中也是如此：把几个“水平一般”的模型恰当地组合起来，就能得到比其中任何一个都强的模型。本课你将借助公式、手算和交互式可视化器学习集成方法的两大家族——并行工作的 <b>bagging</b>（Random Forest）和依次纠正错误的 <b>boosting</b>（AdaBoost、Gradient Boosting）。", "duration": "2课时（80分钟）", "goals": ["从“群体智慧”和偏差—方差的角度解释集成方法为何有效", "掌握硬投票（hard voting）与软投票（soft voting）的区别，并借助 VotingClassifier 工具加以运用", "解释自助抽样、bagging 和 OOB 评估的实质", "说出 Random Forest 与 bagging 的区别及其主要超参数", "手工计算 AdaBoost 中的误差 ε、模型权重 α 和样本权重", "解释 Gradient Boosting 对残差（residual）进行拟合的原理以及 learning_rate 的作用", "比较 bagging、boosting 和 stacking，并针对问题选择合适的方法"], "plan": ["Bagging、boosting、Random Forest、AdaBoost 与 Gradient Boosting"], "file": "13_Ensemble_Learning.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>机器学习入门</span></a>
@@ -670,16 +670,16 @@ code{color:var(--accent)}
   <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"Ansambl (ensemble)","d":"一个模型可以将多种基准模型的预测结合起来，从而得出一个最终的预测."},
-   {"t":"基本模型 （基础学习者）","d":"组合中的一个单独的模型，通常是决策树.简而言之就是\"弱学习者\"."},
-   {"t":"投票 （投票）","d":"Hard voting — sinflar bo‘yicha ko‘pchilik ovoz; soft voting — sinf ehtimolliklarining o‘rtachasi."},
-   {"t":"Bootstrap tanlanma","d":"n ta obyektdan qaytarib (takrorlanishi mumkin) n ta tasodifiy tanlash. Har bir tanlanmada obyektlarning taxminan 63.2% i bor."},
-   {"t":"包装 （集成引导）","d":"每个模型在一个单独的引导选择中并行读取，结果将被平均或放入声音. 基本上是为了减少差异."},
-   {"t":"包装式 （out-of-bag） 的价格","d":"Har bir model uchun bootstrap’ga tushmagan (~36.8%) obyektlarda tekshiruv — alohida test to‘plamisiz sifatni baholash."},
-   {"t":"Random Forest","d":"树 + 在每个节点上查看随机的特征 （max_features）. 树木会变得更加多样化."},
-   {"t":"Boosting","d":"每个模型都被连续阅读：每一个新的模型试图纠正前者的错误，主要是为了减少偏差."},
-   {"t":"AdaBoost","d":"适应性提升：错误归类的对象重量增加，每个模型根据其准确度加大α重量."},
-   {"t":"Gradient Boosting","d":"每个新树都被读取到当前组合的余数 （也就是损失函数梯度），并乘以 learning_rate."}
+   {"t":"Ansambl (ensemble)","d":"把多个基模型的预测结合起来给出最终预测的模型。"},
+   {"t":"基模型（base learner）","d":"集成中的单个模型。常常是决策树（decision tree）。如果非常简单，则称为“弱学习器”（weak learner）。"},
+   {"t":"投票（voting）","d":"Hard voting——按类别多数表决；soft voting——对类别概率取平均。"},
+   {"t":"Bootstrap tanlanma","d":"从 n 个对象中有放回（可重复）地随机抽取 n 次。每个样本约包含 63.2% 的对象。"},
+   {"t":"Bagging（bootstrap aggregating）","d":"每个模型在各自的 bootstrap 样本上并行训练，结果取平均或投票。主要降低方差（variance）。"},
+   {"t":"OOB（out-of-bag）估计","d":"用未进入各模型 bootstrap 样本的对象（约 36.8%）进行检验——无需单独测试集即可评估质量。"},
+   {"t":"Random Forest","d":"决策树的 bagging，外加在每个节点只考察随机的一部分特征（max_features）。各棵树更加多样。"},
+   {"t":"Boosting","d":"模型按顺序训练：每个新模型都努力纠正之前模型的错误。主要降低偏差（bias）。"},
+   {"t":"AdaBoost","d":"Adaptive Boosting：增大被分错对象的权重，每个模型按其准确程度以权重 α 参与投票。"},
+   {"t":"Gradient Boosting","d":"每棵新树都在当前集成的残差（更准确地说是损失函数梯度）上训练，再乘以 learning_rate 后加入。"}
   ]
   </script></div>
 </section>
@@ -719,11 +719,11 @@ code{color:var(--accent)}
       P.forEach(function(v,k){ var h=v/mx*(H-50); cx.fillStyle=k>n/2?'#34D399':'#FB7185'; cx.fillRect(20+k*bw+1,H-26-h,Math.max(1,bw-2),h);
         if(n<=25||k%5===0){ cx.fillStyle='#8580B0'; cx.fillText(k,20+k*bw+bw/2-4,H-12); } });
       cx.strokeStyle='#FBBF24'; cx.setLineDash([5,4]); var xm=20+(Math.floor(n/2)+1)*bw; cx.beginPath(); cx.moveTo(xm,10); cx.lineTo(xm,H-26); cx.stroke(); cx.setLineDash([]);
-      cx.fillStyle='#F1EEFF'; cx.fillText('正确的选票数 → （绿色 多数是正确的）',24,14);
-      var t='Bitta model: '+(100*p).toFixed(0)+'%   →   '+n+' 一个独立的模型多数票： '+(100*s).toFixed(1)+'%';
-      if(p<0.5&&n>1) t+='\nDiqqat: p < 0.5 bo‘lsa, ansambl bitta modeldan ham YOMONROQ — kuchsiz modellar «o‘rtachadan yaxshi» bo‘lishi shart.';
-      else if(p===0.5) t+='\np = 0.5 — tanga tashlash: ovoz berish hech narsa bermaydi.';
-      else t+='\nn oshgan sari ansambl aniqligi 100% ga intiladi (Kondorse teoremasi) — lekin faqat mustaqil xatolarda.';
+      cx.fillStyle='#F1EEFF'; cx.fillText('正确票数 →（绿色表示多数正确）',24,14);
+      var t='单一模型： '+(100*p).toFixed(0)+'%   →   '+n+' 个独立模型的多数表决： '+(100*s).toFixed(1)+'%';
+      if(p<0.5&&n>1) t+='\n注意：若 p < 0.5，集成甚至比单个模型更差——弱模型必须“好于随机水平”。';
+      else if(p===0.5) t+='\np = 0.5 相当于抛硬币：投票毫无作用。';
+      else t+='\n随着 n 增大，集成准确率趋于 100%（孔多塞定理）——但前提是错误相互独立。';
       w.querySelector('.m13-st').textContent=t; }
     w.querySelector('.m13-n').addEventListener('input',draw); w.querySelector('.m13-p').addEventListener('input',draw); draw();
   })();
@@ -994,9 +994,9 @@ for m in range(1, qadam + 1):
       ex.lineWidth=1; ex.strokeStyle='#E879F9'; ex.setLineDash([4,3]); ex.beginPath(); ex.moveTo(exx(M),10); ex.lineTo(exx(M),He-18); ex.stroke(); ex.setLineDash([]);
       ex.font='10px JetBrains Mono, monospace'; ex.fillStyle='#8580B0'; ex.fillText('MSE: oq — train, sariq — test;  gorizontal — M (1…80)',34,12);
       var bt=1; E.forEach(function(v,m){ if(v[1]<E[bt-1][1]) bt=m+1; });
-      var t=(mode==='bag'?'Bagging':'Boosting (η = '+$('.m13-lr').value+')')+', chuqurlik '+$('.m13-d').value+', M = '+M+':  train MSE = '+E[M-1][0].toFixed(3)+',  test MSE = '+E[M-1][1].toFixed(3)+'\nEng kichik test MSE: M = '+bt+' da '+E[bt-1][1].toFixed(3)+'.';
-      if(mode==='bag') t+=' 测试误差会稳定下来，当树木M增加时.';
-      else t+=' 在增强过程中，如果M太大并且树木很深，那么列车误差将会达到0，而测试误差可能会超过0.';
+      var t=(mode==='bag'?'Bagging':'Boosting (η = '+$('.m13-lr').value+')')+'，深度 '+$('.m13-d').value+', M = '+M+'：train MSE = '+E[M-1][0].toFixed(3)+'，test MSE = '+E[M-1][1].toFixed(3)+'\n最小 test MSE：M = '+bt+' da '+E[bt-1][1].toFixed(3)+'.';
+      if(mode==='bag') t+=' 在 Bagging 中，随着 M 增大测试误差趋于稳定——多出的树无害。';
+      else t+=' 在 Boosting 中，当 M 很大且树很深时，训练误差趋于 0，测试误差却可能上升。';
       $('.m13-st').textContent=t; }
     var tm=null;
     w.querySelectorAll('.m13-tab').forEach(function(b){ b.addEventListener('click',function(){ mode=b.dataset.m; w.querySelectorAll('.m13-tab').forEach(function(x){ x.classList.toggle('on',x===b); });
@@ -1051,10 +1051,10 @@ for nom, m in modellar.items():
     print(f"{nom:18s} {s.mean():.3f} ± {s.std():.3f}")
   </script></div>
   <div class="w-tf" data-title="快速检测：主题 13.1"><script type="application/json">
-  [{"s":"园林中的每棵树，都会对前一棵的错误进行纠正.","a":false,"e":"这是一种增强.在园林中，树木是独立的，并行训练."},
-   {"s":"在Random Forest中，增加n_estimators通常不会导致过拟合.","a":true,"e":"Ko‘proq daraxt o‘rtachani barqarorlashtiradi; faqat hisoblash vaqti oshadi."},
-   {"s":"AdaBoost’da og‘irlikli xato ε = 0.5 bo‘lgan model katta α ovoz kuchiga ega bo‘ladi.","a":false,"e":"α = ½ ln(0.5/0.5) = 0: tasodifiy taxmin qiluvchi model ovoz bermaydi."},
-   {"s":"如果降低了学习率，则通常需要更多的树 （n_estimators）.","a":true,"e":"为了达到目标，我们需要更长的路径."}]
+  [{"s":"在 Bagging 中各棵树依次训练，每棵纠正前一棵的错误。","a":false,"e":"那是 boosting。在 Bagging 中各棵树相互独立、并行训练。"},
+   {"s":"在 Random Forest 中增大 n_estimators 通常不会导致过拟合。","a":true,"e":"树越多，平均结果越稳定；只是计算时间增加。"},
+   {"s":"在 AdaBoost 中，加权误差 ε = 0.5 的模型拥有很大的投票权重 α。","a":false,"e":"α = ½ ln(0.5/0.5) = 0: tasodifiy taxmin qiluvchi model ovoz bermaydi."},
+   {"s":"在 Gradient Boosting 中降低 learning_rate 后，通常需要更多的树（n_estimators）。","a":true,"e":"由于每一步更小，要达到目标就需要更多步。"}]
   </script></div>
 </section>
 
@@ -1185,23 +1185,23 @@ print(f"OOB: {rf.oob_score_:.3f}")
     <div><span class="e">:ik-savat:</span><b>需求预测</b>商店利用天气、节假日和价格特征，通过 Random Forest 或 boosting 预测次日销量。</div>
   </div>
   <div class="w-match" data-title="方法及其特点"><script type="application/json">
-  [["Bagging","在引导样本中进行并行训练和中间化"],["Random Forest","包接 + 在每个节点上的随机符号部分"],["AdaBoost","增加错误分类对象的重量"],["Gradient Boosting","每个新树都会被传给剩余"],["Stacking","基准模型的预测属于元模型"],["Soft voting","平均类概率"]]
+  [["Bagging","在 bootstrap 样本上并行训练并取平均"],["Random Forest","Bagging + 每个节点随机选取部分特征"],["AdaBoost","增大分错对象的权重"],["Gradient Boosting","每棵新树在残差上训练"],["Stacking","基模型的预测输入元模型"],["Soft voting","对类别概率取平均"]]
   </script></div>
 </section>
 
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 13 结业测试"><script type="application/json">
-  [{"q":"什么是模型错误的重要组成部分？","o":["Dispersiya (variance)","Siljish (bias)","Shovqin","Hech birini"],"a":0,"e":"通过对独立模型进行平均，可以减少差异."},
-   {"q":"在启动过程中，独特的对象大约占多少？","o":["63.2%","50%","36.8%","100%"],"a":0,"e":"1 − (1 − 1/n)^n ≈ 1 − 1/e ≈ 0.632; qolgan ≈ 36.8% — OOB."},
-   {"q":"随机森林和普通的树有什么主要区别？","o":["在每个节点上查看符号的随机部分","连续读取树木","Bootstrap ishlatilmaydi","仅使用字符串"],"a":0,"e":"max_features可以减少树之间的相关性."},
-   {"q":"AdaBoost’da ε = 0.2 bo‘lsa, α nimaga teng?","o":["½·ln 4 ≈ 0.693","ln 0.2","0.2","0.8"],"a":0,"e":"α = ½ ln(0.8 / 0.2) = ½ ln 4 ≈ 0.693."},
-   {"q":"在AdaBoost中更新重量后，错误分类对象的重量会怎么样？","o":["Oshadi","Kamayadi","O‘zgarmaydi","等于零"],"a":0,"e":"Ular exp(α) ga ko‘paytiriladi — keyingi model ularga ko‘proq e’tibor beradi."},
-   {"q":"在渐变增强中，每个新树都被训练来预测什么？","o":["Joriy ansamblning qoldiqlarini (y − F(x))","Asl y ni","Obyektlar og‘irliklarini","Belgilar muhimligini"],"a":0,"e":"平方误差的余额负梯度."},
-   {"q":"Gradient Boosting’da learning_rate = 0.1 ning ma’nosi nima?","o":["Har yangi daraxt hissasi 0.1 ga ko‘paytiriladi","10% 的树木被丢弃","Daraxt chuqurligi 0.1","Ma’lumotning 10% i ishlatiladi"],"a":0,"e":"F ← F + η·h：小步，更稳定的学习."},
-   {"q":"在硬投票中，如果模型是\"不\"\"，不\"，或\"是\"，结果会如何？","o":["否","ha","Aniqlab bo‘lmaydi","Ehtimolliklarga bog‘liq"],"a":0,"e":"两票对一的多数."},
-   {"q":"如何在平行中教导基本模型？","o":["Random Forest","AdaBoost","Gradient Boosting","Hech birida"],"a":0,"e":"每个模型在增强中都与前者相关."},
-   {"q":"在堆叠中，元模型读取了什么？","o":["基本模型的预测","修改原始字符的平方","只有最好的模型","Bootstrap tanlanmalarni"],"a":0,"e":"超模学习了什么时候信任哪个基本模型."}]
+  [{"q":"bagging 主要降低模型误差中的哪一部分？","o":["Dispersiya (variance)","偏差（bias）","噪声","两者都不要"],"a":0,"e":"对独立模型取平均可降低方差。"},
+   {"q":"bootstrap 样本中不重复对象的占比约为多少？","o":["63.2%","50%","36.8%","100%"],"a":0,"e":"1 − (1 − 1/n)^n ≈ 1 − 1/e ≈ 0.632; qolgan ≈ 36.8% — OOB."},
+   {"q":"Random Forest 与普通 bagging 的主要区别是什么？","o":["每个节点只考察随机的一部分特征","各棵树按顺序依次训练","不使用 Bootstrap","只使用树桩"],"a":0,"e":"max_features 降低了各棵树之间的相关性。"},
+   {"q":"在 AdaBoost 中若 ε = 0.2，α 等于多少？","o":["½·ln 4 ≈ 0.693","ln 0.2","0.2","0.8"],"a":0,"e":"α = ½ ln(0.8 / 0.2) = ½ ln 4 ≈ 0.693."},
+   {"q":"在 AdaBoost 更新权重后，被分错对象的权重会怎样？","o":["反而增加","反而缩短","保持不变","等于零"],"a":0,"e":"它们乘以 exp(α)——下一个模型会更关注这些对象。"},
+   {"q":"在 Gradient Boosting 中，每棵新树被训练来预测什么？","o":["当前集成的残差（y − F(x)）","Asl y ni","对象的权重","特征重要性"],"a":0,"e":"平方误差下，残差就是负梯度。"},
+   {"q":"Gradient Boosting 中 learning_rate = 0.1 是什么意思？","o":["每棵新树的贡献乘以 0.1","丢弃 10% 的树","树深度 0.1","只使用 10% 的数据"],"a":0,"e":"F ← F + η·h：小步前进，学习更稳定。"},
+   {"q":"在 hard voting 中，若各模型分别回答“否”“否”“是”，结果是什么？","o":["否","ha","无法确定","取决于概率"],"a":0,"e":"多数表决：2 比 1。"},
+   {"q":"哪种方法中基模型可以并行训练？","o":["Random Forest","AdaBoost","Gradient Boosting","都不是"],"a":0,"e":"在 boosting 中每个模型依赖前一个——只能串行。"},
+   {"q":"stacking 中的元模型学习什么？","o":["基模型的预测结果","原始特征的平方","只学最好的那个模型","Bootstrap tanlanmalarni"],"a":0,"e":"元模型学习在什么时候信任哪个基模型。"}]
   </script></div>
 </section>
 
@@ -1225,18 +1225,18 @@ print(f"OOB: {rf.oob_score_:.3f}")
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习主题：<b>“Bagging、Boosting 和 Stacking 算法”</b>（4 学时）。在你所在变式的 sklearn 数据（或自己构造的数据集）上，用 5 折交叉验证比较单棵树、Random Forest、AdaBoost、Gradient Boosting 和 Stacking；提交结果表格和 1 页分析。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["load_breast_cancer： 5 种模型比较 + 随机森林的10个最重要的标志.",
-   "load_wine：软和硬投票 （逻辑回归，k-NN，SVM） 和它们与单个模型的比较.",
-   "load_digits: RandomForest’da n_estimators = 10, 50, 100, 300 uchun aniqlik va o‘qitish vaqti.",
-   "load_iris： AdaBoost 中的 n_estimators 和 learning_rate 的影响 （至少有 6 种组合）.",
-   "load_diabetes （回归）： RandomForestRegressor 和 GradientBoostingRegressor  MAE 与 R2 相比的时间",
-   "make_moons(noise=0.3): bitta daraxt va Random Forest qaror chegaralari (kompyuterda rasm).",
-   "load_breast_cancer: Gradient Boosting’da learning_rate = 1, 0.3, 0.1, 0.03 uchun o‘quv egri chiziqlari (staged_predict).",
-   "你自己创建的200行\"学生学习预测：考试成绩预测\"， 4组.",
-   "load_wine： StackingClassifier 作为一个元模型的逻辑回归和决策树.",
-   "make_classification(n_samples=1000, flip_y=0.1): shovqinli yorliqlarda AdaBoost va Random Forest barqarorligi.",
-   "load_digits: BaggingClassifier(KNeighborsClassifier) — k-NN uchun bagging foyda beradimi?",
-   "不能搜索的任意sclearn load_*集合：比较OOB和5-fold CV值."]
+  ["load_breast_cancer：比较 5 个模型 + Random Forest 的 10 个最重要特征。",
+   "load_wine：soft 与 hard voting（逻辑回归、k-NN、SVM），并与单个模型比较。",
+   "load_digits：RandomForest 在 n_estimators = 10、50、100、300 时的准确率与训练时间。",
+   "load_iris：AdaBoost 中 n_estimators 和 learning_rate 的影响（至少 6 种组合）。",
+   "load_diabetes（回归）：RandomForestRegressor 与 GradientBoostingRegressor——MAE 和 R²。",
+   "make_moons(noise=0.3)：单棵树与 Random Forest 的决策边界（在电脑上绘图）。",
+   "load_breast_cancer：Gradient Boosting 在 learning_rate = 1、0.3、0.1、0.03 时的学习曲线（staged_predict）。",
+   "自行编制的 200 行“学生成绩”数据集：预测能否通过考试，使用 4 种集成方法。",
+   "load_wine：StackingClassifier——分别用逻辑回归和决策树作元模型。",
+   "make_classification(n_samples=1000, flip_y=0.1)：AdaBoost 与 Random Forest 在标签含噪时的稳健性。",
+   "load_digits：BaggingClassifier(KNeighborsClassifier)——bagging 对 k-NN 有帮助吗？",
+   "任选一个无需 fetch 的 sklearn load_* 数据集：比较 OOB 与 5-fold CV 的评估结果。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1434,7 +1434,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1448,7 +1448,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1580,7 +1580,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

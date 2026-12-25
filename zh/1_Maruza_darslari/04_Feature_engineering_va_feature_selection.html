@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/1_Maruza_darslari/04_Feature_engineering_va_feature_selection.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/1_Maruza_darslari/04_Feature_engineering_va_feature_selection.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/1_Maruza_darslari/04_Feature_engineering_va_feature_selection.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/1_Maruza_darslari/04_Feature_engineering_va_feature_selection.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/1_Maruza_darslari/04_Feature_engineering_va_feature_selection.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "M04", "kind": "maruza", "num": 4, "prog": "ml", "title": "特征工程（feature engineering）与特征选择（feature selection）", "lead": "无论模型多么“聪明”，它只能看到你给它的那些列。Uzum 订单中的日期只是一个字符串，但从中可以得到“是否周末”、“月份”、“距节日还有几天”这样的强特征。本课你将学习<b>创建</b>新特征、<b>筛选并剔除</b>多余特征，以及<b>降低</b>维度——全部在本页面上用 pandas 和 scikit-learn 完成。", "duration": "2 个学时（80 分钟）", "goals": ["区分特征（feature）、特征工程和特征选择的概念，并解释它们对模型质量的影响", "利用日期、文本、比值、分组聚合、分箱和特征交互（interaction）构造新特征", "运用过滤式（方差、相关性、SelectKBest）、包裹式（RFE）和嵌入式（Lasso、树的特征重要性）特征选择方法", "论证“维度灾难”（curse of dimensionality）和噪声特征如何导致过拟合", "举例说明特征选择（selection）与特征提取（extraction，PCA）的区别", "识别特征选择中的数据泄漏（data leakage）风险"], "plan": ["特征构造、特征选择与降维"], "file": "04_Feature_engineering_va_feature_selection.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M04", "kind": "maruza", "num": 4, "prog": "ml", "title": "特征工程（feature engineering）与特征选择（feature selection）", "lead": "无论模型多么“聪明”，它只能看到你给它的那些列。Uzum 订单中的日期只是一个字符串，但从中可以得到“是否周末”、“月份”、“距节日还有几天”这样的强特征。本课你将学习<b>创建</b>新特征、<b>筛选并剔除</b>多余特征，以及<b>降低</b>维度——全部在本页面上用 pandas 和 scikit-learn 完成。", "duration": "2课时（80分钟）", "goals": ["区分特征（feature）、特征工程和特征选择的概念，并解释它们对模型质量的影响", "利用日期、文本、比值、分组聚合、分箱和特征交互（interaction）构造新特征", "运用过滤式（方差、相关性、SelectKBest）、包裹式（RFE）和嵌入式（Lasso、树的特征重要性）特征选择方法", "论证“维度灾难”（curse of dimensionality）和噪声特征如何导致过拟合", "举例说明特征选择（selection）与特征提取（extraction，PCA）的区别", "识别特征选择中的数据泄漏（data leakage）风险"], "plan": ["特征构造、特征选择与降维"], "file": "04_Feature_engineering_va_feature_selection.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>机器学习入门</span></a>
@@ -670,16 +670,16 @@ code{color:var(--accent)}
   <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"Belgi (feature)","d":"一个可测量特征描述了这个物体：图中的一个列：面积，房间数量，区域."},
-   {"t":"Feature engineering","d":"从原始数据中创建新的符号，并修改现有的符号."},
-   {"t":"特征选择","d":"从现有的字符中选择最有用的，然后丢弃剩下的 （列不变，只是数量减少）."},
-   {"t":"Feature extraction","d":"从多个符号中生成一个全新的，较少的符号 （例如PCA组件）."},
-   {"t":"O‘lchamlar la’nati","d":"维度的诅咒：随着字符数量的增加，数据在空间中变得越来越狭，距离变得无关紧要，过拟加剧."},
-   {"t":"Binning (diskretlash)","d":"连续数的区分：年龄 → 1824， 2534，...可以减少噪音，捕捉性."},
-   {"t":"Interaction belgisi","d":"两个符号的乘法或比：面积 × 地板，价格 / 数量. 表示整体效应."},
-   {"t":"Filter usuli","d":"通过无模型的统计数据来评估特征：分散，相关性，F-测试，相互信息."},
-   {"t":"Wrapper usuli","d":"根据模型结果选择一个符号集：RFE，前向/后向选择. 清晰但缓慢."},
-   {"t":"Embedded usul","d":"选择是在训练模型的过程中：拉索 （L1） 将参数降为零，树赋值."}
+   {"t":"Belgi (feature)","d":"描述对象的一个可度量属性——表中的一列：面积、房间数、区。"},
+   {"t":"Feature engineering","d":"从原始数据中为模型构造有用的新特征并改造现有特征的技艺。"},
+   {"t":"特征选择","d":"从现有特征中挑出最有用的，舍弃其余（列本身不变，只是数量减少）。"},
+   {"t":"Feature extraction","d":"由若干特征生成数量更少的全新特征（例如 PCA 主成分）。"},
+   {"t":"维度灾难","d":"Curse of dimensionality：特征数越多，数据在空间中越“稀疏”，距离失去意义，过拟合加剧。"},
+   {"t":"分箱（binning，离散化）","d":"把连续数值切分成区间：年龄 → “18–24”、“25–34”……可减少噪声、捕捉非线性。"},
+   {"t":"交互特征","d":"两个特征的乘积或比值：面积 × 楼层、价格 / 数量。用来表达它们的共同作用。"},
+   {"t":"过滤法（filter）","d":"不借助模型，按统计指标评价特征：方差、相关系数、F 检验、互信息。"},
+   {"t":"包装法（wrapper）","d":"依据模型结果选择特征子集：RFE、前向/后向选择。准确但慢。"},
+   {"t":"嵌入法（embedded）","d":"选择在模型训练过程中完成：Lasso（L1）把系数压为零，决策树给出重要性。"}
   ]
   </script></div>
 </section>
@@ -741,7 +741,7 @@ code{color:var(--accent)}
     <tr><td>日期和时间的组成部分</td><td><code>"2026-03-08 19:40"</code> → 月=3，星期几=7，小时=19，周末=1</td><td>存在季节性、周节奏和日节奏时（Uzum、出租车、Click）</td></tr>
     <tr><td>来自文本的特征</td><td>评论文本 → 长度、“!”的个数、是否含有“zo‘r”“yomon”这类词</td><td>评论、短信、Telegram 消息</td></tr>
     <tr><td>分组聚合</td><td>客户 → 平均消费额、最近 30 天的订单数</td><td>一个对象对应多条记录时（交易）</td></tr>
-    <tr><td>Binning (diskretlash)</td><td>年龄 19 → “18–24”组</td><td>关系呈阶梯状时，用于降低噪声</td></tr>
+    <tr><td>分箱（binning，离散化）</td><td>年龄 19 → “18–24”组</td><td>关系呈阶梯状时，用于降低噪声</td></tr>
     <tr><td>交互项 / 多项式</td><td><code>maydon × qavat</code>、<code>maydon²</code></td><td>两个特征共同作用或关系呈曲线时</td></tr>
     <tr><td>数学变换</td><td><code>log(daromad)</code>、<code>√masofa</code></td><td>分布严重偏斜时（收入、价格、粉丝数）</td></tr>
     <tr><td>类别编码</td><td>区 → one-hot 列</td><td>文本类别（实验课4详述）</td></tr>
@@ -806,10 +806,10 @@ print(X2)
   <div class="callout tip"><span class="ct">:ik-miya: 领域知识是最强的武器</span><p>最好的特征通常不是来自公式，而是来自<b>问题</b>。对出租车费是“拥堵时段”，对贷款是“还款/收入比”，对足球比赛结果是“最近 5 场的积分”。在某个领域建模之前，先和该领域的专家聊上 15 分钟。</p></div>
 
   <div class="w-tf" data-title="快速检查：创造特征"><script type="application/json">
-  [{"s":"Sanani <code>\"2026-03-08\"</code> satri ko‘rinishida qoldirsak, chiziqli model undan mavsumiylikni o‘zi topadi.","a":false,"e":"模型不能看到行. 我们必须自动创建数字符号，如日期，月份，周日和假日符号."},
-   {"s":"<code>maydon / xonalar</code> 是一个工程符的例子.","a":true,"e":"这两个柱子形成了一个新的，有意义的比率."},
-   {"s":"<code>PolynomialFeatures(degree=2)</code> 2 ta belgidan (bias’siz) 5 ta belgi yasaydi.","a":true,"e":"这就是我们所说的\"a，b，a2，ab，b2\"."},
-   {"s":"对于非常狭窄的分布 （收入，用户） 的标志物来说，记录变化通常是有用的.","a":true,"e":"记录将较大的值压缩，使分布变得更接近正常，从而帮助线性模型."}]
+  [{"s":"如果把日期保留为字符串 <code>\"2026-03-08\"</code>，线性模型会自行从中发现季节性。","a":false,"e":"模型看不懂字符串。我们需要自己从日期中构造月份、星期几、是否休息日等数值特征。"},
+   {"s":"<code>面积 / 房间数</code>是人工构造（engineered）特征的一个例子。","a":true,"e":"由两个现有列构成了一个新的、有意义的比值。"},
+   {"s":"<code>PolynomialFeatures(degree=2)</code> 由 2 个特征（不含 bias）生成 5 个特征。","a":true,"e":"a、b、a²、ab、b²——共 5 个。"},
+   {"s":"对分布严重偏斜的特征（收入、订阅数），对数变换往往很有用。","a":true,"e":"log 压缩大数值，使分布更接近正态，有利于线性模型。"}]
   </script></div>
 
   <h3>:ik-qidiruv: 第2部分：选择特征</h3>
@@ -842,7 +842,7 @@ print("Tanlandi:", list(X.columns[tanlov.get_support()]))
   <h4>Wrapper：RFE——逐步向后剔除</h4>
   <p><b>RFE</b>（Recursive Feature Elimination，递归特征消除）是这样工作的：用全部特征训练模型 → 丢掉最不重要的特征（系数最小的）→ 用剩下的重新训练 → ……直到达到所需数量。这有点像《谁想成为百万富翁？》里的“去掉两个错误答案”，只不过每次只去掉一个。</p>
   <div class="w-order" data-title="给 RFE 的步骤排序" data-desc="把步骤按正确顺序排列（拖动，或按 ↑ ↓）。"><script type="application/json">
-  ["训练所有符号的模型","Har bir belgining ahamiyatini (|koeffitsient| yoki muhimlik) hisoblash","从集合中删除最不重要的标记","通过剩余的符号重新训练模型","当符号达到所需数量时停止"]
+  ["用全部特征训练模型","计算每个特征的重要程度（|系数| 或重要性）","从特征集中删除最不重要的特征","用剩余特征重新训练模型","当特征数达到目标数量时停止"]
   </script></div>
   <div class="w-py" id="py-5" data-tez data-title="RFE 与 Lasso：两条不同的路" data-desc="在 Lasso 中，alpha 越大，就有越多系数恰好降到 0——这些特征会被自动“丢掉”。改变 alpha 的值观察一下。">
   <script type="text/plain" class="kod">
@@ -969,11 +969,11 @@ for nom, m in sorted(zip(X.columns, rf.feature_importances_), key=lambda t: -t[1
       w.querySelector('.m04-trv').textContent=a.toFixed(3); w.querySelector('.m04-tev').textContent=c.toFixed(3);
       w.querySelector('.m04-mae').textContent=mae.toFixed(1);
       var msg=w.querySelector('.m04-msg'), nz=+w.querySelector('.m04-noise').value;
-      if(p>=tr.length) msg.innerHTML=':ik-ogoh: Belgilar soni ('+p+'） 的教学样本数量 （'+tr.length+'） 不少！ 模型"标记了每一个公寓： train R2 ≈ 1，但在新公寓中，它是不可靠的. 这是尺寸诅咒最明显的表现.';
-      else if(nz>=5 && a-c>0.08) msg.innerHTML=':ik-ogoh: Shovqin qo‘shildi: train R² o‘sdi, test R² esa tushdi. Model tasodifiy sonlardagi «qonuniyatni» eslab qoldi — bu overfitting.';
-      else if(c>0.95) msg.innerHTML=':ik-kubok: Ajoyib! Test R² = '+c.toFixed(3)+'. Siz kuchli belgilar to‘plamini topdingiz.';
-      else if(c>0.85) msg.innerHTML=':ik-ok: Yaxshi natija. Yana qaysi belgi narxga ta’sir qiladi? Tumanni ham sinab ko‘ring.';
-      else msg.innerHTML=':ik-info: Narxga eng ko‘p nima ta’sir qiladi? Belgilarni birma-bir qo‘shib, test R² qanday o‘zgarishini kuzating.';
+      if(p>=tr.length) msg.innerHTML=':ik-ogoh: 特征数（'+p+'）不少于训练样本数（'+tr.length+'）！模型把每套房都“背”了下来：训练 R² ≈ 1，但对新房源并不可靠。这是维度灾难最典型的表现。';
+      else if(nz>=5 && a-c>0.08) msg.innerHTML=':ik-ogoh: 加入了噪声：训练 R² 上升，测试 R² 却下降。模型记住了随机数中的“规律”——这就是过拟合。';
+      else if(c>0.95) msg.innerHTML=':ik-kubok: Ajoyib! Test R² = '+c.toFixed(3)+'。你找到了一组很强的特征。';
+      else if(c>0.85) msg.innerHTML=':ik-ok: 结果不错。还有哪个特征影响价格？把区也试一试。';
+      else msg.innerHTML=':ik-info: 什么对价格影响最大？请逐个添加特征，观察测试 R² 如何变化。';
     }
     w.addEventListener('change',run); w.querySelector('.m04-noise').addEventListener('input',run);
     w.querySelector('.m04-best').addEventListener('click',function(){ w.querySelectorAll('input[type=checkbox]').forEach(function(c){ c.checked=['maydon','xonalar','yosh','tuman'].indexOf(c.dataset.f)>=0; }); w.querySelector('.m04-noise').value=0; run(); });
@@ -1020,11 +1020,11 @@ for nom, m in sorted(zip(X.columns, rf.feature_importances_), key=lambda t: -t[1
       var W=cv.width,H=cv.height,B=40,h=new Array(B).fill(0); ds.forEach(function(v){ h[Math.min(B-1,Math.floor(v/mx*B))]++; });
       var hm=Math.max.apply(null,h); cx.clearRect(0,0,W,H);
       for(i=0;i<B;i++){ var bh=(H-30)*h[i]/hm; cx.fillStyle=css('--accent-2'); cx.globalAlpha=.85; cx.fillRect(10+i*(W-20)/B,H-20-bh,(W-20)/B-2,bh); }
-      cx.globalAlpha=1; cx.fillStyle=css('--muted'); cx.font='12px 字体，无形'; cx.fillText('0',10,H-5); cx.fillText('最远距离',W-110,H-5); cx.fillText('masofalar taqsimoti',10,14);
+      cx.globalAlpha=1; cx.fillStyle=css('--muted'); cx.font='12px Inter, sans-serif'; cx.fillText('0',10,H-5); cx.fillText('最远距离',W-110,H-5); cx.fillText('距离分布',10,14);
       var tx=w.querySelector('.m04-tx');
-      tx.innerHTML = d<=3 ? '在小尺寸，距离从0到最大是很普遍的：近邻和远邻有明显区别.'
-        : d<=50 ? '距离正向右积聚：最接近的点也远了很多.'
-        : ':ik-ogoh: Deyarli barcha nuqtalar bir xil masofada! Bu holatda «eng yaqin qo‘shni» tushunchasi deyarli ma’nosiz — shuning uchun yuqori o‘lchamli ma’lumotda o‘lcham kamaytiriladi.';
+      tx.innerHTML = d<=3 ? '低维时距离从 0 到最大值分布很广：近邻和远邻区分明显。'
+        : d<=50 ? '距离正向右侧“聚集”：连最近的点也离得相当远了。'
+        : ':ik-ogoh: 几乎所有点的距离都一样！这种情况下“最近邻”的概念几乎没有意义——所以高维数据需要降维。';
     }
     sl.addEventListener('input',run); run();
   })();
@@ -1080,7 +1080,7 @@ for k in [0, 20, 50, 80]:
   <div class="callout warn"><span class="ct">:ik-ogoh: 注意：数据泄漏（data leakage）</span><p>如果先在<b>整个数据集</b>上选特征，再划分 train/test，测试集就等于给选择“投了票”，结果看起来会比实际好。正确做法是：特征选择（以及缩放、PCA）<b>只在训练部分上</b>做 <code>fit</code>，测试部分只做 <code>transform</code>。能自动完成这件事的工具是 <code>Pipeline</code>（第15讲）。</p></div>
 
   <div class="w-match" data-title="方法与所属类别"><script type="application/json">
-  [["<code>VarianceThreshold</code>","Filter"],["<code>RFE</code>","Wrapper"],["<code>Lasso</code> (L1)","Embedded"],["<code>PCA</code>","Feature extraction"],["<code>pd.cut</code>","创建标志 （内）"],["<code>PolynomialFeatures</code>","创建标签 （交互）"]]
+  [["<code>VarianceThreshold</code>","Filter"],["<code>RFE</code>","Wrapper"],["<code>Lasso</code> (L1)","Embedded"],["<code>PCA</code>","Feature extraction"],["<code>pd.cut</code>","特征构造（binning）"],["<code>PolynomialFeatures</code>","特征构造（interaction）"]]
   </script></div>
 </section>
 
@@ -1147,11 +1147,11 @@ print(df.to_string(index=False))
     <div><span class="e">:ik-mashina:</span><b>Yandex Go</b>时段、星期几、天气和拥堵情况——是定价模型的部分特征。</div>
   </div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
-  [{"s":"过方法需要重复训练模型以评估字符集.","a":false,"e":"这就是包装方法的特点. 过器没有模型，只有统计数据."},
-   {"s":"拉索回归将某些系数降至零，从而自行选择符号.","a":true,"e":"由于L1的罚款，所以是一个嵌入式方法."},
-   {"s":"结果PCA的组件与原始列中的一个相同.","a":false,"e":"组件是所有原始列的线性组合."},
-   {"s":"如果标记数超过样本数，则线性回归可以在列表中得到近乎完美的结果.","a":true,"e":"模型会对每一个样本进行调，这就是过度拟合，测试结果很差."},
-   {"s":"在预测时不存在的信息中，可以安全地建立一个标记.","a":false,"e":"这是一个数据泄露：模型只在教学中看起来很好."}]
+  [{"s":"过滤式方法要多次重新训练模型来评价特征子集。","a":false,"e":"那是包裹式（wrapper）方法的特点。过滤式方法不用模型，只依靠统计指标。"},
+   {"s":"Lasso 回归把一些系数精确压为零，从而自行完成特征选择。","a":true,"e":"这是 L1 惩罚的结果——因此 Lasso 属于嵌入式（embedded）方法。"},
+   {"s":"PCA 得到的主成分与某个原始列完全相同。","a":false,"e":"主成分是所有原始列的线性组合。"},
+   {"s":"当特征数超过样本数时，线性回归在 train 上可能表现得几乎完美。","a":true,"e":"模型“背下”了每个样本——这就是过拟合，测试结果会很差。"},
+   {"s":"用预测时无法获得的信息来构造特征是安全的。","a":false,"e":"这是数据泄漏：模型只在训练时显得“好”。"}]
   </script></div>
 </section>
 
@@ -1243,16 +1243,16 @@ print("Yig‘indi:", round(float(np.sum(s.scores_[mask])), 1))
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 4 结业测试"><script type="application/json">
-  [{"q":"什么是特征工程？","o":["从原始数据中创建，修改和选择模型的有用标记","选择模型的超参数","将数据库分成 train 和 test","将模型安装到服务器上"],"a":0,"e":"Bu — belgilar bilan ishlash san’ati; giperparametrlar 14-ma’ruza mavzusi."},
-   {"q":"哪一个 <b>已创建</b> （工程） 符号？","o":["maydon / xonalar","maydon","xonalar","narx"],"a":0,"e":"从两个已有的柱子中创建一个新的比率."},
-   {"q":"什么是RFE？","o":["Wrapper","Filter","Embedded","Feature extraction"],"a":0,"e":"RFE将模型训练一次又一次，并根据模型的结果缩小符号集."},
-   {"q":"为什么拉萨在选择符号时被使用？","o":["L1 罚款会使一些系数降至 0","这使得所有系数都相同.","它会创建新的字符","U ma’lumotni masshtablaydi"],"a":0,"e":"一个系数为0的符号不参与模型."},
-   {"q":"<code>VarianceThreshold(threshold=0)</code> qaysi ustunlarni olib tashlaydi?","o":["在所有行中使用相同值 （不变） 的列","查看与Target相关的下一列","选择空值的列","Matnli ustunlarni"],"a":0,"e":"0没有任何信息."},
-   {"q":"这种尺寸的诅咒会带来什么？","o":["距离越来越近，最近邻居的意义也就消失了.","模型总是读得更快","自动减少符号数量","测试的准确性肯定会提高"],"a":0,"e":"空间越大，距离就越窄，超也会增加."},
-   {"q":"特性选择与特征提取的区别？","o":["选择保留了部分原始列，提取创建新的列","两者相同","仅用于文本提取","只有使用PCA执行Selection"],"a":0,"e":"PCA — extraction; SelectKBest, RFE — selection."},
-   {"q":"2 ta belgiga <code>PolynomialFeatures(degree=2, include_bias=False)</code> qo‘llansa, nechta belgi hosil bo‘ladi?","o":["5","4","3","6"],"a":0,"e":"a, b, a², ab, b²."},
-   {"q":"如何防止数据泄露？","o":["仅在列车上适合选择和缩放，只应用变换测试","在整个数据集中进行选择","扩大测试集","Belgilarni ko‘paytirish"],"a":0,"e":"测试数据不应参与任何学习."},
-   {"q":"对于有着非常狭窄的分布 （订阅人数） 的符号，通常使用什么变化？","o":["log1p","kvadratga oshirish","得到反向的指令","不需要更改"],"a":0,"e":"它可以压缩较大的值，从而使分布变得平衡."}]
+  [{"q":"什么是 feature engineering？","o":["从原始数据中为模型构造、变换和选择有用特征","选择模型的超参数","把数据集划分为 train 和 test","把模型部署到服务器上"],"a":0,"e":"它是处理特征的技艺；超参数是第14讲的主题。"},
+   {"q":"哪一个是<b>人工构造的</b>（engineered）特征？","o":["面积 / 房间数","maydon","xonalar","narx"],"a":0,"e":"由两个现有列构成了一个新的比值。"},
+   {"q":"RFE 属于哪一类方法？","o":["Wrapper","Filter","Embedded","Feature extraction"],"a":0,"e":"RFE 反复训练模型，并依据模型结果缩减特征集。"},
+   {"q":"为什么 Lasso 可用于特征选择？","o":["L1 惩罚把一些系数精确压为 0","它让所有系数变得相同","它会构造出新的特征","它对数据进行缩放"],"a":0,"e":"系数为 0 的特征不参与模型。"},
+   {"q":"<code>VarianceThreshold(threshold=0)</code> 会删除哪些列？","o":["所有行取值都相同（恒定不变）的列","与目标相关性较低的列","含有空值的列","文本列"],"a":0,"e":"方差为 0，说明该列不提供任何信息。"},
+   {"q":"维度灾难会带来什么后果？","o":["各点距离趋于接近，“最近邻”失去意义","模型总是训练得更快","特征数量会自动减少","测试准确率必然提高"],"a":0,"e":"高维空间稀疏，距离趋于集中，过拟合加剧。"},
+   {"q":"feature selection 与 feature extraction 有什么区别？","o":["Selection 保留部分原始列，extraction 由它们生成新列","两者相同","Extraction 只能用于文本","Selection 只能通过 PCA 完成"],"a":0,"e":"PCA — extraction; SelectKBest, RFE — selection."},
+   {"q":"对 2 个特征应用 <code>PolynomialFeatures(degree=2, include_bias=False)</code> 会得到多少个特征？","o":["5","4","3","6"],"a":0,"e":"a, b, a², ab, b²."},
+   {"q":"防止数据泄漏的正确做法是什么？","o":["特征选择和缩放只在 train 上 fit，对测试集只做 transform","在整个数据集上进行特征选择","把测试集做得更大","增加特征数量"],"a":0,"e":"测试数据不得参与任何“学习”环节。"},
+   {"q":"对分布严重偏斜的特征（订阅人数），通常哪种变换有用？","o":["log1p","取平方","取相反数","无需任何变换"],"a":0,"e":"对数压缩大数值，使分布更均匀。"}]
   </script></div>
 </section>
 
@@ -1276,18 +1276,18 @@ print("Yig‘indi:", round(float(np.sum(s.scores_[mask])), 1))
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习主题：<b>“特征工程方法”</b>（4 学时）和<b>“特征选择算法”</b>（4 学时）。针对你那份题目中的任务：（1）列出原始列清单；（2）设想至少 <b>5 个新特征</b>，并用一句话说明每个为什么有用；（3）构造一个小型人工表格（15–30 行），在 pandas 中计算这些特征；（4）比较至少两种不同特征选择方法的结果（例如相关性过滤与 RFE 或 Lasso）。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["葡萄市场：预测订单的交货时间 （小时）. 原始列：订单日期和时间，城市，仓库距离，产品数量，重量.",
-   "德克斯Go：预测出租车的票价. 原始列：起点和目的地坐标，时间日期，天气，费用.",
-   "银行：预测客户是否能及时偿还贷款. 原始列：年龄，月收入，贷款金额，期限，工作经验，以前的贷款数量.",
-   "大学：预测学生的学期平均成绩. 原始列：入学时间，作业分数，图书馆访问，宿舍住宿和工作情况.",
-   "电报频道：预测帖子的浏览量. 原始列：发布时间，文本，图片/视频是否存在，订阅人数和链接.",
-   "足球：预测一场土工的进球数. 灰色列：日期，对手，主/客，最近比赛结果，受伤人数.",
-   "电网：预测安第市每小时的用电量.灰色列：日期-时间，温度，湿度，节日.",
-   "OLX：预测汽车广告价格. 原始列：品牌，型号，生产年份，标签，颜色和广告文本.",
-   "餐厅：预测每天的客人数. 灰色柱子：日期，天气，活动是否有，附近的活动.",
-   "线上课程：预测学生是否能完成课程. 原始列：注册日期，观看的视频，考试，论坛帖子.",
-   "支付/点击：检测交易是否是欺诈行为. 原始列：金额，时间，设备，城市和之前的交易.",
-   "农业：对费尔干谷的棉花产量进行预测. 原料柱是种植面积，灌数量，肥料含量，温度和降雨量."]
+  ["Uzum Market：预测订单配送时间（小时）。原始列：下单日期和时间、城市、仓库距离、商品数量、重量。",
+   "Yandex Go：预测出租车行程价格。原始列：出发和到达坐标、日期时间、天气、套餐。",
+   "银行：预测客户能否按时还贷。原始列：年龄、月收入、贷款金额、期限、工龄、以往贷款次数。",
+   "大学：预测学生的学期 GPA。原始列：出勤、作业分数、到图书馆次数、是否住宿舍、是否打工。",
+   "Telegram 频道：预测帖子的浏览量。原始列：发布时间、正文、是否有图片/视频、订阅人数、链接。",
+   "足球：预测“Paxtakor”比赛的进球数。原始列：日期、对手、主场/客场、近期比赛结果、伤员人数。",
+   "电网：预测安集延市的每小时用电量。原始列：日期时间、气温、湿度、是否节假日。",
+   "OLX：预测汽车广告的价格。原始列：品牌、型号、出厂年份、里程、颜色、广告文字。",
+   "餐厅：预测每日客流量。原始列：日期、天气、是否有促销、附近的活动。",
+   "在线课程：预测学生能否学完课程。原始列：注册日期、观看过的视频、提交的测验、论坛发帖。",
+   "Payme/Click：判断交易是否为欺诈。原始列：金额、时间、设备、城市、以往交易。",
+   "农业：预测费尔干纳盆地的棉花单产。原始列：播种面积、灌溉次数、施肥量、气温、降水量。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1485,7 +1485,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1499,7 +1499,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1631,7 +1631,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -631,7 +631,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/15_Overfittingni_aniqlash_va_regularization_yordamida_modelni_ya.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/mashinali-oqitish/en/2_Laboratoriya_ishlari/15_Overfittingni_aniqlash_va_regularization_yordamida_modelni_ya.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/mashinali-oqitish/ru/2_Laboratoriya_ishlari/15_Overfittingni_aniqlash_va_regularization_yordamida_modelni_ya.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/mashinali-oqitish/zh/2_Laboratoriya_ishlari/15_Overfittingni_aniqlash_va_regularization_yordamida_modelni_ya.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/mashinali-oqitish/2_Laboratoriya_ishlari/15_Overfittingni_aniqlash_va_regularization_yordamida_modelni_ya.html">
 </head>
 <body data-prog="ml">
-<script type="application/json" id="lesson-meta">{"id": "A15", "kind": "laboratoriya", "num": 15, "prog": "ml", "title": "识别过拟合（overfitting）并通过正则化（regularization）改进模型", "lead": "在第 10 讲中你学习了过拟合与偏差-方差权衡的理论。今天你来当“医生”：先用 <b>learning curve</b> 和 <b>validation curve</b> 诊断模型的“病症”，再用 <b>Ridge</b>（L2）、<b>Lasso</b>（L1）和 <b>Elastic Net</b> 这几味“药”来治疗。而药量——<b>alpha</b>——不能凭感觉，要用交叉验证来确定。在模拟器中，你会观察到随着 alpha 增大，系数如何“收缩”，有些又如何“衰减”到零。", "duration": "2 个学时（80 分钟）", "goals": ["根据训练结果与验证/测试结果之间的差距识别过拟合", "借助 learning_curve 和 validation_curve 诊断偏差或方差问题", "用 PolynomialFeatures 构建一个过拟合的模型，再用 Ridge 和 Lasso 加以改进", "解释 alpha 增大时系数如何变化（收缩、稀疏性）", "借助 RidgeCV、LassoCV 和 cross_val_score 有依据地选择 alpha", "手工计算 L1、L2 惩罚项以及 soft-thresholding"], "plan": ["识别过拟合（overfitting）并通过正则化（regularization）改进模型"], "file": "15_Overfittingni_aniqlash_va_regularization_yordamida_modelni_ya.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A15", "kind": "laboratoriya", "num": 15, "prog": "ml", "title": "识别过拟合（overfitting）并通过正则化（regularization）改进模型", "lead": "在第 10 讲中你学习了过拟合与偏差-方差权衡的理论。今天你来当“医生”：先用 <b>learning curve</b> 和 <b>validation curve</b> 诊断模型的“病症”，再用 <b>Ridge</b>（L2）、<b>Lasso</b>（L1）和 <b>Elastic Net</b> 这几味“药”来治疗。而药量——<b>alpha</b>——不能凭感觉，要用交叉验证来确定。在模拟器中，你会观察到随着 alpha 增大，系数如何“收缩”，有些又如何“衰减”到零。", "duration": "2课时（80分钟）", "goals": ["根据训练结果与验证/测试结果之间的差距识别过拟合", "借助 learning_curve 和 validation_curve 诊断偏差或方差问题", "用 PolynomialFeatures 构建一个过拟合的模型，再用 Ridge 和 Lasso 加以改进", "解释 alpha 增大时系数如何变化（收缩、稀疏性）", "借助 RidgeCV、LassoCV 和 cross_val_score 有依据地选择 alpha", "手工计算 L1、L2 惩罚项以及 soft-thresholding"], "plan": ["识别过拟合（overfitting）并通过正则化（regularization）改进模型"], "file": "15_Overfittingni_aniqlash_va_regularization_yordamida_modelni_ya.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">◇</span><span>机器学习入门</span></a>
@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Learning curve","d":"训练和验证的结果是否与学习组件的大小有关. sklearn： <code>learning_curve</code>."},
-   {"t":"Validation curve","d":"列车和验证结果是否依赖于一个超参数 （alpha，degree，max_depth）. <code>validation_curve</code>."},
-   {"t":"Ridge (L2)","d":"<code>MSE + α·Σw²</code>. 缩小系数向零的一直线 （shrinkage）."},
-   {"t":"Lasso (L1)","d":"<code>MSE + α·Σ|w|</code>. Kichik koeffitsientlarni aynan nolga tushiradi (sparsity) — belgilarni tanlaydi."},
-   {"t":"Elastic Net","d":"L1 va L2 aralashmasi; <code>l1_ratio</code> — L1 ulushi. Bog‘liq belgilar guruhini birga saqlaydi."},
-   {"t":"alpha (α)","d":"Jarima kuchi. 0 — oddiy regressiya; katta — juda sodda model. Logistic Regression va SVM da teskari parametr: C ≈ 1/α."},
-   {"t":"PolynomialFeatures","d":"创建符号的级别和乘法： （x1， x2） → （1， x1， x2， x12， x1x2， x22）. 复杂度是."},
-   {"t":"RidgeCV / LassoCV","d":"通过内部交叉验证，自动选择出一列最好的alpha值."}
+   {"t":"学习曲线（learning curve）","d":"训练与验证得分随训练集大小的变化。sklearn：<code>learning_curve</code>。"},
+   {"t":"Validation curve","d":"训练与验证得分随某个超参数（alpha、degree、max_depth）的变化。sklearn：<code>validation_curve</code>。"},
+   {"t":"Ridge (L2)","d":"<code>MSE + α·Σw²</code>。把系数均匀地向零收缩（shrinkage）。"},
+   {"t":"Lasso (L1)","d":"<code>MSE + α·Σ|w|</code>。把小系数直接压到零（稀疏性）——从而选择特征。"},
+   {"t":"Elastic Net","d":"L1 与 L2 的混合；<code>l1_ratio</code> 是 L1 的占比。它能把相关特征作为一组保留。"},
+   {"t":"alpha (α)","d":"惩罚强度。0 即普通回归；越大模型越简单。在 Logistic Regression 和 SVM 中用相反的参数：C ≈ 1/α。"},
+   {"t":"PolynomialFeatures","d":"生成特征的幂与乘积：(x₁, x₂) → (1, x₁, x₂, x₁², x₁x₂, x₂²)。复杂度由 degree 决定。"},
+   {"t":"RidgeCV / LassoCV","d":"通过内部交叉验证自动从 alpha 列表中挑选最优值的模型。"}
   ]
   </script></div>
 </section>
@@ -706,10 +706,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout def"><span class="ct">scikit-learn 中的公式</span><p><b>Ridge：</b> <code>||y − Xw||² + α·||w||²</code> &nbsp; <b>Lasso：</b> <code>(1/2n)·||y − Xw||² + α·||w||₁</code> &nbsp; <b>ElasticNet：</b> <code>(1/2n)·||y − Xw||² + α·ρ·||w||₁ + ½·α·(1 − ρ)·||w||²</code>。截距项（intercept）不受惩罚。Ridge 与 Lasso 的 alpha 尺度不同——相同的 alpha 对两者的惩罚力度并不相等。</p></div>
   <div class="w-tf" data-title="热身"><script type="application/json">
-  [{"s":"在学习曲线中， train 和 validation 之间的大间隔是过度的符号.","a":true,"e":"模型比验证更了解训练，差异较大."},
-   {"s":"如果拉索的α太大，所有的系数都会变成0.","a":true,"e":"这样，模型只能预测平均值 （截面） 强的不合适."},
-   {"s":"在调节之前，不需要使用StandardScaler.","a":false,"e":"处罚因数取决于大小，而大小则取决于符号的尺度."},
-   {"s":"根据测试组的结果选择alpha.","a":false,"e":"测试仅提供最终评价. alpha 有简历或验证."}]
+  [{"s":"学习曲线上训练与验证曲线间隔很大，是过拟合的标志。","a":true,"e":"模型对训练集掌握得远好于验证集——方差大。"},
+   {"s":"如果 Lasso 的 alpha 过大，所有系数都变为 0。","a":true,"e":"这时模型只预测均值（截距）——严重欠拟合。"},
+   {"s":"正则化之前不一定需要 StandardScaler。","a":false,"e":"惩罚取决于系数大小，而系数大小取决于特征尺度。"},
+   {"s":"按测试集结果选择 alpha 是正确的。","a":false,"e":"测试集只用于最终评估。alpha 应通过交叉验证或验证集确定。"}]
   </script></div>
 </section>
 
@@ -820,20 +820,20 @@ for nom, reg in [("LinearRegression", LinearRegression()), ("Ridge(alpha=1)", Ri
       var cv=w.querySelector('.a15-b'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
       var M=4.5,y0=H/2;function Y(v){return y0-v/M*(H/2-30);}
       g.strokeStyle='rgba(255,255,255,.25)';g.beginPath();g.moveTo(30,y0);g.lineTo(W-10,y0);g.stroke();
-      g.font='12px 字体，无形';
+      g.font='12px Inter, sans-serif';
       for(var k=0;k<d;k++){var x=45+k*(W-60)/d,bw=(W-60)/d-14;
         g.strokeStyle='rgba(255,255,255,.45)';g.setLineDash([4,3]);g.strokeRect(x,Math.min(Y(ts[k]),y0),bw,Math.abs(Y(ts[k])-y0)||1);g.setLineDash([]);
         g.fillStyle=Math.abs(wv[k])<1e-6?'rgba(133,128,176,.5)':CL[k];var v=Math.max(-M,Math.min(M,wv[k]));g.fillRect(x+4,Math.min(Y(v),y0),bw-8,Math.abs(Y(v)-y0)||2);
         g.fillStyle='#BDB6E2';g.fillText('x'+(k+1),x+bw/2-7,H-8);g.fillText(wv[k].toFixed(2),x+bw/2-14,v>=0?Y(v)-6:Y(v)+14);}
-      g.fillStyle='#BDB6E2';g.fillText('参数 （框真实）',35,18);
+      g.fillStyle='#BDB6E2';g.fillText('系数（边框为真实值）',35,18);
       var P=path(),c2=w.querySelector('.a15-p'),h=c2.getContext('2d'),W2=c2.width,H2=c2.height;h.clearRect(0,0,W2,H2);
       function X2(ee){return 40+(ee+30)/60*(W2-60);}function Y2(v){return H2/2-v/M*(H2/2-30);}
       h.strokeStyle='rgba(255,255,255,.25)';h.beginPath();h.moveTo(40,H2/2);h.lineTo(W2-15,H2/2);h.stroke();
       for(k=0;k<d;k++){h.strokeStyle=CL[k];h.lineWidth=2;h.beginPath();P.forEach(function(p,q){var yy=Y2(Math.max(-M,Math.min(M,p[1][k])));q?h.lineTo(X2(p[0]),yy):h.moveTo(X2(p[0]),yy);});h.stroke();}
       h.strokeStyle='#F1EEFF';h.setLineDash([5,4]);h.beginPath();h.moveTo(X2(e),15);h.lineTo(X2(e),H2-25);h.stroke();h.setLineDash([]);
-      h.fillStyle='#BDB6E2';h.font='12px 字体，无形';[-3,-2,-1,0,1,2,3].forEach(function(p){h.fillText('1e'+p,X2(p*10)-10,H2-8);});h.fillText('koeffitsient yo‘llari ('+(mode==='ridge'?'Ridge':'Lasso')+')',45,18);
+      h.fillStyle='#BDB6E2';h.font='12px Inter, sans-serif';[-3,-2,-1,0,1,2,3].forEach(function(p){h.fillText('1e'+p,X2(p*10)-10,H2-8);});h.fillText('系数路径（'+(mode==='ridge'?'Ridge':'Lasso')+')',45,18);
       var nz=wv.filter(function(v){return Math.abs(v)>1e-6;}).length,tr=mse(wv,Xs,TR.y),va=mse(wv,Vs,VA.y);
-      w.querySelector('.a15-st').textContent=(mode==='ridge'?'Ridge':'Lasso')+', alpha = '+(al<0.01?al.toExponential(2):al.toFixed(3))+'\nTrain MSE = '+tr.toFixed(3)+'   Validation MSE = '+va.toFixed(3)+'\nNoldan farqli koeffitsientlar: '+nz+' / 8   ||w||₂ = '+Math.sqrt(wv.reduce(function(a,b){return a+b*b;},0)).toFixed(3)+'\n'+(va<=bestV()[1]*1.05?'平衡区域：验证误差接近最小.':e<bestV()[0]?'过拟合：列车错误小，验证大升高α.':'不合适：罚款太强减小阿尔法.');}
+      w.querySelector('.a15-st').textContent=(mode==='ridge'?'Ridge':'Lasso')+', alpha = '+(al<0.01?al.toExponential(2):al.toFixed(3))+'\nTrain MSE = '+tr.toFixed(3)+'   Validation MSE = '+va.toFixed(3)+'\n非零系数数量： '+nz+' / 8   ||w||₂ = '+Math.sqrt(wv.reduce(function(a,b){return a+b*b;},0)).toFixed(3)+'\n'+(va<=bestV()[1]*1.05?'平衡区：验证误差接近最小值。':e<bestV()[0]?'Overfitting（过拟合）：训练误差小、验证误差大——请增大 alpha。':'Underfitting（欠拟合）：惩罚过强——请减小 alpha。');}
     var BV={};function bestV(){if(BV[mode])return BV[mode];var be=-30,bv=1e9;for(var e2=-30;e2<=30;e2++){var v2=mse(fit(Math.pow(10,e2/10)),Vs,VA.y);if(v2<bv){bv=v2;be=e2;}}BV[mode]=[be,bv];return BV[mode];}
     w.querySelector('.a15-a').addEventListener('input',draw);
     w.querySelectorAll('.a15-tg button').forEach(function(b){b.addEventListener('click',function(){mode=b.dataset.m;w.querySelectorAll('.a15-tg button').forEach(function(x){x.classList.toggle('on',x===b);});draw();});});
@@ -842,9 +842,9 @@ for nom, reg in [("LinearRegression", LinearRegression()), ("Ridge(alpha=1)", Ri
   })();
   </script>
   <div class="w-trials" data-title="在模拟器中先做预测"><script type="application/json">
-  [{"t":"Lasso, alpha ≈ 0.3","task":"<p>Lasso rejimida alpha ni 0.3 atrofiga qo‘ying.</p>","predict":{"q":"它们的几倍率都不同于零？","o":["8 tasi ham","大约34 主要是真实重要的符号","0 ta","Faqat 1 ta"],"a":1},"result":"通常会剩下x1，x3，x6 （有时还有另一个）.","why":"L1的罚款不会购买小利的符号，它们的比率是0.","more":"这使得Lasso成为自动选择特征的工具."},
-   {"t":"Ridge, alpha = 1000","task":"<p>在Ridge模式下，将alpha推向最大值 （1000）.</p>","predict":{"q":"那么，这些系数会怎么样？","o":["Hammasi aynan 0","它们都是非常小的，但不同于零.","O‘zgarmaydi","Kattalashadi"],"a":1},"result":"几乎所有的柱子都消失了，但不同于零： 8 / 8.","why":"虽然L2会使罚款率相应地减少，但不会降为零.","more":"列车和验证错误都很大现在不合适."},
-   {"t":"最好的alpha","task":"<p>在两种模式中，点击\"最佳alpha\"，并比较验证MSE.</p>","predict":{"q":"哪一个人会更好地表现呢？","o":["拉索因为真实模型很少见 （只有3个字符重要）","Ridge — doim","不可能有差异","Hech biri"],"a":0},"result":"拉索通常会产生更好的结果或同等的效果.","why":"假设许多真实系数都是零L1.","more":"如果所有的角色都能发挥作用，那么里奇就赢了."}]
+  [{"t":"Lasso, alpha ≈ 0.3","task":"<p>在 Lasso 模式下把 alpha 设为 0.3 左右。</p>","predict":{"q":"有多少个系数保持非零？","o":["全部 8 个","大约 3–4 个——主要是真正重要的特征","0 ta","只有 1 个"],"a":1},"result":"通常保留 x1、x3、x6（有时还多一个）。","why":"L1 惩罚不会为收益小的特征“买单”——它们的系数恰好为 0。","more":"这使 Lasso 成为自动特征选择的工具。"},
+   {"t":"Ridge, alpha = 1000","task":"<p>在 Ridge 模式下把 alpha 拉到最大值（1000）。</p>","predict":{"q":"系数会怎样？","o":["全部恰好为 0","全部很小，但不为零","保持不变","变大"],"a":1},"result":"所有柱子几乎消失，但仍是“非零：8 / 8”。","why":"L2 惩罚按比例缩小系数，但不会把它们变为零。","more":"训练和验证误差都很大——现在是欠拟合。"},
+   {"t":"最佳 alpha","task":"<p>在两种模式下点击“最佳 alpha”，比较验证 MSE。</p>","predict":{"q":"在这组数据上，预计哪个更好？","o":["Lasso——因为真实模型是稀疏的（只有 3 个特征重要）","Ridge——总是","不可能有差别","Hech biri"],"a":0},"result":"Lasso 的结果通常略好或持平。","why":"大部分真实系数为零——这正是 L1 的假设。","more":"如果所有特征都有一点影响，胜出的会是 Ridge。"}]
   </script></div>
 
   <h3>示例任务 3. Ridge：按 alpha 的验证曲线与 RidgeCV</h3>
@@ -1193,11 +1193,11 @@ print("G‘olib:", max(natija, key=natija.get))
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"Polinom darajasi 15 da train MSE = 0.01, test MSE = 2.4. Birinchi qadam?","o":["添加或删除Ridge/Lasso","升级为 20","将alpha变为0","Testni kichraytirish"],"a":0,"e":"我们需要限制这种强大的超拟合模型."},
-   {"q":"拉萨与里奇的主要区别是什么？","o":["直接将某些系数降为零","Koeffitsientlarni kattalashtiradi","Intercept’ni jarimalaydi","仅在分类中运行"],"a":0,"e":"L1 稀疏性和特征选择."},
+  [{"q":"Polinom darajasi 15 da train MSE = 0.01, test MSE = 2.4. Birinchi qadam?","o":["加入 Ridge/Lasso 或降低次数","把次数提高到 20","把 alpha 设为 0","缩小测试集"],"a":0,"e":"这是严重过拟合——需要对模型加以约束。"},
+   {"q":"Lasso 与 Ridge 的主要区别是什么？","o":["把部分系数精确压为零","放大系数","惩罚截距","它只适用于分类"],"a":0,"e":"L1——稀疏性与特征选择。"},
    {"q":"S(z = −2.5, α = 1) soft-thresholding natijasi?","o":["−1.5","−2.5","0","1.5"],"a":0,"e":"sign(−2.5)·max(2.5 − 1, 0) = −1.5."},
-   {"q":"随着 alpha 在 validation_curve 中的增加，列车误差会越来越大，而验证误差则会先降低然后增加. 选择哪个alpha？","o":["有最小的验证错误","列车错误最小","Eng katta","Eng kichik"],"a":0,"e":"验证的最小值是偏差和差异的平衡."},
-   {"q":"LogisticRegression(C=0.001) qanday model?","o":["强度调节，非常简单","Regularizationsiz","Overfitting qiluvchi","L1 li"],"a":0,"e":"C = 1/α: kichik C — kuchli jarima."}]
+   {"q":"在 validation_curve 中，随 alpha 增大训练误差上升，验证误差先降后升。应选哪个 alpha？","o":["验证误差最小的","训练误差最小的","最大","最小的"],"a":0,"e":"验证误差最小处即偏差与方差的平衡点。"},
+   {"q":"LogisticRegression(C=0.001) qanday model?","o":["正则化很强、非常简单","Regularizationsiz","发生过拟合的那个","L1 li"],"a":0,"e":"C = 1/α：C 越小惩罚越强。"}]
   </script></div>
 </section>
 
@@ -1232,7 +1232,7 @@ print("G‘olib:", max(natija, key=natija.get))
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习题目：<b>“正则化（Regularization）：L1 与 L2 正则化”</b>（4 学时）。按你的题号构建一个过拟合模型，做出诊断，再用 L1/L2 改进。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["sin(2x) + shovqin, 25 nuqta: degree = 12, Ridge alpha = 1e-6…1e3 validation curve.","load_diabetes: PolynomialFeatures(2) + Lasso; alpha bo‘yicha tanlangan belgilar jadvali.","make_regression(n_samples=50, n_features=100, n_informative=10): LinearRegression, Ridge, Lasso, ElasticNet solishtirmasi.","load_breast_cancer: LogisticRegression L1 va L2, C = 0.001…1000; noldan farqli koeffitsientlar soni grafigi.","exp(x/2) + shovqin, 30 nuqta: degree = 10, learning curve (LinearRegression va Ridge).","load_diabetes: RidgeCV va LassoCV alpha’lari va test R²; koeffitsient yo‘llari grafigi.","O‘zingiz tuzgan 30 ta kvartira (maydon, xonalar, qavat, yosh, masofa → narx): degree = 3 bilan overfitting va Ridge.","make_classification(n_samples=200, n_features=50, n_informative=5): LogisticRegression C bo‘yicha validation curve.","cos(3x) + shovqin: degree = 15, Lasso vs Ridge — qaysi darajadagi hadlar qoladi?","load_diabetes: ElasticNet, l1_ratio = 0.1, 0.5, 0.9; ElasticNetCV natijalari.","与 make_regression 相对应的线性符号 （单个符号有 3 个响亮副本）： 比较拉索和里奇系数.","load_breast_cancer: train hajmi 30, 60, 120, 240 da L2 LogisticRegression learning curve, C = 0.01 va 100."]
+  ["sin(2x) + shovqin, 25 nuqta: degree = 12, Ridge alpha = 1e-6…1e3 validation curve.","load_diabetes: PolynomialFeatures(2) + Lasso; alpha bo‘yicha tanlangan belgilar jadvali.","make_regression(n_samples=50, n_features=100, n_informative=10): LinearRegression, Ridge, Lasso, ElasticNet solishtirmasi.","load_breast_cancer: LogisticRegression L1 va L2, C = 0.001…1000; noldan farqli koeffitsientlar soni grafigi.","exp(x/2) + 噪声，30 个点：degree = 10，学习曲线（LinearRegression 与 Ridge）。","load_diabetes: RidgeCV va LassoCV alpha’lari va test R²; koeffitsient yo‘llari grafigi.","自建 30 套公寓（面积、房间数、楼层、楼龄、距离 → 价格）：degree = 3 时的过拟合与 Ridge。","make_classification(n_samples=200, n_features=50, n_informative=5)：LogisticRegression 关于 C 的验证曲线。","cos(3x) + 噪声：degree = 15，Lasso 与 Ridge——保留哪些次数的项？","load_diabetes: ElasticNet, l1_ratio = 0.1, 0.5, 0.9; ElasticNetCV natijalari.","用 make_regression 构造共线特征（同一特征的 3 个带噪副本）：比较 Lasso 与 Ridge 的系数。","load_breast_cancer：训练集大小为 30、60、120、240 时 L2 LogisticRegression 的学习曲线，C = 0.01 与 100。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1430,7 +1430,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1444,7 +1444,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1465,7 +1465,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' 或 ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1576,7 +1576,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

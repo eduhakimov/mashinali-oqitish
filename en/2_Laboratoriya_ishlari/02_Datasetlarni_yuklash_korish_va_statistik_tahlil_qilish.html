@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"EDA (Exploratory Data Analysis)","d":"Ma’lumotni model qurishdan oldin statistik va vizual o‘rganish: tuzilma, sifat, taqsimotlar, bog‘lanishlar."},
-   {"t":"Tavsifiy statistika","d":"Ma’lumotni bir necha son bilan ifodalash: o‘rtacha, mediana, moda, std, min, max, kvartillar. pandas’da <code>describe()</code>."},
-   {"t":"Mediana","d":"Tartiblangan qatorning o‘rtasidagi qiymat. Qiymatlarning yarmi undan kichik, yarmi katta. Outlierlarga chidamli."},
-   {"t":"Standart chetlanish (std)","d":"Qiymatlarning o‘rtachadan o‘rtacha qanchalik uzoqligi. pandas sukut bo‘yicha tanlanma std (ddof=1), NumPy — populyatsiya std (ddof=0) hisoblaydi."},
+   {"t":"EDA (Exploratory Data Analysis)","d":"Statistical and visual study of data before building a model: structure, quality, distributions, relationships."},
+   {"t":"Descriptive statistics","d":"Describing data with a few numbers: mean, median, mode, std, min, max, quartiles. In pandas <code>describe()</code>."},
+   {"t":"Mediana","d":"The value in the middle of the sorted series. Half the values are smaller, half larger. Robust to outliers."},
+   {"t":"Standard deviation (std)","d":"How far the values are from the mean on average. By default pandas computes the sample std (ddof=1), NumPy the population std (ddof=0)."},
    {"t":"Kvartil (quartile)","d":"Q1 — 25%, Q2 — 50% (mediana), Q3 — 75% chegarasi. IQR = Q3 − Q1."},
-   {"t":"Taqsimot qiyshiqligi (skewness)","d":"O‘ngga qiyshiq (narx, daromad): uzun «dum» o‘ngda, o‘rtacha &gt; mediana. Chapga qiyshiqda — aksincha."},
-   {"t":"Korrelyatsiya (Pearson r)","d":"Ikki sonli belgi orasidagi chiziqli bog‘liqlik kuchi: −1 dan +1 gacha. 0 ga yaqin — chiziqli bog‘liqlik yo‘q."},
-   {"t":"value_counts()","d":"Kategorial ustundagi har bir qiymat necha marta uchrashini sanaydi; <code>normalize=True</code> — ulushlarda."}
+   {"t":"Distribution skewness","d":"Right-skewed (price, income): a long “tail” on the right, mean &gt; median. In left-skewed it is the opposite."},
+   {"t":"Korrelyatsiya (Pearson r)","d":"The strength of the linear relationship between two numeric features: from −1 to +1. Close to 0 means no linear relationship."},
+   {"t":"value_counts()","d":"Counts how many times each value occurs in a categorical column; <code>normalize=True</code> — as shares."}
   ]
   </script></div>
 </section>
@@ -719,10 +719,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout warn"><span class="ct">The ddof trap</span><p>pandas’ <code>std()</code> divides by <b>n − 1</b> (sample std, ddof=1), while NumPy’s <code>np.std()</code> divides by <b>n</b> (ddof=0). Do not be surprised if the same data gives different answers. On small datasets the difference is noticeable.</p></div>
   <div class="w-trials" data-title="Test cases: predict first"><script type="application/json">
-  [{"t":"pandas va NumPy std","task":"<pre class=\"code\">import numpy as np, pandas as pd\nx = [2, 4, 4, 4, 5, 5, 7, 9]\nprint(np.std(x), round(pd.Series(x).std(), 3))</pre>","predict":{"q":"Natija qanday?","o":["2.0 2.0","2.0 2.138","2.138 2.0","Error"],"a":1},"result":"<code>2.0 2.138</code>","why":"NumPy: √(32 / 8) = 2.0. pandas: √(32 / 7) ≈ 2.138. Farq — maxrajda (n yoki n − 1).","more":"Bir xil natija kerak bo‘lsa: <code>np.std(x, ddof=1)</code> yoki <code>s.std(ddof=0)</code>."},
-   {"t":"Mediana juft sonli qatorda","task":"<pre class=\"code\">print(pd.Series([10, 40, 20, 30]).median())</pre>","predict":{"q":"Natija?","o":["25.0","20","30","40"],"a":0},"result":"<code>25.0</code>","why":"Tartiblaymiz: 10, 20, 30, 40. O‘rtadagi ikkitasining o‘rtachasi: (20 + 30) / 2 = 25."},
-   {"t":"Korrelyatsiya va sabab","task":"<p>Yozda muzqaymoq sotuvi va daryoda cho‘kish hodisalari orasida kuchli musbat korrelyatsiya kuzatiladi.</p>","predict":{"q":"Xulosa?","o":["Muzqaymoq cho‘kishga sabab bo‘ladi","Ikkalasiga uchinchi omil — issiq havo sabab","Korrelyatsiya xato hisoblangan","Bog‘liqlik yo‘q"],"a":1},"result":"Uchinchi (yashirin) omil — harorat","why":"Korrelyatsiya — sabab-oqibat emas (correlation ≠ causation). Issiq kunlarda ham muzqaymoq ko‘p sotiladi, ham ko‘p odam cho‘miladi."},
-   {"t":"value_counts","task":"<pre class=\"code\">s = pd.Series([\"orta\", \"yevro\", \"orta\", \"yoq\", \"orta\"])\nprint(s.value_counts(normalize=True)[\"orta\"])</pre>","predict":{"q":"Nima chiqadi?","o":["3","0.6","60","orta"],"a":1},"result":"<code>0.6</code>","why":"normalize=True — sonlar o‘rniga ulushlar: 3 / 5 = 0.6."}]
+  [{"t":"pandas and NumPy std","task":"<pre class=\"code\">import numpy as np, pandas as pd\nx = [2, 4, 4, 4, 5, 5, 7, 9]\nprint(np.std(x), round(pd.Series(x).std(), 3))</pre>","predict":{"q":"Natija qanday?","o":["2.0 2.0","2.0 2.138","2.138 2.0","Error"],"a":1},"result":"<code>2.0 2.138</code>","why":"NumPy: √(32 / 8) = 2.0. pandas: √(32 / 7) ≈ 2.138. The difference is in the denominator (n or n − 1).","more":"If you need the same result: <code>np.std(x, ddof=1)</code> or <code>s.std(ddof=0)</code>."},
+   {"t":"Median of a series with an even number of values","task":"<pre class=\"code\">print(pd.Series([10, 40, 20, 30]).median())</pre>","predict":{"q":"Natija?","o":["25.0","20","30","40"],"a":0},"result":"<code>25.0</code>","why":"Sort: 10, 20, 30, 40. The mean of the middle two: (20 + 30) / 2 = 25."},
+   {"t":"Correlation and causation","task":"<p>There is a strong positive correlation between summer ice cream sales and drownings in rivers.</p>","predict":{"q":"Conclusion?","o":["Ice cream causes drowning","A third factor — hot weather — causes both","The correlation was calculated incorrectly","No relationship"],"a":1},"result":"A third (hidden) factor — temperature","why":"Correlation is not causation (correlation ≠ causation). On hot days a lot of ice cream is sold and many people also swim."},
+   {"t":"value_counts","task":"<pre class=\"code\">s = pd.Series([\"orta\", \"yevro\", \"orta\", \"yoq\", \"orta\"])\nprint(s.value_counts(normalize=True)[\"orta\"])</pre>","predict":{"q":"What will be output?","o":["3","0.6","60","orta"],"a":1},"result":"<code>0.6</code>","why":"normalize=True — shares instead of counts: 3 / 5 = 0.6."}]
   </script></div>
 </section>
 
@@ -909,7 +909,7 @@ print("\nNarx bilan korrelyatsiya:\n", df.corr(numeric_only=True)["narx"].drop("
       cnt.forEach(function(n,i){ var h=n/cm*170; s+='<rect x="'+(L+i*W/b+1)+'" y="'+(200-h)+'" width="'+(W/b-2)+'" height="'+h+'" rx="3" fill="rgba(56,189,248,.55)" stroke="#38BDF8"/>'; if(n) s+='<text x="'+(L+i*W/b+W/b/2)+'" y="'+(195-h)+'" fill="#F1EEFF" font-size="11" text-anchor="middle">'+n+'</text>'; });
       s+='<line x1="'+L+'" y1="200" x2="'+(L+W)+'" y2="200" stroke="rgba(255,255,255,.3)"/>';
       for(var t=0;t<=b;t++){ var v=mn+t*wd; s+='<text x="'+(L+t*W/b)+'" y="214" fill="#BDB6E2" font-size="10" text-anchor="middle">'+(Math.round(v*10)/10)+'</text>'; }
-      var m=mean(a), md=q(a,.5); s+='<line x1="'+X(m)+'" y1="20" x2="'+X(m)+'" y2="200" stroke="#E879F9" stroke-width="2" stroke-dasharray="5 3"/><text x="'+X(m)+'" y="16" fill="#E879F9" font-size="11" text-anchor="middle">o‘rtacha</text>';
+      var m=mean(a), md=q(a,.5); s+='<line x1="'+X(m)+'" y1="20" x2="'+X(m)+'" y2="200" stroke="#E879F9" stroke-width="2" stroke-dasharray="5 3"/><text x="'+X(m)+'" y="16" fill="#E879F9" font-size="11" text-anchor="middle">mean</text>';
       s+='<line x1="'+X(md)+'" y1="30" x2="'+X(md)+'" y2="200" stroke="#FDE68A" stroke-width="2"/><text x="'+X(md)+'" y="28" fill="#FDE68A" font-size="11" text-anchor="'+(md<m?'end':'start')+'">mediana</text>';
       var q1=q(a,.25), q3=q(a,.75), iq=q3-q1, lo=q1-1.5*iq, hi=q3+1.5*iq, ins=a.filter(function(v){return v>=lo&&v<=hi;}), out=a.filter(function(v){return v<lo||v>hi;});
       var wl=Math.min.apply(null,ins), wh=Math.max.apply(null,ins);
@@ -920,9 +920,9 @@ print("\nNarx bilan korrelyatsiya:\n", df.corr(numeric_only=True)["narx"].drop("
       s+='<text x="'+L+'" y="294" fill="#BDB6E2" font-size="11">boxplot (IQR qoidasi), qizil nuqta — outlier</text>';
       sv.innerHTML=s;
       w.querySelector('.a02-st').innerHTML=[['count',a.length],['mean',r2(m)],['std',r2(sd(a))],['min',mn],['25%',r2(q1)],['50%',r2(md)],['75%',r2(q3)],['max',mx],['outlier',out.length]].map(function(p){ return '<div>'+p[0]+'<b>'+p[1]+'</b></div>'; }).join('');
-      w.querySelector('.a02-c').textContent='df["'+c+'"].describe()\ndf["'+c+'"].plot.hist(bins='+b+')   # yoki ax.hist(df["'+c+'"], bins='+b+')';
-      var sk=m>md*1.02?'o‘rtacha medianadan katta → taqsimot <b>o‘ngga qiyshiq</b> (o‘ngda uzun «dum»).':m<md*0.98?'o‘rtacha medianadan kichik → taqsimot <b>chapga qiyshiq</b>.':'o‘rtacha va mediana deyarli teng → taqsimot taxminan <b>simmetrik</b>.';
-      w.querySelector('.a02-m').innerHTML='<b>'+c+'</b>: '+sk+(out.length?' :ik-ogoh: IQR qoidasi bo‘yicha '+out.length+' ta outlier: '+out.join(', ')+'.':'');
+      w.querySelector('.a02-c').textContent='df["'+c+'"].describe()\ndf["'+c+'"].plot.hist(bins='+b+')   # or ax.hist(df["'+c+'"], bins='+b+')';
+      var sk=m>md*1.02?'mean greater than median → the distribution is <b>right-skewed</b> (a long “tail” on the right).':m<md*0.98?'mean less than median → the distribution is <b>left-skewed</b>.':'mean and median are almost equal → the distribution is roughly <b>symmetric</b>.';
+      w.querySelector('.a02-m').innerHTML='<b>'+c+'</b>: '+sk+(out.length?' :ik-ogoh: By the IQR rule there are '+out.length+' outliers: '+out.join(', ')+'.':'');
     }
     function two(){
       var cx=w.querySelector('.a02-x').value, cy=w.querySelector('.a02-y').value, x=col(cx), y=col(cy);
@@ -936,10 +936,10 @@ print("\nNarx bilan korrelyatsiya:\n", df.corr(numeric_only=True)["narx"].drop("
       x.forEach(function(v,i){ s+='<circle cx="'+X(v)+'" cy="'+Y(y[i])+'" r="6" fill="#38BDF8" fill-opacity=".8" stroke="#0B1020"/>'; });
       s+='<text x="'+(X(x0))+'" y="'+(Y(y1)+4)+'" fill="#BDB6E2" font-size="10">'+y1+'</text><text x="64" y="256" fill="#BDB6E2" font-size="10">'+y0+'</text><text x="580" y="274" fill="#BDB6E2" font-size="10" text-anchor="end">'+x1+'</text><text x="60" y="274" fill="#BDB6E2" font-size="10">'+x0+'</text>';
       sv.innerHTML=s;
-      var kuch=Math.abs(r)>=.7?'kuchli':Math.abs(r)>=.4?'o‘rtacha':Math.abs(r)>=.2?'kuchsiz':'deyarli yo‘q';
-      w.querySelector('.a02-st').innerHTML='<div>Pearson r<b>'+r.toFixed(3)+'</b></div><div>bog‘liqlik<b>'+kuch+'</b></div><div>yo‘nalish<b>'+(r>0?'musbat':r<0?'manfiy':'—')+'</b></div>';
+      var kuch=Math.abs(r)>=.7?'kuchli':Math.abs(r)>=.4?'medium':Math.abs(r)>=.2?'kuchsiz':'almost none';
+      w.querySelector('.a02-st').innerHTML='<div>Pearson r<b>'+r.toFixed(3)+'</b></div><div>relationship<b>'+kuch+'</b></div><div>direction<b>'+(r>0?'musbat':r<0?'manfiy':'—')+'</b></div>';
       w.querySelector('.a02-c').textContent='df["'+cx+'"].corr(df["'+cy+'"])   # -> '+r.toFixed(3)+'\nax.scatter(df["'+cx+'"], df["'+cy+'"])';
-      w.querySelector('.a02-m').innerHTML=cx===cy?'Ustun o‘zi bilan doim r = 1. Boshqa ustunni tanlang.':(r<0?'Manfiy bog‘liqlik: '+cx+' ortganda '+cy+' odatda kamayadi.':'Musbat bog‘liqlik: '+cx+' ortganda '+cy+' odatda ortadi.')+' Eslatma: korrelyatsiya sabab-oqibatni isbotlamaydi va faqat <b>chiziqli</b> bog‘liqlikni o‘lchaydi.';
+      w.querySelector('.a02-m').innerHTML=cx===cy?'A column with itself always has r = 1. Choose another column.':(r<0?'Negative relationship: '+cx+' ortganda '+cy+' usually decreases.':'Positive relationship: '+cx+' ortganda '+cy+' usually increases.')+' Note: correlation does not prove causation and measures only a <b>linear</b> relationship.';
     }
     function kat(){
       var c=w.querySelector('.a02-k').value, a=col(c), d={}; a.forEach(function(v){ d[v]=(d[v]||0)+1; });
@@ -948,7 +948,7 @@ print("\nNarx bilan korrelyatsiya:\n", df.corr(numeric_only=True)["narx"].drop("
       sv.innerHTML=s;
       w.querySelector('.a02-st').innerHTML='<div>unique<b>'+k.length+'</b></div><div>top (moda)<b>'+k[0]+'</b></div><div>freq<b>'+mxn+'</b></div>';
       w.querySelector('.a02-c').textContent='df["'+c+'"].value_counts()\ndf["'+c+'"].value_counts(normalize=True)';
-      w.querySelector('.a02-m').innerHTML='Kategorial ustun uchun o‘rtacha va std ma’nosiz — chastotalar va moda ko‘riladi. Kichik toifalar (2–3 ta obyekt) bo‘yicha xulosa chiqarishda ehtiyot bo‘ling.';
+      w.querySelector('.a02-m').innerHTML='For a categorical column the mean and std are meaningless — look at frequencies and the mode. Be careful drawing conclusions about small categories (2–3 objects).';
     }
     function draw(){ w.querySelector('.a02-o1').hidden=rej!=='1'; w.querySelector('.a02-o2').hidden=rej!=='2'; w.querySelector('.a02-ok').hidden=rej!=='k'; if(rej==='1') one(); else if(rej==='2') two(); else kat(); }
     w.querySelectorAll('[data-r]').forEach(function(b){ b.addEventListener('click',function(){ w.querySelectorAll('[data-r]').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); rej=b.getAttribute('data-r'); draw(); }); });
@@ -1663,11 +1663,11 @@ korsat(fig)
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"Narx taqsimotida o‘rtacha 786.5, mediana 705. Bu nimani bildiradi?","o":["Taqsimot o‘ngga qiyshiq — bir nechta qimmat obyekt bor","Taqsimot chapga qiyshiq","Taqsimot simmetrik","Hisob xato"],"a":0,"e":"Katta qiymatlar o‘rtachani yuqoriga tortadi, mediana esa ularga chidamli."},
-   {"q":"Matnli ustun uchun describe(include=\"object\") qaysi ko‘rsatkichni BERMAYDI?","o":["mean","count","unique","top"],"a":0,"e":"Matn uchun o‘rtacha ma’nosiz; count, unique, top, freq beriladi."},
-   {"q":"r = −0.62 nimani bildiradi?","o":["O‘rtacha kuchli manfiy chiziqli bog‘liqlik","Bog‘liqlik yo‘q","Kuchli musbat bog‘liqlik","62% obyektlar bog‘liq"],"a":0,"e":"Belgi ortganda ikkinchisi odatda kamayadi; |r| 0.4–0.7 — o‘rtacha."},
-   {"q":"Har bir tuman bo‘yicha narx medianasini qaysi ifoda hisoblaydi?","o":["<code>df.groupby(\"tuman\")[\"narx\"].median()</code>","<code>df[\"narx\"].groupby().median(\"tuman\")</code>","<code>df.median(\"tuman\", \"narx\")</code>","<code>df.groupby(\"narx\")[\"tuman\"].median()</code>"],"a":0,"e":"groupby(guruhlovchi)[ustun].agregatsiya()."},
-   {"q":"Guruhlar (tumanlar) bo‘yicha taqsimotni solishtirish uchun eng qulay grafik:","o":["Boxplot","Doiraviy diagramma","Bitta histogramma","Chiziqli grafik"],"a":0,"e":"Yonma-yon boxplotlar mediana, tarqoqlik va outlierlarni birdaniga solishtiradi."}]
+  [{"q":"In the price distribution the mean is 786.5 and the median 705. What does this indicate?","o":["The distribution is right-skewed — there are a few expensive objects","The distribution is left-skewed","The distribution is symmetric","The calculation is wrong"],"a":0,"e":"Large values pull the mean up, while the median is robust to them."},
+   {"q":"Which measure does describe(include=\"object\") NOT give for a text column?","o":["mean","count","unique","top"],"a":0,"e":"A mean is meaningless for text; count, unique, top, freq are given."},
+   {"q":"What does r = −0.62 indicate?","o":["A moderately strong negative linear relationship","No relationship","A strong positive relationship","62% of the objects are related"],"a":0,"e":"When one feature rises the other usually falls; |r| of 0.4–0.7 is moderate."},
+   {"q":"Which expression computes the median price for each district?","o":["<code>df.groupby(\"tuman\")[\"narx\"].median()</code>","<code>df[\"narx\"].groupby().median(\"tuman\")</code>","<code>df.median(\"tuman\", \"narx\")</code>","<code>df.groupby(\"narx\")[\"tuman\"].median()</code>"],"a":0,"e":"groupby(guruhlovchi)[ustun].agregatsiya()."},
+   {"q":"The most convenient plot for comparing distributions across groups (districts):","o":["Boxplot","Pie chart","A single histogram","Line chart"],"a":0,"e":"Side-by-side boxplots compare median, spread and outliers all at once."}]
   </script></div>
 </section>
 
@@ -1696,7 +1696,7 @@ korsat(fig)
     <li>Write 5–7 conclusions: which features look most important for the target and why.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment (dataset)"><script type="application/json">
-  ["load_iris: gul turlari bo‘yicha o‘lchamlar","load_wine: vino sinflari va kimyoviy tarkib","load_breast_cancer: o‘smalar xususiyatlari (malignant/benign)","load_diabetes: diabet rivojlanishi ko‘rsatkichi","Toshkent kvartiralari (o‘zingiz kengaytirgan 25+ qator)","Talabalar o‘zlashtirishi: davomat, oraliq va yakuniy ballar","Taksi safarlari: masofa, vaqt, soat, narx","Onlayn do‘kon buyurtmalari: toifa, narx, chegirma, yetkazish vaqti","Ob-havo kuzatuvlari: harorat, namlik, shamol, yog‘in","Avtomobil e’lonlari: yil, probeg, yoqilg‘i turi, narx","Mobil abonentlar: tarif, daqiqalar, GB, oylik to‘lov","Fermer xo‘jaliklari: ekin turi, maydon, sug‘orish, hosildorlik"]
+  ["load_iris: measurements by flower species","load_wine: wine classes and chemical composition","load_breast_cancer: tumor characteristics (malignant/benign)","load_diabetes: the diabetes progression indicator","Tashkent apartments (25+ rows you extend yourself)","Student performance: attendance, midterm and final scores","Taxi rides: distance, duration, hour, fare","Online store orders: category, price, discount, delivery time","Weather observations: temperature, humidity, wind, precipitation","Car listings: year, mileage, fuel type, price","Mobile subscribers: tariff, minutes, GB, monthly fee","Farms: crop type, area, irrigation, yield"]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -2040,7 +2040,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

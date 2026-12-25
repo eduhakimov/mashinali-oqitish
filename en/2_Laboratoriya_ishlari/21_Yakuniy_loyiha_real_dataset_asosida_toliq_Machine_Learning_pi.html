@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"ML pipeline","d":"The sequence of all steps from raw data to prediction. scikit-learn one <code>Pipeline</code> the object: <code>fit</code> and <code>predict</code> He's doing all the steps himself."},
-   {"t":"ColumnTransformer","d":"Process different columns differently: Imputer + Scaler for number columns, Imputer + OneHotEncoder for categories. The results are combined side by side."},
-   {"t":"SimpleImputer","d":"Fills in the blank values (NaN): <code>mean</code>, <code>median</code>, <code>most_frequent</code>, <code>constant</code>. The complement value is only learned from the train."},
-   {"t":"handle_unknown=\"ignore\"","d":"OneHotEncoder parameter: When it comes to a category not seen in the training (e.g., new region), it makes all columns 0 without error."},
-   {"t":"Leakage of data","d":"This is when information that was not available at the time of prediction, or about the test, gets absorbed into the training -- a fake high and a real-life model fails."},
-   {"t":"Target leakage","d":"Between the characters is either the icon itself or information that appears after it (e.g., date of contract termination)."},
-   {"t":"Baseline model","d":"Eng sodda «model»: <code>DummyClassifier(strategy=\"most_frequent\")</code>. Haqiqiy model undan sezilarli yaxshi bo‘lmasa — foydasiz."},
-   {"t":"The model card","d":"A brief documentation of the model: function, information, metrics, basic comparison, constraints, fairness and risks. Manual for users of the model"}
+   {"t":"ML pipeline","d":"The sequence of all steps from raw data to prediction. In scikit-learn it is a single <code>Pipeline</code> object: <code>fit</code> and <code>predict</code> run every step themselves."},
+   {"t":"ColumnTransformer","d":"Different processing for different columns: Imputer + Scaler for numeric ones, Imputer + OneHotEncoder for categorical ones. The results are concatenated side by side."},
+   {"t":"SimpleImputer","d":"Fills missing values (NaN): <code>mean</code>, <code>median</code>, <code>most_frequent</code>, <code>constant</code>. The fill value is learned from train only."},
+   {"t":"handle_unknown=\"ignore\"","d":"A OneHotEncoder parameter: if a category unseen in training appears (for example, a new region), it raises no error and sets all columns to 0."},
+   {"t":"Data leakage","d":"Information that will not be available at prediction time, or about the test set, getting into training. The result is falsely high, but in real life the model fails."},
+   {"t":"Target leakage","d":"The features contain the target itself or information that appears after it (for example, “contract termination date”)."},
+   {"t":"Baseline model","d":"The simplest “model”: <code>DummyClassifier(strategy=\"most_frequent\")</code>. If the real model is not noticeably better, it is useless."},
+   {"t":"Model card","d":"A short document about a model: task, data, metrics, baseline comparison, limitations, fairness and risks. A “manual” for those who use the model."}
   ]
   </script></div>
 </section>
@@ -719,10 +719,10 @@ code{color:var(--accent)}
     <tr><td>Saving and deployment</td><td><code>joblib.dump</code>, <code>pickle</code></td><td>21</td><td>version compatibility</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"<code>df.fillna(df.mean())</code> ni train_test_split’dan oldin bajarish — sizish emas, chunki o‘rtacha qiymat «nishon» emas.","a":false,"e":"The average test series is also included in the test, and this information has to be learned from train."},
-   {"s":"<code>Pipeline</code> In GridSearchCV, preprocessing is repeated in each folder only to fit the training portion of that folder.","a":true,"e":"That's why preprocessing needs to be in the pipeline."},
-   {"s":"The basic <code>DummyClassifier</code> This is a model that can be higher in accuracy than the actual model.","a":true,"e":"So recall, f1, ROC-AUC is also required and we'll see that today."},
-   {"s":"When you save a model, only the model is saved, and Scaler and Encoder should be stored separately.","a":false,"e":"The entire pipeline is stored as a single object, including preprocessing."}]
+  [{"s":"Running <code>df.fillna(df.mean())</code> before train_test_split is not leakage, because the mean is not the “target”.","a":false,"e":"The mean was computed with test rows included, so information about the test got into training. Filling must be inside the Pipeline and learned from train only."},
+   {"s":"Inside GridSearchCV, <code>Pipeline</code> refits the preprocessing in each fold, only on that fold's training part.","a":true,"e":"That is exactly why preprocessing must be inside the pipeline."},
+   {"s":"A baseline <code>DummyClassifier</code> can score higher accuracy than a real model.","a":true,"e":"On an imbalanced dataset, saying “everyone stays” gives 70%. That is why recall, f1 and ROC-AUC are needed too: we will see this today."},
+   {"s":"When a model is saved, only the model is saved; the Scaler and Encoder must be saved separately.","a":false,"e":"The whole Pipeline is saved as one object, preprocessing included. This is the biggest advantage of a pipeline."}]
   </script></div>
 </section>
 
@@ -877,18 +877,18 @@ print(list(pre.get_feature_names_out()))
   (function(){
     var w=document.getElementById('a21-pb'); if(!w) return;
     var S={
-      load:{t:'Uploading data and EDA (info, describe, class balance)',k:'load'},
+      load:{t:'Load the data and do EDA (info, describe, class balance)',k:'load'},
       split:{t:'train_test_split(X, y, stratify=y, random_state=42)',k:'split'},
-      pre:{t:'Pipeline: ColumnTransformer (Imputer + Scaler + OneHot) fit only in the train',k:'prep_train'},
-      cv:{t:'Comparing models with cross_validate (in a train)',k:'cv'},
-      grid:{t:'GridSearchCV throughout the pipeline (in train)',k:'tune_cv'},
-      fit:{t:'Refit the winning pipeline across a train',k:'fit'},
-      test:{t:'Assessment ONCE in the test set',k:'test'},
+      pre:{t:'Pipeline: ColumnTransformer (Imputer + Scaler + OneHot), fit on train only',k:'prep_train'},
+      cv:{t:'Compare models with cross_validate (on train)',k:'cv'},
+      grid:{t:'GridSearchCV over the whole pipeline (on train)',k:'tune_cv'},
+      fit:{t:'Train the winning pipeline on the whole train set (refit)',k:'fit'},
+      test:{t:'Evaluate ONCE on the test set',k:'test'},
       save:{t:'Model kartasi + joblib.dump(pipeline)',k:'save'},
-      x1:{t:'StandardScaler().fit(X) — butun ma’lumotda, split’dan oldin',k:'prep_all'},
+      x1:{t:'StandardScaler().fit(X) on all the data, before the split',k:'prep_all'},
       x2:{t:'df.fillna(df.mean()) — butun datasetda',k:'prep_all'},
-      x3:{t:'Selecting the best C based on test results',k:'tune_test'},
-      x4:{t:'Check the test again, and correct the model incorrectly',k:'test'}
+      x3:{t:'Choose the best C by the test result',k:'tune_test'},
+      x4:{t:'Check the test again and “tweak” the model a bit',k:'test'}
     };
     var ORDER=['load','split','pre','cv','grid','fit','test','save'];
     var pal=['grid','x2','test','load','x3','pre','save','x1','split','fit','x4','cv'], zone=[], drag=null;
@@ -901,8 +901,8 @@ print(list(pre.get_feature_names_out()))
     function render(){ P.innerHTML=''; Z.innerHTML='';
       pal.forEach(function(id){ P.appendChild(item(id,false)); });
       zone.forEach(function(id,i){ Z.appendChild(item(id,true,i)); });
-      if(!pal.length) P.innerHTML='<div class="a21-empty">All the steps have been used.</div>';
-      if(!zone.length) Z.innerHTML='<div class="a21-empty">Step right up here...</div>'; }
+      if(!pal.length) P.innerHTML='<div class="a21-empty">All steps have been used.</div>';
+      if(!zone.length) Z.innerHTML='<div class="a21-empty">Drop the steps here…</div>'; }
     function move(id,before){ pal=pal.filter(function(x){return x!==id;}); zone=zone.filter(function(x){return x!==id;});
       var i=before?zone.indexOf(before):-1; if(i<0) zone.push(id); else zone.splice(i,0,id); render(); }
     P.addEventListener('click',function(e){ var it=e.target.closest('.a21-it'); if(it) move(it.dataset.id,null); });
@@ -920,22 +920,22 @@ print(list(pre.get_feature_names_out()))
     function check(){
       var msg=[], bad={}, seen={}, first=null;
       zone.forEach(function(id,i){ var k=S[id].k, n=i+1;
-        if(k==='prep_all'){ msg.push(['no','Sizish ('+n+'-qadam): «'+S[id].t+'statistics are also extracted from test rows.']); bad[id]=1; }
-        if(k==='tune_test'){ msg.push(['no','Sizish ('+n+'-step): Selecting the hyperparameter test test is no longer new data. Use GridSearchCV (CV).']); bad[id]=1; }
-        if(['prep_train','cv','tune_cv','fit','test'].indexOf(k)>=0 && !seen.split){ msg.push(['no','Tartib ('+n+'-qadam): «'+S[id].t+'stands before the split.']); bad[id]=1; }
-        if(['cv','tune_cv','fit'].indexOf(k)>=0 && !seen.prep_train){ msg.push(['wr','Tartib ('+n+'-step): before the model preprocessing pipeline.']); bad[id]=1; }
-        if(k==='test' && seen.test){ msg.push(['no','Sizish ('+n+'-step): the test is being reused test adaptation begins. Test once!']); bad[id]=1; }
-        if(k==='test' && !seen.fit){ msg.push(['no','Tartib ('+n+'-step): the untrained model is evaluated first fit.']); bad[id]=1; }
-        if(k==='tune_cv' && seen.test){ msg.push(['no','Tartib ('+n+'-step): after the test of the night adjust to this test result.']); bad[id]=1; }
-        if(k==='save' && !seen.test){ msg.push(['wr','Tartib ('+n+'-step): saving the unrated model no number to be written on the card.']); bad[id]=1; }
-        if(k==='load' && i>0){ msg.push(['wr','Order: Uploading data should be the first step.']); bad[id]=1; }
+        if(k==='prep_all'){ msg.push(['no','Leakage (step'+n+'-step): “'+S[id].t+'”: the statistics are taken from the test rows too. Do this inside a Pipeline.']); bad[id]=1; }
+        if(k==='tune_test'){ msg.push(['no','Leakage (step'+n+'): the hyperparameter is being chosen on the test set, so the test is no longer “new data”. Use GridSearchCV (CV).']); bad[id]=1; }
+        if(['prep_train','cv','tune_cv','fit','test'].indexOf(k)>=0 && !seen.split){ msg.push(['no','Order ('+n+'-step): “'+S[id].t+'” comes before the split.']); bad[id]=1; }
+        if(['cv','tune_cv','fit'].indexOf(k)>=0 && !seen.prep_train){ msg.push(['wr','Order ('+n+'): the model comes before the preprocessing pipeline. Build the Pipeline first.']); bad[id]=1; }
+        if(k==='test' && seen.test){ msg.push(['no','Leakage (step'+n+'): the test set is being reused, so “fitting to the test” begins. Test only once!']); bad[id]=1; }
+        if(k==='test' && !seen.fit){ msg.push(['no','Order ('+n+'): an untrained model is being evaluated; fit first.']); bad[id]=1; }
+        if(k==='tune_cv' && seen.test){ msg.push(['no','Order ('+n+'): tuning after the test: this is fitting to the test result.']); bad[id]=1; }
+        if(k==='save' && !seen.test){ msg.push(['wr','Order ('+n+'): an unevaluated model is being saved: there is no number to put in the card.']); bad[id]=1; }
+        if(k==='load' && i>0){ msg.push(['wr','Order: loading the data must be the first step.']); bad[id]=1; }
         seen[k]=1; });
       ['load','split','prep_train','fit','test'].forEach(function(k){ if(!seen[k]) msg.push(['no','Yetishmaydi: «'+S[ {load:'load',split:'split',prep_train:'pre',fit:'fit',test:'test'}[k] ].t+'»']); });
-      if(!seen.tune_cv && !seen.cv) msg.push(['wr','Suggestion: select a model (cross_validate) or add GridSearchCV otherwise the best model is invalid.']);
-      if(!seen.save) msg.push(['wr','Tip: the model map and maintenance step is not complete without project implementation.']);
+      if(!seen.tune_cv && !seen.cv) msg.push(['wr','Tip: add model selection (cross_validate) or GridSearchCV, otherwise the “best” model is unfounded.']);
+      if(!seen.save) msg.push(['wr','Tip: a model card and a saving step: a project does not end without deployment.']);
       Z.querySelectorAll('.a21-it').forEach(function(d){ d.classList.toggle('bad',!!bad[d.dataset.id]); d.classList.toggle('good',!bad[d.dataset.id]); });
       var errs=msg.filter(function(m){return m[0]==='no';}).length;
-      var h=errs===0 ? '<div class="a21-ok">:ik-kubok: Pipeline sizishsiz va to‘g‘ri tartibda! '+(msg.length?'Kichik tavsiyalar:':'Great, this is the final skeleton of the project.')+'</div>' : '<div class="a21-no">:ik-ogoh: '+errs+' serious problems were found:</div>';
+      var h=errs===0 ? '<div class="a21-ok">:ik-kubok: The Pipeline is leak-free and in the right order! '+(msg.length?'Small tips:':'Great, this is exactly the skeleton of the final project.')+'</div>' : '<div class="a21-no">:ik-ogoh: '+errs+' serious problem(s) found:</div>';
       h+=msg.map(function(m){ return '<div class="a21-'+m[0]+'">'+(m[0]==='no'?'✗ ':'! ')+m[1]+'</div>'; }).join('');
       R.innerHTML=h; }
     w.querySelector('.a21-chk').addEventListener('click',check);
@@ -1096,10 +1096,10 @@ for i, p in enumerate(yuklangan.predict_proba(yangi)[:, 1], 1):
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"Yangi kategoriya","task":"<pre class=\"code\">ohe = OneHotEncoder()          # handle_unknown ko‘rsatilmagan\nmodel.fit(X_tr, y_tr)           # viloyatlar: 5 ta\nmodel.predict(yangi)            # viloyat = \"Navoiy\"</pre>","predict":{"q":"Nima bo‘ladi?","o":["ValueError: Found unknown categories","Navoi will automatically be called Tashkent","Bashorat 0.5","Warning and Normal Forecast"],"a":0},"result":"<b>ValueError is</b>Found: unknown categories","why":"Standart <code>handle_unknown=\"error\"</code>. Real tizimda bu — ishlab turgan servisning to‘xtashi.","more":"<code>OneHotEncoder(handle_unknown=\"ignore\")</code> — noma’lum kategoriya uchun hamma ustun 0."},
-   {"t":"remainder and icon","task":"<pre class=\"code\">X = df                         # ketdi ham ichida!\npre = ColumnTransformer([...num..., ...kat...],\n                        remainder=\"passthrough\")\ncross_val_score(Pipeline([(\"pre\", pre), (\"clf\", LogisticRegression())]), X, y)</pre>","predict":{"q":"What is the approximate cost of accurate CVs?","o":["≈ 1.000 (soxta)","≈ 0.77","≈ 0.70","Xato beradi"],"a":0},"result":"<b>≈ 1.000</b> — nishon sizishi","why":"<code>passthrough</code> other columns, including <code>ketdi</code> The model is looking at the answer.","more":"Qoida: <code>X = df.drop(columns=\"ketdi\")</code> va shubhali «juda yaxshi» natijani doim tekshiring."},
-   {"t":"Dummy and model","task":"<p>Test: 105 ta «qoldi», 45 ta «ketdi». Model: TN=72, FP=33, FN=13, TP=32. Dummy hammasiga «qoldi» deydi.</p>","predict":{"q":"Which one is more accurate?","o":["Dummy (0.700 &gt; 0.693)","Model","Teng","Hisoblab bo‘lmaydi"],"a":0},"result":"Dummy: <b>0.700</b>, model: <b>0.693</b>","why":"Muvozanatsiz sinflarda accuracy aldaydi. Dummy recall = 0, model recall = 0.711.","more":"So accuracy isn't written on the model card alone."},
-   {"t":"Name of the pipeline parameter","task":"<pre class=\"code\">pipe = Pipeline([(\"pre\", ColumnTransformer([\n    (\"num\", Pipeline([(\"imp\", SimpleImputer()), (\"sc\", StandardScaler())]), num), ...])),\n    (\"clf\", LogisticRegression())])</pre>","predict":{"q":"What is the GridSearchCV key for the number of columns imputer strategy?","o":["pre__num__imp__strategy","imp__strategy","num__strategy","pre__imp__strategy"],"a":0},"result":"<code>pre__num__imp__strategy</code>","why":"Name of each internal level <code>__</code> is chained with: pipeline step → transformer name → internal step → parameter.","more":"Shubha bo‘lsa: <code>[k for k in pipe.get_params() if \"strategy\" in k]</code>."}]
+  [{"t":"New category","task":"<pre class=\"code\">ohe = OneHotEncoder()          # handle_unknown is not specified\nmodel.fit(X_tr, y_tr)           # regions: 5\nmodel.predict(yangi)            # viloyat = \"Navoiy\"</pre>","predict":{"q":"What happens?","o":["ValueError: Found unknown categories ['Navoiy']","Navoiy is automatically treated as Toshkent","Bashorat 0.5","A warning and a normal prediction"],"a":0},"result":"<b>ValueError</b>: Found unknown categories","why":"The default is <code>handle_unknown=\"error\"</code>. In a real system this means a running service stops.","more":"<code>OneHotEncoder(handle_unknown=\"ignore\")</code> sets all columns to 0 for an unknown category."},
+   {"t":"remainder and the target","task":"<pre class=\"code\">X = df                         # ketdi is inside too!\npre = ColumnTransformer([...num..., ...kat...],\n                        remainder=\"passthrough\")\ncross_val_score(Pipeline([(\"pre\", pre), (\"clf\", LogisticRegression())]), X, y)</pre>","predict":{"q":"Roughly what will the CV accuracy be?","o":["≈ 1.000 (fake)","≈ 0.77","≈ 0.70","It raises an error"],"a":0},"result":"<b>≈ 1.000</b> — nishon sizishi","why":"<code>passthrough</code> passes the remaining columns, including <code>ketdi</code>, to the model. The model “sees” the answer.","more":"Rule: <code>X = df.drop(columns=\"ketdi\")</code>, and always check a suspiciously “too good” result."},
+   {"t":"Dummy and model","task":"<p>Test: 105 “stayed”, 45 “left”. Model: TN=72, FP=33, FN=13, TP=32. Dummy answers “stayed” for everyone.</p>","predict":{"q":"Which one has higher accuracy?","o":["Dummy (0.700 &gt; 0.693)","Model","Equal","It cannot be computed"],"a":0},"result":"Dummy: <b>0.700</b>, model: <b>0.693</b>","why":"With imbalanced classes accuracy is deceptive. Dummy recall = 0, model recall = 0.711.","more":"That is why accuracy is never reported alone in a model card."},
+   {"t":"Pipeline parameter name","task":"<pre class=\"code\">pipe = Pipeline([(\"pre\", ColumnTransformer([\n    (\"num\", Pipeline([(\"imp\", SimpleImputer()), (\"sc\", StandardScaler())]), num), ...])),\n    (\"clf\", LogisticRegression())])</pre>","predict":{"q":"What is the GridSearchCV key for the imputer strategy of the numeric columns?","o":["pre__num__imp__strategy","imp__strategy","num__strategy","pre__imp__strategy"],"a":0},"result":"<code>pre__num__imp__strategy</code>","why":"Each nested level's name is chained with <code>__</code>: pipeline step → transformer name → inner step → parameter.","more":"If in doubt: <code>[k for k in pipe.get_params() if \"strategy\" in k]</code>."}]
   </script></div>
 </section>
 
@@ -1820,11 +1820,11 @@ print(f"Bazaviy (Dummy) test accuracy: {dummy.score(X_te, y_te):.3f}")
     <p><b>Split</b> — before the first learning step. <b>Pipeline</b> — Imputer, Scaler, Encoder and model in one object; fit on train only. <b>ColumnTransformer</b> — separate paths for numbers and categories, <code>handle_unknown="ignore"</code>. <b>Selection and tuning</b> — in CV, over the whole pipeline. <b>Test</b> — once. <b>A baseline model</b> and a suitable metric. <b>Saving</b> — the whole pipeline + version + model card.</p></div>
   <div class="hayot"><b>In real life:</b> bank scoring, churn at operators, demand forecasting in online stores — in none of these is the model built just once: as new data arrives, the pipeline is retrained, the results are monitored and compared with the old model (MLOps). Because the pipeline is a single object, this process is easy to automate: <code>fit</code> → evaluation → <code>joblib.dump</code> → the server loads the new file.</div>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"What is a data breach?","o":["Scale the entire dataset with StandardScaler before splitting","Use StandardScaler in the pipeline","Evaluate the test suite once at the end","Select the random_state"],"a":0,"e":"The scalar also takes the mean and std from the test series."},
-   {"q":"In the ColumnTransformer <code>remainder</code> What is the default value of and what does it mean?","o":["\"drop\" — ro‘yxatda yo‘q ustunlar tashlanadi","\"passthrough\" — hammasi o‘tadi","\"error\" — xato beradi","\"mean\" — o‘rtacha bilan to‘ldiradi"],"a":0,"e":"Therefore, the unspecified columns (including any randomly left icons) don't fall into the model but do fall in the passthrough."},
-   {"q":"The new subscriber region Navoiy was not in the training.","o":["OneHotEncoder(handle_unknown=\"ignore\")","Re-training the model every day","How to write Navoi as Tashkent","LabelEncoder ishlatish"],"a":0,"e":"All one-hot columns for the unknown category are 0."},
-   {"q":"Test: model accuracy 0.693, Dummy 0.700. To‘g‘ri xulosa?","o":["In unbalanced classes, accuracy is insufficient should be evaluated by recall/precision/AUC","The model is useless, you should use Dummy","Calculated test error","Accuracy is always the most important metric"],"a":0,"e":"Dummy doesn't find any subscribers leaving (recall 0), and the model finds 71%."},
-   {"q":"What do you need to keep in mind when putting a model into production?","o":["The entire Pipeline (preprocessing + model), versions and model map","Use only model coefficients","Only the test suite","Faqat notebook’ni"],"a":0,"e":"The new data needs to be preprocessed in the same way as it was before, within that pipeline."}]
+  [{"q":"Which case counts as data leakage?","o":["Scaling the whole dataset with StandardScaler before the split","Using StandardScaler inside a Pipeline","Evaluating the test set once at the end","Setting random_state"],"a":0,"e":"The scaler takes the mean and std from the test rows too."},
+   {"q":"What is the default value of <code>remainder</code> in ColumnTransformer, and what does it mean?","o":["\"drop\": columns not in the list are dropped","\"passthrough\": everything passes through","\"error\": raises an error","\"mean\": fills with the mean"],"a":0,"e":"So unlisted columns (including a target left by accident) do not reach the model, but with passthrough they do."},
+   {"q":"The region “Navoiy” of a new subscriber was not in training. What is needed so that the service does not stop?","o":["OneHotEncoder(handle_unknown=\"ignore\")","Retrain the model every day","Write Navoiy down as Toshkent","Use LabelEncoder"],"a":0,"e":"All one-hot columns become 0 for an unknown category."},
+   {"q":"Test: model accuracy 0.693, Dummy 0.700. The right conclusion?","o":["With imbalanced classes accuracy is not enough: evaluate with recall/precision/AUC","The model is useless; use Dummy","The test was computed incorrectly","Accuracy is always the most important metric"],"a":0,"e":"Dummy finds no leaving subscribers at all (recall 0), while the model finds 71% of them."},
+   {"q":"What should be saved when putting a model into production?","o":["The whole Pipeline (preprocessing + model), versions and the model card","Only the model coefficients","Only the test set","Only the notebook"],"a":0,"e":"Exactly the same preprocessing must be applied to new data, and it is inside the pipeline."}]
   </script></div>
 </section>
 
@@ -1848,18 +1848,18 @@ print(f"Bazaviy (Dummy) test accuracy: {dummy.score(X_te, y_te):.3f}")
   <p>Independent study topic from the course syllabus: <b>“Independent project: developing a machine learning system based on a real dataset”</b> (4 hours).</p>
   <p>For the problem in your variant, find a <b>real dataset</b> from an open source (Kaggle, UCI Machine Learning Repository, data.gov.uz, OpenML or scikit-learn’s built-in datasets) and repeat the Boss level skeleton in full: EDA, Pipeline + ColumnTransformer, a baseline + 3 models with CV, GridSearchCV, test, saved model, model card, 7-slide presentation. The defense follows the criteria of Table 21.3.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Telekom abonentlari ketishi (churn): klassifikatsiya; metrika — recall va f1; chegara tanlash tahlili.",
-   "Bank kredit arizalari (default xavfi): klassifikatsiya; muvozanatsizlik, class_weight; adolat bo‘limi majburiy.",
-   "Ko‘chmas mulk narxi (masalan, kvartira narxlari): regressiya; MAE, R²; log(narx) transformatsiyasi.",
-   "Talabalar o‘zlashtirishi (yakuniy baho yoki o‘qishni tashlash xavfi): klassifikatsiya yoki regressiya; kategoriyali belgilar ko‘p.",
+  ["Telecom subscriber churn: classification; metrics recall and f1; analysis of threshold choice.",
+   "Bank loan applications (default risk): classification; imbalance, class_weight; a fairness section is mandatory.",
+   "Real estate price (for example, flat prices): regression; MAE, R²; log(price) transformation.",
+   "Student performance (final grade or dropout risk): classification or regression; many categorical features.",
    "Yurak kasalligi xavfi (klinik ochiq dataset): klassifikatsiya; recall ustuvor; tibbiy etika cheklovlari kartada.",
-   "Vino sifati (UCI Wine Quality): regressiya yoki «yaxshi/yomon» klassifikatsiya; ikki yondashuvni solishtiring.",
-   "Onlayn do‘kon buyurtmalari qaytarilishi: klassifikatsiya; vaqt bo‘yicha split (o‘tmish → kelajak).",
-   "Avtomobil narxi (ikkinchi qo‘l bozor): regressiya; ko‘p kategoriyali belgilar, handle_unknown majburiy.",
-   "Elektr energiyasi iste’moli (soatlik): regressiya; vaqt belgilari (soat, hafta kuni), vaqt bo‘yicha CV (TimeSeriesSplit).",
-   "Spam SMS/xatlar: matn klassifikatsiyasi; TfidfVectorizer pipeline ichida; precision ustuvor.",
-   "Diabet rivoji (sklearn load_diabetes) yoki Pima diabet dataseti: regressiya/klassifikatsiya; bazaviy chiziqli model bilan solishtirish.",
-   "Taksi/yetkazib berish vaqti: regressiya; masofa va vaqt belgilari yaratish (feature engineering), outlierlar."]
+   "Wine quality (UCI Wine Quality): regression or “good/bad” classification; compare the two approaches.",
+   "Online store order returns: classification; time-based split (past → future).",
+   "Car price (second-hand market): regression; many categorical features, handle_unknown mandatory.",
+   "Electricity consumption (hourly): regression; time features (hour, day of week), time-based CV (TimeSeriesSplit).",
+   "Spam SMS/emails: text classification; TfidfVectorizer inside the pipeline; precision has priority.",
+   "Diabetes progression (sklearn load_diabetes) or the Pima diabetes dataset: regression/classification; compare with a baseline linear model.",
+   "Taxi/delivery time: regression; creating distance and time features (feature engineering), outliers."]
   </script></div>
   <div class="table-wrap"><div class="cap">Grading criteria (independent project)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -2094,7 +2094,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Memorize the keyboard shortcuts');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' or ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -2205,7 +2205,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);
