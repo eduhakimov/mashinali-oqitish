@@ -672,10 +672,10 @@ code{color:var(--accent)}
   [
    {"t":"降维（dimensionality reduction）","d":"把特征数从 d 降到 k &lt; d，同时保留数据中的主要信息。"},
    {"t":"维度灾难（curse of dimensionality）","d":"维度越高，空间越“空旷”：点变得稀疏，距离趋于相近，模型需要更多数据。"},
-   {"t":"Feature extraction","d":"用旧特征的组合生成数量更少的新特征（PCA、LDA）。与 feature selection 的区别在于：特征不是被挑选，而是被变换。"},
+   {"t":"特征提取（Feature extraction）","d":"用旧特征的组合生成数量更少的新特征（PCA、LDA）。与 feature selection 的区别在于：特征不是被挑选，而是被变换。"},
    {"t":"PCA（Principal Component Analysis）","d":"把数据投影到方差最大且两两垂直方向上的线性方法。"},
    {"t":"主成分（principal component）","d":"新坐标轴：PC1 是方差最大的方向，PC2 是与 PC1 垂直的方向中方差最大的，依此类推。"},
-   {"t":"Kovariatsiya matritsasi","d":"d×d 矩阵：对角线上是各特征的方差，其余位置是特征两两之间的协方差。"},
+   {"t":"协方差矩阵","d":"d×d 矩阵：对角线上是各特征的方差，其余位置是特征两两之间的协方差。"},
    {"t":"特征向量与特征值（eigenvector、eigenvalue）","d":"<code>C·v = λ·v</code>。协方差矩阵的特征向量是主成分的方向，特征值是该方向上的方差。"},
    {"t":"解释方差比（explained variance ratio）","d":"每个主成分所解释的方差占比：<code>λᵢ / Σλ</code>。通常取到累计达 90–95% 为止。"},
    {"t":"重构误差","d":"把数据压缩到 k 个主成分再重构时丢失的部分：<code>||x − x̂||²</code>。"},
@@ -801,7 +801,7 @@ for d in [2, 3, 10, 50, 100, 500, 1000]:
   <h3>逐步讲解 PCA 算法</h3>
   <ol class="steps">
     <li><div class="st-title">中心化（及标准化）</div><p>从每个特征中减去它的均值：<code>X̃ = X − μ</code>。如果各特征的单位不同，还要除以标准差（StandardScaler）。否则 PCA 会把数值单位大的特征当作“最重要的”。</p></li>
-    <li><div class="st-title">Kovariatsiya matritsasi</div><p><code>C = X̃ᵀX̃ / (n − 1)</code> 是一个 d×d 的对称矩阵。</p></li>
+    <li><div class="st-title">协方差矩阵</div><p><code>C = X̃ᵀX̃ / (n − 1)</code> 是一个 d×d 的对称矩阵。</p></li>
     <li><div class="st-title">特征向量与特征值</div><p>求解方程 <code>C·vᵢ = λᵢ·vᵢ</code>。vᵢ 是各主成分的方向，λᵢ 是相应方向上的方差。实践中（scikit-learn）改用数值上更稳定的 SVD。</p></li>
     <li><div class="st-title">排序与选取</div><p>将 λ 从大到小排序，取前 k 个：<code>W = [v₁ … vₖ]</code>（d×k）。</p></li>
     <li><div class="st-title">投影</div><p><code>Z = X̃·W</code> 就是 n×k 的新数据。逆变换（近似重构）：<code>X̂ = Z·Wᵀ + μ</code>。</p></li>
@@ -888,10 +888,10 @@ for k in [2, 5, 10, 20, 40]:
   <table><thead><tr><th>方法</th><th>类型</th><th>核心思想</th><th>适用场合</th><th>scikit-learn</th></tr></thead><tbody>
     <tr><td><b>PCA</b></td><td>线性、无监督</td><td>方差最大的方向</td><td>通用压缩、预处理</td><td><code>PCA</code></td></tr>
     <tr><td><b>LDA</b>（Linear Discriminant Analysis，线性判别分析）</td><td>线性、<b>有监督</b></td><td>最大化类间距离与类内离散度之比；最多（类别数 − 1）个成分</td><td>分类之前</td><td><code>LinearDiscriminantAnalysis</code></td></tr>
-    <tr><td><b>Kernel PCA</b></td><td>nochiziqli</td><td>借助核函数在高维空间做 PCA（与 SVM 中的核技巧 kernel trick 思想相同）</td><td>弯曲结构、圆环</td><td><code>KernelPCA</code></td></tr>
+    <tr><td><b>Kernel PCA</b></td><td>非线性</td><td>借助核函数在高维空间做 PCA（与 SVM 中的核技巧 kernel trick 思想相同）</td><td>弯曲结构、圆环</td><td><code>KernelPCA</code></td></tr>
     <tr><td><b>Truncated SVD</b></td><td>线性</td><td>不做中心化的 SVD；适用于稀疏矩阵</td><td>文本（TF-IDF）、LSA</td><td><code>TruncatedSVD</code></td></tr>
-    <tr><td><b>t-SNE</b></td><td>nochiziqli</td><td>在二维中保持近邻概率</td><td>仅用于可视化</td><td><code>TSNE</code></td></tr>
-    <tr><td><b>UMAP</b></td><td>nochiziqli</td><td>基于图的流形展开；比 t-SNE 快</td><td>大数据可视化</td><td>单独的库 <code>umap-learn</code></td></tr>
+    <tr><td><b>t-SNE</b></td><td>非线性</td><td>在二维中保持近邻概率</td><td>仅用于可视化</td><td><code>TSNE</code></td></tr>
+    <tr><td><b>UMAP</b></td><td>非线性</td><td>基于图的流形展开；比 t-SNE 快</td><td>大数据可视化</td><td>单独的库 <code>umap-learn</code></td></tr>
     <tr><td><b>Isomap、LLE</b></td><td>非线性（流形学习 manifold learning）</td><td>保持测地距离 / 局部线性</td><td>“卷状”之类的曲面</td><td><code>Isomap</code>, <code>LocallyLinearEmbedding</code></td></tr>
     <tr><td><b>NMF</b></td><td>线性、非负</td><td>X ≈ W·H，所有元素 ≥ 0；由部分相加而成</td><td>文本主题、图像部件</td><td><code>NMF</code></td></tr>
     <tr><td><b>自编码器（Autoencoder）</b></td><td>非线性（神经网络）</td><td>网络学习通过“瓶颈层”重构自身输入</td><td>图像、音频、大数据</td><td>Keras / PyTorch</td></tr>
@@ -969,7 +969,7 @@ m = LogisticRegression(max_iter=1000).fit(Z_tr, y_tr)
 print("Komponentalar:", pca.n_components_)
 print("Test aniqlik:", round(m.score(Z_te, y_te), 3))
   </script>
-  <script type="application/json" class="testlar">[{"in":"","bor":["Komponentalar: 10","Test aniqlik: 0.981"],"nom":"to‘g‘ri pipeline"}]</script>
+  <script type="application/json" class="testlar">[{"in":"","bor":["Komponentalar: 10","Test aniqlik: 0.981"],"nom":"正确的 pipeline"}]</script>
   <script type="text/plain" class="yechim">
 import numpy as np
 from sklearn.datasets import load_wine
@@ -1019,7 +1019,7 @@ lam = list(map(float, input().split()))
 p = float(input())
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"4.2 2.1 1.0 0.5 0.2\n0.9","out":"0.525 0.263 0.125 0.062 0.025\nk = 3"},{"in":"5 3 2\n0.5","out":"0.5 0.3 0.2\nk = 1","nom":"aynan chegarada"},{"in":"1 1 1 1\n0.95","out":"0.25 0.25 0.25 0.25\nk = 4","nom":"teng dispersiyalar"},{"in":"9 0.5 0.3 0.2\n0.95","out":"0.9 0.05 0.03 0.02\nk = 2"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4.2 2.1 1.0 0.5 0.2\n0.9","out":"0.525 0.263 0.125 0.062 0.025\nk = 3"},{"in":"5 3 2\n0.5","out":"0.5 0.3 0.2\nk = 1","nom":"恰好等于阈值"},{"in":"1 1 1 1\n0.95","out":"0.25 0.25 0.25 0.25\nk = 4","nom":"方差相等"},{"in":"9 0.5 0.3 0.2\n0.95","out":"0.9 0.05 0.03 0.02\nk = 2"}]</script>
   <script type="text/plain" class="yechim">
 lam = list(map(float, input().split()))
 p = float(input())
@@ -1039,7 +1039,7 @@ for i, u in enumerate(ulush):
 P = [tuple(map(float, s.split(","))) for s in input().split()]
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"1,2 2,3 3,5 4,4 5,6","out":"lambda1: 4.75\nlambda2: 0.25\nPC1 ulushi: 0.95"},{"in":"0,0 2,0 0,2 2,2","out":"lambda1: 1.333\nlambda2: 1.333\nPC1 ulushi: 0.5","nom":"kvadrat — yo‘nalish yo‘q"},{"in":"1,1 2,2 3,3","out":"lambda1: 2.0\nlambda2: 0.0\nPC1 ulushi: 1.0","nom":"bitta chiziq"},{"in":"0,0 4,0 0,1 4,1","out":"lambda1: 5.333\nlambda2: 0.333\nPC1 ulushi: 0.941"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1,2 2,3 3,5 4,4 5,6","out":"lambda1: 4.75\nlambda2: 0.25\nPC1 ulushi: 0.95"},{"in":"0,0 2,0 0,2 2,2","out":"lambda1: 1.333\nlambda2: 1.333\nPC1 ulushi: 0.5","nom":"正方形 — 没有主方向"},{"in":"1,1 2,2 3,3","out":"lambda1: 2.0\nlambda2: 0.0\nPC1 ulushi: 1.0","nom":"单条直线"},{"in":"0,0 4,0 0,1 4,1","out":"lambda1: 5.333\nlambda2: 0.333\nPC1 ulushi: 0.941"}]</script>
   <script type="text/plain" class="yechim">
 P = [tuple(map(float, s.split(","))) for s in input().split()]
 n = len(P)
@@ -1062,7 +1062,7 @@ P = [tuple(map(float, s.split(","))) for s in input().split()]
 theta = math.radians(float(input()))
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"0,0 2,2 4,4 1,3\n45","out":"Proyeksiyalar: -2.83 0.0 2.83 0.0\nSaqlangan ulush: 0.914"},{"in":"1,0 3,0 5,0\n0","out":"Proyeksiyalar: -2.0 0.0 2.0\nSaqlangan ulush: 1.0","nom":"gorizontal o‘q"},{"in":"1,0 3,0 5,0\n90","out":"Proyeksiyalar: 0.0 0.0 0.0\nSaqlangan ulush: 0.0","nom":"perpendikulyar o‘q"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0,0 2,2 4,4 1,3\n45","out":"Proyeksiyalar: -2.83 0.0 2.83 0.0\nSaqlangan ulush: 0.914"},{"in":"1,0 3,0 5,0\n0","out":"Proyeksiyalar: -2.0 0.0 2.0\nSaqlangan ulush: 1.0","nom":"水平轴"},{"in":"1,0 3,0 5,0\n90","out":"Proyeksiyalar: 0.0 0.0 0.0\nSaqlangan ulush: 0.0","nom":"垂直轴"}]</script>
   <script type="text/plain" class="yechim">
 import math
 P = [tuple(map(float, s.split(","))) for s in input().split()]
@@ -1110,10 +1110,10 @@ print("PC1 ulushi:", round(float(pca.explained_variance_ratio_[0]), 3))
    {"q":"为什么在 PCA 之前要应用 StandardScaler？","o":["以免在量纲不同时，数值大的特征独占方差","因为 PCA 只能处理整数","为了增加主成分数量","为了让特征值变为负数"],"a":0,"e":"方差取决于单位：苏姆与百万苏姆。"},
    {"q":"特征值为 6、3、1。PC1 的解释方差比是多少？","o":["0.6","0.3","6","0.1"],"a":0,"e":"6 / (6 + 3 + 1) = 0.6."},
    {"q":"<code>PCA(n_components=0.95)</code> 是什么意思？","o":["保留 95% 方差所需的最少主成分","95 个主成分","丢弃 5% 的主成分","95% 的数据用于测试"],"a":0,"e":"若传入小数，它表示累计占比的阈值。"},
-   {"q":"各主成分之间的相对位置关系是什么？","o":["Perpendikulyar (ortogonal)","Parallel","呈 45° 角","Tasodifiy"],"a":0,"e":"协方差矩阵是对称的，其特征向量两两正交。"},
+   {"q":"各主成分之间的相对位置关系是什么？","o":["垂直（正交）","Parallel","呈 45° 角","随机"],"a":0,"e":"协方差矩阵是对称的，其特征向量两两正交。"},
    {"q":"哪种方法会利用类别标签？","o":["LDA","PCA","t-SNE","Truncated SVD"],"a":0,"e":"LDA 是监督降维方法。"},
    {"q":"要在一个轴上分开两个嵌套圆环，适合用哪种方法？","o":["Kernel PCA（RBF 核）","普通 PCA","Truncated SVD","Feature selection"],"a":0,"e":"线性 PCA 无法分开圆环。"},
-   {"q":"t-SNE 的主要用途是什么？","o":["把高维数据在二维/三维中可视化","为模型压缩特征","压缩稀疏文本","Regressiya"],"a":0,"e":"t-SNE 无法对新点做 transform。"},
+   {"q":"t-SNE 的主要用途是什么？","o":["把高维数据在二维/三维中可视化","为模型压缩特征","压缩稀疏文本","回归"],"a":0,"e":"t-SNE 无法对新点做 transform。"},
    {"q":"维度灾难指的是什么？","o":["维度升高时数据变稀疏，距离差异消失","特征越多模型总是越好","计算机内存不够用","PCA 无法工作"],"a":0,"e":"因此基于距离的方法在高维中效果变差。"},
    {"q":"PCA 中投影按什么公式计算？","o":["Z = (X − μ)·W","Z = X + W","Z = W / X","Z = Xᵀ·y"],"a":0,"e":"把中心化后的数据乘以所选特征向量组成的矩阵。"}]
   </script></div>
@@ -1146,7 +1146,7 @@ print("PC1 ulushi:", round(float(pca.explained_variance_ratio_[0]), 3))
     <li>与变式中的第二种方法进行比较，并写出结论。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["load_iris：PCA 与 LDA（二维），比较 kNN 准确率。","load_wine: PCA (95%) + LogisticRegression; 13 belgining hammasi bilan solishtiring.","load_digits：比较 PCA 二维与 t-SNE 二维（500 张图像）的可视化效果。","load_breast_cancer: 30 belgi; PCA (90%) dan keyin SVM aniqligi qanday o‘zgaradi?","make_circles：比较 PCA 与 KernelPCA（rbf，gamma = 1、5、15）。","load_diabetes：PCA + LinearRegression，列出主成分数 1…10 的 R² 表。","make_swiss_roll (n=1000)：比较 PCA 与 Isomap 的二维投影。","load_digits: PCA bilan siqish va inverse_transform orqali tiklash; k = 5, 10, 20, 40 da rekonstruksiya xatosi.","自行编制 20 名学生 × 6 门课的成绩：用 PCA 找出“理科”和“文科”因子。","load_wine: PCA va NMF (MinMaxScaler bilan) 3 komponenta; komponentalarni talqin qiling.","load_breast_cancer：用直方图比较 PCA 和 LDA（1 个成分）下的类别分离情况。","make_classification(n_samples=500, n_features=50, n_informative=5)：PCA（k = 2…50）+ LogisticRegression，绘制 CV 准确率图。"]
+  ["load_iris：PCA 与 LDA（二维），比较 kNN 准确率。","load_wine：PCA（95%）+ LogisticRegression；与使用全部 13 个特征的结果比较。","load_digits：比较 PCA 二维与 t-SNE 二维（500 张图像）的可视化效果。","load_breast_cancer：30 个特征；经过 PCA（90%）后 SVM 准确率如何变化？","make_circles：比较 PCA 与 KernelPCA（rbf，gamma = 1、5、15）。","load_diabetes：PCA + LinearRegression，列出主成分数 1…10 的 R² 表。","make_swiss_roll (n=1000)：比较 PCA 与 Isomap 的二维投影。","load_digits：用 PCA 压缩并通过 inverse_transform 还原；k = 5、10、20、40 时的重构误差。","自行编制 20 名学生 × 6 门课的成绩：用 PCA 找出“理科”和“文科”因子。","load_wine：PCA 与 NMF（使用 MinMaxScaler），3 个成分；解释各成分的含义。","load_breast_cancer：用直方图比较 PCA 和 LDA（1 个成分）下的类别分离情况。","make_classification(n_samples=500, n_features=50, n_informative=5)：PCA（k = 2…50）+ LogisticRegression，绘制 CV 准确率图。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1367,7 +1367,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

@@ -886,7 +886,7 @@ print(list(pre.get_feature_names_out()))
       test:{t:'Evaluate ONCE on the test set',k:'test'},
       save:{t:'Model kartasi + joblib.dump(pipeline)',k:'save'},
       x1:{t:'StandardScaler().fit(X) on all the data, before the split',k:'prep_all'},
-      x2:{t:'df.fillna(df.mean()) — butun datasetda',k:'prep_all'},
+      x2:{t:'df.fillna(df.mean()) — on the whole dataset',k:'prep_all'},
       x3:{t:'Choose the best C by the test result',k:'tune_test'},
       x4:{t:'Check the test again and “tweak” the model a bit',k:'test'}
     };
@@ -1096,8 +1096,8 @@ for i, p in enumerate(yuklangan.predict_proba(yangi)[:, 1], 1):
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"New category","task":"<pre class=\"code\">ohe = OneHotEncoder()          # handle_unknown is not specified\nmodel.fit(X_tr, y_tr)           # regions: 5\nmodel.predict(yangi)            # viloyat = \"Navoiy\"</pre>","predict":{"q":"What happens?","o":["ValueError: Found unknown categories ['Navoiy']","Navoiy is automatically treated as Toshkent","Bashorat 0.5","A warning and a normal prediction"],"a":0},"result":"<b>ValueError</b>: Found unknown categories","why":"The default is <code>handle_unknown=\"error\"</code>. In a real system this means a running service stops.","more":"<code>OneHotEncoder(handle_unknown=\"ignore\")</code> sets all columns to 0 for an unknown category."},
-   {"t":"remainder and the target","task":"<pre class=\"code\">X = df                         # ketdi is inside too!\npre = ColumnTransformer([...num..., ...kat...],\n                        remainder=\"passthrough\")\ncross_val_score(Pipeline([(\"pre\", pre), (\"clf\", LogisticRegression())]), X, y)</pre>","predict":{"q":"Roughly what will the CV accuracy be?","o":["≈ 1.000 (fake)","≈ 0.77","≈ 0.70","It raises an error"],"a":0},"result":"<b>≈ 1.000</b> — nishon sizishi","why":"<code>passthrough</code> passes the remaining columns, including <code>ketdi</code>, to the model. The model “sees” the answer.","more":"Rule: <code>X = df.drop(columns=\"ketdi\")</code>, and always check a suspiciously “too good” result."},
+  [{"t":"New category","task":"<pre class=\"code\">ohe = OneHotEncoder()          # handle_unknown is not specified\nmodel.fit(X_tr, y_tr)           # regions: 5\nmodel.predict(yangi)            # viloyat = \"Navoiy\"</pre>","predict":{"q":"What happens?","o":["ValueError: Found unknown categories ['Navoiy']","Navoiy is automatically treated as Toshkent","Prediction 0.5","A warning and a normal prediction"],"a":0},"result":"<b>ValueError</b>: Found unknown categories","why":"The default is <code>handle_unknown=\"error\"</code>. In a real system this means a running service stops.","more":"<code>OneHotEncoder(handle_unknown=\"ignore\")</code> sets all columns to 0 for an unknown category."},
+   {"t":"remainder and the target","task":"<pre class=\"code\">X = df                         # ketdi is inside too!\npre = ColumnTransformer([...num..., ...kat...],\n                        remainder=\"passthrough\")\ncross_val_score(Pipeline([(\"pre\", pre), (\"clf\", LogisticRegression())]), X, y)</pre>","predict":{"q":"Roughly what will the CV accuracy be?","o":["≈ 1.000 (fake)","≈ 0.77","≈ 0.70","It raises an error"],"a":0},"result":"<b>≈ 1.000</b> — target leakage","why":"<code>passthrough</code> passes the remaining columns, including <code>ketdi</code>, to the model. The model “sees” the answer.","more":"Rule: <code>X = df.drop(columns=\"ketdi\")</code>, and always check a suspiciously “too good” result."},
    {"t":"Dummy and model","task":"<p>Test: 105 “stayed”, 45 “left”. Model: TN=72, FP=33, FN=13, TP=32. Dummy answers “stayed” for everyone.</p>","predict":{"q":"Which one has higher accuracy?","o":["Dummy (0.700 &gt; 0.693)","Model","Equal","It cannot be computed"],"a":0},"result":"Dummy: <b>0.700</b>, model: <b>0.693</b>","why":"With imbalanced classes accuracy is deceptive. Dummy recall = 0, model recall = 0.711.","more":"That is why accuracy is never reported alone in a model card."},
    {"t":"Pipeline parameter name","task":"<pre class=\"code\">pipe = Pipeline([(\"pre\", ColumnTransformer([\n    (\"num\", Pipeline([(\"imp\", SimpleImputer()), (\"sc\", StandardScaler())]), num), ...])),\n    (\"clf\", LogisticRegression())])</pre>","predict":{"q":"What is the GridSearchCV key for the imputer strategy of the numeric columns?","o":["pre__num__imp__strategy","imp__strategy","num__strategy","pre__imp__strategy"],"a":0},"result":"<code>pre__num__imp__strategy</code>","why":"Each nested level's name is chained with <code>__</code>: pipeline step → transformer name → inner step → parameter.","more":"If in doubt: <code>[k for k in pipe.get_params() if \"strategy\" in k]</code>."}]
   </script></div>
@@ -1144,7 +1144,7 @@ else:
   <script type="text/plain" class="kod">
 tn, fp, fn, tp = map(int, input().split())
   </script>
-  <script type="application/json" class="testlar">[{"in":"96 9 27 18","out":"accuracy=0.760\nprecision=0.667\nrecall=0.400\nf1=0.500","nom":"default LogReg"},{"in":"72 33 13 32","out":"accuracy=0.693\nprecision=0.492\nrecall=0.711\nf1=0.582","nom":"balanced LogReg"},{"in":"105 0 45 0","out":"accuracy=0.700\nprecision=0.000\nrecall=0.000\nf1=0.000","nom":"Dummy (nolga bo‘lish)"},{"in":"14 91 0 45","out":"accuracy=0.393\nprecision=0.331\nrecall=1.000\nf1=0.497","nom":"past chegara 0.3"}]</script>
+  <script type="application/json" class="testlar">[{"in":"96 9 27 18","out":"accuracy=0.760\nprecision=0.667\nrecall=0.400\nf1=0.500","nom":"default LogReg"},{"in":"72 33 13 32","out":"accuracy=0.693\nprecision=0.492\nrecall=0.711\nf1=0.582","nom":"balanced LogReg"},{"in":"105 0 45 0","out":"accuracy=0.700\nprecision=0.000\nrecall=0.000\nf1=0.000","nom":"Dummy (division by zero)"},{"in":"14 91 0 45","out":"accuracy=0.393\nprecision=0.331\nrecall=1.000\nf1=0.497","nom":"low threshold 0.3"}]</script>
   <script type="text/plain" class="yechim">
 tn, fp, fn, tp = map(int, input().split())
 n = tn + fp + fn + tp
@@ -1852,7 +1852,7 @@ print(f"Bazaviy (Dummy) test accuracy: {dummy.score(X_te, y_te):.3f}")
    "Bank loan applications (default risk): classification; imbalance, class_weight; a fairness section is mandatory.",
    "Real estate price (for example, flat prices): regression; MAE, R²; log(price) transformation.",
    "Student performance (final grade or dropout risk): classification or regression; many categorical features.",
-   "Yurak kasalligi xavfi (klinik ochiq dataset): klassifikatsiya; recall ustuvor; tibbiy etika cheklovlari kartada.",
+   "Heart disease risk (open clinical dataset): classification; recall is the priority; medical ethics limitations go in the card.",
    "Wine quality (UCI Wine Quality): regression or “good/bad” classification; compare the two approaches.",
    "Online store order returns: classification; time-based split (past → future).",
    "Car price (second-hand market): regression; many categorical features, handle_unknown mandatory.",
@@ -2082,7 +2082,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

@@ -670,10 +670,10 @@ code{color:var(--accent)}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Ansambl (ensemble)","d":"A model that combines the predictions of several base models to give the final prediction."},
+   {"t":"Ensemble","d":"A model that combines the predictions of several base models to give the final prediction."},
    {"t":"Base learner","d":"An individual model within the ensemble. Often a decision tree. If it is very simple, a “weak learner”."},
    {"t":"Voting","d":"Hard voting — majority vote over classes; soft voting — average of class probabilities."},
-   {"t":"Bootstrap tanlanma","d":"n random draws with replacement (repeats possible) from n objects. Each sample contains about 63.2% of the objects."},
+   {"t":"Bootstrap sample","d":"n random draws with replacement (repeats possible) from n objects. Each sample contains about 63.2% of the objects."},
    {"t":"Bagging (bootstrap aggregating)","d":"Each model is trained in parallel on its own bootstrap sample; results are averaged or put to a vote. It mainly reduces variance."},
    {"t":"OOB (out-of-bag) estimate","d":"Checking each model on the objects that did not get into its bootstrap sample (~36.8%) — assessing quality without a separate test set."},
    {"t":"Random Forest","d":"Bagging of trees plus considering a random part of the features (max_features) at each node. The trees become more diverse."},
@@ -743,7 +743,7 @@ code{color:var(--accent)}
   <table><thead><tr><th>Model</th><th>P(“yes”)</th><th>Class (threshold 0.5)</th></tr></thead><tbody>
     <tr><td>Logistic regression</td><td>0.45</td><td>no</td></tr>
     <tr><td>k-NN</td><td>0.48</td><td>no</td></tr>
-    <tr><td>Decision tree</td><td>0.95</td><td>ha</td></tr>
+    <tr><td>Decision tree</td><td>0.95</td><td>yes</td></tr>
     <tr><td><b>Hard voting</b></td><td>—</td><td><b>no</b> (2 votes against 1)</td></tr>
     <tr><td><b>Soft voting</b></td><td>(0.45+0.48+0.95)/3 = <b>0.627</b></td><td><b>yeah</b></td></tr>
   </tbody></table></div>
@@ -849,12 +849,12 @@ for i in top:
         <line x1="230" y1="41" x2="268" y2="66" stroke="#BDB6E2" marker-end="url(#m13ar)"/><line x1="230" y1="69" x2="268" y2="69" stroke="#BDB6E2" marker-end="url(#m13ar)"/><line x1="230" y1="97" x2="268" y2="72" stroke="#BDB6E2" marker-end="url(#m13ar)"/>
         <rect x="270" y="52" width="70" height="34" rx="8" fill="rgba(56,189,248,.15)" stroke="#38BDF8"/><text x="305" y="74" text-anchor="middle" font-size="12">medium</text>
         <text x="380" y="22" fill="#E879F9" font-weight="700">Boosting: sequential</text>
-        <rect x="380" y="52" width="60" height="34" rx="8" fill="none" stroke="#E879F9"/><text x="410" y="74" text-anchor="middle">and h1</text>
-        <rect x="475" y="52" width="60" height="34" rx="8" fill="none" stroke="#E879F9"/><text x="505" y="74" text-anchor="middle">and h2</text>
+        <rect x="380" y="52" width="60" height="34" rx="8" fill="none" stroke="#E879F9"/><text x="410" y="74" text-anchor="middle">h₁</text>
+        <rect x="475" y="52" width="60" height="34" rx="8" fill="none" stroke="#E879F9"/><text x="505" y="74" text-anchor="middle">h₂</text>
         <rect x="570" y="52" width="60" height="34" rx="8" fill="none" stroke="#E879F9"/><text x="600" y="74" text-anchor="middle">h₃ …</text>
         <line x1="440" y1="69" x2="473" y2="69" stroke="#BDB6E2" marker-end="url(#m13ar)"/><line x1="535" y1="69" x2="568" y2="69" stroke="#BDB6E2" marker-end="url(#m13ar)"/>
-        <text x="456" y="110" font-size="11" fill="#BDB6E2">errors /</text><text x="456" y="124" font-size="11" fill="#BDB6E2">qoldiqlar</text>
-        <text x="551" y="110" font-size="11" fill="#BDB6E2">errors /</text><text x="551" y="124" font-size="11" fill="#BDB6E2">qoldiqlar</text>
+        <text x="456" y="110" font-size="11" fill="#BDB6E2">errors /</text><text x="456" y="124" font-size="11" fill="#BDB6E2">residuals</text>
+        <text x="551" y="110" font-size="11" fill="#BDB6E2">errors /</text><text x="551" y="124" font-size="11" fill="#BDB6E2">residuals</text>
         <text x="380" y="160" font-size="12">F(x) = α₁h₁(x) + α₂h₂(x) + α₃h₃(x) + …</text>
         <text x="20" y="160" font-size="12">F(x) = (h₁(x) + … + h_B(x)) / B</text>
         <text x="20" y="184" font-size="11" fill="#BDB6E2">variance ↓, models are independent</text>
@@ -885,7 +885,7 @@ for i in top:
   <p>The idea of <b>Gradient Boosting</b> (Jerome Friedman, 2001) is even simpler: each new tree learns to predict the <b>residuals</b> (y − F(x)) of the current ensemble. In regression with squared error, the residual is exactly the negative gradient of the loss function, hence the name of the algorithm.</p>
   <div class="callout def"><span class="ct">Formula</span><p>F₀(x) = ȳ (the mean); at each step rᵢ = yᵢ − F<sub>m−1</sub>(xᵢ), hₘ ← a shallow tree trained on rᵢ, <b>Fₘ(x) = F<sub>m−1</sub>(x) + η · hₘ(x)</b>. Here η is the <code>learning_rate</code> (0 &lt; η ≤ 1): a small η means slower but more reliable learning (more trees are needed).</p></div>
   <div class="table-wrap"><div class="cap">Table 13.3. Apartment price (million soum): one step of Gradient Boosting, η = 0.5</div>
-  <table><thead><tr><th>Area, m²</th><th>y</th><th>F0 =</th><th>r₁ = y − F₀</th><th>h₁ (stump: area &lt; 62.5?)</th><th>F₁ = F₀ + 0.5·h₁</th><th>r2 is</th></tr></thead><tbody>
+  <table><thead><tr><th>Area, m²</th><th>y</th><th>F₀ = ȳ</th><th>r₁ = y − F₀</th><th>h₁ (stump: area &lt; 62.5?)</th><th>F₁ = F₀ + 0.5·h₁</th><th>r₂</th></tr></thead><tbody>
     <tr><td>40</td><td>300</td><td>470</td><td>−170</td><td>−110</td><td>415</td><td>−115</td></tr>
     <tr><td>55</td><td>420</td><td>470</td><td>−50</td><td>−110</td><td>415</td><td>5</td></tr>
     <tr><td>70</td><td>510</td><td>470</td><td>40</td><td>110</td><td>525</td><td>−15</td></tr>
@@ -992,7 +992,7 @@ for m in range(1, qadam + 1):
       function ey(v){ return He-18-Math.min(v,mxE)/mxE*(He-34); } function exx(m){ return 30+(m-1)/(MX-1)*(W-44); }
       [[0,'#F1EEFF','train'],[1,'#FBBF24','test']].forEach(function(o){ ex.strokeStyle=o[1]; ex.lineWidth=2; ex.beginPath(); E.forEach(function(v,m){ if(!m) ex.moveTo(exx(m+1),ey(v[o[0]])); else ex.lineTo(exx(m+1),ey(v[o[0]])); }); ex.stroke(); });
       ex.lineWidth=1; ex.strokeStyle='#E879F9'; ex.setLineDash([4,3]); ex.beginPath(); ex.moveTo(exx(M),10); ex.lineTo(exx(M),He-18); ex.stroke(); ex.setLineDash([]);
-      ex.font='10px JetBrains Mono, monospace'; ex.fillStyle='#8580B0'; ex.fillText('MSE: oq — train, sariq — test;  gorizontal — M (1…80)',34,12);
+      ex.font='10px JetBrains Mono, monospace'; ex.fillStyle='#8580B0'; ex.fillText('MSE: white — train, yellow — test;  horizontal — M (1…80)',34,12);
       var bt=1; E.forEach(function(v,m){ if(v[1]<E[bt-1][1]) bt=m+1; });
       var t=(mode==='bag'?'Bagging':'Boosting (η = '+$('.m13-lr').value+')')+', depth '+$('.m13-d').value+', M = '+M+':  train MSE = '+E[M-1][0].toFixed(3)+',  test MSE = '+E[M-1][1].toFixed(3)+'\nSmallest test MSE: M = '+bt+' da '+E[bt-1][1].toFixed(3)+'.';
       if(mode==='bag') t+=' In Bagging the test error stabilizes as M grows — extra trees do no harm.';
@@ -1053,7 +1053,7 @@ for nom, m in modellar.items():
   <div class="w-tf" data-title="Quick check: Topic 13.1"><script type="application/json">
   [{"s":"In Bagging the trees are trained sequentially, each correcting the errors of the previous one.","a":false,"e":"That is boosting. In Bagging the trees are trained in parallel, independently of each other."},
    {"s":"Increasing n_estimators in Random Forest usually does not lead to overfitting.","a":true,"e":"More trees stabilize the average; only computation time grows."},
-   {"s":"In AdaBoost, a model with weighted error ε = 0.5 has a large voting weight α.","a":false,"e":"α = ½ ln(0.5/0.5) = 0: tasodifiy taxmin qiluvchi model ovoz bermaydi."},
+   {"s":"In AdaBoost, a model with weighted error ε = 0.5 has a large voting weight α.","a":false,"e":"α = ½ ln(0.5/0.5) = 0: a model that guesses at random gets no vote."},
    {"s":"If learning_rate is lowered in Gradient Boosting, more trees (n_estimators) are usually needed.","a":true,"e":"Because each step is smaller, more steps are needed to reach the goal."}]
   </script></div>
 </section>
@@ -1067,7 +1067,7 @@ import math
 n = int(input())
 p = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in": "3\n0.7", "out": "Ansambl: 0.7840", "nom": "n = 3, p = 0.7"}, {"in": "11\n0.65", "out": "Ansambl: 0.8513", "nom": "n = 11, p = 0.65"}, {"in": "1\n0.8", "out": "Ansambl: 0.8000", "nom": "bitta model"}, {"in": "25\n0.45", "out": "Ansambl: 0.3063", "nom": "p < 0.5"}]</script>
+  <script type="application/json" class="testlar">[{"in": "3\n0.7", "out": "Ansambl: 0.7840", "nom": "n = 3, p = 0.7"}, {"in": "11\n0.65", "out": "Ansambl: 0.8513", "nom": "n = 11, p = 0.65"}, {"in": "1\n0.8", "out": "Ansambl: 0.8000", "nom": "a single model"}, {"in": "25\n0.45", "out": "Ansambl: 0.3063", "nom": "p < 0.5"}]</script>
   <script type="text/plain" class="yechim">
 import math
 n = int(input())
@@ -1082,7 +1082,7 @@ import math
 w = list(map(float, input().split()))
 xato = list(map(int, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in": "0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1\n0 0 1 0 1 0 0 1 0 0", "out": "eps = 0.3000\nalpha = 0.4236\n0.0714 0.0714 0.1667 0.0714 0.1667 0.0714 0.0714 0.1667 0.0714 0.0714", "nom": "leksiyadagi misol"}, {"in": "0.25 0.25 0.25 0.25\n1 0 0 0", "out": "eps = 0.2500\nalpha = 0.5493\n0.5000 0.1667 0.1667 0.1667", "nom": "4 obyekt, 1 xato"}, {"in": "0.1 0.2 0.3 0.4\n0 0 0 1", "out": "eps = 0.4000\nalpha = 0.2027\n0.0833 0.1667 0.2500 0.5000", "nom": "teng bo‘lmagan og‘irliklar"}]</script>
+  <script type="application/json" class="testlar">[{"in": "0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1\n0 0 1 0 1 0 0 1 0 0", "out": "eps = 0.3000\nalpha = 0.4236\n0.0714 0.0714 0.1667 0.0714 0.1667 0.0714 0.0714 0.1667 0.0714 0.0714", "nom": "example from the lecture"}, {"in": "0.25 0.25 0.25 0.25\n1 0 0 0", "out": "eps = 0.2500\nalpha = 0.5493\n0.5000 0.1667 0.1667 0.1667", "nom": "4 objects, 1 error"}, {"in": "0.1 0.2 0.3 0.4\n0 0 0 1", "out": "eps = 0.4000\nalpha = 0.2027\n0.0833 0.1667 0.2500 0.5000", "nom": "unequal weights"}]</script>
   <script type="text/plain" class="yechim">
 import math
 w = list(map(float, input().split()))
@@ -1100,7 +1100,7 @@ print(" ".join(f"{v / s:.4f}" for v in yangi))
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in": "100", "out": "P = 0.3660\nOOB ≈ 37", "nom": "n = 100"}, {"in": "10", "out": "P = 0.3487\nOOB ≈ 3", "nom": "n = 10"}, {"in": "569", "out": "P = 0.3676\nOOB ≈ 209", "nom": "breast_cancer o‘lchami"}]</script>
+  <script type="application/json" class="testlar">[{"in": "100", "out": "P = 0.3660\nOOB ≈ 37", "nom": "n = 100"}, {"in": "10", "out": "P = 0.3487\nOOB ≈ 3", "nom": "n = 10"}, {"in": "569", "out": "P = 0.3676\nOOB ≈ 209", "nom": "breast_cancer size"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 p = (1 - 1 / n) ** n
@@ -1114,7 +1114,7 @@ x = list(map(float, input().split()))
 y = list(map(float, input().split()))
 t, eta = map(float, input().split())
   </script>
-  <script type="application/json" class="testlar">[{"in": "40 55 70 90\n300 420 510 650\n62.5 0.5", "out": "F0 = 470.0\nF1 = 415.0 415.0 525.0 525.0\nSSE: 65400.0 -> 29100.0", "nom": "jadvaldagi misol"}, {"in": "40 55 70 90\n300 420 510 650\n62.5 1", "out": "F0 = 470.0\nF1 = 360.0 360.0 580.0 580.0\nSSE: 65400.0 -> 17000.0", "nom": "eta = 1"}, {"in": "1 2 3 4 5\n2 2 2 10 10\n3.5 0.1", "out": "F0 = 5.2\nF1 = 4.9 4.9 4.9 5.7 5.7\nSSE: 76.8 -> 62.2"}]</script>
+  <script type="application/json" class="testlar">[{"in": "40 55 70 90\n300 420 510 650\n62.5 0.5", "out": "F0 = 470.0\nF1 = 415.0 415.0 525.0 525.0\nSSE: 65400.0 -> 29100.0", "nom": "example from the table"}, {"in": "40 55 70 90\n300 420 510 650\n62.5 1", "out": "F0 = 470.0\nF1 = 360.0 360.0 580.0 580.0\nSSE: 65400.0 -> 17000.0", "nom": "eta = 1"}, {"in": "1 2 3 4 5\n2 2 2 10 10\n3.5 0.1", "out": "F0 = 5.2\nF1 = 4.9 4.9 4.9 5.7 5.7\nSSE: 76.8 -> 62.2"}]</script>
   <script type="text/plain" class="yechim">
 x = list(map(float, input().split()))
 y = list(map(float, input().split()))
@@ -1143,7 +1143,7 @@ from sklearn.ensemble import RandomForestClassifier
 X, y = load_breast_cancer(return_X_y=True)
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in": "100", "out": "OOB: 0.961", "nom": "100 ta daraxt"}, {"in": "10", "out": "OOB: 0.931", "nom": "10 ta daraxt"}, {"in": "300", "out": "OOB: 0.961", "nom": "300 ta daraxt"}]</script>
+  <script type="application/json" class="testlar">[{"in": "100", "out": "OOB: 0.961", "nom": "100 trees"}, {"in": "10", "out": "OOB: 0.931", "nom": "10 trees"}, {"in": "300", "out": "OOB: 0.961", "nom": "300 trees"}]</script>
   <script type="text/plain" class="yechim">
 import warnings
 warnings.filterwarnings("ignore")
@@ -1192,12 +1192,12 @@ print(f"OOB: {rf.oob_score_:.3f}")
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 13"><script type="application/json">
-  [{"q":"Which component of model error does bagging mainly reduce?","o":["Dispersiya (variance)","Bias","Noise","Neither one"],"a":0,"e":"Averaging independent models reduces variance."},
-   {"q":"Approximately what is the share of unique objects in a bootstrap sample?","o":["63.2%","50%","36.8%","100%"],"a":0,"e":"1 − (1 − 1/n)^n ≈ 1 − 1/e ≈ 0.632; qolgan ≈ 36.8% — OOB."},
+  [{"q":"Which component of model error does bagging mainly reduce?","o":["Variance","Bias","Noise","Neither one"],"a":0,"e":"Averaging independent models reduces variance."},
+   {"q":"Approximately what is the share of unique objects in a bootstrap sample?","o":["63.2%","50%","36.8%","100%"],"a":0,"e":"1 − (1 − 1/n)^n ≈ 1 − 1/e ≈ 0.632; the remaining ≈ 36.8% is OOB."},
    {"q":"What is the main difference between Random Forest and ordinary bagging?","o":["A random part of the features is considered at each node","The trees are trained sequentially","Bootstrap is not used","Only stumps are used"],"a":0,"e":"max_features reduces the correlation between trees."},
    {"q":"If ε = 0.2 in AdaBoost, what is α?","o":["½·ln 4 ≈ 0.693","ln 0.2","0.2","0.8"],"a":0,"e":"α = ½ ln(0.8 / 0.2) = ½ ln 4 ≈ 0.693."},
    {"q":"What happens to the weights of misclassified objects after the weight update in AdaBoost?","o":["It goes up","It becomes shorter","Does not change","Becomes zero"],"a":0,"e":"They are multiplied by exp(α) — the next model pays more attention to them."},
-   {"q":"In Gradient Boosting, what is each new tree trained to predict?","o":["The residuals of the current ensemble (y − F(x))","Asl y ni","The object weights","Feature importance"],"a":0,"e":"With squared error, the residual is the negative gradient."},
+   {"q":"In Gradient Boosting, what is each new tree trained to predict?","o":["The residuals of the current ensemble (y − F(x))","The original y","The object weights","Feature importance"],"a":0,"e":"With squared error, the residual is the negative gradient."},
    {"q":"What does learning_rate = 0.1 mean in Gradient Boosting?","o":["Each new tree's contribution is multiplied by 0.1","10% of the trees are discarded","Tree depth 0.1","10% of the data is used"],"a":0,"e":"F ← F + η·h: small steps give more stable learning."},
    {"q":"In hard voting, if the models say “no”, “no”, “yes”, what is the result?","o":["no","ha","It cannot be determined","It depends on the probabilities"],"a":0,"e":"Majority vote: 2 to 1."},
    {"q":"In which method can base models be trained in parallel?","o":["Random Forest","AdaBoost","Gradient Boosting","None of them"],"a":0,"e":"In boosting each model depends on the previous one — sequential."},
@@ -1457,7 +1457,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

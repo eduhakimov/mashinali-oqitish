@@ -674,7 +674,7 @@ code{color:var(--accent)}
    {"t":"fillna","d":"用给定值（某个数、均值、中位数、众数）或另一个 Series 填补缺失。"},
    {"t":"groupby + transform","d":"为每一行返回其所在组的统计量（长度与原列相同）——用于按组填补。"},
    {"t":"SimpleImputer","d":"scikit-learn 的填补器：<code>strategy=\"mean\" | \"median\" | \"most_frequent\" | \"constant\"</code>；在 train 上 fit，对 train 和 test 做 transform。"},
-   {"t":"IQR koeffitsiyenti k","d":"界限为 Q1 − k·IQR 和 Q3 + k·IQR。k = 1.5 是经典取法（“可能的异常值”），k = 3 只针对极端的值（“极端值”）。"},
+   {"t":"IQR 系数 k","d":"界限为 Q1 − k·IQR 和 Q3 + k·IQR。k = 1.5 是经典取法（“可能的异常值”），k = 3 只针对极端的值（“极端值”）。"},
    {"t":"clip (winsorizing)","d":"把超出界限的值设为界限值：<code>s.clip(past, yuqori)</code>。对象保留下来，影响减小。"},
    {"t":"log1p","d":"log(1 + x) 变换：“压缩”大数值，使右偏分布更对称。"}
   ]
@@ -908,9 +908,9 @@ for c in ["maydon", "metro_m", "narx"]:
   </script></div>
   <div class="w-trials" data-title="测试：请先预测"><script type="application/json">
   [{"t":"dropna 会保留多少行？","task":"<p>在一个 17 行的数据集中，有 7 行至少含有一个 NaN。</p>","predict":{"q":"执行 df.dropna() 后还剩多少行？","o":["10","15","7","17"],"a":0},"result":"<code>10</code>","why":"dropna() 默认（how=\"any\"）删除任何至少含一个缺失值的行：17 − 7 = 10。"},
-   {"t":"用均值填充","task":"<p>narx 列有 15 个值（均值 1344）和 2 个 NaN。我们用均值填充缺失值。</p>","predict":{"q":"新的均值是多少？","o":["1344","反而缩短","Ortadi","620"],"a":0},"result":"<code>1344.0</code>——保持不变","why":"新增的值恰好等于均值。但分布会“变窄”：std 减小。如果用中位数填充，均值会降到 1258.8。"},
+   {"t":"用均值填充","task":"<p>narx 列有 15 个值（均值 1344）和 2 个 NaN。我们用均值填充缺失值。</p>","predict":{"q":"新的均值是多少？","o":["1344","反而缩短","增大","620"],"a":0},"result":"<code>1344.0</code>——保持不变","why":"新增的值恰好等于均值。但分布会“变窄”：std 减小。如果用中位数填充，均值会降到 1258.8。"},
    {"t":"改变 k","task":"<p>对于 metro_m，当 k = 1.5 时发现了 3 个异常值（2500、2800、3000）。</p>","predict":{"q":"当 k = 3.0 时会有几个？","o":["0","3","6","1"],"a":0},"result":"<code>0</code>","why":"边界从 2418.75 扩大到 3487.50，所有值都在范围内。“异常值”这一概念取决于所选的规则。"},
-   {"t":"clip","task":"<pre class=\"code\">s = pd.Series([10, 20, 30, 1000])\nprint(s.clip(0, 100).tolist())</pre>","predict":{"q":"Natija?","o":["[10, 20, 30, 100]","[10, 20, 30]","[0, 20, 30, 100]","[10, 20, 30, 1000]"],"a":0},"result":"<code>[10, 20, 30, 100]</code>","why":"超出边界的值被设为边界值，该行不会删除。"}]
+   {"t":"clip","task":"<pre class=\"code\">s = pd.Series([10, 20, 30, 1000])\nprint(s.clip(0, 100).tolist())</pre>","predict":{"q":"结果是什么？","o":["[10, 20, 30, 100]","[10, 20, 30]","[0, 20, 30, 100]","[10, 20, 30, 1000]"],"a":0},"result":"<code>[10, 20, 30, 100]</code>","why":"超出边界的值被设为边界值，该行不会删除。"}]
   </script></div>
 
   <h3>互动：离群值检测器</h3>
@@ -933,7 +933,7 @@ for c in ["maydon", "metro_m", "narx"]:
     <div class="a03-bar">
       <button class="btn sm on" data-q="iqr" type="button">IQR 规则</button>
       <button class="btn sm" data-q="z" type="button">Z-score</button>
-      <label><span class="a03-lb">k 在</span> = <b class="a03-v">1.5</b> <input type="range" class="a03-s" min="0.5" max="3" step="0.1" value="1.5"></label>
+      <label><span class="a03-lb">k</span> = <b class="a03-v">1.5</b> <input type="range" class="a03-s" min="0.5" max="3" step="0.1" value="1.5"></label>
     </div>
     <svg viewBox="0 0 620 170" aria-label="数值分布图"></svg>
     <div class="a03-bar" style="margin-top:8px"><b style="font-size:.85rem">处理方式：</b>
@@ -942,7 +942,7 @@ for c in ["maydon", "metro_m", "narx"]:
       <button class="btn sm" data-a="clip" type="button">截断（clip）</button>
       <button class="btn sm" data-a="log" type="button">log1p</button>
     </div>
-    <table><thead><tr><th></th><th>n</th><th>中等</th><th>mediana</th><th>std</th><th>min</th><th>max</th></tr></thead><tbody class="a03-t"></tbody></table>
+    <table><thead><tr><th></th><th>n</th><th>中等</th><th>中位数</th><th>std</th><th>min</th><th>max</th></tr></thead><tbody class="a03-t"></tbody></table>
     <div class="a03-m"></div>
   </div>
   <script>
@@ -1205,7 +1205,7 @@ Chilonzor,4,96,9,1000,9800
 df = pd.read_csv(io.StringIO(csv))
 strategiya = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"median","out":"To‘ldiruvchi: 620.00\nYangi o‘rtacha: 1258.82"},{"in":"mean","out":"To‘ldiruvchi: 1344.00\nYangi o‘rtacha: 1344.00","nom":"o‘rtacha o‘zgarmaydi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"median","out":"To‘ldiruvchi: 620.00\nYangi o‘rtacha: 1258.82"},{"in":"mean","out":"To‘ldiruvchi: 1344.00\nYangi o‘rtacha: 1344.00","nom":"平均值不变"}]</script>
   <script type="text/plain" class="yechim">
 import io
 import numpy as np
@@ -1326,7 +1326,7 @@ df = pd.read_csv(io.StringIO(csv))
 c = input()
 k = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"maydon\n1.5","out":"Chegaralar: 11.75 ... 121.75\nOutlierlar: [520.0]"},{"in":"maydon\n0.5","out":"Chegaralar: 39.25 ... 94.25\nOutlierlar: [35.0, 38.0, 96.0, 105.0, 520.0]","nom":"juda qattiq k"},{"in":"metro_m\n1.5","out":"Chegaralar: -431.25 ... 2418.75\nOutlierlar: [2500.0, 2800.0, 3000.0]"},{"in":"metro_m\n3","out":"Chegaralar: -1500.00 ... 3487.50\nOutlierlar: []"},{"in":"narx\n1.5","out":"Chegaralar: -247.50 ... 1772.50\nOutlierlar: [9800.0]"}]</script>
+  <script type="application/json" class="testlar">[{"in":"maydon\n1.5","out":"Chegaralar: 11.75 ... 121.75\nOutlierlar: [520.0]"},{"in":"maydon\n0.5","out":"Chegaralar: 39.25 ... 94.25\nOutlierlar: [35.0, 38.0, 96.0, 105.0, 520.0]","nom":"非常严格的 k"},{"in":"metro_m\n1.5","out":"Chegaralar: -431.25 ... 2418.75\nOutlierlar: [2500.0, 2800.0, 3000.0]"},{"in":"metro_m\n3","out":"Chegaralar: -1500.00 ... 3487.50\nOutlierlar: []"},{"in":"narx\n1.5","out":"Chegaralar: -247.50 ... 1772.50\nOutlierlar: [9800.0]"}]</script>
   <script type="text/plain" class="yechim">
 import io
 import numpy as np
@@ -1391,7 +1391,7 @@ df = pd.read_csv(io.StringIO(csv))
 c = input()
 t = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"maydon\n3","out":"Outlierlar: [520.0], max |z| = 3.69"},{"in":"narx\n3","out":"Outlierlar: [9800.0], max |z| = 3.58"},{"in":"metro_m\n2","out":"Outlierlar: [3000.0], max |z| = 2.13"},{"in":"metro_m\n1","out":"Outlierlar: [2500.0, 3000.0, 2800.0, 350.0], max |z| = 2.13","nom":"past chegara"}]</script>
+  <script type="application/json" class="testlar">[{"in":"maydon\n3","out":"Outlierlar: [520.0], max |z| = 3.69"},{"in":"narx\n3","out":"Outlierlar: [9800.0], max |z| = 3.58"},{"in":"metro_m\n2","out":"Outlierlar: [3000.0], max |z| = 2.13"},{"in":"metro_m\n1","out":"Outlierlar: [2500.0, 3000.0, 2800.0, 350.0], max |z| = 2.13","nom":"低阈值"}]</script>
   <script type="text/plain" class="yechim">
 import io
 import numpy as np
@@ -1676,7 +1676,7 @@ print("Eng ko‘p tuman:", t["tuman"].mode()[0])
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"对于目标（narx）列为空的行，通常怎么处理？","o":["删除","用均值填充","用 0 填充","移到测试集"],"a":0,"e":"剔除这类行，是为了不让模型学习编造出来的答案。"},
-   {"q":"<code>s.quantile(0.25) = 52</code>, <code>s.quantile(0.75) = 80</code>, k = 1.5. Yuqori chegara:","o":["122","108","94","80"],"a":0,"e":"IQR = 28; 80 + 1.5 × 28 = 122."},
+   {"q":"<code>s.quantile(0.25) = 52</code>，<code>s.quantile(0.75) = 80</code>，k = 1.5。上界为：","o":["122","108","94","80"],"a":0,"e":"IQR = 28; 80 + 1.5 × 28 = 122."},
    {"q":"哪种方法保留对象，只修改它的极端值？","o":["clip","dropna","drop_duplicates","SimpleImputer"],"a":0,"e":"clip 把数值设为边界值。"},
    {"q":"在类别型列中填充 NaN 的正确写法是：","o":["<code>s.fillna(s.mode()[0])</code>","<code>s.fillna(s.mean())</code>","<code>s.fillna(s.mode())</code>","<code>s.dropna(s.mode())</code>"],"a":0,"e":"mode() 返回一个 Series——我们取第一个元素。"},
    {"q":"为什么要在填充之前把错误的异常值设为 NaN？","o":["否则中位数/均值会受异常值影响","pandas 只能这样工作","NaN 运行更快","这并不是必须的"],"a":0,"e":"用于填充的统计量应从“干净”的值中计算。"}]
@@ -1930,7 +1930,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

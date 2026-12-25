@@ -674,7 +674,7 @@ code{color:var(--accent)}
    {"t":"fillna","d":"Fills gaps with a given value (a number, mean, median, mode) or with another Series."},
    {"t":"groupby + transform","d":"Returns to each row the statistic of its own group (the same size as the original column) — for group-wise filling."},
    {"t":"SimpleImputer","d":"The scikit-learn imputer: <code>strategy=\"mean\" | \"median\" | \"most_frequent\" | \"constant\"</code>; fit on train, transform on train and test."},
-   {"t":"IQR koeffitsiyenti k","d":"The bounds are Q1 − k·IQR and Q3 + k·IQR. k = 1.5 is classic (“probable outlier”), k = 3 only very extreme values (“extreme”)."},
+   {"t":"IQR coefficient k","d":"The bounds are Q1 − k·IQR and Q3 + k·IQR. k = 1.5 is classic (“probable outlier”), k = 3 only very extreme values (“extreme”)."},
    {"t":"clip (winsorizing)","d":"Setting a value outside the bounds equal to the bound itself: <code>s.clip(past, yuqori)</code>. The object is kept, its influence decreases."},
    {"t":"log1p","d":"The log(1 + x) transformation: “compresses” large values and makes a right-skewed distribution more symmetric."}
   ]
@@ -908,9 +908,9 @@ for c in ["maydon", "metro_m", "narx"]:
   </script></div>
   <div class="w-trials" data-title="Test cases: predict first"><script type="application/json">
   [{"t":"How many does dropna keep?","task":"<p>In a dataset of 17 rows, 7 rows have at least one NaN.</p>","predict":{"q":"How many rows remain after df.dropna()?","o":["10","15","7","17"],"a":0},"result":"<code>10</code>","why":"By default (how=\"any\"), dropna() removes every row that has at least one missing value: 17 − 7 = 10."},
-   {"t":"Filling with the mean","task":"<p>The narx column has 15 values (mean 1344) and 2 NaN. We fill the gaps with the mean.</p>","predict":{"q":"What will the new mean be?","o":["1344","It becomes shorter","Ortadi","620"],"a":0},"result":"<code>1344.0</code>: it does not change","why":"The added values are exactly equal to the mean. But the distribution “narrows”: std decreases. If we fill with the median, the mean drops to 1258.8."},
+   {"t":"Filling with the mean","task":"<p>The narx column has 15 values (mean 1344) and 2 NaN. We fill the gaps with the mean.</p>","predict":{"q":"What will the new mean be?","o":["1344","It becomes shorter","Increases","620"],"a":0},"result":"<code>1344.0</code>: it does not change","why":"The added values are exactly equal to the mean. But the distribution “narrows”: std decreases. If we fill with the median, the mean drops to 1258.8."},
    {"t":"Changing k","task":"<p>For metro_m, 3 outliers (2500, 2800, 3000) were found with k = 1.5.</p>","predict":{"q":"How many will there be with k = 3.0?","o":["0","3","6","1"],"a":0},"result":"<code>0</code>","why":"The boundary widened from 2418.75 to 3487.50, so all values are inside. What counts as an “outlier” depends on the rule you choose."},
-   {"t":"clip","task":"<pre class=\"code\">s = pd.Series([10, 20, 30, 1000])\nprint(s.clip(0, 100).tolist())</pre>","predict":{"q":"Natija?","o":["[10, 20, 30, 100]","[10, 20, 30]","[0, 20, 30, 100]","[10, 20, 30, 1000]"],"a":0},"result":"<code>[10, 20, 30, 100]</code>","why":"A value beyond the boundary is set equal to the boundary; the row is not removed."}]
+   {"t":"clip","task":"<pre class=\"code\">s = pd.Series([10, 20, 30, 1000])\nprint(s.clip(0, 100).tolist())</pre>","predict":{"q":"Result?","o":["[10, 20, 30, 100]","[10, 20, 30]","[0, 20, 30, 100]","[10, 20, 30, 1000]"],"a":0},"result":"<code>[10, 20, 30, 100]</code>","why":"A value beyond the boundary is set equal to the boundary; the row is not removed."}]
   </script></div>
 
   <h3>Interactive: outlier detector</h3>
@@ -933,7 +933,7 @@ for c in ["maydon", "metro_m", "narx"]:
     <div class="a03-bar">
       <button class="btn sm on" data-q="iqr" type="button">IQR rule</button>
       <button class="btn sm" data-q="z" type="button">Z-score</button>
-      <label><span class="a03-lb">and k</span> = <b class="a03-v">1.5</b> <input type="range" class="a03-s" min="0.5" max="3" step="0.1" value="1.5"></label>
+      <label><span class="a03-lb">k</span> = <b class="a03-v">1.5</b> <input type="range" class="a03-s" min="0.5" max="3" step="0.1" value="1.5"></label>
     </div>
     <svg viewBox="0 0 620 170" aria-label="Value chart"></svg>
     <div class="a03-bar" style="margin-top:8px"><b style="font-size:.85rem">Handling:</b>
@@ -942,7 +942,7 @@ for c in ["maydon", "metro_m", "narx"]:
       <button class="btn sm" data-a="clip" type="button">Clipping (clip)</button>
       <button class="btn sm" data-a="log" type="button">log1p</button>
     </div>
-    <table><thead><tr><th></th><th>n</th><th>medium</th><th>mediana</th><th>std</th><th>min</th><th>max</th></tr></thead><tbody class="a03-t"></tbody></table>
+    <table><thead><tr><th></th><th>n</th><th>medium</th><th>median</th><th>std</th><th>min</th><th>max</th></tr></thead><tbody class="a03-t"></tbody></table>
     <div class="a03-m"></div>
   </div>
   <script>
@@ -1205,7 +1205,7 @@ Chilonzor,4,96,9,1000,9800
 df = pd.read_csv(io.StringIO(csv))
 strategiya = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"median","out":"To‘ldiruvchi: 620.00\nYangi o‘rtacha: 1258.82"},{"in":"mean","out":"To‘ldiruvchi: 1344.00\nYangi o‘rtacha: 1344.00","nom":"o‘rtacha o‘zgarmaydi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"median","out":"To‘ldiruvchi: 620.00\nYangi o‘rtacha: 1258.82"},{"in":"mean","out":"To‘ldiruvchi: 1344.00\nYangi o‘rtacha: 1344.00","nom":"the mean does not change"}]</script>
   <script type="text/plain" class="yechim">
 import io
 import numpy as np
@@ -1326,7 +1326,7 @@ df = pd.read_csv(io.StringIO(csv))
 c = input()
 k = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"maydon\n1.5","out":"Chegaralar: 11.75 ... 121.75\nOutlierlar: [520.0]"},{"in":"maydon\n0.5","out":"Chegaralar: 39.25 ... 94.25\nOutlierlar: [35.0, 38.0, 96.0, 105.0, 520.0]","nom":"juda qattiq k"},{"in":"metro_m\n1.5","out":"Chegaralar: -431.25 ... 2418.75\nOutlierlar: [2500.0, 2800.0, 3000.0]"},{"in":"metro_m\n3","out":"Chegaralar: -1500.00 ... 3487.50\nOutlierlar: []"},{"in":"narx\n1.5","out":"Chegaralar: -247.50 ... 1772.50\nOutlierlar: [9800.0]"}]</script>
+  <script type="application/json" class="testlar">[{"in":"maydon\n1.5","out":"Chegaralar: 11.75 ... 121.75\nOutlierlar: [520.0]"},{"in":"maydon\n0.5","out":"Chegaralar: 39.25 ... 94.25\nOutlierlar: [35.0, 38.0, 96.0, 105.0, 520.0]","nom":"very strict k"},{"in":"metro_m\n1.5","out":"Chegaralar: -431.25 ... 2418.75\nOutlierlar: [2500.0, 2800.0, 3000.0]"},{"in":"metro_m\n3","out":"Chegaralar: -1500.00 ... 3487.50\nOutlierlar: []"},{"in":"narx\n1.5","out":"Chegaralar: -247.50 ... 1772.50\nOutlierlar: [9800.0]"}]</script>
   <script type="text/plain" class="yechim">
 import io
 import numpy as np
@@ -1391,7 +1391,7 @@ df = pd.read_csv(io.StringIO(csv))
 c = input()
 t = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"maydon\n3","out":"Outlierlar: [520.0], max |z| = 3.69"},{"in":"narx\n3","out":"Outlierlar: [9800.0], max |z| = 3.58"},{"in":"metro_m\n2","out":"Outlierlar: [3000.0], max |z| = 2.13"},{"in":"metro_m\n1","out":"Outlierlar: [2500.0, 3000.0, 2800.0, 350.0], max |z| = 2.13","nom":"past chegara"}]</script>
+  <script type="application/json" class="testlar">[{"in":"maydon\n3","out":"Outlierlar: [520.0], max |z| = 3.69"},{"in":"narx\n3","out":"Outlierlar: [9800.0], max |z| = 3.58"},{"in":"metro_m\n2","out":"Outlierlar: [3000.0], max |z| = 2.13"},{"in":"metro_m\n1","out":"Outlierlar: [2500.0, 3000.0, 2800.0, 350.0], max |z| = 2.13","nom":"low threshold"}]</script>
   <script type="text/plain" class="yechim">
 import io
 import numpy as np
@@ -1574,7 +1574,7 @@ print(f"narx o‘rtacha: {df['narx'].mean():.2f}")
       <li>In <code>maydon</code>, turn values outside the IQR bounds (using k) into <code>NaN</code> (they are data-entry errors).</li>
       <li>Fill the gaps in all numeric columns with the median of that column.</li>
       <li>Fill the gaps in <code>tuman</code> with the mode.</li>
-      <li><code>clip</code> <code>narx</code> to the IQR bounds (using k).</li>
+      <li><code>Clip</code> <code>narx</code> to the IQR bounds (using k).</li>
     </ol>
     <p>Print the result like this (means with 2 decimals):</p>
     <pre class="code">Qatorlar: 15
@@ -1676,7 +1676,7 @@ print("Eng ko‘p tuman:", t["tuman"].mode()[0])
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
   [{"q":"What is usually done with rows where the target (narx) column is empty?","o":["They are removed","They are filled with the mean","They are filled with 0","They are moved to the test set"],"a":0,"e":"Such rows are dropped so that the model does not learn made-up answers."},
-   {"q":"<code>s.quantile(0.25) = 52</code>, <code>s.quantile(0.75) = 80</code>, k = 1.5. Yuqori chegara:","o":["122","108","94","80"],"a":0,"e":"IQR = 28; 80 + 1.5 × 28 = 122."},
+   {"q":"<code>s.quantile(0.25) = 52</code>, <code>s.quantile(0.75) = 80</code>, k = 1.5. The upper bound:","o":["122","108","94","80"],"a":0,"e":"IQR = 28; 80 + 1.5 × 28 = 122."},
    {"q":"Which method keeps the object and changes only its extreme value?","o":["clip","dropna","drop_duplicates","SimpleImputer"],"a":0,"e":"clip sets the value to the boundary."},
    {"q":"The correct way to write filling NaN in a categorical column:","o":["<code>s.fillna(s.mode()[0])</code>","<code>s.fillna(s.mean())</code>","<code>s.fillna(s.mode())</code>","<code>s.dropna(s.mode())</code>"],"a":0,"e":"mode() returns a Series, so we take the first element."},
    {"q":"Why should erroneous outliers be turned into NaN BEFORE filling?","o":["Otherwise the median/mean is computed under the outliers' influence","pandas cannot work any other way","NaN runs faster","It is not necessary"],"a":0,"e":"The filling statistic must be taken from “clean” values."}]
@@ -1930,7 +1930,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

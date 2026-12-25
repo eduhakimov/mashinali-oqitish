@@ -670,10 +670,10 @@ code{color:var(--accent)}
   <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"Klassifikatsiya","d":"把对象归入事先已知类别（class）之一的任务：垃圾/非垃圾邮件、猫/狗/兔子。"},
-   {"t":"Binary classification","d":"二分类：1（正类，例如“欺诈”）或 0（负类）。"},
-   {"t":"Multiclass classification","d":"三个或更多类别，每个对象恰好属于其中一个：花的种类、数字 0–9、商品类别。"},
-   {"t":"Multilabel","d":"一个对象带多个标签：一部电影可以既是“喜剧”又是“家庭片”。"},
+   {"t":"分类","d":"把对象归入事先已知类别（class）之一的任务：垃圾/非垃圾邮件、猫/狗/兔子。"},
+   {"t":"二分类（Binary classification）","d":"二分类：1（正类，例如“欺诈”）或 0（负类）。"},
+   {"t":"多分类（Multiclass classification）","d":"三个或更多类别，每个对象恰好属于其中一个：花的种类、数字 0–9、商品类别。"},
+   {"t":"多标签分类（Multilabel）","d":"一个对象带多个标签：一部电影可以既是“喜剧”又是“家庭片”。"},
    {"t":"Sigmoid","d":"σ(z) = 1 / (1 + e⁻ᶻ)。把任意数值“压缩”到 (0, 1) 区间——转换为概率。"},
    {"t":"逻辑回归","d":"p = σ(w·x + b)：把线性组合送入 sigmoid，从而预测正类概率的模型。"},
    {"t":"决策边界","d":"Decision boundary：特征空间中模型改变类别判定的线（平面）。在逻辑回归中它是一条直线。"},
@@ -701,10 +701,10 @@ code{color:var(--accent)}
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">:ik-ogoh: 类别不平衡</h4><p style="margin:0">如果 99.9% 的支付都是正常的，一个只会说“全部正常”的简单模型准确率就有 99.9%！因此在类别不平衡的问题中 accuracy 是不够的——第9讲学习其他指标。</p></div>
   </div>
   <div class="w-quiz" data-title="判断任务类型"><script type="application/json">
-  [{"q":"Telegram 机器人判断用户消息的情绪是“正面”“中性”还是“负面”。","o":["Multiclass","Binary","Regressiya","Multilabel"],"a":0,"e":"3 个类别，每条消息只属于其中一个。"},
-   {"q":"银行评估客户还贷的概率，并给出“放贷 / 不放贷”。","o":["Binary","Multiclass","Regressiya","Klasterlash"],"a":0,"e":"两个类别；概率只是内部指标。"},
-   {"q":"Uzum 商品同时被打上“折扣”“新品”“免费配送”标签。","o":["Multilabel","Multiclass","Binary","Regressiya"],"a":0,"e":"一个对象有多个标签——多标签（multilabel）。"},
-   {"q":"预测明天的气温。","o":["Regressiya","Binary","Multiclass","Multilabel"],"a":0,"e":"结果是一个连续数值。"}]
+  [{"q":"Telegram 机器人判断用户消息的情绪是“正面”“中性”还是“负面”。","o":["Multiclass","Binary","回归","多标签分类（Multilabel）"],"a":0,"e":"3 个类别，每条消息只属于其中一个。"},
+   {"q":"银行评估客户还贷的概率，并给出“放贷 / 不放贷”。","o":["Binary","Multiclass","回归","聚类"],"a":0,"e":"两个类别；概率只是内部指标。"},
+   {"q":"Uzum 商品同时被打上“折扣”“新品”“免费配送”标签。","o":["多标签分类（Multilabel）","Multiclass","Binary","回归"],"a":0,"e":"一个对象有多个标签——多标签（multilabel）。"},
+   {"q":"预测明天的气温。","o":["回归","Binary","Multiclass","多标签分类（Multilabel）"],"a":0,"e":"结果是一个连续数值。"}]
   </script></div>
 
   <h3>:ik-xato: 为什么线性回归不适合分类？</h3>
@@ -774,7 +774,7 @@ for z in [-6, -2, -1, 0, 1, 2, 6]:
     <div class="m06-sl">
       <span>w₁（小时）</span><input type="range" class="m06-w1" min="-2" max="3" step="any" value="0.5"><span class="m06-v m06-w1v"></span>
       <span>w₂（分数）</span><input type="range" class="m06-w2" min="-2" max="3" step="any" value="0.5"><span class="m06-v m06-w2v"></span>
-      <span>（b） 在</span><input type="range" class="m06-b" min="-20" max="5" step="any" value="-5"><span class="m06-v m06-bv"></span>
+      <span>b</span><input type="range" class="m06-b" min="-20" max="5" step="any" value="-5"><span class="m06-v m06-bv"></span>
       <span>阈值 t</span><input type="range" class="m06-t" min="0.05" max="0.95" step="0.01" value="0.5"><span class="m06-v m06-tv"></span>
     </div>
     <div class="m06-st"><div>准确率（Accuracy）<b class="m06-acc">—</b></div><div>Log-loss<b class="m06-ll">—</b></div><div>错判“通过”（FP）<b class="m06-fp">—</b></div><div>错判“不通过”（FN）<b class="m06-fn">—</b></div></div>
@@ -922,7 +922,7 @@ for x, pi in zip(yangi, p):
       rows.forEach(function(r,i){ var v=parseFloat(r.querySelector('input').value); z.push(v); if(v>mx){mx=v;im=i;} });
       var e=z.map(function(v){ return Math.exp(v-mx); }); e.forEach(function(v){ s+=v; });
       rows.forEach(function(r,i){ var p=e[i]/s; r.querySelector('.m06-zv').textContent='z='+z[i].toFixed(1); r.querySelector('.m06-bw i').style.width=(p*100)+'%'; r.querySelector('.m06-pv').textContent=(p*100).toFixed(1)+'%'; });
-      w.querySelector('.m06-out').innerHTML='Bashorat: <b>'+C[im][0]+'</b> (ehtimol '+(e[im]/s*100).toFixed(1)+'%）。概率之和：<b>'+(e.reduce(function(a,b){return a+b;},0)/s*100).toFixed(1)+'%</b>。给所有得分加上同一个数，概率不会改变——试试看！';
+      w.querySelector('.m06-out').innerHTML='预测：<b>'+C[im][0]+'</b>（概率 '+(e[im]/s*100).toFixed(1)+'%）。概率之和：<b>'+(e.reduce(function(a,b){return a+b;},0)/s*100).toFixed(1)+'%</b>。给所有得分加上同一个数，概率不会改变——试试看！';
     }
     box.addEventListener('input',upd); upd();
   })();
@@ -954,7 +954,7 @@ print("Koeffitsientlar matritsasi shakli:", soft.coef_.shape, "(sinflar x belgil
   <div class="callout tip"><span class="ct">:ik-miya: 逻辑回归——强有力的“起点”</span><p>任何分类项目都会首先尝试逻辑回归：训练快、能给出概率、系数易懂。如果更复杂的模型（k-NN、SVM、树模型——第7、8讲）没有明显更好，就应选简单的那个。它的局限是决策边界是<b>线性的</b>：无法分开“同心圆”这类数据（除非加入多项式特征）。</p></div>
 
   <div class="w-order" data-title="逻辑回归的预测步骤" data-desc="模型怎样对新对象给出答案？请排序。"><script type="application/json">
-  ["取特征向量：x =（时长，分数）","Chiziqli kombinatsiyani hisoblash: z = w·x + b","送入 sigmoid：p = σ(z)","与阈值比较：p ≥ t ?","给出类别：1 或 0"]
+  ["取特征向量：x =（时长，分数）","计算线性组合：z = w·x + b","送入 sigmoid：p = σ(z)","与阈值比较：p ≥ t ?","给出类别：1 或 0"]
   </script></div>
 </section>
 
@@ -981,7 +981,7 @@ for x in [0, 2, 3]:
     sinf = 1 if p > 0.5 else 0
     print(f"x={x}: p={round(p, 3)}, sinf={sinf}")
   </script>
-  <script type="application/json" class="testlar">[{"in":"","out":"x=0: p=0.018, sinf=0\nx=2: p=0.5, sinf=1\nx=3: p=0.881, sinf=1","nom":"to‘g‘ri natija (0.5 — «1»)"}]</script>
+  <script type="application/json" class="testlar">[{"in":"","out":"x=0: p=0.018, sinf=0\nx=2: p=0.5, sinf=1\nx=3: p=0.881, sinf=1","nom":"正确结果（0.5 判为“1”）"}]</script>
   <script type="text/plain" class="yechim">
 import math
 
@@ -1004,7 +1004,7 @@ for x in [0, 2, 3]:
     <li>决策边界 <code>w·x + b = 0</code> 是一条直线；阈值 t 使它平行移动。</li>
     <li>损失函数是 log-loss：自信地犯错代价最大。</li>
     <li>多分类：One-vs-Rest（K 个二分类模型）或 softmax（总和为 1）。</li>
-    <li>标题： <code>fit</code>, <code>predict</code>, <code>predict_proba</code>, <code>coef_</code>, <code>intercept_</code>.</li>
+    <li>sklearn: <code>fit</code>, <code>predict</code>, <code>predict_proba</code>, <code>coef_</code>, <code>intercept_</code>.</li>
   </ol></div>
   <div class="hayot">
     <div><span class="e">:ik-xat:</span><b>垃圾邮件过滤器</b>Gmail为每封邮件计算垃圾邮件概率；阈值设得高，以免丢失重要邮件。</div>
@@ -1028,7 +1028,7 @@ for x in [0, 2, 3]:
 import math
 zlar = list(map(float, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"0 2 -2","out":"0.0 -> 0.5\n2.0 -> 0.8808\n-2.0 -> 0.1192"},{"in":"5 -5","out":"5.0 -> 0.9933\n-5.0 -> 0.0067"},{"in":"0.5","out":"0.5 -> 0.6225"},{"in":"10 -10 1","out":"10.0 -> 1.0\n-10.0 -> 0.0\n1.0 -> 0.7311","nom":"katta |z|"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0 2 -2","out":"0.0 -> 0.5\n2.0 -> 0.8808\n-2.0 -> 0.1192"},{"in":"5 -5","out":"5.0 -> 0.9933\n-5.0 -> 0.0067"},{"in":"0.5","out":"0.5 -> 0.6225"},{"in":"10 -10 1","out":"10.0 -> 1.0\n-10.0 -> 0.0\n1.0 -> 0.7311","nom":"|z| 很大"}]</script>
   <script type="text/plain" class="yechim">
 import math
 zlar = list(map(float, input().split()))
@@ -1043,7 +1043,7 @@ w1, w2, b = map(float, input().split())
 x1, x2 = map(float, input().split())
 t = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"0.778 0.663 -6.569\n5 5\n0.5","out":"p = 0.654\nO‘tadi"},{"in":"0.778 0.663 -6.569\n2 3\n0.5","out":"p = 0.046\nO‘tmaydi"},{"in":"0.778 0.663 -6.569\n5 4\n0.5","out":"p = 0.493\nO‘tmaydi","nom":"chegaraga yaqin"},{"in":"0.778 0.663 -6.569\n5 4\n0.3","out":"p = 0.493\nO‘tadi","nom":"past bo‘sag‘a"},{"in":"1 1 -10\n5 5\n0.5","out":"p = 0.5\nO‘tadi","nom":"aynan 0.5"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0.778 0.663 -6.569\n5 5\n0.5","out":"p = 0.654\nO‘tadi"},{"in":"0.778 0.663 -6.569\n2 3\n0.5","out":"p = 0.046\nO‘tmaydi"},{"in":"0.778 0.663 -6.569\n5 4\n0.5","out":"p = 0.493\nO‘tmaydi","nom":"接近边界值"},{"in":"0.778 0.663 -6.569\n5 4\n0.3","out":"p = 0.493\nO‘tadi","nom":"低阈值"},{"in":"1 1 -10\n5 5\n0.5","out":"p = 0.5\nO‘tadi","nom":"恰好 0.5"}]</script>
   <script type="text/plain" class="yechim">
 import math
 w1, w2, b = map(float, input().split())
@@ -1060,7 +1060,7 @@ import math
 y = list(map(int, input().split()))
 p = list(map(float, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"1 0 1 1 0\n0.8 0.3 0.6 0.7 0.4","out":"0.3916"},{"in":"1 0\n0.5 0.5","out":"0.6931","nom":"tanga tashlash"},{"in":"1 1 0\n0.99 0.01 0.01","out":"1.5418","nom":"bitta ishonchli xato"},{"in":"0 0 0 1\n0.1 0.2 0.1 0.9","out":"0.1348"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1 0 1 1 0\n0.8 0.3 0.6 0.7 0.4","out":"0.3916"},{"in":"1 0\n0.5 0.5","out":"0.6931","nom":"抛硬币"},{"in":"1 1 0\n0.99 0.01 0.01","out":"1.5418","nom":"一个高置信度错误"},{"in":"0 0 0 1\n0.1 0.2 0.1 0.9","out":"0.1348"}]</script>
   <script type="text/plain" class="yechim">
 import math
 y = list(map(int, input().split()))
@@ -1076,7 +1076,7 @@ print(round(-s / len(y), 4))
 import math
 z = list(map(float, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"2.5 0.5 -1","out":"0.858 0.116 0.026\nSinf: 0"},{"in":"1 1 1 1","out":"0.25 0.25 0.25 0.25\nSinf: 0","nom":"teng ballar"},{"in":"0 3","out":"0.047 0.953\nSinf: 1"},{"in":"1000 1001 999","out":"0.245 0.665 0.09\nSinf: 1","nom":"katta sonlar (toshib ketmaslik kerak!)"}]</script>
+  <script type="application/json" class="testlar">[{"in":"2.5 0.5 -1","out":"0.858 0.116 0.026\nSinf: 0"},{"in":"1 1 1 1","out":"0.25 0.25 0.25 0.25\nSinf: 0","nom":"分数相同"},{"in":"0 3","out":"0.047 0.953\nSinf: 1"},{"in":"1000 1001 999","out":"0.245 0.665 0.09\nSinf: 1","nom":"大数值（不能溢出！）"}]</script>
   <script type="text/plain" class="yechim">
 import math
 z = list(map(float, input().split()))
@@ -1119,14 +1119,14 @@ print("Tur:", iris.target_names[m.predict([[6.1, 2.8, 4.7, 1.2]])[0]])
   <div class="w-quiz" data-title="讲座 6 结业测试"><script type="application/json">
   [{"q":"哪个任务是二分类（binary classification）？","o":["判断邮件是否为垃圾邮件","识别手写数字（0–9）","预测住房价格","给电影打上多个类型标签"],"a":0,"e":"两个类别：垃圾邮件 / 非垃圾邮件。"},
    {"q":"函数 σ(z) 的值域是什么？","o":["(0, 1)","[−1, 1]","(−∞, +∞)","{0, 1}"],"a":0,"e":"sigmoid 永远不会恰好等于 0 或 1。"},
-   {"q":"逻辑回归中若 z = 0，则 p = ?","o":["0.5","0","1","Aniqlanmagan"],"a":0,"e":"σ(0) = 1/2."},
-   {"q":"两个特征的逻辑回归中，决策边界是什么形状？","o":["直线","圆形","Parabola","折线"],"a":0,"e":"w₁x₁ + w₂x₂ + b = 0 — chiziq tenglamasi."},
+   {"q":"逻辑回归中若 z = 0，则 p = ?","o":["0.5","0","1","无定义"],"a":0,"e":"σ(0) = 1/2."},
+   {"q":"两个特征的逻辑回归中，决策边界是什么形状？","o":["直线","圆形","抛物线","折线"],"a":0,"e":"w₁x₁ + w₂x₂ + b = 0 是直线方程。"},
    {"q":"把阈值从 0.5 提高到 0.8，通常会发生什么？","o":["FP 减少，FN 增加","FP 增加，FN 减少","两者都减少","什么都不会改变"],"a":0,"e":"模型只有在非常确信时才判为“1”。"},
    {"q":"对 y = 1 的样本，若模型给出 p = 0.01，它对 log-loss 的贡献约为多少？","o":["4.6","0.01","0.69","0"],"a":0,"e":"−ln(0.01) ≈ 4.605."},
    {"q":"为什么线性回归不适合做分类？","o":["结果会超出 [0, 1]，且边界对异常值敏感","它训练得非常慢","它只能处理一个特征","它不接受数值特征"],"a":0,"e":"无界的直线无法表示概率。"},
    {"q":"在 One-vs-Rest 策略中，4 个类别要训练多少个二分类模型？","o":["4","6","1","16"],"a":0,"e":"每个类别训练一个“本类或其余”——共 4 个。（One-vs-One 则是 6 个。）"},
    {"q":"softmax 的主要性质是什么？","o":["各概率为正且总和等于 1","最大的概率总是超过 0.5","它只适用于两个类别","各概率等于对应的 logit"],"a":0,"e":"pₖ = eᶻᵏ / Σ eᶻʲ."},
-   {"q":"<code>model.predict_proba(X)[:, 1]</code> 返回什么？","o":["每个对象属于类别 1 的概率","每个对象的类别","模型的系数","Accuracy qiymatini"],"a":0,"e":"第二列是正类的概率。"}]
+   {"q":"<code>model.predict_proba(X)[:, 1]</code> 返回什么？","o":["每个对象属于类别 1 的概率","每个对象的类别","模型的系数","accuracy 值"],"a":0,"e":"第二列是正类的概率。"}]
   </script></div>
 </section>
 
@@ -1382,7 +1382,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

@@ -672,10 +672,10 @@ code{color:var(--accent)}
    {"t":"Полиномиальная регрессия","d":"Модель вида y = w₀ + w₁x + w₂x² + … + w_d·xᵈ. Линейна по параметрам, по x — кривая."},
    {"t":"Степень полинома (degree)","d":"Наибольшая степень d переменной x в модели. d = 1 — прямая, d = 2 — парабола. Главный гиперпараметр."},
    {"t":"PolynomialFeatures","d":"Трансформер sklearn: [x] → [1, x, x², …, xᵈ]. При нескольких признаках добавляет и их произведения (x₁·x₂)."},
-   {"t":"Pipeline","d":"Объединение последовательных шагов (масштабирование → расширение → модель) в один объект: make_pipeline(...)."},
-   {"t":"Underfitting","d":"Модель слишком проста: велики и ошибка на train, и на test. Например, прямая для U-образной формы."},
-   {"t":"Overfitting","d":"Модель заучивает шум: ошибка на train очень мала, на test велика. Например, полином 11-й степени на 12 точек."},
-   {"t":"R² (determinatsiya koeffitsienti)","d":"1 − SS_res / SS_tot. 1 — идеал, 0 — на уровне среднего, отрицательное — хуже среднего."},
+   {"t":"Конвейер (Pipeline)","d":"Объединение последовательных шагов (масштабирование → расширение → модель) в один объект: make_pipeline(...)."},
+   {"t":"Недообучение (Underfitting)","d":"Модель слишком проста: велики и ошибка на train, и на test. Например, прямая для U-образной формы."},
+   {"t":"Переобучение (Overfitting)","d":"Модель заучивает шум: ошибка на train очень мала, на test велика. Например, полином 11-й степени на 12 точек."},
+   {"t":"R² (коэффициент детерминации)","d":"1 − SS_res / SS_tot. 1 — идеал, 0 — на уровне среднего, отрицательное — хуже среднего."},
    {"t":"RMSE","d":"√MSE — корень из среднеквадратичной ошибки; в тех же единицах, что и y (например, л/100 км)."}
   ]
   </script></div>
@@ -725,7 +725,7 @@ code{color:var(--accent)}
     <tr><td>MAE</td><td>(1/n)·Σ|yᵢ − ŷᵢ|</td><td>единица y</td><td>устойчива к выбросам (outlier)</td></tr>
     <tr><td>MSE</td><td>(1/n)·Σ(yᵢ − ŷᵢ)²</td><td>единица y²</td><td>сильно штрафует за большие ошибки</td></tr>
     <tr><td>RMSE</td><td>√MSE</td><td>единица y</td><td>легко интерпретировать</td></tr>
-    <tr><td>R2 (всего)</td><td>1 − Σ(yᵢ − ŷᵢ)² / Σ(yᵢ − ȳ)²</td><td>birliksiz</td><td>«какая доля дисперсии объяснена»</td></tr>
+    <tr><td>R²</td><td>1 − Σ(yᵢ − ŷᵢ)² / Σ(yᵢ − ȳ)²</td><td>без единиц измерения</td><td>«какая доля дисперсии объяснена»</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
   [{"s":"Для обучения полиномиальной регрессии нужен специальный класс «PolynomialRegression».","a":false,"e":"Достаточно PolynomialFeatures + обычной LinearRegression — модель линейна по параметрам."},
@@ -972,7 +972,7 @@ print("Tanlangan daraja:", eng)
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
   [{"t":"n точек, степень n − 1","task":"<p>На 10 обучающих точках (с разными x) обучили полином 9-й степени.</p>","predict":{"q":"Чему будет равен MSE на train?","o":["Примерно 0 — кривая проходит через все точки","Очень большим","Равен MSE на тесте","Вычислить нельзя"],"a":0},"result":"MSE на train ≈ 0","why":"Через 10 точек проходит ровно один полином 9-й степени (интерполяция). Это крайний случай переобучения: ошибка на тесте обычно очень велика.","more":"Поэтому ошибка на train не годится для выбора степени."},
    {"t":"Два признака, степень 3","task":"<p><code></code>PolynomialFeatures(degree=3, include_bias=False)</p> применили к двум признакам [x₁, x₂].","predict":{"q":"Сколько признаков получится?","o":["6","9","10","5"],"a":1},"result":"<b>9</b>","why":"С bias их C(2+3, 3) = 10; include_bias=False убирает единицу → 9: x₁, x₂, x₁², x₁x₂, x₂², x₁³, x₁²x₂, x₁x₂², x₂³.","more":"В задании 2 ниже вы посчитаете их число сами."},
-   {"t":"Ekstrapolyatsiya","task":"<p>Модель расхода топлива обучена на диапазоне 20–130 км/ч (d = 6). У неё запросили прогноз для 200 км/ч.</p>","predict":{"q":"Можно ли доверять прогнозу?","o":["Да, полином точен везде","Нет — вне обучающего диапазона полином высокой степени резко «улетает»","Да, только потому что d = 6","Да, если R² высокий"],"a":1},"result":"Доверять нельзя","why":"У краёв диапазона и за ними полином быстро растёт или падает из-за члена xᵈ. Любая модель надёжна только в том диапазоне, который видела.","more":"Экстраполяция — самое опасное применение регрессии."}]
+   {"t":"Экстраполяция","task":"<p>Модель расхода топлива обучена на диапазоне 20–130 км/ч (d = 6). У неё запросили прогноз для 200 км/ч.</p>","predict":{"q":"Можно ли доверять прогнозу?","o":["Да, полином точен везде","Нет — вне обучающего диапазона полином высокой степени резко «улетает»","Да, только потому что d = 6","Да, если R² высокий"],"a":1},"result":"Доверять нельзя","why":"У краёв диапазона и за ними полином быстро растёт или падает из-за члена xᵈ. Любая модель надёжна только в том диапазоне, который видела.","more":"Экстраполяция — самое опасное применение регрессии."}]
   </script></div>
 </section>
 
@@ -985,7 +985,7 @@ print("Tanlangan daraja:", eng)
 w = list(map(float, input().split()))
 x = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"1 2 3\n2","out":"17.000","nom":"1 + 2·2 + 3·4"},{"in":"5\n100","out":"5.000","nom":"d = 0"},{"in":"0 0 0 1\n-2","out":"-8.000","nom":"x³"},{"in":"9.91 -0.1311 0.00102\n75","out":"5.815","nom":"kvadratik model"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1 2 3\n2","out":"17.000","nom":"1 + 2·2 + 3·4"},{"in":"5\n100","out":"5.000","nom":"d = 0"},{"in":"0 0 0 1\n-2","out":"-8.000","nom":"x³"},{"in":"9.91 -0.1311 0.00102\n75","out":"5.815","nom":"квадратичная модель"}]</script>
   <script type="text/plain" class="yechim">
 w = list(map(float, input().split()))
 x = float(input())
@@ -1000,7 +1000,7 @@ print(f"{y:.3f}")
 n = int(input())
 d = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"2\n2","out":"6"},{"in":"1\n5","out":"6","nom":"bitta belgi"},{"in":"2\n3","out":"10"},{"in":"10\n3","out":"286"},{"in":"13\n2","out":"105","nom":"load_wine kabi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"2\n2","out":"6"},{"in":"1\n5","out":"6","nom":"один признак"},{"in":"2\n3","out":"10"},{"in":"10\n3","out":"286"},{"in":"13\n2","out":"105","nom":"как load_wine"}]</script>
   <script type="text/plain" class="yechim">
 from math import comb
 n = int(input())
@@ -1013,7 +1013,7 @@ print(comb(n + d, d))
 y = list(map(float, input().split()))
 p = list(map(float, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"3 5 7 9\n2.5 5.5 7 8","out":"MAE: 0.500\nMSE: 0.375\nRMSE: 0.612\nR2: 0.925"},{"in":"1 2 3\n1 2 3","out":"MAE: 0.000\nMSE: 0.000\nRMSE: 0.000\nR2: 1.000","nom":"ideal"},{"in":"1 2 3\n2 2 2","out":"MAE: 0.667\nMSE: 0.667\nRMSE: 0.816\nR2: 0.000","nom":"o‘rtacha bashorat"},{"in":"1 2 3\n3 2 1","out":"MAE: 1.333\nMSE: 2.667\nRMSE: 1.633\nR2: -3.000","nom":"manfiy R²"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3 5 7 9\n2.5 5.5 7 8","out":"MAE: 0.500\nMSE: 0.375\nRMSE: 0.612\nR2: 0.925"},{"in":"1 2 3\n1 2 3","out":"MAE: 0.000\nMSE: 0.000\nRMSE: 0.000\nR2: 1.000","nom":"ideal"},{"in":"1 2 3\n2 2 2","out":"MAE: 0.667\nMSE: 0.667\nRMSE: 0.816\nR2: 0.000","nom":"предсказание средним"},{"in":"1 2 3\n3 2 1","out":"MAE: 1.333\nMSE: 2.667\nRMSE: 1.633\nR2: -3.000","nom":"отрицательный R²"}]</script>
   <script type="text/plain" class="yechim">
 y = list(map(float, input().split()))
 p = list(map(float, input().split()))
@@ -1035,7 +1035,7 @@ x = list(map(float, input().split()))
 y = list(map(float, input().split()))
 d = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"0 1 2 3 4\n1 2 5 10 17\n2","out":"1.0000 0.0000 1.0000","nom":"y = x² + 1"},{"in":"0 1 2 3\n1 3 5 7\n1","out":"2.0000 1.0000","nom":"to‘g‘ri chiziq"},{"in":"-1 0 1 2\n-1 0 1 8\n3","out":"1.0000 0.0000 0.0000 0.0000","nom":"y = x³"},{"in":"1 2 3 4 5\n2.1 3.9 9.2 15.8 25.1\n2","out":"1.1643 -1.1957 2.0000"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0 1 2 3 4\n1 2 5 10 17\n2","out":"1.0000 0.0000 1.0000","nom":"y = x² + 1"},{"in":"0 1 2 3\n1 3 5 7\n1","out":"2.0000 1.0000","nom":"прямая"},{"in":"-1 0 1 2\n-1 0 1 8\n3","out":"1.0000 0.0000 0.0000 0.0000","nom":"y = x³"},{"in":"1 2 3 4 5\n2.1 3.9 9.2 15.8 25.1\n2","out":"1.1643 -1.1957 2.0000"}]</script>
   <script type="text/plain" class="yechim">
 import numpy as np
 x = list(map(float, input().split()))
@@ -1092,7 +1092,7 @@ csv = "tezlik,sarf\n20,8.3\n25,7.8\n30,7.2\n40,6.6\n45,6.2\n50,6.0\n60,5.9\n70,5
 df = pd.read_csv(io.StringIO(csv))
 v = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in": "75", "nom": "75 km/soat", "out": "Sarf: 5.91 l/100km"}, {"in": "30", "nom": "30 km/soat", "out": "Sarf: 7.29 l/100km"}, {"in": "125", "nom": "125 km/soat", "out": "Sarf: 10.13 l/100km"}]</script>
+  <script type="application/json" class="testlar">[{"in": "75", "nom": "75 км/ч", "out": "Sarf: 5.91 l/100km"}, {"in": "30", "nom": "30 км/ч", "out": "Sarf: 7.29 l/100km"}, {"in": "125", "nom": "125 км/ч", "out": "Sarf: 10.13 l/100km"}]</script>
   <script type="text/plain" class="yechim">
 import io
 import numpy as np
@@ -1114,7 +1114,7 @@ import numpy as np
 x = list(map(float, input().split()))
 y = list(map(float, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in": "20 25 30 40 45 50 60 70 80 85 90 100 110 115 120 130\n8.3 7.8 7.2 6.6 6.2 6.0 5.9 5.8 6.1 6.3 6.5 7.4 8.1 8.7 9.5 10.9", "nom": "yoqilg‘i ma’lumoti", "out": "Minimum: x* = 65.17"}, {"in": "0 1 2 3 4\n5 8 9 8 5", "out": "Maksimum: x* = 2.00", "nom": "tepalik"}, {"in": "-2 -1 0 1 2\n4 1 0 1 4", "out": "Minimum: x* = 0.00", "nom": "y = x²"}]</script>
+  <script type="application/json" class="testlar">[{"in": "20 25 30 40 45 50 60 70 80 85 90 100 110 115 120 130\n8.3 7.8 7.2 6.6 6.2 6.0 5.9 5.8 6.1 6.3 6.5 7.4 8.1 8.7 9.5 10.9", "nom": "данные о топливе", "out": "Minimum: x* = 65.17"}, {"in": "0 1 2 3 4\n5 8 9 8 5", "out": "Maksimum: x* = 2.00", "nom": "tepalik"}, {"in": "-2 -1 0 1 2\n4 1 0 1 4", "out": "Minimum: x* = 0.00", "nom": "y = x²"}]</script>
   <script type="text/plain" class="yechim">
 import numpy as np
 x = list(map(float, input().split()))
@@ -1128,7 +1128,7 @@ print(f"{'Minimum' if a > 0 else 'Maksimum'}: x* = {xs:.2f}")
   <script type="text/plain" class="kod">
 tr, te = map(float, input().split())
   </script>
-  <script type="application/json" class="testlar">[{"in":"0.01 0.9","out":"Overfitting"},{"in":"2.5 2.8","out":"Underfitting"},{"in":"0.12 0.15","out":"Muvozanat"},{"in":"0.5 1.0","out":"Muvozanat","nom":"chegara: test = 2·o‘quv"},{"in":"1.5 3.2","out":"Overfitting","nom":"overfitting birinchi tekshiriladi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0.01 0.9","out":"Overfitting"},{"in":"2.5 2.8","out":"Underfitting"},{"in":"0.12 0.15","out":"Muvozanat"},{"in":"0.5 1.0","out":"Muvozanat","nom":"граница: test = 2·обучающая"},{"in":"1.5 3.2","out":"Overfitting","nom":"сначала проверяется переобучение"}]</script>
   <script type="text/plain" class="yechim">
 tr, te = map(float, input().split())
 if te > 2 * tr:
@@ -1165,7 +1165,7 @@ X, y = df["tezlik"], df["sarf"]
 m = make_pipeline(LinearRegression(), PolynomialFeatures(2)).fit(X, y)
 print(f"R2: {m.score(y, X):.3f}")
   </script>
-  <script type="application/json" class="testlar">[{"in": "", "nom": "kvadratik model R²", "out": "R2: 0.997"}]</script>
+  <script type="application/json" class="testlar">[{"in": "", "nom": "R² квадратичной модели", "out": "R2: 0.997"}]</script>
   <script type="text/plain" class="yechim">
 import io
 import numpy as np
@@ -1237,9 +1237,9 @@ print(f"15:30 harorat: {m.predict(pd.DataFrame({'soat': [15.5]}))[0]:.1f}")
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
   [{"q":"Почему полиномиальная регрессия обучается с помощью LinearRegression?","o":["Модель линейна по параметрам w","Она линейна по x","В sklearn нет другой модели","Полином на самом деле прямая линия"],"a":0,"e":"После введения новых признаков x², x³ … ŷ — это их линейная комбинация."},
    {"q":"PolynomialFeatures(degree=2), применённый к одному признаку [x] (include_bias=True)?","o":["[1, x, x²]","[x, x²]","[x²]","[1, x]"],"a":0,"e":"По умолчанию добавляется и столбец единиц."},
-   {"q":"MSE на train очень мал, на test велик. Это…","o":["Overfitting","Underfitting","Ideal model","Данных достаточно"],"a":0,"e":"Модель заучила шум обучающих данных."},
+   {"q":"MSE на train очень мал, на test велик. Это…","o":["Переобучение (Overfitting)","Недообучение (Underfitting)","Ideal model","Данных достаточно"],"a":0,"e":"Модель заучила шум обучающих данных."},
    {"q":"Какой самый надёжный способ выбрать степень полинома?","o":["Минимум ошибки кросс-валидации","Максимум R² на train","Всегда d = 2","Наибольшая степень"],"a":0,"e":"CV — средняя ошибка на тесте по нескольким частям."},
-   {"q":"np.polyfit(x, y, 2) natijasi [0.5, −3, 7]. Parabola uchi x* = ?","o":["3","−3","7","0.5"],"a":0,"e":"x* = −b/(2a) = 3/1 = 3."}]
+   {"q":"Результат np.polyfit(x, y, 2) — [0.5, −3, 7]. Вершина параболы x* = ?","o":["3","−3","7","0.5"],"a":0,"e":"x* = −b/(2a) = 3/1 = 3."}]
   </script></div>
 </section>
 
@@ -1492,7 +1492,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

@@ -673,8 +673,8 @@ code{color:var(--accent)}
    {"t":"Bagging","d":"Обучение моделей на бутстрэп-выборках <b>параллельно</b> и независимо с объединением голосованием/усреднением (Random Forest). В основном уменьшает <b>variance</b>."},
    {"t":"Слабый ученик (weak learner)","d":"Модель чуть лучше случайного угадывания. Обычно <b>stump</b> — дерево с одним разбиением (<code>max_depth=1</code>)."},
    {"t":"Вес образца (sample weight)","d":"«Важность» каждой точки в AdaBoost. Вес неверно классифицированных точек растёт в каждом раунде."},
-   {"t":"Alfa (α)","d":"Сила голоса каждой слабой модели в AdaBoost: <code>α = ½·ln((1−ε)/ε)</code>. Модель с меньшей ошибкой имеет больший голос."},
-   {"t":"Qoldiq (residual)","d":"Разность между истинным значением и текущим прогнозом: <code>r = y − F(x)</code>. Gradient Boosting в каждом раунде обучает новое дерево на остатках (в общем случае — на градиенте функции потерь)."},
+   {"t":"Альфа (α)","d":"Сила голоса каждой слабой модели в AdaBoost: <code>α = ½·ln((1−ε)/ε)</code>. Модель с меньшей ошибкой имеет больший голос."},
+   {"t":"Остаток (residual)","d":"Разность между истинным значением и текущим прогнозом: <code>r = y − F(x)</code>. Gradient Boosting в каждом раунде обучает новое дерево на остатках (в общем случае — на градиенте функции потерь)."},
    {"t":"Learning rate (shrinkage)","d":"Множитель, уменьшающий вклад каждого нового дерева (0.01–0.3). Малый lr требует больше деревьев, но обобщает обычно лучше."},
    {"t":"Early stopping","d":"Остановка обучения, если результат на валидации не улучшается <code>n_iter_no_change</code> раундов. Число деревьев выбирается автоматически."}
   ]
@@ -842,7 +842,7 @@ code{color:var(--accent)}
       s+='<line x1="30" y1="78" x2="292" y2="78" stroke="#8580B0" stroke-width=".6"/><line x1="30" y1="10" x2="30" y2="78" stroke="#8580B0" stroke-width=".6"/>';
       s+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="#E879F9" stroke-width="1.6"/>';
       if(k>0){ var cx=30+(k-1)*(260/(MAXR-1)), cy=78-errs[k-1]/mx*66; s+='<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="4" fill="#FBBF24"/>'; }
-      s+='<text x="34" y="9" fill="#BDB6E2" font-size="8" font-family="monospace">'+lbl+'</text><text x="292" y="88" fill="#8580B0" font-size="8" text-anchor="end" font-family="monospace">raund '+MAXR+'</text>';
+      s+='<text x="34" y="9" fill="#BDB6E2" font-size="8" font-family="monospace">'+lbl+'</text><text x="292" y="88" fill="#8580B0" font-size="8" text-anchor="end" font-family="monospace">раунд '+MAXR+'</text>';
       ch.innerHTML=s; }
     function drawAda(){ var s='', k=m, Wt=AH[k].w;
       if(k>0){ var mx=0, cells=[]; for(var gx=0;gx<20;gx++) for(var gy=0;gy<20;gy++){ var f=adaF([gx*0.5+0.25,gy*0.5+0.25],k); cells.push([gx,gy,f]); if(Math.abs(f)>mx) mx=Math.abs(f); }
@@ -855,7 +855,7 @@ code{color:var(--accent)}
       svg.setAttribute('viewBox','0 0 300 300'); svg.innerHTML=s; chart(AERR,k,'ошибка ансамбля на train',Math.max.apply(null,AERR)||1);
       if(k===0) info.textContent='Раунд 0: все веса равны (1/40 = 0.025).\nПока нет ни одного stump. Нажмите «Следующий раунд».';
       else { var st=AS[k-1], ax=st.d===0?'x':'y', mis=0; P.forEach(function(p){ if(stumpPred(st,p)!==p[2]) mis++; });
-        info.textContent='Raund '+k+': stump  '+ax+' ≤ '+st.t.toFixed(2)+' → '+(st.pol>0?'+1':'−1')+', иначе '+(st.pol>0?'−1':'+1')+'\nвзвешенная ошибка ε = '+st.err.toFixed(3)+'   (сам по себе ошибается в '+mis+' точках)\nсила голоса α = ½·ln((1−ε)/ε) = '+st.alpha.toFixed(3)+'\ntrain-точность ансамбля: '+((1-AERR[k-1])*100).toFixed(1)+'%\nТочки с жёлтой каймой — те, где ансамбль пока ошибается.'; }
+        info.textContent='Раунд '+k+': stump  '+ax+' ≤ '+st.t.toFixed(2)+' → '+(st.pol>0?'+1':'−1')+', иначе '+(st.pol>0?'−1':'+1')+'\nвзвешенная ошибка ε = '+st.err.toFixed(3)+'   (сам по себе ошибается в '+mis+' точках)\nсила голоса α = ½·ln((1−ε)/ε) = '+st.alpha.toFixed(3)+'\ntrain-точность ансамбля: '+((1-AERR[k-1])*100).toFixed(1)+'%\nТочки с жёлтой каймой — те, где ансамбль пока ошибается.'; }
       var h='<table><tr><th>m</th><th>stump</th><th>ε</th><th>α</th></tr>';
       for(var j=Math.max(0,k-5);j<k;j++){ var q=AS[j]; h+='<tr><td>'+(j+1)+'</td><td>'+(q.d===0?'x':'y')+'≤'+q.t.toFixed(2)+'</td><td>'+q.err.toFixed(3)+'</td><td>'+q.alpha.toFixed(3)+'</td></tr>'; }
       tbl.innerHTML=h+'</table>'; }
@@ -870,12 +870,12 @@ code{color:var(--accent)}
       svg.setAttribute('viewBox','0 0 '+W0+' '+H0); svg.innerHTML=s; chart(GERR,k,'train MSE',MSE0);
       var lr=+lrIn.value;
       if(k===0) info.textContent='Raund 0: F₀(x) = mean(y) = '+F0.toFixed(3)+' (gorizontal chiziq)\nMSE = '+MSE0.toFixed(3)+'\nЖёлтые линии — остатки. В каждом раунде новый stump учит именно их.';
-      else { var g=GH[k-1]; info.textContent='Raund '+k+': stump обучен на остатках:\n  x ≤ '+g.t.toFixed(2)+' → '+(g.a>=0?'+':'')+g.a.toFixed(3)+',  иначе '+(g.b>=0?'+':'')+g.b.toFixed(3)+'\nF ← F + '+lr.toFixed(2)+' × stump\nMSE = '+GERR[k-1].toFixed(3)+'  (в начале '+MSE0.toFixed(3)+')'+(lr>=0.8&&k>=30?'\nlr большой: кривая гонится и за шумом и стала «лестницей» — признак переобучения.':''); }
+      else { var g=GH[k-1]; info.textContent='Раунд '+k+': stump обучен на остатках:\n  x ≤ '+g.t.toFixed(2)+' → '+(g.a>=0?'+':'')+g.a.toFixed(3)+',  иначе '+(g.b>=0?'+':'')+g.b.toFixed(3)+'\nF ← F + '+lr.toFixed(2)+' × stump\nMSE = '+GERR[k-1].toFixed(3)+'  (в начале '+MSE0.toFixed(3)+')'+(lr>=0.8&&k>=30?'\nlr большой: кривая гонится и за шумом и стала «лестницей» — признак переобучения.':''); }
       var h='<table><tr><th>m</th><th>порог</th><th>слева</th><th>справа</th><th>MSE</th></tr>';
       for(var j=Math.max(0,k-5);j<k;j++){ var q=GH[j]; h+='<tr><td>'+(j+1)+'</td><td>'+q.t.toFixed(2)+'</td><td>'+q.a.toFixed(2)+'</td><td>'+q.b.toFixed(2)+'</td><td>'+GERR[j].toFixed(3)+'</td></tr>'; }
       tbl.innerHTML=h+'</table>'; }
     function draw(){ mEl.textContent=m; if(mode==='ada') drawAda(); else drawGb(); }
-    function stop(){ if(timer){ clearInterval(timer); timer=null; w.querySelector('.a20-auto').textContent='Avto'; } }
+    function stop(){ if(timer){ clearInterval(timer); timer=null; w.querySelector('.a20-auto').textContent='Авто'; } }
     w.querySelector('.a20-next').addEventListener('click',function(){ if(m<MAXR){ m++; draw(); } });
     w.querySelector('.a20-prev').addEventListener('click',function(){ stop(); if(m>0){ m--; draw(); } });
     w.querySelector('.a20-p10').addEventListener('click',function(){ m=Math.min(MAXR,m+10); draw(); });
@@ -1017,7 +1017,7 @@ n = int(input())
 y = [int(t) for t in input().split()]
 h = [int(t) for t in input().split()]
   </script>
-  <script type="application/json" class="testlar">[{"in":"10\n1 1 1 -1 -1 1 -1 1 -1 -1\n1 1 -1 -1 -1 1 1 1 -1 1","out":"Xato (epsilon): 0.300\nAlfa: 0.424\nYangi og‘irliklar: 0.071 0.071 0.167 0.071 0.071 0.071 0.167 0.071 0.071 0.167"},{"in":"4\n1 -1 1 -1\n1 -1 1 -1","out":"Xato (epsilon): 0.000\nMukammal klassifikator","nom":"xatosiz stump"},{"in":"4\n1 1 -1 -1\n-1 1 -1 -1","out":"Xato (epsilon): 0.250\nAlfa: 0.549\nYangi og‘irliklar: 0.500 0.167 0.167 0.167","nom":"bitta xato"},{"in":"5\n1 1 -1 -1 1\n1 -1 -1 1 -1","out":"Xato (epsilon): 0.600\nAlfa: -0.203\nYangi og‘irliklar: 0.250 0.167 0.250 0.167 0.167","nom":"ε > 0.5 (manfiy alfa)"}]</script>
+  <script type="application/json" class="testlar">[{"in":"10\n1 1 1 -1 -1 1 -1 1 -1 -1\n1 1 -1 -1 -1 1 1 1 -1 1","out":"Xato (epsilon): 0.300\nAlfa: 0.424\nYangi og‘irliklar: 0.071 0.071 0.167 0.071 0.071 0.071 0.167 0.071 0.071 0.167"},{"in":"4\n1 -1 1 -1\n1 -1 1 -1","out":"Xato (epsilon): 0.000\nMukammal klassifikator","nom":"stump без ошибок"},{"in":"4\n1 1 -1 -1\n-1 1 -1 -1","out":"Xato (epsilon): 0.250\nAlfa: 0.549\nYangi og‘irliklar: 0.500 0.167 0.167 0.167","nom":"одна ошибка"},{"in":"5\n1 1 -1 -1 1\n1 -1 -1 1 -1","out":"Xato (epsilon): 0.600\nAlfa: -0.203\nYangi og‘irliklar: 0.250 0.167 0.250 0.167 0.167","nom":"ε > 0.5 (отрицательная альфа)"}]</script>
   <script type="text/plain" class="yechim">
 import math
 n = int(input())
@@ -1045,7 +1045,7 @@ y = [float(t) for t in input().split()]
 lr = float(input())
 M = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"1 2 3 4 5 6 7 8\n3 4 5 9 10 11 4 3\n0.5\n3","out":"Boshlang‘ich: F0=6.125 MSE=9.609\nm=1: chegara=3.50 MSE=7.577\nm=2: chegara=6.50 MSE=4.916\nm=3: chegara=3.50 MSE=3.755"},{"in":"1 2 3 4 5 6 7 8\n3 4 5 9 10 11 4 3\n0.1\n3","out":"Boshlang‘ich: F0=6.125 MSE=9.609\nm=1: chegara=3.50 MSE=9.095\nm=2: chegara=6.50 MSE=8.615\nm=3: chegara=3.50 MSE=8.157","nom":"kichik lr — sekin"},{"in":"1 2 3 4 5 6 7 8\n3 4 5 9 10 11 4 3\n1\n4","out":"Boshlang‘ich: F0=6.125 MSE=9.609\nm=1: chegara=3.50 MSE=6.900\nm=2: chegara=6.50 MSE=1.830\nm=3: chegara=2.50 MSE=0.750\nm=4: chegara=7.50 MSE=0.577","nom":"lr = 1"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1 2 3 4 5 6 7 8\n3 4 5 9 10 11 4 3\n0.5\n3","out":"Boshlang‘ich: F0=6.125 MSE=9.609\nm=1: chegara=3.50 MSE=7.577\nm=2: chegara=6.50 MSE=4.916\nm=3: chegara=3.50 MSE=3.755"},{"in":"1 2 3 4 5 6 7 8\n3 4 5 9 10 11 4 3\n0.1\n3","out":"Boshlang‘ich: F0=6.125 MSE=9.609\nm=1: chegara=3.50 MSE=9.095\nm=2: chegara=6.50 MSE=8.615\nm=3: chegara=3.50 MSE=8.157","nom":"малый lr — медленно"},{"in":"1 2 3 4 5 6 7 8\n3 4 5 9 10 11 4 3\n1\n4","out":"Boshlang‘ich: F0=6.125 MSE=9.609\nm=1: chegara=3.50 MSE=6.900\nm=2: chegara=6.50 MSE=1.830\nm=3: chegara=2.50 MSE=0.750\nm=4: chegara=7.50 MSE=0.577","nom":"lr = 1"}]</script>
   <script type="text/plain" class="yechim">
 x = [float(t) for t in input().split()]
 y = [float(t) for t in input().split()]
@@ -1348,7 +1348,7 @@ print("G‘olib:", natija[0][2], "| farq:", f"{farq:.3f}", "| ishonchli" if farq
   <div class="hayot"><b>В жизни:</b> банковские скоринговые системы (выдавать ли кредит), прогноз оттока абонентов (churn) у операторов связи, рейтинги «вам может понравиться» в интернет-магазинах — на табличных данных gradient boosting (XGBoost/LightGBM/CatBoost) одна из самых распространённых «рабочих лошадок». А AdaBoost исторически применялся в знаменитом детекторе лиц Viola–Jones (2001): первые поколения функции обведения лица рамкой в цифровых фотоаппаратах опирались на эту идею.</div>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
   [{"q":"Веса каких точек растут в AdaBoost при переходе к следующему раунду?","o":["Тех, что текущий stump классифицировал неверно","Тех, что классифицированы верно","Случайно выбранных точек","Всех точек одинаково"],"a":0,"e":"Ошибочные × e^α, верные × e^(−α), затем нормировка."},
-   {"q":"На чём обучается дерево m-го раунда Gradient Boosting (при квадратичной функции потерь)?","o":["Qoldiqlarga: y − F_{m−1}(x)","Asl y ga","На взвешенных точках","Bootstrap tanlanmaga"],"a":0,"e":"Антиградиент квадратичной функции потерь — это и есть остаток."},
+   {"q":"На чём обучается дерево m-го раунда Gradient Boosting (при квадратичной функции потерь)?","o":["На остатках: y − F_{m−1}(x)","На исходном y","На взвешенных точках","В бутстрэп-выборку"],"a":0,"e":"Антиградиент квадратичной функции потерь — это и есть остаток."},
    {"q":"learning_rate снизили с 0.1 до 0.01. Что обычно делают, чтобы сохранить качество?","o":["Увеличить n_estimators примерно в 10 раз (или early stopping)","Уменьшить n_estimators","Сделать max_depth равным 0","Ничего"],"a":0,"e":"Каждый шаг в 10 раз меньше — нужно больше шагов."},
    {"q":"Какую составляющую ошибки в основном уменьшают bagging и boosting?","o":["Bagging — variance, boosting — bias","Оба только bias","Bagging — bias, boosting — variance","Оба только шум"],"a":0,"e":"Bagging усредняет много неустойчивых моделей; boosting строит сложную функцию из простых моделей."},
    {"q":"Результаты CV двух моделей: 0.841 ± 0.030 и 0.836 ± 0.028. Верный вывод?","o":["Разница в пределах std — практически равны, нужно смотреть на другие критерии (скорость, простота)","Первая однозначно лучше","Второй лучше","CV ненадёжна, выбирать надо по тесту"],"a":0,"e":"Разница 0.005 намного меньше колебаний между фолдами."}]
@@ -1375,16 +1375,16 @@ print("G‘olib:", natija[0][2], "| farq:", f"{farq:.3f}", "| ishonchli" if farq
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Алгоритмы Bagging, Boosting и Stacking»</b> (4 часа).</p>
   <p>По своему варианту сравните на одном датасете <b>четыре</b> модели: один bagging (RandomForest или BaggingClassifier), два boosting (AdaBoost и GradientBoosting) и <b>stacking</b> (<code>StackingClassifier</code>/<code>StackingRegressor</code>: не менее 2 базовых моделей + мета-модель). Один и тот же <code>KFold(5, shuffle=True, random_state=42)</code>, среднее ± std, время обучения (<code>cross_validate</code> → <code>fit_time</code>). Для одной модели boosting — эксперимент с lr и staged-кривая.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["make_hastie_10_2(n_samples=3000): klassifikatsiya; stacking: LogisticRegression + KNN + Tree → LogisticRegression.",
-   "load_breast_cancer: klassifikatsiya; metrika — recall (xavfli sinf), boosting uchun early stopping.",
-   "load_wine: 3 sinfli klassifikatsiya; GB va AdaBoost feature_importances_ taqqoslamasi.",
-   "load_digits: 10 sinf; HistGradientBoostingClassifier ni ham qo‘shing va vaqtni solishtiring.",
-   "load_diabetes: regressiya (R², MAE); LinearRegression bazaviy model sifatida majburiy.",
+  ["make_hastie_10_2(n_samples=3000): классификация; stacking: LogisticRegression + KNN + Tree → LogisticRegression.",
+   "load_breast_cancer: классификация; метрика — recall (опасный класс), early stopping для бустинга.",
+   "load_wine: классификация на 3 класса; сравнение feature_importances_ у GB и AdaBoost.",
+   "load_digits: 10 классов; добавьте и HistGradientBoostingClassifier и сравните время.",
+   "load_diabetes: регрессия (R², MAE); LinearRegression обязательна как базовая модель.",
    "make_moons(n_samples=1000, noise=0.3): классификация; постройте границы решения в matplotlib.",
    "make_classification(n_samples=1500, n_features=20, n_informative=6, flip_y=0.1): эксперимент с зашумлёнными метками.",
    "make_regression(n_samples=800, n_features=10, noise=20): регрессия; GB loss=\"huber\" и \"squared_error\".",
    "make_friedman1(n_samples=1000, noise=1.0): нелинейная регрессия; staged-кривая и early stopping.",
-   "load_iris: kichik dataset; boosting bu yerda foyda beradimi? std bilan asoslang.",
+   "load_iris: маленький датасет; помогает ли здесь бустинг? Обоснуйте с помощью std.",
    "make_circles(n_samples=800, noise=0.15, factor=0.5): как меняется граница при 10/50/200 stump в AdaBoost.",
    "load_breast_cancer: несбалансированность (сделайте y==0 равным 1): boosting и bagging с class_weight / sample_weight."]
   </script></div>
@@ -1608,7 +1608,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

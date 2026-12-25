@@ -673,8 +673,8 @@ code{color:var(--accent)}
    {"t":"Bagging","d":"在自助样本上<b>并行</b>且独立地训练模型，再用投票/平均组合（随机森林）。主要降低 <b>variance</b>（方差）。"},
    {"t":"弱学习器（weak learner）","d":"比随机猜测略好的模型。通常是 <b>stump</b>（决策树桩）——只有一次划分的树（<code>max_depth=1</code>）。"},
    {"t":"样本权重（sample weight）","d":"AdaBoost 中每个点的“重要程度”。被分错的点权重在每一轮增大。"},
-   {"t":"Alfa (α)","d":"AdaBoost 中每个弱模型的投票权：<code>α = ½·ln((1−ε)/ε)</code>。误差小的模型票数更大。"},
-   {"t":"Qoldiq (residual)","d":"真实值与当前预测之差：<code>r = y − F(x)</code>。Gradient Boosting 每轮用残差（一般情形下是损失梯度）训练一棵新树。"},
+   {"t":"Alpha（α）","d":"AdaBoost 中每个弱模型的投票权：<code>α = ½·ln((1−ε)/ε)</code>。误差小的模型票数更大。"},
+   {"t":"残差（residual）","d":"真实值与当前预测之差：<code>r = y − F(x)</code>。Gradient Boosting 每轮用残差（一般情形下是损失梯度）训练一棵新树。"},
    {"t":"学习率（learning rate / shrinkage）","d":"缩小每棵新树贡献的乘数（0.01–0.3）。lr 小需要更多的树，但泛化通常更好。"},
    {"t":"早停","d":"若验证得分连续 <code>n_iter_no_change</code> 轮没有改善就停止训练。自动确定树的数量。"}
   ]
@@ -842,7 +842,7 @@ code{color:var(--accent)}
       s+='<line x1="30" y1="78" x2="292" y2="78" stroke="#8580B0" stroke-width=".6"/><line x1="30" y1="10" x2="30" y2="78" stroke="#8580B0" stroke-width=".6"/>';
       s+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="#E879F9" stroke-width="1.6"/>';
       if(k>0){ var cx=30+(k-1)*(260/(MAXR-1)), cy=78-errs[k-1]/mx*66; s+='<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="4" fill="#FBBF24"/>'; }
-      s+='<text x="34" y="9" fill="#BDB6E2" font-size="8" font-family="monospace">'+lbl+'</text><text x="292" y="88" fill="#8580B0" font-size="8" text-anchor="end" font-family="monospace">raund '+MAXR+'</text>';
+      s+='<text x="34" y="9" fill="#BDB6E2" font-size="8" font-family="monospace">'+lbl+'</text><text x="292" y="88" fill="#8580B0" font-size="8" text-anchor="end" font-family="monospace">轮 '+MAXR+'</text>';
       ch.innerHTML=s; }
     function drawAda(){ var s='', k=m, Wt=AH[k].w;
       if(k>0){ var mx=0, cells=[]; for(var gx=0;gx<20;gx++) for(var gy=0;gy<20;gy++){ var f=adaF([gx*0.5+0.25,gy*0.5+0.25],k); cells.push([gx,gy,f]); if(Math.abs(f)>mx) mx=Math.abs(f); }
@@ -855,7 +855,7 @@ code{color:var(--accent)}
       svg.setAttribute('viewBox','0 0 300 300'); svg.innerHTML=s; chart(AERR,k,'集成的训练误差',Math.max.apply(null,AERR)||1);
       if(k===0) info.textContent='第 0 轮：所有权重相等（1/40 = 0.025）。\n还没有任何 stump。请点击“下一轮”。';
       else { var st=AS[k-1], ax=st.d===0?'x':'y', mis=0; P.forEach(function(p){ if(stumpPred(st,p)!==p[2]) mis++; });
-        info.textContent='Raund '+k+'：stump  '+ax+' ≤ '+st.t.toFixed(2)+' → '+(st.pol>0?'+1':'−1')+'，否则 '+(st.pol>0?'−1':'+1')+'\n加权误差 ε = '+st.err.toFixed(3)+'   （单独使用时分错 '+mis+' 个点）\n投票权 α = ½·ln((1−ε)/ε) = '+st.alpha.toFixed(3)+'\n集成模型训练准确率： '+((1-AERR[k-1])*100).toFixed(1)+'%\n带黄色边框的点是集成目前仍分错的点。'; }
+        info.textContent='回合 '+k+'：stump  '+ax+' ≤ '+st.t.toFixed(2)+' → '+(st.pol>0?'+1':'−1')+'，否则 '+(st.pol>0?'−1':'+1')+'\n加权误差 ε = '+st.err.toFixed(3)+'   （单独使用时分错 '+mis+' 个点）\n投票权 α = ½·ln((1−ε)/ε) = '+st.alpha.toFixed(3)+'\n集成模型训练准确率： '+((1-AERR[k-1])*100).toFixed(1)+'%\n带黄色边框的点是集成目前仍分错的点。'; }
       var h='<table><tr><th>m</th><th>stump</th><th>ε</th><th>α</th></tr>';
       for(var j=Math.max(0,k-5);j<k;j++){ var q=AS[j]; h+='<tr><td>'+(j+1)+'</td><td>'+(q.d===0?'x':'y')+'≤'+q.t.toFixed(2)+'</td><td>'+q.err.toFixed(3)+'</td><td>'+q.alpha.toFixed(3)+'</td></tr>'; }
       tbl.innerHTML=h+'</table>'; }
@@ -870,12 +870,12 @@ code{color:var(--accent)}
       svg.setAttribute('viewBox','0 0 '+W0+' '+H0); svg.innerHTML=s; chart(GERR,k,'train MSE',MSE0);
       var lr=+lrIn.value;
       if(k===0) info.textContent='Raund 0: F₀(x) = mean(y) = '+F0.toFixed(3)+' (gorizontal chiziq)\nMSE = '+MSE0.toFixed(3)+'\n黄线是残差。每一轮新的 stump 学的正是它们。';
-      else { var g=GH[k-1]; info.textContent='Raund '+k+'：stump 已在残差上训练：\n  x ≤ '+g.t.toFixed(2)+' → '+(g.a>=0?'+':'')+g.a.toFixed(3)+'，  否则 '+(g.b>=0?'+':'')+g.b.toFixed(3)+'\nF ← F + '+lr.toFixed(2)+' × stump\nMSE = '+GERR[k-1].toFixed(3)+'  （初始 '+MSE0.toFixed(3)+')'+(lr>=0.8&&k>=30?'\nlr 过大：曲线连噪声也追着拟合，变成了“阶梯”——过拟合的迹象。':''); }
+      else { var g=GH[k-1]; info.textContent='回合 '+k+'：stump 已在残差上训练：\n  x ≤ '+g.t.toFixed(2)+' → '+(g.a>=0?'+':'')+g.a.toFixed(3)+'，  否则 '+(g.b>=0?'+':'')+g.b.toFixed(3)+'\nF ← F + '+lr.toFixed(2)+' × stump\nMSE = '+GERR[k-1].toFixed(3)+'  （初始 '+MSE0.toFixed(3)+')'+(lr>=0.8&&k>=30?'\nlr 过大：曲线连噪声也追着拟合，变成了“阶梯”——过拟合的迹象。':''); }
       var h='<table><tr><th>m</th><th>阈值</th><th>左</th><th>右</th><th>MSE</th></tr>';
       for(var j=Math.max(0,k-5);j<k;j++){ var q=GH[j]; h+='<tr><td>'+(j+1)+'</td><td>'+q.t.toFixed(2)+'</td><td>'+q.a.toFixed(2)+'</td><td>'+q.b.toFixed(2)+'</td><td>'+GERR[j].toFixed(3)+'</td></tr>'; }
       tbl.innerHTML=h+'</table>'; }
     function draw(){ mEl.textContent=m; if(mode==='ada') drawAda(); else drawGb(); }
-    function stop(){ if(timer){ clearInterval(timer); timer=null; w.querySelector('.a20-auto').textContent='Avto'; } }
+    function stop(){ if(timer){ clearInterval(timer); timer=null; w.querySelector('.a20-auto').textContent='自动'; } }
     w.querySelector('.a20-next').addEventListener('click',function(){ if(m<MAXR){ m++; draw(); } });
     w.querySelector('.a20-prev').addEventListener('click',function(){ stop(); if(m>0){ m--; draw(); } });
     w.querySelector('.a20-p10').addEventListener('click',function(){ m=Math.min(MAXR,m+10); draw(); });
@@ -1017,7 +1017,7 @@ n = int(input())
 y = [int(t) for t in input().split()]
 h = [int(t) for t in input().split()]
   </script>
-  <script type="application/json" class="testlar">[{"in":"10\n1 1 1 -1 -1 1 -1 1 -1 -1\n1 1 -1 -1 -1 1 1 1 -1 1","out":"Xato (epsilon): 0.300\nAlfa: 0.424\nYangi og‘irliklar: 0.071 0.071 0.167 0.071 0.071 0.071 0.167 0.071 0.071 0.167"},{"in":"4\n1 -1 1 -1\n1 -1 1 -1","out":"Xato (epsilon): 0.000\nMukammal klassifikator","nom":"xatosiz stump"},{"in":"4\n1 1 -1 -1\n-1 1 -1 -1","out":"Xato (epsilon): 0.250\nAlfa: 0.549\nYangi og‘irliklar: 0.500 0.167 0.167 0.167","nom":"bitta xato"},{"in":"5\n1 1 -1 -1 1\n1 -1 -1 1 -1","out":"Xato (epsilon): 0.600\nAlfa: -0.203\nYangi og‘irliklar: 0.250 0.167 0.250 0.167 0.167","nom":"ε > 0.5 (manfiy alfa)"}]</script>
+  <script type="application/json" class="testlar">[{"in":"10\n1 1 1 -1 -1 1 -1 1 -1 -1\n1 1 -1 -1 -1 1 1 1 -1 1","out":"Xato (epsilon): 0.300\nAlfa: 0.424\nYangi og‘irliklar: 0.071 0.071 0.167 0.071 0.071 0.071 0.167 0.071 0.071 0.167"},{"in":"4\n1 -1 1 -1\n1 -1 1 -1","out":"Xato (epsilon): 0.000\nMukammal klassifikator","nom":"无错误的树桩"},{"in":"4\n1 1 -1 -1\n-1 1 -1 -1","out":"Xato (epsilon): 0.250\nAlfa: 0.549\nYangi og‘irliklar: 0.500 0.167 0.167 0.167","nom":"一个错误"},{"in":"5\n1 1 -1 -1 1\n1 -1 -1 1 -1","out":"Xato (epsilon): 0.600\nAlfa: -0.203\nYangi og‘irliklar: 0.250 0.167 0.250 0.167 0.167","nom":"ε > 0.5（alpha 为负）"}]</script>
   <script type="text/plain" class="yechim">
 import math
 n = int(input())
@@ -1045,7 +1045,7 @@ y = [float(t) for t in input().split()]
 lr = float(input())
 M = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"1 2 3 4 5 6 7 8\n3 4 5 9 10 11 4 3\n0.5\n3","out":"Boshlang‘ich: F0=6.125 MSE=9.609\nm=1: chegara=3.50 MSE=7.577\nm=2: chegara=6.50 MSE=4.916\nm=3: chegara=3.50 MSE=3.755"},{"in":"1 2 3 4 5 6 7 8\n3 4 5 9 10 11 4 3\n0.1\n3","out":"Boshlang‘ich: F0=6.125 MSE=9.609\nm=1: chegara=3.50 MSE=9.095\nm=2: chegara=6.50 MSE=8.615\nm=3: chegara=3.50 MSE=8.157","nom":"kichik lr — sekin"},{"in":"1 2 3 4 5 6 7 8\n3 4 5 9 10 11 4 3\n1\n4","out":"Boshlang‘ich: F0=6.125 MSE=9.609\nm=1: chegara=3.50 MSE=6.900\nm=2: chegara=6.50 MSE=1.830\nm=3: chegara=2.50 MSE=0.750\nm=4: chegara=7.50 MSE=0.577","nom":"lr = 1"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1 2 3 4 5 6 7 8\n3 4 5 9 10 11 4 3\n0.5\n3","out":"Boshlang‘ich: F0=6.125 MSE=9.609\nm=1: chegara=3.50 MSE=7.577\nm=2: chegara=6.50 MSE=4.916\nm=3: chegara=3.50 MSE=3.755"},{"in":"1 2 3 4 5 6 7 8\n3 4 5 9 10 11 4 3\n0.1\n3","out":"Boshlang‘ich: F0=6.125 MSE=9.609\nm=1: chegara=3.50 MSE=9.095\nm=2: chegara=6.50 MSE=8.615\nm=3: chegara=3.50 MSE=8.157","nom":"lr 过小 — 收敛慢"},{"in":"1 2 3 4 5 6 7 8\n3 4 5 9 10 11 4 3\n1\n4","out":"Boshlang‘ich: F0=6.125 MSE=9.609\nm=1: chegara=3.50 MSE=6.900\nm=2: chegara=6.50 MSE=1.830\nm=3: chegara=2.50 MSE=0.750\nm=4: chegara=7.50 MSE=0.577","nom":"lr = 1"}]</script>
   <script type="text/plain" class="yechim">
 x = [float(t) for t in input().split()]
 y = [float(t) for t in input().split()]
@@ -1348,7 +1348,7 @@ print("G‘olib:", natija[0][2], "| farq:", f"{farq:.3f}", "| ishonchli" if farq
   <div class="hayot"><b>现实中：</b>银行信用评分系统（是否放贷）、电信运营商的用户流失（churn）预测、网店的“猜你喜欢”排序——在表格数据上，gradient boosting（XGBoost/LightGBM/CatBoost）是应用最广的“主力”之一。而 AdaBoost 在历史上曾用于著名的 Viola–Jones（2001）人脸检测器：数码相机最早几代的人脸框选功能就依靠这一思想。</div>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"AdaBoost 进入下一轮时，哪些点的权重增大？","o":["当前 stump 分错的点","分类正确的点","随机选取的点","所有点同等增大"],"a":0,"e":"分错的点 × e^α，分对的 × e^(−α)，然后归一化。"},
-   {"q":"Gradient Boosting 第 m 轮的树（平方损失下）用什么训练？","o":["Qoldiqlarga: y − F_{m−1}(x)","Asl y ga","加权后的样本点","Bootstrap tanlanmaga"],"a":0,"e":"平方损失的负梯度正是残差。"},
+   {"q":"Gradient Boosting 第 m 轮的树（平方损失下）用什么训练？","o":["对残差：y − F_{m−1}(x)","对原始 y","加权后的样本点","进入 bootstrap 样本"],"a":0,"e":"平方损失的负梯度正是残差。"},
    {"q":"learning_rate 从 0.1 降到 0.01。通常怎么做以保持质量？","o":["把 n_estimators 增大约 10 倍（或使用 early stopping）","减小 n_estimators","把 max_depth 设为 0","什么都没有"],"a":0,"e":"每一步小 10 倍——需要更多步数。"},
    {"q":"bagging 与 boosting 主要分别减小误差的哪个部分？","o":["Bagging 减小方差，boosting 减小偏差","两者都只减小偏差","Bagging 减小偏差，boosting 减小方差","两者都只减小噪声"],"a":0,"e":"bagging 对许多不稳定模型取平均；boosting 用简单模型构造复杂函数。"},
    {"q":"两个模型的交叉验证结果：0.841 ± 0.030 和 0.836 ± 0.028。正确结论是什么？","o":["差距在标准差范围内——实际相当，应看其他标准（速度、简单性）","第一个明显更好","第二个更好","交叉验证不可靠，应按测试集选择"],"a":0,"e":"0.005 的差距远小于各折之间的波动。"}]
@@ -1375,16 +1375,16 @@ print("G‘olib:", natija[0][2], "| farq:", f"{farq:.3f}", "| ishonchli" if farq
   <p>课程大纲中的自主学习主题：<b>“Bagging、Boosting 与 Stacking 算法”</b>（4 学时）。</p>
   <p>按照你的变式，在一个数据集上比较<b>四个</b>模型：一个 bagging（RandomForest 或 BaggingClassifier）、两个 boosting（AdaBoost 和 GradientBoosting）以及 <b>stacking</b>（<code>StackingClassifier</code>/<code>StackingRegressor</code>：至少 2 个基模型 + 元模型）。使用同一个 <code>KFold(5, shuffle=True, random_state=42)</code>，均值 ± std，记录训练时间（<code>cross_validate</code> → <code>fit_time</code>）。对其中一个 boosting 模型做 lr 实验并画 staged 曲线。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["make_hastie_10_2(n_samples=3000): klassifikatsiya; stacking: LogisticRegression + KNN + Tree → LogisticRegression.",
-   "load_breast_cancer: klassifikatsiya; metrika — recall (xavfli sinf), boosting uchun early stopping.",
-   "load_wine: 3 sinfli klassifikatsiya; GB va AdaBoost feature_importances_ taqqoslamasi.",
-   "load_digits: 10 sinf; HistGradientBoostingClassifier ni ham qo‘shing va vaqtni solishtiring.",
-   "load_diabetes: regressiya (R², MAE); LinearRegression bazaviy model sifatida majburiy.",
+  ["make_hastie_10_2(n_samples=3000)：分类；stacking：LogisticRegression + KNN + Tree → LogisticRegression。",
+   "load_breast_cancer：分类；评价指标为 recall（危险类别），boosting 使用 early stopping。",
+   "load_wine：3 类分类；比较 GB 与 AdaBoost 的 feature_importances_。",
+   "load_digits：10 个类别；再加入 HistGradientBoostingClassifier 并比较耗时。",
+   "load_diabetes：回归（R²、MAE）；必须以 LinearRegression 作为基线模型。",
    "make_moons(n_samples=1000, noise=0.3)：分类；用 matplotlib 画出决策边界。",
    "make_classification(n_samples=1500, n_features=20, n_informative=6, flip_y=0.1)：带噪声标签的实验。",
    "make_regression(n_samples=800, n_features=10, noise=20)：回归；GB 的 loss=\"huber\" 与 \"squared_error\"。",
    "make_friedman1(n_samples=1000, noise=1.0)：非线性回归；staged 曲线与 early stopping。",
-   "load_iris: kichik dataset; boosting bu yerda foyda beradimi? std bilan asoslang.",
+   "load_iris：小数据集；boosting 在这里有帮助吗？请用 std 说明理由。",
    "make_circles(n_samples=800, noise=0.15, factor=0.5)：AdaBoost 的 stump 数为 10/50/200 时边界如何变化。",
    "load_breast_cancer：类别不平衡（把 y==0 设为 1）：使用 class_weight / sample_weight 的 boosting 与 bagging。"]
   </script></div>
@@ -1608,7 +1608,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

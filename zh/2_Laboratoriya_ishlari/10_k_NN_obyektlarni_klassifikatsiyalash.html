@@ -669,12 +669,12 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"k-NN klassifikatori","d":"由最近的 k 个训练样本多数表决，给新对象分类。sklearn：KNeighborsClassifier。"},
-   {"t":"k-NN regressori","d":"预测近邻取值的（加权）平均。sklearn：KNeighborsRegressor。"},
-   {"t":"闵可夫斯基距离","d":"(Σ|aᵢ − bᵢ|ᵖ)^(1/p). p = 1 — Manxetten, p = 2 — Evklid, p → ∞ — Chebyshev."},
+   {"t":"k-NN 分类器","d":"由最近的 k 个训练样本多数表决，给新对象分类。sklearn：KNeighborsClassifier。"},
+   {"t":"k-NN 回归器","d":"预测近邻取值的（加权）平均。sklearn：KNeighborsRegressor。"},
+   {"t":"闵可夫斯基距离","d":"(Σ|aᵢ − bᵢ|ᵖ)^(1/p)。p = 1 为曼哈顿距离，p = 2 为欧几里得距离，p → ∞ 为切比雪夫距离。"},
    {"t":"MinMaxScaler","d":"x′ = (x − min) / (max − min)。每个特征都落到 [0, 1] 区间。"},
    {"t":"StandardScaler","d":"z = (x − μ) / σ。均值 0，标准差 1。比 MinMax 对异常值更稳健。"},
-   {"t":"Leave-one-out (LOO)","d":"每次轮流用一个对象做测试、其余做训练。对 k-NN 来说非常自然且开销小。"},
+   {"t":"留一法（Leave-one-out，LOO）","d":"每次轮流用一个对象做测试、其余做训练。对 k-NN 来说非常自然且开销小。"},
    {"t":"交叉验证","d":"把数据分成 K 份，轮流用每一份做测试——选择超参数（k）的可靠方法。"},
    {"t":"weights=\"distance\"","d":"近邻的票数与 1/d 成正比——越近的邻居影响越大。"}
   ]
@@ -722,7 +722,7 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout warn"><span class="ct">请记住</span><p>在 k-NN 中，<b>缩放是算法的一部分</b>。请把它放进 Pipeline：<code>make_pipeline(StandardScaler(), KNeighborsClassifier())</code>。这样在交叉验证的每一折中，缩放器只在训练部分上拟合。</p></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"Minkowski masofasi p = 1 da Manxetten masofasiga teng.","a":true,"e":"(Σ|d|¹)¹ = Σ|d|."},
+  [{"s":"当 p = 1 时，闵可夫斯基距离等于曼哈顿距离。","a":true,"e":"(Σ|d|¹)¹ = Σ|d|."},
    {"s":"经过 MinMaxScaler 后，所有值都在 [0, 1] 区间内（在训练集上）。","a":true,"e":"而在测试集上，超出训练 min/max 的值可能小于 0 或大于 1。"},
    {"s":"在 k-NN 中按训练集准确率选择 k 是正确的。","a":false,"e":"k = 1 在训练集上总是 100%。需要验证集或交叉验证。"},
    {"s":"KNeighborsRegressor 返回近邻取值的平均值。","a":true,"e":"若 weights=\"distance\"，则为加权平均。"}]
@@ -841,7 +841,7 @@ print("Bashorat:", Counter(s for d, s, _ in masofa[:5]).most_common(1)[0][0])
     <div class="a10-bar">
       <label>缩放： <select class="a10-m"><option value="raw">无（克与厘米等同）</option><option value="mm">MinMaxScaler</option><option value="st" selected>StandardScaler</option></select></label>
       <label>距离： <select class="a10-d"><option value="e">欧几里得</option><option value="m">曼哈顿</option><option value="c">Chebyshev</option></select></label>
-      <label>k = 时间 <b class="a10-kv">5</b> <input type="range" class="a10-k" min="1" max="15" step="1" value="5"></label>
+      <label>k = <b class="a10-kv">5</b> <input type="range" class="a10-k" min="1" max="15" step="1" value="5"></label>
     </div>
     <canvas width="640" height="380" aria-label="水果分布区"></canvas>
     <div class="a10-bar a10-leg"><span><i style="background:#FB7185"></i>苹果</span><span><i style="background:#34D399"></i>梨</span><span><i style="background:#FBBF24"></i>榅桲</span><span><i style="background:#fff"></i>查询点</span></div>
@@ -872,7 +872,7 @@ print("Bashorat:", Counter(s for d, s, _ in masofa[:5]).most_common(1)[0][0])
       cx.clearRect(0,0,cv.width,cv.height);
       cx.strokeStyle='rgba(133,128,176,.35)'; cx.beginPath(); cx.moveTo(20,20); cx.lineTo(20,360); cx.lineTo(620,360); cx.stroke();
       cx.fillStyle='#8580B0'; cx.font='12px Inter, sans-serif';
-      cx.fillText(md==='raw'?'重量 (g)  →':'重量（已缩放）→',470,375); cx.fillText(md==='raw'?'↑ 直径 (cm)——单位一致！':'↑ diametr (masshtablangan)',26,16);
+      cx.fillText(md==='raw'?'重量 (g)  →':'重量（已缩放）→',470,375); cx.fillText(md==='raw'?'↑ 直径 (cm)——单位一致！':'↑ 直径（已缩放）',26,16);
       var qt=tr(q), R=D.map(function(r){ return {d:dist(tr(r),qt),c:r[2],r:r}; }).sort(function(a,b){ return a.d-b.d; }), nb=R.slice(0,k), v=[0,0,0];
       nb.forEach(function(n){ v[n.c]++; }); var bc=v.indexOf(Math.max.apply(null,v));
       var rad=nb[nb.length-1].d, c0=P(qt), t=w.querySelector('.a10-d').value;
@@ -885,7 +885,7 @@ print("Bashorat:", Counter(s for d, s, _ in masofa[:5]).most_common(1)[0][0])
       nb.forEach(function(n){ var p=P(tr(n.r)); cx.beginPath(); cx.moveTo(c0[0],c0[1]); cx.lineTo(p[0],p[1]); cx.strokeStyle=COL[n.c]; cx.stroke(); });
       D.forEach(function(r){ var p=P(tr(r)); cx.beginPath(); cx.arc(p[0],p[1],6,0,7); cx.fillStyle=COL[r[2]]; cx.fill(); });
       cx.beginPath(); cx.arc(c0[0],c0[1],8,0,7); cx.fillStyle='#fff'; cx.fill(); cx.lineWidth=3; cx.strokeStyle=COL[bc]; cx.stroke(); cx.lineWidth=1;
-      w.querySelector('.a10-o').textContent='查询点： '+q[0].toFixed(0)+' g, '+q[1].toFixed(2)+' sm → bashorat: '+NOM[bc].toUpperCase()+'   （票数：苹果 '+v[0]+', nok '+v[1]+', behi '+v[2]+')\n最近的 3 个： '+nb.slice(0,3).map(function(n){ return NOM[n.c]+' ('+n.r[0]+' g, '+n.r[1]+' sm)'; }).join('; ')+(md==='raw'?'\n注意：在此模式下，距离几乎只由重量决定。':'');
+      w.querySelector('.a10-o').textContent='查询点： '+q[0].toFixed(0)+' g, '+q[1].toFixed(2)+' cm → 预测： '+NOM[bc].toUpperCase()+'   （票数：苹果 '+v[0]+', nok '+v[1]+', behi '+v[2]+')\n最近的 3 个： '+nb.slice(0,3).map(function(n){ return NOM[n.c]+' ('+n.r[0]+' g, '+n.r[1]+' sm)'; }).join('; ')+(md==='raw'?'\n注意：在此模式下，距离几乎只由重量决定。':'');
     }
     cv.addEventListener('click',function(e){
       var b=cv.getBoundingClientRect(), px=(e.clientX-b.left)*cv.width/b.width, py=(e.clientY-b.top)*cv.height/b.height;
@@ -990,7 +990,7 @@ a = list(map(float, input().split()))
 b = list(map(float, input().split()))
 p = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"0 0\n3 4\n2","out":"5.000","nom":"Evklid"},{"in":"0 0\n3 4\n1","out":"7.000","nom":"Manxetten"},{"in":"0 0\n3 4\n3","out":"4.498"},{"in":"1 2 3\n4 6 8\n2","out":"7.071","nom":"3 o‘lcham"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0 0\n3 4\n2","out":"5.000","nom":"欧几里得距离"},{"in":"0 0\n3 4\n1","out":"7.000","nom":"曼哈顿距离"},{"in":"0 0\n3 4\n3","out":"4.498"},{"in":"1 2 3\n4 6 8\n2","out":"7.071","nom":"3 个维度"}]</script>
   <script type="text/plain" class="yechim">
 a = list(map(float, input().split()))
 b = list(map(float, input().split()))
@@ -1002,7 +1002,7 @@ print(f"{sum(abs(x - y) ** p for x, y in zip(a, b)) ** (1 / p):.3f}")
   <script type="text/plain" class="kod">
 x = list(map(float, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"140 175 320","out":"0.000 0.194 1.000"},{"in":"6.0 6.3 9.2 7.6","out":"0.000 0.094 1.000 0.500"},{"in":"5 5 5","out":"0.000 0.000 0.000","nom":"o‘zgarmas ustun"}]</script>
+  <script type="application/json" class="testlar">[{"in":"140 175 320","out":"0.000 0.194 1.000"},{"in":"6.0 6.3 9.2 7.6","out":"0.000 0.094 1.000 0.500"},{"in":"5 5 5","out":"0.000 0.000 0.000","nom":"常数列"}]</script>
   <script type="text/plain" class="yechim">
 x = list(map(float, input().split()))
 mn, mx = min(x), max(x)
@@ -1033,7 +1033,7 @@ og, di, k = input().split()
 q = (float(og), float(di))
 k = int(k)
   </script>
-  <script type="application/json" class="testlar">[{"in": "175 6.3 5", "nom": "og‘irlik aldaydi", "out": "nok"}, {"in": "165 7.3 3", "out": "olma"}, {"in": "300 8.5 5", "out": "behi"}, {"in": "205 6.6 1", "out": "nok"}, {"in": "178 7.0 7", "out": "olma"}]</script>
+  <script type="application/json" class="testlar">[{"in": "175 6.3 5", "nom": "体重造成误导", "out": "nok"}, {"in": "165 7.3 3", "out": "olma"}, {"in": "300 8.5 5", "out": "behi"}, {"in": "205 6.6 1", "out": "nok"}, {"in": "178 7.0 7", "out": "olma"}]</script>
   <script type="text/plain" class="yechim">
 X = [(150, 7.0), (170, 7.4), (140, 6.8), (180, 7.6), (160, 7.2), (155, 7.1), (175, 7.5), (145, 6.9),
      (180, 6.2), (200, 6.5), (170, 6.0), (210, 6.7), (190, 6.3), (220, 6.8), (185, 6.1), (195, 6.4),
@@ -1108,7 +1108,7 @@ csv = "ogirlik,diametr,tur\n150,7.0,olma\n170,7.4,olma\n140,6.8,olma\n180,7.6,ol
 df = pd.read_csv(io.StringIO(csv))
 k = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in": "1", "out": "Masshtabsiz: 0.778\nMasshtab bilan: 1.000"}, {"in": "3", "out": "Masshtabsiz: 0.778\nMasshtab bilan: 1.000"}, {"in": "9", "nom": "katta k", "out": "Masshtabsiz: 0.778\nMasshtab bilan: 1.000"}]</script>
+  <script type="application/json" class="testlar">[{"in": "1", "out": "Masshtabsiz: 0.778\nMasshtab bilan: 1.000"}, {"in": "3", "out": "Masshtabsiz: 0.778\nMasshtab bilan: 1.000"}, {"in": "9", "nom": "k 值较大", "out": "Masshtabsiz: 0.778\nMasshtab bilan: 1.000"}]</script>
   <script type="text/plain" class="yechim">
 import io
 import numpy as np
@@ -1140,7 +1140,7 @@ from sklearn.neighbors import KNeighborsClassifier
 X, y = load_iris(return_X_y=True)
 K = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in": "15", "out": "k = 13\nCV: 0.967"}, {"in": "5", "out": "k = 5\nCV: 0.953"}, {"in": "1", "nom": "faqat k = 1", "out": "k = 1\nCV: 0.947"}]</script>
+  <script type="application/json" class="testlar">[{"in": "15", "out": "k = 13\nCV: 0.967"}, {"in": "5", "out": "k = 5\nCV: 0.953"}, {"in": "1", "nom": "仅 k = 1", "out": "k = 1\nCV: 0.947"}]</script>
   <script type="text/plain" class="yechim">
 import numpy as np
 from sklearn.datasets import load_iris
@@ -1260,10 +1260,10 @@ print("Bashoratlar bir xil:", bool((mine == skl).all()))
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"如果重量 (g) 和直径 (cm) 不缩放，k-NN 中距离主要由什么决定？","o":["重量","Diametr","Ikkalasi teng","Sinf nomi"],"a":0,"e":"重量差以十计，直径差则小于 1。"},
+  [{"q":"如果重量 (g) 和直径 (cm) 不缩放，k-NN 中距离主要由什么决定？","o":["重量","直径","两者相等","类别名称"],"a":0,"e":"重量差以十计，直径差则小于 1。"},
    {"q":"MinMaxScaler 的公式是哪个？","o":["(x − min) / (max − min)","(x − μ) / σ","x / max","log(x)"],"a":0,"e":"在训练集上结果位于 [0, 1] 区间。"},
    {"q":"(0, 0) 与 (3, 4) 之间的切比雪夫距离是多少？","o":["4","5","7","3"],"a":0,"e":"max(|3|, |4|) = 4."},
-   {"q":"KNeighborsClassifier(p=1) 使用哪种距离？","o":["Manxetten","Evklid","Chebyshev","Kosinus"],"a":0,"e":"Minkowski p = 1."},
+   {"q":"KNeighborsClassifier(p=1) 使用哪种距离？","o":["曼哈顿距离","欧几里得距离","Chebyshev","余弦"],"a":0,"e":"Minkowski p = 1."},
    {"q":"选择 k 的正确方法是什么？","o":["交叉验证平均准确率最高","训练准确率最高的 k","永远取 k = 1","测试集上最好的 k"],"a":0,"e":"按训练准确率会选 k = 1，而按测试集选择属于数据泄漏。"}]
   </script></div>
 </section>
@@ -1286,10 +1286,10 @@ print("Bashoratlar bir xil:", bool((mine == skl).all()))
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习题目：<b>“k-NN 算法与距离函数”</b>（4 学时）。在你所分配题号的数据上：1）不借助库编写 k-NN；2）比较欧氏、曼哈顿和切比雪夫距离；3）把不缩放、MinMax 和 Standard 的结果填入表格；4）用交叉验证选择 k，并给出最终测试准确率。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["load_iris: barcha 4 belgi, k = 1…20, uch xil masofa.",
+  ["load_iris：全部 4 个特征，k = 1…20，三种不同的距离。",
    "load_wine：确定缩放（3 种方法）的影响以及最佳 k。",
    "load_breast_cancer：比较 weights=\"uniform\" 与 \"distance\"。",
-   "load_digits: 1797 rasm, 64 belgi; k-NN aniqligi va bashorat vaqtini o‘lchang (time moduli).",
+   "load_digits：1797 张图片，64 个特征；测量 k-NN 的准确率和预测时间（time 模块）。",
    "自建 30 行数据：手机型号档次（价格、存储 GB、相机像素 MP）→ “入门 / 中端 / 旗舰”。",
    "自建数据：学生（出勤、平均分、去图书馆次数）→ “优秀 / 良好 / 及格”。",
    "make_moons(n_samples=200, noise=0.3, random_state=0)：分析 k = 1、15、75 时的准确率和边界形状。",
@@ -1517,7 +1517,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

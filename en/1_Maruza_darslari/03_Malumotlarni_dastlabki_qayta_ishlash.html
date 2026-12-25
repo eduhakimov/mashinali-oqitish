@@ -676,7 +676,7 @@ code{color:var(--accent)}
    {"t":"Outlier","d":"An observation that differs sharply from the other values. It may be an error or a genuine rare event."},
    {"t":"IQR (interquartile range)","d":"Q3 − Q1: the range covering the middle 50% of the data. Outlier rule: outside [Q1 − 1.5·IQR; Q3 + 1.5·IQR]."},
    {"t":"Z-score (standard score)","d":"z = (x − μ) / σ: how many standard deviations the value is from the mean. Usually |z| > 3 means an outlier."},
-   {"t":"Normalizatsiya (Min-Max)","d":"x' = (x − min) / (max − min): bringing values into the range [0; 1]."},
+   {"t":"Normalization (Min-Max)","d":"x' = (x − min) / (max − min): bringing values into the range [0; 1]."},
    {"t":"Standardization","d":"x' = (x − μ) / σ: conversion to a scale with mean 0 and standard deviation 1."},
    {"t":"Duplicate (repeated row)","d":"Rows that are identical in all or in the main columns. They give one object's “vote” double weight in the model."}
   ]
@@ -907,7 +907,7 @@ print("Tuman medianasi bilan:", c["narx"].tolist())
       s+='<rect x="'+X(q1)+'" y="35" width="'+Math.max(1,X(q3)-X(q1))+'" height="40" rx="5" fill="rgba(56,189,248,.25)" stroke="#38BDF8" stroke-width="2"/><line x1="'+X(q2)+'" y1="35" x2="'+X(q2)+'" y2="75" stroke="#FDE68A" stroke-width="3"/>';
       a.forEach(function(v){ var o=v<lo||v>hi; s+='<circle cx="'+X(v)+'" cy="95" r="'+(o?6:3.5)+'" fill="'+(o?'#FB7185':'#34D399')+'"/>'; });
       sv.innerHTML=s;
-      w.querySelector('.m03-t').innerHTML=[['Q1',q1],['Mediana',q2],['Q3',q3],['IQR',iqr],['Lower',lo],['Yuqori',hi]].map(function(p){return '<div>'+p[0]+'<b>'+f(p[1])+'</b></div>';}).join('');
+      w.querySelector('.m03-t').innerHTML=[['Q1',q1],['Mediana',q2],['Q3',q3],['IQR',iqr],['Lower',lo],['High',hi]].map(function(p){return '<div>'+p[0]+'<b>'+f(p[1])+'</b></div>';}).join('');
       w.querySelector('.m03-m').innerHTML=out.length?':ik-ogoh: Outlier(lar): <b>'+out.join(', ')+'</b>. First find out why they occur: is it an error or a genuine rare case?':':ik-ok: No outliers according to the IQR rule.';
     }
     inp.addEventListener('input',upd); upd();
@@ -966,14 +966,14 @@ print("Tuman medianasi bilan:", c["narx"].tolist())
       if(k==='raw'){ x0=0; x1=3000; y0=0; y1=3000; } else { x0=Math.min.apply(null,xs); x1=Math.max.apply(null,xs); y0=Math.min.apply(null,ys); y1=Math.max.apply(null,ys); var px=(x1-x0)*.12, py=(y1-y0)*.12; x0-=px; x1+=px; y0-=py; y1+=py; }
       function X(v){ return 50+(v-x0)/(x1-x0)*480; } function Y(v){ return 290-(v-y0)/(y1-y0)*260; }
       var s='<line x1="50" y1="290" x2="530" y2="290" stroke="rgba(255,255,255,.3)"/><line x1="50" y1="290" x2="50" y2="20" stroke="rgba(255,255,255,.3)"/>';
-      s+='<text x="290" y="318" fill="#BDB6E2" font-size="12" text-anchor="middle">maydon'+(k==='raw'?' (m²) — axis 0…3000 (same scale as metro!)':k==='mm'?' (0…1)':' (z)')+'</text>';
+      s+='<text x="290" y="318" fill="#BDB6E2" font-size="12" text-anchor="middle">area'+(k==='raw'?' (m²) — axis 0…3000 (same scale as metro!)':k==='mm'?' (0…1)':' (z)')+'</text>';
       s+='<text x="16" y="160" fill="#BDB6E2" font-size="12" text-anchor="middle" transform="rotate(-90 16 160)">metro_m'+(k==='raw'?' (m)':k==='mm'?' (0…1)':' (z)')+'</text>';
       pts.forEach(function(p,i){ var b=i===best; s+='<line x1="'+X(q[0])+'" y1="'+Y(q[1])+'" x2="'+X(p[0])+'" y2="'+Y(p[1])+'" stroke="'+(b?'#34D399':'rgba(255,255,255,.12)')+'" stroke-width="'+(b?3:1)+'"/>'; });
       pts.forEach(function(p,i){ var b=i===best; s+='<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="'+(b?9:7)+'" fill="'+(b?'#34D399':'#38BDF8')+'"/><text x="'+(X(p[0])+11)+'" y="'+(Y(p[1])-9)+'" fill="#F1EEFF" font-size="12" font-weight="700">'+P[i][0]+'</text>'; });
       s+='<path d="M'+X(q[0])+' '+(Y(q[1])-11)+' l3.2 7.5 8 .6 -6.1 5.2 1.9 7.8 -7-4.2 -7 4.2 1.9-7.8 -6.1-5.2 8-.6z" fill="#FDE68A"/>';
       sv.innerHTML=s;
       var b=P[best];
-      var txt='<b>Nearest neighbor: '+b[0]+'</b> ('+b[3]+', '+b[1]+' m², metrogacha '+b[2]+' m), masofa = '+d[best].toFixed(k==='raw'?1:3)+'.<br>';
+      var txt='<b>Nearest neighbor: '+b[0]+'</b> ('+b[3]+', '+b[1]+' m², to the metro '+b[2]+' m), masofa = '+d[best].toFixed(k==='raw'?1:3)+'.<br>';
       txt+=k==='raw'?':ik-ogoh: With raw values the distance is determined almost entirely by metro_m: a difference of 1 metre “weighs” the same as a difference of 1 square metre. A 20–35 m² difference in area goes unnoticed.':k==='mm'?'Min-Max: both features are in the range 0…1 — now area and metro contribute equally.':'Standardization: each feature is measured by how many σ it is from its own mean.';
       w.querySelector('.m03-o').innerHTML=txt;
     }
@@ -1040,7 +1040,7 @@ else:
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td><code>fit</code>ting the scaler on the whole dataset and splitting afterwards</td><td>test statistics leak into train (leakage), the assessment is optimistic</td><td>first <code>train_test_split</code>, then <code>fit(X_train)</code></td></tr>
+    <tr><td><code>Fit</code>ting the scaler on the whole dataset and splitting afterwards</td><td>test statistics leak into train (leakage), the assessment is optimistic</td><td>first <code>train_test_split</code>, then <code>fit(X_train)</code></td></tr>
     <tr><td>A separate <code>fit_transform</code> on test</td><td>train and test are on different scales: the model speaks “another language”</td><td>only <code>transform</code> for test</td></tr>
     <tr><td>Deleting all outliers automatically</td><td>important rare events (fraud) are lost</td><td>check the cause first; use <code>clip</code> if necessary</td></tr>
     <tr><td>Filling a skewed column such as price with the mean</td><td>expensive objects drag the mean</td><td>median or group median</td></tr>
@@ -1102,7 +1102,7 @@ print("Outlierlar:", [x for x in maydon if x < past or x > yuqori])
     <div><span class="e">:ik-savat:</span><b>Retail</b>Sales on “Black Friday” are genuine outliers. If you remove them, the model won’t be able to forecast holiday demand.</div>
   </div>
   <div class="w-match" data-title="Situation and correct solution"><script type="application/json">
-  [["“Toshkent”, “toshkent ”, “TOSHKENT”","Bringing to a uniform form with str.strip().str.lower()"],["8% gaps in the price column, skewed distribution","Imputing with the median"],["A few gaps in the “tuman” column","Filling with the mode (the most frequent value)"],["Maydon = 540 m² (aslida 54)","Checking against the source and correcting"],["Area and metro_m for k-NN","StandardScaler or MinMaxScaler"],["Fraud transactions have very large amounts","Keep them — they are exactly the most important"]]
+  [["“Toshkent”, “toshkent ”, “TOSHKENT”","Bringing to a uniform form with str.strip().str.lower()"],["8% gaps in the price column, skewed distribution","Imputing with the median"],["A few gaps in the “tuman” column","Filling with the mode (the most frequent value)"],["Area = 540 m² (actually 54)","Checking against the source and correcting"],["Area and metro_m for k-NN","StandardScaler or MinMaxScaler"],["Fraud transactions have very large amounts","Keep them — they are exactly the most important"]]
   </script></div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
   [{"s":"The median is more robust to outliers than the mean.","a":true,"e":"The median is the middle value of the sorted series — one huge number at the edge hardly affects it."},
@@ -1118,14 +1118,14 @@ print("Outlierlar:", [x for x in maydon if x < past or x > yuqori])
   <div class="w-quiz" data-title="Final test for Lecture 3"><script type="application/json">
   [{"q":"The meaning of the “garbage in, garbage out” principle:","o":["A good model cannot come from poor data","Unneeded columns should be deleted","The model's output should be cleaned","Deleting junk files"],"a":0,"e":"Data quality limits model quality."},
    {"q":"Which expression in pandas gives the number of missing values in each column?","o":["df.isna().sum()","df.dropna()","df.count_na()","df.missing()"],"a":0,"e":"isna() — a True/False table, sum() — the number of True values in each column."},
-   {"q":"The price column has outliers. What is it better to fill the gaps with?","o":["Mediana","Moderately often","Nol","Maksimum"],"a":0,"e":"Mediana chetdagi qiymatlarga chidamli."},
-   {"q":"The simplest way to fill gaps in a categorical column:","o":["The mode (most frequent value)","Moderately often","Standartlashtirish","Min-Max"],"a":0,"e":"You cannot compute a mean for text categories."},
+   {"q":"The price column has outliers. What is it better to fill the gaps with?","o":["Median","Moderately often","Zero","Maximum"],"a":0,"e":"The median is robust to outliers."},
+   {"q":"The simplest way to fill gaps in a categorical column:","o":["The mode (most frequent value)","Moderately often","Standardisation","Min-Max"],"a":0,"e":"You cannot compute a mean for text categories."},
    {"q":"Q1 = 40, Q3 = 60. The lower bound according to the IQR rule:","o":["10","20","40","−10"],"a":0,"e":"IQR = 20; 40 − 1.5 × 20 = 10."},
    {"q":"μ = 100, σ = 15. The z-score for x = 145:","o":["3","45","−3","1.5"],"a":0,"e":"(145 − 100) / 15 = 3."},
-   {"q":"Which is the Min-Max formula?","o":["(x − min) / (max − min)","(x − μ) / σ","(x − mediana) / IQR","x / max"],"a":0,"e":"On train the result lies within [0; 1]."},
+   {"q":"Which is the Min-Max formula?","o":["(x − min) / (max − min)","(x − μ) / σ","(x − median) / IQR","x / max"],"a":0,"e":"On train the result lies within [0; 1]."},
    {"q":"The correct order of working with a scaler:","o":["Split → fit(X_train) → transform(X_train) and transform(X_test)","fit(X) → split → transform","Split → fit(X_test) → transform(X_train)","fit_transform(X_train) and fit_transform(X_test)"],"a":0,"e":"Statistics are taken only from train and applied identically to both parts."},
    {"q":"For which model does scaling matter least?","o":["Decision Tree","k-NN","SVM","K-Means"],"a":0,"e":"Trees split features by separate thresholds."},
-   {"q":"High-income customers did not fill in their income. Which missingness mechanism is this?","o":["MNAR","MCAR","MAR","Duplikat"],"a":0,"e":"The gap depends on the value itself — it is not random."}]
+   {"q":"High-income customers did not fill in their income. Which missingness mechanism is this?","o":["MNAR","MCAR","MAR","Duplicate"],"a":0,"e":"The gap depends on the value itself — it is not random."}]
   </script></div>
 </section>
 
@@ -1376,7 +1376,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

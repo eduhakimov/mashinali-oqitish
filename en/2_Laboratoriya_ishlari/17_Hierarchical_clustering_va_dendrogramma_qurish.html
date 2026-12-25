@@ -673,11 +673,11 @@ code{color:var(--accent)}
    {"t":"Hierarchical clustering","d":"Dividing objects into a tree of nested groups. The result is not one partition but a sequence of partitions at every level."},
    {"t":"Agglomerative method (bottom-up)","d":"Each object starts as its own cluster; at each step the two closest clusters are merged, until one remains. The most used in practice."},
    {"t":"Divisive method (top-down)","d":"The opposite direction: all objects are in one cluster, and at each step a cluster is split in two. Computationally more expensive."},
-   {"t":"Dendrogramma","d":"A tree of merges: leaves are objects, each “bridge” is a merge, and the bridge height is the merge distance."},
+   {"t":"Dendrogram","d":"A tree of merges: leaves are objects, each “bridge” is a merge, and the bridge height is the merge distance."},
    {"t":"Linkage method","d":"The rule for measuring the distance between two clusters: single (closest pair), complete (farthest pair), average (mean), ward (increase in inertia)."},
    {"t":"Distance matrix","d":"An n × n table: row i, column j holds the distance between objects i and j. Symmetric, zero diagonal."},
    {"t":"Cut height","d":"A horizontal line cutting the dendrogram. Each branch left below it is one cluster."},
-   {"t":"Kofenetik korrelyatsiya","d":"A correlation showing how well the “bridge” distances in the dendrogram match the original distances (close to 1 is good)."}
+   {"t":"Cophenetic correlation","d":"A correlation showing how well the “bridge” distances in the dendrogram match the original distances (close to 1 is good)."}
   ]
   </script></div>
 </section>
@@ -927,8 +927,8 @@ print("sklearn, 3 klaster:", lab)
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
   [{"t":"Size of the Z matrix","task":"<p><code>Z = linkage(X, \"ward\")</code> was run for 12 stores.</p>","predict":{"q":"What is Z.shape equal to?","o":["(12, 4)","(11, 4)","(12, 12)","(66,)"],"a":1},"result":"<code>(11, 4)</code>","why":"n − 1 merges for n objects, each with 4 numbers: two cluster numbers, height, number of members.","more":"<code>pdist(X)</code>, meanwhile, returns n(n−1)/2 = 66 pairwise distances."},
-   {"t":"Order of heights","task":"<p>Whichever method you take (single, complete, average or ward), look at the column <code>Z[:, 2]</code>.</p>","predict":{"q":"In what order is this column?","o":["Non-increasing (decreasing)","Non-decreasing (increasing)","Tasodifiy","Always equal"],"a":1},"result":"Non-decreasing order (monotonic).","why":"In these four methods a later merge is never lower than an earlier one, so the dendrogram does not get “tangled”.","more":"With the centroid and median methods this property may be violated (inversions)."},
-   {"t":"fcluster labels","task":"<p><code>fcluster(Z, t=3, criterion=\"maxclust\")</code> natijasini chop etdingiz.</p>","predict":{"q":"From which number do the labels start?","o":["0","1","−1","Different every time"],"a":1},"result":"1, 2, 3","why":"In SciPy cluster numbers start from 1, while in sklearn from 0. Remember this when comparing the two.","more":"Numbers are just names: the same partition may get different numbers."},
+   {"t":"Order of heights","task":"<p>Whichever method you take (single, complete, average or ward), look at the column <code>Z[:, 2]</code>.</p>","predict":{"q":"In what order is this column?","o":["Non-increasing (decreasing)","Non-decreasing (increasing)","Random","Always equal"],"a":1},"result":"Non-decreasing order (monotonic).","why":"In these four methods a later merge is never lower than an earlier one, so the dendrogram does not get “tangled”.","more":"With the centroid and median methods this property may be violated (inversions)."},
+   {"t":"fcluster labels","task":"You printed the result of <p><code>fcluster(Z, t=3, criterion=\"maxclust\")</code>.</p>","predict":{"q":"From which number do the labels start?","o":["0","1","−1","Different every time"],"a":1},"result":"1, 2, 3","why":"In SciPy cluster numbers start from 1, while in sklearn from 0. Remember this when comparing the two.","more":"Numbers are just names: the same partition may get different numbers."},
    {"t":"Chain effect","task":"<p>9 stores placed every 1.1 km along a line, plus two small groups far from them. 3 clusters were obtained with <code>linkage(X, \"single\")</code>.</p>","predict":{"q":"How are the 9 stores on the line split?","o":["All fall into one cluster","They split into two groups of 4","Each is a separate cluster","They get mixed into two groups"],"a":0},"result":"One long cluster.","why":"Single-linkage looks only at the closest pair: the small gaps between neighbours link the chain one by one.","more":"See this on the “Chain + 2 groups” set in the widget and compare with ward."}]
   </script></div>
 </section>
@@ -942,7 +942,7 @@ print("sklearn, 3 klaster:", lab)
 import math
 P = [tuple(map(float, p.split(","))) for p in input().split()]
   </script>
-  <script type="application/json" class="testlar">[{"in": "1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8", "out": "0.00 0.50 1.20 2.01 2.44\n0.50 0.00 0.95 1.60 1.96\n1.20 0.95 0.00 2.15 2.24\n2.01 1.60 2.15 0.00 0.67\n2.44 1.96 2.24 0.67 0.00", "nom": "5 ta do‘kon"}, {"in": "0,0 3,4 6,8", "out": "0.00 5.00 10.00\n5.00 0.00 5.00\n10.00 5.00 0.00", "nom": "bir chiziqda"}]</script>
+  <script type="application/json" class="testlar">[{"in": "1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8", "out": "0.00 0.50 1.20 2.01 2.44\n0.50 0.00 0.95 1.60 1.96\n1.20 0.95 0.00 2.15 2.24\n2.01 1.60 2.15 0.00 0.67\n2.44 1.96 2.24 0.67 0.00", "nom": "5 shops"}, {"in": "0,0 3,4 6,8", "out": "0.00 5.00 10.00\n5.00 0.00 5.00\n10.00 5.00 0.00", "nom": "on one line"}]</script>
   <script type="text/plain" class="yechim">
 import math
 P = [tuple(map(float, p.split(","))) for p in input().split()]
@@ -955,7 +955,7 @@ for p in P:
 import math
 P = [tuple(map(float, p.split(","))) for p in input().split()]
   </script>
-  <script type="application/json" class="testlar">[{"in": "1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8", "out": "0 1: 0.50"}, {"in": "0,0 5,5 5,6 0,1", "out": "0 3: 1.00", "nom": "teng masofa"}, {"in": "7,6 7.4,6.5 6.6,6.8 9,8.5 9.5,8", "out": "0 1: 0.64"}]</script>
+  <script type="application/json" class="testlar">[{"in": "1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8", "out": "0 1: 0.50"}, {"in": "0,0 5,5 5,6 0,1", "out": "0 3: 1.00", "nom": "equal distance"}, {"in": "7,6 7.4,6.5 6.6,6.8 9,8.5 9.5,8", "out": "0 1: 0.64"}]</script>
   <script type="text/plain" class="yechim">
 import math
 P = [tuple(map(float, p.split(","))) for p in input().split()]
@@ -995,7 +995,7 @@ usul = input().strip()
 k = int(input())
 C = [[i] for i in range(len(P))]
   </script>
-  <script type="application/json" class="testlar">[{"in": "1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8\nsingle\n2", "out": "[0] + [1] = 0.50\n[3] + [4] = 0.67\n[0, 1] + [2] = 0.95\nNatija:\n[0, 1, 2]\n[3, 4]", "nom": "5 nuqta, single, k = 2"}, {"in": "1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8\ncomplete\n1", "out": "[0] + [1] = 0.50\n[3] + [4] = 0.67\n[0, 1] + [2] = 1.20\n[0, 1, 2] + [3, 4] = 2.44\nNatija:\n[0, 1, 2, 3, 4]", "nom": "complete, k = 1"}, {"in": "0,0 1,0 2,0 3,0 10,0 11,0\nsingle\n2", "out": "[0] + [1] = 1.00\n[0, 1] + [2] = 1.00\n[0, 1, 2] + [3] = 1.00\n[4] + [5] = 1.00\nNatija:\n[0, 1, 2, 3]\n[4, 5]", "nom": "chiziq"}]</script>
+  <script type="application/json" class="testlar">[{"in": "1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8\nsingle\n2", "out": "[0] + [1] = 0.50\n[3] + [4] = 0.67\n[0, 1] + [2] = 0.95\nNatija:\n[0, 1, 2]\n[3, 4]", "nom": "5 points, single, k = 2"}, {"in": "1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8\ncomplete\n1", "out": "[0] + [1] = 0.50\n[3] + [4] = 0.67\n[0, 1] + [2] = 1.20\n[0, 1, 2] + [3, 4] = 2.44\nNatija:\n[0, 1, 2, 3, 4]", "nom": "complete, k = 1"}, {"in": "0,0 1,0 2,0 3,0 10,0 11,0\nsingle\n2", "out": "[0] + [1] = 1.00\n[0, 1] + [2] = 1.00\n[0, 1, 2] + [3] = 1.00\n[4] + [5] = 1.00\nNatija:\n[0, 1, 2, 3]\n[4, 5]", "nom": "chain"}]</script>
   <script type="text/plain" class="yechim">
 import math
 P = [tuple(map(float, p.split(","))) for p in input().split()]
@@ -1115,7 +1115,7 @@ X = np.array([[1.0, 1.0], [1.4, 1.3], [1.1, 2.2], [3.0, 1.2], [3.3, 1.8],
               [7.0, 6.0], [7.4, 6.5], [6.6, 6.8], [9.0, 8.5], [9.5, 8.0],
               [2.0, 8.0], [2.6, 8.6]])
   </script>
-  <script type="application/json" class="testlar">[{"in": "", "out": "single: 0.918\ncomplete: 0.918\naverage: 0.919\nward: 0.906\nEng yaxshi: average", "nom": "4 ta usul"}]</script>
+  <script type="application/json" class="testlar">[{"in": "", "out": "single: 0.918\ncomplete: 0.918\naverage: 0.919\nward: 0.906\nEng yaxshi: average", "nom": "4 methods"}]</script>
   <script type="text/plain" class="yechim">
 import numpy as np
 from scipy.cluster.hierarchy import linkage, cophenet
@@ -1204,7 +1204,7 @@ from scipy.cluster.hierarchy import linkage, fcluster
 X, _ = make_blobs(n_samples=30, centers=4, cluster_std=0.8, random_state=7)
 # davom ettiring
     </script>
-    <script type="application/json" class="testlar">[{"in": "", "out": "Mutlaq sakrash: 18.16 -> 36.38, k = 3\nNisbiy sakrash: 4.14 -> 18.16, k = 4\nHajmlar: 8 8 7 7", "nom": "30 ta do‘kon"}]</script>
+    <script type="application/json" class="testlar">[{"in": "", "out": "Mutlaq sakrash: 18.16 -> 36.38, k = 3\nNisbiy sakrash: 4.14 -> 18.16, k = 4\nHajmlar: 8 8 7 7", "nom": "30 shops"}]</script>
     <script type="text/plain" class="yechim">
 import numpy as np
 from sklearn.datasets import make_blobs
@@ -1498,7 +1498,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

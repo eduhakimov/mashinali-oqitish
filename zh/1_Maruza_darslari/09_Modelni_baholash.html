@@ -677,8 +677,8 @@ code{color:var(--accent)}
    {"t":"准确率（accuracy）","d":"(TP + TN) / 总数——正确答案的占比。类别不平衡时具有欺骗性。"},
    {"t":"精确率（precision）","d":"TP / (TP + FP)——模型判为“是”的结果中有多少确实为“是”。"},
    {"t":"召回率（recall，灵敏度，TPR）","d":"TP / (TP + FN)——实际为“是”的样本中模型找出了多少。"},
-   {"t":"F1-score","d":"精确率与召回率的调和平均：2·P·R / (P + R)。只有两者都高时它才高。"},
-   {"t":"Threshold (chegara)","d":"概率超过该值时判为“是”。默认 0.5；调整它可控制精确率与召回率的平衡。"},
+   {"t":"F1 分数","d":"精确率与召回率的调和平均：2·P·R / (P + R)。只有两者都高时它才高。"},
+   {"t":"阈值（threshold）","d":"概率超过该值时判为“是”。默认 0.5；调整它可控制精确率与召回率的平衡。"},
    {"t":"ROC-AUC","d":"ROC——所有阈值下 (FPR, TPR) 点构成的曲线。AUC——曲线下面积：0.5 为随机，1 为理想。"}
   ]
   </script></div>
@@ -693,7 +693,7 @@ code{color:var(--accent)}
   <figure class="fig">
     <svg viewBox="0 0 640 270" role="img" aria-label="混淆矩阵示意图">
       <g font-family="Inter, sans-serif">
-        <text x="390" y="28" text-anchor="middle" fill="#BDB6E2" font-size="14" font-weight="700">BASHORAT</text>
+        <text x="390" y="28" text-anchor="middle" fill="#BDB6E2" font-size="14" font-weight="700">预测</text>
         <text x="300" y="56" text-anchor="middle" fill="#F1EEFF" font-size="13">垃圾 (+)</text>
         <text x="480" y="56" text-anchor="middle" fill="#F1EEFF" font-size="13">非垃圾 (−)</text>
         <text x="40" y="160" fill="#BDB6E2" font-size="14" font-weight="700" transform="rotate(-90 40 160)" text-anchor="middle">真实值</text>
@@ -832,7 +832,7 @@ print(f"F1-score:    {f1:.3f}")
       h+='<line x1="'+X(t)+'" y1="18" x2="'+X(t)+'" y2="205" stroke="#FBBF24" stroke-width="2.5"/>';
       h+='<text x="'+(X(t)+5)+'" y="28" fill="#FBBF24" font-size="11" font-family="JetBrains Mono">t</text>';
       h+='<text x="24" y="222" fill="#8580B0" font-size="11">0</text><text x="396" y="222" fill="#8580B0" font-size="11" text-anchor="end">1  （模型得分）</text>';
-      h+='<text x="24" y="16" fill="#FB7185" font-size="11">• ijobiy ('+d.P.length+')</text><text x="150" y="16" fill="#38BDF8" font-size="11">• salbiy ('+d.N.length+')</text>';
+      h+='<text x="24" y="16" fill="#FB7185" font-size="11">• 正类（'+d.P.length+'）</text><text x="150" y="16" fill="#38BDF8" font-size="11">• 负类（'+d.N.length+')</text>';
       w.querySelector('.m09-h').innerHTML=h;
       var R=function(fpr,tpr){ return [25+fpr*190, 205-tpr*190]; }, path='', pts=[];
       for(var k=0;k<=100;k++){ var c=cm(d,1-k/100), tpr=c.tp/(c.tp+c.fn||1), fpr=c.fp/(c.fp+c.tn||1), q=R(fpr,tpr); path+=(k?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)+' '; }
@@ -860,7 +860,7 @@ print(f"F1-score:    {f1:.3f}")
     <tr><td>1.0</td><td>理想：存在某个阈值，使所有正类都高于所有负类</td></tr>
     <tr><td>0.9 – 1.0</td><td>区分能力极佳</td></tr>
     <tr><td>0.8 – 0.9</td><td>良好</td></tr>
-    <tr><td>0.7 – 0.8</td><td>qoniqarli</td></tr>
+    <tr><td>0.7 – 0.8</td><td>尚可</td></tr>
     <tr><td>0.5</td><td>像抛硬币一样随机（对角线）</td></tr>
     <tr><td>&lt; 0.5</td><td>模型“反着”工作——把预测颠倒就会变好（常见原因是标签弄反了）</td></tr>
   </tbody></table></div>
@@ -927,7 +927,7 @@ print(f"t = {t}: precision = {precision_score(y_te, y_t):.3f}, recall = {recall_
   </div>
 
   <div class="w-tf" data-title="快速检测：指标"><script type="application/json">
-  [{"s":"Recall = TP / (TP + FP).","a":false,"e":"Bu precision formulasi. Recall = TP / (TP + FN)."},
+  [{"s":"Recall = TP / (TP + FP).","a":false,"e":"这是 precision 的公式。Recall = TP / (TP + FN)。"},
    {"s":"降低阈值（threshold）后，召回率通常上升或保持不变。","a":true,"e":"模型对更多对象判“是”——找出的正例不会减少。"},
    {"s":"AUC = 0.5 的模型等同于随机猜测。","a":true,"e":"ROC 曲线与对角线重合。"},
    {"s":"在不平衡数据上，准确率高就能保证模型好。","a":false,"e":"准确率悖论：总是回答多数类的模型也能获得很高的准确率。"},
@@ -978,11 +978,11 @@ print(f"F1: {f1:.3f}")
     <li>ROC：(FPR, TPR) 曲线；AUC 是正类得分高于负类的概率；0.5 表示随机。</li>
   </ol></div>
   <div class="w-match" data-title="情境与优先指标"><script type="application/json">
-  [["疾病筛查——不漏掉任何人","Recall"],["重要邮件不能进垃圾箱","精确率"],["精确率与召回率的平衡","F1-score"],["与阈值无关的模型区分能力","ROC-AUC"],["普通邮件中有多少进了垃圾箱","FPR"],["各类别召回率的平均值","Balanced accuracy"]]
+  [["疾病筛查——不漏掉任何人","Recall"],["重要邮件不能进垃圾箱","精确率"],["精确率与召回率的平衡","F1 分数"],["与阈值无关的模型区分能力","ROC-AUC"],["普通邮件中有多少进了垃圾箱","FPR"],["各类别召回率的平均值","Balanced accuracy"]]
   </script></div>
   <div class="w-trials" data-title="先预测，再检查"><script type="application/json">
-  [{"t":"Hammaga «ha»","task":"<p>模型把所有对象都判为“正例”。数据中正例占 10%。</p>","predict":{"q":"召回率和精确率各是多少？","o":["Recall = 1, precision = 0.1","Recall = 0.1, precision = 1","两者都是 0.5","两者都是 1"],"a":0},"result":"Recall = 1.0, precision = 0.1","why":"没有遗漏任何正例（FN = 0），但判为“是”的只有 10% 是对的。","more":"因此只单独展示召回率同样会误导人。"},
-   {"t":"反向模型","task":"<p>模型的 ROC-AUC 值为 0.2。</p>","predict":{"q":"该怎么做？","o":["丢弃这个模型","把预测结果反过来——AUC 变为 0.8","把阈值设为 0.5","什么都不做——这是好结果"],"a":1},"result":"Teskari qilsa AUC = 1 − 0.2 = 0.8","why":"模型能很好地区分正负例，只是方向反了。这往往说明标签（0/1）弄反了。","more":"请先检查数据和 pos_label。"},
+  [{"t":"一律回答“是”","task":"<p>模型把所有对象都判为“正例”。数据中正例占 10%。</p>","predict":{"q":"召回率和精确率各是多少？","o":["Recall = 1, precision = 0.1","Recall = 0.1, precision = 1","两者都是 0.5","两者都是 1"],"a":0},"result":"Recall = 1.0, precision = 0.1","why":"没有遗漏任何正例（FN = 0），但判为“是”的只有 10% 是对的。","more":"因此只单独展示召回率同样会误导人。"},
+   {"t":"反向模型","task":"<p>模型的 ROC-AUC 值为 0.2。</p>","predict":{"q":"该怎么做？","o":["丢弃这个模型","把预测结果反过来——AUC 变为 0.8","把阈值设为 0.5","什么都不做——这是好结果"],"a":1},"result":"反转后 AUC = 1 − 0.2 = 0.8","why":"模型能很好地区分正负例，只是方向反了。这往往说明标签（0/1）弄反了。","more":"请先检查数据和 pos_label。"},
    {"t":"阈值提高了","task":"<p>阈值从 0.5 提高到 0.9。</p>","predict":{"q":"FP 的数量会如何变化？","o":["减少或保持不变","反而增加","总是降为零","变得与召回率相等"],"a":0},"result":"FP 减少（或保持不变）","why":"模型只在非常确信时判“是”——误报减少，但 FN 增加。","more":"精确率通常上升，召回率下降。"}]
   </script></div>
 </section>
@@ -995,7 +995,7 @@ print(f"F1: {f1:.3f}")
 y = list(map(int, input().split()))
 p = list(map(int, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"1 0 1 1 0 0 1 0\n1 0 0 1 0 1 1 0","out":"TP=3 FP=1 FN=1 TN=3"},{"in":"1 1 1 1\n0 0 0 0","out":"TP=0 FP=0 FN=4 TN=0","nom":"hammasi o‘tkazib yuborildi"},{"in":"0 0 1 0 1\n0 0 1 0 1","out":"TP=2 FP=0 FN=0 TN=3","nom":"ideal model"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1 0 1 1 0 0 1 0\n1 0 0 1 0 1 1 0","out":"TP=3 FP=1 FN=1 TN=3"},{"in":"1 1 1 1\n0 0 0 0","out":"TP=0 FP=0 FN=4 TN=0","nom":"全部漏检"},{"in":"0 0 1 0 1\n0 0 1 0 1","out":"TP=2 FP=0 FN=0 TN=3","nom":"ideal model"}]</script>
   <script type="text/plain" class="yechim">
 y = list(map(int, input().split()))
 p = list(map(int, input().split()))
@@ -1010,7 +1010,7 @@ print(f"TP={TP} FP={FP} FN={FN} TN={TN}")
   <script type="text/plain" class="kod">
 TP, FP, FN, TN = map(int, input().split())
   </script>
-  <script type="application/json" class="testlar">[{"in":"80 30 20 870","out":"Accuracy: 0.950\nPrecision: 0.727\nRecall: 0.800\nF1: 0.762"},{"in":"0 0 100 900","out":"Accuracy: 0.900\nPrecision: 0.000\nRecall: 0.000\nF1: 0.000","nom":"dangasa model"},{"in":"45 5 15 35","out":"Accuracy: 0.800\nPrecision: 0.900\nRecall: 0.750\nF1: 0.818"}]</script>
+  <script type="application/json" class="testlar">[{"in":"80 30 20 870","out":"Accuracy: 0.950\nPrecision: 0.727\nRecall: 0.800\nF1: 0.762"},{"in":"0 0 100 900","out":"Accuracy: 0.900\nPrecision: 0.000\nRecall: 0.000\nF1: 0.000","nom":"偷懒的模型"},{"in":"45 5 15 35","out":"Accuracy: 0.800\nPrecision: 0.900\nRecall: 0.750\nF1: 0.818"}]</script>
   <script type="text/plain" class="yechim">
 TP, FP, FN, TN = map(int, input().split())
 acc = (TP + TN) / (TP + FP + FN + TN)
@@ -1029,7 +1029,7 @@ ball = list(map(float, input().split()))
 y = list(map(int, input().split()))
 t = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"0.9 0.8 0.7 0.6 0.55 0.4 0.3 0.2\n1 1 0 1 0 1 0 0\n0.5","out":"Precision: 0.600 Recall: 0.750"},{"in":"0.9 0.8 0.7 0.6 0.55 0.4 0.3 0.2\n1 1 0 1 0 1 0 0\n0.75","out":"Precision: 1.000 Recall: 0.500"},{"in":"0.9 0.8 0.7 0.6 0.55 0.4 0.3 0.2\n1 1 0 1 0 1 0 0\n0.1","out":"Precision: 0.500 Recall: 1.000","nom":"past chegara"},{"in":"0.9 0.8 0.7\n1 0 1\n0.95","out":"Precision: 0.000 Recall: 0.000","nom":"hech kim «+» emas"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0.9 0.8 0.7 0.6 0.55 0.4 0.3 0.2\n1 1 0 1 0 1 0 0\n0.5","out":"Precision: 0.600 Recall: 0.750"},{"in":"0.9 0.8 0.7 0.6 0.55 0.4 0.3 0.2\n1 1 0 1 0 1 0 0\n0.75","out":"Precision: 1.000 Recall: 0.500"},{"in":"0.9 0.8 0.7 0.6 0.55 0.4 0.3 0.2\n1 1 0 1 0 1 0 0\n0.1","out":"Precision: 0.500 Recall: 1.000","nom":"低阈值"},{"in":"0.9 0.8 0.7\n1 0 1\n0.95","out":"Precision: 0.000 Recall: 0.000","nom":"没有任何“+”"}]</script>
   <script type="text/plain" class="yechim">
 ball = list(map(float, input().split()))
 y = list(map(int, input().split()))
@@ -1048,7 +1048,7 @@ print(f"Precision: {pr:.3f} Recall: {rc:.3f}")
 ball = list(map(float, input().split()))
 y = list(map(int, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"0.9 0.8 0.7 0.6 0.55 0.4 0.3 0.2\n1 1 0 1 0 1 0 0","out":"0.812"},{"in":"0.9 0.8 0.3 0.1\n1 1 0 0","out":"1.000","nom":"ideal"},{"in":"0.1 0.2 0.8 0.9\n1 1 0 0","out":"0.000","nom":"teskari"},{"in":"0.5 0.5 0.5 0.5\n1 0 1 0","out":"0.500","nom":"hamma ball teng"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0.9 0.8 0.7 0.6 0.55 0.4 0.3 0.2\n1 1 0 1 0 1 0 0","out":"0.812"},{"in":"0.9 0.8 0.3 0.1\n1 1 0 0","out":"1.000","nom":"ideal"},{"in":"0.1 0.2 0.8 0.9\n1 1 0 0","out":"0.000","nom":"逆序"},{"in":"0.5 0.5 0.5 0.5\n1 0 1 0","out":"0.500","nom":"所有分数相同"}]</script>
   <script type="text/plain" class="yechim">
 ball = list(map(float, input().split()))
 y = list(map(int, input().split()))
@@ -1062,7 +1062,7 @@ print(f"{jami / (len(ij) * len(sa)):.3f}")
   <script type="text/plain" class="kod">
 p, r, beta = map(float, input().split())
   </script>
-  <script type="application/json" class="testlar">[{"in":"0.727 0.8 2","out":"0.784","nom":"F2 — recall ustuvor"},{"in":"0.727 0.8 1","out":"0.762","nom":"F1"},{"in":"0.727 0.8 0.5","out":"0.741","nom":"F0.5 — precision ustuvor"},{"in":"0.9 0.3 2","out":"0.346"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0.727 0.8 2","out":"0.784","nom":"F2 — recall 优先"},{"in":"0.727 0.8 1","out":"0.762","nom":"F1"},{"in":"0.727 0.8 0.5","out":"0.741","nom":"F0.5 — precision 优先"},{"in":"0.9 0.3 2","out":"0.346"}]</script>
   <script type="text/plain" class="yechim">
 p, r, beta = map(float, input().split())
 b2 = beta ** 2
@@ -1074,7 +1074,7 @@ print(f"{(1 + b2) * p * r / (b2 * p + r):.3f}")
 y = input().split()
 p = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"olma olma nok behi nok olma behi\nolma nok nok behi nok olma olma","out":"0.711"},{"in":"a b c\na b c","out":"1.000","nom":"ideal"},{"in":"a a a b\na a a a","out":"0.429","nom":"kichik sinf yo‘qoldi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"olma olma nok behi nok olma behi\nolma nok nok behi nok olma olma","out":"0.711"},{"in":"a b c\na b c","out":"1.000","nom":"ideal"},{"in":"a a a b\na a a a","out":"0.429","nom":"小类别丢失"}]</script>
   <script type="text/plain" class="yechim">
 y = input().split()
 p = input().split()
@@ -1095,14 +1095,14 @@ print(f"{sum(f1lar) / len(f1lar):.3f}")
   <div class="w-quiz" data-title="讲座 9 结业测试"><script type="application/json">
   [{"q":"模型判为“垃圾邮件”，但实际上并不是。这属于哪个格子？","o":["FP","FN","TP","TN"],"a":0,"e":"模型判为“正例”（Positive）且判错了（False）。"},
    {"q":"若 TP = 40、FP = 10、FN = 20，精确率是多少？","o":["0.8","0.667","0.5","0.4"],"a":0,"e":"40 / (40 + 10) = 0.8."},
-   {"q":"Shu holatda (TP = 40, FN = 20) recall nechaga teng?","o":["0.667","0.8","0.333","0.5"],"a":0,"e":"40 / (40 + 20) ≈ 0.667."},
+   {"q":"在这种情况下（TP = 40，FN = 20），recall 是多少？","o":["0.667","0.8","0.333","0.5"],"a":0,"e":"40 / (40 + 20) ≈ 0.667."},
    {"q":"若精确率 = 0.5、召回率 = 1.0，则 F1 = ?","o":["0.667","0.75","0.5","1.0"],"a":0,"e":"2·0.5·1 / 1.5 ≈ 0.667."},
    {"q":"在正例占 1% 的数据上，“全部判负”的模型准确率是多少？","o":["0.99","0.01","0.5","0"],"a":0,"e":"准确率悖论：而召回率为 0。"},
    {"q":"疾病筛查中应优先看哪个指标？","o":["Recall","精确率","准确率","Specificity"],"a":0,"e":"漏诊（FN）是代价最高的错误。"},
    {"q":"二分类（0/1）时 sklearn confusion_matrix 按什么顺序返回？","o":["[[TN, FP], [FN, TP]]","[[TP, FP], [FN, TN]]","[[TP, FN], [FP, TN]]","[[FP, TN], [TP, FN]]"],"a":0,"e":"行为真实的 0、1；列为预测的 0、1。"},
    {"q":"ROC 曲线的两个坐标轴是什么？","o":["X — FPR, Y — TPR","X — precision, Y — recall","X — threshold, Y — accuracy","X — TPR, Y — FPR"],"a":0,"e":"ROC：所有阈值下的 (FPR, TPR) 点。"},
    {"q":"AUC = 0.9 在概率上的含义是什么？","o":["随机正例的得分高于随机负例的概率为 90%","模型在 90% 的情况下回答正确","Precision 等于 0.9","90% 的对象是正例"],"a":0,"e":"AUC 是对样本对正确排序的概率。"},
-   {"q":"应向 roc_auc_score 函数传入什么？","o":["正类的概率（predict_proba[:, 1]）","只传 predict 的结果（0/1）","Confusion matrix","Accuracy 的值"],"a":0,"e":"AUC 要遍历所有阈值计算——需要连续的得分。"}]
+   {"q":"应向 roc_auc_score 函数传入什么？","o":["正类的概率（predict_proba[:, 1]）","只传 predict 的结果（0/1）","混淆矩阵（Confusion matrix）","Accuracy 的值"],"a":0,"e":"AUC 要遍历所有阈值计算——需要连续的得分。"}]
   </script></div>
 </section>
 
@@ -1143,7 +1143,7 @@ print(f"{sum(f1lar) / len(f1lar):.3f}")
    "网店：预测订单退货（退货率 8%）。用哪个指标，为什么？",
    "机场安检：危险物品占 0.1%。在要求召回率 = 0.99 时，计算精确率可能是多少（取 FPR = 2%）。",
    "考试：学生能否通过（不及格者占 15%）。自行编制 20 行数据，手工和用 sklearn 分别计算指标。",
-   "load_digits: «raqam 9 mi?» ikki sinfli masala; ROC-AUC va accuracy ni solishtiring."]
+   "load_digits：二分类问题“这个数字是 9 吗？”；比较 ROC-AUC 与 accuracy。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1364,7 +1364,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

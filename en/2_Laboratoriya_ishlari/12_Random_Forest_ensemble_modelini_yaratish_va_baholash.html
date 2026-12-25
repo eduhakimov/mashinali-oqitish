@@ -669,8 +669,8 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Ensemble (ansambl)","d":"A method of combining the predictions of several models into a final prediction."},
-   {"t":"Bootstrap tanlanma","d":"Drawing n random rows from n rows <b>with replacement</b> (repeats possible). On average 63.2% unique rows are included."},
+   {"t":"Ensemble","d":"A method of combining the predictions of several models into a final prediction."},
+   {"t":"Bootstrap sample","d":"Drawing n random rows from n rows <b>with replacement</b> (repeats possible). On average 63.2% unique rows are included."},
    {"t":"Bagging (bootstrap aggregating)","d":"Each model is trained on its own bootstrap sample, and the results are combined by voting (classification) or averaging (regression)."},
    {"t":"Random subspace (max_features)","d":"At each tree node the split is searched only among randomly chosen features. This makes the trees less alike."},
    {"t":"OOB (out-of-bag)","d":"Rows that did not get into a tree's bootstrap sample (~36.8%). They let us evaluate the forest without a separate test set."},
@@ -707,7 +707,7 @@ code{color:var(--accent)}
   </ol>
   <div class="callout def"><span class="ct">Why does it work?</span><p>The variance of the average of B models, each with variance σ² and pairwise correlation ρ, is <code>ρσ² + (1 − ρ)σ²/B</code>. As B grows the second term vanishes while the first remains. That is why making the trees <b>less correlated</b> (max_features) matters: it is the advantage over plain bagging.</p></div>
   <div class="table-wrap"><div class="cap">Table 12.1. Main hyperparameters of RandomForestClassifier</div>
-  <table><thead><tr><th>Parameter</th><th>Shut up</th><th>Effect</th></tr></thead><tbody>
+  <table><thead><tr><th>Parameter</th><th>Default</th><th>Effect</th></tr></thead><tbody>
     <tr><td><code>n_estimators</code></td><td>100</td><td>number of trees; more means more stable but slower</td></tr>
     <tr><td><code>max_features</code></td><td><code>"sqrt"</code></td><td>number of features per node; small means diverse trees, large means strong but similar ones</td></tr>
     <tr><td><code>max_depth</code></td><td>None</td><td>depth limit; a small value risks underfitting</td></tr>
@@ -810,7 +810,7 @@ for nom, m in modellar.items():
   </script>
   <div class="w-trials" data-title="Make a prediction in the simulator"><script type="application/json">
   [{"t":"Weak but independent trees","task":"<p>p = 0.60, ρ = 0, 101 trees.</p>","predict":{"q":"Roughly what will the ensemble accuracy be?","o":["0.60","≈ 0.98","0.50","Exactly 1.00"],"a":1},"result":"Around ≈ 0.98.","why":"Independent errors “cancel each other out” in voting (Condorcet's theorem).","more":"In practice trees are never fully independent, so the real gain is smaller."},
-   {"t":"Similar trees","task":"<p>p = 0.65, ρ = 0.9, 101 trees.</p>","predict":{"q":"How much will the ensemble improve?","o":["Very strong, ≈ 0.99","Very little, close to a single tree","Yomonlashadi","It drops to 0.5"],"a":1},"result":"Around ≈ 0.66–0.68.","why":"If the trees make the same errors, the majority errs too.","more":"Through max_features, Random Forest reduces precisely ρ."},
+   {"t":"Similar trees","task":"<p>p = 0.65, ρ = 0.9, 101 trees.</p>","predict":{"q":"How much will the ensemble improve?","o":["Very strong, ≈ 0.99","Very little, close to a single tree","Gets worse","It drops to 0.5"],"a":1},"result":"Around ≈ 0.66–0.68.","why":"If the trees make the same errors, the majority errs too.","more":"Through max_features, Random Forest reduces precisely ρ."},
    {"t":"Bootstrap","task":"<p>Press the “Draw a bootstrap sample” button 5 times and note down the OOB share.</p>","predict":{"q":"What is the average OOB share?","o":["0%","≈ 37%","50%","≈ 63%"],"a":1},"result":"It fluctuates around 30–45%, averaging ≈ 37%.","why":"The probability that one row is not picked even once in n draws is (1 − 1/n)ⁿ → 1/e ≈ 0.368.","more":"These OOB rows serve as a free “test set” for each tree."}]
   </script></div>
 
@@ -884,7 +884,7 @@ n = int(input())
 idx = list(map(int, input().split()))
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"10\n3 7 7 0 2 9 3 3 5 1","out":"Noyob: 7\nOOB: 4 6 8\nUlush: 0.3"},{"in":"5\n0 1 2 3 4","out":"Noyob: 5\nOOB: yo‘q\nUlush: 0.0","nom":"hammasi tanlangan"},{"in":"6\n2 2 2 2 2 2","out":"Noyob: 1\nOOB: 0 1 3 4 5\nUlush: 0.833","nom":"bitta qator takrorlangan"}]</script>
+  <script type="application/json" class="testlar">[{"in":"10\n3 7 7 0 2 9 3 3 5 1","out":"Noyob: 7\nOOB: 4 6 8\nUlush: 0.3"},{"in":"5\n0 1 2 3 4","out":"Noyob: 5\nOOB: yo‘q\nUlush: 0.0","nom":"all selected"},{"in":"6\n2 2 2 2 2 2","out":"Noyob: 1\nOOB: 0 1 3 4 5\nUlush: 0.833","nom":"one row repeated"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 idx = list(map(int, input().split()))
@@ -901,7 +901,7 @@ T = int(input())
 P = [list(map(int, input().split())) for _ in range(T)]
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\n0 1 1 2\n0 1 0 2\n1 1 0 0","out":"0 1 0 2"},{"in":"2\n0 1\n1 0","out":"0 0","nom":"teng ovoz — kichik sinf"},{"in":"5\n2 0\n2 1\n1 1\n2 1\n0 0","out":"2 1","nom":"5 ta daraxt"},{"in":"1\n3 3 1","out":"3 3 1","nom":"bitta daraxt"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\n0 1 1 2\n0 1 0 2\n1 1 0 0","out":"0 1 0 2"},{"in":"2\n0 1\n1 0","out":"0 0","nom":"tied vote — the smaller class"},{"in":"5\n2 0\n2 1\n1 1\n2 1\n0 0","out":"2 1","nom":"5 trees"},{"in":"1\n3 3 1","out":"3 3 1","nom":"a single tree"}]</script>
   <script type="text/plain" class="yechim">
 T = int(input())
 P = [list(map(int, input().split())) for _ in range(T)]
@@ -922,7 +922,7 @@ T = int(input())
 P = [list(map(int, input().split())) for _ in range(T)]
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"1 0 1 1 0 1\n3\n1 0 0 1 0 1\n1 1 1 1 0 0\n0 0 1 1 1 1","out":"Daraxt 1: 0.83\nDaraxt 2: 0.67\nDaraxt 3: 0.67\nAnsambl: 1.0"},{"in":"1 1 0 0\n2\n1 0 0 0\n0 1 0 0","out":"Daraxt 1: 0.75\nDaraxt 2: 0.75\nAnsambl: 0.5","nom":"juft T, teng ovoz"},{"in":"0 1\n3\n1 0\n1 0\n0 1","out":"Daraxt 1: 0.0\nDaraxt 2: 0.0\nDaraxt 3: 1.0\nAnsambl: 0.0","nom":"o‘xshash xatolar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1 0 1 1 0 1\n3\n1 0 0 1 0 1\n1 1 1 1 0 0\n0 0 1 1 1 1","out":"Daraxt 1: 0.83\nDaraxt 2: 0.67\nDaraxt 3: 0.67\nAnsambl: 1.0"},{"in":"1 1 0 0\n2\n1 0 0 0\n0 1 0 0","out":"Daraxt 1: 0.75\nDaraxt 2: 0.75\nAnsambl: 0.5","nom":"even T, tied vote"},{"in":"0 1\n3\n1 0\n1 0\n0 1","out":"Daraxt 1: 0.0\nDaraxt 2: 0.0\nDaraxt 3: 1.0\nAnsambl: 0.0","nom":"similar errors"}]</script>
   <script type="text/plain" class="yechim">
 y = list(map(int, input().split()))
 T = int(input())
@@ -997,7 +997,7 @@ from sklearn.ensemble import RandomForestClassifier
 data = load_wine()
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"","bor":["proline: 0.","flavanoids: 0.","color_intensity: 0."],"nom":"top-3 nomlari"}]</script>
+  <script type="application/json" class="testlar">[{"in":"","bor":["proline: 0.","flavanoids: 0.","color_intensity: 0."],"nom":"top-3 names"}]</script>
   <script type="text/plain" class="yechim">
 import numpy as np
 from sklearn.datasets import load_wine
@@ -1099,7 +1099,7 @@ X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, rand
 variantlar = [1, 3, 5, "sqrt", 10, 20, None]
 # CV bilan tanlang, keyin testda baholang
     </script>
-    <script type="application/json" class="testlar">[{"in":"","bor":["Eng yaxshi max_features: 5","CV: 0.962","Test: 0.958"],"nom":"CV bo‘yicha tanlov"}]</script>
+    <script type="application/json" class="testlar">[{"in":"","bor":["Eng yaxshi max_features: 5","CV: 0.962","Test: 0.958"],"nom":"selection by CV"}]</script>
     <script type="text/plain" class="yechim">
 import numpy as np
 from sklearn.datasets import load_breast_cancer
@@ -1166,7 +1166,7 @@ print("Test:", round(m.score(X_te, y_te), 3))
   <h2>Independent work</h2>
   <p>Independent work topic from the course syllabus: <b>“Random Forest and ensemble learning”</b> (4 hours). On the data of your variant, build a Random Forest, compare it with at least two other models and study one of the hyperparameters.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["load_iris: RandomForest va DecisionTree; n_estimators = 1…200 bo‘yicha test aniqligi grafigi.","load_wine: RandomForest, max_features = 1…13; CV aniqlik jadvali.","load_breast_cancer: RandomForest va LogisticRegression; permutation_importance bilan top-5 belgi.","load_digits: RandomForest, n_estimators = 10, 50, 200; aniqlik va o‘qitish vaqti jadvali.","load_diabetes: RandomForestRegressor, min_samples_leaf = 1…30; R² va MAE.","make_moons(n_samples=600, noise=0.3): RandomForest, max_depth = 1…15; train/test grafigi.","make_classification(n_samples=1000, n_features=20, n_informative=5, weights=[0.9]): a forest with class_weight=\"balanced\" versus a plain one; compare recall.","Without downloading from the internet: your own 40-row student table (attendance, homework, midterm score → passed the exam or not).","load_wine: BaggingClassifier(DecisionTree) va RandomForest; OOB baholarini solishtiring.","load_breast_cancer: RandomForest, max_samples = 0.3, 0.5, 0.8, 1.0; OOB va test.","make_regression(n_samples=300, n_features=10, noise=20): RandomForestRegressor and LinearRegression; show the extrapolation problem at points outside the range of x.","load_digits: ExtraTreesClassifier va RandomForest; aniqlik va vaqt."]
+  ["load_iris: RandomForest and DecisionTree; plot test accuracy for n_estimators = 1…200.","load_wine: RandomForest, max_features = 1…13; a table of CV accuracy.","load_breast_cancer: RandomForest and LogisticRegression; top-5 features using permutation_importance.","load_digits: RandomForest, n_estimators = 10, 50, 200; a table of accuracy and training time.","load_diabetes: RandomForestRegressor, min_samples_leaf = 1…30; R² va MAE.","make_moons(n_samples=600, noise=0.3): RandomForest, max_depth = 1…15; a train/test plot.","make_classification(n_samples=1000, n_features=20, n_informative=5, weights=[0.9]): a forest with class_weight=\"balanced\" versus a plain one; compare recall.","Without downloading from the internet: your own 40-row student table (attendance, homework, midterm score → passed the exam or not).","load_wine: BaggingClassifier(DecisionTree) and RandomForest; compare the OOB scores.","load_breast_cancer: RandomForest, max_samples = 0.3, 0.5, 0.8, 1.0; OOB va test.","make_regression(n_samples=300, n_features=10, noise=20): RandomForestRegressor and LinearRegression; show the extrapolation problem at points outside the range of x.","load_digits: ExtraTreesClassifier and RandomForest; accuracy and time."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1387,7 +1387,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

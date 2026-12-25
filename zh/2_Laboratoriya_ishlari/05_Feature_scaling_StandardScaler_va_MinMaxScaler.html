@@ -669,9 +669,9 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Feature scaling","d":"把各特征调整到可比较的同一尺度：让每个特征以大致相等的“话语权”进入模型。"},
-   {"t":"Normalizatsiya (Min-Max)","d":"x′ = (x − min) / (max − min)。结果落在 [0, 1] 区间（针对训练数据）。"},
-   {"t":"Standartlash (z-score)","d":"z = (x − μ) / σ。结果是均值为 0、标准差为 1 的特征。"},
+   {"t":"特征缩放（Feature scaling）","d":"把各特征调整到可比较的同一尺度：让每个特征以大致相等的“话语权”进入模型。"},
+   {"t":"归一化（Min-Max）","d":"x′ = (x − min) / (max − min)。结果落在 [0, 1] 区间（针对训练数据）。"},
+   {"t":"标准化（z-score）","d":"z = (x − μ) / σ。结果是均值为 0、标准差为 1 的特征。"},
    {"t":"MinMaxScaler","d":"sklearn 中的 Min-Max 归一化器。它会记住 data_min_、data_max_；可用 feature_range 改变区间。"},
    {"t":"StandardScaler","d":"sklearn 中的 z-score 标准化器。它会记住 mean_（μ）和 scale_（σ，总体 std）。"},
    {"t":"RobustScaler","d":"(x − median) / IQR。对异常值稳健：使用中位数和四分位距。"},
@@ -712,8 +712,8 @@ code{color:var(--accent)}
   <div class="table-wrap"><div class="cap">表 5.1 三种主要的缩放方法</div>
   <table><thead><tr><th>方法</th><th>公式</th><th>结果</th><th>适用场合</th></tr></thead><tbody>
     <tr><td><b>Min-Max</b>（<code>MinMaxScaler</code>）</td><td><code>x′ = (x − min)/(max − min)</code></td><td>[0, 1]（针对 train）</td><td>取值范围明确的特征（像素 0–255、百分比）、神经网络、离群值少</td></tr>
-    <tr><td><b>Z-score 的时间</b> (<code>StandardScaler</code>)</td><td><code>z = (x − μ)/σ</code></td><td>μ = 0, σ = 1</td><td>最通用的选择：线性/逻辑回归、SVM、PCA、k-NN</td></tr>
-    <tr><td><b>这是一个</b> (<code>RobustScaler</code>)</td><td><code>x′ = (x − median)/IQR</code></td><td>median = 0</td><td>离群值较多时（收入、价格）</td></tr>
+    <tr><td><b>Z-score</b> (<code>StandardScaler</code>)</td><td><code>z = (x − μ)/σ</code></td><td>μ = 0, σ = 1</td><td>最通用的选择：线性/逻辑回归、SVM、PCA、k-NN</td></tr>
+    <tr><td><b>Robust</b> (<code>RobustScaler</code>)</td><td><code>x′ = (x − median)/IQR</code></td><td>median = 0</td><td>离群值较多时（收入、价格）</td></tr>
   </tbody></table></div>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--ok)">:ik-ok: 必须缩放</h4><p style="margin:0">k-NN、K-Means（距离）；SVM；PCA；用梯度下降训练的模型（逻辑回归、SGD、神经网络）；正则化（Ridge、Lasso，使惩罚对所有 w 同等作用）。</p></div>
@@ -800,12 +800,12 @@ code{color:var(--accent)}
       var N=nb(mode), r=N[2].d, tgt=radPx(r,mode), start=prevR||tgt, t0=performance.now();
       cancelAnimationFrame(anim);
       (function f(now){ var k=Math.min(1,(now-t0)/600), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2, lr=[Math.exp(Math.log(start[0])+(Math.log(tgt[0])-Math.log(start[0]))*e), Math.exp(Math.log(start[1])+(Math.log(tgt[1])-Math.log(start[1]))*e)]; draw(lr); if(k<1) anim=requestAnimationFrame(f); else prevR=tgt; })(t0);
-      var box=w.querySelector('.a05-nb'), q=tr(Q,mode), unit=mode==='raw'?'':' (masshtablangan)';
-      box.innerHTML='<b>新客户：</b>26 岁，9000 千苏姆 → '+(mode==='raw'?'xom':'['+q[0].toFixed(2)+', '+q[1].toFixed(2)+']')+'<br><b>最近的 3 个'+unit+':</b>'+N.map(function(k,j){ var d=D[k.i]; return '<div>'+(j+1)+'. '+d[0]+' yosh, '+d[1]+' → '+(d[2]?'<span style="color:var(--ok)">qaytargan</span>':'<span style="color:var(--bad)">qaytarmagan</span>')+'，距离 '+(mode==='raw'?k.d.toFixed(0):k.d.toFixed(3))+'</div>'; }).join('');
+      var box=w.querySelector('.a05-nb'), q=tr(Q,mode), unit=mode==='raw'?'':' （已缩放）';
+      box.innerHTML='<b>新客户：</b>26 岁，9000 千苏姆 → '+(mode==='raw'?'xom':'['+q[0].toFixed(2)+', '+q[1].toFixed(2)+']')+'<br><b>最近的 3 个'+unit+':</b>'+N.map(function(k,j){ var d=D[k.i]; return '<div>'+(j+1)+'. '+d[0]+' yosh, '+d[1]+' → '+(d[2]?'<span style="color:var(--ok)">已还款</span>':'<span style="color:var(--bad)">未还款</span>')+'，距离 '+(mode==='raw'?k.d.toFixed(0):k.d.toFixed(3))+'</div>'; }).join('');
       var ay=0, am=0; N.forEach(function(k){ ay+=k.ay; am+=k.am; }); var py=ay/(ay+am)*100;
       w.querySelector('.a05-by').style.width=py+'%'; w.querySelector('.a05-bm').style.width=(100-py)+'%'; w.querySelector('.a05-py').textContent=py.toFixed(1)+'%'; w.querySelector('.a05-pm').textContent=(100-py).toFixed(1)+'%';
       var v=N.filter(function(k){ return D[k.i][2]; }).length, msg=w.querySelector('.a05-msg');
-      msg.innerHTML='预测（3 个近邻多数表决）：<b>'+(v>=2?'<span style="color:var(--ok)">会偿还贷款</span>':'<span style="color:var(--bad)">qaytarmaydi</span>')+'</b> ('+v+' / 3). '+
+      msg.innerHTML='预测（3 个近邻多数表决）：<b>'+(v>=2?'<span style="color:var(--ok)">会偿还贷款</span>':'<span style="color:var(--bad)">不会还款</span>')+'</b> ('+v+' / 3). '+
         (mode==='raw'?':ik-ogoh: 距离几乎 100% 来自工资！这个“圆”其实是一条水平带状区域：模型只找工资相近的人，完全看不到年龄。':':ik-ok: 现在两个特征都对距离有贡献，“圆”也真的像个圆了。近邻是年龄和工资都接近的客户。');
     }
     w.querySelector('.a05-bt').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; mode=b.dataset.m; w.querySelectorAll('.a05-bt button').forEach(function(x){ x.classList.toggle('on',x===b); }); upd(); });
@@ -919,7 +919,7 @@ for nom, sc in [("masshtabsiz", None), ("MinMax", MinMaxScaler()), ("Standard", 
   <div class="w-trials" data-title="试练题：先预测"><script type="application/json">
   [{"t":"取值全部相同的列","task":"<pre class=\"code\">X = np.array([[5], [5], [5]])\nprint(MinMaxScaler().fit_transform(X).ravel())</pre>","predict":{"q":"结果会是什么？（max − min = 0）","o":["[0. 0. 0.]","ZeroDivisionError","[nan nan nan]","[1. 1. 1.]"],"a":0},"result":"<code>[0. 0. 0.]</code>","why":"sklearn 有防除零保护：如果极差为 0，就把它当作 1。","more":"当 σ = 0 时，StandardScaler 也会把 scale_ 设为 1。这样的列无论如何都应删除（第4讲：VarianceThreshold）。"},
    {"t":"缩放与 LinearRegression","task":"<p><code>我们先用原始的 X 训练 </code>LinearRegression，再用经过 StandardScaler 的 X 训练。</p>","predict":{"q":"测试 R² 会如何变化？","o":["完全不变","一定会提高","一定会降低","模型会失效"],"a":0},"result":"R² 相同，只有 <code>coef_</code> 改变","why":"线性变换被系数“吸收”了：w′ = w·σ。预测结果完全相同。","more":"但对 Ridge/Lasso（正则化）和梯度下降来说，尺度会影响结果！"},
-   {"t":"feature_range","task":"<pre class=\"code\">sc = MinMaxScaler(feature_range=(-1, 1))\nprint(sc.fit_transform([[0], [5], [10]]).ravel())</pre>","predict":{"q":"Natija?","o":["[-1.  0.  1.]","[0.  0.5 1. ]","[-1. -0.5 0. ]","[0. 5. 10.]"],"a":0},"result":"<code>[-1.  0.  1.]</code>","why":"先映射到 [0, 1]，再线性拉伸到 [a, b]：x′ = a + (x − min)(b − a)/(max − min)。","more":"[-1, 1] oralig‘i ba’zi neyron tarmoq aktivatsiyalari (tanh) uchun qulay."}]
+   {"t":"feature_range","task":"<pre class=\"code\">sc = MinMaxScaler(feature_range=(-1, 1))\nprint(sc.fit_transform([[0], [5], [10]]).ravel())</pre>","predict":{"q":"结果是什么？","o":["[-1.  0.  1.]","[0.  0.5 1. ]","[-1. -0.5 0. ]","[0. 5. 10.]"],"a":0},"result":"<code>[-1.  0.  1.]</code>","why":"先映射到 [0, 1]，再线性拉伸到 [a, b]：x′ = a + (x − min)(b − a)/(max − min)。","more":"[-1, 1] 区间适合某些神经网络激活函数（tanh）。"}]
   </script></div>
 </section>
 
@@ -931,7 +931,7 @@ for nom, sc in [("masshtabsiz", None), ("MinMax", MinMaxScaler()), ("Standard", 
   <script type="text/plain" class="kod">
 x = list(map(float, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"600 750 900 1050 1500","out":"0.0 0.167 0.333 0.5 1.0"},{"in":"-5 0 5","out":"0.0 0.5 1.0","nom":"manfiy sonlar"},{"in":"7 7 7","out":"0.0 0.0 0.0","nom":"o‘zgarmas ustun"},{"in":"18 22 35 60","out":"0.0 0.095 0.405 1.0"}]</script>
+  <script type="application/json" class="testlar">[{"in":"600 750 900 1050 1500","out":"0.0 0.167 0.333 0.5 1.0"},{"in":"-5 0 5","out":"0.0 0.5 1.0","nom":"负数"},{"in":"7 7 7","out":"0.0 0.0 0.0","nom":"常数列"},{"in":"18 22 35 60","out":"0.0 0.095 0.405 1.0"}]</script>
   <script type="text/plain" class="yechim">
 x = list(map(float, input().split()))
 mn, mx = min(x), max(x)
@@ -943,7 +943,7 @@ print(" ".join(str(round((v - mn) / oraliq, 3)) for v in x))
   <script type="text/plain" class="kod">
 x = list(map(float, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"600 750 900 1050 1500","out":"mu = 960.0, sigma = 308.869\n-1.166 -0.68 -0.194 0.291 1.748"},{"in":"2 4 4 4 5 5 7 9","out":"mu = 5.0, sigma = 2.0\n-1.5 -0.5 -0.5 -0.5 0.0 0.0 1.0 2.0","nom":"klassik misol: σ = 2"},{"in":"10 20","out":"mu = 15.0, sigma = 5.0\n-1.0 1.0"}]</script>
+  <script type="application/json" class="testlar">[{"in":"600 750 900 1050 1500","out":"mu = 960.0, sigma = 308.869\n-1.166 -0.68 -0.194 0.291 1.748"},{"in":"2 4 4 4 5 5 7 9","out":"mu = 5.0, sigma = 2.0\n-1.5 -0.5 -0.5 -0.5 0.0 0.0 1.0 2.0","nom":"经典示例：σ = 2"},{"in":"10 20","out":"mu = 15.0, sigma = 5.0\n-1.0 1.0"}]</script>
   <script type="text/plain" class="yechim">
 x = list(map(float, input().split()))
 n = len(x)
@@ -958,7 +958,7 @@ print(" ".join(str(round((v - mu) / sigma, 3)) for v in x))
 train = list(map(float, input().split()))
 test = list(map(float, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"4000 7600 9200 14000 21000\n3000 12000 30000","out":"-0.059 0.471 1.529\nOraliqdan tashqari: 2"},{"in":"0 10\n5 10 0","out":"0.5 1.0 0.0\nOraliqdan tashqari: 0","nom":"chegaralar ichida"},{"in":"20 40 60\n10 70","out":"-0.25 1.25\nOraliqdan tashqari: 2"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4000 7600 9200 14000 21000\n3000 12000 30000","out":"-0.059 0.471 1.529\nOraliqdan tashqari: 2"},{"in":"0 10\n5 10 0","out":"0.5 1.0 0.0\nOraliqdan tashqari: 0","nom":"在边界范围内"},{"in":"20 40 60\n10 70","out":"-0.25 1.25\nOraliqdan tashqari: 2"}]</script>
   <script type="text/plain" class="yechim">
 train = list(map(float, input().split()))
 test = list(map(float, input().split()))
@@ -973,7 +973,7 @@ print("Oraliqdan tashqari:", sum(1 for v in z if v < 0 or v > 1))
 mu, sigma = map(float, input().split())
 z = list(map(float, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"70.0 21.7\n0 1 -1.5 2.2","out":"70.0 91.7 37.5 117.7"},{"in":"960 308.869\n-1.166 1.748","out":"599.9 1499.9"},{"in":"0 1\n0.5 -0.5","out":"0.5 -0.5","nom":"allaqachon standart"}]</script>
+  <script type="application/json" class="testlar">[{"in":"70.0 21.7\n0 1 -1.5 2.2","out":"70.0 91.7 37.5 117.7"},{"in":"960 308.869\n-1.166 1.748","out":"599.9 1499.9"},{"in":"0 1\n0.5 -0.5","out":"0.5 -0.5","nom":"已经标准化"}]</script>
   <script type="text/plain" class="yechim">
 mu, sigma = map(float, input().split())
 z = list(map(float, input().split()))
@@ -1071,7 +1071,7 @@ Zte = sc.fit_transform(X_test)
 print("Test o'rtachasi:", np.round(Zte.mean(axis=1), 3).tolist())
 print("Train o'rtachasi:", (np.round(Ztr.mean(axis=0), 3) + 0.0).tolist())
   </script>
-  <script type="application/json" class="testlar">[{"in":"","out":"Test o'rtachasi: [0.412, 0.808]\nTrain o'rtachasi: [0.0, 0.0]","nom":"to‘g‘ri masshtablash"}]</script>
+  <script type="application/json" class="testlar">[{"in":"","out":"Test o'rtachasi: [0.412, 0.808]\nTrain o'rtachasi: [0.0, 0.0]","nom":"正确的缩放"}]</script>
   <script type="text/plain" class="yechim">
 import numpy as np
 from sklearn.preprocessing import StandardScaler
@@ -1105,7 +1105,7 @@ X, y = load_wine(return_X_y=True)
 variantlar = [("yoq", None), ("minmax", MinMaxScaler()), ("standard", StandardScaler()), ("robust", RobustScaler())]
 # har variant uchun ikki model, cross_val_score(cv=5)
     </script>
-    <script type="application/json" class="testlar">[{"in":"","out":"yoq: knn=0.691 tree=0.888\nminmax: knn=0.95 tree=0.888\nstandard: knn=0.949 tree=0.888\nrobust: knn=0.938 tree=0.888\nG‘olib: minmax","nom":"turnir jadvali"}]</script>
+    <script type="application/json" class="testlar">[{"in":"","out":"yoq: knn=0.691 tree=0.888\nminmax: knn=0.95 tree=0.888\nstandard: knn=0.949 tree=0.888\nrobust: knn=0.938 tree=0.888\nG‘olib: minmax","nom":"赛事积分榜"}]</script>
     <script type="text/plain" class="yechim">
 import numpy as np
 from sklearn.datasets import load_wine
@@ -1139,7 +1139,7 @@ print("G‘olib:", eng_nom)
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"数值为 10、20、30。经 Min-Max 后 20 变成多少？","o":["0.5","0.2","1.0","0.67"],"a":0,"e":"(20 − 10)/(30 − 10) = 0.5."},
    {"q":"μ = 50，σ = 10。x = 70 的 z-score 是多少？","o":["2","0.7","20","−2"],"a":0,"e":"(70 − 50)/10 = 2——比均值高 2 σ。"},
-   {"q":"哪个模型对缩放最敏感？","o":["k-NN","Decision Tree","Random Forest","Gradient Boosting"],"a":0,"e":"k-NN 直接依赖距离。"},
+   {"q":"哪个模型对缩放最敏感？","o":["k-NN","Decision Tree","随机森林（Random Forest）","Gradient Boosting"],"a":0,"e":"k-NN 直接依赖距离。"},
    {"q":"测试集的正确缩放方式是什么？","o":["scaler.transform(X_test)（scaler 在训练集上 fit）","scaler.fit_transform(X_test)","不对测试集做缩放","把训练集和测试集合并后 fit"],"a":0,"e":"参数只从训练集中获取。"},
    {"q":"工资中有一个非常大的异常值。哪个缩放器合适？","o":["RobustScaler","MinMaxScaler","都不是","feature_range=(0, 100) 的 MinMaxScaler"],"a":0,"e":"中位数和 IQR 对异常值稳健。"}]
   </script></div>
@@ -1396,7 +1396,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

@@ -844,7 +844,7 @@ print("O‘rganilgan chegara:", eng_yaxshi, "-> aniqlik:", aniqlik(eng_yaxshi))
     }
     function msg(t){ w.querySelector('.m01-msg').innerHTML=t; }
     function after(){ var st=stats(); if(!P.length){ msg('Нажимайте на поле, чтобы добавить точки.'); return; } if(st[1]===1) msg(':ik-tabrik: Модель правильно разделила все обучающие примеры. Теперь в режиме «Предсказать для нового студента» нажмите на поле: процент внутри жёлтого круга — вероятность сдать экзамен.'); else if(ep>0) msg('Точность: '+Math.round(st[1]*100)+'%. Некоторые точки остались «не с той стороны» — прямой линией их не разделить. Это естественно: в реальных данных тоже бывает шум.'); }
-    cv.addEventListener('pointerdown',function(e){ var r=cv.getBoundingClientRect(), x=(e.clientX-r.left)*W/r.width, y=(e.clientY-r.top)*H/r.height; var s=(x-X0)/XW*12, d=(Y0-y)/YH*100; if(s<0||s>12||d<0||d>100) return; s=Math.round(s*10)/10; d=Math.round(d); if(mode==='p'){ if(!ep){ msg(':ik-ogoh: Сначала обучите модель — необученная модель всем выдаёт 50%.'); } preds.push([s,d]); if(preds.length>6) preds.shift(); var pr=prob(s/12,d/100); if(ep) msg('Новый студент: '+s+' soat, '+d+'% посещаемости → вероятность сдать <b>'+Math.round(pr*100)+'%</b> → bashorat: <b>'+(pr>=.5?'Сдаст':'Yiqiladi')+'</b>.'); } else { P.push([s,d,+mode]); } draw(); });
+    cv.addEventListener('pointerdown',function(e){ var r=cv.getBoundingClientRect(), x=(e.clientX-r.left)*W/r.width, y=(e.clientY-r.top)*H/r.height; var s=(x-X0)/XW*12, d=(Y0-y)/YH*100; if(s<0||s>12||d<0||d>100) return; s=Math.round(s*10)/10; d=Math.round(d); if(mode==='p'){ if(!ep){ msg(':ik-ogoh: Сначала обучите модель — необученная модель всем выдаёт 50%.'); } preds.push([s,d]); if(preds.length>6) preds.shift(); var pr=prob(s/12,d/100); if(ep) msg('Новый студент: '+s+' ч, '+d+'% посещаемости → вероятность сдать <b>'+Math.round(pr*100)+'%</b> → прогноз: <b>'+(pr>=.5?'Сдаст':'Yiqiladi')+'</b>.'); } else { P.push([s,d,+mode]); } draw(); });
     w.querySelectorAll('.m01-m').forEach(function(b){ b.addEventListener('click',function(){ w.querySelectorAll('.m01-m').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); mode=b.getAttribute('data-m'); }); });
     w.querySelector('.m01-go').addEventListener('click',function(){ if(timer) return; var k=0; timer=setInterval(function(){ for(var i=0;i<10;i++) step(); k+=10; draw(); if(k>=300){ clearInterval(timer); timer=null; after(); } },30); });
     w.querySelector('.m01-one').addEventListener('click',function(){ step(); draw(); after(); });
@@ -866,10 +866,10 @@ print("O‘rganilgan chegara:", eng_yaxshi, "-> aniqlik:", aniqlik(eng_yaxshi))
   </tbody></table></div>
   <p>Есть и промежуточные виды: <b>semi-supervised</b> (немного размеченных и много неразмеченных данных) и <b>self-supervised</b> (ответ берётся из самих данных — например, языковая модель учится предсказывать следующее слово в тексте). В этом курсе мы работаем в основном с первыми двумя видами: лекции 5–10 — supervised, лекции 11–12 — unsupervised.</p>
   <div class="w-quiz" data-title="Какой это вид обучения?"><script type="application/json">
-  [{"q":"Банк строит модель, которая оценивает нового заявителя по данным «вернул / не вернул» о 50 000 старых кредитов.","o":["Supervised (klassifikatsiya)","Unsupervised (klasterlash)","Reinforcement","Это не ML"],"a":0,"e":"Результат (label) каждого старого кредита известен — это обучение с учителем, а ответ — класс (один из двух)."},
-   {"q":"Супермаркет хочет разделить покупателей на группы по их покупательским привычкам, но группы заранее неизвестны.","o":["Unsupervised (klasterlash)","Supervised (regressiya)","Reinforcement","Supervised (klassifikatsiya)"],"a":0,"e":"Ответов (названий групп) нет — алгоритм сам объединяет похожих покупателей в группы."},
+  [{"q":"Банк строит модель, которая оценивает нового заявителя по данным «вернул / не вернул» о 50 000 старых кредитов.","o":["Supervised (классификация)","Unsupervised (кластеризация)","Reinforcement","Это не ML"],"a":0,"e":"Результат (label) каждого старого кредита известен — это обучение с учителем, а ответ — класс (один из двух)."},
+   {"q":"Супермаркет хочет разделить покупателей на группы по их покупательским привычкам, но группы заранее неизвестны.","o":["Unsupervised (кластеризация)","Supervised (регрессия)","Reinforcement","Supervised (классификация)"],"a":0,"e":"Ответов (названий групп) нет — алгоритм сам объединяет похожих покупателей в группы."},
    {"q":"Программа учится, миллионы раз играя в шахматы сама с собой и «поощряя» ходы из выигранных партий.","o":["Reinforcement","Supervised","Unsupervised","Традиционное программирование"],"a":0,"e":"Агент действует и улучшает стратегию на основе награды (победы)."},
-   {"q":"Автосалон хочет предсказывать рыночную цену машины (в сумах) по её году выпуска, пробегу и модели.","o":["Supervised (regressiya)","Supervised (klassifikatsiya)","Unsupervised","Reinforcement"],"a":0,"e":"Ответ — непрерывное число (цена), в старых объявлениях оно известно. Это регрессия."}]
+   {"q":"Автосалон хочет предсказывать рыночную цену машины (в сумах) по её году выпуска, пробегу и модели.","o":["Supervised (регрессия)","Supervised (классификация)","Unsupervised","Reinforcement"],"a":0,"e":"Ответ — непрерывное число (цена), в старых объявлениях оно известно. Это регрессия."}]
   </script></div>
 
   <h3>5. История развития: путь длиной 80 лет</h3>
@@ -901,7 +901,7 @@ print("O‘rganilgan chegara:", eng_yaxshi, "-> aniqlik:", aniqlik(eng_yaxshi))
       ['1943','x','Первая модель искусственного нейрона','У. Мак-Каллок и У. Питтс описали нейрон мозга простой математической моделью: если сумма входов превышает порог, нейрон «срабатывает». Прадед современных нейронных сетей.'],
       ['1950','x','Алан Тьюринг: «Может ли машина мыслить?»','В статье «Computing Machinery and Intelligence» предложена «игра в имитацию» — идея, позже названная тестом Тьюринга. Тьюринг обсуждал и идею обучающейся машины.'],
       ['1956','b','Дартмутский семинар: AI рождается как наука','Летний семинар с участием Джона Маккарти, Марвина Минского, Клода Шеннона и других. Термин «Artificial Intelligence» Маккарти употребил в заявке 1955 года. Началась первая «весна».'],
-      ['1958','b','Rozenblatt perseptroni','Фрэнк Розенблатт создал перцептрон, обучающийся на примерах. Пресса называла его чуть ли не «электронным мозгом» — ожидания были очень велики.'],
+      ['1958','b','Перцептрон Розенблатта','Фрэнк Розенблатт создал перцептрон, обучающийся на примерах. Пресса называла его чуть ли не «электронным мозгом» — ожидания были очень велики.'],
       ['1959','b','Термин «machine learning»','Артур Самуэль (IBM), работая над программой для шашек, обучавшейся в игре сама с собой, популяризировал термин «машинное обучение»: дать компьютеру способность учиться без явного программирования.'],
       ['1969','q','Книга «Perceptrons»','М. Минский и С. Пейперт показали, что однослойный перцептрон не может решить даже такую простую задачу, как XOR. Интерес к нейронным сетям резко упал.'],
       ['1974–1980','q','Первая «зима AI»','Обещания не были выполнены, вычислительной мощности не хватило — государства и компании сократили финансирование.'],
@@ -914,7 +914,7 @@ print("O‘rganilgan chegara:", eng_yaxshi, "-> aniqlik:", aniqlik(eng_yaxshi))
       ['2016','b','AlphaGo','Программа AlphaGo от DeepMind обыграла Ли Седоля, одного из чемпионов мира по го, со счётом 4:1. Соединение глубокого обучения и reinforcement learning.'],
       ['2017','b','Transformer','Статья «Attention Is All You Need» представила архитектуру Transformer — основу современных больших языковых моделей (LLM).'],
       ['2022','b','ChatGPT','30 ноября OpenAI открыла ChatGPT для всех. Генеративный AI стал повседневным инструментом.'],
-      ['2024','x','Nobel mukofotlari','Нобелевская премия по физике — Дж. Хопфилду и Дж. Хинтону за основы нейронных сетей; по химии — Д. Хассабису и Дж. Джамперу (AlphaFold), а также Д. Бейкеру за работы по структуре белков.']
+      ['2024','x','Нобелевские премии','Нобелевская премия по физике — Дж. Хопфилду и Дж. Хинтону за основы нейронных сетей; по химии — Д. Хассабису и Дж. Джамперу (AlphaFold), а также Д. Бейкеру за работы по структуре белков.']
     ];
     var box=w.querySelector('.m01-yr'), cd=w.querySelector('.m01-card'), cur=0;
     var TAG={b:['b','AI bahori'],q:['q','AI qishi'],x:['x','Важное событие']};
@@ -927,7 +927,7 @@ print("O‘rganilgan chegara:", eng_yaxshi, "-> aniqlik:", aniqlik(eng_yaxshi))
   </script>
   <div class="callout tip"><span class="ct">Урок истории</span><p>Обе «зимы» наступили по одной причине: <b>обещания опередили возможности</b>. Сегодняшние успехи — результат соединения трёх факторов: (1) <b>огромные объёмы данных</b> благодаря интернету и смартфонам, (2) <b>дешёвые вычислительные мощности</b> вроде GPU, (3) <b>более совершенные алгоритмы</b>. Без любого из них не заработает даже самая лучшая идея.</p></div>
   <div class="w-order" data-title="Расположите события в хронологическом порядке" data-desc="Расположите от самого старого к самому новому."><script type="application/json">
-  ["Статья Тьюринга «Computing Machinery and Intelligence»","Дартмутский семинар — «искусственный интеллект» как область науки","Rozenblatt perseptroni","Популяризация метода backpropagation","Deep Blue победил Каспарова","AlexNet победил на конкурсе ImageNet","AlphaGo обыграл Ли Седоля","ChatGPT открыт для всех"]
+  ["Статья Тьюринга «Computing Machinery and Intelligence»","Дартмутский семинар — «искусственный интеллект» как область науки","Перцептрон Розенблатта","Популяризация метода backpropagation","Deep Blue победил Каспарова","AlexNet победил на конкурсе ImageNet","AlphaGo обыграл Ли Седоля","ChatGPT открыт для всех"]
   </script></div>
 
   <h3>6. Первая «настоящая» ML-программа</h3>
@@ -1007,7 +1007,7 @@ def aniqlik(chegara)
 eng = max(range(0, 11), key=aniqlik)
 print(f"Eng yaxshi chegara: {eng}, aniqlik: {aniqlik(eng}")
   </script>
-  <script type="application/json" class="testlar">[{"in":"","out":"Eng yaxshi chegara: 4, aniqlik: 0.9","nom":"natija"}]</script>
+  <script type="application/json" class="testlar">[{"in":"","out":"Eng yaxshi chegara: 4, aniqlik: 0.9","nom":"результат"}]</script>
   <script type="text/plain" class="yechim">
 data = [(1, 0), (2, 0), (2, 0), (3, 0), (4, 1), (5, 0), (6, 1), (7, 1), (8, 1), (9, 1)]
 
@@ -1058,7 +1058,7 @@ data = [(1, 0), (2, 0), (2, 0), (3, 0), (4, 1), (5, 0), (6, 1), (7, 1), (8, 1), 
 t = int(input())
 # shu yerdan davom ettiring
     </script>
-    <script type="application/json" class="testlar">[{"in":"5","out":"Aniqlik: 0.80","nom":"t = 5"},{"in":"4","out":"Aniqlik: 0.90","nom":"t = 4"},{"in":"0","out":"Aniqlik: 0.50","nom":"t = 0 (hammasi «o‘tadi»)"},{"in":"10","out":"Aniqlik: 0.50","nom":"t = 10 (hammasi «yiqiladi»)"},{"in":"7","out":"Aniqlik: 0.80","nom":"t = 7"}]</script>
+    <script type="application/json" class="testlar">[{"in":"5","out":"Aniqlik: 0.80","nom":"t = 5"},{"in":"4","out":"Aniqlik: 0.90","nom":"t = 4"},{"in":"0","out":"Aniqlik: 0.50","nom":"t = 0 (все «проходят»)"},{"in":"10","out":"Aniqlik: 0.50","nom":"t = 10 (все «проваливаются»)"},{"in":"7","out":"Aniqlik: 0.80","nom":"t = 7"}]</script>
     <script type="text/plain" class="yechim">
 data = [(1, 0), (2, 0), (2, 0), (3, 0), (4, 1), (5, 0), (6, 1), (7, 1), (8, 1), (9, 1)]
 t = int(input())
@@ -1075,11 +1075,11 @@ print(f"Aniqlik: {togri / len(data):.2f}")
 <section class="sec" data-toc="Итоговый тест" data-sub="Контроль">
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 1"><script type="application/json">
-  [{"q":"Каково правильное соотношение между AI, ML и DL?","o":["DL ML AI","AI ML DL","МЛ ДЛ АИ","Все три никак не связаны друг с другом"],"a":0,"e":"Глубокое обучение — раздел ML, а ML — раздел AI."},
+  [{"q":"Каково правильное соотношение между AI, ML и DL?","o":["DL ⊂ ML ⊂ AI","AI ⊂ ML ⊂ DL","ML ⊂ DL ⊂ AI","Все три никак не связаны друг с другом"],"a":0,"e":"Глубокое обучение — раздел ML, а ML — раздел AI."},
    {"q":"В чём главное отличие машинного обучения от традиционного программирования?","o":["Правила выучиваются из примеров автоматически","Программа пишется на языке Python","Программа подключается к интернету","Программа работает быстрее"],"a":0,"e":"В ML на входе — данные и ответы, на выходе — правило (модель)."},
-   {"q":"Что означает буква E в определении Митчелла?","o":["Опыт (обучающие данные)","Ошибка","Samaradorlik","Epoxa"],"a":0,"e":"T — задача, E — опыт (experience), P — мера качества (performance)."},
+   {"q":"Что означает буква E в определении Митчелла?","o":["Опыт (обучающие данные)","Ошибка","Эффективность","Эпоха"],"a":0,"e":"T — задача, E — опыт (experience), P — мера качества (performance)."},
    {"q":"Тип обучения, при котором известен правильный ответ каждого примера:","o":["Supervised learning","Unsupervised learning","Reinforcement learning","Clustering"],"a":0,"e":"Обучение с учителем — ответы (label) есть."},
-   {"q":"Тип, при котором агент учится через награды и штрафы:","o":["Reinforcement learning","Supervised learning","Unsupervised learning","Feature engineering"],"a":0,"e":"Например, AlphaGo и игровые боты."},
+   {"q":"Тип, при котором агент учится через награды и штрафы:","o":["Reinforcement learning","Supervised learning","Unsupervised learning","Конструирование признаков (Feature engineering)"],"a":0,"e":"Например, AlphaGo и игровые боты."},
    {"q":"С каким событием связан термин «Artificial Intelligence» как область науки?","o":["Дартмутский семинар 1956 года","Матч Deep Blue 1997 года","Конкурс ImageNet 2012 года","Статья о backpropagation 1986 года"],"a":0,"e":"Дартмутский семинар, организованный Маккарти и коллегами, считается «местом рождения» AI."},
    {"q":"Что было главной причиной первой «зимы AI»?","o":["Невыполненные обещания и нехватка вычислительной мощности","Появление интернета","Дороговизна графических процессоров GPU","Отсутствие языка программирования Python"],"a":0,"e":"Когда ожидаемых результатов не получилось, финансирование сократили."},
    {"q":"Какая из следующих задач является задачей регрессии?","o":["Предсказать рыночную цену автомобиля","Разделить письма на спам и не спам","Разделить клиентов на группы","Определить, есть ли на изображении кошка"],"a":0,"e":"Ответ — непрерывное число. Остальные — классификация или кластеризация."},
@@ -1335,7 +1335,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

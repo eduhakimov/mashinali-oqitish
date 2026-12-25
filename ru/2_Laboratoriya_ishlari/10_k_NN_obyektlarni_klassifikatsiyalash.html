@@ -669,12 +669,12 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"k-NN klassifikatori","d":"Присваивает новому объекту класс большинством голосов k ближайших обучающих примеров. sklearn: KNeighborsClassifier."},
-   {"t":"k-NN regressori","d":"Предсказывает (взвешенное) среднее значений соседей. sklearn: KNeighborsRegressor."},
-   {"t":"Расстояние Минковского","d":"(Σ|aᵢ − bᵢ|ᵖ)^(1/p). p = 1 — Manxetten, p = 2 — Evklid, p → ∞ — Chebyshev."},
+   {"t":"Классификатор k-NN","d":"Присваивает новому объекту класс большинством голосов k ближайших обучающих примеров. sklearn: KNeighborsClassifier."},
+   {"t":"Регрессор k-NN","d":"Предсказывает (взвешенное) среднее значений соседей. sklearn: KNeighborsRegressor."},
+   {"t":"Расстояние Минковского","d":"(Σ|aᵢ − bᵢ|ᵖ)^(1/p). p = 1 — манхэттенское, p = 2 — евклидово, p → ∞ — Чебышёва."},
    {"t":"MinMaxScaler","d":"x′ = (x − min) / (max − min). Каждый признак приводится к диапазону [0, 1]."},
    {"t":"StandardScaler","d":"z = (x − μ) / σ. Среднее 0, стандартное отклонение 1. Устойчивее к выбросам, чем MinMax."},
-   {"t":"Leave-one-out (LOO)","d":"Каждый объект по очереди становится тестовым, обучение — на остальных. Для k-NN очень естественно и дёшево."},
+   {"t":"Проверка с исключением по одному (Leave-one-out, LOO)","d":"Каждый объект по очереди становится тестовым, обучение — на остальных. Для k-NN очень естественно и дёшево."},
    {"t":"Кросс-валидация","d":"Разбиение данных на K частей и поочерёдное тестирование на каждой — надёжный способ выбора гиперпараметра (k)."},
    {"t":"weights=\"distance\"","d":"Голос соседа пропорционален 1/d — близкий сосед влияет сильнее."}
   ]
@@ -722,7 +722,7 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout warn"><span class="ct">Запомните</span><p>В k-NN <b>масштабирование — часть алгоритма</b>. Поместите его в Pipeline: <code>make_pipeline(StandardScaler(), KNeighborsClassifier())</code>. Тогда в каждом фолде cross-validation скейлер обучается только на обучающей части.</p></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"Minkowski masofasi p = 1 da Manxetten masofasiga teng.","a":true,"e":"(Σ|d|¹)¹ = Σ|d|."},
+  [{"s":"При p = 1 расстояние Минковского равно манхэттенскому расстоянию.","a":true,"e":"(Σ|d|¹)¹ = Σ|d|."},
    {"s":"После MinMaxScaler все значения лежат в [0, 1] (на обучающей выборке).","a":true,"e":"А на test значения вне min/max обучающей выборки могут быть меньше 0 или больше 1."},
    {"s":"В k-NN правильно выбирать k по точности на обучающей выборке.","a":false,"e":"k = 1 на обучении всегда даёт 100%. Нужна валидация или кросс-валидация."},
    {"s":"KNeighborsRegressor возвращает среднее значений соседей.","a":true,"e":"Если weights=\"distance\" — взвешенное среднее."}]
@@ -841,7 +841,7 @@ print("Bashorat:", Counter(s for d, s, _ in masofa[:5]).most_common(1)[0][0])
     <div class="a10-bar">
       <label>Масштаб: <select class="a10-m"><option value="raw">Нет (г и см равны)</option><option value="mm">MinMaxScaler</option><option value="st" selected>StandardScaler</option></select></label>
       <label>Расстояние: <select class="a10-d"><option value="e">Евклид</option><option value="m">Манхэттен</option><option value="c">Chebyshev</option></select></label>
-      <label>к = <b class="a10-kv">5</b> <input type="range" class="a10-k" min="1" max="15" step="1" value="5"></label>
+      <label>k = <b class="a10-kv">5</b> <input type="range" class="a10-k" min="1" max="15" step="1" value="5"></label>
     </div>
     <canvas width="640" height="380" aria-label="Поле фруктов"></canvas>
     <div class="a10-bar a10-leg"><span><i style="background:#FB7185"></i>яблоко</span><span><i style="background:#34D399"></i>груша</span><span><i style="background:#FBBF24"></i>айва</span><span><i style="background:#fff"></i>запрос</span></div>
@@ -872,7 +872,7 @@ print("Bashorat:", Counter(s for d, s, _ in masofa[:5]).most_common(1)[0][0])
       cx.clearRect(0,0,cv.width,cv.height);
       cx.strokeStyle='rgba(133,128,176,.35)'; cx.beginPath(); cx.moveTo(20,20); cx.lineTo(20,360); cx.lineTo(620,360); cx.stroke();
       cx.fillStyle='#8580B0'; cx.font='12px Inter, sans-serif';
-      cx.fillText(md==='raw'?'вес (г)  →':'вес (масштабированный) →',470,375); cx.fillText(md==='raw'?'↑ диаметр (см) — одна и та же единица!':'↑ diametr (masshtablangan)',26,16);
+      cx.fillText(md==='raw'?'вес (г)  →':'вес (масштабированный) →',470,375); cx.fillText(md==='raw'?'↑ диаметр (см) — одна и та же единица!':'↑ диаметр (масштабированный)',26,16);
       var qt=tr(q), R=D.map(function(r){ return {d:dist(tr(r),qt),c:r[2],r:r}; }).sort(function(a,b){ return a.d-b.d; }), nb=R.slice(0,k), v=[0,0,0];
       nb.forEach(function(n){ v[n.c]++; }); var bc=v.indexOf(Math.max.apply(null,v));
       var rad=nb[nb.length-1].d, c0=P(qt), t=w.querySelector('.a10-d').value;
@@ -885,7 +885,7 @@ print("Bashorat:", Counter(s for d, s, _ in masofa[:5]).most_common(1)[0][0])
       nb.forEach(function(n){ var p=P(tr(n.r)); cx.beginPath(); cx.moveTo(c0[0],c0[1]); cx.lineTo(p[0],p[1]); cx.strokeStyle=COL[n.c]; cx.stroke(); });
       D.forEach(function(r){ var p=P(tr(r)); cx.beginPath(); cx.arc(p[0],p[1],6,0,7); cx.fillStyle=COL[r[2]]; cx.fill(); });
       cx.beginPath(); cx.arc(c0[0],c0[1],8,0,7); cx.fillStyle='#fff'; cx.fill(); cx.lineWidth=3; cx.strokeStyle=COL[bc]; cx.stroke(); cx.lineWidth=1;
-      w.querySelector('.a10-o').textContent='Запрос: '+q[0].toFixed(0)+' g, '+q[1].toFixed(2)+' sm → bashorat: '+NOM[bc].toUpperCase()+'   (голоса: яблоко '+v[0]+', nok '+v[1]+', behi '+v[2]+')\n3 ближайших: '+nb.slice(0,3).map(function(n){ return NOM[n.c]+' ('+n.r[0]+' g, '+n.r[1]+' sm)'; }).join('; ')+(md==='raw'?'\nВнимание: в этом режиме расстояние определяет почти только вес.':'');
+      w.querySelector('.a10-o').textContent='Запрос: '+q[0].toFixed(0)+' g, '+q[1].toFixed(2)+' см → прогноз: '+NOM[bc].toUpperCase()+'   (голоса: яблоко '+v[0]+', nok '+v[1]+', behi '+v[2]+')\n3 ближайших: '+nb.slice(0,3).map(function(n){ return NOM[n.c]+' ('+n.r[0]+' g, '+n.r[1]+' sm)'; }).join('; ')+(md==='raw'?'\nВнимание: в этом режиме расстояние определяет почти только вес.':'');
     }
     cv.addEventListener('click',function(e){
       var b=cv.getBoundingClientRect(), px=(e.clientX-b.left)*cv.width/b.width, py=(e.clientY-b.top)*cv.height/b.height;
@@ -990,7 +990,7 @@ a = list(map(float, input().split()))
 b = list(map(float, input().split()))
 p = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"0 0\n3 4\n2","out":"5.000","nom":"Evklid"},{"in":"0 0\n3 4\n1","out":"7.000","nom":"Manxetten"},{"in":"0 0\n3 4\n3","out":"4.498"},{"in":"1 2 3\n4 6 8\n2","out":"7.071","nom":"3 o‘lcham"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0 0\n3 4\n2","out":"5.000","nom":"Евклидово"},{"in":"0 0\n3 4\n1","out":"7.000","nom":"Манхэттенское"},{"in":"0 0\n3 4\n3","out":"4.498"},{"in":"1 2 3\n4 6 8\n2","out":"7.071","nom":"3 измерения"}]</script>
   <script type="text/plain" class="yechim">
 a = list(map(float, input().split()))
 b = list(map(float, input().split()))
@@ -1002,7 +1002,7 @@ print(f"{sum(abs(x - y) ** p for x, y in zip(a, b)) ** (1 / p):.3f}")
   <script type="text/plain" class="kod">
 x = list(map(float, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"140 175 320","out":"0.000 0.194 1.000"},{"in":"6.0 6.3 9.2 7.6","out":"0.000 0.094 1.000 0.500"},{"in":"5 5 5","out":"0.000 0.000 0.000","nom":"o‘zgarmas ustun"}]</script>
+  <script type="application/json" class="testlar">[{"in":"140 175 320","out":"0.000 0.194 1.000"},{"in":"6.0 6.3 9.2 7.6","out":"0.000 0.094 1.000 0.500"},{"in":"5 5 5","out":"0.000 0.000 0.000","nom":"постоянный столбец"}]</script>
   <script type="text/plain" class="yechim">
 x = list(map(float, input().split()))
 mn, mx = min(x), max(x)
@@ -1033,7 +1033,7 @@ og, di, k = input().split()
 q = (float(og), float(di))
 k = int(k)
   </script>
-  <script type="application/json" class="testlar">[{"in": "175 6.3 5", "nom": "og‘irlik aldaydi", "out": "nok"}, {"in": "165 7.3 3", "out": "olma"}, {"in": "300 8.5 5", "out": "behi"}, {"in": "205 6.6 1", "out": "nok"}, {"in": "178 7.0 7", "out": "olma"}]</script>
+  <script type="application/json" class="testlar">[{"in": "175 6.3 5", "nom": "вес обманывает", "out": "nok"}, {"in": "165 7.3 3", "out": "olma"}, {"in": "300 8.5 5", "out": "behi"}, {"in": "205 6.6 1", "out": "nok"}, {"in": "178 7.0 7", "out": "olma"}]</script>
   <script type="text/plain" class="yechim">
 X = [(150, 7.0), (170, 7.4), (140, 6.8), (180, 7.6), (160, 7.2), (155, 7.1), (175, 7.5), (145, 6.9),
      (180, 6.2), (200, 6.5), (170, 6.0), (210, 6.7), (190, 6.3), (220, 6.8), (185, 6.1), (195, 6.4),
@@ -1108,7 +1108,7 @@ csv = "ogirlik,diametr,tur\n150,7.0,olma\n170,7.4,olma\n140,6.8,olma\n180,7.6,ol
 df = pd.read_csv(io.StringIO(csv))
 k = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in": "1", "out": "Masshtabsiz: 0.778\nMasshtab bilan: 1.000"}, {"in": "3", "out": "Masshtabsiz: 0.778\nMasshtab bilan: 1.000"}, {"in": "9", "nom": "katta k", "out": "Masshtabsiz: 0.778\nMasshtab bilan: 1.000"}]</script>
+  <script type="application/json" class="testlar">[{"in": "1", "out": "Masshtabsiz: 0.778\nMasshtab bilan: 1.000"}, {"in": "3", "out": "Masshtabsiz: 0.778\nMasshtab bilan: 1.000"}, {"in": "9", "nom": "большой k", "out": "Masshtabsiz: 0.778\nMasshtab bilan: 1.000"}]</script>
   <script type="text/plain" class="yechim">
 import io
 import numpy as np
@@ -1140,7 +1140,7 @@ from sklearn.neighbors import KNeighborsClassifier
 X, y = load_iris(return_X_y=True)
 K = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in": "15", "out": "k = 13\nCV: 0.967"}, {"in": "5", "out": "k = 5\nCV: 0.953"}, {"in": "1", "nom": "faqat k = 1", "out": "k = 1\nCV: 0.947"}]</script>
+  <script type="application/json" class="testlar">[{"in": "15", "out": "k = 13\nCV: 0.967"}, {"in": "5", "out": "k = 5\nCV: 0.953"}, {"in": "1", "nom": "только k = 1", "out": "k = 1\nCV: 0.947"}]</script>
   <script type="text/plain" class="yechim">
 import numpy as np
 from sklearn.datasets import load_iris
@@ -1260,10 +1260,10 @@ print("Bashoratlar bir xil:", bool((mine == skl).all()))
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Если вес (г) и диаметр (см) не масштабировать, что в основном определяет расстояние в k-NN?","o":["Вес","Diametr","Ikkalasi teng","Sinf nomi"],"a":0,"e":"Различия веса — десятки, а различия диаметра меньше 1."},
+  [{"q":"Если вес (г) и диаметр (см) не масштабировать, что в основном определяет расстояние в k-NN?","o":["Вес","Диаметр","Оба равны","Название класса"],"a":0,"e":"Различия веса — десятки, а различия диаметра меньше 1."},
    {"q":"Какая формула у MinMaxScaler?","o":["(x − min) / (max − min)","(x − μ) / σ","x / max","log(x)"],"a":0,"e":"Результат на обучающей выборке — в диапазоне [0, 1]."},
    {"q":"Расстояние Чебышёва между (0, 0) и (3, 4)?","o":["4","5","7","3"],"a":0,"e":"max(|3|, |4|) = 4."},
-   {"q":"Какое расстояние использует KNeighborsClassifier(p=1)?","o":["Manxetten","Evklid","Chebyshev","Kosinus"],"a":0,"e":"Minkowski p = 1."},
+   {"q":"Какое расстояние использует KNeighborsClassifier(p=1)?","o":["Манхэттенское","Евклидово","Chebyshev","Косинус"],"a":0,"e":"Minkowski p = 1."},
    {"q":"Как правильно выбирать k?","o":["Лучшая средняя точность по кросс-валидации","k с максимальной точностью на обучении","Всегда k = 1","Лучшее k на тестовой выборке"],"a":0,"e":"Точность на обучении выберет k = 1, а выбор по тесту — утечка (leakage)."}]
   </script></div>
 </section>
@@ -1286,10 +1286,10 @@ print("Bashoratlar bir xil:", bool((mine == skl).all()))
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Алгоритм k-NN и функции расстояния»</b> (4 часа). На данных своего варианта: 1) напишите k-NN без библиотек; 2) сравните расстояния: евклидово, манхэттенское и Чебышёва; 3) занесите в таблицу результаты без масштабирования, с MinMax и со Standard; 4) выберите k по кросс-валидации и приведите итоговую точность на тесте.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["load_iris: barcha 4 belgi, k = 1…20, uch xil masofa.",
+  ["load_iris: все 4 признака, k = 1…20, три разные метрики расстояния.",
    "load_wine: определите влияние масштабирования (3 способа) и лучшее k.",
    "load_breast_cancer: сравните weights=\"uniform\" и \"distance\".",
-   "load_digits: 1797 rasm, 64 belgi; k-NN aniqligi va bashorat vaqtini o‘lchang (time moduli).",
+   "load_digits: 1797 изображений, 64 признака; измерьте точность k-NN и время предсказания (модуль time).",
    "Составленные вами данные из 30 строк: сегмент модели телефона (цена, память ГБ, камера МП) → «бюджетный / средний / флагман».",
    "Составленные вами данные: студенты (посещаемость, средний балл, визиты в библиотеку) → «отличник / хорошо / удовлетворительно».",
    "make_moons(n_samples=200, noise=0.3, random_state=0): проанализируйте точность и форму границы при k = 1, 15, 75.",
@@ -1517,7 +1517,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

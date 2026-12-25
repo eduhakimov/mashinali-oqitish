@@ -678,7 +678,7 @@ code{color:var(--accent)}
    {"t":"Precision","d":"TP / (TP + FP) — how many of the model's “yes” answers are really “yes”."},
    {"t":"Recall (sensitivity, TPR)","d":"TP / (TP + FN) — how many of the actual “yes” cases the model found."},
    {"t":"F1-score","d":"The harmonic mean of precision and recall: 2·P·R / (P + R). It is high only if both are high."},
-   {"t":"Threshold (chegara)","d":"If the probability exceeds this value the answer is “yes”. By default 0.5; changing it controls the balance of precision and recall."},
+   {"t":"Threshold","d":"If the probability exceeds this value the answer is “yes”. By default 0.5; changing it controls the balance of precision and recall."},
    {"t":"ROC-AUC","d":"ROC — the curve of (FPR, TPR) points for all thresholds. AUC — the area under it: 0.5 is random, 1 is ideal."}
   ]
   </script></div>
@@ -693,7 +693,7 @@ code{color:var(--accent)}
   <figure class="fig">
     <svg viewBox="0 0 640 270" role="img" aria-label="Confusion matrix diagram">
       <g font-family="Inter, sans-serif">
-        <text x="390" y="28" text-anchor="middle" fill="#BDB6E2" font-size="14" font-weight="700">BASHORAT</text>
+        <text x="390" y="28" text-anchor="middle" fill="#BDB6E2" font-size="14" font-weight="700">PREDICTION</text>
         <text x="300" y="56" text-anchor="middle" fill="#F1EEFF" font-size="13">spam (+)</text>
         <text x="480" y="56" text-anchor="middle" fill="#F1EEFF" font-size="13">not spam (−)</text>
         <text x="40" y="160" fill="#BDB6E2" font-size="14" font-weight="700" transform="rotate(-90 40 160)" text-anchor="middle">ACTUAL</text>
@@ -832,7 +832,7 @@ print(f"F1-score:    {f1:.3f}")
       h+='<line x1="'+X(t)+'" y1="18" x2="'+X(t)+'" y2="205" stroke="#FBBF24" stroke-width="2.5"/>';
       h+='<text x="'+(X(t)+5)+'" y="28" fill="#FBBF24" font-size="11" font-family="JetBrains Mono">t</text>';
       h+='<text x="24" y="222" fill="#8580B0" font-size="11">0</text><text x="396" y="222" fill="#8580B0" font-size="11" text-anchor="end">1  (model score)</text>';
-      h+='<text x="24" y="16" fill="#FB7185" font-size="11">• ijobiy ('+d.P.length+')</text><text x="150" y="16" fill="#38BDF8" font-size="11">• salbiy ('+d.N.length+')</text>';
+      h+='<text x="24" y="16" fill="#FB7185" font-size="11">• positive ('+d.P.length+')</text><text x="150" y="16" fill="#38BDF8" font-size="11">• negative ('+d.N.length+')</text>';
       w.querySelector('.m09-h').innerHTML=h;
       var R=function(fpr,tpr){ return [25+fpr*190, 205-tpr*190]; }, path='', pts=[];
       for(var k=0;k<=100;k++){ var c=cm(d,1-k/100), tpr=c.tp/(c.tp+c.fn||1), fpr=c.fp/(c.fp+c.tn||1), q=R(fpr,tpr); path+=(k?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)+' '; }
@@ -860,7 +860,7 @@ print(f"F1-score:    {f1:.3f}")
     <tr><td>1.0</td><td>ideal: there is a threshold where all positives are above all negatives</td></tr>
     <tr><td>0.9 – 1.0</td><td>excellent separation</td></tr>
     <tr><td>0.8 – 0.9</td><td>good</td></tr>
-    <tr><td>0.7 – 0.8</td><td>qoniqarli</td></tr>
+    <tr><td>0.7 – 0.8</td><td>satisfactory</td></tr>
     <tr><td>0.5</td><td>random, like tossing a coin (the diagonal line)</td></tr>
     <tr><td>&lt; 0.5</td><td>the model works “backwards” — swapping the prediction would improve it (labels are often mixed up)</td></tr>
   </tbody></table></div>
@@ -927,7 +927,7 @@ print(f"t = {t}: precision = {precision_score(y_te, y_t):.3f}, recall = {recall_
   </div>
 
   <div class="w-tf" data-title="Quick check: metrics"><script type="application/json">
-  [{"s":"Recall = TP / (TP + FP).","a":false,"e":"Bu precision formulasi. Recall = TP / (TP + FN)."},
+  [{"s":"Recall = TP / (TP + FP).","a":false,"e":"That is the precision formula. Recall = TP / (TP + FN)."},
    {"s":"If the threshold is lowered, recall usually rises or stays the same.","a":true,"e":"The model says “yes” to more objects — the positives found do not decrease."},
    {"s":"A model with AUC = 0.5 equals random guessing.","a":true,"e":"The ROC curve coincides with the diagonal."},
    {"s":"On imbalanced data, high accuracy guarantees that the model is good.","a":false,"e":"The accuracy paradox: a model that always names the majority class also gets high accuracy."},
@@ -981,8 +981,8 @@ print(f"F1: {f1:.3f}")
   [["Disease screening — do not miss anyone","Recall"],["An important letter must not go to spam","Precision"],["Balance of precision and recall","F1-score"],["How well the model separates regardless of the threshold","ROC-AUC"],["What share of ordinary letters went to spam","FPR"],["The average of the recall of each class","Balanced accuracy"]]
   </script></div>
   <div class="w-trials" data-title="Predict, then check"><script type="application/json">
-  [{"t":"Hammaga «ha»","task":"<p>The model says “positive” for every object. Positives make up 10% of the data.</p>","predict":{"q":"What are the recall and precision?","o":["Recall = 1, precision = 0.1","Recall = 0.1, precision = 1","Both 0.5","Both 1"],"a":0},"result":"Recall = 1.0, precision = 0.1","why":"No positive is missed (FN = 0), but only 10% of those called “yes” are correct.","more":"So showing recall on its own is also misleading."},
-   {"t":"An inverted model","task":"<p>The model's ROC-AUC came out as 0.2.</p>","predict":{"q":"What should be done?","o":["Throw the model away","Invert the predictions — AUC becomes 0.8","Set the threshold to 0.5","Nothing — this is a good result"],"a":1},"result":"Teskari qilsa AUC = 1 − 0.2 = 0.8","why":"The model separates positives and negatives well, but in the opposite direction. This is often a sign that the labels (0/1) got mixed up.","more":"First check the data and pos_label."},
+  [{"t":"“Yes” for everyone","task":"<p>The model says “positive” for every object. Positives make up 10% of the data.</p>","predict":{"q":"What are the recall and precision?","o":["Recall = 1, precision = 0.1","Recall = 0.1, precision = 1","Both 0.5","Both 1"],"a":0},"result":"Recall = 1.0, precision = 0.1","why":"No positive is missed (FN = 0), but only 10% of those called “yes” are correct.","more":"So showing recall on its own is also misleading."},
+   {"t":"An inverted model","task":"<p>The model's ROC-AUC came out as 0.2.</p>","predict":{"q":"What should be done?","o":["Throw the model away","Invert the predictions — AUC becomes 0.8","Set the threshold to 0.5","Nothing — this is a good result"],"a":1},"result":"If reversed, AUC = 1 − 0.2 = 0.8","why":"The model separates positives and negatives well, but in the opposite direction. This is often a sign that the labels (0/1) got mixed up.","more":"First check the data and pos_label."},
    {"t":"The threshold went up","task":"<p>The threshold was raised from 0.5 to 0.9.</p>","predict":{"q":"How does the number of FP change?","o":["It decreases or stays the same","It goes up","It always drops to zero","It becomes equal to recall"],"a":0},"result":"FP decreases (or stays the same)","why":"The model says “yes” only in very confident cases — false alarms decrease, but FN increases.","more":"Precision usually rises and recall falls."}]
   </script></div>
 </section>
@@ -995,7 +995,7 @@ print(f"F1: {f1:.3f}")
 y = list(map(int, input().split()))
 p = list(map(int, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"1 0 1 1 0 0 1 0\n1 0 0 1 0 1 1 0","out":"TP=3 FP=1 FN=1 TN=3"},{"in":"1 1 1 1\n0 0 0 0","out":"TP=0 FP=0 FN=4 TN=0","nom":"hammasi o‘tkazib yuborildi"},{"in":"0 0 1 0 1\n0 0 1 0 1","out":"TP=2 FP=0 FN=0 TN=3","nom":"ideal model"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1 0 1 1 0 0 1 0\n1 0 0 1 0 1 1 0","out":"TP=3 FP=1 FN=1 TN=3"},{"in":"1 1 1 1\n0 0 0 0","out":"TP=0 FP=0 FN=4 TN=0","nom":"all were missed"},{"in":"0 0 1 0 1\n0 0 1 0 1","out":"TP=2 FP=0 FN=0 TN=3","nom":"ideal model"}]</script>
   <script type="text/plain" class="yechim">
 y = list(map(int, input().split()))
 p = list(map(int, input().split()))
@@ -1010,7 +1010,7 @@ print(f"TP={TP} FP={FP} FN={FN} TN={TN}")
   <script type="text/plain" class="kod">
 TP, FP, FN, TN = map(int, input().split())
   </script>
-  <script type="application/json" class="testlar">[{"in":"80 30 20 870","out":"Accuracy: 0.950\nPrecision: 0.727\nRecall: 0.800\nF1: 0.762"},{"in":"0 0 100 900","out":"Accuracy: 0.900\nPrecision: 0.000\nRecall: 0.000\nF1: 0.000","nom":"dangasa model"},{"in":"45 5 15 35","out":"Accuracy: 0.800\nPrecision: 0.900\nRecall: 0.750\nF1: 0.818"}]</script>
+  <script type="application/json" class="testlar">[{"in":"80 30 20 870","out":"Accuracy: 0.950\nPrecision: 0.727\nRecall: 0.800\nF1: 0.762"},{"in":"0 0 100 900","out":"Accuracy: 0.900\nPrecision: 0.000\nRecall: 0.000\nF1: 0.000","nom":"lazy model"},{"in":"45 5 15 35","out":"Accuracy: 0.800\nPrecision: 0.900\nRecall: 0.750\nF1: 0.818"}]</script>
   <script type="text/plain" class="yechim">
 TP, FP, FN, TN = map(int, input().split())
 acc = (TP + TN) / (TP + FP + FN + TN)
@@ -1029,7 +1029,7 @@ ball = list(map(float, input().split()))
 y = list(map(int, input().split()))
 t = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"0.9 0.8 0.7 0.6 0.55 0.4 0.3 0.2\n1 1 0 1 0 1 0 0\n0.5","out":"Precision: 0.600 Recall: 0.750"},{"in":"0.9 0.8 0.7 0.6 0.55 0.4 0.3 0.2\n1 1 0 1 0 1 0 0\n0.75","out":"Precision: 1.000 Recall: 0.500"},{"in":"0.9 0.8 0.7 0.6 0.55 0.4 0.3 0.2\n1 1 0 1 0 1 0 0\n0.1","out":"Precision: 0.500 Recall: 1.000","nom":"past chegara"},{"in":"0.9 0.8 0.7\n1 0 1\n0.95","out":"Precision: 0.000 Recall: 0.000","nom":"hech kim «+» emas"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0.9 0.8 0.7 0.6 0.55 0.4 0.3 0.2\n1 1 0 1 0 1 0 0\n0.5","out":"Precision: 0.600 Recall: 0.750"},{"in":"0.9 0.8 0.7 0.6 0.55 0.4 0.3 0.2\n1 1 0 1 0 1 0 0\n0.75","out":"Precision: 1.000 Recall: 0.500"},{"in":"0.9 0.8 0.7 0.6 0.55 0.4 0.3 0.2\n1 1 0 1 0 1 0 0\n0.1","out":"Precision: 0.500 Recall: 1.000","nom":"low threshold"},{"in":"0.9 0.8 0.7\n1 0 1\n0.95","out":"Precision: 0.000 Recall: 0.000","nom":"nobody is «+»"}]</script>
   <script type="text/plain" class="yechim">
 ball = list(map(float, input().split()))
 y = list(map(int, input().split()))
@@ -1048,7 +1048,7 @@ print(f"Precision: {pr:.3f} Recall: {rc:.3f}")
 ball = list(map(float, input().split()))
 y = list(map(int, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"0.9 0.8 0.7 0.6 0.55 0.4 0.3 0.2\n1 1 0 1 0 1 0 0","out":"0.812"},{"in":"0.9 0.8 0.3 0.1\n1 1 0 0","out":"1.000","nom":"ideal"},{"in":"0.1 0.2 0.8 0.9\n1 1 0 0","out":"0.000","nom":"teskari"},{"in":"0.5 0.5 0.5 0.5\n1 0 1 0","out":"0.500","nom":"hamma ball teng"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0.9 0.8 0.7 0.6 0.55 0.4 0.3 0.2\n1 1 0 1 0 1 0 0","out":"0.812"},{"in":"0.9 0.8 0.3 0.1\n1 1 0 0","out":"1.000","nom":"ideal"},{"in":"0.1 0.2 0.8 0.9\n1 1 0 0","out":"0.000","nom":"reversed"},{"in":"0.5 0.5 0.5 0.5\n1 0 1 0","out":"0.500","nom":"all scores equal"}]</script>
   <script type="text/plain" class="yechim">
 ball = list(map(float, input().split()))
 y = list(map(int, input().split()))
@@ -1062,7 +1062,7 @@ print(f"{jami / (len(ij) * len(sa)):.3f}")
   <script type="text/plain" class="kod">
 p, r, beta = map(float, input().split())
   </script>
-  <script type="application/json" class="testlar">[{"in":"0.727 0.8 2","out":"0.784","nom":"F2 — recall ustuvor"},{"in":"0.727 0.8 1","out":"0.762","nom":"F1"},{"in":"0.727 0.8 0.5","out":"0.741","nom":"F0.5 — precision ustuvor"},{"in":"0.9 0.3 2","out":"0.346"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0.727 0.8 2","out":"0.784","nom":"F2 — recall has priority"},{"in":"0.727 0.8 1","out":"0.762","nom":"F1"},{"in":"0.727 0.8 0.5","out":"0.741","nom":"F0.5 — precision has priority"},{"in":"0.9 0.3 2","out":"0.346"}]</script>
   <script type="text/plain" class="yechim">
 p, r, beta = map(float, input().split())
 b2 = beta ** 2
@@ -1074,7 +1074,7 @@ print(f"{(1 + b2) * p * r / (b2 * p + r):.3f}")
 y = input().split()
 p = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"olma olma nok behi nok olma behi\nolma nok nok behi nok olma olma","out":"0.711"},{"in":"a b c\na b c","out":"1.000","nom":"ideal"},{"in":"a a a b\na a a a","out":"0.429","nom":"kichik sinf yo‘qoldi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"olma olma nok behi nok olma behi\nolma nok nok behi nok olma olma","out":"0.711"},{"in":"a b c\na b c","out":"1.000","nom":"ideal"},{"in":"a a a b\na a a a","out":"0.429","nom":"the small class is lost"}]</script>
   <script type="text/plain" class="yechim">
 y = input().split()
 p = input().split()
@@ -1095,7 +1095,7 @@ print(f"{sum(f1lar) / len(f1lar):.3f}")
   <div class="w-quiz" data-title="Final test for Lecture 9"><script type="application/json">
   [{"q":"The model said “spam” but the letter was actually not spam. Which cell is this?","o":["FP","FN","TP","TN"],"a":0,"e":"The model said “positive” (Positive) and was wrong (False)."},
    {"q":"If TP = 40, FP = 10, FN = 20, what is the precision?","o":["0.8","0.667","0.5","0.4"],"a":0,"e":"40 / (40 + 10) = 0.8."},
-   {"q":"Shu holatda (TP = 40, FN = 20) recall nechaga teng?","o":["0.667","0.8","0.333","0.5"],"a":0,"e":"40 / (40 + 20) ≈ 0.667."},
+   {"q":"What is the recall in this case (TP = 40, FN = 20)?","o":["0.667","0.8","0.333","0.5"],"a":0,"e":"40 / (40 + 20) ≈ 0.667."},
    {"q":"If precision = 0.5 and recall = 1.0, then F1 = ?","o":["0.667","0.75","0.5","1.0"],"a":0,"e":"2·0.5·1 / 1.5 ≈ 0.667."},
    {"q":"In data with 1% positives, what is the accuracy of a model that says “everything is negative”?","o":["0.99","0.01","0.5","0"],"a":0,"e":"The accuracy paradox: recall, however, is 0."},
    {"q":"Which metric should take priority in disease screening?","o":["Recall","Precision","Accuracy","Specificity"],"a":0,"e":"Missing a sick patient (FN) is the most costly error."},
@@ -1143,7 +1143,7 @@ print(f"{sum(f1lar) / len(f1lar):.3f}")
    "Online store: predicting order returns (returns are 8%). Which metric and why?",
    "Airport control: a dangerous item occurs in 0.1%. Calculate what precision can be under the requirement recall = 0.99 (take FPR = 2%).",
    "Exam: will a student pass (15% fail). Make your own 20-row dataset and compute the metrics by hand and with sklearn.",
-   "load_digits: «raqam 9 mi?» ikki sinfli masala; ROC-AUC va accuracy ni solishtiring."]
+   "load_digits: the binary task «is the digit a 9?»; compare ROC-AUC and accuracy."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1364,7 +1364,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

@@ -671,11 +671,11 @@ code{color:var(--accent)}
   [
    {"t":"EDA (Exploratory Data Analysis)","d":"Statistical and visual study of data before building a model: structure, quality, distributions, relationships."},
    {"t":"Descriptive statistics","d":"Describing data with a few numbers: mean, median, mode, std, min, max, quartiles. In pandas <code>describe()</code>."},
-   {"t":"Mediana","d":"The value in the middle of the sorted series. Half the values are smaller, half larger. Robust to outliers."},
+   {"t":"Median","d":"The value in the middle of the sorted series. Half the values are smaller, half larger. Robust to outliers."},
    {"t":"Standard deviation (std)","d":"How far the values are from the mean on average. By default pandas computes the sample std (ddof=1), NumPy the population std (ddof=0)."},
-   {"t":"Kvartil (quartile)","d":"Q1 — 25%, Q2 — 50% (mediana), Q3 — 75% chegarasi. IQR = Q3 − Q1."},
+   {"t":"Quartile","d":"Q1 is the 25% boundary, Q2 the 50% (median), Q3 the 75%. IQR = Q3 − Q1."},
    {"t":"Distribution skewness","d":"Right-skewed (price, income): a long “tail” on the right, mean &gt; median. In left-skewed it is the opposite."},
-   {"t":"Korrelyatsiya (Pearson r)","d":"The strength of the linear relationship between two numeric features: from −1 to +1. Close to 0 means no linear relationship."},
+   {"t":"Correlation (Pearson r)","d":"The strength of the linear relationship between two numeric features: from −1 to +1. Close to 0 means no linear relationship."},
    {"t":"value_counts()","d":"Counts how many times each value occurs in a categorical column; <code>normalize=True</code> — as shares."}
   ]
   </script></div>
@@ -719,8 +719,8 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout warn"><span class="ct">The ddof trap</span><p>pandas’ <code>std()</code> divides by <b>n − 1</b> (sample std, ddof=1), while NumPy’s <code>np.std()</code> divides by <b>n</b> (ddof=0). Do not be surprised if the same data gives different answers. On small datasets the difference is noticeable.</p></div>
   <div class="w-trials" data-title="Test cases: predict first"><script type="application/json">
-  [{"t":"pandas and NumPy std","task":"<pre class=\"code\">import numpy as np, pandas as pd\nx = [2, 4, 4, 4, 5, 5, 7, 9]\nprint(np.std(x), round(pd.Series(x).std(), 3))</pre>","predict":{"q":"Natija qanday?","o":["2.0 2.0","2.0 2.138","2.138 2.0","Error"],"a":1},"result":"<code>2.0 2.138</code>","why":"NumPy: √(32 / 8) = 2.0. pandas: √(32 / 7) ≈ 2.138. The difference is in the denominator (n or n − 1).","more":"If you need the same result: <code>np.std(x, ddof=1)</code> or <code>s.std(ddof=0)</code>."},
-   {"t":"Median of a series with an even number of values","task":"<pre class=\"code\">print(pd.Series([10, 40, 20, 30]).median())</pre>","predict":{"q":"Natija?","o":["25.0","20","30","40"],"a":0},"result":"<code>25.0</code>","why":"Sort: 10, 20, 30, 40. The mean of the middle two: (20 + 30) / 2 = 25."},
+  [{"t":"pandas and NumPy std","task":"<pre class=\"code\">import numpy as np, pandas as pd\nx = [2, 4, 4, 4, 5, 5, 7, 9]\nprint(np.std(x), round(pd.Series(x).std(), 3))</pre>","predict":{"q":"What is the result?","o":["2.0 2.0","2.0 2.138","2.138 2.0","Error"],"a":1},"result":"<code>2.0 2.138</code>","why":"NumPy: √(32 / 8) = 2.0. pandas: √(32 / 7) ≈ 2.138. The difference is in the denominator (n or n − 1).","more":"If you need the same result: <code>np.std(x, ddof=1)</code> or <code>s.std(ddof=0)</code>."},
+   {"t":"Median of a series with an even number of values","task":"<pre class=\"code\">print(pd.Series([10, 40, 20, 30]).median())</pre>","predict":{"q":"Result?","o":["25.0","20","30","40"],"a":0},"result":"<code>25.0</code>","why":"Sort: 10, 20, 30, 40. The mean of the middle two: (20 + 30) / 2 = 25."},
    {"t":"Correlation and causation","task":"<p>There is a strong positive correlation between summer ice cream sales and drownings in rivers.</p>","predict":{"q":"Conclusion?","o":["Ice cream causes drowning","A third factor — hot weather — causes both","The correlation was calculated incorrectly","No relationship"],"a":1},"result":"A third (hidden) factor — temperature","why":"Correlation is not causation (correlation ≠ causation). On hot days a lot of ice cream is sold and many people also swim."},
    {"t":"value_counts","task":"<pre class=\"code\">s = pd.Series([\"orta\", \"yevro\", \"orta\", \"yoq\", \"orta\"])\nprint(s.value_counts(normalize=True)[\"orta\"])</pre>","predict":{"q":"What will be output?","o":["3","0.6","60","orta"],"a":1},"result":"<code>0.6</code>","why":"normalize=True — shares instead of counts: 3 / 5 = 0.6."}]
   </script></div>
@@ -875,8 +875,8 @@ print("\nNarx bilan korrelyatsiya:\n", df.corr(numeric_only=True)["narx"].drop("
       <label>bins: <input type="range" min="3" max="12" value="6" class="a02-bins"> <b class="a02-bn" style="font-family:var(--f-mono)">6</b></label>
     </div>
     <div class="a02-bar a02-o2" hidden>
-      <label>X is <select class="a02-x"></select></label>
-      <label>Y is: <select class="a02-y"></select></label>
+      <label>X: <select class="a02-x"></select></label>
+      <label>Y: <select class="a02-y"></select></label>
     </div>
     <div class="a02-bar a02-ok" hidden>
       <label>Column: <select class="a02-k"><option>tuman</option><option>tamir</option></select></label>
@@ -939,14 +939,14 @@ print("\nNarx bilan korrelyatsiya:\n", df.corr(numeric_only=True)["narx"].drop("
       var kuch=Math.abs(r)>=.7?'kuchli':Math.abs(r)>=.4?'medium':Math.abs(r)>=.2?'kuchsiz':'almost none';
       w.querySelector('.a02-st').innerHTML='<div>Pearson r<b>'+r.toFixed(3)+'</b></div><div>relationship<b>'+kuch+'</b></div><div>direction<b>'+(r>0?'musbat':r<0?'manfiy':'—')+'</b></div>';
       w.querySelector('.a02-c').textContent='df["'+cx+'"].corr(df["'+cy+'"])   # -> '+r.toFixed(3)+'\nax.scatter(df["'+cx+'"], df["'+cy+'"])';
-      w.querySelector('.a02-m').innerHTML=cx===cy?'A column with itself always has r = 1. Choose another column.':(r<0?'Negative relationship: '+cx+' ortganda '+cy+' usually decreases.':'Positive relationship: '+cx+' ortganda '+cy+' usually increases.')+' Note: correlation does not prove causation and measures only a <b>linear</b> relationship.';
+      w.querySelector('.a02-m').innerHTML=cx===cy?'A column with itself always has r = 1. Choose another column.':(r<0?'Negative relationship: '+cx+' increases: '+cy+' usually decreases.':'Positive relationship: '+cx+' increases: '+cy+' usually increases.')+' Note: correlation does not prove causation and measures only a <b>linear</b> relationship.';
     }
     function kat(){
       var c=w.querySelector('.a02-k').value, a=col(c), d={}; a.forEach(function(v){ d[v]=(d[v]||0)+1; });
       var k=Object.keys(d).sort(function(p,q2){ return d[q2]-d[p]; }), mxn=d[k[0]], s='';
       k.forEach(function(n,i){ var wd=d[n]/mxn*400; s+='<text x="150" y="'+(40+i*48)+'" fill="#F1EEFF" font-size="13" text-anchor="end">'+n+'</text><rect x="160" y="'+(22+i*48)+'" width="'+wd+'" height="28" rx="6" fill="rgba(232,121,249,.45)" stroke="#E879F9"/><text x="'+(168+wd)+'" y="'+(41+i*48)+'" fill="#F1EEFF" font-size="12">'+d[n]+' ta ('+(100*d[n]/a.length).toFixed(0)+'%)</text>'; });
       sv.innerHTML=s;
-      w.querySelector('.a02-st').innerHTML='<div>unique<b>'+k.length+'</b></div><div>top (moda)<b>'+k[0]+'</b></div><div>freq<b>'+mxn+'</b></div>';
+      w.querySelector('.a02-st').innerHTML='<div>unique<b>'+k.length+'</b></div><div>top (mode)<b>'+k[0]+'</b></div><div>freq<b>'+mxn+'</b></div>';
       w.querySelector('.a02-c').textContent='df["'+c+'"].value_counts()\ndf["'+c+'"].value_counts(normalize=True)';
       w.querySelector('.a02-m').innerHTML='For a categorical column the mean and std are meaningless — look at frequencies and the mode. Be careful drawing conclusions about small categories (2–3 objects).';
     }
@@ -1387,7 +1387,7 @@ Yunusobod,4,110,10,yevro,600,1650
 df = pd.read_csv(io.StringIO(csv))
 c = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"maydon","out":"maydon: r = 0.903 (kuchli)"},{"in":"xonalar","out":"xonalar: r = 0.819 (kuchli)"},{"in":"qavat","out":"qavat: r = 0.604 (o‘rtacha)"},{"in":"metro_m","out":"metro_m: r = -0.623 (o‘rtacha)","nom":"manfiy bog‘liqlik"}]</script>
+  <script type="application/json" class="testlar">[{"in":"maydon","out":"maydon: r = 0.903 (kuchli)"},{"in":"xonalar","out":"xonalar: r = 0.819 (kuchli)"},{"in":"qavat","out":"qavat: r = 0.604 (o‘rtacha)"},{"in":"metro_m","out":"metro_m: r = -0.623 (o‘rtacha)","nom":"negative correlation"}]</script>
   <script type="text/plain" class="yechim">
 import io
 import numpy as np
@@ -1666,7 +1666,7 @@ korsat(fig)
   [{"q":"In the price distribution the mean is 786.5 and the median 705. What does this indicate?","o":["The distribution is right-skewed — there are a few expensive objects","The distribution is left-skewed","The distribution is symmetric","The calculation is wrong"],"a":0,"e":"Large values pull the mean up, while the median is robust to them."},
    {"q":"Which measure does describe(include=\"object\") NOT give for a text column?","o":["mean","count","unique","top"],"a":0,"e":"A mean is meaningless for text; count, unique, top, freq are given."},
    {"q":"What does r = −0.62 indicate?","o":["A moderately strong negative linear relationship","No relationship","A strong positive relationship","62% of the objects are related"],"a":0,"e":"When one feature rises the other usually falls; |r| of 0.4–0.7 is moderate."},
-   {"q":"Which expression computes the median price for each district?","o":["<code>df.groupby(\"tuman\")[\"narx\"].median()</code>","<code>df[\"narx\"].groupby().median(\"tuman\")</code>","<code>df.median(\"tuman\", \"narx\")</code>","<code>df.groupby(\"narx\")[\"tuman\"].median()</code>"],"a":0,"e":"groupby(guruhlovchi)[ustun].agregatsiya()."},
+   {"q":"Which expression computes the median price for each district?","o":["<code>df.groupby(\"tuman\")[\"narx\"].median()</code>","<code>df[\"narx\"].groupby().median(\"tuman\")</code>","<code>df.median(\"tuman\", \"narx\")</code>","<code>df.groupby(\"narx\")[\"tuman\"].median()</code>"],"a":0,"e":"groupby(key)[column].aggregation()."},
    {"q":"The most convenient plot for comparing distributions across groups (districts):","o":["Boxplot","Pie chart","A single histogram","Line chart"],"a":0,"e":"Side-by-side boxplots compare median, spread and outliers all at once."}]
   </script></div>
 </section>
@@ -1917,7 +1917,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

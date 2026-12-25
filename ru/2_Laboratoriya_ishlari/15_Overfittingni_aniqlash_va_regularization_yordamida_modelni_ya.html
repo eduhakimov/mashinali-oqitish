@@ -670,10 +670,10 @@ code{color:var(--accent)}
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
    {"t":"Кривая обучения (learning curve)","d":"Зависимость результата на train и validation от размера обучающей выборки. sklearn: <code>learning_curve</code>."},
-   {"t":"Validation curve","d":"Зависимость результата на train и validation от одного гиперпараметра (alpha, degree, max_depth). sklearn: <code>validation_curve</code>."},
-   {"t":"Ridge (L2)","d":"<code>MSE + α·Σw²</code>. Равномерно сжимает коэффициенты к нулю (shrinkage)."},
-   {"t":"Lasso (L1)","d":"<code>MSE + α·Σ|w|</code>. Обнуляет малые коэффициенты точно в ноль (sparsity) — отбирает признаки."},
-   {"t":"Elastic Net","d":"Смесь L1 и L2; <code>l1_ratio</code> — доля L1. Сохраняет группу связанных признаков вместе."},
+   {"t":"Кривая валидации (Validation curve)","d":"Зависимость результата на train и validation от одного гиперпараметра (alpha, degree, max_depth). sklearn: <code>validation_curve</code>."},
+   {"t":"Гребневая регрессия (Ridge, L2)","d":"<code>MSE + α·Σw²</code>. Равномерно сжимает коэффициенты к нулю (shrinkage)."},
+   {"t":"Лассо (Lasso, L1)","d":"<code>MSE + α·Σ|w|</code>. Обнуляет малые коэффициенты точно в ноль (sparsity) — отбирает признаки."},
+   {"t":"Эластичная сеть (Elastic Net)","d":"Смесь L1 и L2; <code>l1_ratio</code> — доля L1. Сохраняет группу связанных признаков вместе."},
    {"t":"alpha (α)","d":"Сила штрафа. 0 — обычная регрессия; большая — очень простая модель. В Logistic Regression и SVM обратный параметр: C ≈ 1/α."},
    {"t":"PolynomialFeatures","d":"Создаёт степени и произведения признаков: (x₁, x₂) → (1, x₁, x₂, x₁², x₁x₂, x₂²). Сложность — degree."},
    {"t":"RidgeCV / LassoCV","d":"Модели, автоматически выбирающие лучшее alpha из списка с помощью внутренней кросс-валидации."}
@@ -844,7 +844,7 @@ for nom, reg in [("LinearRegression", LinearRegression()), ("Ridge(alpha=1)", Ri
   <div class="w-trials" data-title="Сделайте прогноз в симуляторе"><script type="application/json">
   [{"t":"Lasso, alpha ≈ 0.3","task":"<p>В режиме Lasso установите alpha около 0.3.</p>","predict":{"q":"Сколько коэффициентов останутся ненулевыми?","o":["Все 8","Примерно 3–4 — в основном действительно важные признаки","0 ta","Только 1"],"a":1},"result":"Обычно остаются x1, x3, x6 (и иногда ещё один).","why":"Штраф L1 не «покупает» признаки с малой пользой — их коэффициент ровно 0.","more":"Это делает Lasso инструментом автоматического отбора признаков."},
    {"t":"Ridge, alpha = 1000","task":"<p>В режиме Ridge сдвиньте alpha на максимум (1000).</p>","predict":{"q":"Что происходит с коэффициентами?","o":["Все ровно 0","Все очень малы, но не равны нулю","Не меняется","Увеличится"],"a":1},"result":"Все столбики почти исчезают, но «Ненулевых: 8 / 8».","why":"Штраф L2 пропорционально уменьшает коэффициенты, но не обнуляет их.","more":"Ошибки на train и validation обе велики — теперь это underfitting."},
-   {"t":"Лучшее alpha","task":"<p>Нажмите «Лучшее alpha» в обоих режимах и сравните MSE на validation.</p>","predict":{"q":"Какой из них, ожидается, будет лучше на этих данных?","o":["Lasso — потому что истинная модель разреженная (важны лишь 3 признака)","Ridge — всегда","Разницы быть не может","Hech biri"],"a":0},"result":"Обычно Lasso даёт чуть лучший или равный результат.","why":"Большинство истинных коэффициентов нулевые — именно это предполагает L1.","more":"Если бы все признаки влияли понемногу, победил бы Ridge."}]
+   {"t":"Лучшее alpha","task":"<p>Нажмите «Лучшее alpha» в обоих режимах и сравните MSE на validation.</p>","predict":{"q":"Какой из них, ожидается, будет лучше на этих данных?","o":["Lasso — потому что истинная модель разреженная (важны лишь 3 признака)","Ridge — всегда","Разницы быть не может","Ни один из них"],"a":0},"result":"Обычно Lasso даёт чуть лучший или равный результат.","why":"Большинство истинных коэффициентов нулевые — именно это предполагает L1.","more":"Если бы все признаки влияли понемногу, победил бы Ridge."}]
   </script></div>
 
   <h3>Типовое задание 3. Ridge: validation curve по alpha и RidgeCV</h3>
@@ -928,7 +928,7 @@ tr = list(map(float, input().split()))
 va = list(map(float, input().split()))
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"0.01 0.03 0.05 0.06\n0.60 0.40 0.30 0.25","out":"Bo‘shliq: 0.19\nOverfitting"},{"in":"0.30 0.35 0.38 0.40\n0.50 0.45 0.43 0.42","out":"Bo‘shliq: 0.02\nUnderfitting"},{"in":"0.02 0.05 0.07 0.08\n0.40 0.20 0.14 0.12","out":"Bo‘shliq: 0.04\nMuvozanat"},{"in":"0.2 0.3\n0.9 0.45","out":"Bo‘shliq: 0.15\nOverfitting","nom":"validation katta, lekin bo‘shliq ham katta"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0.01 0.03 0.05 0.06\n0.60 0.40 0.30 0.25","out":"Bo‘shliq: 0.19\nOverfitting"},{"in":"0.30 0.35 0.38 0.40\n0.50 0.45 0.43 0.42","out":"Bo‘shliq: 0.02\nUnderfitting"},{"in":"0.02 0.05 0.07 0.08\n0.40 0.20 0.14 0.12","out":"Bo‘shliq: 0.04\nMuvozanat"},{"in":"0.2 0.3\n0.9 0.45","out":"Bo‘shliq: 0.15\nOverfitting","nom":"validation большая, но и разрыв большой"}]</script>
   <script type="text/plain" class="yechim">
 tr = list(map(float, input().split()))
 va = list(map(float, input().split()))
@@ -949,7 +949,7 @@ y = list(map(float, input().split()))
 alfalar = list(map(float, input().split()))
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"1 2 3\n2 4 7\n0 1 14","out":"alpha=0.0 w=2.2143\nalpha=1.0 w=2.0667\nalpha=14.0 w=1.1071"},{"in":"1 -1\n3 -3\n0 2 1000","out":"alpha=0.0 w=3.0\nalpha=2.0 w=1.5\nalpha=1000.0 w=0.006","nom":"kuchli qisqarish"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1 2 3\n2 4 7\n0 1 14","out":"alpha=0.0 w=2.2143\nalpha=1.0 w=2.0667\nalpha=14.0 w=1.1071"},{"in":"1 -1\n3 -3\n0 2 1000","out":"alpha=0.0 w=3.0\nalpha=2.0 w=1.5\nalpha=1000.0 w=0.006","nom":"сильное сжатие"}]</script>
   <script type="text/plain" class="yechim">
 x = list(map(float, input().split()))
 y = list(map(float, input().split()))
@@ -966,7 +966,7 @@ z = list(map(float, input().split()))
 a = float(input())
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"3.5 -0.4 0.9 -2.0 0.1\n1","out":"2.5 0.0 0.0 -1.0 0.0\nNollar: 3"},{"in":"1 -1 2\n0","out":"1.0 -1.0 2.0\nNollar: 0","nom":"alpha = 0"},{"in":"0.5 -3 4\n5","out":"0.0 0.0 0.0\nNollar: 3","nom":"katta alpha"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3.5 -0.4 0.9 -2.0 0.1\n1","out":"2.5 0.0 0.0 -1.0 0.0\nNollar: 3"},{"in":"1 -1 2\n0","out":"1.0 -1.0 2.0\nNollar: 0","nom":"alpha = 0"},{"in":"0.5 -3 4\n5","out":"0.0 0.0 0.0\nNollar: 3","nom":"большое alpha"}]</script>
   <script type="text/plain" class="yechim">
 z = list(map(float, input().split()))
 a = float(input())
@@ -985,7 +985,7 @@ mse = float(input())
 a = float(input())
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"2 -1 0.5\n1.2\n0.1","out":"L1: 3.5\nL2: 5.25\nRidge loss: 1.725\nLasso loss: 1.55"},{"in":"0 0 0\n4\n10","out":"L1: 0.0\nL2: 0.0\nRidge loss: 4.0\nLasso loss: 4.0","nom":"nol vektor"},{"in":"10 -20\n0.5\n0.01","out":"L1: 30.0\nL2: 500.0\nRidge loss: 5.5\nLasso loss: 0.8","nom":"katta koeffitsientlar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"2 -1 0.5\n1.2\n0.1","out":"L1: 3.5\nL2: 5.25\nRidge loss: 1.725\nLasso loss: 1.55"},{"in":"0 0 0\n4\n10","out":"L1: 0.0\nL2: 0.0\nRidge loss: 4.0\nLasso loss: 4.0","nom":"нулевой вектор"},{"in":"10 -20\n0.5\n0.01","out":"L1: 30.0\nL2: 500.0\nRidge loss: 5.5\nLasso loss: 0.8","nom":"большие коэффициенты"}]</script>
   <script type="text/plain" class="yechim">
 w = list(map(float, input().split()))
 mse = float(input())
@@ -1109,7 +1109,7 @@ m = make_pipeline(PolynomialFeatures(10), Ridge(alpha=-1.0)).fit(x_tr, y_tr)
 print("Train R2:", round(m.score(x_tr, y_tr), 3))
 print("Test R2:", round(m.score(x_tr, y_tr), 3))
   </script>
-  <script type="application/json" class="testlar">[{"in":"","bor":["Train R2: 0.674","Test R2: 0.736"],"nom":"to‘g‘ri pipeline"}]</script>
+  <script type="application/json" class="testlar">[{"in":"","bor":["Train R2: 0.674","Test R2: 0.736"],"nom":"правильный pipeline"}]</script>
   <script type="text/plain" class="yechim">
 import numpy as np
 from sklearn.model_selection import train_test_split
@@ -1148,7 +1148,7 @@ X, y = load_diabetes(return_X_y=True)
 X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, random_state=11)
 # A, B, C modellar
     </script>
-    <script type="application/json" class="testlar">[{"in":"","bor":["A: train=0.550 test=-159.014","B (alpha=1000): train=0.499 test=0.436","C (alpha=5): train=0.496 test=0.510","G‘olib: C"],"nom":"uch model"}]</script>
+    <script type="application/json" class="testlar">[{"in":"","bor":["A: train=0.550 test=-159.014","B (alpha=1000): train=0.499 test=0.436","C (alpha=5): train=0.496 test=0.510","G‘olib: C"],"nom":"три модели"}]</script>
     <script type="text/plain" class="yechim">
 import numpy as np
 import warnings
@@ -1193,11 +1193,11 @@ print("G‘olib:", max(natija, key=natija.get))
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Polinom darajasi 15 da train MSE = 0.01, test MSE = 2.4. Birinchi qadam?","o":["Добавить Ridge/Lasso или уменьшить степень","Увеличить степень до 20","Сделать alpha равным 0","Уменьшить тестовую выборку"],"a":0,"e":"Это сильное переобучение — модель нужно ограничить."},
+  [{"q":"При степени полинома 15 train MSE = 0.01, test MSE = 2.4. Первый шаг?","o":["Добавить Ridge/Lasso или уменьшить степень","Увеличить степень до 20","Сделать alpha равным 0","Уменьшить тестовую выборку"],"a":0,"e":"Это сильное переобучение — модель нужно ограничить."},
    {"q":"Главное отличие Lasso от Ridge?","o":["Обнуляет некоторые коэффициенты точно в ноль","Увеличивает коэффициенты","Штрафует intercept","Работает только в классификации"],"a":0,"e":"L1 — разреженность и отбор признаков."},
-   {"q":"S(z = −2.5, α = 1) soft-thresholding natijasi?","o":["−1.5","−2.5","0","1.5"],"a":0,"e":"sign(−2.5)·max(2.5 − 1, 0) = −1.5."},
+   {"q":"Результат soft-thresholding S(z = −2.5, α = 1)?","o":["−1.5","−2.5","0","1.5"],"a":0,"e":"sign(−2.5)·max(2.5 − 1, 0) = −1.5."},
    {"q":"В validation_curve с ростом alpha ошибка на train растёт, а на validation сначала падает, потом растёт. Какое alpha выбрать?","o":["С минимальной ошибкой на validation","С минимальной ошибкой на train","Наибольшая","Самое маленькое"],"a":0,"e":"Минимум на validation — баланс bias и variance."},
-   {"q":"LogisticRegression(C=0.001) qanday model?","o":["С сильной regularization, очень простая","Regularizationsiz","Переобучающийся","L1 li"],"a":0,"e":"C = 1/α: малое C — сильный штраф."}]
+   {"q":"Какая модель получается при LogisticRegression(C=0.001)?","o":["С сильной regularization, очень простая","Regularizationsiz","Переобучающийся","L1 li"],"a":0,"e":"C = 1/α: малое C — сильный штраф."}]
   </script></div>
 </section>
 
@@ -1232,7 +1232,7 @@ print("G‘olib:", max(natija, key=natija.get))
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Regularization: L1 и L2 regularization»</b> (4 часа). По своему варианту постройте переобучающуюся модель, поставьте диагноз и улучшите её с помощью L1/L2.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["sin(2x) + shovqin, 25 nuqta: degree = 12, Ridge alpha = 1e-6…1e3 validation curve.","load_diabetes: PolynomialFeatures(2) + Lasso; alpha bo‘yicha tanlangan belgilar jadvali.","make_regression(n_samples=50, n_features=100, n_informative=10): LinearRegression, Ridge, Lasso, ElasticNet solishtirmasi.","load_breast_cancer: LogisticRegression L1 va L2, C = 0.001…1000; noldan farqli koeffitsientlar soni grafigi.","exp(x/2) + шум, 30 точек: degree = 10, learning curve (LinearRegression и Ridge).","load_diabetes: RidgeCV va LassoCV alpha’lari va test R²; koeffitsient yo‘llari grafigi.","Составленные вами 30 квартир (площадь, комнаты, этаж, возраст, расстояние → цена): переобучение при degree = 3 и Ridge.","make_classification(n_samples=200, n_features=50, n_informative=5): validation curve по C для LogisticRegression.","cos(3x) + шум: degree = 15, Lasso против Ridge — члены каких степеней остаются?","load_diabetes: ElasticNet, l1_ratio = 0.1, 0.5, 0.9; ElasticNetCV natijalari.","Коллинеарные признаки на основе make_regression (3 зашумлённые копии одного признака): сравните коэффициенты Lasso и Ridge.","load_breast_cancer: learning curve L2 LogisticRegression при размерах train 30, 60, 120, 240, C = 0.01 и 100."]
+  ["sin(2x) + шум, 25 точек: degree = 12, Ridge alpha = 1e-6…1e3, validation curve.","load_diabetes: PolynomialFeatures(2) + Lasso; таблица отобранных признаков по alpha.","make_regression(n_samples=50, n_features=100, n_informative=10): сравнение LinearRegression, Ridge, Lasso, ElasticNet.","load_breast_cancer: LogisticRegression L1 и L2, C = 0.001…1000; график числа ненулевых коэффициентов.","exp(x/2) + шум, 30 точек: degree = 10, learning curve (LinearRegression и Ridge).","load_diabetes: значения alpha у RidgeCV и LassoCV и R² на тесте; график путей коэффициентов.","Составленные вами 30 квартир (площадь, комнаты, этаж, возраст, расстояние → цена): переобучение при degree = 3 и Ridge.","make_classification(n_samples=200, n_features=50, n_informative=5): validation curve по C для LogisticRegression.","cos(3x) + шум: degree = 15, Lasso против Ridge — члены каких степеней остаются?","load_diabetes: ElasticNet, l1_ratio = 0.1, 0.5, 0.9; результаты ElasticNetCV.","Коллинеарные признаки на основе make_regression (3 зашумлённые копии одного признака): сравните коэффициенты Lasso и Ridge.","load_breast_cancer: learning curve L2 LogisticRegression при размерах train 30, 60, 120, 240, C = 0.01 и 100."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1453,7 +1453,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

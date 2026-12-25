@@ -670,10 +670,10 @@ code{color:var(--accent)}
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"学习曲线（learning curve）","d":"训练与验证得分随训练集大小的变化。sklearn：<code>learning_curve</code>。"},
-   {"t":"Validation curve","d":"训练与验证得分随某个超参数（alpha、degree、max_depth）的变化。sklearn：<code>validation_curve</code>。"},
-   {"t":"Ridge (L2)","d":"<code>MSE + α·Σw²</code>。把系数均匀地向零收缩（shrinkage）。"},
-   {"t":"Lasso (L1)","d":"<code>MSE + α·Σ|w|</code>。把小系数直接压到零（稀疏性）——从而选择特征。"},
-   {"t":"Elastic Net","d":"L1 与 L2 的混合；<code>l1_ratio</code> 是 L1 的占比。它能把相关特征作为一组保留。"},
+   {"t":"验证曲线（Validation curve）","d":"训练与验证得分随某个超参数（alpha、degree、max_depth）的变化。sklearn：<code>validation_curve</code>。"},
+   {"t":"岭回归（Ridge，L2）","d":"<code>MSE + α·Σw²</code>。把系数均匀地向零收缩（shrinkage）。"},
+   {"t":"套索回归（Lasso，L1）","d":"<code>MSE + α·Σ|w|</code>。把小系数直接压到零（稀疏性）——从而选择特征。"},
+   {"t":"弹性网络（Elastic Net）","d":"L1 与 L2 的混合；<code>l1_ratio</code> 是 L1 的占比。它能把相关特征作为一组保留。"},
    {"t":"alpha (α)","d":"惩罚强度。0 即普通回归；越大模型越简单。在 Logistic Regression 和 SVM 中用相反的参数：C ≈ 1/α。"},
    {"t":"PolynomialFeatures","d":"生成特征的幂与乘积：(x₁, x₂) → (1, x₁, x₂, x₁², x₁x₂, x₂²)。复杂度由 degree 决定。"},
    {"t":"RidgeCV / LassoCV","d":"通过内部交叉验证自动从 alpha 列表中挑选最优值的模型。"}
@@ -844,7 +844,7 @@ for nom, reg in [("LinearRegression", LinearRegression()), ("Ridge(alpha=1)", Ri
   <div class="w-trials" data-title="在模拟器中先做预测"><script type="application/json">
   [{"t":"Lasso, alpha ≈ 0.3","task":"<p>在 Lasso 模式下把 alpha 设为 0.3 左右。</p>","predict":{"q":"有多少个系数保持非零？","o":["全部 8 个","大约 3–4 个——主要是真正重要的特征","0 ta","只有 1 个"],"a":1},"result":"通常保留 x1、x3、x6（有时还多一个）。","why":"L1 惩罚不会为收益小的特征“买单”——它们的系数恰好为 0。","more":"这使 Lasso 成为自动特征选择的工具。"},
    {"t":"Ridge, alpha = 1000","task":"<p>在 Ridge 模式下把 alpha 拉到最大值（1000）。</p>","predict":{"q":"系数会怎样？","o":["全部恰好为 0","全部很小，但不为零","保持不变","变大"],"a":1},"result":"所有柱子几乎消失，但仍是“非零：8 / 8”。","why":"L2 惩罚按比例缩小系数，但不会把它们变为零。","more":"训练和验证误差都很大——现在是欠拟合。"},
-   {"t":"最佳 alpha","task":"<p>在两种模式下点击“最佳 alpha”，比较验证 MSE。</p>","predict":{"q":"在这组数据上，预计哪个更好？","o":["Lasso——因为真实模型是稀疏的（只有 3 个特征重要）","Ridge——总是","不可能有差别","Hech biri"],"a":0},"result":"Lasso 的结果通常略好或持平。","why":"大部分真实系数为零——这正是 L1 的假设。","more":"如果所有特征都有一点影响，胜出的会是 Ridge。"}]
+   {"t":"最佳 alpha","task":"<p>在两种模式下点击“最佳 alpha”，比较验证 MSE。</p>","predict":{"q":"在这组数据上，预计哪个更好？","o":["Lasso——因为真实模型是稀疏的（只有 3 个特征重要）","Ridge——总是","不可能有差别","以上都不是"],"a":0},"result":"Lasso 的结果通常略好或持平。","why":"大部分真实系数为零——这正是 L1 的假设。","more":"如果所有特征都有一点影响，胜出的会是 Ridge。"}]
   </script></div>
 
   <h3>示例任务 3. Ridge：按 alpha 的验证曲线与 RidgeCV</h3>
@@ -928,7 +928,7 @@ tr = list(map(float, input().split()))
 va = list(map(float, input().split()))
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"0.01 0.03 0.05 0.06\n0.60 0.40 0.30 0.25","out":"Bo‘shliq: 0.19\nOverfitting"},{"in":"0.30 0.35 0.38 0.40\n0.50 0.45 0.43 0.42","out":"Bo‘shliq: 0.02\nUnderfitting"},{"in":"0.02 0.05 0.07 0.08\n0.40 0.20 0.14 0.12","out":"Bo‘shliq: 0.04\nMuvozanat"},{"in":"0.2 0.3\n0.9 0.45","out":"Bo‘shliq: 0.15\nOverfitting","nom":"validation katta, lekin bo‘shliq ham katta"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0.01 0.03 0.05 0.06\n0.60 0.40 0.30 0.25","out":"Bo‘shliq: 0.19\nOverfitting"},{"in":"0.30 0.35 0.38 0.40\n0.50 0.45 0.43 0.42","out":"Bo‘shliq: 0.02\nUnderfitting"},{"in":"0.02 0.05 0.07 0.08\n0.40 0.20 0.14 0.12","out":"Bo‘shliq: 0.04\nMuvozanat"},{"in":"0.2 0.3\n0.9 0.45","out":"Bo‘shliq: 0.15\nOverfitting","nom":"验证值大，但差距也大"}]</script>
   <script type="text/plain" class="yechim">
 tr = list(map(float, input().split()))
 va = list(map(float, input().split()))
@@ -949,7 +949,7 @@ y = list(map(float, input().split()))
 alfalar = list(map(float, input().split()))
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"1 2 3\n2 4 7\n0 1 14","out":"alpha=0.0 w=2.2143\nalpha=1.0 w=2.0667\nalpha=14.0 w=1.1071"},{"in":"1 -1\n3 -3\n0 2 1000","out":"alpha=0.0 w=3.0\nalpha=2.0 w=1.5\nalpha=1000.0 w=0.006","nom":"kuchli qisqarish"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1 2 3\n2 4 7\n0 1 14","out":"alpha=0.0 w=2.2143\nalpha=1.0 w=2.0667\nalpha=14.0 w=1.1071"},{"in":"1 -1\n3 -3\n0 2 1000","out":"alpha=0.0 w=3.0\nalpha=2.0 w=1.5\nalpha=1000.0 w=0.006","nom":"强收缩"}]</script>
   <script type="text/plain" class="yechim">
 x = list(map(float, input().split()))
 y = list(map(float, input().split()))
@@ -966,7 +966,7 @@ z = list(map(float, input().split()))
 a = float(input())
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"3.5 -0.4 0.9 -2.0 0.1\n1","out":"2.5 0.0 0.0 -1.0 0.0\nNollar: 3"},{"in":"1 -1 2\n0","out":"1.0 -1.0 2.0\nNollar: 0","nom":"alpha = 0"},{"in":"0.5 -3 4\n5","out":"0.0 0.0 0.0\nNollar: 3","nom":"katta alpha"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3.5 -0.4 0.9 -2.0 0.1\n1","out":"2.5 0.0 0.0 -1.0 0.0\nNollar: 3"},{"in":"1 -1 2\n0","out":"1.0 -1.0 2.0\nNollar: 0","nom":"alpha = 0"},{"in":"0.5 -3 4\n5","out":"0.0 0.0 0.0\nNollar: 3","nom":"alpha 较大"}]</script>
   <script type="text/plain" class="yechim">
 z = list(map(float, input().split()))
 a = float(input())
@@ -985,7 +985,7 @@ mse = float(input())
 a = float(input())
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"2 -1 0.5\n1.2\n0.1","out":"L1: 3.5\nL2: 5.25\nRidge loss: 1.725\nLasso loss: 1.55"},{"in":"0 0 0\n4\n10","out":"L1: 0.0\nL2: 0.0\nRidge loss: 4.0\nLasso loss: 4.0","nom":"nol vektor"},{"in":"10 -20\n0.5\n0.01","out":"L1: 30.0\nL2: 500.0\nRidge loss: 5.5\nLasso loss: 0.8","nom":"katta koeffitsientlar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"2 -1 0.5\n1.2\n0.1","out":"L1: 3.5\nL2: 5.25\nRidge loss: 1.725\nLasso loss: 1.55"},{"in":"0 0 0\n4\n10","out":"L1: 0.0\nL2: 0.0\nRidge loss: 4.0\nLasso loss: 4.0","nom":"零向量"},{"in":"10 -20\n0.5\n0.01","out":"L1: 30.0\nL2: 500.0\nRidge loss: 5.5\nLasso loss: 0.8","nom":"系数较大"}]</script>
   <script type="text/plain" class="yechim">
 w = list(map(float, input().split()))
 mse = float(input())
@@ -1109,7 +1109,7 @@ m = make_pipeline(PolynomialFeatures(10), Ridge(alpha=-1.0)).fit(x_tr, y_tr)
 print("Train R2:", round(m.score(x_tr, y_tr), 3))
 print("Test R2:", round(m.score(x_tr, y_tr), 3))
   </script>
-  <script type="application/json" class="testlar">[{"in":"","bor":["Train R2: 0.674","Test R2: 0.736"],"nom":"to‘g‘ri pipeline"}]</script>
+  <script type="application/json" class="testlar">[{"in":"","bor":["Train R2: 0.674","Test R2: 0.736"],"nom":"正确的 pipeline"}]</script>
   <script type="text/plain" class="yechim">
 import numpy as np
 from sklearn.model_selection import train_test_split
@@ -1148,7 +1148,7 @@ X, y = load_diabetes(return_X_y=True)
 X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, random_state=11)
 # A, B, C modellar
     </script>
-    <script type="application/json" class="testlar">[{"in":"","bor":["A: train=0.550 test=-159.014","B (alpha=1000): train=0.499 test=0.436","C (alpha=5): train=0.496 test=0.510","G‘olib: C"],"nom":"uch model"}]</script>
+    <script type="application/json" class="testlar">[{"in":"","bor":["A: train=0.550 test=-159.014","B (alpha=1000): train=0.499 test=0.436","C (alpha=5): train=0.496 test=0.510","G‘olib: C"],"nom":"三个模型"}]</script>
     <script type="text/plain" class="yechim">
 import numpy as np
 import warnings
@@ -1193,11 +1193,11 @@ print("G‘olib:", max(natija, key=natija.get))
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"Polinom darajasi 15 da train MSE = 0.01, test MSE = 2.4. Birinchi qadam?","o":["加入 Ridge/Lasso 或降低次数","把次数提高到 20","把 alpha 设为 0","缩小测试集"],"a":0,"e":"这是严重过拟合——需要对模型加以约束。"},
+  [{"q":"多项式次数为 15 时，train MSE = 0.01，test MSE = 2.4。第一步做什么？","o":["加入 Ridge/Lasso 或降低次数","把次数提高到 20","把 alpha 设为 0","缩小测试集"],"a":0,"e":"这是严重过拟合——需要对模型加以约束。"},
    {"q":"Lasso 与 Ridge 的主要区别是什么？","o":["把部分系数精确压为零","放大系数","惩罚截距","它只适用于分类"],"a":0,"e":"L1——稀疏性与特征选择。"},
-   {"q":"S(z = −2.5, α = 1) soft-thresholding natijasi?","o":["−1.5","−2.5","0","1.5"],"a":0,"e":"sign(−2.5)·max(2.5 − 1, 0) = −1.5."},
+   {"q":"软阈值 S(z = −2.5, α = 1) 的结果是多少？","o":["−1.5","−2.5","0","1.5"],"a":0,"e":"sign(−2.5)·max(2.5 − 1, 0) = −1.5."},
    {"q":"在 validation_curve 中，随 alpha 增大训练误差上升，验证误差先降后升。应选哪个 alpha？","o":["验证误差最小的","训练误差最小的","最大","最小的"],"a":0,"e":"验证误差最小处即偏差与方差的平衡点。"},
-   {"q":"LogisticRegression(C=0.001) qanday model?","o":["正则化很强、非常简单","Regularizationsiz","发生过拟合的那个","L1 li"],"a":0,"e":"C = 1/α：C 越小惩罚越强。"}]
+   {"q":"LogisticRegression(C=0.001) 是什么样的模型？","o":["正则化很强、非常简单","Regularizationsiz","发生过拟合的那个","L1 li"],"a":0,"e":"C = 1/α：C 越小惩罚越强。"}]
   </script></div>
 </section>
 
@@ -1232,7 +1232,7 @@ print("G‘olib:", max(natija, key=natija.get))
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习题目：<b>“正则化（Regularization）：L1 与 L2 正则化”</b>（4 学时）。按你的题号构建一个过拟合模型，做出诊断，再用 L1/L2 改进。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["sin(2x) + shovqin, 25 nuqta: degree = 12, Ridge alpha = 1e-6…1e3 validation curve.","load_diabetes: PolynomialFeatures(2) + Lasso; alpha bo‘yicha tanlangan belgilar jadvali.","make_regression(n_samples=50, n_features=100, n_informative=10): LinearRegression, Ridge, Lasso, ElasticNet solishtirmasi.","load_breast_cancer: LogisticRegression L1 va L2, C = 0.001…1000; noldan farqli koeffitsientlar soni grafigi.","exp(x/2) + 噪声，30 个点：degree = 10，学习曲线（LinearRegression 与 Ridge）。","load_diabetes: RidgeCV va LassoCV alpha’lari va test R²; koeffitsient yo‘llari grafigi.","自建 30 套公寓（面积、房间数、楼层、楼龄、距离 → 价格）：degree = 3 时的过拟合与 Ridge。","make_classification(n_samples=200, n_features=50, n_informative=5)：LogisticRegression 关于 C 的验证曲线。","cos(3x) + 噪声：degree = 15，Lasso 与 Ridge——保留哪些次数的项？","load_diabetes: ElasticNet, l1_ratio = 0.1, 0.5, 0.9; ElasticNetCV natijalari.","用 make_regression 构造共线特征（同一特征的 3 个带噪副本）：比较 Lasso 与 Ridge 的系数。","load_breast_cancer：训练集大小为 30、60、120、240 时 L2 LogisticRegression 的学习曲线，C = 0.01 与 100。"]
+  ["sin(2x) + 噪声，25 个点：degree = 12，Ridge alpha = 1e-6…1e3 的验证曲线。","load_diabetes：PolynomialFeatures(2) + Lasso；按 alpha 列出所选特征的表格。","make_regression(n_samples=50, n_features=100, n_informative=10)：LinearRegression、Ridge、Lasso、ElasticNet 对比。","load_breast_cancer：LogisticRegression L1 和 L2，C = 0.001…1000；绘制非零系数个数图。","exp(x/2) + 噪声，30 个点：degree = 10，学习曲线（LinearRegression 与 Ridge）。","load_diabetes：RidgeCV 和 LassoCV 的 alpha 及测试 R²；系数路径图。","自建 30 套公寓（面积、房间数、楼层、楼龄、距离 → 价格）：degree = 3 时的过拟合与 Ridge。","make_classification(n_samples=200, n_features=50, n_informative=5)：LogisticRegression 关于 C 的验证曲线。","cos(3x) + 噪声：degree = 15，Lasso 与 Ridge——保留哪些次数的项？","load_diabetes：ElasticNet，l1_ratio = 0.1、0.5、0.9；ElasticNetCV 结果。","用 make_regression 构造共线特征（同一特征的 3 个带噪副本）：比较 Lasso 与 Ridge 的系数。","load_breast_cancer：训练集大小为 30、60、120、240 时 L2 LogisticRegression 的学习曲线，C = 0.01 与 100。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1453,7 +1453,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

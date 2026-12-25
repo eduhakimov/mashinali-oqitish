@@ -676,7 +676,7 @@ code{color:var(--accent)}
    {"t":"Выброс (outlier)","d":"Наблюдение, резко отличающееся от других значений. Это может быть и ошибка, и настоящее редкое событие."},
    {"t":"IQR (межквартильный размах)","d":"Q3 − Q1: интервал, в который входят центральные 50% данных. Правило выбросов: всё вне [Q1 − 1.5·IQR; Q3 + 1.5·IQR]."},
    {"t":"Z-score (стандартизованная оценка)","d":"z = (x − μ) / σ: на сколько стандартных отклонений значение удалено от среднего. Обычно |z| > 3 — выброс."},
-   {"t":"Normalizatsiya (Min-Max)","d":"x' = (x − min) / (max − min): приведение значений к диапазону [0; 1]."},
+   {"t":"Нормализация (Min-Max)","d":"x' = (x − min) / (max − min): приведение значений к диапазону [0; 1]."},
    {"t":"Стандартизация (standardization)","d":"x' = (x − μ) / σ: переход к шкале со средним 0 и стандартным отклонением 1."},
    {"t":"Дубликат (повторяющаяся строка)","d":"Строки, совпадающие полностью или по основным столбцам. Они удваивают «голос» одного объекта в модели."}
   ]
@@ -907,7 +907,7 @@ print("Tuman medianasi bilan:", c["narx"].tolist())
       s+='<rect x="'+X(q1)+'" y="35" width="'+Math.max(1,X(q3)-X(q1))+'" height="40" rx="5" fill="rgba(56,189,248,.25)" stroke="#38BDF8" stroke-width="2"/><line x1="'+X(q2)+'" y1="35" x2="'+X(q2)+'" y2="75" stroke="#FDE68A" stroke-width="3"/>';
       a.forEach(function(v){ var o=v<lo||v>hi; s+='<circle cx="'+X(v)+'" cy="95" r="'+(o?6:3.5)+'" fill="'+(o?'#FB7185':'#34D399')+'"/>'; });
       sv.innerHTML=s;
-      w.querySelector('.m03-t').innerHTML=[['Q1',q1],['Mediana',q2],['Q3',q3],['IQR',iqr],['Нижняя',lo],['Yuqori',hi]].map(function(p){return '<div>'+p[0]+'<b>'+f(p[1])+'</b></div>';}).join('');
+      w.querySelector('.m03-t').innerHTML=[['Q1',q1],['Mediana',q2],['Q3',q3],['IQR',iqr],['Нижняя',lo],['Высокий',hi]].map(function(p){return '<div>'+p[0]+'<b>'+f(p[1])+'</b></div>';}).join('');
       w.querySelector('.m03-m').innerHTML=out.length?':ik-ogoh: Outlier(lar): <b>'+out.join(', ')+'</b>. Сначала выясните их причину: это ошибка или действительно редкий случай?':':ik-ok: По правилу IQR выбросов нет.';
     }
     inp.addEventListener('input',upd); upd();
@@ -966,14 +966,14 @@ print("Tuman medianasi bilan:", c["narx"].tolist())
       if(k==='raw'){ x0=0; x1=3000; y0=0; y1=3000; } else { x0=Math.min.apply(null,xs); x1=Math.max.apply(null,xs); y0=Math.min.apply(null,ys); y1=Math.max.apply(null,ys); var px=(x1-x0)*.12, py=(y1-y0)*.12; x0-=px; x1+=px; y0-=py; y1+=py; }
       function X(v){ return 50+(v-x0)/(x1-x0)*480; } function Y(v){ return 290-(v-y0)/(y1-y0)*260; }
       var s='<line x1="50" y1="290" x2="530" y2="290" stroke="rgba(255,255,255,.3)"/><line x1="50" y1="290" x2="50" y2="20" stroke="rgba(255,255,255,.3)"/>';
-      s+='<text x="290" y="318" fill="#BDB6E2" font-size="12" text-anchor="middle">maydon'+(k==='raw'?' (м²) — ось 0…3000 (тот же масштаб, что и у метро!)':k==='mm'?' (0…1)':' (z)')+'</text>';
+      s+='<text x="290" y="318" fill="#BDB6E2" font-size="12" text-anchor="middle">площадь'+(k==='raw'?' (м²) — ось 0…3000 (тот же масштаб, что и у метро!)':k==='mm'?' (0…1)':' (z)')+'</text>';
       s+='<text x="16" y="160" fill="#BDB6E2" font-size="12" text-anchor="middle" transform="rotate(-90 16 160)">metro_m'+(k==='raw'?' (m)':k==='mm'?' (0…1)':' (z)')+'</text>';
       pts.forEach(function(p,i){ var b=i===best; s+='<line x1="'+X(q[0])+'" y1="'+Y(q[1])+'" x2="'+X(p[0])+'" y2="'+Y(p[1])+'" stroke="'+(b?'#34D399':'rgba(255,255,255,.12)')+'" stroke-width="'+(b?3:1)+'"/>'; });
       pts.forEach(function(p,i){ var b=i===best; s+='<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="'+(b?9:7)+'" fill="'+(b?'#34D399':'#38BDF8')+'"/><text x="'+(X(p[0])+11)+'" y="'+(Y(p[1])-9)+'" fill="#F1EEFF" font-size="12" font-weight="700">'+P[i][0]+'</text>'; });
       s+='<path d="M'+X(q[0])+' '+(Y(q[1])-11)+' l3.2 7.5 8 .6 -6.1 5.2 1.9 7.8 -7-4.2 -7 4.2 1.9-7.8 -6.1-5.2 8-.6z" fill="#FDE68A"/>';
       sv.innerHTML=s;
       var b=P[best];
-      var txt='<b>Ближайший сосед: '+b[0]+'</b> ('+b[3]+', '+b[1]+' m², metrogacha '+b[2]+' m), masofa = '+d[best].toFixed(k==='raw'?1:3)+'.<br>';
+      var txt='<b>Ближайший сосед: '+b[0]+'</b> ('+b[3]+', '+b[1]+' м², до метро '+b[2]+' m), masofa = '+d[best].toFixed(k==='raw'?1:3)+'.<br>';
       txt+=k==='raw'?':ik-ogoh: В сырых значениях расстояние определяет почти один metro_m: разница в 1 метр «весит» столько же, сколько разница в 1 квадратный метр. Разница в площади в 20–35 м² остаётся незаметной.':k==='mm'?'Min-Max: оба признака в диапазоне 0…1 — теперь и площадь, и метро вносят равный вклад.':'Стандартизация: каждый признак измеряется тем, на сколько σ он удалён от своего среднего.';
       w.querySelector('.m03-o').innerHTML=txt;
     }
@@ -1102,7 +1102,7 @@ print("Outlierlar:", [x for x in maydon if x < past or x > yuqori])
     <div><span class="e">:ik-savat:</span><b>Торговля</b>Продажи в «чёрную пятницу» — настоящий выброс. Удалите их — и модель не сможет прогнозировать праздничный спрос.</div>
   </div>
   <div class="w-match" data-title="Ситуация и правильное решение"><script type="application/json">
-  [["«Toshkent», «toshkent », «TOSHKENT»","Привести к единому виду с помощью str.strip().str.lower()"],["В столбце цены 8% пропусков, распределение скошено","Заполнение медианой"],["Несколько пропусков в столбце «tuman»","Заполнить модой (самым частым значением)"],["Maydon = 540 m² (aslida 54)","Проверить по источнику и исправить"],["Площадь и metro_m для k-NN","StandardScaler или MinMaxScaler"],["У мошеннических транзакций очень крупные суммы","Сохранить — именно они самые важные"]]
+  [["«Toshkent», «toshkent », «TOSHKENT»","Привести к единому виду с помощью str.strip().str.lower()"],["В столбце цены 8% пропусков, распределение скошено","Заполнение медианой"],["Несколько пропусков в столбце «tuman»","Заполнить модой (самым частым значением)"],["Площадь = 540 м² (на самом деле 54)","Проверить по источнику и исправить"],["Площадь и metro_m для k-NN","StandardScaler или MinMaxScaler"],["У мошеннических транзакций очень крупные суммы","Сохранить — именно они самые важные"]]
   </script></div>
   <div class="w-tf" data-title="Верно или неверно?"><script type="application/json">
   [{"s":"Медиана устойчивее к выбросам, чем среднее.","a":true,"e":"Медиана — значение в середине упорядоченного ряда: одно огромное число с краю почти не влияет на неё."},
@@ -1118,14 +1118,14 @@ print("Outlierlar:", [x for x in maydon if x < past or x > yuqori])
   <div class="w-quiz" data-title="Итоговый тест по лекции 3"><script type="application/json">
   [{"q":"Смысл принципа «garbage in, garbage out»:","o":["Из некачественных данных не выйдет качественная модель","Ненужные столбцы следует удалять","Выход модели нужно очищать","Удаление мусорных файлов"],"a":0,"e":"Качество данных ограничивает качество модели."},
    {"q":"Какое выражение в pandas даёт число пропусков в каждом столбце?","o":["df.isna().sum()","df.dropna()","df.count_na()","df.missing()"],"a":0,"e":"isna() — таблица True/False, sum() — количество True по каждому столбцу."},
-   {"q":"В столбце цены есть выбросы. Чем лучше заполнить пропуски?","o":["Mediana","Средне","Nol","Maksimum"],"a":0,"e":"Mediana chetdagi qiymatlarga chidamli."},
-   {"q":"Самый простой способ заполнить пропуски в категориальном столбце:","o":["Мода (самое частое значение)","Средне","Standartlashtirish","Min-Max"],"a":0,"e":"Для текстовых категорий нельзя вычислить среднее."},
+   {"q":"В столбце цены есть выбросы. Чем лучше заполнить пропуски?","o":["Медиана","Средне","Ноль","Максимум"],"a":0,"e":"Медиана устойчива к выбросам."},
+   {"q":"Самый простой способ заполнить пропуски в категориальном столбце:","o":["Мода (самое частое значение)","Средне","Стандартизация","Min-Max"],"a":0,"e":"Для текстовых категорий нельзя вычислить среднее."},
    {"q":"Q1 = 40, Q3 = 60. Нижняя граница по правилу IQR:","o":["10","20","40","−10"],"a":0,"e":"IQR = 20; 40 − 1.5 × 20 = 10."},
    {"q":"μ = 100, σ = 15. z-score для x = 145:","o":["3","45","−3","1.5"],"a":0,"e":"(145 − 100) / 15 = 3."},
-   {"q":"Какова формула Min-Max?","o":["(x − min) / (max − min)","(x − μ) / σ","(x − mediana) / IQR","x / max"],"a":0,"e":"На train результат лежит в диапазоне [0; 1]."},
+   {"q":"Какова формула Min-Max?","o":["(x − min) / (max − min)","(x − μ) / σ","(x − медиана) / IQR","x / max"],"a":0,"e":"На train результат лежит в диапазоне [0; 1]."},
    {"q":"Правильный порядок работы со scaler:","o":["Разбиение → fit(X_train) → transform(X_train) и transform(X_test)","fit(X) → разбиение → transform","Разбиение → fit(X_test) → transform(X_train)","fit_transform(X_train) и fit_transform(X_test)"],"a":0,"e":"Статистики берутся только из train и одинаково применяются к обеим частям."},
    {"q":"Для какой модели масштабирование наименее важно?","o":["Decision Tree","k-NN","SVM","K-Means"],"a":0,"e":"Деревья разделяют признаки отдельными порогами."},
-   {"q":"Клиенты с высоким доходом не указали доход. Какой это механизм пропусков?","o":["MNAR","MCAR","MAR","Duplikat"],"a":0,"e":"Пропуск зависит от самого значения — он не случаен."}]
+   {"q":"Клиенты с высоким доходом не указали доход. Какой это механизм пропусков?","o":["MNAR","MCAR","MAR","Дубликат"],"a":0,"e":"Пропуск зависит от самого значения — он не случаен."}]
   </script></div>
 </section>
 
@@ -1376,7 +1376,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

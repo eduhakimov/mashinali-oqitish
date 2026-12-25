@@ -672,10 +672,10 @@ code{color:var(--accent)}
   [
    {"t":"Уменьшение размерности (dimensionality reduction)","d":"Уменьшить число признаков с d до k &lt; d, сохранив основную информацию в данных."},
    {"t":"Проклятие размерности (curse of dimensionality)","d":"С ростом размерности пространство «пустеет»: точки разрежаются, расстояния становятся похожими, модели нужно больше данных."},
-   {"t":"Feature extraction","d":"Создание меньшего числа новых признаков из комбинаций старых (PCA, LDA). В отличие от feature selection признаки не отбираются, а преобразуются."},
+   {"t":"Извлечение признаков (Feature extraction)","d":"Создание меньшего числа новых признаков из комбинаций старых (PCA, LDA). В отличие от feature selection признаки не отбираются, а преобразуются."},
    {"t":"PCA (Principal Component Analysis)","d":"Линейный метод, проецирующий данные на взаимно перпендикулярные направления с наибольшей дисперсией."},
    {"t":"Главная компонента (principal component)","d":"Новая ось: PC1 — направление наибольшей дисперсии, PC2 — наибольшее среди перпендикулярных PC1 и т. д."},
-   {"t":"Kovariatsiya matritsasi","d":"Матрица d×d: на диагонали дисперсия каждого признака, в остальных ячейках ковариация пар признаков."},
+   {"t":"Ковариационная матрица","d":"Матрица d×d: на диагонали дисперсия каждого признака, в остальных ячейках ковариация пар признаков."},
    {"t":"Собственный вектор и собственное значение (eigenvector, eigenvalue)","d":"<code>C·v = λ·v</code>. Собственные векторы ковариационной матрицы — направления главных компонент, собственные значения — дисперсия вдоль них."},
    {"t":"Explained variance ratio","d":"Доля дисперсии, объясняемая каждой компонентой: <code>λᵢ / Σλ</code>. Обычно берут компоненты, пока их сумма не достигнет 90–95%."},
    {"t":"Ошибка реконструкции","d":"Часть, потерянная при сжатии данных в k компонент и последующем восстановлении: <code>||x − x̂||²</code>."},
@@ -801,7 +801,7 @@ for d in [2, 3, 10, 50, 100, 500, 1000]:
   <h3>Алгоритм PCA шаг за шагом</h3>
   <ol class="steps">
     <li><div class="st-title">Центрирование (и стандартизация)</div><p>Из каждого признака вычитаем его среднее: <code>X̃ = X − μ</code>. Если единицы измерения признаков различны, делим ещё и на стандартное отклонение (StandardScaler). Иначе PCA сочтёт «самым важным» признак с крупными единицами.</p></li>
-    <li><div class="st-title">Kovariatsiya matritsasi</div><p><code>C = X̃ᵀX̃ / (n − 1)</code> — симметричная матрица размера d×d.</p></li>
+    <li><div class="st-title">Ковариационная матрица</div><p><code>C = X̃ᵀX̃ / (n − 1)</code> — симметричная матрица размера d×d.</p></li>
     <li><div class="st-title">Собственные векторы и собственные значения</div><p>Решаем уравнение <code>C·vᵢ = λᵢ·vᵢ</code>. vᵢ — направления компонент, λᵢ — дисперсия вдоль них. На практике (scikit-learn) вместо этого используют более устойчивое SVD.</p></li>
     <li><div class="st-title">Сортировка и отбор</div><p>Отсортировав λ по убыванию, берём первые k: <code>W = [v₁ … vₖ]</code> (d×k).</p></li>
     <li><div class="st-title">Проекция</div><p><code>Z = X̃·W</code> — новые данные размера n×k. Обратный переход (приближённое восстановление): <code>X̂ = Z·Wᵀ + μ</code>.</p></li>
@@ -888,10 +888,10 @@ for k in [2, 5, 10, 20, 40]:
   <table><thead><tr><th>Метод</th><th>Вид</th><th>Идея</th><th>Когда</th><th>scikit-learn</th></tr></thead><tbody>
     <tr><td><b>PCA</b></td><td>линейный, без учителя</td><td>направления максимальной дисперсии</td><td>общее сжатие, предобработка</td><td><code>PCA</code></td></tr>
     <tr><td><b>LDA</b> (Linear Discriminant Analysis)</td><td>линейный, <b>с учителем</b></td><td>максимизация отношения расстояния между классами к разбросу внутри классов; не более (число классов − 1) компонент</td><td>перед классификацией</td><td><code>LinearDiscriminantAnalysis</code></td></tr>
-    <tr><td><b>Kernel PCA</b></td><td>nochiziqli</td><td>PCA в пространстве высокой размерности через функцию ядра (та же идея, что и kernel trick в SVM)</td><td>изогнутые структуры, окружности</td><td><code>KernelPCA</code></td></tr>
+    <tr><td><b>Kernel PCA</b></td><td>нелинейная</td><td>PCA в пространстве высокой размерности через функцию ядра (та же идея, что и kernel trick в SVM)</td><td>изогнутые структуры, окружности</td><td><code>KernelPCA</code></td></tr>
     <tr><td><b>Truncated SVD</b></td><td>линейный</td><td>SVD без центрирования; работает с разреженными матрицами</td><td>тексты (TF-IDF), LSA</td><td><code>TruncatedSVD</code></td></tr>
-    <tr><td><b>t-SNE</b></td><td>nochiziqli</td><td>сохранение в 2D вероятностей близкого соседства</td><td>только визуализация</td><td><code>TSNE</code></td></tr>
-    <tr><td><b>UMAP</b></td><td>nochiziqli</td><td>развёртывание многообразия на основе графа; быстрее, чем t-SNE</td><td>визуализация больших данных</td><td>отдельная библиотека <code>umap-learn</code></td></tr>
+    <tr><td><b>t-SNE</b></td><td>нелинейная</td><td>сохранение в 2D вероятностей близкого соседства</td><td>только визуализация</td><td><code>TSNE</code></td></tr>
+    <tr><td><b>UMAP</b></td><td>нелинейная</td><td>развёртывание многообразия на основе графа; быстрее, чем t-SNE</td><td>визуализация больших данных</td><td>отдельная библиотека <code>umap-learn</code></td></tr>
     <tr><td><b>Isomap, LLE</b></td><td>нелинейный (manifold learning)</td><td>сохранение геодезических расстояний / локальной линейности</td><td>поверхности вроде «рулона»</td><td><code>Isomap</code>, <code>LocallyLinearEmbedding</code></td></tr>
     <tr><td><b>NMF</b></td><td>линейный, неотрицательный</td><td>X ≈ W·H, все элементы ≥ 0; сумма частей</td><td>темы текстов, части изображений</td><td><code>NMF</code></td></tr>
     <tr><td><b>Автоэнкодер</b></td><td>нелинейный (нейронная сеть)</td><td>сеть учится восстанавливать вход, пропуская его через «узкое горлышко»</td><td>изображения, аудио, большие данные</td><td>Keras / PyTorch</td></tr>
@@ -969,7 +969,7 @@ m = LogisticRegression(max_iter=1000).fit(Z_tr, y_tr)
 print("Komponentalar:", pca.n_components_)
 print("Test aniqlik:", round(m.score(Z_te, y_te), 3))
   </script>
-  <script type="application/json" class="testlar">[{"in":"","bor":["Komponentalar: 10","Test aniqlik: 0.981"],"nom":"to‘g‘ri pipeline"}]</script>
+  <script type="application/json" class="testlar">[{"in":"","bor":["Komponentalar: 10","Test aniqlik: 0.981"],"nom":"правильный pipeline"}]</script>
   <script type="text/plain" class="yechim">
 import numpy as np
 from sklearn.datasets import load_wine
@@ -1019,7 +1019,7 @@ lam = list(map(float, input().split()))
 p = float(input())
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"4.2 2.1 1.0 0.5 0.2\n0.9","out":"0.525 0.263 0.125 0.062 0.025\nk = 3"},{"in":"5 3 2\n0.5","out":"0.5 0.3 0.2\nk = 1","nom":"aynan chegarada"},{"in":"1 1 1 1\n0.95","out":"0.25 0.25 0.25 0.25\nk = 4","nom":"teng dispersiyalar"},{"in":"9 0.5 0.3 0.2\n0.95","out":"0.9 0.05 0.03 0.02\nk = 2"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4.2 2.1 1.0 0.5 0.2\n0.9","out":"0.525 0.263 0.125 0.062 0.025\nk = 3"},{"in":"5 3 2\n0.5","out":"0.5 0.3 0.2\nk = 1","nom":"ровно на пороге"},{"in":"1 1 1 1\n0.95","out":"0.25 0.25 0.25 0.25\nk = 4","nom":"равные дисперсии"},{"in":"9 0.5 0.3 0.2\n0.95","out":"0.9 0.05 0.03 0.02\nk = 2"}]</script>
   <script type="text/plain" class="yechim">
 lam = list(map(float, input().split()))
 p = float(input())
@@ -1039,7 +1039,7 @@ for i, u in enumerate(ulush):
 P = [tuple(map(float, s.split(","))) for s in input().split()]
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"1,2 2,3 3,5 4,4 5,6","out":"lambda1: 4.75\nlambda2: 0.25\nPC1 ulushi: 0.95"},{"in":"0,0 2,0 0,2 2,2","out":"lambda1: 1.333\nlambda2: 1.333\nPC1 ulushi: 0.5","nom":"kvadrat — yo‘nalish yo‘q"},{"in":"1,1 2,2 3,3","out":"lambda1: 2.0\nlambda2: 0.0\nPC1 ulushi: 1.0","nom":"bitta chiziq"},{"in":"0,0 4,0 0,1 4,1","out":"lambda1: 5.333\nlambda2: 0.333\nPC1 ulushi: 0.941"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1,2 2,3 3,5 4,4 5,6","out":"lambda1: 4.75\nlambda2: 0.25\nPC1 ulushi: 0.95"},{"in":"0,0 2,0 0,2 2,2","out":"lambda1: 1.333\nlambda2: 1.333\nPC1 ulushi: 0.5","nom":"квадрат — направления нет"},{"in":"1,1 2,2 3,3","out":"lambda1: 2.0\nlambda2: 0.0\nPC1 ulushi: 1.0","nom":"одна прямая"},{"in":"0,0 4,0 0,1 4,1","out":"lambda1: 5.333\nlambda2: 0.333\nPC1 ulushi: 0.941"}]</script>
   <script type="text/plain" class="yechim">
 P = [tuple(map(float, s.split(","))) for s in input().split()]
 n = len(P)
@@ -1062,7 +1062,7 @@ P = [tuple(map(float, s.split(","))) for s in input().split()]
 theta = math.radians(float(input()))
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"0,0 2,2 4,4 1,3\n45","out":"Proyeksiyalar: -2.83 0.0 2.83 0.0\nSaqlangan ulush: 0.914"},{"in":"1,0 3,0 5,0\n0","out":"Proyeksiyalar: -2.0 0.0 2.0\nSaqlangan ulush: 1.0","nom":"gorizontal o‘q"},{"in":"1,0 3,0 5,0\n90","out":"Proyeksiyalar: 0.0 0.0 0.0\nSaqlangan ulush: 0.0","nom":"perpendikulyar o‘q"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0,0 2,2 4,4 1,3\n45","out":"Proyeksiyalar: -2.83 0.0 2.83 0.0\nSaqlangan ulush: 0.914"},{"in":"1,0 3,0 5,0\n0","out":"Proyeksiyalar: -2.0 0.0 2.0\nSaqlangan ulush: 1.0","nom":"горизонтальная ось"},{"in":"1,0 3,0 5,0\n90","out":"Proyeksiyalar: 0.0 0.0 0.0\nSaqlangan ulush: 0.0","nom":"перпендикулярная ось"}]</script>
   <script type="text/plain" class="yechim">
 import math
 P = [tuple(map(float, s.split(","))) for s in input().split()]
@@ -1110,10 +1110,10 @@ print("PC1 ulushi:", round(float(pca.explained_variance_ratio_[0]), 3))
    {"q":"Зачем перед PCA применяют StandardScaler?","o":["Чтобы при разных единицах признак с крупными значениями не захватил дисперсию","Потому что PCA работает только с целыми числами","Чтобы увеличить число компонент","Чтобы сделать собственные значения отрицательными"],"a":0,"e":"Дисперсия зависит от единиц: сумы и миллионы сумов."},
    {"q":"Собственные значения 6, 3, 1. Чему равен explained variance ratio у PC1?","o":["0.6","0.3","6","0.1"],"a":0,"e":"6 / (6 + 3 + 1) = 0.6."},
    {"q":"Что означает <code>PCA(n_components=0.95)</code>?","o":["Минимум компонент, сохраняющих 95% дисперсии","95 компонент","Отбросить 5% компонент","95% данных в тест"],"a":0,"e":"Если задано дробное число, это порог накопленной доли."},
-   {"q":"Как расположены главные компоненты друг относительно друга?","o":["Perpendikulyar (ortogonal)","Parallel","Под углом 45°","Tasodifiy"],"a":0,"e":"Ковариационная матрица симметрична, поэтому её собственные векторы ортогональны."},
+   {"q":"Как расположены главные компоненты друг относительно друга?","o":["Перпендикулярные (ортогональные)","Parallel","Под углом 45°","Случайный"],"a":0,"e":"Ковариационная матрица симметрична, поэтому её собственные векторы ортогональны."},
    {"q":"Какой метод использует метки классов?","o":["LDA","PCA","t-SNE","Truncated SVD"],"a":0,"e":"LDA — уменьшение размерности с учителем."},
    {"q":"Какой метод подходит, чтобы разделить две вложенные окружности на одной оси?","o":["Kernel PCA (ядро RBF)","Обычный PCA","Truncated SVD","Feature selection"],"a":0,"e":"Линейный PCA не может разделить окружности."},
-   {"q":"Каково основное применение t-SNE?","o":["Визуализация многомерных данных в 2D/3D","Сжатие признаков для модели","Сжатие разреженных текстов","Regressiya"],"a":0,"e":"В t-SNE новые точки нельзя преобразовать (transform)."},
+   {"q":"Каково основное применение t-SNE?","o":["Визуализация многомерных данных в 2D/3D","Сжатие признаков для модели","Сжатие разреженных текстов","Регрессия"],"a":0,"e":"В t-SNE новые точки нельзя преобразовать (transform)."},
    {"q":"Что означает проклятие размерности?","o":["С ростом размерности данные разрежаются, а различия расстояний исчезают","Чем больше признаков, тем модель всегда лучше","Не хватает памяти компьютера","PCA не работает"],"a":0,"e":"Поэтому методы на основе расстояний в высокой размерности работают хуже."},
    {"q":"По какой формуле вычисляется проекция в PCA?","o":["Z = (X − μ)·W","Z = X + W","Z = W / X","Z = Xᵀ·y"],"a":0,"e":"Центрированные данные умножаются на матрицу выбранных собственных векторов."}]
   </script></div>
@@ -1146,7 +1146,7 @@ print("PC1 ulushi:", round(float(pca.explained_variance_ratio_[0]), 3))
     <li>Сравните со вторым методом своего варианта и напишите вывод.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["load_iris: PCA и LDA (2D), сравните точность kNN.","load_wine: PCA (95%) + LogisticRegression; 13 belgining hammasi bilan solishtiring.","load_digits: сравните визуализации PCA 2D и t-SNE 2D (500 изображений).","load_breast_cancer: 30 belgi; PCA (90%) dan keyin SVM aniqligi qanday o‘zgaradi?","make_circles: сравните PCA и KernelPCA (rbf, gamma = 1, 5, 15).","load_diabetes: PCA + LinearRegression, таблица R² при числе компонент 1…10.","make_swiss_roll (n=1000): сравните 2D-проекции PCA и Isomap.","load_digits: PCA bilan siqish va inverse_transform orqali tiklash; k = 5, 10, 20, 40 da rekonstruksiya xatosi.","Составленные вами оценки 20 студентов × 6 предметов: найдите с помощью PCA «точный» и «гуманитарный» факторы.","load_wine: PCA va NMF (MinMaxScaler bilan) 3 komponenta; komponentalarni talqin qiling.","load_breast_cancer: сравните разделение классов PCA и LDA (1 компонента) на гистограммах.","make_classification(n_samples=500, n_features=50, n_informative=5): PCA (k = 2…50) + LogisticRegression, график точности CV."]
+  ["load_iris: PCA и LDA (2D), сравните точность kNN.","load_wine: PCA (95%) + LogisticRegression; сравните с вариантом на всех 13 признаках.","load_digits: сравните визуализации PCA 2D и t-SNE 2D (500 изображений).","load_breast_cancer: 30 признаков; как меняется точность SVM после PCA (90%)?","make_circles: сравните PCA и KernelPCA (rbf, gamma = 1, 5, 15).","load_diabetes: PCA + LinearRegression, таблица R² при числе компонент 1…10.","make_swiss_roll (n=1000): сравните 2D-проекции PCA и Isomap.","load_digits: сжатие с помощью PCA и восстановление через inverse_transform; ошибка реконструкции при k = 5, 10, 20, 40.","Составленные вами оценки 20 студентов × 6 предметов: найдите с помощью PCA «точный» и «гуманитарный» факторы.","load_wine: PCA и NMF (с MinMaxScaler), 3 компоненты; интерпретируйте компоненты.","load_breast_cancer: сравните разделение классов PCA и LDA (1 компонента) на гистограммах.","make_classification(n_samples=500, n_features=50, n_informative=5): PCA (k = 2…50) + LogisticRegression, график точности CV."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1367,7 +1367,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

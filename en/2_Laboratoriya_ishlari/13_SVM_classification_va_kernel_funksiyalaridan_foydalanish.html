@@ -702,7 +702,7 @@ code{color:var(--accent)}
   <div class="callout def"><span class="ct">Optimisation problem</span><p><code>½·||w||² + C · Σ max(0, 1 − yᵢ·(w·xᵢ + b))</code><br>The first term widens the street (small ||w||), the second penalizes errors by hinge loss. <b>C</b> balances them: C ≈ 1/α (the inverse of regularization).</p></div>
   <div class="table-wrap"><div class="cap">Table 13.1. Kernel functions in scikit-learn</div>
   <table><thead><tr><th>Kernel</th><th>Formula K(x, z)</th><th>Options</th><th>When to use</th></tr></thead><tbody>
-    <tr><td><code>linear</code></td><td><code>x · z</code></td><td>C from</td><td>many features (text), data linearly separable</td></tr>
+    <tr><td><code>linear</code></td><td><code>x · z</code></td><td>C</td><td>many features (text), data linearly separable</td></tr>
     <tr><td><code>poly</code></td><td><code>(γ·x·z + r)^d</code></td><td>C, degree, gamma, coef0</td><td>feature interactions matter</td></tr>
     <tr><td><code>rbf</code> (default)</td><td><code>exp(−γ·||x − z||²)</code></td><td>C, gamma</td><td>universal choice, nonlinear boundaries</td></tr>
     <tr><td><code>sigmoid</code></td><td><code>tanh(γ·x·z + r)</code></td><td>C, gamma, coef0</td><td>rarely used, resembles a neural network</td></tr>
@@ -806,7 +806,7 @@ for C in [0.01, 1, 100]:
       above.sort(function(a,b){return b.q[2]-a.q[2];}).forEach(dot);
       h.fillStyle='#BDB6E2';h.fillText('3D: the lifted space (x, y, z)',12,20);
       var a=t>0?acc(c/t):0.5,st=el('.a13-st');st.className='a13-st'+(a>=0.97?' ok':'');
-      st.textContent=(t===0?'Lift 0%: all points are at z = 0. The plane separates nothing.':'Plane z = '+c.toFixed(2)+'  →  2D dagi chegara: aylana r = '+Math.sqrt(c/t).toFixed(2))+'\nAccuracy: '+(a*100).toFixed(1)+'%\n'+(a>=0.97?'A flat sheet in 3D, but a circle in 2D! That is the kernel trick: a linear model in high dimension is a nonlinear boundary in the original space.':'Raise the lift to 100% and set the plane height between the rings.');}
+      st.textContent=(t===0?'Lift 0%: all points are at z = 0. The plane separates nothing.':'Plane z = '+c.toFixed(2)+'  →  boundary in 2D: circle r = '+Math.sqrt(c/t).toFixed(2))+'\nAccuracy: '+(a*100).toFixed(1)+'%\n'+(a>=0.97?'A flat sheet in 3D, but a circle in 2D! That is the kernel trick: a linear model in high dimension is a nonlinear boundary in the original space.':'Raise the lift to 100% and set the plane height between the rings.');}
     ['.a13-t','.a13-c','.a13-az','.a13-el'].forEach(function(s){el(s).addEventListener('input',draw);});
     el('.a13-anim').addEventListener('click',function(){if(timer)clearInterval(timer);var s=el('.a13-t');s.value=0;timer=setInterval(function(){s.value=+s.value+2;var a=el('.a13-az');a.value=(+a.value+1)%360;draw();if(+s.value>=100){clearInterval(timer);timer=null;}},30);});
     el('.a13-best').addEventListener('click',function(){el('.a13-t').value=100;var b=0,lo=5,hi=5;for(var k=5;k<=200;k++){var v=acc(k/100);if(v>b){b=v;lo=hi=k;}else if(v===b&&hi===k-1){hi=k;}}el('.a13-c').value=Math.round((lo+hi)/2);draw();});
@@ -902,7 +902,7 @@ b = float(input())
 P = [tuple(map(float, s.split(","))) for s in input().split()]
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"1 -1\n0.5\n2,1 0,3 1,1.5","out":"f=1.5 sinf=+1\nf=-2.5 sinf=-1\nf=0.0 sinf=+1\nMargin: 1.414"},{"in":"3 4\n-5\n1,1 0,0","out":"f=2.0 sinf=+1\nf=-5.0 sinf=-1\nMargin: 0.4","nom":"||w|| = 5"},{"in":"0.5 0\n0\n-2,7 4,-1","out":"f=-1.0 sinf=-1\nf=2.0 sinf=+1\nMargin: 4.0","nom":"keng margin"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1 -1\n0.5\n2,1 0,3 1,1.5","out":"f=1.5 sinf=+1\nf=-2.5 sinf=-1\nf=0.0 sinf=+1\nMargin: 1.414"},{"in":"3 4\n-5\n1,1 0,0","out":"f=2.0 sinf=+1\nf=-5.0 sinf=-1\nMargin: 0.4","nom":"||w|| = 5"},{"in":"0.5 0\n0\n-2,7 4,-1","out":"f=-1.0 sinf=-1\nf=2.0 sinf=+1\nMargin: 4.0","nom":"wide margin"}]</script>
   <script type="text/plain" class="yechim">
 w = list(map(float, input().split()))
 b = float(input())
@@ -921,7 +921,7 @@ b = list(map(float, input().split()))
 g = float(input())
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"1 2\n2 0\n0.5","out":"linear: 2.0\npoly: 9.0\nrbf: 0.0821"},{"in":"1 1 1\n1 1 1\n10","out":"linear: 3.0\npoly: 16.0\nrbf: 1.0","nom":"bir xil vektorlar"},{"in":"0 0\n3 4\n0.1","out":"linear: 0.0\npoly: 1.0\nrbf: 0.0821","nom":"masofa 5"},{"in":"1 -1\n-1 1\n1","out":"linear: -2.0\npoly: 1.0\nrbf: 0.0003"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1 2\n2 0\n0.5","out":"linear: 2.0\npoly: 9.0\nrbf: 0.0821"},{"in":"1 1 1\n1 1 1\n10","out":"linear: 3.0\npoly: 16.0\nrbf: 1.0","nom":"identical vectors"},{"in":"0 0\n3 4\n0.1","out":"linear: 0.0\npoly: 1.0\nrbf: 0.0821","nom":"distance 5"},{"in":"1 -1\n-1 1\n1","out":"linear: -2.0\npoly: 1.0\nrbf: 0.0003"}]</script>
   <script type="text/plain" class="yechim">
 import math
 a = list(map(float, input().split()))
@@ -940,7 +940,7 @@ y = list(map(int, input().split()))
 f = list(map(float, input().split()))
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"1 1 -1 -1 1\n2.0 0.5 -1.5 0.3 -0.2","out":"Hinge: 0.6\nXato: 2\nMargin ichida: 1"},{"in":"1 -1\n3 -2","out":"Hinge: 0.0\nXato: 0\nMargin ichida: 0","nom":"hammasi margin tashqarisida"},{"in":"1 -1 1\n0 0 0","out":"Hinge: 1.0\nXato: 0\nMargin ichida: 3","nom":"hammasi chegarada"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1 1 -1 -1 1\n2.0 0.5 -1.5 0.3 -0.2","out":"Hinge: 0.6\nXato: 2\nMargin ichida: 1"},{"in":"1 -1\n3 -2","out":"Hinge: 0.0\nXato: 0\nMargin ichida: 0","nom":"all outside the margin"},{"in":"1 -1 1\n0 0 0","out":"Hinge: 1.0\nXato: 0\nMargin ichida: 3","nom":"all on the boundary"}]</script>
   <script type="text/plain" class="yechim">
 y = list(map(int, input().split()))
 f = list(map(float, input().split()))
@@ -960,7 +960,7 @@ from sklearn.svm import SVC
 X, y = make_circles(n_samples=400, noise=0.1, factor=0.5, random_state=3)
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"","bor":["linear: 0.500","rbf: 0.9","G‘olib: rbf"],"nom":"halqalar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"","bor":["linear: 0.500","rbf: 0.9","G‘olib: rbf"],"nom":"rings"}]</script>
   <script type="text/plain" class="yechim">
 import numpy as np
 from sklearn.datasets import make_circles
@@ -987,7 +987,7 @@ from sklearn.svm import SVC
 X, y = make_moons(n_samples=200, noise=0.25, random_state=4)
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"","bor":["C=0.01: SV=200, train=0.850","C=100: SV=25, train=0.970"],"nom":"C ro‘yxati"}]</script>
+  <script type="application/json" class="testlar">[{"in":"","bor":["C=0.01: SV=200, train=0.850","C=100: SV=25, train=0.970"],"nom":"list of C values"}]</script>
   <script type="text/plain" class="yechim">
 import numpy as np
 from sklearn.datasets import make_moons
@@ -1079,7 +1079,7 @@ X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, stratify=y, rando
 m = SVC(kernel="rbf", C=0).fit(X_tr, y_tr)
 print("Test:", round(m.score(X_tr, y_tr), 3))
   </script>
-  <script type="application/json" class="testlar">[{"in":"","bor":["Test: 0.981"],"nom":"to‘g‘ri pipeline"}]</script>
+  <script type="application/json" class="testlar">[{"in":"","bor":["Test: 0.981"],"nom":"correct pipeline"}]</script>
   <script type="text/plain" class="yechim">
 import numpy as np
 from sklearn.datasets import load_wine
@@ -1143,10 +1143,10 @@ print("Test:", round(m.score(X_te, y_te), 3))
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"What quantity does SVM maximise?","o":["The margin between the classes","The number of support vectors","Train aniqligini","Kernel degree"],"a":0,"e":"Margin = 2/||w||; decreasing ||w|| increases the margin."},
+  [{"q":"What quantity does SVM maximise?","o":["The margin between the classes","The number of support vectors","Train accuracy","Kernel degree"],"a":0,"e":"Margin = 2/||w||; decreasing ||w|| increases the margin."},
    {"q":"If w = (3, 4), what is the margin width?","o":["0.4","2","5","0.2"],"a":0,"e":"2 / √(9 + 16) = 2/5 = 0.4."},
-   {"q":"How would you fix an overfitted RBF-SVM?","o":["Decrease C and/or gamma","Increase C and gamma","Yadroni poly ga almashtirib, degree=10","Remove the scaling"],"a":0,"e":"Smaller C: wider margin; smaller gamma: smoother boundary."},
-   {"q":"What does the kernel trick make possible?","o":["Linear separation in a high-dimensional space without computing it explicitly","Reducing the data to 2D","Deleting support vectors","Working without scaling"],"a":0,"e":"K(a, b) = φ(a)·φ(b) — φ hisoblanmaydi."},
+   {"q":"How would you fix an overfitted RBF-SVM?","o":["Decrease C and/or gamma","Increase C and gamma","Switching the kernel to poly with degree=10","Remove the scaling"],"a":0,"e":"Smaller C: wider margin; smaller gamma: smoother boundary."},
+   {"q":"What does the kernel trick make possible?","o":["Linear separation in a high-dimensional space without computing it explicitly","Reducing the data to 2D","Deleting support vectors","Working without scaling"],"a":0,"e":"K(a, b) = φ(a)·φ(b) — φ is not computed."},
    {"q":"Which scheme does SVC use by default for multiclass problems?","o":["one-vs-one","one-vs-rest","softmax","one common plane"],"a":0,"e":"A separate classifier for each pair of classes, followed by voting."}]
   </script></div>
 </section>
@@ -1182,7 +1182,7 @@ print("Test:", round(m.score(X_te, y_te), 3))
   <h2>Independent work</h2>
   <p>Independent work topic from the course syllabus: <b>“Support Vector Machine and kernel functions”</b> (4 hours). Carry out an SVM experiment according to your variant and prepare a report.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["load_iris (2 features: petal length, width): draw the decision boundaries of the linear, poly and rbf kernels.","make_moons(noise=0.25): validation curve over gamma = 0.01…100.","make_circles: polynomial kernel, test accuracy for degree = 1…6.","load_breast_cancer: SVC va LogisticRegression; CV va ROC-AUC solishtirmasi.","load_wine: compare one-vs-one SVC and LinearSVC (one-vs-rest).","load_digits: C = 0.1…100, gamma = 0.0001…0.01 jadvali.","make_classification(n_samples=2000, n_features=20): training time and accuracy of SVC and LinearSVC.","load_diabetes: SVR (rbf) va LinearRegression; epsilon parametri ta’siri.","make_blobs (ajraladigan): C = 1000 (hard margin) da support vektorlarni chizib, ularni sanang.","load_breast_cancer: compare SVM without scaling, with StandardScaler and with MinMaxScaler.","make_moons + noise with 10% of labels flipped: the effect of C on overfitting.","For the kernel K(a,b) = (a·b + 1)², write φ(x) by hand in 2D and check on 3 examples that K(a,b) = φ(a)·φ(b)."]
+  ["load_iris (2 features: petal length, width): draw the decision boundaries of the linear, poly and rbf kernels.","make_moons(noise=0.25): validation curve over gamma = 0.01…100.","make_circles: polynomial kernel, test accuracy for degree = 1…6.","load_breast_cancer: SVC and LogisticRegression; a comparison of CV and ROC-AUC.","load_wine: compare one-vs-one SVC and LinearSVC (one-vs-rest).","load_digits: a table for C = 0.1…100, gamma = 0.0001…0.01.","make_classification(n_samples=2000, n_features=20): training time and accuracy of SVC and LinearSVC.","load_diabetes: SVR (rbf) and LinearRegression; the effect of the epsilon parameter.","make_blobs (separable): plot the support vectors at C = 1000 (hard margin) and count them.","load_breast_cancer: compare SVM without scaling, with StandardScaler and with MinMaxScaler.","make_moons + noise with 10% of labels flipped: the effect of C on overfitting.","For the kernel K(a,b) = (a·b + 1)², write φ(x) by hand in 2D and check on 3 examples that K(a,b) = φ(a)·φ(b)."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1403,7 +1403,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

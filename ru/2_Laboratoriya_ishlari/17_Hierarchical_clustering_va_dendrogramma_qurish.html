@@ -673,11 +673,11 @@ code{color:var(--accent)}
    {"t":"Иерархическая кластеризация (hierarchical clustering)","d":"Разбиение объектов на дерево вложенных друг в друга групп. Результат — не одно разбиение, а последовательность разбиений всех уровней."},
    {"t":"Агломеративный метод (bottom-up)","d":"Каждый объект начинает с отдельного кластера; на каждом шаге объединяются два ближайших, в конце остаётся один. Чаще всего используется на практике."},
    {"t":"Дивизимный метод (top-down)","d":"Обратное направление: все объекты в одном кластере, на каждом шаге кластер делится надвое. Вычислительно дороже."},
-   {"t":"Dendrogramma","d":"Дерево объединений: листья — объекты, каждый «мостик» — объединение, высота мостика — расстояние объединения."},
+   {"t":"Дендрограмма","d":"Дерево объединений: листья — объекты, каждый «мостик» — объединение, высота мостика — расстояние объединения."},
    {"t":"Метод связи (linkage)","d":"Правило измерения расстояния между двумя кластерами: single (ближайшая пара), complete (самая дальняя пара), average (среднее), ward (прирост инерции)."},
    {"t":"Матрица расстояний","d":"Таблица n × n: в строке i, столбце j — расстояние между объектами i и j. Симметрична, диагональ нулевая."},
    {"t":"Высота разреза (cut height)","d":"Горизонтальная линия, разрезающая дендрограмму. Каждая ветвь ниже неё — один кластер."},
-   {"t":"Kofenetik korrelyatsiya","d":"Корреляция, показывающая, насколько «мостиковые» расстояния дендрограммы соответствуют исходным (близко к 1 — хорошо)."}
+   {"t":"Кофенетическая корреляция","d":"Корреляция, показывающая, насколько «мостиковые» расстояния дендрограммы соответствуют исходным (близко к 1 — хорошо)."}
   ]
   </script></div>
 </section>
@@ -927,8 +927,8 @@ print("sklearn, 3 klaster:", lab)
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
   [{"t":"Размер матрицы Z","task":"<p>Для 12 магазинов выполнили <code>Z = linkage(X, \"ward\")</code>.</p>","predict":{"q":"Чему равен Z.shape?","o":["(12, 4)","(11, 4)","(12, 12)","(66,)"],"a":1},"result":"<code>(11, 4)</code>","why":"Для n объектов n − 1 объединение, в каждом 4 числа: номера двух кластеров, высота, число элементов.","more":"А <code>pdist(X)</code> возвращает n(n−1)/2 = 66 попарных расстояний."},
-   {"t":"Порядок высот","task":"<p>Какой бы метод вы ни взяли (single, complete, average или ward), посмотрите на столбец <code>Z[:, 2]</code>.</p>","predict":{"q":"В каком порядке идёт этот столбец?","o":["Невозрастающий (убывающий)","Неубывающий (возрастающий)","Tasodifiy","Всегда равные"],"a":1},"result":"Неубывающий порядок (монотонный).","why":"В этих четырёх методах следующее объединение никогда не ниже предыдущего — поэтому дендрограмма не «путается».","more":"В методах centroid и median это свойство может нарушаться (инверсии)."},
-   {"t":"Метки fcluster","task":"<p><code>fcluster(Z, t=3, criterion=\"maxclust\")</code> natijasini chop etdingiz.</p>","predict":{"q":"С какого числа начинаются метки?","o":["0","1","−1","Каждый раз по-разному"],"a":1},"result":"1, 2, 3","why":"В SciPy номера кластеров начинаются с 1, а в sklearn — с 0. Не забывайте об этом, сравнивая их.","more":"Номера — лишь имена: при одном и том же разбиении они могут быть другими."},
+   {"t":"Порядок высот","task":"<p>Какой бы метод вы ни взяли (single, complete, average или ward), посмотрите на столбец <code>Z[:, 2]</code>.</p>","predict":{"q":"В каком порядке идёт этот столбец?","o":["Невозрастающий (убывающий)","Неубывающий (возрастающий)","Случайный","Всегда равные"],"a":1},"result":"Неубывающий порядок (монотонный).","why":"В этих четырёх методах следующее объединение никогда не ниже предыдущего — поэтому дендрограмма не «путается».","more":"В методах centroid и median это свойство может нарушаться (инверсии)."},
+   {"t":"Метки fcluster","task":"Вы напечатали результат <p><code>fcluster(Z, t=3, criterion=\"maxclust\")</code>.</p>","predict":{"q":"С какого числа начинаются метки?","o":["0","1","−1","Каждый раз по-разному"],"a":1},"result":"1, 2, 3","why":"В SciPy номера кластеров начинаются с 1, а в sklearn — с 0. Не забывайте об этом, сравнивая их.","more":"Номера — лишь имена: при одном и том же разбиении они могут быть другими."},
    {"t":"Эффект цепочки","task":"<p>9 магазинов вдоль одной линии через каждые 1.1 км и две маленькие группы вдали от них. С <code>linkage(X, \"single\")</code> получили 3 кластера.</p>","predict":{"q":"Как разделятся 9 магазинов на линии?","o":["Все попадут в один кластер","Разделятся на две по 4","Каждый — отдельный кластер","Перемешаются между двумя группами"],"a":0},"result":"Один длинный кластер.","why":"Single-linkage смотрит только на ближайшую пару: малое расстояние между соседями последовательно связывает цепочку.","more":"Посмотрите это на наборе «Цепочка + 2 группы» в виджете и сравните с ward."}]
   </script></div>
 </section>
@@ -942,7 +942,7 @@ print("sklearn, 3 klaster:", lab)
 import math
 P = [tuple(map(float, p.split(","))) for p in input().split()]
   </script>
-  <script type="application/json" class="testlar">[{"in": "1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8", "out": "0.00 0.50 1.20 2.01 2.44\n0.50 0.00 0.95 1.60 1.96\n1.20 0.95 0.00 2.15 2.24\n2.01 1.60 2.15 0.00 0.67\n2.44 1.96 2.24 0.67 0.00", "nom": "5 ta do‘kon"}, {"in": "0,0 3,4 6,8", "out": "0.00 5.00 10.00\n5.00 0.00 5.00\n10.00 5.00 0.00", "nom": "bir chiziqda"}]</script>
+  <script type="application/json" class="testlar">[{"in": "1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8", "out": "0.00 0.50 1.20 2.01 2.44\n0.50 0.00 0.95 1.60 1.96\n1.20 0.95 0.00 2.15 2.24\n2.01 1.60 2.15 0.00 0.67\n2.44 1.96 2.24 0.67 0.00", "nom": "5 магазинов"}, {"in": "0,0 3,4 6,8", "out": "0.00 5.00 10.00\n5.00 0.00 5.00\n10.00 5.00 0.00", "nom": "на одной прямой"}]</script>
   <script type="text/plain" class="yechim">
 import math
 P = [tuple(map(float, p.split(","))) for p in input().split()]
@@ -955,7 +955,7 @@ for p in P:
 import math
 P = [tuple(map(float, p.split(","))) for p in input().split()]
   </script>
-  <script type="application/json" class="testlar">[{"in": "1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8", "out": "0 1: 0.50"}, {"in": "0,0 5,5 5,6 0,1", "out": "0 3: 1.00", "nom": "teng masofa"}, {"in": "7,6 7.4,6.5 6.6,6.8 9,8.5 9.5,8", "out": "0 1: 0.64"}]</script>
+  <script type="application/json" class="testlar">[{"in": "1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8", "out": "0 1: 0.50"}, {"in": "0,0 5,5 5,6 0,1", "out": "0 3: 1.00", "nom": "равное расстояние"}, {"in": "7,6 7.4,6.5 6.6,6.8 9,8.5 9.5,8", "out": "0 1: 0.64"}]</script>
   <script type="text/plain" class="yechim">
 import math
 P = [tuple(map(float, p.split(","))) for p in input().split()]
@@ -995,7 +995,7 @@ usul = input().strip()
 k = int(input())
 C = [[i] for i in range(len(P))]
   </script>
-  <script type="application/json" class="testlar">[{"in": "1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8\nsingle\n2", "out": "[0] + [1] = 0.50\n[3] + [4] = 0.67\n[0, 1] + [2] = 0.95\nNatija:\n[0, 1, 2]\n[3, 4]", "nom": "5 nuqta, single, k = 2"}, {"in": "1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8\ncomplete\n1", "out": "[0] + [1] = 0.50\n[3] + [4] = 0.67\n[0, 1] + [2] = 1.20\n[0, 1, 2] + [3, 4] = 2.44\nNatija:\n[0, 1, 2, 3, 4]", "nom": "complete, k = 1"}, {"in": "0,0 1,0 2,0 3,0 10,0 11,0\nsingle\n2", "out": "[0] + [1] = 1.00\n[0, 1] + [2] = 1.00\n[0, 1, 2] + [3] = 1.00\n[4] + [5] = 1.00\nNatija:\n[0, 1, 2, 3]\n[4, 5]", "nom": "chiziq"}]</script>
+  <script type="application/json" class="testlar">[{"in": "1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8\nsingle\n2", "out": "[0] + [1] = 0.50\n[3] + [4] = 0.67\n[0, 1] + [2] = 0.95\nNatija:\n[0, 1, 2]\n[3, 4]", "nom": "5 точек, single, k = 2"}, {"in": "1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8\ncomplete\n1", "out": "[0] + [1] = 0.50\n[3] + [4] = 0.67\n[0, 1] + [2] = 1.20\n[0, 1, 2] + [3, 4] = 2.44\nNatija:\n[0, 1, 2, 3, 4]", "nom": "complete, k = 1"}, {"in": "0,0 1,0 2,0 3,0 10,0 11,0\nsingle\n2", "out": "[0] + [1] = 1.00\n[0, 1] + [2] = 1.00\n[0, 1, 2] + [3] = 1.00\n[4] + [5] = 1.00\nNatija:\n[0, 1, 2, 3]\n[4, 5]", "nom": "цепочка"}]</script>
   <script type="text/plain" class="yechim">
 import math
 P = [tuple(map(float, p.split(","))) for p in input().split()]
@@ -1115,7 +1115,7 @@ X = np.array([[1.0, 1.0], [1.4, 1.3], [1.1, 2.2], [3.0, 1.2], [3.3, 1.8],
               [7.0, 6.0], [7.4, 6.5], [6.6, 6.8], [9.0, 8.5], [9.5, 8.0],
               [2.0, 8.0], [2.6, 8.6]])
   </script>
-  <script type="application/json" class="testlar">[{"in": "", "out": "single: 0.918\ncomplete: 0.918\naverage: 0.919\nward: 0.906\nEng yaxshi: average", "nom": "4 ta usul"}]</script>
+  <script type="application/json" class="testlar">[{"in": "", "out": "single: 0.918\ncomplete: 0.918\naverage: 0.919\nward: 0.906\nEng yaxshi: average", "nom": "4 метода"}]</script>
   <script type="text/plain" class="yechim">
 import numpy as np
 from scipy.cluster.hierarchy import linkage, cophenet
@@ -1204,7 +1204,7 @@ from scipy.cluster.hierarchy import linkage, fcluster
 X, _ = make_blobs(n_samples=30, centers=4, cluster_std=0.8, random_state=7)
 # davom ettiring
     </script>
-    <script type="application/json" class="testlar">[{"in": "", "out": "Mutlaq sakrash: 18.16 -> 36.38, k = 3\nNisbiy sakrash: 4.14 -> 18.16, k = 4\nHajmlar: 8 8 7 7", "nom": "30 ta do‘kon"}]</script>
+    <script type="application/json" class="testlar">[{"in": "", "out": "Mutlaq sakrash: 18.16 -> 36.38, k = 3\nNisbiy sakrash: 4.14 -> 18.16, k = 4\nHajmlar: 8 8 7 7", "nom": "30 магазинов"}]</script>
     <script type="text/plain" class="yechim">
 import numpy as np
 from sklearn.datasets import make_blobs
@@ -1498,7 +1498,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

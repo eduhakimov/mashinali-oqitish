@@ -672,8 +672,8 @@ code{color:var(--accent)}
   [
    {"t":"Уменьшение размерности (dimensionality reduction)","d":"Представление данных с d признаками через k &lt; d новых признаков с минимальной потерей информации."},
    {"t":"Главная компонента (principal component)","d":"Направление с наибольшей дисперсией данных (PC1); следующие перпендикулярны предыдущим и забирают наибольшую из оставшейся дисперсии."},
-   {"t":"Markazlash (centering)","d":"Вычитание из каждого столбца его среднего. Обязательный шаг перед PCA — PCA в sklearn делает это сам."},
-   {"t":"Kovariatsiya matritsasi","d":"Симметричная матрица d × d: на диагонали дисперсии признаков, в остальных ячейках ковариации пар признаков."},
+   {"t":"Центрирование (centering)","d":"Вычитание из каждого столбца его среднего. Обязательный шаг перед PCA — PCA в sklearn делает это сам."},
+   {"t":"Ковариационная матрица","d":"Симметричная матрица d × d: на диагонали дисперсии признаков, в остальных ячейках ковариации пар признаков."},
    {"t":"Собственный вектор и собственное значение","d":"Cv = λv. Собственные векторы ковариационной матрицы — направления главных компонент, собственные значения — дисперсия вдоль них."},
    {"t":"Доля объяснённой дисперсии","d":"explained_variance_ratio_: какую долю общей дисперсии сохраняет каждая компонента. Равна λᵢ / Σλ."},
    {"t":"Ошибка реконструкции","d":"Отличие (среднеквадратичная ошибка) от исходных значений после сжатия данных до k компонент и восстановления через inverse_transform."},
@@ -809,7 +809,7 @@ Qaytarish:            X̂ = Z · [v₁ … v_k]ᵀ + o‘rtacha  — inverse_tra
       var px=24+deg/180*(Wc-34); ux.strokeStyle='#FBBF24'; ux.setLineDash([4,3]); ux.beginPath(); ux.moveTo(px,18); ux.lineTo(px,Hc-22); ux.stroke(); ux.setLineDash([]);
       var v=proj(th), e=tot-v, best=proj(th1());
       $('.a18-b1').style.width=(100*v/tot)+'%'; $('.a18-b2').style.width=(100*e/tot)+'%';
-      $('.a18-st').textContent='Proyeksiya dispersiyasi: '+v.toFixed(1)+'\nОшибка проекции:      '+e.toFixed(1)+'\nUmumiy dispersiya:      '+tot.toFixed(1)+' (= '+A.toFixed(1)+' + '+Cc.toFixed(1)+')\nСохранённая доля: '+(100*v/tot).toFixed(1)+'%  (PC1 da: '+(100*best/tot).toFixed(1)+'%)';
+      $('.a18-st').textContent='Дисперсия проекции: '+v.toFixed(1)+'\nОшибка проекции:      '+e.toFixed(1)+'\nUmumiy dispersiya:      '+tot.toFixed(1)+' (= '+A.toFixed(1)+' + '+Cc.toFixed(1)+')\nСохранённая доля: '+(100*v/tot).toFixed(1)+'%  (PC1 da: '+(100*best/tot).toFixed(1)+'%)';
     }
     var tm=null;
     $('.a18-a').addEventListener('input',draw); $('.a18-ln').addEventListener('change',draw);
@@ -951,9 +951,9 @@ print("PCA dan tiklangan:"); chiz(Xr[0])
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"PCA без масштабирования","task":"<p>Два признака: годовой доход (в сумах, миллионы) и возраст (в годах). <code>PCA(n_components=1)</code> обучили без масштабирования.</p>","predict":{"q":"Какому признаку будет почти равна PC1?","o":["Yoshga","Daromadga","Половине обоих","Ни к одному"],"a":1},"result":"PC1 ≈ доход (направление ≈ (1, 0)), доля ≈ 1.0.","why":"Дисперсия зависит от единиц: дисперсия в сумах в миллиарды раз больше дисперсии возраста. PCA ищет «наибольшую дисперсию» и находит именно её.","more":"В задании «босс» вы увидите это своими глазами на данных wine."},
+  [{"t":"PCA без масштабирования","task":"<p>Два признака: годовой доход (в сумах, миллионы) и возраст (в годах). <code>PCA(n_components=1)</code> обучили без масштабирования.</p>","predict":{"q":"Какому признаку будет почти равна PC1?","o":["К возрасту","К доходу","Половине обоих","Ни к одному"],"a":1},"result":"PC1 ≈ доход (направление ≈ (1, 0)), доля ≈ 1.0.","why":"Дисперсия зависит от единиц: дисперсия в сумах в миллиарды раз больше дисперсии возраста. PCA ищет «наибольшую дисперсию» и находит именно её.","more":"В задании «босс» вы увидите это своими глазами на данных wine."},
    {"t":"Если k = d","task":"<p>Для iris (4 признака) — <code>PCA(n_components=4)</code>, затем <code>inverse_transform(transform(X))</code>.</p>","predict":{"q":"Какой будет ошибка восстановления?","o":["Большое","Практически ноль (на уровне ошибки округления)","Ровно 1","Выдаст ошибку"],"a":1},"result":"Примерно 1e-30 — практически ноль.","why":"Если сохранить все компоненты, это просто поворот системы координат — информация не теряется.","more":"Сжатие происходит только при k &lt; d."},
-   {"t":"Ishora","task":"<p>На одних данных вектор PC1 получили через numpy <code>eigh</code> и sklearn <code>PCA</code>: (0.52, −0.27, 0.58, 0.56) и (−0.52, 0.27, −0.58, −0.56).</p>","predict":{"q":"Какой из них неверен?","o":["numpy","sklearn","Оба верны","Оба неверны"],"a":2},"result":"Оба верны.","why":"Если v — собственный вектор, то и −v тоже. Направление (ось) то же, только стрелка обратная.","more":"Поэтому в тестах сравнивают не компоненты, а доли или |вклады|."},
+   {"t":"Знак","task":"<p>На одних данных вектор PC1 получили через numpy <code>eigh</code> и sklearn <code>PCA</code>: (0.52, −0.27, 0.58, 0.56) и (−0.52, 0.27, −0.58, −0.56).</p>","predict":{"q":"Какой из них неверен?","o":["numpy","sklearn","Оба верны","Оба неверны"],"a":2},"result":"Оба верны.","why":"Если v — собственный вектор, то и −v тоже. Направление (ось) то же, только стрелка обратная.","more":"Поэтому в тестах сравнивают не компоненты, а доли или |вклады|."},
    {"t":"Число компонент","task":"<p><code>PCA(n_components=0.9).fit(X)</code> — задано не целое, а число между 0 и 1.</p>","predict":{"q":"Что произойдёт?","o":["Ошибка: число компонент должно быть целым","Автоматически выбирается наименьшее k, сохраняющее 90% дисперсии","Берётся 9 компонент","Берётся только PC1"],"a":1},"result":"k выбирается автоматически; его читают из <code>pca.n_components_</code>.","why":"В sklearn 0 &lt; n_components &lt; 1 понимается как доля сохраняемой дисперсии.","more":"Для digits 0.9 → 21 компонента."}]
   </script></div>
 </section>
@@ -967,7 +967,7 @@ print("PCA dan tiklangan:"); chiz(Xr[0])
 P = [tuple(map(float, p.split(","))) for p in input().split()]
 n = len(P)
   </script>
-  <script type="application/json" class="testlar">[{"in": "2,1 3,3 4,3 5,5 6,8", "out": "O‘rtacha: (4.00, 4.00)\n2.500 4.000\n4.000 7.000", "nom": "namuna"}, {"in": "1,2 2,1 3,4 4,3", "out": "O‘rtacha: (2.50, 2.50)\n1.667 1.000\n1.000 1.667"}, {"in": "0,0 1,-1 2,-2", "out": "O‘rtacha: (1.00, -1.00)\n1.000 -1.000\n-1.000 1.000", "nom": "manfiy bog‘liqlik"}]</script>
+  <script type="application/json" class="testlar">[{"in": "2,1 3,3 4,3 5,5 6,8", "out": "O‘rtacha: (4.00, 4.00)\n2.500 4.000\n4.000 7.000", "nom": "образец"}, {"in": "1,2 2,1 3,4 4,3", "out": "O‘rtacha: (2.50, 2.50)\n1.667 1.000\n1.000 1.667"}, {"in": "0,0 1,-1 2,-2", "out": "O‘rtacha: (1.00, -1.00)\n1.000 -1.000\n-1.000 1.000", "nom": "отрицательная связь"}]</script>
   <script type="text/plain" class="yechim">
 P = [tuple(map(float, p.split(","))) for p in input().split()]
 n = len(P)
@@ -986,7 +986,7 @@ print(f"{b:.3f} {c:.3f}")
 import math
 a, b, c = map(float, input().split())
   </script>
-  <script type="application/json" class="testlar">[{"in":"2.5 4 7","out":"9.339 0.161\nPC1 ulushi: 0.983","nom":"namuna"},{"in":"4 0 1","out":"4.000 1.000\nPC1 ulushi: 0.800","nom":"diagonal matritsa"},{"in":"1 0 1","out":"1.000 1.000\nPC1 ulushi: 0.500","nom":"doira"},{"in":"3 2 3","out":"5.000 1.000\nPC1 ulushi: 0.833"}]</script>
+  <script type="application/json" class="testlar">[{"in":"2.5 4 7","out":"9.339 0.161\nPC1 ulushi: 0.983","nom":"образец"},{"in":"4 0 1","out":"4.000 1.000\nPC1 ulushi: 0.800","nom":"диагональная матрица"},{"in":"1 0 1","out":"1.000 1.000\nPC1 ulushi: 0.500","nom":"круг"},{"in":"3 2 3","out":"5.000 1.000\nPC1 ulushi: 0.833"}]</script>
   <script type="text/plain" class="yechim">
 import math
 a, b, c = map(float, input().split())
@@ -1001,7 +1001,7 @@ print(f"PC1 ulushi: {l1 / (l1 + l2):.3f}")
 L = list(map(float, input().split()))
 chegara = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in": "4.2 2.1 1.0 0.4 0.2 0.1\n0.9", "out": "1: 0.525\n2: 0.788\n3: 0.913\n4: 0.963\n5: 0.988\n6: 1.000\nKomponentalar: 3", "nom": "90%"}, {"in": "4.2 2.1 1.0 0.4 0.2 0.1\n0.6", "out": "1: 0.525\n2: 0.788\n3: 0.913\n4: 0.963\n5: 0.988\n6: 1.000\nKomponentalar: 2", "nom": "60%"}, {"in": "2.918 0.914 0.147 0.021\n0.95", "out": "1: 0.730\n2: 0.958\n3: 0.995\n4: 1.000\nKomponentalar: 2", "nom": "4 ta xos qiymat, 95%"}]</script>
+  <script type="application/json" class="testlar">[{"in": "4.2 2.1 1.0 0.4 0.2 0.1\n0.9", "out": "1: 0.525\n2: 0.788\n3: 0.913\n4: 0.963\n5: 0.988\n6: 1.000\nKomponentalar: 3", "nom": "90%"}, {"in": "4.2 2.1 1.0 0.4 0.2 0.1\n0.6", "out": "1: 0.525\n2: 0.788\n3: 0.913\n4: 0.963\n5: 0.988\n6: 1.000\nKomponentalar: 2", "nom": "60%"}, {"in": "2.918 0.914 0.147 0.021\n0.95", "out": "1: 0.730\n2: 0.958\n3: 0.995\n4: 1.000\nKomponentalar: 2", "nom": "4 собственных значения, 95%"}]</script>
   <script type="text/plain" class="yechim">
 L = list(map(float, input().split()))
 chegara = float(input())
@@ -1022,7 +1022,7 @@ import math
 P = [tuple(map(float, p.split(","))) for p in input().split()]
 t = math.radians(float(input()))
   </script>
-  <script type="application/json" class="testlar">[{"in": "2,1 3,3 4,3 5,5 6,8\n59.68", "out": "-3.60 -1.37 -0.86 1.37 4.46\nDispersiya: 9.339", "nom": "PC1 yo‘nalishi"}, {"in": "2,1 3,3 4,3 5,5 6,8\n0", "out": "-2.00 -1.00 0.00 1.00 2.00\nDispersiya: 2.500", "nom": "faqat x o‘qi"}, {"in": "2,1 3,3 4,3 5,5 6,8\n149.68", "out": "0.21 0.36 -0.50 -0.36 0.29\nDispersiya: 0.161", "nom": "PC2 yo‘nalishi"}]</script>
+  <script type="application/json" class="testlar">[{"in": "2,1 3,3 4,3 5,5 6,8\n59.68", "out": "-3.60 -1.37 -0.86 1.37 4.46\nDispersiya: 9.339", "nom": "направление PC1"}, {"in": "2,1 3,3 4,3 5,5 6,8\n0", "out": "-2.00 -1.00 0.00 1.00 2.00\nDispersiya: 2.500", "nom": "только ось x"}, {"in": "2,1 3,3 4,3 5,5 6,8\n149.68", "out": "0.21 0.36 -0.50 -0.36 0.29\nDispersiya: 0.161", "nom": "направление PC2"}]</script>
   <script type="text/plain" class="yechim">
 import math
 P = [tuple(map(float, p.split(","))) for p in input().split()]
@@ -1045,7 +1045,7 @@ from sklearn.decomposition import PCA
 
 Xs = StandardScaler().fit_transform(load_wine().data)
   </script>
-  <script type="application/json" class="testlar">[{"in": "", "out": "numpy: 0.362 0.1921 0.1112\nsklearn: 0.362 0.1921 0.1112\nTeng: True", "nom": "wine, 13 belgi"}]</script>
+  <script type="application/json" class="testlar">[{"in": "", "out": "numpy: 0.362 0.1921 0.1112\nsklearn: 0.362 0.1921 0.1112\nTeng: True", "nom": "wine, 13 признаков"}]</script>
   <script type="text/plain" class="yechim">
 import numpy as np
 from sklearn.datasets import load_wine
@@ -1119,7 +1119,7 @@ from sklearn.linear_model import LogisticRegression
 X, y = load_digits(return_X_y=True)
 k = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in": "20", "out": "Belgilar: 20\nAniqlik: 0.956", "nom": "k = 20"}, {"in": "5", "out": "Belgilar: 5\nAniqlik: 0.82", "nom": "k = 5"}, {"in": "0", "out": "Belgilar: 64\nAniqlik: 0.969", "nom": "PCA’siz (64 belgi)"}]</script>
+  <script type="application/json" class="testlar">[{"in": "20", "out": "Belgilar: 20\nAniqlik: 0.956", "nom": "k = 20"}, {"in": "5", "out": "Belgilar: 5\nAniqlik: 0.82", "nom": "k = 5"}, {"in": "0", "out": "Belgilar: 64\nAniqlik: 0.969", "nom": "без PCA (64 признака)"}]</script>
   <script type="text/plain" class="yechim">
 import numpy as np
 from sklearn.datasets import load_digits
@@ -1166,7 +1166,7 @@ r = math.sqrt(((a - c) / 2) ** 2 + b ** 2)
 l1, l2 = (a + c) / 2 + r, (a + c) / 2 - r
 print(f"PC1 ulushi: {l2 / (l1 + l2):.3f}")
   </script>
-  <script type="application/json" class="testlar">[{"in":"2,1 3,3 4,3 5,5 6,8","out":"PC1 ulushi: 0.983"},{"in":"10,10 11,10 12,10 13,10","out":"PC1 ulushi: 1.000","nom":"gorizontal chiziq"}]</script>
+  <script type="application/json" class="testlar">[{"in":"2,1 3,3 4,3 5,5 6,8","out":"PC1 ulushi: 0.983"},{"in":"10,10 11,10 12,10 13,10","out":"PC1 ulushi: 1.000","nom":"горизонтальная линия"}]</script>
   <script type="text/plain" class="yechim">
 import math
 P = [tuple(map(float, p.split(","))) for p in input().split()]
@@ -1200,7 +1200,7 @@ X = wine.data
 nomlar = wine.feature_names
 # ikki holatni hisoblang
     </script>
-    <script type="application/json" class="testlar">[{"in": "", "out": "Masshtabsiz: PC1 = 0.998, PC1+PC2 = 1.000, eng katta hissa: proline\nMasshtabli: PC1 = 0.362, PC1+PC2 = 0.554, eng katta hissa: flavanoids", "nom": "wine: xom va standartlashtirilgan"}]</script>
+    <script type="application/json" class="testlar">[{"in": "", "out": "Masshtabsiz: PC1 = 0.998, PC1+PC2 = 1.000, eng katta hissa: proline\nMasshtabli: PC1 = 0.362, PC1+PC2 = 0.554, eng katta hissa: flavanoids", "nom": "wine: сырые и стандартизированные данные"}]</script>
     <script type="text/plain" class="yechim">
 import numpy as np
 from sklearn.datasets import load_wine
@@ -1268,7 +1268,7 @@ for sarlavha, M in [("Masshtabsiz", X), ("Masshtabli", StandardScaler().fit_tran
    "Составьте сами: оценки 30 студентов по 6 предметам — есть ли компонента «общая успеваемость»?",
    "Составьте сами: 8 технических показателей 25 смартфонов — ценовые сегменты на плоскости 2D.",
    "Составьте сами: среднемесячные температуры за 12 месяцев для 20 городов (условно) — типы климата.",
-   "make_classification(n_features=20, n_informative=4, random_state=0) — nechta komponenta «foydali»?",
+   "make_classification(n_features=20, n_informative=4, random_state=0) — сколько компонент «полезны»?",
    "load_digits: только цифры 0 и 1 — насколько они разделяются по PC1?",
    "make_blobs(n_features=10, centers=4, random_state=1) — сравнить PCA 2D и кластеры K-Means.",
    "load_breast_cancer: K-Means (k = 2) после PCA и соответствие истинным классам (adjusted_rand_score)."]
@@ -1492,7 +1492,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

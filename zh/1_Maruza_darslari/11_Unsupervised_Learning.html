@@ -671,12 +671,12 @@ code{color:var(--accent)}
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
    {"t":"无监督学习","d":"从未标注（无 label）数据中发现结构：聚类、降维、异常检测。"},
-   {"t":"Klaster (cluster)","d":"彼此相似、而与其他组差异明显的一组对象。"},
-   {"t":"Centroid","d":"簇中心——簇内各点的算术平均（逐特征计算）。"},
-   {"t":"Inertia (WCSS)","d":"Within-Cluster Sum of Squares：各点到所属中心距离的平方和。K-Means 要最小化的正是它。"},
+   {"t":"集群（cluster）","d":"彼此相似、而与其他组差异明显的一组对象。"},
+   {"t":"质心（Centroid）","d":"簇中心——簇内各点的算术平均（逐特征计算）。"},
+   {"t":"簇内平方和（Inertia，WCSS）","d":"Within-Cluster Sum of Squares：各点到所属中心距离的平方和。K-Means 要最小化的正是它。"},
    {"t":"肘部法","d":"画出 k = 1、2、3……的 inertia 图，把曲线形成“肘部”的点选为 k。"},
-   {"t":"Silhouette koeffitsienti","d":"<code>s = (b − a) / max(a, b)</code>：a 是到本簇内各点的平均距离，b 是到最近的其他簇的距离。取值 −1…1；越接近 1 越好。"},
-   {"t":"Dendrogramma","d":"层次聚类中的树状图，显示各簇在多大距离上合并。"},
+   {"t":"轮廓系数（Silhouette）","d":"<code>s = (b − a) / max(a, b)</code>：a 是到本簇内各点的平均距离，b 是到最近的其他簇的距离。取值 −1…1；越接近 1 越好。"},
+   {"t":"树状图","d":"层次聚类中的树状图，显示各簇在多大距离上合并。"},
    {"t":"Linkage","d":"两个簇之间距离的度量规则：single（最近）、complete（最远）、average（平均）、Ward（方差增量）。"},
    {"t":"eps (ε)","d":"DBSCAN 中的邻域半径：与某点距离在 ε 以内的点视为它的邻居。"},
    {"t":"Core / border / noise","d":"Core——ε 邻居数 ≥ min_samples；border——自身不是 core，但是某个 core 的邻居；noise——两者都不是（标签为 −1）。"}
@@ -729,7 +729,7 @@ code{color:var(--accent)}
     </style>
     <h4 style="margin-top:0">:ik-maqsad: K-Means 逐步演示</h4>
     <div class="m11-row">
-      <label>k = 时间 <input type="range" class="m11-k" min="1" max="7" value="4"><b class="m11-kv" style="font-family:var(--f-mono);color:var(--accent)">4</b></label>
+      <label>k = <input type="range" class="m11-k" min="1" max="7" value="4"><b class="m11-kv" style="font-family:var(--f-mono);color:var(--accent)">4</b></label>
       <label>起点 <select class="m11-init"><option value="r">随机点</option><option value="p">k-means++</option></select></label>
       <label>数据 <select class="m11-data"><option value="b">4 个团簇</option><option value="u">均匀散布</option><option value="l">细长团簇</option></select></label>
     </div>
@@ -1041,7 +1041,7 @@ for nom, m in modellar.items():
     <tr><td>基本参数</td><td><code>n_clusters</code>, <code>n_init</code></td><td><code>n_clusters</code> 或 <code>distance_threshold</code>、<code>linkage</code></td><td><code>eps</code>, <code>min_samples</code></td></tr>
     <tr><td>大数据</td><td>非常快</td><td>慢（大约需要 O(n²) 内存）</td><td>中等（有索引时快）</td></tr>
     <tr><td>缺点</td><td>需要知道 k，对形状敏感</td><td>n 大时代价高</td><td>各簇密度不同时难处理；eps 难选</td></tr>
-    <tr><td>应用到新点</td><td><code>predict()</code> 没有</td><td>不能（需重新构建）</td><td>否</td></tr>
+    <tr><td>应用到新点</td><td>有 <code>predict()</code></td><td>不能（需重新构建）</td><td>否</td></tr>
   </tbody></table></div>
   <div class="hayot">
     <div><span class="e">:ik-pul:</span><b>银行卡</b>DBSCAN 按金额、时间和地点对交易进行聚类；落入“noise”的支付需要额外核查。</div>
@@ -1075,7 +1075,7 @@ lab = km.fit_predict(X)
 print("O‘lchamlar:", sorted(np.bincount(lab).tolist()))
 print("Inertia:", round(km.inertia, 2))
   </script>
-  <script type="application/json" class="testlar">[{"in":"","bor":["O‘lchamlar: [3, 3, 3]","Inertia: 0.27"],"nom":"masshtablangan, random_state=0"}]</script>
+  <script type="application/json" class="testlar">[{"in":"","bor":["O‘lchamlar: [3, 3, 3]","Inertia: 0.27"],"nom":"已缩放，random_state=0"}]</script>
   <script type="text/plain" class="yechim">
 import numpy as np
 from sklearn.preprocessing import StandardScaler
@@ -1102,7 +1102,7 @@ print("Inertia:", round(km.inertia_, 2))
     <li>DBSCAN：eps、min_samples；核心点、边界点、噪声（−1）；自行确定簇数，对形状没有要求。</li>
   </ol></div>
   <div class="w-match" data-title="情境与算法"><script type="application/json">
-  [["需要把一百万客户快速分成恰好 5 个群体","K-Means (MiniBatchKMeans)"],["簇呈弯曲形状，数据中噪声很多","DBSCAN"],["150 份文档；需要以树状形式查看哪些属于同一“家族”","层次聚类 + 树状图"],["评估簇数量的指标","Silhouette koeffitsienti"],["两个簇中最近两点之间的距离","Single linkage"]]
+  [["需要把一百万客户快速分成恰好 5 个群体","K-Means (MiniBatchKMeans)"],["簇呈弯曲形状，数据中噪声很多","DBSCAN"],["150 份文档；需要以树状形式查看哪些属于同一“家族”","层次聚类 + 树状图"],["评估簇数量的指标","轮廓系数（Silhouette）"],["两个簇中最近两点之间的距离","Single linkage"]]
   </script></div>
   <div class="w-order" data-title="K-Means 的步骤" data-desc="把算法步骤按正确顺序排列。"><script type="application/json">
   ["对特征做标准化（StandardScaler）","选取 k 个初始中心（k-means++）","把每个点分配给最近的中心","把每个中心移到其所属点的均值处","重复第 3–4 步，直到分配结果不再变化"]
@@ -1124,7 +1124,7 @@ x = list(map(float, input().split()))
 c = list(map(float, input().split()))
 # tayinlash va yangilash
   </script>
-  <script type="application/json" class="testlar">[{"in":"1 2 3 10 11 12 25\n0 5 20","out":"0 0 1 1 1 1 2\n1.5 9.0 25.0","nom":"3 nuqta 5 ga yaqinroq"},{"in":"4 8 15 16 23 42\n10 30","out":"0 0 0 0 1 1\n10.75 32.5","nom":"ikki markaz"},{"in":"1 3\n2 100","out":"0 0\n2.0 100.0","nom":"bo‘sh qolgan markaz"},{"in":"5 7\n6 6","out":"0 0\n6.0 6.0","nom":"teng masofa — kichik indeks"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1 2 3 10 11 12 25\n0 5 20","out":"0 0 1 1 1 1 2\n1.5 9.0 25.0","nom":"3 个点更靠近 5"},{"in":"4 8 15 16 23 42\n10 30","out":"0 0 0 0 1 1\n10.75 32.5","nom":"两个中心"},{"in":"1 3\n2 100","out":"0 0\n2.0 100.0","nom":"空簇中心"},{"in":"5 7\n6 6","out":"0 0\n6.0 6.0","nom":"距离相等取较小下标"}]</script>
   <script type="text/plain" class="yechim">
 x = list(map(float, input().split()))
 c = list(map(float, input().split()))
@@ -1149,7 +1149,7 @@ nuqtalar = [tuple(map(float, s.split(","))) for s in input().split()]
 lab = list(map(int, input().split()))
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"0,0 2,0 0,2 2,2 10,10 12,10\n0 0 0 0 1 1","out":"Inertia: 10.0"},{"in":"1,1 1,1 5,5\n0 0 1","out":"Inertia: 0.0","nom":"bir xil nuqtalar"},{"in":"0,0 4,0 0,3\n0 0 0","out":"Inertia: 16.667","nom":"bitta klaster"},{"in":"1,2 3,4 5,6 7,8\n0 1 0 1","out":"Inertia: 32.0","nom":"aralash yorliqlar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0,0 2,0 0,2 2,2 10,10 12,10\n0 0 0 0 1 1","out":"Inertia: 10.0"},{"in":"1,1 1,1 5,5\n0 0 1","out":"Inertia: 0.0","nom":"相同的点"},{"in":"0,0 4,0 0,3\n0 0 0","out":"Inertia: 16.667","nom":"单一簇"},{"in":"1,2 3,4 5,6 7,8\n0 1 0 1","out":"Inertia: 32.0","nom":"标签混杂"}]</script>
   <script type="text/plain" class="yechim">
 nuqtalar = [tuple(map(float, s.split(","))) for s in input().split()]
 lab = list(map(int, input().split()))
@@ -1169,7 +1169,7 @@ eps, ms = input().split()
 eps, ms = float(eps), int(ms)
 # har bir nuqta turini aniqlang
   </script>
-  <script type="application/json" class="testlar">[{"in":"1 2 3 4 10 11 30\n1.5 3","out":"BCCBNNN"},{"in":"1 2 3 4 10 11 30\n1 2","out":"CCCCCCN","nom":"min_samples = 2"},{"in":"0 5 10\n1 2","out":"NNN","nom":"hammasi shovqin"},{"in":"0 1 2 3 4 5\n10 6","out":"CCCCCC","nom":"katta eps"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1 2 3 4 10 11 30\n1.5 3","out":"BCCBNNN"},{"in":"1 2 3 4 10 11 30\n1 2","out":"CCCCCCN","nom":"min_samples = 2"},{"in":"0 5 10\n1 2","out":"NNN","nom":"全部为噪声"},{"in":"0 1 2 3 4 5\n10 6","out":"CCCCCC","nom":"eps 较大"}]</script>
   <script type="text/plain" class="yechim">
 x = list(map(float, input().split()))
 eps, ms = input().split()
@@ -1196,7 +1196,7 @@ from sklearn.metrics import silhouette_score
 X, _ = make_blobs(n_samples=400, centers=5, cluster_std=1.0, random_state=7)
 # k = 2..8 bo‘yicha silhouette ni hisoblang
   </script>
-  <script type="application/json" class="testlar">[{"in":"","bor":["Eng yaxshi k: 5","Silhouette: 0.76"],"nom":"5 ta to‘da"}]</script>
+  <script type="application/json" class="testlar">[{"in":"","bor":["Eng yaxshi k: 5","Silhouette: 0.76"],"nom":"5 个点群"}]</script>
   <script type="text/plain" class="yechim">
 import numpy as np
 from sklearn.datasets import make_blobs
@@ -1258,7 +1258,7 @@ print("Silhouette:", round(float(eng_s), 3))
     <li>比较结果，给每个簇起一个有意义的名称。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["load_iris：4 个特征（不带标签），然后用 ARI 把簇与真实种类进行比较。","load_wine: 13 ta belgi, StandardScaler bilan; 3 ta navni topish mumkinmi?","make_blobs(n_samples=500, centers=6, cluster_std=[0.5, 1, 1.5, 0.8, 1.2, 2.0])：密度不同的团簇。","make_moons(n_samples=400, noise=0.08) + 30 个随机噪声点。","make_circles(n_samples=400, noise=0.05, factor=0.4)：同心嵌套圆环。","自行编制的 30 位客户 CSV 表（年龄、月支出、月购买次数）（io.StringIO）。","load_digits：先用 PCA 降到 2 个主成分，再进行聚类（通往第 12 讲的桥梁）。","load_breast_cancer: 30 ta belgi, StandardScaler; 2 klaster tashxis bilan qanchalik mos?","安集延州各区：人口、面积、学校数量（近似值，自行收集）——对各区分组。","make_blobs(n_samples=300, centers=3)，再乘以矩阵 [[0.6, −0.6], [−0.4, 0.8]] 得到拉长的团簇。","学生成绩：25 名学生 × 5 门课（自行编制）——找出成绩水平相近的群体。","make_classification(n_samples=300, n_features=2, n_redundant=0, n_clusters_per_class=2, random_state=5)：4 个隐藏团簇。"]
+  ["load_iris：4 个特征（不带标签），然后用 ARI 把簇与真实种类进行比较。","load_wine：13 个特征，使用 StandardScaler；能找出 3 个品种吗？","make_blobs(n_samples=500, centers=6, cluster_std=[0.5, 1, 1.5, 0.8, 1.2, 2.0])：密度不同的团簇。","make_moons(n_samples=400, noise=0.08) + 30 个随机噪声点。","make_circles(n_samples=400, noise=0.05, factor=0.4)：同心嵌套圆环。","自行编制的 30 位客户 CSV 表（年龄、月支出、月购买次数）（io.StringIO）。","load_digits：先用 PCA 降到 2 个主成分，再进行聚类（通往第 12 讲的桥梁）。","load_breast_cancer：30 个特征，StandardScaler；2 个簇与诊断结果的吻合程度如何？","安集延州各区：人口、面积、学校数量（近似值，自行收集）——对各区分组。","make_blobs(n_samples=300, centers=3)，再乘以矩阵 [[0.6, −0.6], [−0.4, 0.8]] 得到拉长的团簇。","学生成绩：25 名学生 × 5 门课（自行编制）——找出成绩水平相近的群体。","make_classification(n_samples=300, n_features=2, n_redundant=0, n_clusters_per_class=2, random_state=5)：4 个隐藏团簇。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1479,7 +1479,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

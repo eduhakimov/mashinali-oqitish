@@ -673,11 +673,11 @@ code{color:var(--accent)}
    {"t":"层次聚类（hierarchical clustering）","d":"把对象划分成层层嵌套的群组树。结果不是单一划分，而是各层级的一系列划分。"},
    {"t":"凝聚法（bottom-up，自底向上）","d":"每个对象起初自成一簇；每一步合并最近的两簇，最后只剩一簇。实践中最常用。"},
    {"t":"分裂法（top-down，自顶向下）","d":"方向相反：所有对象先在一簇中，每一步把一个簇一分为二。计算代价更高。"},
-   {"t":"Dendrogramma","d":"合并过程的树：叶子是对象，每个“横梁”是一次合并，横梁高度为合并距离。"},
+   {"t":"树状图","d":"合并过程的树：叶子是对象，每个“横梁”是一次合并，横梁高度为合并距离。"},
    {"t":"连接方法（linkage）","d":"度量两簇间距离的规则：single（最近点对）、complete（最远点对）、average（平均）、ward（惯性增量）。"},
    {"t":"距离矩阵","d":"n × n 表：第 i 行第 j 列是对象 i 与 j 的距离。对称，对角线为零。"},
    {"t":"切割高度（cut height）","d":"切开树状图的水平线。线以下的每个分支是一个簇。"},
-   {"t":"Kofenetik korrelyatsiya","d":"表示树状图中“横梁”距离与原始距离吻合程度的相关系数（接近 1 为好）。"}
+   {"t":"共表型相关系数","d":"表示树状图中“横梁”距离与原始距离吻合程度的相关系数（接近 1 为好）。"}
   ]
   </script></div>
 </section>
@@ -927,8 +927,8 @@ print("sklearn, 3 klaster:", lab)
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
   [{"t":"Z 矩阵的大小","task":"<p>对 12 家商店执行了 <code>Z = linkage(X, \"ward\")</code>。</p>","predict":{"q":"Z.shape 等于什么？","o":["(12, 4)","(11, 4)","(12, 12)","(66,)"],"a":1},"result":"<code>(11, 4)</code>","why":"n 个对象做 n − 1 次合并，每次含 4 个数：两个簇编号、高度、成员数。","more":"而 <code>pdist(X)</code> 返回 n(n−1)/2 = 66 个两两距离。"},
-   {"t":"高度的顺序","task":"<p>无论用哪种方法（single、complete、average 或 ward），请查看 <code>Z[:, 2]</code> 列。</p>","predict":{"q":"这一列按什么顺序排列？","o":["非递增（递减）","非递减（递增）","Tasodifiy","总是相等"],"a":1},"result":"非递减顺序（单调）。","why":"这四种方法中，后一次合并绝不会低于前一次——所以树状图不会“缠乱”。","more":"centroid 和 median 方法可能破坏这一性质（倒置）。"},
-   {"t":"fcluster 标签","task":"<p><code>fcluster(Z, t=3, criterion=\"maxclust\")</code> natijasini chop etdingiz.</p>","predict":{"q":"标签从几开始编号？","o":["0","1","−1","每次都不同"],"a":1},"result":"1, 2, 3","why":"SciPy 中簇编号从 1 开始，sklearn 中从 0 开始。比较两者时别忘了这一点。","more":"编号只是名称——划分相同，编号也可能不同。"},
+   {"t":"高度的顺序","task":"<p>无论用哪种方法（single、complete、average 或 ward），请查看 <code>Z[:, 2]</code> 列。</p>","predict":{"q":"这一列按什么顺序排列？","o":["非递增（递减）","非递减（递增）","随机","总是相等"],"a":1},"result":"非递减顺序（单调）。","why":"这四种方法中，后一次合并绝不会低于前一次——所以树状图不会“缠乱”。","more":"centroid 和 median 方法可能破坏这一性质（倒置）。"},
+   {"t":"fcluster 标签","task":"你打印了 <p><code>fcluster(Z, t=3, criterion=\"maxclust\")</code> 的结果。</p>","predict":{"q":"标签从几开始编号？","o":["0","1","−1","每次都不同"],"a":1},"result":"1, 2, 3","why":"SciPy 中簇编号从 1 开始，sklearn 中从 0 开始。比较两者时别忘了这一点。","more":"编号只是名称——划分相同，编号也可能不同。"},
    {"t":"链式效应","task":"<p>一条直线上每隔 1.1 公里有一家店，共 9 家，远处还有两个小组。用 <code>linkage(X, \"single\")</code> 得到 3 个簇。</p>","predict":{"q":"直线上的 9 家店会怎样划分？","o":["全部归入一个簇","分成两组，每组 4 家","每家单独成簇","混入另外两个组"],"a":0},"result":"一个长条形的簇。","why":"single-linkage 只看最近点对：相邻店之间的小距离把链条一环环连起来。","more":"在组件的“链 + 2 组”数据集上观察，并与 ward 比较。"}]
   </script></div>
 </section>
@@ -942,7 +942,7 @@ print("sklearn, 3 klaster:", lab)
 import math
 P = [tuple(map(float, p.split(","))) for p in input().split()]
   </script>
-  <script type="application/json" class="testlar">[{"in": "1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8", "out": "0.00 0.50 1.20 2.01 2.44\n0.50 0.00 0.95 1.60 1.96\n1.20 0.95 0.00 2.15 2.24\n2.01 1.60 2.15 0.00 0.67\n2.44 1.96 2.24 0.67 0.00", "nom": "5 ta do‘kon"}, {"in": "0,0 3,4 6,8", "out": "0.00 5.00 10.00\n5.00 0.00 5.00\n10.00 5.00 0.00", "nom": "bir chiziqda"}]</script>
+  <script type="application/json" class="testlar">[{"in": "1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8", "out": "0.00 0.50 1.20 2.01 2.44\n0.50 0.00 0.95 1.60 1.96\n1.20 0.95 0.00 2.15 2.24\n2.01 1.60 2.15 0.00 0.67\n2.44 1.96 2.24 0.67 0.00", "nom": "5 家商店"}, {"in": "0,0 3,4 6,8", "out": "0.00 5.00 10.00\n5.00 0.00 5.00\n10.00 5.00 0.00", "nom": "位于同一直线上"}]</script>
   <script type="text/plain" class="yechim">
 import math
 P = [tuple(map(float, p.split(","))) for p in input().split()]
@@ -955,7 +955,7 @@ for p in P:
 import math
 P = [tuple(map(float, p.split(","))) for p in input().split()]
   </script>
-  <script type="application/json" class="testlar">[{"in": "1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8", "out": "0 1: 0.50"}, {"in": "0,0 5,5 5,6 0,1", "out": "0 3: 1.00", "nom": "teng masofa"}, {"in": "7,6 7.4,6.5 6.6,6.8 9,8.5 9.5,8", "out": "0 1: 0.64"}]</script>
+  <script type="application/json" class="testlar">[{"in": "1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8", "out": "0 1: 0.50"}, {"in": "0,0 5,5 5,6 0,1", "out": "0 3: 1.00", "nom": "距离相等"}, {"in": "7,6 7.4,6.5 6.6,6.8 9,8.5 9.5,8", "out": "0 1: 0.64"}]</script>
   <script type="text/plain" class="yechim">
 import math
 P = [tuple(map(float, p.split(","))) for p in input().split()]
@@ -995,7 +995,7 @@ usul = input().strip()
 k = int(input())
 C = [[i] for i in range(len(P))]
   </script>
-  <script type="application/json" class="testlar">[{"in": "1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8\nsingle\n2", "out": "[0] + [1] = 0.50\n[3] + [4] = 0.67\n[0, 1] + [2] = 0.95\nNatija:\n[0, 1, 2]\n[3, 4]", "nom": "5 nuqta, single, k = 2"}, {"in": "1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8\ncomplete\n1", "out": "[0] + [1] = 0.50\n[3] + [4] = 0.67\n[0, 1] + [2] = 1.20\n[0, 1, 2] + [3, 4] = 2.44\nNatija:\n[0, 1, 2, 3, 4]", "nom": "complete, k = 1"}, {"in": "0,0 1,0 2,0 3,0 10,0 11,0\nsingle\n2", "out": "[0] + [1] = 1.00\n[0, 1] + [2] = 1.00\n[0, 1, 2] + [3] = 1.00\n[4] + [5] = 1.00\nNatija:\n[0, 1, 2, 3]\n[4, 5]", "nom": "chiziq"}]</script>
+  <script type="application/json" class="testlar">[{"in": "1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8\nsingle\n2", "out": "[0] + [1] = 0.50\n[3] + [4] = 0.67\n[0, 1] + [2] = 0.95\nNatija:\n[0, 1, 2]\n[3, 4]", "nom": "5 个点，single，k = 2"}, {"in": "1,1 1.4,1.3 1.1,2.2 3,1.2 3.3,1.8\ncomplete\n1", "out": "[0] + [1] = 0.50\n[3] + [4] = 0.67\n[0, 1] + [2] = 1.20\n[0, 1, 2] + [3, 4] = 2.44\nNatija:\n[0, 1, 2, 3, 4]", "nom": "complete, k = 1"}, {"in": "0,0 1,0 2,0 3,0 10,0 11,0\nsingle\n2", "out": "[0] + [1] = 1.00\n[0, 1] + [2] = 1.00\n[0, 1, 2] + [3] = 1.00\n[4] + [5] = 1.00\nNatija:\n[0, 1, 2, 3]\n[4, 5]", "nom": "链状"}]</script>
   <script type="text/plain" class="yechim">
 import math
 P = [tuple(map(float, p.split(","))) for p in input().split()]
@@ -1115,7 +1115,7 @@ X = np.array([[1.0, 1.0], [1.4, 1.3], [1.1, 2.2], [3.0, 1.2], [3.3, 1.8],
               [7.0, 6.0], [7.4, 6.5], [6.6, 6.8], [9.0, 8.5], [9.5, 8.0],
               [2.0, 8.0], [2.6, 8.6]])
   </script>
-  <script type="application/json" class="testlar">[{"in": "", "out": "single: 0.918\ncomplete: 0.918\naverage: 0.919\nward: 0.906\nEng yaxshi: average", "nom": "4 ta usul"}]</script>
+  <script type="application/json" class="testlar">[{"in": "", "out": "single: 0.918\ncomplete: 0.918\naverage: 0.919\nward: 0.906\nEng yaxshi: average", "nom": "4 种方法"}]</script>
   <script type="text/plain" class="yechim">
 import numpy as np
 from scipy.cluster.hierarchy import linkage, cophenet
@@ -1204,7 +1204,7 @@ from scipy.cluster.hierarchy import linkage, fcluster
 X, _ = make_blobs(n_samples=30, centers=4, cluster_std=0.8, random_state=7)
 # davom ettiring
     </script>
-    <script type="application/json" class="testlar">[{"in": "", "out": "Mutlaq sakrash: 18.16 -> 36.38, k = 3\nNisbiy sakrash: 4.14 -> 18.16, k = 4\nHajmlar: 8 8 7 7", "nom": "30 ta do‘kon"}]</script>
+    <script type="application/json" class="testlar">[{"in": "", "out": "Mutlaq sakrash: 18.16 -> 36.38, k = 3\nNisbiy sakrash: 4.14 -> 18.16, k = 4\nHajmlar: 8 8 7 7", "nom": "30 家商店"}]</script>
     <script type="text/plain" class="yechim">
 import numpy as np
 from sklearn.datasets import make_blobs
@@ -1498,7 +1498,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

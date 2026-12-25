@@ -672,14 +672,14 @@ code{color:var(--accent)}
   [
    {"t":"Дерево решений (Decision Tree)","d":"Модель, последовательно разбивающая данные вопросами вида «признак ≤ порог?». Работает в классификации и регрессии."},
    {"t":"Корень (root)","d":"Самый верхний узел дерева — отсюда начинается вся обучающая выборка и задаётся первый (самый полезный) вопрос."},
-   {"t":"Barg (leaf)","d":"Конечный узел, где вопрос не задаётся. В нём стоит предсказание: класс большинства или (в регрессии) среднее значение."},
+   {"t":"Лист (leaf)","d":"Конечный узел, где вопрос не задаётся. В нём стоит предсказание: класс большинства или (в регрессии) среднее значение."},
    {"t":"Глубина (depth)","d":"Число вопросов от корня до самого дальнего листа. sklearn: max_depth."},
    {"t":"Индекс Джини (Gini impurity)","d":"G = 1 − Σ pᵢ². Вероятность того, что два случайно взятых из узла объекта окажутся из разных классов. В чистом узле 0."},
    {"t":"Энтропия (entropy)","d":"H = −Σ pᵢ·log₂pᵢ — мера «неопределённости» в узле. 1 бит, если два класса поровну, и 0 в чистом узле."},
    {"t":"Прирост информации (Information Gain)","d":"Разница неоднородности до и после разбиения (взвешенной). Выбирается вопрос с наибольшим IG."},
    {"t":"Ensemble learning","d":"Методы объединения предсказаний нескольких моделей для более точного результата, чем у одной: bagging, boosting, stacking."},
    {"t":"Bagging (Bootstrap AGGregatING)","d":"Каждая модель обучается на случайной копии обучающей выборки, взятой с возвращением (bootstrap), затем голосование/усреднение."},
-   {"t":"Random Forest","d":"Bagging-ансамбль из множества деревьев решений; в каждом узле рассматривается и случайная часть признаков (max_features)."}
+   {"t":"Случайный лес (Random Forest)","d":"Bagging-ансамбль из множества деревьев решений; в каждом узле рассматривается и случайная часть признаков (max_features)."}
   ]
   </script></div>
 </section>
@@ -702,7 +702,7 @@ code{color:var(--accent)}
         <rect x="215" y="20" width="230" height="44" rx="12" fill="#E879F9" fill-opacity=".16" stroke="#E879F9"/>
         <text x="330" y="40" text-anchor="middle" fill="#F1EEFF" font-weight="700">Срок договора ≤ 3 мес.?</text>
         <text x="330" y="57" text-anchor="middle" fill="#BDB6E2" font-size="11">КОРЕНЬ · 1000 абонентов · Gini 0.42</text>
-        <text x="225" y="100" fill="#34D399">ha</text><text x="420" y="100" fill="#FB7185">нет</text>
+        <text x="225" y="100" fill="#34D399">да</text><text x="420" y="100" fill="#FB7185">нет</text>
         <rect x="70" y="135" width="200" height="40" rx="12" fill="#38BDF8" fill-opacity=".14" stroke="#38BDF8"/>
         <text x="170" y="153" text-anchor="middle" fill="#F1EEFF" font-weight="700">Качество интернета ≤ 2 балла?</text>
         <text x="170" y="169" text-anchor="middle" fill="#BDB6E2" font-size="11">внутренний узел · 400</text>
@@ -1104,7 +1104,7 @@ n = len(sanoq)
 g = 1 + sum((c / n) ** 2 for c in sanoq)
 print(f"{g:.3f}")
   </script>
-  <script type="application/json" class="testlar">[{"in":"8 2","out":"0.320"},{"in":"5 5","out":"0.500"},{"in":"10 0","out":"0.000","nom":"toza tugun"},{"in":"3 3 3","out":"0.667","nom":"3 sinf"}]</script>
+  <script type="application/json" class="testlar">[{"in":"8 2","out":"0.320"},{"in":"5 5","out":"0.500"},{"in":"10 0","out":"0.000","nom":"чистый узел"},{"in":"3 3 3","out":"0.667","nom":"3 класса"}]</script>
   <script type="text/plain" class="yechim">
 sanoq = list(map(int, input().split()))
 n = sum(sanoq)
@@ -1124,7 +1124,7 @@ print(f"{g:.3f}")
     <li>Random Forest = bagging (bootstrap) + случайные max_features признаков в каждом узле.</li>
   </ol></div>
   <div class="w-match" data-title="Понятие и его смысл"><script type="application/json">
-  [["Barg","Конечный узел, где стоит предсказание"],["Gini = 0.5","Два класса смешаны поровну"],["max_depth","Ограничивает глубину дерева"],["Bootstrap","Случайный выбор с возвращением"],["OOB","Оценка на строках, которых дерево не видело"],["max_features","Число признаков, рассматриваемых в узле"]]
+  [["Лист","Конечный узел, где стоит предсказание"],["Gini = 0.5","Два класса смешаны поровну"],["max_depth","Ограничивает глубину дерева"],["Bootstrap","Случайный выбор с возвращением"],["OOB","Оценка на строках, которых дерево не видело"],["max_features","Число признаков, рассматриваемых в узле"]]
   </script></div>
   <div class="w-trials" data-title="Сделайте прогноз, затем проверьте"><script type="application/json">
   [{"t":"Узел с тремя классами","task":"<p>В узле 3 класса: [10, 10, 10].</p>","predict":{"q":"Чему равен индекс Джини?","o":["0.5","0.667","1.0","0.333"],"a":1},"result":"<b>0.667</b>","why":"1 − 3·(1/3)² = 1 − 1/3 = 2/3. Если k классов поровну, Gini = 1 − 1/k.","more":"Максимум 0.5 при двух классах и 0.667 при трёх."},
@@ -1141,7 +1141,7 @@ print(f"{g:.3f}")
 import math
 sanoq = list(map(int, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"9 5","out":"0.940"},{"in":"5 5","out":"1.000"},{"in":"10 0","out":"0.000","nom":"toza tugun"},{"in":"3 3 3","out":"1.585","nom":"3 sinf"},{"in":"1 3","out":"0.811"}]</script>
+  <script type="application/json" class="testlar">[{"in":"9 5","out":"0.940"},{"in":"5 5","out":"1.000"},{"in":"10 0","out":"0.000","nom":"чистый узел"},{"in":"3 3 3","out":"1.585","nom":"3 класса"},{"in":"1 3","out":"0.811"}]</script>
   <script type="text/plain" class="yechim">
 import math
 sanoq = list(map(int, input().split()))
@@ -1155,7 +1155,7 @@ print(f"{abs(h):.3f}")
 chap = list(map(int, input().split()))
 ong = list(map(int, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"4 1\n1 4","out":"Vaznli Gini: 0.320\nOrtish: 0.180"},{"in":"3 3\n2 2","out":"Vaznli Gini: 0.500\nOrtish: 0.000","nom":"foydasiz savol"},{"in":"5 0\n0 5","out":"Vaznli Gini: 0.000\nOrtish: 0.500","nom":"ideal savol"},{"in":"6 2\n1 3","out":"Vaznli Gini: 0.375\nOrtish: 0.111"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4 1\n1 4","out":"Vaznli Gini: 0.320\nOrtish: 0.180"},{"in":"3 3\n2 2","out":"Vaznli Gini: 0.500\nOrtish: 0.000","nom":"бесполезный вопрос"},{"in":"5 0\n0 5","out":"Vaznli Gini: 0.000\nOrtish: 0.500","nom":"идеальный вопрос"},{"in":"6 2\n1 3","out":"Vaznli Gini: 0.375\nOrtish: 0.111"}]</script>
   <script type="text/plain" class="yechim">
 chap = list(map(int, input().split()))
 ong = list(map(int, input().split()))
@@ -1174,7 +1174,7 @@ print(f"Ortish: {gini(ota) - gw:.3f}")
 x = list(map(float, input().split()))
 y = list(map(int, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"22 25 31 35 40 45 52\n0 0 1 1 1 0 0","out":"Chegara: 28.0\nGini: 0.343"},{"in":"18 20 23 27 30 33\n0 0 0 1 1 1","out":"Chegara: 25.0\nGini: 0.000","nom":"toza ajraladi"},{"in":"30 20 40 10\n1 0 1 0","out":"Chegara: 25.0\nGini: 0.000","nom":"saralanmagan kirish"},{"in":"1 2 3 4 5\n1 0 1 0 1","out":"Chegara: 1.5\nGini: 0.400"}]</script>
+  <script type="application/json" class="testlar">[{"in":"22 25 31 35 40 45 52\n0 0 1 1 1 0 0","out":"Chegara: 28.0\nGini: 0.343"},{"in":"18 20 23 27 30 33\n0 0 0 1 1 1","out":"Chegara: 25.0\nGini: 0.000","nom":"разделяется чисто"},{"in":"30 20 40 10\n1 0 1 0","out":"Chegara: 25.0\nGini: 0.000","nom":"неотсортированный вход"},{"in":"1 2 3 4 5\n1 0 1 0 1","out":"Chegara: 1.5\nGini: 0.400"}]</script>
   <script type="text/plain" class="yechim">
 x = list(map(float, input().split()))
 y = list(map(int, input().split()))
@@ -1200,7 +1200,7 @@ print(f"Gini: {eng[0]:.3f}")
   <script type="text/plain" class="kod">
 bashorat = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"A B A A B","out":"Natija: A (3/5)"},{"in":"qoladi ketadi ketadi","out":"Natija: ketadi (2/3)"},{"in":"B A","out":"Natija: A (1/2)","nom":"teng ovoz"},{"in":"X","out":"Natija: X (1/1)"}]</script>
+  <script type="application/json" class="testlar">[{"in":"A B A A B","out":"Natija: A (3/5)"},{"in":"qoladi ketadi ketadi","out":"Natija: ketadi (2/3)"},{"in":"B A","out":"Natija: A (1/2)","nom":"равенство голосов"},{"in":"X","out":"Natija: X (1/1)"}]</script>
   <script type="text/plain" class="yechim">
 bashorat = input().split()
 ovoz = {}
@@ -1216,7 +1216,7 @@ from math import comb
 n = int(input())
 p = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\n0.7","out":"0.837"},{"in":"1\n0.7","out":"0.700","nom":"bitta model"},{"in":"3\n0.6","out":"0.648"},{"in":"11\n0.4","out":"0.247","nom":"zaif modellar"},{"in":"25\n0.65","out":"0.940"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\n0.7","out":"0.837"},{"in":"1\n0.7","out":"0.700","nom":"одна модель"},{"in":"3\n0.6","out":"0.648"},{"in":"11\n0.4","out":"0.247","nom":"слабые модели"},{"in":"25\n0.65","out":"0.940"}]</script>
   <script type="text/plain" class="yechim">
 from math import comb
 n = int(input())
@@ -1229,8 +1229,8 @@ print(f"{s:.3f}")
 <section class="sec" data-toc="Итоговый тест" data-sub="Контроль">
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 8"><script type="application/json">
-  [{"q":"Где в дереве решений находится предсказание?","o":["Bargda","Ildizda","В каждом внутреннем узле","Shoxlarda"],"a":0,"e":"Лист — конечный узел без вопроса; в нём класс большинства или среднее значение."},
-   {"q":"[6, 4] taqsimotli tugunning Gini indeksi nechaga teng?","o":["0.48","0.40","0.24","0.52"],"a":0,"e":"1 − (0.36 + 0.16) = 0.48."},
+  [{"q":"Где в дереве решений находится предсказание?","o":["В листе","В корне","В каждом внутреннем узле","Shoxlarda"],"a":0,"e":"Лист — конечный узел без вопроса; в нём класс большинства или среднее значение."},
+   {"q":"Чему равен индекс Джини узла с распределением [6, 4]?","o":["0.48","0.40","0.24","0.52"],"a":0,"e":"1 − (0.36 + 0.16) = 0.48."},
    {"q":"Как дерево выбирает лучшее разбиение?","o":["Вопрос, сильнее всего снижающий взвешенную неоднородность","Случайный вопрос","Признак с наибольшим числом значений","Первый по алфавиту признак"],"a":0,"e":"Наибольший прирост (gain) — наименьший взвешенный Gini/энтропия."},
    {"q":"Какой параметр не уменьшает переобучение дерева?","o":["random_state","max_depth","min_samples_leaf","ccp_alpha"],"a":0,"e":"random_state лишь фиксирует случайность; остальные параметры ограничивают дерево."},
    {"q":"Почему для дерева решений не обязательно масштабировать признаки?","o":["Вопросы имеют вид «x ≤ t», а масштаб не меняет порядок","Дерево работает только с категориальными признаками","sklearn масштабирует автоматически","Дерево не считает расстояний, но всё равно нужно"],"a":0,"e":"Монотонное преобразование сохраняет разбиения."},
@@ -1273,8 +1273,8 @@ print(f"{s:.3f}")
    "Студент: пройдёт ли на грант? (средний балл, посещаемость, участие в олимпиадах, общественная активность).",
    "Интернет-магазин: вернут ли заказ? (категория товара, цена, срок доставки, рейтинг клиента).",
    "Футбол: выиграет ли команда дома? (рейтинг соперника, последние 5 игр, число травм, погода).",
-   "load_iris: 3 sinfli daraxt; ildiz savolini qo‘lda tekshiring.",
-   "load_wine: daraxt va o‘rmonni taqqoslang; eng muhim 3 kimyoviy belgi.",
+   "load_iris: дерево на 3 класса; проверьте вопрос в корне вручную.",
+   "load_wine: сравните дерево и лес; 3 самых важных химических признака.",
    "load_breast_cancer: совместное влияние max_depth и min_samples_leaf (таблица 4×4).",
    "Такси: отменят ли заказ? (время ожидания, цена, время суток (день/ночь), расстояние).",
    "Библиотека: вернут ли книгу в срок? (жанр книги, курс читателя, число взятых книг, прошлые просрочки).",
@@ -1500,7 +1500,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

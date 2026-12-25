@@ -676,7 +676,7 @@ code{color:var(--accent)}
    {"t":"异常值（outlier）","d":"与其他值差异极大的观测。它可能是错误，也可能是真实的罕见事件。"},
    {"t":"IQR（四分位距）","d":"Q3 − Q1：包含数据中间 50% 的区间。异常值规则：落在 [Q1 − 1.5·IQR; Q3 + 1.5·IQR] 之外。"},
    {"t":"Z-score（标准分数）","d":"z = (x − μ) / σ：该值距均值有多少个标准差。通常 |z| > 3 视为异常值。"},
-   {"t":"Normalizatsiya (Min-Max)","d":"x' = (x − min) / (max − min)：把数值缩放到 [0; 1] 区间。"},
+   {"t":"归一化（Min-Max）","d":"x' = (x − min) / (max − min)：把数值缩放到 [0; 1] 区间。"},
    {"t":"标准化（standardization）","d":"x' = (x − μ) / σ：转换为均值为 0、标准差为 1 的尺度。"},
    {"t":"重复项（重复行）","d":"全部列或主要列完全相同的行。它们会让某个对象在模型中的“票数”加倍。"}
   ]
@@ -907,7 +907,7 @@ print("Tuman medianasi bilan:", c["narx"].tolist())
       s+='<rect x="'+X(q1)+'" y="35" width="'+Math.max(1,X(q3)-X(q1))+'" height="40" rx="5" fill="rgba(56,189,248,.25)" stroke="#38BDF8" stroke-width="2"/><line x1="'+X(q2)+'" y1="35" x2="'+X(q2)+'" y2="75" stroke="#FDE68A" stroke-width="3"/>';
       a.forEach(function(v){ var o=v<lo||v>hi; s+='<circle cx="'+X(v)+'" cy="95" r="'+(o?6:3.5)+'" fill="'+(o?'#FB7185':'#34D399')+'"/>'; });
       sv.innerHTML=s;
-      w.querySelector('.m03-t').innerHTML=[['Q1',q1],['Mediana',q2],['Q3',q3],['IQR',iqr],['下',lo],['Yuqori',hi]].map(function(p){return '<div>'+p[0]+'<b>'+f(p[1])+'</b></div>';}).join('');
+      w.querySelector('.m03-t').innerHTML=[['Q1',q1],['Mediana',q2],['Q3',q3],['IQR',iqr],['下',lo],['高',hi]].map(function(p){return '<div>'+p[0]+'<b>'+f(p[1])+'</b></div>';}).join('');
       w.querySelector('.m03-m').innerHTML=out.length?':ik-ogoh: Outlier(lar): <b>'+out.join(', ')+'</b>。请先查明原因：是错误，还是真实的罕见情况？':':ik-ok: 按 IQR 规则没有异常值。';
     }
     inp.addEventListener('input',upd); upd();
@@ -966,14 +966,14 @@ print("Tuman medianasi bilan:", c["narx"].tolist())
       if(k==='raw'){ x0=0; x1=3000; y0=0; y1=3000; } else { x0=Math.min.apply(null,xs); x1=Math.max.apply(null,xs); y0=Math.min.apply(null,ys); y1=Math.max.apply(null,ys); var px=(x1-x0)*.12, py=(y1-y0)*.12; x0-=px; x1+=px; y0-=py; y1+=py; }
       function X(v){ return 50+(v-x0)/(x1-x0)*480; } function Y(v){ return 290-(v-y0)/(y1-y0)*260; }
       var s='<line x1="50" y1="290" x2="530" y2="290" stroke="rgba(255,255,255,.3)"/><line x1="50" y1="290" x2="50" y2="20" stroke="rgba(255,255,255,.3)"/>';
-      s+='<text x="290" y="318" fill="#BDB6E2" font-size="12" text-anchor="middle">maydon'+(k==='raw'?' （m²）——坐标轴 0…3000（与地铁距离同一尺度！）':k==='mm'?' (0…1)':' (z)')+'</text>';
+      s+='<text x="290" y="318" fill="#BDB6E2" font-size="12" text-anchor="middle">面积'+(k==='raw'?' （m²）——坐标轴 0…3000（与地铁距离同一尺度！）':k==='mm'?' (0…1)':' (z)')+'</text>';
       s+='<text x="16" y="160" fill="#BDB6E2" font-size="12" text-anchor="middle" transform="rotate(-90 16 160)">metro_m'+(k==='raw'?' (m)':k==='mm'?' (0…1)':' (z)')+'</text>';
       pts.forEach(function(p,i){ var b=i===best; s+='<line x1="'+X(q[0])+'" y1="'+Y(q[1])+'" x2="'+X(p[0])+'" y2="'+Y(p[1])+'" stroke="'+(b?'#34D399':'rgba(255,255,255,.12)')+'" stroke-width="'+(b?3:1)+'"/>'; });
       pts.forEach(function(p,i){ var b=i===best; s+='<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="'+(b?9:7)+'" fill="'+(b?'#34D399':'#38BDF8')+'"/><text x="'+(X(p[0])+11)+'" y="'+(Y(p[1])-9)+'" fill="#F1EEFF" font-size="12" font-weight="700">'+P[i][0]+'</text>'; });
       s+='<path d="M'+X(q[0])+' '+(Y(q[1])-11)+' l3.2 7.5 8 .6 -6.1 5.2 1.9 7.8 -7-4.2 -7 4.2 1.9-7.8 -6.1-5.2 8-.6z" fill="#FDE68A"/>';
       sv.innerHTML=s;
       var b=P[best];
-      var txt='<b>最近邻： '+b[0]+'</b> ('+b[3]+', '+b[1]+' m², metrogacha '+b[2]+' m), masofa = '+d[best].toFixed(k==='raw'?1:3)+'.<br>';
+      var txt='<b>最近邻： '+b[0]+'</b> ('+b[3]+', '+b[1]+' m²，距地铁 '+b[2]+' m), masofa = '+d[best].toFixed(k==='raw'?1:3)+'.<br>';
       txt+=k==='raw'?':ik-ogoh: 使用原始值时，距离几乎完全由 metro_m 决定：相差 1 米与相差 1 平方米的“权重”相同。面积上 20–35 m² 的差异几乎体现不出来。':k==='mm'?'Min-Max：两个特征都在 0…1 区间——现在面积和地铁距离贡献相同。':'标准化：每个特征用它距自身均值多少个 σ 来衡量。';
       w.querySelector('.m03-o').innerHTML=txt;
     }
@@ -1102,7 +1102,7 @@ print("Outlierlar:", [x for x in maydon if x < past or x > yuqori])
     <div><span class="e">:ik-savat:</span><b>零售</b>“黑色星期五”的销量是真实的异常值。删掉它们，模型就无法预测节日需求。</div>
   </div>
   <div class="w-match" data-title="情景与正确解答"><script type="application/json">
-  [["“Toshkent”、“toshkent ”、“TOSHKENT”","用 str.strip().str.lower() 统一格式"],["价格列缺失 8%，分布偏斜","用中位数填补"],["“tuman”列有几处缺失","用众数（出现最多的值）填补"],["Maydon = 540 m² (aslida 54)","对照来源核实后更正"],["用于 k-NN 的面积和 metro_m","StandardScaler 或 MinMaxScaler"],["欺诈交易的金额特别大","保留——它们恰恰最重要"]]
+  [["“Toshkent”、“toshkent ”、“TOSHKENT”","用 str.strip().str.lower() 统一格式"],["价格列缺失 8%，分布偏斜","用中位数填补"],["“tuman”列有几处缺失","用众数（出现最多的值）填补"],["面积 = 540 m²（实际为 54）","对照来源核实后更正"],["用于 k-NN 的面积和 metro_m","StandardScaler 或 MinMaxScaler"],["欺诈交易的金额特别大","保留——它们恰恰最重要"]]
   </script></div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
   [{"s":"中位数比均值更能抵抗异常值。","a":true,"e":"中位数是排序后数列中间的值——边缘的一个巨大数字对它几乎没有影响。"},
@@ -1118,14 +1118,14 @@ print("Outlierlar:", [x for x in maydon if x < past or x > yuqori])
   <div class="w-quiz" data-title="讲座 3 结业测试"><script type="application/json">
   [{"q":"“garbage in, garbage out”原则的含义是：","o":["劣质数据产不出优质模型","应当删除不需要的列","应当清洗模型的输出","删除垃圾文件"],"a":0,"e":"数据质量限制了模型质量。"},
    {"q":"在 pandas 中，哪个表达式给出每列的缺失值个数？","o":["df.isna().sum()","df.dropna()","df.count_na()","df.missing()"],"a":0,"e":"isna() 得到 True/False 表，sum() 统计每列中 True 的个数。"},
-   {"q":"价格列中有异常值。用什么填补缺失更好？","o":["Mediana","中等","Nol","Maksimum"],"a":0,"e":"Mediana chetdagi qiymatlarga chidamli."},
-   {"q":"填补类别列缺失值的最简单方法是：","o":["众数（出现最多的值）","中等","Standartlashtirish","Min-Max"],"a":0,"e":"文本类别无法计算均值。"},
+   {"q":"价格列中有异常值。用什么填补缺失更好？","o":["中位数","中等","零","最大值"],"a":0,"e":"中位数对异常值具有稳健性。"},
+   {"q":"填补类别列缺失值的最简单方法是：","o":["众数（出现最多的值）","中等","标准化","Min-Max"],"a":0,"e":"文本类别无法计算均值。"},
    {"q":"Q1 = 40，Q3 = 60。按 IQR 规则，下界是：","o":["10","20","40","−10"],"a":0,"e":"IQR = 20; 40 − 1.5 × 20 = 10."},
    {"q":"μ = 100，σ = 15。x = 145 的 z-score 是：","o":["3","45","−3","1.5"],"a":0,"e":"(145 − 100) / 15 = 3."},
-   {"q":"Min-Max 的公式是哪个？","o":["(x − min) / (max − min)","(x − μ) / σ","(x − mediana) / IQR","x / max"],"a":0,"e":"在 train 上结果落在 [0; 1] 区间内。"},
+   {"q":"Min-Max 的公式是哪个？","o":["(x − min) / (max − min)","(x − μ) / σ","(x − 中位数) / IQR","x / max"],"a":0,"e":"在 train 上结果落在 [0; 1] 区间内。"},
    {"q":"使用 scaler 的正确顺序是：","o":["划分 → fit(X_train) → transform(X_train) 和 transform(X_test)","fit(X) → 划分 → transform","划分 → fit(X_test) → transform(X_train)","fit_transform(X_train) 和 fit_transform(X_test)"],"a":0,"e":"统计量只从 train 中计算，并以相同方式应用于两部分。"},
    {"q":"缩放对哪个模型最无关紧要？","o":["Decision Tree","k-NN","SVM","K-Means"],"a":0,"e":"决策树用各自独立的阈值划分特征。"},
-   {"q":"高收入客户没有填写收入。这属于哪种缺失机制？","o":["MNAR","MCAR","MAR","Duplikat"],"a":0,"e":"缺失与该值本身有关——并非随机。"}]
+   {"q":"高收入客户没有填写收入。这属于哪种缺失机制？","o":["MNAR","MCAR","MAR","重复数据"],"a":0,"e":"缺失与该值本身有关——并非随机。"}]
   </script></div>
 </section>
 
@@ -1376,7 +1376,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

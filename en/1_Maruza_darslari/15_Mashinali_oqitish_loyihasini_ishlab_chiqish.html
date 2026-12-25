@@ -673,9 +673,9 @@ code{color:var(--accent)}
    {"t":"CRISP-DM","d":"Cross-Industry Standard Process for Data Mining: business understanding → data understanding → preparation → modeling → evaluation → deployment. The stages repeat in cycles."},
    {"t":"ML pipeline","d":"A chain that packs all steps from raw data to prediction (imputing, encoding, scaling, model) into one object. In sklearn — Pipeline."},
    {"t":"ColumnTransformer","d":"Different processing for different columns: imputer and scaler for numbers, OneHotEncoder for text categories."},
-   {"t":"Serializatsiya","d":"Saving a trained model to a file and loading it again later: pickle, joblib, ONNX."},
+   {"t":"Serialization","d":"Saving a trained model to a file and loading it again later: pickle, joblib, ONNX."},
    {"t":"Model version and metadata","d":"A record of which data, which code and library versions were used, when the model was trained and what result it gave."},
-   {"t":"Interpretatsiya (explainability)","d":"Explaining model decisions in human-understandable language: global (which features matter overall) and local (why this particular customer was rejected)."},
+   {"t":"Explainability","d":"Explaining model decisions in human-understandable language: global (which features matter overall) and local (why this particular customer was rejected)."},
    {"t":"Permutation importance","d":"Measuring importance by how much model quality drops when a feature's values are randomly shuffled. Suitable for any model."},
    {"t":"Deployment","d":"Connecting the model to the system users work with: a REST API service, batch computation, inside a mobile app."},
    {"t":"Data drift","d":"A shift of the distribution of incoming data in production from the training data. Concept drift is a change in the relationship between features and the answer."},
@@ -779,7 +779,7 @@ code{color:var(--accent)}
   <p>At the first stage no code is written; questions are asked. The business goal “reduce loan defaults” is made precise as follows:</p>
   <div class="table-wrap"><div class="cap">Table 15.1. Translating a business goal into the language of ML</div>
   <table><thead><tr><th>Question</th><th>Answer for the credit scoring project</th></tr></thead><tbody>
-    <tr><td>Type of ML problem?</td><td>Binary classification: <code>qaytarmadi</code> = 1 (default) or 0</td></tr>
+    <tr><td>Type of ML problem?</td><td>Binary classification: <code>did not repay</code> = 1 (default) or 0</td></tr>
     <tr><td>Which error is more expensive?</td><td>Approving a client who will not repay (FN): the whole amount is lost; rejecting a good client (FP): only the interest income is lost</td></tr>
     <tr><td>Metric?</td><td>Recall (catching defaults) + precision; overall, ROC-AUC; the decision threshold is chosen according to the cost of errors</td></tr>
     <tr><td>Baseline solution?</td><td>The current manual rules or <code>DummyClassifier</code>: the model must beat it</td></tr>
@@ -797,7 +797,7 @@ code{color:var(--accent)}
         <rect x="150" y="94" width="240" height="60" rx="10" fill="rgba(232,121,249,.12)" stroke="#E879F9"/><text x="270" y="114" fill="#F1EEFF">categorical columns:</text><text x="270" y="132" fill="#BDB6E2">OneHotEncoder(handle_unknown)</text>
         <text x="270" y="166" fill="#BDB6E2" font-size="11">ColumnTransformer</text>
         <rect x="430" y="62" width="110" height="44" rx="8" fill="rgba(251,191,36,.14)" stroke="#FBBF24"/><text x="485" y="82" fill="#F1EEFF">Logistic</text><text x="485" y="97" fill="#F1EEFF">Regression</text>
-        <rect x="570" y="62" width="80" height="44" rx="8" fill="none" stroke="#34D399"/><text x="610" y="88" fill="#F1EEFF">ehtimol</text>
+        <rect x="570" y="62" width="80" height="44" rx="8" fill="none" stroke="#34D399"/><text x="610" y="88" fill="#F1EEFF">probability</text>
         <path d="M110,78 L148,48" stroke="#BDB6E2" fill="none" marker-end="url(#m15ar2)"/><path d="M110,90 L148,120" stroke="#BDB6E2" fill="none" marker-end="url(#m15ar2)"/>
         <path d="M390,48 L428,76" stroke="#BDB6E2" fill="none" marker-end="url(#m15ar2)"/><path d="M390,120 L428,92" stroke="#BDB6E2" fill="none" marker-end="url(#m15ar2)"/>
         <path d="M540,84 L568,84" stroke="#BDB6E2" fill="none" marker-end="url(#m15ar2)"/>
@@ -1249,7 +1249,7 @@ import math
 e = list(map(float, input().split()))
 a = list(map(float, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in": "0.2 0.3 0.3 0.2\n0.1 0.3 0.3 0.3", "out": "PSI = 0.1099\nKuzatish kerak"}, {"in": "0.25 0.25 0.25 0.25\n0.25 0.25 0.25 0.25", "out": "PSI = 0.0000\nBarqaror", "nom": "o‘zgarishsiz"}, {"in": "0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1\n0.02 0.03 0.05 0.07 0.1 0.12 0.14 0.15 0.16 0.16", "out": "PSI = 0.3522\nQayta o‘qitish kerak", "nom": "10 detsil, kuchli siljish"}, {"in": "0.5 0.5\n0.45 0.55", "out": "PSI = 0.0100\nBarqaror", "nom": "kichik siljish"}]</script>
+  <script type="application/json" class="testlar">[{"in": "0.2 0.3 0.3 0.2\n0.1 0.3 0.3 0.3", "out": "PSI = 0.1099\nKuzatish kerak"}, {"in": "0.25 0.25 0.25 0.25\n0.25 0.25 0.25 0.25", "out": "PSI = 0.0000\nBarqaror", "nom": "unchanged"}, {"in": "0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1\n0.02 0.03 0.05 0.07 0.1 0.12 0.14 0.15 0.16 0.16", "out": "PSI = 0.3522\nQayta o‘qitish kerak", "nom": "10 deciles, strong shift"}, {"in": "0.5 0.5\n0.45 0.55", "out": "PSI = 0.0100\nBarqaror", "nom": "small shift"}]</script>
   <script type="text/plain" class="yechim">
 import math
 e = list(map(float, input().split()))
@@ -1269,7 +1269,7 @@ else:
 import json, math
 a = json.loads(input())
   </script>
-  <script type="application/json" class="testlar">[{"in": "{\"daromad\": 8.5, \"summa\": 40, \"staj\": 5, \"muddat\": 12}", "out": "{\"ehtimol\": 0.188, \"qaror\": \"tasdiq\"}", "nom": "yaxshi ariza"}, {"in": "{\"daromad\": 3.0, \"summa\": 90, \"staj\": 2, \"muddat\": 36}", "out": "{\"ehtimol\": 0.958, \"qaror\": \"rad\"}", "nom": "xavfli ariza"}, {"in": "{\"daromad\": 8.5, \"summa\": 40, \"muddat\": 12}", "out": "{\"xato\": \"staj\"}", "nom": "staj yo‘q"}, {"in": "{\"daromad\": 8.5, \"summa\": 40, \"staj\": 5, \"muddat\": 10}", "out": "{\"xato\": \"muddat\"}", "nom": "noto‘g‘ri muddat"}, {"in": "{\"daromad\": \"ko‘p\", \"summa\": 40, \"staj\": 5, \"muddat\": 12}", "out": "{\"xato\": \"daromad\"}", "nom": "son emas"}]</script>
+  <script type="application/json" class="testlar">[{"in": "{\"daromad\": 8.5, \"summa\": 40, \"staj\": 5, \"muddat\": 12}", "out": "{\"ehtimol\": 0.188, \"qaror\": \"tasdiq\"}", "nom": "good application"}, {"in": "{\"daromad\": 3.0, \"summa\": 90, \"staj\": 2, \"muddat\": 36}", "out": "{\"ehtimol\": 0.958, \"qaror\": \"rad\"}", "nom": "risky application"}, {"in": "{\"daromad\": 8.5, \"summa\": 40, \"muddat\": 12}", "out": "{\"xato\": \"staj\"}", "nom": "no work experience"}, {"in": "{\"daromad\": 8.5, \"summa\": 40, \"staj\": 5, \"muddat\": 10}", "out": "{\"xato\": \"muddat\"}", "nom": "invalid term"}, {"in": "{\"daromad\": \"ko‘p\", \"summa\": 40, \"staj\": 5, \"muddat\": 12}", "out": "{\"xato\": \"daromad\"}", "nom": "not a number"}]</script>
   <script type="text/plain" class="yechim">
 import json, math
 a = json.loads(input())
@@ -1307,7 +1307,7 @@ sd = list(map(float, input().split()))
 w = list(map(float, input().split()))
 b = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in": "daromad summa staj\n4 90 2\n10 55 10\n4.5 28 6\n-1.2 1.1 -0.4\n-1.5", "out": "daromad: +1.600\nsumma: +1.375\nstaj: +0.533\nLogit: 2.008\nEhtimol: 0.882", "nom": "rad etilgan mijoz"}, {"in": "daromad summa staj\n15 30 12\n10 55 10\n4.5 28 6\n-1.2 1.1 -0.4\n-1.5", "out": "daromad: -1.333\nsumma: -0.982\nstaj: -0.133\nLogit: -3.949\nEhtimol: 0.019", "nom": "tasdiqlangan mijoz"}]</script>
+  <script type="application/json" class="testlar">[{"in": "daromad summa staj\n4 90 2\n10 55 10\n4.5 28 6\n-1.2 1.1 -0.4\n-1.5", "out": "daromad: +1.600\nsumma: +1.375\nstaj: +0.533\nLogit: 2.008\nEhtimol: 0.882", "nom": "rejected customer"}, {"in": "daromad summa staj\n15 30 12\n10 55 10\n4.5 28 6\n-1.2 1.1 -0.4\n-1.5", "out": "daromad: -1.333\nsumma: -0.982\nstaj: -0.133\nLogit: -3.949\nEhtimol: 0.019", "nom": "approved customer"}]</script>
   <script type="text/plain" class="yechim">
 import math
 nom = input().split()
@@ -1336,7 +1336,7 @@ from sklearn.linear_model import LogisticRegression
 
 X, y = load_wine(return_X_y=True)
   </script>
-  <script type="application/json" class="testlar">[{"in": "", "out": "Test aniqlik: 0.981\nBir xil: True", "nom": "saqlash va yuklash"}]</script>
+  <script type="application/json" class="testlar">[{"in": "", "out": "Test aniqlik: 0.981\nBir xil: True", "nom": "saving and loading"}]</script>
   <script type="text/plain" class="yechim">
 import numpy as np
 import joblib
@@ -1421,7 +1421,7 @@ for i in np.argsort(pi.importances_mean)[::-1][:3]:
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 15"><script type="application/json">
-  [{"q":"What is the first stage of CRISP-DM?","o":["Understanding the business","Modellashtirish","Data preparation","Deployment"],"a":0,"e":"First the goal and the success criterion are defined."},
+  [{"q":"What is the first stage of CRISP-DM?","o":["Understanding the business","Modeling","Data preparation","Deployment"],"a":0,"e":"First the goal and the success criterion are defined."},
    {"q":"What is ColumnTransformer needed for?","o":["For processing different columns differently","For saving the model","For hyperparameter search","For measuring drift"],"a":0,"e":"For example, a scaler for numbers, OneHotEncoder for categories."},
    {"q":"What does OneHotEncoder(handle_unknown=\"ignore\") provide?","o":["No error is raised when a category not seen in training arrives","It fills empty values","Sorts the categories","It keeps only two categories"],"a":0,"e":"For an unknown category all the columns are 0."},
    {"q":"What is it correct to save and move to the server?","o":["The whole Pipeline (preparation steps + model)","Only the classifier","Only the coefficients in a text file","The training data"],"a":0,"e":"It prevents train/serving mismatch."},
@@ -1699,7 +1699,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

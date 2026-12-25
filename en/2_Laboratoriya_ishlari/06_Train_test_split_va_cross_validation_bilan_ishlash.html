@@ -674,7 +674,7 @@ code{color:var(--accent)}
    {"t":"Test set","d":"A “sealed envelope” used only once, at the very end: it estimates the model's true quality on new data."},
    {"t":"Hold-out","d":"Evaluation by splitting the data into train/test once. Fast, but the result depends on the split (on luck)."},
    {"t":"K-fold cross-validation","d":"The data is divided into k folds; each time one is the test set and the other k−1 are for training. The k results are averaged."},
-   {"t":"Stratifikatsiya","d":"Keeping the share of each class when splitting: if the dataset has 40% “spam”, every test part also has ~40%."},
+   {"t":"Stratification","d":"Keeping the share of each class when splitting: if the dataset has 40% “spam”, every test part also has ~40%."},
    {"t":"random_state","d":"The “seed” that makes a random split reproducible. Same number, same split."},
    {"t":"Data leakage","d":"Test (or future) data leaking into the training process. The result looks artificially good, but in real life the model fails."}
   ]
@@ -933,7 +933,7 @@ print(f"5-fold CV: {cv.mean():.3f} ± {cv.std():.3f}")
 
   <div class="w-trials" data-title="Trial exercises: predict first"><script type="application/json">
   [{"t":"Sorted Iris and KFold(3)","task":"<pre class=\"code\">X, y = load_iris(return_X_y=True)   # y: 50 zeros, 50 ones, 50 twos\ncross_val_score(LogisticRegression(max_iter=1000), X, y, cv=KFold(3))</pre>","predict":{"q":"What will the fold scores be?","o":["[0.0, 0.0, 0.0]","[0.97, 0.97, 0.97]","[0.33, 0.33, 0.33]","It raises an error"],"a":0},"result":"<code>[0. 0. 0.]</code>","why":"The test part of each fold is a single species (for example, only setosa), and this species is completely absent from train. A model can never predict a class it has not seen!","more":"With <code>cv=5</code> (StratifiedKFold) or <code>KFold(3, shuffle=True, random_state=0)</code> it is ~0.97."},
-   {"t":"test_size and rounding","task":"<p><code>train_test_split(X, y, test_size=0.2)</code> on a dataset of 101 samples.</p>","predict":{"q":"How many samples will be in the test set?","o":["21","20","20.2","81"],"a":0},"result":"<b>21</b> (train has 80)","why":"sklearn test hajmini yuqoriga yaxlitlaydi: ceil(101 × 0.2) = ceil(20.2) = 21.","more":"If you need an exact number, pass an integer: <code>test_size=20</code>."},
+   {"t":"test_size and rounding","task":"<p><code>train_test_split(X, y, test_size=0.2)</code> on a dataset of 101 samples.</p>","predict":{"q":"How many samples will be in the test set?","o":["21","20","20.2","81"],"a":0},"result":"<b>21</b> (train has 80)","why":"sklearn rounds the test size up: ceil(101 × 0.2) = ceil(20.2) = 21.","more":"If you need an exact number, pass an integer: <code>test_size=20</code>."},
    {"t":"Cost of LOOCV","task":"<p>Leave-One-Out cross-validation on a dataset of 1000 samples.</p>","predict":{"q":"How many times is the model trained?","o":["1000","10","1","999"],"a":0},"result":"<b>1000</b> times","why":"Each sample in turn is the only test sample.","more":"That is why in practice k = 5 or 10 is chosen."}]
   </script></div>
 </section>
@@ -948,7 +948,7 @@ import math
 n = int(input())
 t = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"150\n0.2","out":"train: 120, test: 30"},{"in":"101\n0.2","out":"train: 80, test: 21","nom":"yuqoriga yaxlitlash"},{"in":"569\n0.25","out":"train: 426, test: 143"},{"in":"40\n10","out":"train: 30, test: 10","nom":"butun son"},{"in":"7\n0.5","out":"train: 3, test: 4"}]</script>
+  <script type="application/json" class="testlar">[{"in":"150\n0.2","out":"train: 120, test: 30"},{"in":"101\n0.2","out":"train: 80, test: 21","nom":"round up"},{"in":"569\n0.25","out":"train: 426, test: 143"},{"in":"40\n10","out":"train: 30, test: 10","nom":"integer"},{"in":"7\n0.5","out":"train: 3, test: 4"}]</script>
   <script type="text/plain" class="yechim">
 import math
 n = int(input())
@@ -990,7 +990,7 @@ for i in range(k):
   <script type="text/plain" class="kod">
 s = list(map(float, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"0.967 1.0 0.933 0.967 1.0","out":"Natija: 0.973 ± 0.025\nEng past: fold 3"},{"in":"0.8 0.8 0.8","out":"Natija: 0.8 ± 0.0\nEng past: fold 1","nom":"hammasi teng"},{"in":"0.917 0.833 0.972 0.971 0.943","out":"Natija: 0.927 ± 0.051\nEng past: fold 2"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0.967 1.0 0.933 0.967 1.0","out":"Natija: 0.973 ± 0.025\nEng past: fold 3"},{"in":"0.8 0.8 0.8","out":"Natija: 0.8 ± 0.0\nEng past: fold 1","nom":"all equal"},{"in":"0.917 0.833 0.972 0.971 0.943","out":"Natija: 0.927 ± 0.051\nEng past: fold 2"}]</script>
   <script type="text/plain" class="yechim">
 s = list(map(float, input().split()))
 m = sum(s) / len(s)
@@ -1093,7 +1093,7 @@ X_train, y_train, X_test, y_test = train_test_split(X, y, test_size=0.2, random_
 m = KNeighborsClassifier(n_neighbors=5).fit(X_train, y_train)
 print("Test accuracy:", round(m.score(X_train, y_train), 3))
   </script>
-  <script type="application/json" class="testlar">[{"in":"","out":"Test accuracy: 0.967","nom":"halol test natijasi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"","out":"Test accuracy: 0.967","nom":"honest test result"}]</script>
   <script type="text/plain" class="yechim">
 import numpy as np
 from sklearn.datasets import load_iris
@@ -1127,7 +1127,7 @@ X = rng.normal(size=(60, 2000))     # sof shovqin
 y = rng.integers(0, 2, 60)          # tasodifiy sinflar
 # (A) leakage bilan, (B) halol
     </script>
-    <script type="application/json" class="testlar">[{"in":"","out":"Leakage: 0.95\nHalol: 0.5\nFarq: 0.45","nom":"shovqinda 95% — aldanish"}]</script>
+    <script type="application/json" class="testlar">[{"in":"","out":"Leakage: 0.95\nHalol: 0.5\nFarq: 0.45","nom":"95% on noise is deception"}]</script>
     <script type="text/plain" class="yechim">
 import numpy as np
 from sklearn.feature_selection import SelectKBest, f_classif
@@ -1156,7 +1156,7 @@ print("Farq:", round(a - b, 3))
    {"q":"4-fold CV on 200 samples. How many samples are in the test part of each fold?","o":["50","40","150","4"],"a":0,"e":"200 / 4 = 50; train — 150."},
    {"q":"Which split does <code>cross_val_score(model, X, y, cv=5)</code> use for classification?","o":["StratifiedKFold (without shuffle)","KFold (with shuffle)","ShuffleSplit","LeaveOneOut"],"a":0,"e":"For a classifier sklearn chooses stratified folds."},
    {"q":"What is the correct way to report a CV result?","o":["mean ± standard deviation, for example 0.927 ± 0.051","The best fold score","The first fold score","Only the worst fold score"],"a":0,"e":"The mean is the expected quality, the std is its stability."},
-   {"q":"What is fitting StandardScaler on the whole X before CV?","o":["Data leakage","Stratifikatsiya","Regularization","Augmentatsiya"],"a":0,"e":"Test fold statistics leaked into training; the right way is a Pipeline."}]
+   {"q":"What is fitting StandardScaler on the whole X before CV?","o":["Data leakage","Stratification","Regularisation","Augmentation"],"a":0,"e":"Test fold statistics leaked into training; the right way is a Pipeline."}]
   </script></div>
 </section>
 
@@ -1183,7 +1183,7 @@ print("Farq:", round(a - b, 3))
    "load_wine + DecisionTreeClassifier: max_depth = 1, 2, 3, 5, None.",
    "load_breast_cancer + LogisticRegression (with StandardScaler): C = 0.01, 0.1, 1, 10, 100.",
    "load_digits + KNeighborsClassifier: n_neighbors = 1, 3, 5, 7, 11.",
-   "load_diabetes + Ridge regressiya: alpha = 0.01, 0.1, 1, 10, 100 (scoring=\"r2\").",
+   "load_diabetes + Ridge regression: alpha = 0.01, 0.1, 1, 10, 100 (scoring=\"r2\").",
    "load_wine + KNeighborsClassifier (with StandardScaler): weights = \"uniform\" and \"distance\", k = 3, 7.",
    "load_breast_cancer + DecisionTreeClassifier: min_samples_leaf = 1, 2, 5, 10, 20.",
    "load_iris + DecisionTreeClassifier: max_depth = 1–5; also compare the results of StratifiedKFold and plain KFold (without shuffle).",
@@ -1411,7 +1411,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

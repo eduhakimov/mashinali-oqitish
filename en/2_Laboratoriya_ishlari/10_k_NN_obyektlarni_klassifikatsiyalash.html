@@ -669,9 +669,9 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"k-NN klassifikatori","d":"Assigns a class to a new object by majority vote of the k nearest training examples. sklearn: KNeighborsClassifier."},
-   {"t":"k-NN regressori","d":"Predicts the (weighted) average of the neighbours' values. sklearn: KNeighborsRegressor."},
-   {"t":"Minkowski distance","d":"(Σ|aᵢ − bᵢ|ᵖ)^(1/p). p = 1 — Manxetten, p = 2 — Evklid, p → ∞ — Chebyshev."},
+   {"t":"k-NN classifier","d":"Assigns a class to a new object by majority vote of the k nearest training examples. sklearn: KNeighborsClassifier."},
+   {"t":"k-NN regressor","d":"Predicts the (weighted) average of the neighbours' values. sklearn: KNeighborsRegressor."},
+   {"t":"Minkowski distance","d":"(Σ|aᵢ − bᵢ|ᵖ)^(1/p). p = 1 is Manhattan, p = 2 is Euclidean, p → ∞ is Chebyshev."},
    {"t":"MinMaxScaler","d":"x′ = (x − min) / (max − min). Each feature is brought into the [0, 1] range."},
    {"t":"StandardScaler","d":"z = (x − μ) / σ. Mean 0, standard deviation 1. More robust to outliers than MinMax."},
    {"t":"Leave-one-out (LOO)","d":"Testing on each object in turn while training on the rest. Very natural and cheap for k-NN."},
@@ -714,7 +714,7 @@ code{color:var(--accent)}
     qoshnilar = eng kichik k ta masofa
     return qoshnilar ichida eng ko‘p uchragan yᵢ    <span class="tc"># regressiyada — o‘rtacha</span></pre>
   <div class="table-wrap"><div class="cap">Table 10.1. Main parameters of KNeighborsClassifier</div>
-  <table><thead><tr><th>Parameter</th><th>Shut up</th><th>Meaning</th></tr></thead><tbody>
+  <table><thead><tr><th>Parameter</th><th>Default</th><th>Meaning</th></tr></thead><tbody>
     <tr><td><code>n_neighbors</code></td><td>5</td><td>k, the number of neighbours</td></tr>
     <tr><td><code>weights</code></td><td>"uniform"</td><td>"distance": voting weighted by 1/d</td></tr>
     <tr><td><code>metric</code>, <code>p</code></td><td>"minkowski", 2</td><td>p = 1 is Manhattan, p = 2 is Euclidean; there are also "chebyshev" and "cosine"</td></tr>
@@ -722,7 +722,7 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout warn"><span class="ct">Remember</span><p>In k-NN <b>scaling is part of the algorithm</b>. Put it inside a Pipeline: <code>make_pipeline(StandardScaler(), KNeighborsClassifier())</code>. Then in every fold of cross-validation the scaler is trained only on the training part.</p></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"Minkowski masofasi p = 1 da Manxetten masofasiga teng.","a":true,"e":"(Σ|d|¹)¹ = Σ|d|."},
+  [{"s":"With p = 1, the Minkowski distance equals the Manhattan distance.","a":true,"e":"(Σ|d|¹)¹ = Σ|d|."},
    {"s":"After MinMaxScaler all values lie in the [0, 1] range (on the training set).","a":true,"e":"On the test set, values outside the training min/max can be less than 0 or greater than 1."},
    {"s":"It is correct to choose k in k-NN by accuracy on the training set.","a":false,"e":"k = 1 always gives 100% on training. Validation or cross-validation is needed."},
    {"s":"KNeighborsRegressor returns the average of the neighbours' values.","a":true,"e":"With weights=\"distance\", it is a weighted average."}]
@@ -841,7 +841,7 @@ print("Bashorat:", Counter(s for d, s, _ in masofa[:5]).most_common(1)[0][0])
     <div class="a10-bar">
       <label>Scale: <select class="a10-m"><option value="raw">None (g and cm equal)</option><option value="mm">MinMaxScaler</option><option value="st" selected>StandardScaler</option></select></label>
       <label>Distance: <select class="a10-d"><option value="e">Euclidean</option><option value="m">Manhattan</option><option value="c">Chebyshev</option></select></label>
-      <label>where k = <b class="a10-kv">5</b> <input type="range" class="a10-k" min="1" max="15" step="1" value="5"></label>
+      <label>k = <b class="a10-kv">5</b> <input type="range" class="a10-k" min="1" max="15" step="1" value="5"></label>
     </div>
     <canvas width="640" height="380" aria-label="Fruit field"></canvas>
     <div class="a10-bar a10-leg"><span><i style="background:#FB7185"></i>apple</span><span><i style="background:#34D399"></i>pear</span><span><i style="background:#FBBF24"></i>quince</span><span><i style="background:#fff"></i>query</span></div>
@@ -872,7 +872,7 @@ print("Bashorat:", Counter(s for d, s, _ in masofa[:5]).most_common(1)[0][0])
       cx.clearRect(0,0,cv.width,cv.height);
       cx.strokeStyle='rgba(133,128,176,.35)'; cx.beginPath(); cx.moveTo(20,20); cx.lineTo(20,360); cx.lineTo(620,360); cx.stroke();
       cx.fillStyle='#8580B0'; cx.font='12px Inter, sans-serif';
-      cx.fillText(md==='raw'?'weight (g)  →':'weight (scaled) →',470,375); cx.fillText(md==='raw'?'↑ diameter (cm): same units!':'↑ diametr (masshtablangan)',26,16);
+      cx.fillText(md==='raw'?'weight (g)  →':'weight (scaled) →',470,375); cx.fillText(md==='raw'?'↑ diameter (cm): same units!':'↑ diameter (scaled)',26,16);
       var qt=tr(q), R=D.map(function(r){ return {d:dist(tr(r),qt),c:r[2],r:r}; }).sort(function(a,b){ return a.d-b.d; }), nb=R.slice(0,k), v=[0,0,0];
       nb.forEach(function(n){ v[n.c]++; }); var bc=v.indexOf(Math.max.apply(null,v));
       var rad=nb[nb.length-1].d, c0=P(qt), t=w.querySelector('.a10-d').value;
@@ -885,7 +885,7 @@ print("Bashorat:", Counter(s for d, s, _ in masofa[:5]).most_common(1)[0][0])
       nb.forEach(function(n){ var p=P(tr(n.r)); cx.beginPath(); cx.moveTo(c0[0],c0[1]); cx.lineTo(p[0],p[1]); cx.strokeStyle=COL[n.c]; cx.stroke(); });
       D.forEach(function(r){ var p=P(tr(r)); cx.beginPath(); cx.arc(p[0],p[1],6,0,7); cx.fillStyle=COL[r[2]]; cx.fill(); });
       cx.beginPath(); cx.arc(c0[0],c0[1],8,0,7); cx.fillStyle='#fff'; cx.fill(); cx.lineWidth=3; cx.strokeStyle=COL[bc]; cx.stroke(); cx.lineWidth=1;
-      w.querySelector('.a10-o').textContent='Query: '+q[0].toFixed(0)+' g, '+q[1].toFixed(2)+' sm → bashorat: '+NOM[bc].toUpperCase()+'   (votes: apple '+v[0]+', nok '+v[1]+', behi '+v[2]+')\nNearest 3: '+nb.slice(0,3).map(function(n){ return NOM[n.c]+' ('+n.r[0]+' g, '+n.r[1]+' sm)'; }).join('; ')+(md==='raw'?'\nNote: in this mode, distance is determined almost entirely by weight.':'');
+      w.querySelector('.a10-o').textContent='Query: '+q[0].toFixed(0)+' g, '+q[1].toFixed(2)+' cm → prediction: '+NOM[bc].toUpperCase()+'   (votes: apple '+v[0]+', nok '+v[1]+', behi '+v[2]+')\nNearest 3: '+nb.slice(0,3).map(function(n){ return NOM[n.c]+' ('+n.r[0]+' g, '+n.r[1]+' sm)'; }).join('; ')+(md==='raw'?'\nNote: in this mode, distance is determined almost entirely by weight.':'');
     }
     cv.addEventListener('click',function(e){
       var b=cv.getBoundingClientRect(), px=(e.clientX-b.left)*cv.width/b.width, py=(e.clientY-b.top)*cv.height/b.height;
@@ -990,7 +990,7 @@ a = list(map(float, input().split()))
 b = list(map(float, input().split()))
 p = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"0 0\n3 4\n2","out":"5.000","nom":"Evklid"},{"in":"0 0\n3 4\n1","out":"7.000","nom":"Manxetten"},{"in":"0 0\n3 4\n3","out":"4.498"},{"in":"1 2 3\n4 6 8\n2","out":"7.071","nom":"3 o‘lcham"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0 0\n3 4\n2","out":"5.000","nom":"Euclidean"},{"in":"0 0\n3 4\n1","out":"7.000","nom":"Manhattan"},{"in":"0 0\n3 4\n3","out":"4.498"},{"in":"1 2 3\n4 6 8\n2","out":"7.071","nom":"3 dimensions"}]</script>
   <script type="text/plain" class="yechim">
 a = list(map(float, input().split()))
 b = list(map(float, input().split()))
@@ -1002,7 +1002,7 @@ print(f"{sum(abs(x - y) ** p for x, y in zip(a, b)) ** (1 / p):.3f}")
   <script type="text/plain" class="kod">
 x = list(map(float, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"140 175 320","out":"0.000 0.194 1.000"},{"in":"6.0 6.3 9.2 7.6","out":"0.000 0.094 1.000 0.500"},{"in":"5 5 5","out":"0.000 0.000 0.000","nom":"o‘zgarmas ustun"}]</script>
+  <script type="application/json" class="testlar">[{"in":"140 175 320","out":"0.000 0.194 1.000"},{"in":"6.0 6.3 9.2 7.6","out":"0.000 0.094 1.000 0.500"},{"in":"5 5 5","out":"0.000 0.000 0.000","nom":"constant column"}]</script>
   <script type="text/plain" class="yechim">
 x = list(map(float, input().split()))
 mn, mx = min(x), max(x)
@@ -1033,7 +1033,7 @@ og, di, k = input().split()
 q = (float(og), float(di))
 k = int(k)
   </script>
-  <script type="application/json" class="testlar">[{"in": "175 6.3 5", "nom": "og‘irlik aldaydi", "out": "nok"}, {"in": "165 7.3 3", "out": "olma"}, {"in": "300 8.5 5", "out": "behi"}, {"in": "205 6.6 1", "out": "nok"}, {"in": "178 7.0 7", "out": "olma"}]</script>
+  <script type="application/json" class="testlar">[{"in": "175 6.3 5", "nom": "weight is misleading", "out": "nok"}, {"in": "165 7.3 3", "out": "olma"}, {"in": "300 8.5 5", "out": "behi"}, {"in": "205 6.6 1", "out": "nok"}, {"in": "178 7.0 7", "out": "olma"}]</script>
   <script type="text/plain" class="yechim">
 X = [(150, 7.0), (170, 7.4), (140, 6.8), (180, 7.6), (160, 7.2), (155, 7.1), (175, 7.5), (145, 6.9),
      (180, 6.2), (200, 6.5), (170, 6.0), (210, 6.7), (190, 6.3), (220, 6.8), (185, 6.1), (195, 6.4),
@@ -1108,7 +1108,7 @@ csv = "ogirlik,diametr,tur\n150,7.0,olma\n170,7.4,olma\n140,6.8,olma\n180,7.6,ol
 df = pd.read_csv(io.StringIO(csv))
 k = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in": "1", "out": "Masshtabsiz: 0.778\nMasshtab bilan: 1.000"}, {"in": "3", "out": "Masshtabsiz: 0.778\nMasshtab bilan: 1.000"}, {"in": "9", "nom": "katta k", "out": "Masshtabsiz: 0.778\nMasshtab bilan: 1.000"}]</script>
+  <script type="application/json" class="testlar">[{"in": "1", "out": "Masshtabsiz: 0.778\nMasshtab bilan: 1.000"}, {"in": "3", "out": "Masshtabsiz: 0.778\nMasshtab bilan: 1.000"}, {"in": "9", "nom": "large k", "out": "Masshtabsiz: 0.778\nMasshtab bilan: 1.000"}]</script>
   <script type="text/plain" class="yechim">
 import io
 import numpy as np
@@ -1140,7 +1140,7 @@ from sklearn.neighbors import KNeighborsClassifier
 X, y = load_iris(return_X_y=True)
 K = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in": "15", "out": "k = 13\nCV: 0.967"}, {"in": "5", "out": "k = 5\nCV: 0.953"}, {"in": "1", "nom": "faqat k = 1", "out": "k = 1\nCV: 0.947"}]</script>
+  <script type="application/json" class="testlar">[{"in": "15", "out": "k = 13\nCV: 0.967"}, {"in": "5", "out": "k = 5\nCV: 0.953"}, {"in": "1", "nom": "only k = 1", "out": "k = 1\nCV: 0.947"}]</script>
   <script type="text/plain" class="yechim">
 import numpy as np
 from sklearn.datasets import load_iris
@@ -1260,10 +1260,10 @@ print("Bashoratlar bir xil:", bool((mine == skl).all()))
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"If weight (g) and diameter (cm) are not scaled, what mainly determines the distance in k-NN?","o":["Weight","Diametr","Ikkalasi teng","Sinf nomi"],"a":0,"e":"Weight differences are in the tens, diameter differences less than 1."},
+  [{"q":"If weight (g) and diameter (cm) are not scaled, what mainly determines the distance in k-NN?","o":["Weight","Diameter","Both are equal","Class name"],"a":0,"e":"Weight differences are in the tens, diameter differences less than 1."},
    {"q":"Which is the MinMaxScaler formula?","o":["(x − min) / (max − min)","(x − μ) / σ","x / max","log(x)"],"a":0,"e":"On the training set the result is in the [0, 1] range."},
    {"q":"Chebyshev distance between (0, 0) and (3, 4)?","o":["4","5","7","3"],"a":0,"e":"max(|3|, |4|) = 4."},
-   {"q":"Which distance does KNeighborsClassifier(p=1) use?","o":["Manxetten","Evklid","Chebyshev","Kosinus"],"a":0,"e":"Minkowski p = 1."},
+   {"q":"Which distance does KNeighborsClassifier(p=1) use?","o":["Manhattan","Euclidean","Chebyshev","Cosine"],"a":0,"e":"Minkowski p = 1."},
    {"q":"What is the right way to choose k?","o":["The best mean accuracy in cross-validation","The k with the maximum training accuracy","Always k = 1","The best k on the test set"],"a":0,"e":"Training accuracy would pick k = 1, and choosing by the test set is leakage."}]
   </script></div>
 </section>
@@ -1286,10 +1286,10 @@ print("Bashoratlar bir xil:", bool((mine == skl).all()))
   <h2>Independent work</h2>
   <p>Independent work topic from the course syllabus: <b>“The k-NN algorithm and distance functions”</b> (4 hours). On the dataset of your variant: 1) write k-NN without libraries; 2) compare the Euclidean, Manhattan and Chebyshev distances; 3) put the results without scaling, with MinMax and with Standard in a table; 4) choose k by cross-validation and report the final test accuracy.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["load_iris: barcha 4 belgi, k = 1…20, uch xil masofa.",
+  ["load_iris: all 4 features, k = 1…20, three different distances.",
    "load_wine: determine the effect of scaling (3 methods) and the best k.",
    "load_breast_cancer: compare weights=\"uniform\" and \"distance\".",
-   "load_digits: 1797 rasm, 64 belgi; k-NN aniqligi va bashorat vaqtini o‘lchang (time moduli).",
+   "load_digits: 1797 images, 64 features; measure k-NN accuracy and prediction time (the time module).",
    "Your own 30-row data: phone model segment (price, storage GB, camera MP) → “budget / mid-range / flagship”.",
    "Your own data: students (attendance, average score, library visits) → “excellent / good / satisfactory”.",
    "make_moons(n_samples=200, noise=0.3, random_state=0): analyse accuracy and boundary shape at k = 1, 15, 75.",
@@ -1517,7 +1517,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

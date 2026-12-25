@@ -672,11 +672,11 @@ code{color:var(--accent)}
    {"t":"训练集","d":"用来学习模型参数（w、b、树的划分）的那部分数据——通常占 60–80%。"},
    {"t":"验证集","d":"用于选择模型和超参数的单独部分。在交叉验证中，由各折承担它的作用。"},
    {"t":"测试集","d":"只在最后使用一次的“密封信封”：评估模型在新数据上的真实质量。"},
-   {"t":"Hold-out","d":"把数据一次性划分为训练/测试集进行评估。速度快，但结果取决于划分方式（靠运气）。"},
-   {"t":"K-fold cross-validation","d":"数据分成 k 份；每次用其中一份做测试，其余 k−1 份做训练。取 k 个结果的平均值。"},
-   {"t":"Stratifikatsiya","d":"划分时保持各类别的比例：如果数据集中有 40% 是“垃圾邮件”，每个测试部分里也约为 40%。"},
+   {"t":"留出法（Hold-out）","d":"把数据一次性划分为训练/测试集进行评估。速度快，但结果取决于划分方式（靠运气）。"},
+   {"t":"K 折交叉验证（K-fold cross-validation）","d":"数据分成 k 份；每次用其中一份做测试，其余 k−1 份做训练。取 k 个结果的平均值。"},
+   {"t":"分层抽样","d":"划分时保持各类别的比例：如果数据集中有 40% 是“垃圾邮件”，每个测试部分里也约为 40%。"},
    {"t":"random_state","d":"使随机划分可复现的“种子”（seed）。同样的数字，同样的划分。"},
-   {"t":"Data leakage","d":"测试（或未来）数据渗入训练过程。结果虚假地好，但模型在现实中行不通。"}
+   {"t":"数据泄漏（Data leakage）","d":"测试（或未来）数据渗入训练过程。结果虚假地好，但模型在现实中行不通。"}
   ]
   </script></div>
 </section>
@@ -933,7 +933,7 @@ print(f"5-fold CV: {cv.mean():.3f} ± {cv.std():.3f}")
 
   <div class="w-trials" data-title="试练题：先预测"><script type="application/json">
   [{"t":"已排序的 Iris 与 KFold(3)","task":"<pre class=\"code\">X, y = load_iris(return_X_y=True)   # y: 50 个 0、50 个 1、50 个 2\ncross_val_score(LogisticRegression(max_iter=1000), X, y, cv=KFold(3))</pre>","predict":{"q":"各折得分会是多少？","o":["[0.0, 0.0, 0.0]","[0.97, 0.97, 0.97]","[0.33, 0.33, 0.33]","报错"],"a":0},"result":"<code>[0. 0. 0.]</code>","why":"每一折的测试部分都是同一个品种（例如只有 setosa），而训练集中完全没有这个品种。模型无法预测从未见过的类别！","more":"用 <code>cv=5</code>（StratifiedKFold）或 <code>KFold(3, shuffle=True, random_state=0)</code> 可得约 0.97。"},
-   {"t":"test_size 与取整","task":"<p>对含 101 个样本的数据集执行 <code>train_test_split(X, y, test_size=0.2)</code>。</p>","predict":{"q":"测试集中有多少个样本？","o":["21","20","20.2","81"],"a":0},"result":"<b>21</b> 个（训练集 80 个）","why":"sklearn test hajmini yuqoriga yaxlitlaydi: ceil(101 × 0.2) = ceil(20.2) = 21.","more":"如果需要确切的数量，请给整数：<code>test_size=20</code>。"},
+   {"t":"test_size 与取整","task":"<p>对含 101 个样本的数据集执行 <code>train_test_split(X, y, test_size=0.2)</code>。</p>","predict":{"q":"测试集中有多少个样本？","o":["21","20","20.2","81"],"a":0},"result":"<b>21</b> 个（训练集 80 个）","why":"sklearn 对测试集大小向上取整：ceil(101 × 0.2) = ceil(20.2) = 21。","more":"如果需要确切的数量，请给整数：<code>test_size=20</code>。"},
    {"t":"LOOCV 的代价","task":"<p>对含 1000 个样本的数据集做 Leave-One-Out 交叉验证。</p>","predict":{"q":"模型要训练多少次？","o":["1000","10","1","999"],"a":0},"result":"<b>1000</b> 次","why":"每个样本轮流充当唯一的测试样本。","more":"因此实践中通常选 k = 5 或 10。"}]
   </script></div>
 </section>
@@ -948,7 +948,7 @@ import math
 n = int(input())
 t = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"150\n0.2","out":"train: 120, test: 30"},{"in":"101\n0.2","out":"train: 80, test: 21","nom":"yuqoriga yaxlitlash"},{"in":"569\n0.25","out":"train: 426, test: 143"},{"in":"40\n10","out":"train: 30, test: 10","nom":"butun son"},{"in":"7\n0.5","out":"train: 3, test: 4"}]</script>
+  <script type="application/json" class="testlar">[{"in":"150\n0.2","out":"train: 120, test: 30"},{"in":"101\n0.2","out":"train: 80, test: 21","nom":"向上取整"},{"in":"569\n0.25","out":"train: 426, test: 143"},{"in":"40\n10","out":"train: 30, test: 10","nom":"整数"},{"in":"7\n0.5","out":"train: 3, test: 4"}]</script>
   <script type="text/plain" class="yechim">
 import math
 n = int(input())
@@ -990,7 +990,7 @@ for i in range(k):
   <script type="text/plain" class="kod">
 s = list(map(float, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"0.967 1.0 0.933 0.967 1.0","out":"Natija: 0.973 ± 0.025\nEng past: fold 3"},{"in":"0.8 0.8 0.8","out":"Natija: 0.8 ± 0.0\nEng past: fold 1","nom":"hammasi teng"},{"in":"0.917 0.833 0.972 0.971 0.943","out":"Natija: 0.927 ± 0.051\nEng past: fold 2"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0.967 1.0 0.933 0.967 1.0","out":"Natija: 0.973 ± 0.025\nEng past: fold 3"},{"in":"0.8 0.8 0.8","out":"Natija: 0.8 ± 0.0\nEng past: fold 1","nom":"全部相等"},{"in":"0.917 0.833 0.972 0.971 0.943","out":"Natija: 0.927 ± 0.051\nEng past: fold 2"}]</script>
   <script type="text/plain" class="yechim">
 s = list(map(float, input().split()))
 m = sum(s) / len(s)
@@ -1093,7 +1093,7 @@ X_train, y_train, X_test, y_test = train_test_split(X, y, test_size=0.2, random_
 m = KNeighborsClassifier(n_neighbors=5).fit(X_train, y_train)
 print("Test accuracy:", round(m.score(X_train, y_train), 3))
   </script>
-  <script type="application/json" class="testlar">[{"in":"","out":"Test accuracy: 0.967","nom":"halol test natijasi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"","out":"Test accuracy: 0.967","nom":"真实的测试结果"}]</script>
   <script type="text/plain" class="yechim">
 import numpy as np
 from sklearn.datasets import load_iris
@@ -1127,7 +1127,7 @@ X = rng.normal(size=(60, 2000))     # sof shovqin
 y = rng.integers(0, 2, 60)          # tasodifiy sinflar
 # (A) leakage bilan, (B) halol
     </script>
-    <script type="application/json" class="testlar">[{"in":"","out":"Leakage: 0.95\nHalol: 0.5\nFarq: 0.45","nom":"shovqinda 95% — aldanish"}]</script>
+    <script type="application/json" class="testlar">[{"in":"","out":"Leakage: 0.95\nHalol: 0.5\nFarq: 0.45","nom":"在噪声上达到 95% 是假象"}]</script>
     <script type="text/plain" class="yechim">
 import numpy as np
 from sklearn.feature_selection import SelectKBest, f_classif
@@ -1156,7 +1156,7 @@ print("Farq:", round(a - b, 3))
    {"q":"对 200 个样本做 4 折交叉验证。每一折的测试部分有多少个样本？","o":["50","40","150","4"],"a":0,"e":"200 / 4 = 50; train — 150."},
    {"q":"在分类任务中，<code>cross_val_score(model, X, y, cv=5)</code> 使用哪种划分？","o":["StratifiedKFold（不打乱）","KFold（打乱）","ShuffleSplit","LeaveOneOut"],"a":0,"e":"对分类器，sklearn 会选用分层折。"},
    {"q":"在报告中应如何书写交叉验证结果？","o":["均值 ± 标准差，例如 0.927 ± 0.051","最好一折的得分","第一折的得分","仅最差一折的得分"],"a":0,"e":"均值是预期质量，std 是它的稳定性。"},
-   {"q":"在交叉验证之前对整个 X 做 StandardScaler 的 fit，属于什么问题？","o":["Data leakage","Stratifikatsiya","Regularization","Augmentatsiya"],"a":0,"e":"测试折的统计量渗入了训练；正确做法是用 Pipeline。"}]
+   {"q":"在交叉验证之前对整个 X 做 StandardScaler 的 fit，属于什么问题？","o":["数据泄漏（Data leakage）","分层抽样","正则化","数据增强"],"a":0,"e":"测试折的统计量渗入了训练；正确做法是用 Pipeline。"}]
   </script></div>
 </section>
 
@@ -1183,7 +1183,7 @@ print("Farq:", round(a - b, 3))
    "load_wine + DecisionTreeClassifier: max_depth = 1, 2, 3, 5, None.",
    "load_breast_cancer + LogisticRegression（配合 StandardScaler）：C = 0.01、0.1、1、10、100。",
    "load_digits + KNeighborsClassifier: n_neighbors = 1, 3, 5, 7, 11.",
-   "load_diabetes + Ridge regressiya: alpha = 0.01, 0.1, 1, 10, 100 (scoring=\"r2\").",
+   "load_diabetes + Ridge 回归：alpha = 0.01, 0.1, 1, 10, 100（scoring=\"r2\"）。",
    "load_wine + KNeighborsClassifier（配合 StandardScaler）：weights = \"uniform\" 和 \"distance\"，k = 3、7。",
    "load_breast_cancer + DecisionTreeClassifier: min_samples_leaf = 1, 2, 5, 10, 20.",
    "load_iris + DecisionTreeClassifier：max_depth = 1–5；同时比较 StratifiedKFold 与普通 KFold（不打乱）的结果。",
@@ -1411,7 +1411,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

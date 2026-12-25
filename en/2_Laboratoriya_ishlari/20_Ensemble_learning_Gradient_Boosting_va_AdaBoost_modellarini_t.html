@@ -673,8 +673,8 @@ code{color:var(--accent)}
    {"t":"Bagging","d":"Training models <b>in parallel</b> and independently on bootstrap samples and combining them by voting/averaging (Random Forest). It mainly reduces <b>variance</b>."},
    {"t":"Weak learner","d":"A model slightly better than random guessing. Usually a <b>stump</b>, a tree with one split (<code>max_depth=1</code>)."},
    {"t":"Sample weight","d":"The “importance” of each point in AdaBoost. The weight of misclassified points increases each round."},
-   {"t":"Alfa (α)","d":"The voting power of each weak model in AdaBoost: <code>α = ½·ln((1−ε)/ε)</code>. A model with small error gets more votes."},
-   {"t":"Qoldiq (residual)","d":"The difference between the true value and the current prediction: <code>r = y − F(x)</code>. Each round Gradient Boosting trains a new tree on the residuals (in general, on the loss gradient)."},
+   {"t":"Alpha (α)","d":"The voting power of each weak model in AdaBoost: <code>α = ½·ln((1−ε)/ε)</code>. A model with small error gets more votes."},
+   {"t":"Residual","d":"The difference between the true value and the current prediction: <code>r = y − F(x)</code>. Each round Gradient Boosting trains a new tree on the residuals (in general, on the loss gradient)."},
    {"t":"Learning rate (shrinkage)","d":"A multiplier that shrinks each new tree's contribution (0.01–0.3). Small lr needs more trees but usually generalises better."},
    {"t":"Early stopping","d":"Stopping training if the validation score does not improve for <code>n_iter_no_change</code> rounds. It chooses the number of trees automatically."}
   ]
@@ -842,7 +842,7 @@ code{color:var(--accent)}
       s+='<line x1="30" y1="78" x2="292" y2="78" stroke="#8580B0" stroke-width=".6"/><line x1="30" y1="10" x2="30" y2="78" stroke="#8580B0" stroke-width=".6"/>';
       s+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="#E879F9" stroke-width="1.6"/>';
       if(k>0){ var cx=30+(k-1)*(260/(MAXR-1)), cy=78-errs[k-1]/mx*66; s+='<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="4" fill="#FBBF24"/>'; }
-      s+='<text x="34" y="9" fill="#BDB6E2" font-size="8" font-family="monospace">'+lbl+'</text><text x="292" y="88" fill="#8580B0" font-size="8" text-anchor="end" font-family="monospace">raund '+MAXR+'</text>';
+      s+='<text x="34" y="9" fill="#BDB6E2" font-size="8" font-family="monospace">'+lbl+'</text><text x="292" y="88" fill="#8580B0" font-size="8" text-anchor="end" font-family="monospace">round '+MAXR+'</text>';
       ch.innerHTML=s; }
     function drawAda(){ var s='', k=m, Wt=AH[k].w;
       if(k>0){ var mx=0, cells=[]; for(var gx=0;gx<20;gx++) for(var gy=0;gy<20;gy++){ var f=adaF([gx*0.5+0.25,gy*0.5+0.25],k); cells.push([gx,gy,f]); if(Math.abs(f)>mx) mx=Math.abs(f); }
@@ -855,7 +855,7 @@ code{color:var(--accent)}
       svg.setAttribute('viewBox','0 0 300 300'); svg.innerHTML=s; chart(AERR,k,'ensemble train error',Math.max.apply(null,AERR)||1);
       if(k===0) info.textContent='Round 0: all weights are equal (1/40 = 0.025).\nThere is no stump yet. Press “Next round”.';
       else { var st=AS[k-1], ax=st.d===0?'x':'y', mis=0; P.forEach(function(p){ if(stumpPred(st,p)!==p[2]) mis++; });
-        info.textContent='Raund '+k+': stump  '+ax+' ≤ '+st.t.toFixed(2)+' → '+(st.pol>0?'+1':'−1')+', otherwise '+(st.pol>0?'−1':'+1')+'\nweighted error ε = '+st.err.toFixed(3)+'   (on its own wrong on '+mis+' points)\nvote power α = ½·ln((1−ε)/ε) = '+st.alpha.toFixed(3)+'\nensemble train accuracy: '+((1-AERR[k-1])*100).toFixed(1)+'%\nPoints with a yellow border are those the ensemble still gets wrong.'; }
+        info.textContent='Round '+k+': stump  '+ax+' ≤ '+st.t.toFixed(2)+' → '+(st.pol>0?'+1':'−1')+', otherwise '+(st.pol>0?'−1':'+1')+'\nweighted error ε = '+st.err.toFixed(3)+'   (on its own wrong on '+mis+' points)\nvote power α = ½·ln((1−ε)/ε) = '+st.alpha.toFixed(3)+'\nensemble train accuracy: '+((1-AERR[k-1])*100).toFixed(1)+'%\nPoints with a yellow border are those the ensemble still gets wrong.'; }
       var h='<table><tr><th>m</th><th>stump</th><th>ε</th><th>α</th></tr>';
       for(var j=Math.max(0,k-5);j<k;j++){ var q=AS[j]; h+='<tr><td>'+(j+1)+'</td><td>'+(q.d===0?'x':'y')+'≤'+q.t.toFixed(2)+'</td><td>'+q.err.toFixed(3)+'</td><td>'+q.alpha.toFixed(3)+'</td></tr>'; }
       tbl.innerHTML=h+'</table>'; }
@@ -870,12 +870,12 @@ code{color:var(--accent)}
       svg.setAttribute('viewBox','0 0 '+W0+' '+H0); svg.innerHTML=s; chart(GERR,k,'train MSE',MSE0);
       var lr=+lrIn.value;
       if(k===0) info.textContent='Raund 0: F₀(x) = mean(y) = '+F0.toFixed(3)+' (gorizontal chiziq)\nMSE = '+MSE0.toFixed(3)+'\nThe yellow lines are residuals. Each round a new stump learns exactly these.';
-      else { var g=GH[k-1]; info.textContent='Raund '+k+': a stump was trained on the residuals:\n  x ≤ '+g.t.toFixed(2)+' → '+(g.a>=0?'+':'')+g.a.toFixed(3)+',  otherwise '+(g.b>=0?'+':'')+g.b.toFixed(3)+'\nF ← F + '+lr.toFixed(2)+' × stump\nMSE = '+GERR[k-1].toFixed(3)+'  (initially '+MSE0.toFixed(3)+')'+(lr>=0.8&&k>=30?'\nlr is large: the curve chases the noise too and became a “staircase”, a sign of overfitting.':''); }
+      else { var g=GH[k-1]; info.textContent='Round '+k+': a stump was trained on the residuals:\n  x ≤ '+g.t.toFixed(2)+' → '+(g.a>=0?'+':'')+g.a.toFixed(3)+',  otherwise '+(g.b>=0?'+':'')+g.b.toFixed(3)+'\nF ← F + '+lr.toFixed(2)+' × stump\nMSE = '+GERR[k-1].toFixed(3)+'  (initially '+MSE0.toFixed(3)+')'+(lr>=0.8&&k>=30?'\nlr is large: the curve chases the noise too and became a “staircase”, a sign of overfitting.':''); }
       var h='<table><tr><th>m</th><th>threshold</th><th>left</th><th>right</th><th>MSE</th></tr>';
       for(var j=Math.max(0,k-5);j<k;j++){ var q=GH[j]; h+='<tr><td>'+(j+1)+'</td><td>'+q.t.toFixed(2)+'</td><td>'+q.a.toFixed(2)+'</td><td>'+q.b.toFixed(2)+'</td><td>'+GERR[j].toFixed(3)+'</td></tr>'; }
       tbl.innerHTML=h+'</table>'; }
     function draw(){ mEl.textContent=m; if(mode==='ada') drawAda(); else drawGb(); }
-    function stop(){ if(timer){ clearInterval(timer); timer=null; w.querySelector('.a20-auto').textContent='Avto'; } }
+    function stop(){ if(timer){ clearInterval(timer); timer=null; w.querySelector('.a20-auto').textContent='Auto'; } }
     w.querySelector('.a20-next').addEventListener('click',function(){ if(m<MAXR){ m++; draw(); } });
     w.querySelector('.a20-prev').addEventListener('click',function(){ stop(); if(m>0){ m--; draw(); } });
     w.querySelector('.a20-p10').addEventListener('click',function(){ m=Math.min(MAXR,m+10); draw(); });
@@ -1017,7 +1017,7 @@ n = int(input())
 y = [int(t) for t in input().split()]
 h = [int(t) for t in input().split()]
   </script>
-  <script type="application/json" class="testlar">[{"in":"10\n1 1 1 -1 -1 1 -1 1 -1 -1\n1 1 -1 -1 -1 1 1 1 -1 1","out":"Xato (epsilon): 0.300\nAlfa: 0.424\nYangi og‘irliklar: 0.071 0.071 0.167 0.071 0.071 0.071 0.167 0.071 0.071 0.167"},{"in":"4\n1 -1 1 -1\n1 -1 1 -1","out":"Xato (epsilon): 0.000\nMukammal klassifikator","nom":"xatosiz stump"},{"in":"4\n1 1 -1 -1\n-1 1 -1 -1","out":"Xato (epsilon): 0.250\nAlfa: 0.549\nYangi og‘irliklar: 0.500 0.167 0.167 0.167","nom":"bitta xato"},{"in":"5\n1 1 -1 -1 1\n1 -1 -1 1 -1","out":"Xato (epsilon): 0.600\nAlfa: -0.203\nYangi og‘irliklar: 0.250 0.167 0.250 0.167 0.167","nom":"ε > 0.5 (manfiy alfa)"}]</script>
+  <script type="application/json" class="testlar">[{"in":"10\n1 1 1 -1 -1 1 -1 1 -1 -1\n1 1 -1 -1 -1 1 1 1 -1 1","out":"Xato (epsilon): 0.300\nAlfa: 0.424\nYangi og‘irliklar: 0.071 0.071 0.167 0.071 0.071 0.071 0.167 0.071 0.071 0.167"},{"in":"4\n1 -1 1 -1\n1 -1 1 -1","out":"Xato (epsilon): 0.000\nMukammal klassifikator","nom":"stump without errors"},{"in":"4\n1 1 -1 -1\n-1 1 -1 -1","out":"Xato (epsilon): 0.250\nAlfa: 0.549\nYangi og‘irliklar: 0.500 0.167 0.167 0.167","nom":"one error"},{"in":"5\n1 1 -1 -1 1\n1 -1 -1 1 -1","out":"Xato (epsilon): 0.600\nAlfa: -0.203\nYangi og‘irliklar: 0.250 0.167 0.250 0.167 0.167","nom":"ε > 0.5 (negative alpha)"}]</script>
   <script type="text/plain" class="yechim">
 import math
 n = int(input())
@@ -1045,7 +1045,7 @@ y = [float(t) for t in input().split()]
 lr = float(input())
 M = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"1 2 3 4 5 6 7 8\n3 4 5 9 10 11 4 3\n0.5\n3","out":"Boshlang‘ich: F0=6.125 MSE=9.609\nm=1: chegara=3.50 MSE=7.577\nm=2: chegara=6.50 MSE=4.916\nm=3: chegara=3.50 MSE=3.755"},{"in":"1 2 3 4 5 6 7 8\n3 4 5 9 10 11 4 3\n0.1\n3","out":"Boshlang‘ich: F0=6.125 MSE=9.609\nm=1: chegara=3.50 MSE=9.095\nm=2: chegara=6.50 MSE=8.615\nm=3: chegara=3.50 MSE=8.157","nom":"kichik lr — sekin"},{"in":"1 2 3 4 5 6 7 8\n3 4 5 9 10 11 4 3\n1\n4","out":"Boshlang‘ich: F0=6.125 MSE=9.609\nm=1: chegara=3.50 MSE=6.900\nm=2: chegara=6.50 MSE=1.830\nm=3: chegara=2.50 MSE=0.750\nm=4: chegara=7.50 MSE=0.577","nom":"lr = 1"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1 2 3 4 5 6 7 8\n3 4 5 9 10 11 4 3\n0.5\n3","out":"Boshlang‘ich: F0=6.125 MSE=9.609\nm=1: chegara=3.50 MSE=7.577\nm=2: chegara=6.50 MSE=4.916\nm=3: chegara=3.50 MSE=3.755"},{"in":"1 2 3 4 5 6 7 8\n3 4 5 9 10 11 4 3\n0.1\n3","out":"Boshlang‘ich: F0=6.125 MSE=9.609\nm=1: chegara=3.50 MSE=9.095\nm=2: chegara=6.50 MSE=8.615\nm=3: chegara=3.50 MSE=8.157","nom":"small lr — slow"},{"in":"1 2 3 4 5 6 7 8\n3 4 5 9 10 11 4 3\n1\n4","out":"Boshlang‘ich: F0=6.125 MSE=9.609\nm=1: chegara=3.50 MSE=6.900\nm=2: chegara=6.50 MSE=1.830\nm=3: chegara=2.50 MSE=0.750\nm=4: chegara=7.50 MSE=0.577","nom":"lr = 1"}]</script>
   <script type="text/plain" class="yechim">
 x = [float(t) for t in input().split()]
 y = [float(t) for t in input().split()]
@@ -1348,7 +1348,7 @@ print("G‘olib:", natija[0][2], "| farq:", f"{farq:.3f}", "| ishonchli" if farq
   <div class="hayot"><b>In real life:</b> bank scoring systems (whether to grant a loan), churn prediction at telecom operators, “you may also like” rankings in online stores — on tabular data gradient boosting (XGBoost/LightGBM/CatBoost) is one of the most widespread workhorses. AdaBoost, historically, was used in the famous Viola–Jones (2001) face detector: the first generations of the face-framing feature in digital cameras relied on this idea.</div>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
   [{"q":"In AdaBoost, which points' weights increase when moving to the next round?","o":["Those the current stump misclassified","Those classified correctly","Randomly chosen points","All points equally"],"a":0,"e":"Wrong points × e^α, correct ones × e^(−α), then normalisation."},
-   {"q":"What is the tree of round m in Gradient Boosting trained on (with squared loss)?","o":["Qoldiqlarga: y − F_{m−1}(x)","Asl y ga","On weighted points","Bootstrap tanlanmaga"],"a":0,"e":"The negative gradient of the squared loss is exactly the residual."},
+   {"q":"What is the tree of round m in Gradient Boosting trained on (with squared loss)?","o":["On the residuals: y − F_{m−1}(x)","On the original y","On weighted points","To the bootstrap sample"],"a":0,"e":"The negative gradient of the squared loss is exactly the residual."},
    {"q":"learning_rate was lowered from 0.1 to 0.01. What is usually done to keep the quality?","o":["Increase n_estimators about 10-fold (or use early stopping)","Decrease n_estimators","Set max_depth to 0","Nothing"],"a":0,"e":"Each step is 10 times smaller, so more steps are needed."},
    {"q":"Which error component do bagging and boosting mainly reduce?","o":["Bagging: variance, boosting: bias","Both reduce only bias","Bagging: bias, boosting: variance","Both reduce only noise"],"a":0,"e":"Bagging averages many unstable models; boosting builds a complex function from simple models."},
    {"q":"CV results of two models: 0.841 ± 0.030 and 0.836 ± 0.028. The right conclusion?","o":["The difference is within the std: practically equal, so look at other criteria (speed, simplicity)","The first is definitely better","The second one is better","CV is unreliable; choose by the test set"],"a":0,"e":"A 0.005 difference is far smaller than the fold-to-fold variation."}]
@@ -1375,16 +1375,16 @@ print("G‘olib:", natija[0][2], "| farq:", f"{farq:.3f}", "| ishonchli" if farq
   <p>Independent study topic from the course syllabus: <b>“Bagging, Boosting and Stacking algorithms”</b> (4 hours).</p>
   <p>According to your variant, compare <b>four</b> models on one dataset: one bagging (RandomForest or BaggingClassifier), two boosting (AdaBoost and GradientBoosting) and <b>stacking</b> (<code>StackingClassifier</code>/<code>StackingRegressor</code>: at least 2 base models + a meta-model). The same <code>KFold(5, shuffle=True, random_state=42)</code>, mean ± std, training time (<code>cross_validate</code> → <code>fit_time</code>). For one boosting model, an lr experiment and a staged curve.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["make_hastie_10_2(n_samples=3000): klassifikatsiya; stacking: LogisticRegression + KNN + Tree → LogisticRegression.",
-   "load_breast_cancer: klassifikatsiya; metrika — recall (xavfli sinf), boosting uchun early stopping.",
-   "load_wine: 3 sinfli klassifikatsiya; GB va AdaBoost feature_importances_ taqqoslamasi.",
-   "load_digits: 10 sinf; HistGradientBoostingClassifier ni ham qo‘shing va vaqtni solishtiring.",
-   "load_diabetes: regressiya (R², MAE); LinearRegression bazaviy model sifatida majburiy.",
+  ["make_hastie_10_2(n_samples=3000): classification; stacking: LogisticRegression + KNN + Tree → LogisticRegression.",
+   "load_breast_cancer: classification; the metric is recall (the dangerous class), early stopping for boosting.",
+   "load_wine: 3-class classification; a comparison of GB and AdaBoost feature_importances_.",
+   "load_digits: 10 classes; also add HistGradientBoostingClassifier and compare the time.",
+   "load_diabetes: regression (R², MAE); LinearRegression is mandatory as the baseline model.",
    "make_moons(n_samples=1000, noise=0.3): classification; draw the decision boundaries in matplotlib.",
    "make_classification(n_samples=1500, n_features=20, n_informative=6, flip_y=0.1): an experiment with noisy labels.",
    "make_regression(n_samples=800, n_features=10, noise=20): regression; GB loss=\"huber\" and \"squared_error\".",
    "make_friedman1(n_samples=1000, noise=1.0): nonlinear regression; staged curve and early stopping.",
-   "load_iris: kichik dataset; boosting bu yerda foyda beradimi? std bilan asoslang.",
+   "load_iris: a small dataset; does boosting help here? Justify using std.",
    "make_circles(n_samples=800, noise=0.15, factor=0.5): how the boundary changes with 10/50/200 AdaBoost stumps.",
    "load_breast_cancer: imbalance (make y==0 equal to 1): boosting and bagging with class_weight / sample_weight."]
   </script></div>
@@ -1608,7 +1608,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

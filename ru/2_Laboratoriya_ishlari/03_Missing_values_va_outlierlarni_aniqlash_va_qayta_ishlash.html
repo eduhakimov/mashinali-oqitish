@@ -674,7 +674,7 @@ code{color:var(--accent)}
    {"t":"fillna","d":"Заполняет пропуски заданным значением (числом, средним, медианой, модой) или другим Series."},
    {"t":"groupby + transform","d":"Возвращает каждой строке статистику её группы (размер тот же, что у исходного столбца) — для заполнения по группам."},
    {"t":"SimpleImputer","d":"Заполнитель из scikit-learn: <code>strategy=\"mean\" | \"median\" | \"most_frequent\" | \"constant\"</code>; fit — на train, transform — на train и test."},
-   {"t":"IQR koeffitsiyenti k","d":"Границы: Q1 − k·IQR и Q3 + k·IQR. k = 1.5 — классика («вероятный выброс»), k = 3 — только очень резкие значения («экстремальные»)."},
+   {"t":"Коэффициент IQR k","d":"Границы: Q1 − k·IQR и Q3 + k·IQR. k = 1.5 — классика («вероятный выброс»), k = 3 — только очень резкие значения («экстремальные»)."},
    {"t":"clip (winsorizing)","d":"Приравнять вышедшее за границу значение к самой границе: <code>s.clip(past, yuqori)</code>. Объект сохраняется, его влияние уменьшается."},
    {"t":"log1p","d":"Преобразование log(1 + x): «сжимает» большие значения и делает скошенное вправо распределение более симметричным."}
   ]
@@ -908,9 +908,9 @@ for c in ["maydon", "metro_m", "narx"]:
   </script></div>
   <div class="w-trials" data-title="Эксперименты: сначала прогноз"><script type="application/json">
   [{"t":"Сколько строк оставит dropna?","task":"<p>В датасете из 17 строк в 7 строках есть хотя бы один NaN.</p>","predict":{"q":"Сколько строк останется после df.dropna()?","o":["10","15","7","17"],"a":0},"result":"<code>10</code>","why":"По умолчанию (how=\"any\") dropna() удаляет любую строку, где есть хотя бы один пропуск: 17 − 7 = 10."},
-   {"t":"Заполнение средним","task":"<p>В столбце narx 15 значений (среднее 1344) и 2 NaN. Заполняем пропуски средним.</p>","predict":{"q":"Каким будет новое среднее?","o":["1344","Уменьшится","Ortadi","620"],"a":0},"result":"<code>1344.0</code> — не изменится","why":"Добавленные значения в точности равны среднему. Но распределение «сужается»: std уменьшается. Если заполнить медианой, среднее упадёт до 1258.8."},
+   {"t":"Заполнение средним","task":"<p>В столбце narx 15 значений (среднее 1344) и 2 NaN. Заполняем пропуски средним.</p>","predict":{"q":"Каким будет новое среднее?","o":["1344","Уменьшится","Увеличивается","620"],"a":0},"result":"<code>1344.0</code> — не изменится","why":"Добавленные значения в точности равны среднему. Но распределение «сужается»: std уменьшается. Если заполнить медианой, среднее упадёт до 1258.8."},
    {"t":"Изменение k","task":"<p>Для metro_m при k = 1.5 найдено 3 выброса (2500, 2800, 3000).</p>","predict":{"q":"Сколько их будет при k = 3.0?","o":["0","3","6","1"],"a":0},"result":"<code>0</code>","why":"Граница расширилась с 2418.75 до 3487.50 — все значения внутри. Понятие «выброс» зависит от выбранного правила."},
-   {"t":"clip","task":"<pre class=\"code\">s = pd.Series([10, 20, 30, 1000])\nprint(s.clip(0, 100).tolist())</pre>","predict":{"q":"Natija?","o":["[10, 20, 30, 100]","[10, 20, 30]","[0, 20, 30, 100]","[10, 20, 30, 1000]"],"a":0},"result":"<code>[10, 20, 30, 100]</code>","why":"Значение за границей приравнивается к границе, строка не удаляется."}]
+   {"t":"clip","task":"<pre class=\"code\">s = pd.Series([10, 20, 30, 1000])\nprint(s.clip(0, 100).tolist())</pre>","predict":{"q":"Результат?","o":["[10, 20, 30, 100]","[10, 20, 30]","[0, 20, 30, 100]","[10, 20, 30, 1000]"],"a":0},"result":"<code>[10, 20, 30, 100]</code>","why":"Значение за границей приравнивается к границе, строка не удаляется."}]
   </script></div>
 
   <h3>Интерактив: детектор выбросов</h3>
@@ -933,7 +933,7 @@ for c in ["maydon", "metro_m", "narx"]:
     <div class="a03-bar">
       <button class="btn sm on" data-q="iqr" type="button">Правило IQR</button>
       <button class="btn sm" data-q="z" type="button">Z-score</button>
-      <label><span class="a03-lb">к</span> = <b class="a03-v">1.5</b> <input type="range" class="a03-s" min="0.5" max="3" step="0.1" value="1.5"></label>
+      <label><span class="a03-lb">k</span> = <b class="a03-v">1.5</b> <input type="range" class="a03-s" min="0.5" max="3" step="0.1" value="1.5"></label>
     </div>
     <svg viewBox="0 0 620 170" aria-label="Диаграмма значений"></svg>
     <div class="a03-bar" style="margin-top:8px"><b style="font-size:.85rem">Обработка:</b>
@@ -942,7 +942,7 @@ for c in ["maydon", "metro_m", "narx"]:
       <button class="btn sm" data-a="clip" type="button">Ограничение (clip)</button>
       <button class="btn sm" data-a="log" type="button">log1p</button>
     </div>
-    <table><thead><tr><th></th><th>n</th><th>средний</th><th>mediana</th><th>std</th><th>min</th><th>max</th></tr></thead><tbody class="a03-t"></tbody></table>
+    <table><thead><tr><th></th><th>n</th><th>средний</th><th>медиана</th><th>std</th><th>min</th><th>max</th></tr></thead><tbody class="a03-t"></tbody></table>
     <div class="a03-m"></div>
   </div>
   <script>
@@ -1205,7 +1205,7 @@ Chilonzor,4,96,9,1000,9800
 df = pd.read_csv(io.StringIO(csv))
 strategiya = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"median","out":"To‘ldiruvchi: 620.00\nYangi o‘rtacha: 1258.82"},{"in":"mean","out":"To‘ldiruvchi: 1344.00\nYangi o‘rtacha: 1344.00","nom":"o‘rtacha o‘zgarmaydi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"median","out":"To‘ldiruvchi: 620.00\nYangi o‘rtacha: 1258.82"},{"in":"mean","out":"To‘ldiruvchi: 1344.00\nYangi o‘rtacha: 1344.00","nom":"среднее не меняется"}]</script>
   <script type="text/plain" class="yechim">
 import io
 import numpy as np
@@ -1326,7 +1326,7 @@ df = pd.read_csv(io.StringIO(csv))
 c = input()
 k = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"maydon\n1.5","out":"Chegaralar: 11.75 ... 121.75\nOutlierlar: [520.0]"},{"in":"maydon\n0.5","out":"Chegaralar: 39.25 ... 94.25\nOutlierlar: [35.0, 38.0, 96.0, 105.0, 520.0]","nom":"juda qattiq k"},{"in":"metro_m\n1.5","out":"Chegaralar: -431.25 ... 2418.75\nOutlierlar: [2500.0, 2800.0, 3000.0]"},{"in":"metro_m\n3","out":"Chegaralar: -1500.00 ... 3487.50\nOutlierlar: []"},{"in":"narx\n1.5","out":"Chegaralar: -247.50 ... 1772.50\nOutlierlar: [9800.0]"}]</script>
+  <script type="application/json" class="testlar">[{"in":"maydon\n1.5","out":"Chegaralar: 11.75 ... 121.75\nOutlierlar: [520.0]"},{"in":"maydon\n0.5","out":"Chegaralar: 39.25 ... 94.25\nOutlierlar: [35.0, 38.0, 96.0, 105.0, 520.0]","nom":"очень жёсткий k"},{"in":"metro_m\n1.5","out":"Chegaralar: -431.25 ... 2418.75\nOutlierlar: [2500.0, 2800.0, 3000.0]"},{"in":"metro_m\n3","out":"Chegaralar: -1500.00 ... 3487.50\nOutlierlar: []"},{"in":"narx\n1.5","out":"Chegaralar: -247.50 ... 1772.50\nOutlierlar: [9800.0]"}]</script>
   <script type="text/plain" class="yechim">
 import io
 import numpy as np
@@ -1391,7 +1391,7 @@ df = pd.read_csv(io.StringIO(csv))
 c = input()
 t = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"maydon\n3","out":"Outlierlar: [520.0], max |z| = 3.69"},{"in":"narx\n3","out":"Outlierlar: [9800.0], max |z| = 3.58"},{"in":"metro_m\n2","out":"Outlierlar: [3000.0], max |z| = 2.13"},{"in":"metro_m\n1","out":"Outlierlar: [2500.0, 3000.0, 2800.0, 350.0], max |z| = 2.13","nom":"past chegara"}]</script>
+  <script type="application/json" class="testlar">[{"in":"maydon\n3","out":"Outlierlar: [520.0], max |z| = 3.69"},{"in":"narx\n3","out":"Outlierlar: [9800.0], max |z| = 3.58"},{"in":"metro_m\n2","out":"Outlierlar: [3000.0], max |z| = 2.13"},{"in":"metro_m\n1","out":"Outlierlar: [2500.0, 3000.0, 2800.0, 350.0], max |z| = 2.13","nom":"низкий порог"}]</script>
   <script type="text/plain" class="yechim">
 import io
 import numpy as np
@@ -1676,7 +1676,7 @@ print("Eng ko‘p tuman:", t["tuman"].mode()[0])
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
   [{"q":"Что обычно делают со строками, где столбец целевой переменной (narx) пуст?","o":["Их удаляют","Их заполняют средним","Их заполняют нулями","Их переносят в тестовую часть"],"a":0,"e":"Такие строки убирают, чтобы модель не училась на выдуманных ответах."},
-   {"q":"<code>s.quantile(0.25) = 52</code>, <code>s.quantile(0.75) = 80</code>, k = 1.5. Yuqori chegara:","o":["122","108","94","80"],"a":0,"e":"IQR = 28; 80 + 1.5 × 28 = 122."},
+   {"q":"<code>s.quantile(0.25) = 52</code>, <code>s.quantile(0.75) = 80</code>, k = 1,5. Верхняя граница:","o":["122","108","94","80"],"a":0,"e":"IQR = 28; 80 + 1.5 × 28 = 122."},
    {"q":"Какой метод сохраняет объект и меняет только его крайнее значение?","o":["clip","dropna","drop_duplicates","SimpleImputer"],"a":0,"e":"clip приравнивает значение к границе."},
    {"q":"Правильная запись заполнения NaN в категориальном столбце:","o":["<code>s.fillna(s.mode()[0])</code>","<code>s.fillna(s.mean())</code>","<code>s.fillna(s.mode())</code>","<code>s.dropna(s.mode())</code>"],"a":0,"e":"mode() возвращает Series — берём первый элемент."},
    {"q":"Почему ошибочные выбросы нужно превратить в NaN ДО заполнения?","o":["Иначе медиана/среднее считаются под влиянием выбросов","pandas иначе не умеет","NaN работает быстрее","Это не обязательно"],"a":0,"e":"Статистика для заполнения должна браться из «чистых» значений."}]
@@ -1930,7 +1930,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

@@ -675,7 +675,7 @@ code{color:var(--accent)}
    {"t":"Pipeline","d":"Combining consecutive steps (scaling → expansion → model) into one object: make_pipeline(...)."},
    {"t":"Underfitting","d":"The model is too simple: both training and test errors are large. For example, a straight line for a U shape."},
    {"t":"Overfitting","d":"The model memorises noise: training error is very small, test error large. For example, an 11th-degree polynomial for 12 points."},
-   {"t":"R² (determinatsiya koeffitsienti)","d":"1 − SS_res / SS_tot. 1 is ideal, 0 is at the level of the mean, negative is worse than the mean."},
+   {"t":"R² (coefficient of determination)","d":"1 − SS_res / SS_tot. 1 is ideal, 0 is at the level of the mean, negative is worse than the mean."},
    {"t":"RMSE","d":"√MSE, the root of the mean squared error; in the same units as y (for example, litres/100 km)."}
   ]
   </script></div>
@@ -719,13 +719,13 @@ code{color:var(--accent)}
     <tr><td>[x₁, x₂]</td><td>2</td><td>1, x₁, x₂, x₁², x₁·x₂, x₂²</td><td>6</td></tr>
     <tr><td>[x₁, x₂, x₃]</td><td>3</td><td>all products of degree ≤ 3</td><td>20</td></tr>
   </tbody></table></div>
-  <div class="callout warn"><span class="ct">Attention</span><p>If the number of characters is n and the degree d, then the number of new characters is C ((n + d, d) and grows very quickly (10 characters, d = 3 → 286). Furthermore, if x = 130, then x6 ≈ 4.8·1012 makes calculation unstable. Therefore at higher levels first <b>The StandardScaler</b> and regularization (Ridge, paper 10 and lab work 15).</p></div>
+  <div class="callout warn"><span class="ct">Attention</span><p>If there are n features and the degree is d, the number of new features equals C(n + d, d) and grows very fast (10 features, d = 3 → 286). Besides, at x = 130, x⁶ ≈ 4.8·10¹² — numbers this large make the computation unstable. That is why at high degrees <b>StandardScaler</b> is applied first and regularization is used (Ridge, Lecture 10 and Lab 15).</p></div>
   <div class="table-wrap"><div class="cap">Table 8.2. Regression metrics (related to the independent work topic)</div>
   <table><thead><tr><th>Metric</th><th>Formula</th><th>Unit</th><th>Feature</th></tr></thead><tbody>
     <tr><td>MAE</td><td>(1/n)·Σ|yᵢ − ŷᵢ|</td><td>the unit of y</td><td>robust to outliers</td></tr>
     <tr><td>MSE</td><td>(1/n)·Σ(yᵢ − ŷᵢ)²</td><td>the unit of y²</td><td>penalises large errors heavily</td></tr>
     <tr><td>RMSE</td><td>√MSE</td><td>the unit of y</td><td>easy to interpret</td></tr>
-    <tr><td>R2 is</td><td>1 − Σ(yᵢ − ŷᵢ)² / Σ(yᵢ − ȳ)²</td><td>birliksiz</td><td>“what share of the variance has been explained”</td></tr>
+    <tr><td>R²</td><td>1 − Σ(yᵢ − ŷᵢ)² / Σ(yᵢ − ȳ)²</td><td>unitless</td><td>“what share of the variance has been explained”</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
   [{"s":"Training polynomial regression requires a special “PolynomialRegression” class.","a":false,"e":"PolynomialFeatures + plain LinearRegression is enough: the model is linear in the parameters."},
@@ -972,7 +972,7 @@ print("Tanlangan daraja:", eng)
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
   [{"t":"n points, degree n − 1","task":"<p>A 9th-degree polynomial was trained on 10 training points (with different x).</p>","predict":{"q":"What will the training MSE be?","o":["About 0: the curve passes through all the points","Very large","Equal to the test MSE","It cannot be computed"],"a":0},"result":"Training MSE ≈ 0","why":"Exactly one 9th-degree polynomial passes through 10 points (interpolation). This is the extreme case of overfitting: the test error is usually very large.","more":"That is why the training error is no good for choosing the degree."},
    {"t":"Two features, degree 3","task":"<p><code></code>PolynomialFeatures(degree=3, include_bias=False)</p> was applied to two features [x₁, x₂].","predict":{"q":"How many features are produced?","o":["6","9","10","5"],"a":1},"result":"<b>9</b>","why":"With bias there are C(2+3, 3) = 10; include_bias=False removes the constant → 9: x₁, x₂, x₁², x₁x₂, x₂², x₁³, x₁²x₂, x₁x₂², x₂³.","more":"In task 2 below you will calculate the number yourself."},
-   {"t":"Ekstrapolyatsiya","task":"<p>A fuel model was trained on the 20–130 km/h range (d = 6). A prediction for 200 km/h was requested from it.</p>","predict":{"q":"Can the prediction be trusted?","o":["Yes, a polynomial is accurate everywhere","No: outside the training range a high-degree polynomial “shoots off” sharply","Yes, only because d = 6","Yes, if R² is high"],"a":1},"result":"It cannot be trusted","why":"At the edges of the range and beyond it, a polynomial rises or falls quickly because of the xᵈ term. Any model is reliable only within the range it has seen.","more":"Extrapolation is the most dangerous use of regression."}]
+   {"t":"Extrapolation","task":"<p>A fuel model was trained on the 20–130 km/h range (d = 6). A prediction for 200 km/h was requested from it.</p>","predict":{"q":"Can the prediction be trusted?","o":["Yes, a polynomial is accurate everywhere","No: outside the training range a high-degree polynomial “shoots off” sharply","Yes, only because d = 6","Yes, if R² is high"],"a":1},"result":"It cannot be trusted","why":"At the edges of the range and beyond it, a polynomial rises or falls quickly because of the xᵈ term. Any model is reliable only within the range it has seen.","more":"Extrapolation is the most dangerous use of regression."}]
   </script></div>
 </section>
 
@@ -985,7 +985,7 @@ print("Tanlangan daraja:", eng)
 w = list(map(float, input().split()))
 x = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"1 2 3\n2","out":"17.000","nom":"1 + 2·2 + 3·4"},{"in":"5\n100","out":"5.000","nom":"d = 0"},{"in":"0 0 0 1\n-2","out":"-8.000","nom":"x³"},{"in":"9.91 -0.1311 0.00102\n75","out":"5.815","nom":"kvadratik model"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1 2 3\n2","out":"17.000","nom":"1 + 2·2 + 3·4"},{"in":"5\n100","out":"5.000","nom":"d = 0"},{"in":"0 0 0 1\n-2","out":"-8.000","nom":"x³"},{"in":"9.91 -0.1311 0.00102\n75","out":"5.815","nom":"quadratic model"}]</script>
   <script type="text/plain" class="yechim">
 w = list(map(float, input().split()))
 x = float(input())
@@ -1000,7 +1000,7 @@ print(f"{y:.3f}")
 n = int(input())
 d = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"2\n2","out":"6"},{"in":"1\n5","out":"6","nom":"bitta belgi"},{"in":"2\n3","out":"10"},{"in":"10\n3","out":"286"},{"in":"13\n2","out":"105","nom":"load_wine kabi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"2\n2","out":"6"},{"in":"1\n5","out":"6","nom":"a single feature"},{"in":"2\n3","out":"10"},{"in":"10\n3","out":"286"},{"in":"13\n2","out":"105","nom":"like load_wine"}]</script>
   <script type="text/plain" class="yechim">
 from math import comb
 n = int(input())
@@ -1013,7 +1013,7 @@ print(comb(n + d, d))
 y = list(map(float, input().split()))
 p = list(map(float, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"3 5 7 9\n2.5 5.5 7 8","out":"MAE: 0.500\nMSE: 0.375\nRMSE: 0.612\nR2: 0.925"},{"in":"1 2 3\n1 2 3","out":"MAE: 0.000\nMSE: 0.000\nRMSE: 0.000\nR2: 1.000","nom":"ideal"},{"in":"1 2 3\n2 2 2","out":"MAE: 0.667\nMSE: 0.667\nRMSE: 0.816\nR2: 0.000","nom":"o‘rtacha bashorat"},{"in":"1 2 3\n3 2 1","out":"MAE: 1.333\nMSE: 2.667\nRMSE: 1.633\nR2: -3.000","nom":"manfiy R²"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3 5 7 9\n2.5 5.5 7 8","out":"MAE: 0.500\nMSE: 0.375\nRMSE: 0.612\nR2: 0.925"},{"in":"1 2 3\n1 2 3","out":"MAE: 0.000\nMSE: 0.000\nRMSE: 0.000\nR2: 1.000","nom":"ideal"},{"in":"1 2 3\n2 2 2","out":"MAE: 0.667\nMSE: 0.667\nRMSE: 0.816\nR2: 0.000","nom":"mean prediction"},{"in":"1 2 3\n3 2 1","out":"MAE: 1.333\nMSE: 2.667\nRMSE: 1.633\nR2: -3.000","nom":"negative R²"}]</script>
   <script type="text/plain" class="yechim">
 y = list(map(float, input().split()))
 p = list(map(float, input().split()))
@@ -1035,7 +1035,7 @@ x = list(map(float, input().split()))
 y = list(map(float, input().split()))
 d = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"0 1 2 3 4\n1 2 5 10 17\n2","out":"1.0000 0.0000 1.0000","nom":"y = x² + 1"},{"in":"0 1 2 3\n1 3 5 7\n1","out":"2.0000 1.0000","nom":"to‘g‘ri chiziq"},{"in":"-1 0 1 2\n-1 0 1 8\n3","out":"1.0000 0.0000 0.0000 0.0000","nom":"y = x³"},{"in":"1 2 3 4 5\n2.1 3.9 9.2 15.8 25.1\n2","out":"1.1643 -1.1957 2.0000"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0 1 2 3 4\n1 2 5 10 17\n2","out":"1.0000 0.0000 1.0000","nom":"y = x² + 1"},{"in":"0 1 2 3\n1 3 5 7\n1","out":"2.0000 1.0000","nom":"straight line"},{"in":"-1 0 1 2\n-1 0 1 8\n3","out":"1.0000 0.0000 0.0000 0.0000","nom":"y = x³"},{"in":"1 2 3 4 5\n2.1 3.9 9.2 15.8 25.1\n2","out":"1.1643 -1.1957 2.0000"}]</script>
   <script type="text/plain" class="yechim">
 import numpy as np
 x = list(map(float, input().split()))
@@ -1092,7 +1092,7 @@ csv = "tezlik,sarf\n20,8.3\n25,7.8\n30,7.2\n40,6.6\n45,6.2\n50,6.0\n60,5.9\n70,5
 df = pd.read_csv(io.StringIO(csv))
 v = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in": "75", "nom": "75 km/soat", "out": "Sarf: 5.91 l/100km"}, {"in": "30", "nom": "30 km/soat", "out": "Sarf: 7.29 l/100km"}, {"in": "125", "nom": "125 km/soat", "out": "Sarf: 10.13 l/100km"}]</script>
+  <script type="application/json" class="testlar">[{"in": "75", "nom": "75 km/h", "out": "Sarf: 5.91 l/100km"}, {"in": "30", "nom": "30 km/h", "out": "Sarf: 7.29 l/100km"}, {"in": "125", "nom": "125 km/h", "out": "Sarf: 10.13 l/100km"}]</script>
   <script type="text/plain" class="yechim">
 import io
 import numpy as np
@@ -1114,7 +1114,7 @@ import numpy as np
 x = list(map(float, input().split()))
 y = list(map(float, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in": "20 25 30 40 45 50 60 70 80 85 90 100 110 115 120 130\n8.3 7.8 7.2 6.6 6.2 6.0 5.9 5.8 6.1 6.3 6.5 7.4 8.1 8.7 9.5 10.9", "nom": "yoqilg‘i ma’lumoti", "out": "Minimum: x* = 65.17"}, {"in": "0 1 2 3 4\n5 8 9 8 5", "out": "Maksimum: x* = 2.00", "nom": "tepalik"}, {"in": "-2 -1 0 1 2\n4 1 0 1 4", "out": "Minimum: x* = 0.00", "nom": "y = x²"}]</script>
+  <script type="application/json" class="testlar">[{"in": "20 25 30 40 45 50 60 70 80 85 90 100 110 115 120 130\n8.3 7.8 7.2 6.6 6.2 6.0 5.9 5.8 6.1 6.3 6.5 7.4 8.1 8.7 9.5 10.9", "nom": "fuel data", "out": "Minimum: x* = 65.17"}, {"in": "0 1 2 3 4\n5 8 9 8 5", "out": "Maksimum: x* = 2.00", "nom": "tepalik"}, {"in": "-2 -1 0 1 2\n4 1 0 1 4", "out": "Minimum: x* = 0.00", "nom": "y = x²"}]</script>
   <script type="text/plain" class="yechim">
 import numpy as np
 x = list(map(float, input().split()))
@@ -1128,7 +1128,7 @@ print(f"{'Minimum' if a > 0 else 'Maksimum'}: x* = {xs:.2f}")
   <script type="text/plain" class="kod">
 tr, te = map(float, input().split())
   </script>
-  <script type="application/json" class="testlar">[{"in":"0.01 0.9","out":"Overfitting"},{"in":"2.5 2.8","out":"Underfitting"},{"in":"0.12 0.15","out":"Muvozanat"},{"in":"0.5 1.0","out":"Muvozanat","nom":"chegara: test = 2·o‘quv"},{"in":"1.5 3.2","out":"Overfitting","nom":"overfitting birinchi tekshiriladi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0.01 0.9","out":"Overfitting"},{"in":"2.5 2.8","out":"Underfitting"},{"in":"0.12 0.15","out":"Muvozanat"},{"in":"0.5 1.0","out":"Muvozanat","nom":"limit: test = 2·train"},{"in":"1.5 3.2","out":"Overfitting","nom":"overfitting is checked first"}]</script>
   <script type="text/plain" class="yechim">
 tr, te = map(float, input().split())
 if te > 2 * tr:
@@ -1165,7 +1165,7 @@ X, y = df["tezlik"], df["sarf"]
 m = make_pipeline(LinearRegression(), PolynomialFeatures(2)).fit(X, y)
 print(f"R2: {m.score(y, X):.3f}")
   </script>
-  <script type="application/json" class="testlar">[{"in": "", "nom": "kvadratik model R²", "out": "R2: 0.997"}]</script>
+  <script type="application/json" class="testlar">[{"in": "", "nom": "R² of the quadratic model", "out": "R2: 0.997"}]</script>
   <script type="text/plain" class="yechim">
 import io
 import numpy as np
@@ -1239,7 +1239,7 @@ print(f"15:30 harorat: {m.predict(pd.DataFrame({'soat': [15.5]}))[0]:.1f}")
    {"q":"PolynomialFeatures(degree=2) applied to a single feature [x] (include_bias=True)?","o":["[1, x, x²]","[x, x²]","[x²]","[1, x]"],"a":0,"e":"By default a column of ones is also added."},
    {"q":"Training MSE is very small and test MSE is large. This is…","o":["Overfitting","Underfitting","Ideal model","There is enough data"],"a":0,"e":"The model has memorised the noise in the training data."},
    {"q":"What is the most reliable way to choose the polynomial degree?","o":["The minimum of the cross-validation error","The maximum of the training R²","Always d = 2","The largest degree"],"a":0,"e":"CV is the average test error over several parts."},
-   {"q":"np.polyfit(x, y, 2) natijasi [0.5, −3, 7]. Parabola uchi x* = ?","o":["3","−3","7","0.5"],"a":0,"e":"x* = −b/(2a) = 3/1 = 3."}]
+   {"q":"The result of np.polyfit(x, y, 2) is [0.5, −3, 7]. Parabola vertex x* = ?","o":["3","−3","7","0.5"],"a":0,"e":"x* = −b/(2a) = 3/1 = 3."}]
   </script></div>
 </section>
 
@@ -1492,7 +1492,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

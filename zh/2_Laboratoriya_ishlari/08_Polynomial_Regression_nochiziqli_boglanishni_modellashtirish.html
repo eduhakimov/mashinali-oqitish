@@ -672,10 +672,10 @@ code{color:var(--accent)}
    {"t":"多项式回归","d":"形如 y = w₀ + w₁x + w₂x² + … + w_d·xᵈ 的模型。对参数是线性的，对 x 是曲线。"},
    {"t":"多项式次数（degree）","d":"模型中 x 的最高次数 d。d = 1 是直线，d = 2 是抛物线。主要超参数。"},
    {"t":"PolynomialFeatures","d":"sklearn 的转换器：[x] → [1, x, x², …, xᵈ]。有多个特征时还会加入它们的乘积（x₁·x₂）。"},
-   {"t":"Pipeline","d":"把连续步骤（缩放 → 扩展 → 模型）合并为一个对象：make_pipeline(...)。"},
-   {"t":"Underfitting","d":"模型过于简单：训练误差和测试误差都很大。例如用直线拟合 U 形。"},
-   {"t":"Overfitting","d":"模型记住了噪声：训练误差很小，测试误差很大。例如用 11 次多项式拟合 12 个点。"},
-   {"t":"R² (determinatsiya koeffitsienti)","d":"1 − SS_res / SS_tot。1 为理想，0 相当于均值水平，负数比均值还差。"},
+   {"t":"流水线（Pipeline）","d":"把连续步骤（缩放 → 扩展 → 模型）合并为一个对象：make_pipeline(...)。"},
+   {"t":"欠拟合（Underfitting）","d":"模型过于简单：训练误差和测试误差都很大。例如用直线拟合 U 形。"},
+   {"t":"过拟合（Overfitting）","d":"模型记住了噪声：训练误差很小，测试误差很大。例如用 11 次多项式拟合 12 个点。"},
+   {"t":"R²（决定系数）","d":"1 − SS_res / SS_tot。1 为理想，0 相当于均值水平，负数比均值还差。"},
    {"t":"RMSE","d":"√MSE——均方误差的平方根；单位与 y 相同（例如升/100 公里）。"}
   ]
   </script></div>
@@ -725,7 +725,7 @@ code{color:var(--accent)}
     <tr><td>MAE</td><td>(1/n)·Σ|yᵢ − ŷᵢ|</td><td>y 的单位</td><td>对离群值稳健</td></tr>
     <tr><td>MSE</td><td>(1/n)·Σ(yᵢ − ŷᵢ)²</td><td>y 单位的平方</td><td>对大误差惩罚很重</td></tr>
     <tr><td>RMSE</td><td>√MSE</td><td>y 的单位</td><td>易于解读</td></tr>
-    <tr><td>在R2</td><td>1 − Σ(yᵢ − ŷᵢ)² / Σ(yᵢ − ȳ)²</td><td>birliksiz</td><td>“解释了多大比例的方差”</td></tr>
+    <tr><td>R²</td><td>1 − Σ(yᵢ − ŷᵢ)² / Σ(yᵢ − ȳ)²</td><td>无量纲</td><td>“解释了多大比例的方差”</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
   [{"s":"训练多项式回归需要专门的“PolynomialRegression”类。","a":false,"e":"PolynomialFeatures + 普通 LinearRegression 就够了——模型对参数是线性的。"},
@@ -972,7 +972,7 @@ print("Tanlangan daraja:", eng)
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
   [{"t":"n 个点，n − 1 次","task":"<p>用 10 个训练点（x 各不相同）训练了一个 9 次多项式。</p>","predict":{"q":"训练 MSE 会是多少？","o":["约为 0——曲线穿过所有点","非常大","与测试 MSE 相等","无法计算"],"a":0},"result":"训练 MSE ≈ 0","why":"过 10 个点恰有一个 9 次多项式（插值）。这是过拟合的极端情形：测试误差通常很大。","more":"因此训练误差不能用来选择次数。"},
    {"t":"两个特征，次数 3","task":"<p><code>对两个特征 [x₁, x₂] 应用 </code>PolynomialFeatures(degree=3, include_bias=False)</p>。","predict":{"q":"会生成多少个特征？","o":["6","9","10","5"],"a":1},"result":"<b>9</b>","why":"含偏置项共 C(2+3, 3) = 10 个；include_bias=False 去掉常数 1 → 9 个：x₁、x₂、x₁²、x₁x₂、x₂²、x₁³、x₁²x₂、x₁x₂²、x₂³。","more":"在下面的任务 2 中，你将自己计算这个数量。"},
-   {"t":"Ekstrapolyatsiya","task":"<p>一个油耗模型在 20–130 km/h 范围内训练（d = 6）。现在要它预测 200 km/h 时的值。</p>","predict":{"q":"这个预测可信吗？","o":["可信，多项式处处准确","不可信——在训练范围之外，高次多项式会急剧“飞走”","可信，仅仅因为 d = 6","可信，只要 R² 高"],"a":1},"result":"不能相信","why":"在区间两端及以外，多项式因 xᵈ 项而迅速上升或下降。任何模型只在它见过的范围内可靠。","more":"外推是回归最危险的用法。"}]
+   {"t":"外推","task":"<p>一个油耗模型在 20–130 km/h 范围内训练（d = 6）。现在要它预测 200 km/h 时的值。</p>","predict":{"q":"这个预测可信吗？","o":["可信，多项式处处准确","不可信——在训练范围之外，高次多项式会急剧“飞走”","可信，仅仅因为 d = 6","可信，只要 R² 高"],"a":1},"result":"不能相信","why":"在区间两端及以外，多项式因 xᵈ 项而迅速上升或下降。任何模型只在它见过的范围内可靠。","more":"外推是回归最危险的用法。"}]
   </script></div>
 </section>
 
@@ -985,7 +985,7 @@ print("Tanlangan daraja:", eng)
 w = list(map(float, input().split()))
 x = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"1 2 3\n2","out":"17.000","nom":"1 + 2·2 + 3·4"},{"in":"5\n100","out":"5.000","nom":"d = 0"},{"in":"0 0 0 1\n-2","out":"-8.000","nom":"x³"},{"in":"9.91 -0.1311 0.00102\n75","out":"5.815","nom":"kvadratik model"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1 2 3\n2","out":"17.000","nom":"1 + 2·2 + 3·4"},{"in":"5\n100","out":"5.000","nom":"d = 0"},{"in":"0 0 0 1\n-2","out":"-8.000","nom":"x³"},{"in":"9.91 -0.1311 0.00102\n75","out":"5.815","nom":"二次模型"}]</script>
   <script type="text/plain" class="yechim">
 w = list(map(float, input().split()))
 x = float(input())
@@ -1000,7 +1000,7 @@ print(f"{y:.3f}")
 n = int(input())
 d = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"2\n2","out":"6"},{"in":"1\n5","out":"6","nom":"bitta belgi"},{"in":"2\n3","out":"10"},{"in":"10\n3","out":"286"},{"in":"13\n2","out":"105","nom":"load_wine kabi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"2\n2","out":"6"},{"in":"1\n5","out":"6","nom":"单个特征"},{"in":"2\n3","out":"10"},{"in":"10\n3","out":"286"},{"in":"13\n2","out":"105","nom":"类似 load_wine"}]</script>
   <script type="text/plain" class="yechim">
 from math import comb
 n = int(input())
@@ -1013,7 +1013,7 @@ print(comb(n + d, d))
 y = list(map(float, input().split()))
 p = list(map(float, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"3 5 7 9\n2.5 5.5 7 8","out":"MAE: 0.500\nMSE: 0.375\nRMSE: 0.612\nR2: 0.925"},{"in":"1 2 3\n1 2 3","out":"MAE: 0.000\nMSE: 0.000\nRMSE: 0.000\nR2: 1.000","nom":"ideal"},{"in":"1 2 3\n2 2 2","out":"MAE: 0.667\nMSE: 0.667\nRMSE: 0.816\nR2: 0.000","nom":"o‘rtacha bashorat"},{"in":"1 2 3\n3 2 1","out":"MAE: 1.333\nMSE: 2.667\nRMSE: 1.633\nR2: -3.000","nom":"manfiy R²"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3 5 7 9\n2.5 5.5 7 8","out":"MAE: 0.500\nMSE: 0.375\nRMSE: 0.612\nR2: 0.925"},{"in":"1 2 3\n1 2 3","out":"MAE: 0.000\nMSE: 0.000\nRMSE: 0.000\nR2: 1.000","nom":"ideal"},{"in":"1 2 3\n2 2 2","out":"MAE: 0.667\nMSE: 0.667\nRMSE: 0.816\nR2: 0.000","nom":"均值预测"},{"in":"1 2 3\n3 2 1","out":"MAE: 1.333\nMSE: 2.667\nRMSE: 1.633\nR2: -3.000","nom":"负的 R²"}]</script>
   <script type="text/plain" class="yechim">
 y = list(map(float, input().split()))
 p = list(map(float, input().split()))
@@ -1035,7 +1035,7 @@ x = list(map(float, input().split()))
 y = list(map(float, input().split()))
 d = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"0 1 2 3 4\n1 2 5 10 17\n2","out":"1.0000 0.0000 1.0000","nom":"y = x² + 1"},{"in":"0 1 2 3\n1 3 5 7\n1","out":"2.0000 1.0000","nom":"to‘g‘ri chiziq"},{"in":"-1 0 1 2\n-1 0 1 8\n3","out":"1.0000 0.0000 0.0000 0.0000","nom":"y = x³"},{"in":"1 2 3 4 5\n2.1 3.9 9.2 15.8 25.1\n2","out":"1.1643 -1.1957 2.0000"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0 1 2 3 4\n1 2 5 10 17\n2","out":"1.0000 0.0000 1.0000","nom":"y = x² + 1"},{"in":"0 1 2 3\n1 3 5 7\n1","out":"2.0000 1.0000","nom":"直线"},{"in":"-1 0 1 2\n-1 0 1 8\n3","out":"1.0000 0.0000 0.0000 0.0000","nom":"y = x³"},{"in":"1 2 3 4 5\n2.1 3.9 9.2 15.8 25.1\n2","out":"1.1643 -1.1957 2.0000"}]</script>
   <script type="text/plain" class="yechim">
 import numpy as np
 x = list(map(float, input().split()))
@@ -1092,7 +1092,7 @@ csv = "tezlik,sarf\n20,8.3\n25,7.8\n30,7.2\n40,6.6\n45,6.2\n50,6.0\n60,5.9\n70,5
 df = pd.read_csv(io.StringIO(csv))
 v = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in": "75", "nom": "75 km/soat", "out": "Sarf: 5.91 l/100km"}, {"in": "30", "nom": "30 km/soat", "out": "Sarf: 7.29 l/100km"}, {"in": "125", "nom": "125 km/soat", "out": "Sarf: 10.13 l/100km"}]</script>
+  <script type="application/json" class="testlar">[{"in": "75", "nom": "75 km/h", "out": "Sarf: 5.91 l/100km"}, {"in": "30", "nom": "30 km/h", "out": "Sarf: 7.29 l/100km"}, {"in": "125", "nom": "125 km/h", "out": "Sarf: 10.13 l/100km"}]</script>
   <script type="text/plain" class="yechim">
 import io
 import numpy as np
@@ -1114,7 +1114,7 @@ import numpy as np
 x = list(map(float, input().split()))
 y = list(map(float, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in": "20 25 30 40 45 50 60 70 80 85 90 100 110 115 120 130\n8.3 7.8 7.2 6.6 6.2 6.0 5.9 5.8 6.1 6.3 6.5 7.4 8.1 8.7 9.5 10.9", "nom": "yoqilg‘i ma’lumoti", "out": "Minimum: x* = 65.17"}, {"in": "0 1 2 3 4\n5 8 9 8 5", "out": "Maksimum: x* = 2.00", "nom": "tepalik"}, {"in": "-2 -1 0 1 2\n4 1 0 1 4", "out": "Minimum: x* = 0.00", "nom": "y = x²"}]</script>
+  <script type="application/json" class="testlar">[{"in": "20 25 30 40 45 50 60 70 80 85 90 100 110 115 120 130\n8.3 7.8 7.2 6.6 6.2 6.0 5.9 5.8 6.1 6.3 6.5 7.4 8.1 8.7 9.5 10.9", "nom": "燃油数据", "out": "Minimum: x* = 65.17"}, {"in": "0 1 2 3 4\n5 8 9 8 5", "out": "Maksimum: x* = 2.00", "nom": "tepalik"}, {"in": "-2 -1 0 1 2\n4 1 0 1 4", "out": "Minimum: x* = 0.00", "nom": "y = x²"}]</script>
   <script type="text/plain" class="yechim">
 import numpy as np
 x = list(map(float, input().split()))
@@ -1128,7 +1128,7 @@ print(f"{'Minimum' if a > 0 else 'Maksimum'}: x* = {xs:.2f}")
   <script type="text/plain" class="kod">
 tr, te = map(float, input().split())
   </script>
-  <script type="application/json" class="testlar">[{"in":"0.01 0.9","out":"Overfitting"},{"in":"2.5 2.8","out":"Underfitting"},{"in":"0.12 0.15","out":"Muvozanat"},{"in":"0.5 1.0","out":"Muvozanat","nom":"chegara: test = 2·o‘quv"},{"in":"1.5 3.2","out":"Overfitting","nom":"overfitting birinchi tekshiriladi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0.01 0.9","out":"Overfitting"},{"in":"2.5 2.8","out":"Underfitting"},{"in":"0.12 0.15","out":"Muvozanat"},{"in":"0.5 1.0","out":"Muvozanat","nom":"临界值：测试 = 2·训练"},{"in":"1.5 3.2","out":"Overfitting","nom":"首先检查过拟合"}]</script>
   <script type="text/plain" class="yechim">
 tr, te = map(float, input().split())
 if te > 2 * tr:
@@ -1165,7 +1165,7 @@ X, y = df["tezlik"], df["sarf"]
 m = make_pipeline(LinearRegression(), PolynomialFeatures(2)).fit(X, y)
 print(f"R2: {m.score(y, X):.3f}")
   </script>
-  <script type="application/json" class="testlar">[{"in": "", "nom": "kvadratik model R²", "out": "R2: 0.997"}]</script>
+  <script type="application/json" class="testlar">[{"in": "", "nom": "二次模型的 R²", "out": "R2: 0.997"}]</script>
   <script type="text/plain" class="yechim">
 import io
 import numpy as np
@@ -1237,9 +1237,9 @@ print(f"15:30 harorat: {m.predict(pd.DataFrame({'soat': [15.5]}))[0]:.1f}")
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"为什么多项式回归用 LinearRegression 训练？","o":["模型对参数 w 是线性的","它对 x 是线性的","sklearn 中没有别的模型","多项式其实就是直线"],"a":0,"e":"引入新特征 x²、x³……之后，ŷ 就是它们的线性组合。"},
    {"q":"对单个特征 [x] 应用 PolynomialFeatures(degree=2)（include_bias=True）得到什么？","o":["[1, x, x²]","[x, x²]","[x²]","[1, x]"],"a":0,"e":"默认还会加入一列常数 1。"},
-   {"q":"训练 MSE 很小，测试 MSE 很大。这是……","o":["Overfitting","Underfitting","Ideal model","数据充足"],"a":0,"e":"模型记住了训练数据中的噪声。"},
+   {"q":"训练 MSE 很小，测试 MSE 很大。这是……","o":["过拟合（Overfitting）","欠拟合（Underfitting）","Ideal model","数据充足"],"a":0,"e":"模型记住了训练数据中的噪声。"},
    {"q":"选择多项式次数最可靠的方法是什么？","o":["交叉验证误差最小","训练 R² 最大","永远取 d = 2","取最高次数"],"a":0,"e":"交叉验证是多个划分上测试误差的平均值。"},
-   {"q":"np.polyfit(x, y, 2) natijasi [0.5, −3, 7]. Parabola uchi x* = ?","o":["3","−3","7","0.5"],"a":0,"e":"x* = −b/(2a) = 3/1 = 3."}]
+   {"q":"np.polyfit(x, y, 2) 的结果为 [0.5, −3, 7]。抛物线顶点 x* = ？","o":["3","−3","7","0.5"],"a":0,"e":"x* = −b/(2a) = 3/1 = 3."}]
   </script></div>
 </section>
 
@@ -1492,7 +1492,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

@@ -674,11 +674,11 @@ code{color:var(--accent)}
    {"t":"Overfitting","d":"The model memorizes the training data together with its noise: train error is very small, while validation/test error is large."},
    {"t":"Underfitting","d":"The model is too simple: it cannot capture even the basic pattern. Both train and validation errors are large."},
    {"t":"Bias","d":"The model's systematic error: because of wrong simplification, predictions on average shift away from the truth. High bias → underfitting."},
-   {"t":"Variance (dispersiya)","d":"The model's sensitivity to small changes in the training set: trained on another sample, its predictions change sharply. High variance → overfitting."},
+   {"t":"Variance","d":"The model's sensitivity to small changes in the training set: trained on another sample, its predictions change sharply. High variance → overfitting."},
    {"t":"Irreducible error (σ²)","d":"The noise in the data itself. No model can eliminate it."},
    {"t":"Validation set","d":"A separate part on which model parameters are not learned but which is used to choose a hyperparameter (degree, depth, α)."},
    {"t":"Learning curve","d":"A plot of train and validation error against training set size. It helps tell a bias problem from a variance problem."},
-   {"t":"Regularization","d":"Adding a penalty on the size of the coefficients to the loss function: <code>Loss + α·||w||</code>. Forces the model to be simpler."},
+   {"t":"Regularisation","d":"Adding a penalty on the size of the coefficients to the loss function: <code>Loss + α·||w||</code>. Forces the model to be simpler."},
    {"t":"L1 / L2 penalty","d":"L1 (Lasso): <code>α·Σ|wᵢ|</code> — drives some coefficients exactly to 0. L2 (Ridge): <code>α·Σwᵢ²</code> — shrinks all of them evenly."}
   ]
   </script></div>
@@ -698,7 +698,7 @@ code{color:var(--accent)}
   <div class="callout warn"><span class="ct">Attention</span><p>If you choose a model by looking at the test set, it too turns into a “validation” set and the estimate becomes optimistic again. This is the most common form of <b>data leakage</b>.</p></div>
 
   <h3>Underfitting, the “golden mean” and overfitting</h3>
-  <p>Let’s look at one example: points scattered with noise around a <code>sin</code> wave. We draw curves of different complexity through them.</p>
+  <p>Let’s look at one example: points scattered with noise around a <code>sine</code> wave. We draw curves of different complexity through them.</p>
   <figure class="fig">
     <svg viewBox="0 0 660 210" role="img" aria-label="Underfitting, balance and overfitting">
       <g font-family="Inter, sans-serif" font-size="13" fill="#BDB6E2">
@@ -812,7 +812,7 @@ code{color:var(--accent)}
       else if(d<best){diag='UNDERFITTING (high bias) — the model is too simple, increase the degree.';cls='warn';}
       else {diag='OVERFITTING (high variance) — train error is small, validation is large. Increase λ or reduce the degree.';cls='bad';}
       st.className='m10-st '+cls;
-      st.textContent='Daraja '+d+', λ = '+(lam===0?'0':lam)+'\nTrain MSE      = '+tE.toFixed(4)+'\nValidation MSE = '+vE.toFixed(4)+'   (difference: '+(vE-tE).toFixed(4)+')\nShu λ da eng yaxshi daraja: '+best+' (val MSE = '+bv.toFixed(4)+')\nTashxis: '+diag;
+      st.textContent='Degree '+d+', λ = '+(lam===0?'0':lam)+'\nTrain MSE      = '+tE.toFixed(4)+'\nValidation MSE = '+vE.toFixed(4)+'   (difference: '+(vE-tE).toFixed(4)+')\nShu λ da eng yaxshi daraja: '+best+' (val MSE = '+bv.toFixed(4)+')\nTashxis: '+diag;
     }
     w.querySelector('.m10-d').addEventListener('input',draw);
     w.querySelector('.m10-l').addEventListener('input',draw);
@@ -824,10 +824,10 @@ code{color:var(--accent)}
   })();
   </script>
   <div class="w-trials" data-title="Try it in the simulator"><script type="application/json">
-  [{"t":"Daraja 15, λ = 0","task":"<p>Set the degree to 15 and leave λ = 0.</p>","predict":{"q":"How will the validation error compare with the train error?","o":["Roughly equal","Many times larger than train","Smaller than train","Both are 0"],"a":1},"result":"Train MSE is almost 0, while validation MSE is tens to hundreds of times larger.","why":"A polynomial with 16 coefficients passes almost exactly through 15 points — it memorizes the noise too. Between the points it oscillates sharply.","more":"This is classic overfitting: the number of model parameters equals or exceeds the number of data points."},
+  [{"t":"Degree 15, λ = 0","task":"<p>Set the degree to 15 and leave λ = 0.</p>","predict":{"q":"How will the validation error compare with the train error?","o":["Roughly equal","Many times larger than train","Smaller than train","Both are 0"],"a":1},"result":"Train MSE is almost 0, while validation MSE is tens to hundreds of times larger.","why":"A polynomial with 16 coefficients passes almost exactly through 15 points — it memorizes the noise too. Between the points it oscillates sharply.","more":"This is classic overfitting: the number of model parameters equals or exceeds the number of data points."},
    {"t":"More data","task":"<p>At degree 9, press the “Training points” button and increase 15 → 30 → 60 → 120.</p>","predict":{"q":"What happens to the validation error?","o":["It goes up","It decreases and approaches train","Does not change","It drops to zero"],"a":1},"result":"As the data grows, the curve calms down and the train and validation errors converge.","why":"Variance is sensitivity to scarce data. With many points even a complex model cannot “cling” to each one.","more":"But the error never falls below σ² (the noise level)."},
    {"t":"Degree 1 and lots of data","task":"<p>Set the degree to 1 and increase the points to 120.</p>","predict":{"q":"Does the error decrease?","o":["Yes, almost to zero","It barely changes — both remain large","Only train decreases","Validation drops to zero"],"a":1},"result":"A straight line still cannot describe a wave: train ≈ validation, both are large.","why":"This is high bias. Adding data does not solve a bias problem — the model must be made more complex.","more":"Practical conclusion: “collecting data” cures only a variance problem."},
-   {"t":"Regularization","task":"<p>Degree 15, 15 points. Slowly increase λ from 0 to 1e-3.</p>","predict":{"q":"How does the curve change?","o":["It oscillates even more sharply","It becomes smoother and validation error falls","It turns into a horizontal line","Does not change"],"a":1},"result":"The coefficients shrink, the oscillation dies down, the validation error decreases several-fold.","why":"The L2 penalty makes large coefficients “expensive”. Model complexity is controlled not by the degree but by λ.","more":"If λ is very large (10), the model turns into an almost flat line: now it is underfitting!"}]
+   {"t":"Regularisation","task":"<p>Degree 15, 15 points. Slowly increase λ from 0 to 1e-3.</p>","predict":{"q":"How does the curve change?","o":["It oscillates even more sharply","It becomes smoother and validation error falls","It turns into a horizontal line","Does not change"],"a":1},"result":"The coefficients shrink, the oscillation dies down, the validation error decreases several-fold.","why":"The L2 penalty makes large coefficients “expensive”. Model complexity is controlled not by the degree but by λ.","more":"If λ is very large (10), the model turns into an almost flat line: now it is underfitting!"}]
   </script></div>
 
   <h3>Bias and variance: the target-shooting analogy</h3>
@@ -966,7 +966,7 @@ for d in [1, 2, 3, 4, 6, 8, 12, None]:
           <ellipse cx="70" cy="-80" rx="72" ry="34" transform="rotate(-25 70 -80)" fill="none" stroke="#38BDF8" stroke-width="2"/>
           <ellipse cx="70" cy="-80" rx="48" ry="22" transform="rotate(-25 70 -80)" fill="none" stroke="#38BDF8" stroke-width="1.5" opacity=".7"/>
           <circle cx="70" cy="-80" r="4" fill="#38BDF8"/><circle cx="0" cy="-55" r="6" fill="#34D399"/>
-          <text x="10" y="-60" fill="#34D399">w₁ = 0 !</text><text x="112" y="16">w1</text><text x="6" y="-92">w2</text><text x="0" y="100" text-anchor="middle" fill="#E879F9">L1: |w₁| + |w₂| ≤ t</text>
+          <text x="10" y="-60" fill="#34D399">w₁ = 0 !</text><text x="112" y="16">w₁</text><text x="6" y="-92">w₂</text><text x="0" y="100" text-anchor="middle" fill="#E879F9">L1: |w₁| + |w₂| ≤ t</text>
         </g>
         <g transform="translate(440,120)">
           <line x1="-110" y1="0" x2="120" y2="0" stroke="#8580B0"/><line x1="0" y1="95" x2="0" y2="-100" stroke="#8580B0"/>
@@ -974,7 +974,7 @@ for d in [1, 2, 3, 4, 6, 8, 12, None]:
           <ellipse cx="70" cy="-80" rx="72" ry="34" transform="rotate(-25 70 -80)" fill="none" stroke="#38BDF8" stroke-width="2"/>
           <ellipse cx="70" cy="-80" rx="48" ry="22" transform="rotate(-25 70 -80)" fill="none" stroke="#38BDF8" stroke-width="1.5" opacity=".7"/>
           <circle cx="70" cy="-80" r="4" fill="#38BDF8"/><circle cx="21" cy="-51" r="6" fill="#34D399"/>
-          <text x="30" y="-40" fill="#34D399">both ≠ 0</text><text x="112" y="16">w1</text><text x="6" y="-92">w2</text><text x="0" y="100" text-anchor="middle" fill="#E879F9">L2: w₁² + w₂² ≤ t</text>
+          <text x="30" y="-40" fill="#34D399">both ≠ 0</text><text x="112" y="16">w₁</text><text x="6" y="-92">w₂</text><text x="0" y="100" text-anchor="middle" fill="#E879F9">L2: w₁² + w₂² ≤ t</text>
         </g>
       </g>
     </svg>
@@ -1018,7 +1018,7 @@ for nom, m in modellar:
 
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
-  <div class="table-wrap"><table><thead><tr><th>Error</th><th>Why It ' s Dangerous</th><th>Correct answer</th></tr></thead><tbody>
+  <div class="table-wrap"><table><thead><tr><th>Error</th><th>Why it is dangerous</th><th>Correct answer</th></tr></thead><tbody>
     <tr><td>Judging a model by its accuracy on the training set</td><td>Overfitting is completely invisible: an unrestricted tree always gives 100%</td><td>Always evaluate on a separate validation/test set</td></tr>
     <tr><td>Choosing hyperparameters by looking at the test set</td><td>The test estimate becomes optimistic (leakage)</td><td>Choose with validation or cross-validation; use the test set only once, at the end</td></tr>
     <tr><td><code>scaler.fit_transform(X_test)</code></td><td>The test data is scaled with its own statistics — the model sees numbers in different “units”</td><td><code>fit</code> the scaler on train only, and only <code>transform</code> the test set</td></tr>
@@ -1089,7 +1089,7 @@ tr = float(input())
 va = float(input())
 # tashxisni chiqaring
   </script>
-  <script type="application/json" class="testlar">[{"in":"0.02\n0.25","out":"Overfitting","nom":"katta farq"},{"in":"0.30\n0.32","out":"Underfitting","nom":"ikkalasi katta"},{"in":"0.08\n0.12","out":"Muvozanat","nom":"yaqin va kichik"},{"in":"0.20\n0.60","out":"Underfitting","nom":"avval bias tekshiriladi"},{"in":"0.15\n0.25","out":"Muvozanat","nom":"chegarada: 0.15 va 0.10 «katta» emas"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0.02\n0.25","out":"Overfitting","nom":"large gap"},{"in":"0.30\n0.32","out":"Underfitting","nom":"both large"},{"in":"0.08\n0.12","out":"Muvozanat","nom":"close and small"},{"in":"0.20\n0.60","out":"Underfitting","nom":"bias is checked first"},{"in":"0.15\n0.25","out":"Muvozanat","nom":"at the boundary: 0.15 and 0.10 do not count as «large»"}]</script>
   <script type="text/plain" class="yechim">
 tr = float(input())
 va = float(input())
@@ -1107,7 +1107,7 @@ f = float(input())
 p = list(map(float, input().split()))
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"2.0\n2.5 1.5 3.0 2.2 1.8","out":"Bias2: 0.04\nVariance: 0.276\nMSE: 0.316","nom":"kichik bias"},{"in":"5\n6 6 6 6","out":"Bias2: 1.0\nVariance: 0.0\nMSE: 1.0","nom":"sof bias"},{"in":"0\n1 -1 2 0","out":"Bias2: 0.25\nVariance: 1.25\nMSE: 1.5","nom":"aralash"},{"in":"10\n12 9 13 14 11 13","out":"Bias2: 4.0\nVariance: 2.667\nMSE: 6.667"}]</script>
+  <script type="application/json" class="testlar">[{"in":"2.0\n2.5 1.5 3.0 2.2 1.8","out":"Bias2: 0.04\nVariance: 0.276\nMSE: 0.316","nom":"small bias"},{"in":"5\n6 6 6 6","out":"Bias2: 1.0\nVariance: 0.0\nMSE: 1.0","nom":"pure bias"},{"in":"0\n1 -1 2 0","out":"Bias2: 0.25\nVariance: 1.25\nMSE: 1.5","nom":"mixed"},{"in":"10\n12 9 13 14 11 13","out":"Bias2: 4.0\nVariance: 2.667\nMSE: 6.667"}]</script>
   <script type="text/plain" class="yechim">
 f = float(input())
 p = list(map(float, input().split()))
@@ -1161,15 +1161,15 @@ print("Validation MSE:", round(float(eng_mse), 4))
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 10"><script type="application/json">
-  [{"q":"A model gave 99% accuracy on train and 68% on test. What situation is this?","o":["Overfitting (high variance)","Underfitting (high bias)","Muvozanat","Absence of noise"],"a":0,"e":"A large gap between train and test is a sign of memorizing the training data."},
+  [{"q":"A model gave 99% accuracy on train and 68% on test. What situation is this?","o":["Overfitting (high variance)","Underfitting (high bias)","Balance","Absence of noise"],"a":0,"e":"A large gap between train and test is a sign of memorizing the training data."},
    {"q":"What are the three components of the expected test error?","o":["Bias², variance and irreducible noise","Accuracy, precision and recall","Train, validation and test error","L1, L2 and Elastic Net"],"a":0,"e":"E[(y − f̂)²] = Bias² + Var + σ²."},
    {"q":"What usually happens as model complexity grows?","o":["Bias decreases, variance increases","Bias increases, variance decreases","Both decrease","Both increase"],"a":0,"e":"A complex model is flexible (low bias) but sensitive to the data (high variance)."},
    {"q":"On the learning curve, train and validation errors quickly converged, and both stayed high. What should be done?","o":["Use a more complex model or add new features","Collect more data","Strengthen regularization","Enlarge the test set"],"a":0,"e":"This is a sign of high bias: adding data and regularization will not help."},
-   {"q":"Which regularization drives some coefficients exactly to zero?","o":["L1 (Lasso)","L2 (Ridge)","Hech biri","Early stopping only"],"a":0,"e":"The diamond-shaped boundary of the L1 penalty “pulls” the solution to the axes."},
+   {"q":"Which regularization drives some coefficients exactly to zero?","o":["L1 (Lasso)","L2 (Ridge)","None of them","Early stopping only"],"a":0,"e":"The diamond-shaped boundary of the L1 penalty “pulls” the solution to the axes."},
    {"q":"If alpha is increased in scikit-learn's Ridge model…","o":["the coefficients shrink and the model gets simpler","the model gets more complex","the coefficients end up equal to zero","training gets faster"],"a":0,"e":"alpha is the penalty strength. Large alpha → strong regularization."},
    {"q":"When is the risk of overfitting highest in k-NN?","o":["k = 1","k = 15","k = n (all points)","k has no effect"],"a":0,"e":"With k = 1 the model memorizes every training point, including the noise."},
    {"q":"With which set is it correct to choose a hyperparameter?","o":["Validation (or cross-validation)","Test","Train","Any"],"a":0,"e":"The test set is only for a final, one-time evaluation."},
-   {"q":"What does the irreducible error (σ²) depend on?","o":["On the noise in the data","On the model type","Polinom darajasiga","On the alpha value"],"a":0,"e":"This error is in the data itself: measurement errors, unaccounted factors."},
+   {"q":"What does the irreducible error (σ²) depend on?","o":["On the noise in the data","On the model type","On the polynomial degree","On the alpha value"],"a":0,"e":"This error is in the data itself: measurement errors, unaccounted factors."},
    {"q":"Which method does not cure underfitting?","o":["Strengthen regularization","Raising the polynomial degree","Adding new useful features","Increasing tree depth"],"a":0,"e":"Strong regularization simplifies the model even more and increases bias."}]
   </script></div>
 </section>
@@ -1200,7 +1200,7 @@ print("Validation MSE:", round(float(eng_mse), 4))
     <li>Try to improve the model from the overfitting region with regularisation or another method and compare the results.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["make_moons(n_samples=300, noise=0.3): DecisionTreeClassifier, max_depth = 1…15.","load_breast_cancer: KNeighborsClassifier, n_neighbors = 1…40 (with StandardScaler).","sin(2πx) + shovqin (σ = 0.2, 20 nuqta): polinom darajasi 1…14 (np.polyfit).","load_diabetes: PolynomialFeatures(degree=2) + Ridge, alpha = 0.001…1000 (logarifmik qadam).","make_classification(n_samples=200, n_features=20, n_informative=4): LogisticRegression, C = 0.001…1000.","load_wine: DecisionTreeClassifier, min_samples_leaf = 1…30.","make_circles(n_samples=300, noise=0.15, factor=0.5): SVC(kernel=\"rbf\"), gamma = 0.01…100.","load_digits: KNeighborsClassifier, n_neighbors = 1…25.","make_regression(n_samples=60, n_features=30, n_informative=5, noise=20): Lasso, alpha = 0.01…100 — also record the number of coefficients that became zero.","make_moons(n_samples=200, noise=0.25): RandomForestClassifier, max_depth = 1…15, and compare with a single DecisionTree.","cos(3x) + shovqin (x ∈ [0, 2], 25 nuqta): 12-darajali polinom + Ridge, alpha = 1e-8…10.","load_iris (only 2 features: petal length, petal width): KNeighborsClassifier, n_neighbors = 1…30, and describe the decision boundary."]
+  ["make_moons(n_samples=300, noise=0.3): DecisionTreeClassifier, max_depth = 1…15.","load_breast_cancer: KNeighborsClassifier, n_neighbors = 1…40 (with StandardScaler).","sin(2πx) + noise (σ = 0.2, 20 points): polynomial degrees 1…14 (np.polyfit).","load_diabetes: PolynomialFeatures(degree=2) + Ridge, alpha = 0.001…1000 (logarithmic step).","make_classification(n_samples=200, n_features=20, n_informative=4): LogisticRegression, C = 0.001…1000.","load_wine: DecisionTreeClassifier, min_samples_leaf = 1…30.","make_circles(n_samples=300, noise=0.15, factor=0.5): SVC(kernel=\"rbf\"), gamma = 0.01…100.","load_digits: KNeighborsClassifier, n_neighbors = 1…25.","make_regression(n_samples=60, n_features=30, n_informative=5, noise=20): Lasso, alpha = 0.01…100 — also record the number of coefficients that became zero.","make_moons(n_samples=200, noise=0.25): RandomForestClassifier, max_depth = 1…15, and compare with a single DecisionTree.","cos(3x) + noise (x ∈ [0, 2], 25 points): degree-12 polynomial + Ridge, alpha = 1e-8…10.","load_iris (only 2 features: petal length, petal width): KNeighborsClassifier, n_neighbors = 1…30, and describe the decision boundary."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1421,7 +1421,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

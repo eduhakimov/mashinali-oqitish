@@ -669,14 +669,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Kategoriyali belgi","d":"Столбец, значения которого — не числа, а категории: город, способ оплаты, цвет, уровень образования."},
-   {"t":"Nominal","d":"Категории без порядка: Андижан, Ташкент, Наманган; Payme, Click, Наличные."},
+   {"t":"Категориальный признак","d":"Столбец, значения которого — не числа, а категории: город, способ оплаты, цвет, уровень образования."},
+   {"t":"Номинальный (Nominal)","d":"Категории без порядка: Андижан, Ташкент, Наманган; Payme, Click, Наличные."},
    {"t":"Ordinal","d":"Категории с естественным порядком: бронза &lt; серебро &lt; золото; S &lt; M &lt; L &lt; XL; бакалавр &lt; магистр."},
-   {"t":"Encoding","d":"Преобразование категорий в числа, понятные модели."},
-   {"t":"Label Encoding","d":"Одно целое число на категорию: Click → 0, Naqd → 1, Payme → 2 (по алфавиту). В основном для целевой переменной."},
+   {"t":"Кодирование (Encoding)","d":"Преобразование категорий в числа, понятные модели."},
+   {"t":"Кодирование меток (Label Encoding)","d":"Одно целое число на категорию: Click → 0, Naqd → 1, Payme → 2 (по алфавиту). В основном для целевой переменной."},
    {"t":"One-Hot Encoding","d":"Отдельный столбец 0/1 для каждой категории: shahar_Andijon, shahar_Toshkent, … В каждой строке ровно одна 1."},
    {"t":"Ловушка фиктивных переменных","d":"Сумма one-hot-столбцов всегда 1 — они линейно выражаются друг через друга. В линейных моделях один столбец отбрасывают (drop_first)."},
-   {"t":"Kardinallik","d":"Число различных категорий в столбце. Высокая кардинальность (например, 5000 махаллей) делает one-hot очень «широким»."}
+   {"t":"Кардинальность","d":"Число различных категорий в столбце. Высокая кардинальность (например, 5000 махаллей) делает one-hot очень «широким»."}
   ]
   </script></div>
 </section>
@@ -851,7 +851,7 @@ print(df.to_string(index=False))
   <div class="w-trials" data-title="Пробные задания: сначала предскажите"><script type="application/json">
   [{"t":"Порядок LabelEncoder","task":"<pre class=\"code\">from sklearn.preprocessing import LabelEncoder\nle = LabelEncoder().fit([\"Payme\", \"Naqd\", \"Click\", \"Payme\"])\nprint(le.transform([\"Payme\"]))</pre>","predict":{"q":"Что выведет?","o":["[0]","[1]","[2]","[3]"],"a":2},"result":"<code>[2]</code>","why":"LabelEncoder сортирует категории по алфавиту: Click=0, Naqd=1, Payme=2. Не в порядке первого появления!","more":"<code>le.classes_</code> — показывает порядок кодов."},
    {"t":"Неизвестная категория","task":"<p>OrdinalEncoder обучили на Andijon, Namangan, Toshkent. Затем вызвали <code>transform([[\"Xiva\"]])</code> (настройки по умолчанию).</p>","predict":{"q":"Что произойдёт?","o":["ValueError: неизвестная категория","Кодируется как Xiva = 3","Xiva = 0","Xiva = -1"],"a":0},"result":"<b>ValueError</b>: Found unknown categories ['Xiva']","why":"По умолчанию <code>handle_unknown=\"error\"</code>. В реальной системе новый город может появиться в любой момент!","more":"<code>OrdinalEncoder(handle_unknown=\"use_encoded_value\", unknown_value=-1)</code> или в OneHotEncoder <code>handle_unknown=\"ignore\"</code>."},
-   {"t":"map и отсутствующий ключ","task":"<pre class=\"code\">s = pd.Series([\"S\", \"M\", \"XXL\"])\nprint(s.map({\"S\": 0, \"M\": 1, \"L\": 2}).tolist())</pre>","predict":{"q":"Natija?","o":["[0, 1, 2]","[0, 1, nan]","KeyError","[0, 1, -1]"],"a":1},"result":"<code>[0.0, 1.0, nan]</code>","why":"Значение, которого нет в словаре, превращается в <code>NaN</code> — ошибки нет, но позже модель «падает» на NaN.","more":"Возьмите за привычку после map проверять через <code>isna().sum()</code>."}]
+   {"t":"map и отсутствующий ключ","task":"<pre class=\"code\">s = pd.Series([\"S\", \"M\", \"XXL\"])\nprint(s.map({\"S\": 0, \"M\": 1, \"L\": 2}).tolist())</pre>","predict":{"q":"Результат?","o":["[0, 1, 2]","[0, 1, nan]","KeyError","[0, 1, -1]"],"a":1},"result":"<code>[0.0, 1.0, nan]</code>","why":"Значение, которого нет в словаре, превращается в <code>NaN</code> — ошибки нет, но позже модель «падает» на NaN.","more":"Возьмите за привычку после map проверять через <code>isna().sum()</code>."}]
   </script></div>
 </section>
 
@@ -1000,7 +1000,7 @@ print("Yangi ustunlar:", ct.fit(X).get_feature_names_out())
   <script type="text/plain" class="kod">
 k = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Payme Naqd Click Payme Click","out":"Click=0 Naqd=1 Payme=2\n2 1 0 2 0"},{"in":"Toshkent Andijon Namangan Andijon","out":"Andijon=0 Namangan=1 Toshkent=2\n2 0 1 0"},{"in":"ha ha ha","out":"ha=0\n0 0 0","nom":"bitta kategoriya"},{"in":"M S XL L M","out":"L=0 M=1 S=2 XL=3\n1 2 3 0 1","nom":"alifbo tartibi o‘lchamni buzadi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Payme Naqd Click Payme Click","out":"Click=0 Naqd=1 Payme=2\n2 1 0 2 0"},{"in":"Toshkent Andijon Namangan Andijon","out":"Andijon=0 Namangan=1 Toshkent=2\n2 0 1 0"},{"in":"ha ha ha","out":"ha=0\n0 0 0","nom":"одна категория"},{"in":"M S XL L M","out":"L=0 M=1 S=2 XL=3\n1 2 3 0 1","nom":"алфавитный порядок нарушает порядок размеров"}]</script>
   <script type="text/plain" class="yechim">
 k = input().split()
 kat = sorted(set(k))
@@ -1040,7 +1040,7 @@ print("Noma’lum:", kod.count(-1))
   <script type="text/plain" class="kod">
 k = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Payme Click Payme Naqd Payme","out":"0.6 0.2 0.6 0.2 0.6\nEng ko‘p: Payme"},{"in":"a b","out":"0.5 0.5\nEng ko‘p: a","nom":"teng ulush"},{"in":"Toshkent Toshkent Andijon Andijon Namangan Xiva","out":"0.33 0.33 0.33 0.33 0.17 0.17\nEng ko‘p: Andijon"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Payme Click Payme Naqd Payme","out":"0.6 0.2 0.6 0.2 0.6\nEng ko‘p: Payme"},{"in":"a b","out":"0.5 0.5\nEng ko‘p: a","nom":"равная доля"},{"in":"Toshkent Toshkent Andijon Andijon Namangan Xiva","out":"0.33 0.33 0.33 0.33 0.17 0.17\nEng ko‘p: Andijon"}]</script>
   <script type="text/plain" class="yechim">
 k = input().split()
 n = len(k)
@@ -1152,7 +1152,7 @@ print("Shakl:", df.shape)
 print(list(df.columns))
 print(df["olcham"].tolist())
   </script>
-  <script type="application/json" class="testlar">[{"in":"","out":"Shakl: (5, 4)\n['olcham', 'shahar_Andijon', 'shahar_Namangan', 'shahar_Toshkent']\n[1, 3, 0, 2, 1]","nom":"shakl, ustunlar va o‘lcham kodlari"}]</script>
+  <script type="application/json" class="testlar">[{"in":"","out":"Shakl: (5, 4)\n['olcham', 'shahar_Andijon', 'shahar_Namangan', 'shahar_Toshkent']\n[1, 3, 0, 2, 1]","nom":"коды формы, столбцов и размера"}]</script>
   <script type="text/plain" class="yechim">
 import numpy as np
 import pandas as pd
@@ -1229,7 +1229,7 @@ df = pd.read_csv(io.StringIO(csv))
 X, y = df.drop(columns="qaytardi"), df["qaytardi"]
 # 1) ColumnTransformer  2) Pipeline  3) bo'lish, o'qitish, chiqarish
     </script>
-    <script type="application/json" class="testlar">[{"in":"","out":"Test accuracy: 0.9\nP(qaytaradi) = 0.871\nP(qaytaradi) = 0.054","nom":"accuracy va ikki yangi buyurtma"}]</script>
+    <script type="application/json" class="testlar">[{"in":"","out":"Test accuracy: 0.9\nP(qaytaradi) = 0.871\nP(qaytaradi) = 0.054","nom":"accuracy и два новых заказа"}]</script>
     <script type="text/plain" class="yechim">
 import io
 import numpy as np
@@ -1562,7 +1562,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

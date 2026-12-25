@@ -671,14 +671,14 @@ code{color:var(--accent)}
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
    {"t":"监督学习","d":"监督学习：把特征（X）和正确答案（y）一起交给模型，让它学习 X → y 的关系。"},
-   {"t":"Regressiya","d":"结果为连续数值的问题：价格、气温、配送时间、分数。"},
+   {"t":"回归","d":"结果为连续数值的问题：价格、气温、配送时间、分数。"},
    {"t":"线性回归","d":"模型：ŷ = w₁x₁ + w₂x₂ + … + b。结果是各特征的加权和。"},
    {"t":"权重（weight，w）","d":"表示某特征增加 1 个单位时预测值变化多少的系数。"},
    {"t":"偏置（bias，b）","d":"Intercept：所有特征为 0 时的预测值；直线与 y 轴的交点。"},
-   {"t":"Qoldiq (residual)","d":"真实值与预测值之差：e = y − ŷ。"},
-   {"t":"Loss function","d":"损失函数：用一个数衡量模型有多差（MSE、MAE）。"},
+   {"t":"残差（residual）","d":"真实值与预测值之差：e = y − ŷ。"},
+   {"t":"损失函数（Loss function）","d":"损失函数：用一个数衡量模型有多差（MSE、MAE）。"},
    {"t":"MSE","d":"Mean Squared Error：残差平方的平均值。对大误差惩罚很重。"},
-   {"t":"Gradient","d":"由偏导数组成、指向函数增长最快方向的向量。要让函数减小，就沿反方向走。"},
+   {"t":"梯度（Gradient）","d":"由偏导数组成、指向函数增长最快方向的向量。要让函数减小，就沿反方向走。"},
    {"t":"学习率（α）","d":"学习率：梯度下降中的步长。太小则慢，太大则发散。"}
   ]
   </script></div>
@@ -715,7 +715,7 @@ code{color:var(--accent)}
         <g fill="#38BDF8"><circle cx="140" cy="150" r="6"/><circle cx="230" cy="175" r="6"/><circle cx="320" cy="105" r="6"/><circle cx="410" cy="130" r="6"/><circle cx="500" cy="62" r="6"/><circle cx="590" cy="78" r="6"/></g>
         <text x="330" y="96" fill="#FBBF24">e = y − ŷ（残差）</text>
         <text x="470" y="140" fill="#E879F9">ŷ = w·x + b</text>
-        <path d="M200 184 h70 v-18" fill="none" stroke="#34D399" stroke-width="1.5"/><text x="205" y="200" fill="#34D399">+1 m²</text><text x="276" y="178" fill="#34D399">+w 在</text>
+        <path d="M200 184 h70 v-18" fill="none" stroke="#34D399" stroke-width="1.5"/><text x="205" y="200" fill="#34D399">+1 m²</text><text x="276" y="178" fill="#34D399">+w</text>
         <text x="66" y="196" fill="#BDB6E2">b</text>
       </g>
     </svg>
@@ -769,7 +769,7 @@ code{color:var(--accent)}
       cx.clearRect(0,0,W,H); cx.strokeStyle=mu; cx.lineWidth=1; cx.font='12px Inter, sans-serif'; cx.fillStyle=tx;
       for(var gx=40; gx<=130; gx+=10){ cx.globalAlpha=.25; cx.beginPath(); cx.moveTo(px(gx),T); cx.lineTo(px(gx),H-B); cx.stroke(); cx.globalAlpha=1; cx.fillText(gx,px(gx)-8,H-B+16); }
       for(var gy=0; gy<=110; gy+=20){ cx.globalAlpha=.25; cx.beginPath(); cx.moveTo(L,py(gy)); cx.lineTo(W-R,py(gy)); cx.stroke(); cx.globalAlpha=1; cx.fillText(gy,L-28,py(gy)+4); }
-      cx.fillText('maydon, m²',W-R-80,H-6); cx.fillText('价格（千美元）',L+4,T+10);
+      cx.fillText('面积（m²）',W-R-80,H-6); cx.fillText('价格（千美元）',L+4,T+10);
       var q=par();
       P.forEach(function(p){ var yh=q.w*p[0]+q.b, x=px(p[0]), y1=py(p[1]), y2=py(yh);
         if(sq){ var s=Math.abs(y2-y1); cx.fillStyle=wr; cx.globalAlpha=.18; cx.fillRect(x,Math.min(y1,y2),s,s); cx.globalAlpha=1; }
@@ -871,7 +871,7 @@ print("Bashorat (90 m², 3 xona, 10 yil):", round(w @ [1, 90, 3, 10], 1))
       <button class="btn sm primary m05-play" type="button">▶ 运行</button>
       <button class="btn sm m05-rs" type="button">:ik-takror: 从头开始</button>
     </div>
-    <div class="m05-info"><div>轮次<b class="m05-ep">0</b></div><div>在<b class="m05-wv">0</b></div><div>（b） 在<b class="m05-bv">0</b></div><div>MSE<b class="m05-mv">—</b></div><div>|梯度|<b class="m05-gv">—</b></div></div>
+    <div class="m05-info"><div>轮次<b class="m05-ep">0</b></div><div>w<b class="m05-wv">0</b></div><div>b<b class="m05-bv">0</b></div><div>MSE<b class="m05-mv">—</b></div><div>|梯度|<b class="m05-gv">—</b></div></div>
     <div class="m05-msg">选择 α，然后按“运行”按钮。</div>
   </div>
   <script>
@@ -920,7 +920,7 @@ print("Bashorat (90 m², 3 xona, 10 yil):", round(w @ [1, 90, 3, 10], 1))
       var x0=Math.min.apply(null,X), x1=Math.max.apply(null,X), pad=(x1-x0)*.1; x0-=pad; x1+=pad;
       function fx(v){ return 30+(v-x0)/(x1-x0)*(FW-40); } function fy(v){ return FH-25-(v/110)*(FH-40); }
       f.strokeStyle=css('--muted','#8580B0'); f.beginPath(); f.moveTo(30,FH-25); f.lineTo(FW-10,FH-25); f.moveTo(30,FH-25); f.lineTo(30,10); f.stroke();
-      f.fillStyle=css('--text-2','#BDB6E2'); f.font='12px Inter, sans-serif'; f.fillText(w.querySelector('.m05-std').checked?'x (standartlangan maydon)':'x = maydon / 100',FW-170,FH-6); f.fillText('narx',34,18);
+      f.fillStyle=css('--text-2','#BDB6E2'); f.font='12px Inter, sans-serif'; f.fillText(w.querySelector('.m05-std').checked?'x（标准化后的面积）':'x = maydon / 100',FW-170,FH-6); f.fillText('narx',34,18);
       for(var i=0;i<n;i++){ f.fillStyle=css('--accent-2','#38BDF8'); f.beginPath(); f.arc(fx(X[i]),fy(Y[i]),5,0,7); f.fill(); }
       f.save(); f.beginPath(); f.rect(30,0,FW-30,FH-25); f.clip(); f.strokeStyle=css('--accent','#E879F9'); f.lineWidth=3; f.beginPath(); f.moveTo(fx(x0),fy(cur[0]*x0+cur[1])); f.lineTo(fx(x1),fy(cur[0]*x1+cur[1])); f.stroke(); f.restore();
       var l=lossC.getContext('2d'), LW=lossC.width, LH=lossC.height; l.clearRect(0,0,LW,LH);
@@ -932,7 +932,7 @@ print("Bashorat (90 m², 3 xona, 10 yil):", round(w @ [1, 90, 3, 10], 1))
       var msg=w.querySelector('.m05-msg'), lr=parseFloat(w.querySelector('.m05-lr').value);
       if(st.div) msg.innerHTML=':ik-xato: <b>发散！</b> α = '+lr+' 太大了：每一步都“越过”最小值，越走越远。请减小 α。';
       else if(st.ep===0) msg.innerHTML='选择 α 并点击“运行”按钮。绿点是最小二乘解（最小值）。';
-      else if(jj<opt.J*1.001) msg.innerHTML=':ik-kubok: Minimumga yetildi: '+st.reached+'-epoxada. '+(w.querySelector('.m05-std').checked?'x 标准化后，“碗”呈圆形——梯度直指中心，所以非常快。':'现在打开“标准化 x”做个对比。');
+      else if(jj<opt.J*1.001) msg.innerHTML=':ik-kubok: 已到达最小值： '+st.reached+'号训练轮次。 '+(w.querySelector('.m05-std').checked?'x 标准化后，“碗”呈圆形——梯度直指中心，所以非常快。':'现在打开“标准化 x”做个对比。');
       else if(st.ep>20 && st.loss[st.ep]>st.loss[st.ep-1]*0.999 && st.loss[st.ep]<st.loss[1]) msg.innerHTML='路径很长，沿着狭窄的“山谷”缓慢前进：loss 等高图是拉长的椭圆，因为 x 的尺度与 b 不同。';
       else msg.innerHTML='梯度下降运行中……loss 曲线应当下降。';
     }
@@ -948,8 +948,8 @@ print("Bashorat (90 m², 3 xona, 10 yil):", round(w @ [1, 90, 3, 10], 1))
 
   <div class="w-trials" data-title="学习率：先猜一猜"><script type="application/json">
   [{"t":"α 过小","task":"<p>在动画演示中选择 α = 0.01，运行 400 轮。</p>","predict":{"q":"会发生什么？","o":["非常缓慢地接近最小值——400 轮还不够","立刻就开始发散","只用 1 步就到达最小值","完全没有任何变化"],"a":0},"result":"loss 在下降，但非常缓慢","why":"步子很小：方向是对的，但要走到最小值需要数千轮。","more":"在实践中，这就是“训练时间太长”这类抱怨的原因。"},
-   {"t":"超过上限的 α","task":"<p>α = 0.6 tanlang (x standartlanmagan).</p>","predict":{"q":"loss 会如何变化？","o":["迅速下降","振荡并不断增大（发散）","保持不变","先增大后减小"],"a":1},"result":"发散：MSE 趋于无穷大","why":"“碗”在陡峭方向上很窄：大步长每次都越过最小值，而且每一跳都比上一跳更远。","more":"对这组数据，α 的上限约为 0.57；取 0.55 时虽有振荡但仍能收敛。"},
-   {"t":"标准化的魔力","task":"<p>打开“标准化 x”，用 α = 0.5 运行。</p>","predict":{"q":"需要多少轮到达最小值？","o":["1–3 epoxada","大约 100 个 epoch","从不","超过 1000 轮"],"a":0},"result":"一两步就到","why":"标准化后的 x 均值为 0、方差为 1——loss 的“碗”呈圆形，梯度直指中心。","more":"因此在使用梯度下降的模型之前要应用 StandardScaler（实验课 5）。"}]
+   {"t":"超过上限的 α","task":"<p>选择 α = 0.6（x 未标准化）。</p>","predict":{"q":"loss 会如何变化？","o":["迅速下降","振荡并不断增大（发散）","保持不变","先增大后减小"],"a":1},"result":"发散：MSE 趋于无穷大","why":"“碗”在陡峭方向上很窄：大步长每次都越过最小值，而且每一跳都比上一跳更远。","more":"对这组数据，α 的上限约为 0.57；取 0.55 时虽有振荡但仍能收敛。"},
+   {"t":"标准化的魔力","task":"<p>打开“标准化 x”，用 α = 0.5 运行。</p>","predict":{"q":"需要多少轮到达最小值？","o":["1–3 轮内","大约 100 个 epoch","从不","超过 1000 轮"],"a":0},"result":"一两步就到","why":"标准化后的 x 均值为 0、方差为 1——loss 的“碗”呈圆形，梯度直指中心。","more":"因此在使用梯度下降的模型之前要应用 StandardScaler（实验课 5）。"}]
   </script></div>
 
   <h4>从零编写梯度下降</h4>
@@ -1033,7 +1033,7 @@ print("Yangi kvartira (90 m², 3 xona, 10 yil):", round(lr.predict(pd.DataFrame(
   <div class="callout tip"><span class="ct">:ik-miya: 线性回归什么时候效果好？</span><p>该模型建立在四个假设之上：（1）关系确实是线性的；（2）残差相互独立；（3）对所有 x，残差方差大致相同；（4）特征之间没有很强的相关性（无多重共线性）。关系是曲线时用多项式特征（实验课8），特征多且有噪声时用 regularization（第10讲）。</p></div>
 
   <div class="w-match" data-title="概念及其含义"><script type="application/json">
-  [["<code>w</code>（权重）","特征增加 1 个单位时预测值的变化"],["<code>b</code> (bias)","所有特征为 0 时的预测值"],["MSE","残差平方的平均值"],["Gradient","loss 增长最快的方向"],["学习率","梯度下降的步长"],["Epoxa","对全部样本完整遍历一次"]]
+  [["<code>w</code>（权重）","特征增加 1 个单位时预测值的变化"],["<code>b</code> (bias)","所有特征为 0 时的预测值"],["MSE","残差平方的平均值"],["梯度（Gradient）","loss 增长最快的方向"],["学习率","梯度下降的步长"],["轮次（epoch）","对全部样本完整遍历一次"]]
   </script></div>
 </section>
 
@@ -1105,7 +1105,7 @@ print(f"w = {round(w, 2)}, b = {round(b, 2)}")
 y = list(map(float, input().split()))
 p = list(map(float, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"3 5 7 9\n2.5 5 8 8","out":"MSE: 0.562\nRMSE: 0.75\nMAE: 0.625"},{"in":"10 20 30\n10 20 30","out":"MSE: 0.0\nRMSE: 0.0\nMAE: 0.0","nom":"mukammal model"},{"in":"1 2 3 4 5\n1 2 3 4 15","out":"MSE: 20.0\nRMSE: 4.472\nMAE: 2.0","nom":"bitta katta xato"},{"in":"92.5 72.5 77.6\n90 75 70","out":"MSE: 23.42\nRMSE: 4.839\nMAE: 4.2"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3 5 7 9\n2.5 5 8 8","out":"MSE: 0.562\nRMSE: 0.75\nMAE: 0.625"},{"in":"10 20 30\n10 20 30","out":"MSE: 0.0\nRMSE: 0.0\nMAE: 0.0","nom":"完美模型"},{"in":"1 2 3 4 5\n1 2 3 4 15","out":"MSE: 20.0\nRMSE: 4.472\nMAE: 2.0","nom":"一个大误差"},{"in":"92.5 72.5 77.6\n90 75 70","out":"MSE: 23.42\nRMSE: 4.839\nMAE: 4.2"}]</script>
   <script type="text/plain" class="yechim">
 y = list(map(float, input().split()))
 p = list(map(float, input().split()))
@@ -1122,7 +1122,7 @@ print("MAE:", round(mae, 3))
 x = list(map(float, input().split()))
 y = list(map(float, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"1 2 3 4 5\n2 4 5 4 5","out":"w = 0.6, b = 2.2"},{"in":"1 2 3\n3 5 7","out":"w = 2.0, b = 1.0","nom":"aniq chiziq"},{"in":"38 77 116\n20.1 59.4 92.5","out":"w = 0.928, b = -14.138"},{"in":"0 1 2 3\n5 5 5 5","out":"w = 0.0, b = 5.0","nom":"gorizontal"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1 2 3 4 5\n2 4 5 4 5","out":"w = 0.6, b = 2.2"},{"in":"1 2 3\n3 5 7","out":"w = 2.0, b = 1.0","nom":"精确直线"},{"in":"38 77 116\n20.1 59.4 92.5","out":"w = 0.928, b = -14.138"},{"in":"0 1 2 3\n5 5 5 5","out":"w = 0.0, b = 5.0","nom":"水平线"}]</script>
   <script type="text/plain" class="yechim">
 x = list(map(float, input().split()))
 y = list(map(float, input().split()))
@@ -1139,7 +1139,7 @@ x = list(map(float, input().split()))
 y = list(map(float, input().split()))
 w, b, lr = map(float, input().split())
   </script>
-  <script type="application/json" class="testlar">[{"in":"1 2 3\n3 5 7\n0 0 0.1","out":"w = 2.2667, b = 1.0"},{"in":"1 2 3\n3 5 7\n2 1 0.1","out":"w = 2.0, b = 1.0","nom":"allaqachon minimumda"},{"in":"1 2 3 4\n2 3 5 6\n1 0 0.05","out":"w = 1.425, b = 0.15"},{"in":"0.5 1.5\n1 2\n0 0 0.5","out":"w = 1.75, b = 1.5"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1 2 3\n3 5 7\n0 0 0.1","out":"w = 2.2667, b = 1.0"},{"in":"1 2 3\n3 5 7\n2 1 0.1","out":"w = 2.0, b = 1.0","nom":"已处于最小值"},{"in":"1 2 3 4\n2 3 5 6\n1 0 0.05","out":"w = 1.425, b = 0.15"},{"in":"0.5 1.5\n1 2\n0 0 0.5","out":"w = 1.75, b = 1.5"}]</script>
   <script type="text/plain" class="yechim">
 x = list(map(float, input().split()))
 y = list(map(float, input().split()))
@@ -1158,7 +1158,7 @@ y = list(map(float, input().split()))
 lr, ep = input().split()
 lr, ep = float(lr), int(ep)
   </script>
-  <script type="application/json" class="testlar">[{"in":"1 2 3 4 5\n2 4 5 4 5\n0.05 1000","out":"w = 0.6, b = 2.2\nMSE = 0.48","nom":"yaqinlashadi"},{"in":"1 2 3\n3 5 7\n0.1 500","out":"w = 2.0, b = 1.0\nMSE = 0.0"},{"in":"1 2 3 4 5\n2 4 5 4 5\n0.2 100","out":"Divergensiya","nom":"katta lr"},{"in":"1 2 3 4 5\n2 4 5 4 5\n0.001 10","out":"w = 0.237, b = 0.073\nMSE = 11.08","nom":"juda kichik lr, kam epoxa"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1 2 3 4 5\n2 4 5 4 5\n0.05 1000","out":"w = 0.6, b = 2.2\nMSE = 0.48","nom":"收敛"},{"in":"1 2 3\n3 5 7\n0.1 500","out":"w = 2.0, b = 1.0\nMSE = 0.0"},{"in":"1 2 3 4 5\n2 4 5 4 5\n0.2 100","out":"Divergensiya","nom":"lr 过大"},{"in":"1 2 3 4 5\n2 4 5 4 5\n0.001 10","out":"w = 0.237, b = 0.073\nMSE = 11.08","nom":"lr 极小，轮次少"}]</script>
   <script type="text/plain" class="yechim">
 x = list(map(float, input().split()))
 y = list(map(float, input().split()))
@@ -1473,7 +1473,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

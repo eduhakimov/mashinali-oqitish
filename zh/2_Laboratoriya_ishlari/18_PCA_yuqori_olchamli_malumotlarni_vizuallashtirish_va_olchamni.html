@@ -672,8 +672,8 @@ code{color:var(--accent)}
   [
    {"t":"降维（dimensionality reduction）","d":"用 k &lt; d 个新特征表示含 d 个特征的数据，并尽量减少信息损失。"},
    {"t":"主成分（principal component）","d":"数据方差最大的方向（PC1）；后续方向与之前的垂直，并取剩余方差中最大者。"},
-   {"t":"Markazlash (centering)","d":"每列减去自身均值。PCA 前的必要步骤——sklearn 的 PCA 会自动完成。"},
-   {"t":"Kovariatsiya matritsasi","d":"d × d 对称矩阵：对角线是各特征方差，其余为特征对的协方差。"},
+   {"t":"中心化（centering）","d":"每列减去自身均值。PCA 前的必要步骤——sklearn 的 PCA 会自动完成。"},
+   {"t":"协方差矩阵","d":"d × d 对称矩阵：对角线是各特征方差，其余为特征对的协方差。"},
    {"t":"特征向量与特征值","d":"Cv = λv。协方差矩阵的特征向量是主成分方向，特征值是该方向上的方差。"},
    {"t":"解释方差比例","d":"explained_variance_ratio_：每个主成分保留总方差的比例。等于 λᵢ / Σλ。"},
    {"t":"重构误差","d":"把数据压缩到 k 个主成分再用 inverse_transform 还原后，与原值的差异（均方误差）。"},
@@ -809,7 +809,7 @@ Qaytarish:            X̂ = Z · [v₁ … v_k]ᵀ + o‘rtacha  — inverse_tra
       var px=24+deg/180*(Wc-34); ux.strokeStyle='#FBBF24'; ux.setLineDash([4,3]); ux.beginPath(); ux.moveTo(px,18); ux.lineTo(px,Hc-22); ux.stroke(); ux.setLineDash([]);
       var v=proj(th), e=tot-v, best=proj(th1());
       $('.a18-b1').style.width=(100*v/tot)+'%'; $('.a18-b2').style.width=(100*e/tot)+'%';
-      $('.a18-st').textContent='Proyeksiya dispersiyasi: '+v.toFixed(1)+'\n投影误差：      '+e.toFixed(1)+'\nUmumiy dispersiya:      '+tot.toFixed(1)+' (= '+A.toFixed(1)+' + '+Cc.toFixed(1)+')\n保留比例： '+(100*v/tot).toFixed(1)+'%  (PC1 da: '+(100*best/tot).toFixed(1)+'%)';
+      $('.a18-st').textContent='投影方差： '+v.toFixed(1)+'\n投影误差：      '+e.toFixed(1)+'\nUmumiy dispersiya:      '+tot.toFixed(1)+' (= '+A.toFixed(1)+' + '+Cc.toFixed(1)+')\n保留比例： '+(100*v/tot).toFixed(1)+'%  (PC1 da: '+(100*best/tot).toFixed(1)+'%)';
     }
     var tm=null;
     $('.a18-a').addEventListener('input',draw); $('.a18-ln').addEventListener('change',draw);
@@ -951,9 +951,9 @@ print("PCA dan tiklangan:"); chiz(Xr[0])
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"不缩放的 PCA","task":"<p>两个特征：年收入（苏姆，数百万）和年龄（岁）。在未缩放的数据上训练 <code>PCA(n_components=1)</code>。</p>","predict":{"q":"PC1 几乎等于哪个特征？","o":["Yoshga","Daromadga","两者各占一半","都不是"],"a":1},"result":"PC1 ≈ 收入（方向 ≈ (1, 0)），占比 ≈ 1.0。","why":"方差与单位有关：以苏姆计的方差比年龄的方差大数十亿倍。PCA 寻找“最大方差”，找到的就是它。","more":"在 Boss 任务中，你会在 wine 数据上亲眼看到这一点。"},
+  [{"t":"不缩放的 PCA","task":"<p>两个特征：年收入（苏姆，数百万）和年龄（岁）。在未缩放的数据上训练 <code>PCA(n_components=1)</code>。</p>","predict":{"q":"PC1 几乎等于哪个特征？","o":["年龄","收入","两者各占一半","都不是"],"a":1},"result":"PC1 ≈ 收入（方向 ≈ (1, 0)），占比 ≈ 1.0。","why":"方差与单位有关：以苏姆计的方差比年龄的方差大数十亿倍。PCA 寻找“最大方差”，找到的就是它。","more":"在 Boss 任务中，你会在 wine 数据上亲眼看到这一点。"},
    {"t":"若 k = d","task":"<p>对 iris（4 个特征）做 <code>PCA(n_components=4)</code>，再做 <code>inverse_transform(transform(X))</code>。</p>","predict":{"q":"重构误差是多少？","o":["大","实际上为零（舍入误差级别）","恰好 1","报错"],"a":1},"result":"约 1e-30——实际上为零。","why":"若保留全部主成分，这只是坐标系旋转——不丢失任何信息。","more":"只有当 k &lt; d 时才会发生压缩。"},
-   {"t":"Ishora","task":"<p>在同一数据上，用 numpy 的 <code>eigh</code> 和 sklearn 的 <code>PCA</code> 求得 PC1 向量：(0.52, −0.27, 0.58, 0.56) 和 (−0.52, 0.27, −0.58, −0.56)。</p>","predict":{"q":"哪一个是错的？","o":["numpy","sklearn","两个都正确","两者都错"],"a":2},"result":"两个都正确。","why":"若 v 是特征向量，−v 也是。方向（轴）相同，只是箭头相反。","more":"因此测试中比较的不是主成分本身，而是占比或 |贡献|。"},
+   {"t":"符号","task":"<p>在同一数据上，用 numpy 的 <code>eigh</code> 和 sklearn 的 <code>PCA</code> 求得 PC1 向量：(0.52, −0.27, 0.58, 0.56) 和 (−0.52, 0.27, −0.58, −0.56)。</p>","predict":{"q":"哪一个是错的？","o":["numpy","sklearn","两个都正确","两者都错"],"a":2},"result":"两个都正确。","why":"若 v 是特征向量，−v 也是。方向（轴）相同，只是箭头相反。","more":"因此测试中比较的不是主成分本身，而是占比或 |贡献|。"},
    {"t":"主成分个数","task":"<p><code>PCA(n_components=0.9).fit(X)</code>——传入的不是整数，而是 0 到 1 之间的数。</p>","predict":{"q":"会发生什么？","o":["报错：主成分个数必须是整数","自动选出能保留 90% 方差的最小 k","取 9 个主成分","只取 PC1"],"a":1},"result":"k 自动选定；可从 <code>pca.n_components_</code> 读取。","why":"在 sklearn 中，0 &lt; n_components &lt; 1 表示要保留的方差比例。","more":"对 digits，0.9 → 21 个主成分。"}]
   </script></div>
 </section>
@@ -967,7 +967,7 @@ print("PCA dan tiklangan:"); chiz(Xr[0])
 P = [tuple(map(float, p.split(","))) for p in input().split()]
 n = len(P)
   </script>
-  <script type="application/json" class="testlar">[{"in": "2,1 3,3 4,3 5,5 6,8", "out": "O‘rtacha: (4.00, 4.00)\n2.500 4.000\n4.000 7.000", "nom": "namuna"}, {"in": "1,2 2,1 3,4 4,3", "out": "O‘rtacha: (2.50, 2.50)\n1.667 1.000\n1.000 1.667"}, {"in": "0,0 1,-1 2,-2", "out": "O‘rtacha: (1.00, -1.00)\n1.000 -1.000\n-1.000 1.000", "nom": "manfiy bog‘liqlik"}]</script>
+  <script type="application/json" class="testlar">[{"in": "2,1 3,3 4,3 5,5 6,8", "out": "O‘rtacha: (4.00, 4.00)\n2.500 4.000\n4.000 7.000", "nom": "示例"}, {"in": "1,2 2,1 3,4 4,3", "out": "O‘rtacha: (2.50, 2.50)\n1.667 1.000\n1.000 1.667"}, {"in": "0,0 1,-1 2,-2", "out": "O‘rtacha: (1.00, -1.00)\n1.000 -1.000\n-1.000 1.000", "nom": "负相关"}]</script>
   <script type="text/plain" class="yechim">
 P = [tuple(map(float, p.split(","))) for p in input().split()]
 n = len(P)
@@ -986,7 +986,7 @@ print(f"{b:.3f} {c:.3f}")
 import math
 a, b, c = map(float, input().split())
   </script>
-  <script type="application/json" class="testlar">[{"in":"2.5 4 7","out":"9.339 0.161\nPC1 ulushi: 0.983","nom":"namuna"},{"in":"4 0 1","out":"4.000 1.000\nPC1 ulushi: 0.800","nom":"diagonal matritsa"},{"in":"1 0 1","out":"1.000 1.000\nPC1 ulushi: 0.500","nom":"doira"},{"in":"3 2 3","out":"5.000 1.000\nPC1 ulushi: 0.833"}]</script>
+  <script type="application/json" class="testlar">[{"in":"2.5 4 7","out":"9.339 0.161\nPC1 ulushi: 0.983","nom":"示例"},{"in":"4 0 1","out":"4.000 1.000\nPC1 ulushi: 0.800","nom":"对角矩阵"},{"in":"1 0 1","out":"1.000 1.000\nPC1 ulushi: 0.500","nom":"圆形"},{"in":"3 2 3","out":"5.000 1.000\nPC1 ulushi: 0.833"}]</script>
   <script type="text/plain" class="yechim">
 import math
 a, b, c = map(float, input().split())
@@ -1001,7 +1001,7 @@ print(f"PC1 ulushi: {l1 / (l1 + l2):.3f}")
 L = list(map(float, input().split()))
 chegara = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in": "4.2 2.1 1.0 0.4 0.2 0.1\n0.9", "out": "1: 0.525\n2: 0.788\n3: 0.913\n4: 0.963\n5: 0.988\n6: 1.000\nKomponentalar: 3", "nom": "90%"}, {"in": "4.2 2.1 1.0 0.4 0.2 0.1\n0.6", "out": "1: 0.525\n2: 0.788\n3: 0.913\n4: 0.963\n5: 0.988\n6: 1.000\nKomponentalar: 2", "nom": "60%"}, {"in": "2.918 0.914 0.147 0.021\n0.95", "out": "1: 0.730\n2: 0.958\n3: 0.995\n4: 1.000\nKomponentalar: 2", "nom": "4 ta xos qiymat, 95%"}]</script>
+  <script type="application/json" class="testlar">[{"in": "4.2 2.1 1.0 0.4 0.2 0.1\n0.9", "out": "1: 0.525\n2: 0.788\n3: 0.913\n4: 0.963\n5: 0.988\n6: 1.000\nKomponentalar: 3", "nom": "90%"}, {"in": "4.2 2.1 1.0 0.4 0.2 0.1\n0.6", "out": "1: 0.525\n2: 0.788\n3: 0.913\n4: 0.963\n5: 0.988\n6: 1.000\nKomponentalar: 2", "nom": "60%"}, {"in": "2.918 0.914 0.147 0.021\n0.95", "out": "1: 0.730\n2: 0.958\n3: 0.995\n4: 1.000\nKomponentalar: 2", "nom": "4 个特征值，95%"}]</script>
   <script type="text/plain" class="yechim">
 L = list(map(float, input().split()))
 chegara = float(input())
@@ -1022,7 +1022,7 @@ import math
 P = [tuple(map(float, p.split(","))) for p in input().split()]
 t = math.radians(float(input()))
   </script>
-  <script type="application/json" class="testlar">[{"in": "2,1 3,3 4,3 5,5 6,8\n59.68", "out": "-3.60 -1.37 -0.86 1.37 4.46\nDispersiya: 9.339", "nom": "PC1 yo‘nalishi"}, {"in": "2,1 3,3 4,3 5,5 6,8\n0", "out": "-2.00 -1.00 0.00 1.00 2.00\nDispersiya: 2.500", "nom": "faqat x o‘qi"}, {"in": "2,1 3,3 4,3 5,5 6,8\n149.68", "out": "0.21 0.36 -0.50 -0.36 0.29\nDispersiya: 0.161", "nom": "PC2 yo‘nalishi"}]</script>
+  <script type="application/json" class="testlar">[{"in": "2,1 3,3 4,3 5,5 6,8\n59.68", "out": "-3.60 -1.37 -0.86 1.37 4.46\nDispersiya: 9.339", "nom": "PC1 方向"}, {"in": "2,1 3,3 4,3 5,5 6,8\n0", "out": "-2.00 -1.00 0.00 1.00 2.00\nDispersiya: 2.500", "nom": "仅 x 轴"}, {"in": "2,1 3,3 4,3 5,5 6,8\n149.68", "out": "0.21 0.36 -0.50 -0.36 0.29\nDispersiya: 0.161", "nom": "PC2 方向"}]</script>
   <script type="text/plain" class="yechim">
 import math
 P = [tuple(map(float, p.split(","))) for p in input().split()]
@@ -1045,7 +1045,7 @@ from sklearn.decomposition import PCA
 
 Xs = StandardScaler().fit_transform(load_wine().data)
   </script>
-  <script type="application/json" class="testlar">[{"in": "", "out": "numpy: 0.362 0.1921 0.1112\nsklearn: 0.362 0.1921 0.1112\nTeng: True", "nom": "wine, 13 belgi"}]</script>
+  <script type="application/json" class="testlar">[{"in": "", "out": "numpy: 0.362 0.1921 0.1112\nsklearn: 0.362 0.1921 0.1112\nTeng: True", "nom": "wine，13 个特征"}]</script>
   <script type="text/plain" class="yechim">
 import numpy as np
 from sklearn.datasets import load_wine
@@ -1119,7 +1119,7 @@ from sklearn.linear_model import LogisticRegression
 X, y = load_digits(return_X_y=True)
 k = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in": "20", "out": "Belgilar: 20\nAniqlik: 0.956", "nom": "k = 20"}, {"in": "5", "out": "Belgilar: 5\nAniqlik: 0.82", "nom": "k = 5"}, {"in": "0", "out": "Belgilar: 64\nAniqlik: 0.969", "nom": "PCA’siz (64 belgi)"}]</script>
+  <script type="application/json" class="testlar">[{"in": "20", "out": "Belgilar: 20\nAniqlik: 0.956", "nom": "k = 20"}, {"in": "5", "out": "Belgilar: 5\nAniqlik: 0.82", "nom": "k = 5"}, {"in": "0", "out": "Belgilar: 64\nAniqlik: 0.969", "nom": "不用 PCA（64 个特征）"}]</script>
   <script type="text/plain" class="yechim">
 import numpy as np
 from sklearn.datasets import load_digits
@@ -1166,7 +1166,7 @@ r = math.sqrt(((a - c) / 2) ** 2 + b ** 2)
 l1, l2 = (a + c) / 2 + r, (a + c) / 2 - r
 print(f"PC1 ulushi: {l2 / (l1 + l2):.3f}")
   </script>
-  <script type="application/json" class="testlar">[{"in":"2,1 3,3 4,3 5,5 6,8","out":"PC1 ulushi: 0.983"},{"in":"10,10 11,10 12,10 13,10","out":"PC1 ulushi: 1.000","nom":"gorizontal chiziq"}]</script>
+  <script type="application/json" class="testlar">[{"in":"2,1 3,3 4,3 5,5 6,8","out":"PC1 ulushi: 0.983"},{"in":"10,10 11,10 12,10 13,10","out":"PC1 ulushi: 1.000","nom":"水平线"}]</script>
   <script type="text/plain" class="yechim">
 import math
 P = [tuple(map(float, p.split(","))) for p in input().split()]
@@ -1200,7 +1200,7 @@ X = wine.data
 nomlar = wine.feature_names
 # ikki holatni hisoblang
     </script>
-    <script type="application/json" class="testlar">[{"in": "", "out": "Masshtabsiz: PC1 = 0.998, PC1+PC2 = 1.000, eng katta hissa: proline\nMasshtabli: PC1 = 0.362, PC1+PC2 = 0.554, eng katta hissa: flavanoids", "nom": "wine: xom va standartlashtirilgan"}]</script>
+    <script type="application/json" class="testlar">[{"in": "", "out": "Masshtabsiz: PC1 = 0.998, PC1+PC2 = 1.000, eng katta hissa: proline\nMasshtabli: PC1 = 0.362, PC1+PC2 = 0.554, eng katta hissa: flavanoids", "nom": "wine：原始数据与标准化数据"}]</script>
     <script type="text/plain" class="yechim">
 import numpy as np
 from sklearn.datasets import load_wine
@@ -1268,7 +1268,7 @@ for sarlavha, M in [("Masshtabsiz", X), ("Masshtabli", StandardScaler().fit_tran
    "自建数据：30 名学生 6 门课的成绩——是否存在“总体成绩”主成分？",
    "自建数据：25 款智能手机的 8 项技术指标——二维平面上的价格分层。",
    "自建数据：20 个城市 12 个月的平均气温（虚构）——气候类型。",
-   "make_classification(n_features=20, n_informative=4, random_state=0) — nechta komponenta «foydali»?",
+   "make_classification(n_features=20, n_informative=4, random_state=0) — 有多少个主成分是“有用的”？",
    "load_digits：只取数字 0 和 1——它们在 PC1 上分离得如何？",
    "make_blobs(n_features=10, centers=4, random_state=1)——比较 PCA 2D 与 K-Means 簇。",
    "load_breast_cancer：PCA 之后做 K-Means（k = 2），并与真实类别比较吻合度（adjusted_rand_score）。"]
@@ -1492,7 +1492,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
